@@ -1,6 +1,18 @@
 """equilibria - A Modern Python Framework for CGE Modeling."""
 
 from equilibria.blocks import Block, register_block
+from equilibria.contracts import (
+    ModelBoundsConfig,
+    ModelClosureConfig,
+    ModelClosureValidationReport,
+    ModelContract,
+    ModelEquationConfig,
+    ModelReferenceConfig,
+    ModelRuntimeConfig,
+    deep_merge_model_dicts,
+    normalize_string_tuple,
+    validate_closure_structure,
+)
 from equilibria.core import (
     Equation,
     Parameter,
@@ -21,4 +33,14 @@ __all__ = [
     "Parameter",
     "Variable",
     "Equation",
+    "ModelBoundsConfig",
+    "ModelClosureConfig",
+    "ModelClosureValidationReport",
+    "ModelContract",
+    "ModelEquationConfig",
+    "ModelReferenceConfig",
+    "ModelRuntimeConfig",
+    "deep_merge_model_dicts",
+    "normalize_string_tuple",
+    "validate_closure_structure",
 ]
