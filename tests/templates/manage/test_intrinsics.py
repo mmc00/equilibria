@@ -1,5 +1,5 @@
 """GAMS's ``ncpVUpow`` and ``sigmoid`` in Python, float and Pyomo forms, against
-GAMS 53 on a grid (``data/manage/intrinsics/``: ``grid.gms`` and its recorded
+GAMS 53 on a grid (``data/manage/manage_intrinsics/``: ``grid.gms`` and its recorded
 ``grid.gdx``).
 
 The grid crosses the smoothing band of ``ncpVUpow`` (``|r - s| < mu``), sits on

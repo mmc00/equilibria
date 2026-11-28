@@ -3,7 +3,7 @@
 Two forms of each: a float one (``ncp_vu_pow``, ``sigmoid``: the CONVERT rows,
 ``convert.py``) and a Pyomo one (``ncp_vu_pow_expr``, ``sigmoid_expr``: the
 blocks' rows). Both share the formulas below and match GAMS 53 on the recorded
-grid (``data/manage/intrinsics/``, ``reference("manage_intrinsics", "gams")``)
+grid (``data/manage/manage_intrinsics/``, ``reference("manage_intrinsics", "gams")``)
 to 1e-15; ``tests/templates/manage/test_intrinsics.py`` checks it.
 
 - ``ncpVUpow(r, s, mu)``, the Veelken-Ulbrich smoothed ``min(r, s)``: with

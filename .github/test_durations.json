@@ -4188,5 +4188,6 @@
  "tests/templates/manage/test_factors.py::test_a_rescaled_sumInst_is_caught": 0.41,
  "tests/templates/manage/test_intrinsics.py::test_intrinsics_match_gams": 0.03,
  "tests/templates/manage/test_intrinsics.py::test_sigmoid_turns_to_zero_where_gams_does": 0.01,
- "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_is_a_pyomo_expression_with_three_branches": 0.01
+ "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_is_a_pyomo_expression_with_three_branches": 0.01,
+ "tests/templates/manage/test_factors.py::test_a_sigmoid_kink_removed_is_caught": 0.4
 }
