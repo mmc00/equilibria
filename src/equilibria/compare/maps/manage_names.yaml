@@ -26,8 +26,8 @@ equations:
   - {gams: e_xp, equilibria: e_xp}
   - {gams: e_p, equilibria: e_p}
   - {gams: e_xs, equilibria: e_xs}
-  - {gams: e_facty, why: "pending: Task 6 (factor markets)"}
-  - {gams: e_kapy, why: "pending: Task 6 (factor markets)"}
+  - {gams: e_facty, equilibria: e_facty}
+  - {gams: e_kapy, equilibria: e_kapy}
   - {gams: e_yh, why: "pending: Task 7 (institutions)"}
   - {gams: e_yhDsp, why: "pending: Task 7 (institutions)"}
   - {gams: e_deprate, why: "pending: Task 8 (demography)"}
@@ -117,14 +117,14 @@ equations:
   - {gams: e_pe, equilibria: e_pe}
   - {gams: e_pwe, equilibria: e_pwe}
   - {gams: e_pwm, equilibria: e_pwm}
-  - {gams: e_pxfac_preTax, why: "pending: Task 6 (factor markets)"}
+  - {gams: e_pxfac_preTax, equilibria: e_pxfac_preTax}
   - {gams: e_atCap, why: "pending: Task 8 (capital)"}
   - {gams: e_trent, why: "pending: Task 8 (capital)"}
-  - {gams: e_xfacFp, why: "pending: Task 6 (factor markets)"}
-  - {gams: e_xfmSup, why: "pending: Task 6 (factor markets)"}
-  - {gams: e_pfmSup, why: "pending: Task 6 (factor markets)"}
-  - {gams: e_pfmSupD, why: "pending: Task 6 (factor markets)"}
-  - {gams: e_unemp, why: "pending: Task 6 (factor markets)"}
+  - {gams: e_xfacFp, equilibria: e_xfacFp}
+  - {gams: e_xfmSup, equilibria: e_xfmSup}
+  - {gams: e_pfmSup, equilibria: e_pfmSup}
+  - {gams: e_pfmSupD, equilibria: e_pfmSupD}
+  - {gams: e_unemp, equilibria: e_unemp}
   - {gams: e_trentAvg, why: "pending: Task 8 (capital)"}
   - {gams: e_xpNew, equilibria: e_xpNew}
   - {gams: e_totexp, why: "pending: Task 8 (macro)"}
@@ -185,7 +185,7 @@ variables:
   - {gams: xfac, equilibria: xfac}
   - {gams: pxfac, equilibria: pxfac}
   - {gams: pxfacInd, equilibria: pxfacInd, why: "domain differs: equilibria declares it over fpPar, GAMS over fpNest (the cells of fpPar are the same)"}
-  - {gams: pxfac_preTax, why: "pending: Task 6 (factor markets)"}
+  - {gams: pxfac_preTax, equilibria: pxfac_preTax}
   - {gams: lambdaxfac, equilibria: lambdaxfac}
   - {gams: yieldLnd, equilibria: yieldLnd}
   - {gams: px, equilibria: px}
@@ -196,8 +196,8 @@ variables:
   - {gams: xs, equilibria: xs}
   - {gams: ps, equilibria: ps}
   - {gams: ElecMix, equilibria: ElecMix}
-  - {gams: facty, why: "pending: Task 6 (factor markets)"}
-  - {gams: kapy, why: "pending: Task 6 (factor markets)"}
+  - {gams: facty, equilibria: facty}
+  - {gams: kapy, equilibria: kapy}
   - {gams: yh, why: "pending: Task 7 (institutions)"}
   - {gams: yhDsp, why: "pending: Task 7 (institutions)"}
   - {gams: aps, why: "pending: Task 7 (institutions)"}
@@ -265,9 +265,9 @@ variables:
   - {gams: xm, equilibria: xm}
   - {gams: pwm, equilibria: pwm}
   - {gams: pma, equilibria: pma}
-  - {gams: xfmSup, why: "pending: Task 6 (factor markets)"}
-  - {gams: pfmSup, why: "pending: Task 6 (factor markets)"}
-  - {gams: pfmSupD, why: "pending: Task 6 (factor markets)"}
+  - {gams: xfmSup, equilibria: xfmSup}
+  - {gams: pfmSup, equilibria: pfmSup}
+  - {gams: pfmSupD, equilibria: pfmSupD}
   - {gams: atFmSup, why: "pending: Task 8 (capital)"}
   - {gams: trent, why: "pending: Task 8 (capital)"}
   - {gams: trentAvg, why: "pending: Task 8 (capital)"}
@@ -277,7 +277,7 @@ variables:
   - {gams: kstocke, why: "pending: Task 8 (capital)"}
   - {gams: depr, why: "pending: Task 8 (capital)"}
   - {gams: pop, why: "pending: Task 8 (demography)"}
-  - {gams: unemp, why: "pending: Task 6 (factor markets)"}
+  - {gams: unemp, equilibria: unemp}
   - {gams: deprate, why: "pending: Task 8 (demography)"}
   - {gams: popAge, why: "pending: Task 8 (demography)"}
   - {gams: emiComm, why: "pending: Task 10 (emissions and land)"}

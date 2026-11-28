@@ -21,6 +21,7 @@ from equilibria.core.sets import Set as ESet
 from equilibria.core.variables import Variable
 from equilibria.model import Model
 from equilibria.templates.manage.blocks import (
+    factor_group,
     final_demand_group,
     production_group,
     trade_group,
@@ -43,6 +44,7 @@ GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "production": production_group,
     "trade": trade_group,
     "final_demand": final_demand_group,
+    "factors": factor_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -139,11 +141,49 @@ def _elasticity(
     return cells[key]
 
 
+def _factor_scale(
+    family: str,
+    key: tuple[str, ...],
+    base: Mapping[str, Mapping[tuple[str, ...], float]],
+    params: Mapping[str, Mapping[tuple[str, ...], float]] | None,
+    sets: Mapping[str, tuple[tuple[str, ...], ...]] | None,
+) -> float | None:
+    """The scale of a factor market row (model.inc:1592-1599, 2736-2883, 3578),
+    or None for a row of another group. ``e_xfmSup`` and ``e_pfmSup`` divide by
+    the variable of their branch: ``pfmSup`` for a child of a perfectly mobile
+    parent (:2809), ``xfmSup`` for a perfectly mobile parent (:2849)."""
+    lvl = {k.lower(): v for k, v in base.items()}
+    if family == "e_xfacFp":  # %s1% /max(%minScale%, sum(vp, xfac.l)), no abs
+        return max(MIN_SCALE, lvl["xfac"].get(key, 0.0))
+    if family == "e_unemp":  # %s1% /max(%minScale%, sum(l, xfmSup.l)), :3581
+        assert sets is not None, f"{family}: the scale needs the GAMS sets"
+        labour = {e for (e,) in _set(sets, "l")} & {e for (e,) in _set(sets, "actFmp")}
+        total = sum(lvl["xfmsup"].get((f, f, "sumInst", ""), 0.0) for f in labour)
+        return max(MIN_SCALE, total)
+    if family not in ("e_xfmSup", "e_pfmSup"):
+        return None
+    assert params is not None and sets is not None, f"{family}: needs params, sets"
+    omega = next(v for k, v in params.items() if k.lower() == "p_omegafmp")
+    node, fac, inst, vf = key
+    if family == "e_pfmSup":
+        var = "xfmsup" if omega.get((node, vf), 0.0) == math.inf else "pfmsup"
+    else:
+        parents = [q for c, q, f in _set(sets, "fmNesting") if c == node and f == fac]
+        mobile = any(omega.get((q, vf), 0.0) == math.inf for q in parents)
+        var = "pfmsup" if mobile and node != fac else "xfmsup"
+    return max(MIN_SCALE, abs(lvl[var].get(key, 0.0)))
+
+
+def _set(sets: Mapping[str, tuple], name: str) -> tuple:
+    return next(v for k, v in sets.items() if k.lower() == name.lower())
+
+
 def row_divisor(
     family: str,
     key: tuple[str, ...],
     base: Mapping[str, Mapping[tuple[str, ...], float]],
     params: Mapping[str, Mapping[tuple[str, ...], float]] | None = None,
+    sets: Mapping[str, tuple[tuple[str, ...], ...]] | None = None,
 ) -> float:
     """GAMS's row scale of ``family(key)`` (GAMS key, vintage included): the
     2014 level of the variable its ``s()`` names, at least 1e-3
@@ -157,6 +197,9 @@ def row_divisor(
         return max(MIN_SCALE, base["chiP"].get(key, 0.0) * base["p"].get(key, 0.0))
     if family in UNSCALED:
         return 1.0
+    factor = _factor_scale(family, key, base, params, sets)
+    if factor is not None:
+        return factor
     if family in CDE_SCALED:
         return max(CDE_MIN_SCALE, base[CDE_SCALED[family]].get(key, 0.0))
     if family in INFINITE_SCALE:
@@ -201,6 +244,11 @@ def row_divisor(
         "e_pxak": ("pxak", key),
         "e_xaoa": ("xa", key),
         "e_yf": ("yf", key),
+        # factor markets (model.inc:1592-1599, 2877, 3116)
+        "e_pfmSupD": ("pfmSup", key),
+        "e_pxfac_preTax": ("pxfac", key),
+        "e_facty": ("facty", key),
+        "e_kapy": ("kapy", key),
     }[family]
     return max(MIN_SCALE, abs(base.get(var, {}).get(cell, 0.0)))
 
@@ -210,14 +258,17 @@ def gams_rows(
     families: Iterable[str],
     base: Mapping[str, Mapping[tuple[str, ...], float]],
     params: Mapping[str, Mapping[tuple[str, ...], float]] | None = None,
+    sets: Mapping[str, tuple[tuple[str, ...], ...]] | None = None,
 ) -> dict[str, dict[tuple[str, ...], float]]:
     """``{family: {GAMS key: residual / GAMS's row scale}}``."""
     out: dict[str, dict[tuple[str, ...], float]] = {}
     for fam, rows in block_residuals(pm, families).items():
         out[fam] = {}
         for key, r in rows.items():
-            gkey = gams_key(fam, tuple(str(k) for k in key))
-            out[fam][gkey] = r / row_divisor(fam, gkey, base, params)
+            # a scalar row (e_kapy) is Pyomo's index None, GAMS's ()
+            plain = () if key == (None,) else tuple(str(k) for k in key)
+            gkey = gams_key(fam, plain)
+            out[fam][gkey] = r / row_divisor(fam, gkey, base, params, sets)
     return out
 
 
