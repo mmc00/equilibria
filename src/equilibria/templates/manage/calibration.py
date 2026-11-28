@@ -11,13 +11,15 @@ elements. It computes nothing that GAMS computed.
 - ``t0``: the 2014 levels an equation reads as numbers (``x.l(t0)``), as the
   parameters ``<var>_t0`` (design, "Periods and recipe").
 - ``lag``: the levels of the year before (``x.l(t-1)``), as fixed variables
-  ``<var>_lag``. No production row reads one.
+  ``<var>_lag`` (``LAGGED``): the debt rows read them. In the one-year run the
+  year before is the base, so they are its levels.
 
 One vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
 ``new``, ``ifVint = 0``). Python drops that index everywhere (``domains_of``) and
 ``gams_key`` puts it back to compare a row with GAMS's. Today this holds the
 production group (design, group A) and the make matrix and trade (groups B and
-C) and final demand (group D); later groups add their names.
+C), final demand (group D), factor markets (group I) and the institutions,
+government, funds and debt (groups E, F, G); later groups add their names.
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ SOLVE_YEAR = "2015"
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
 SETS: tuple[str, ...] = (
     "fpNest", "fpPar", "a", "i", "aa", "em", "aagr", "n", "kNest", "oa", "h", "f",
-    "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts",
+    "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts", "entr", "g",
 )  # fmt: skip
 
 # GAMS's domain of each variable the groups declare or read ("v": the vintage,
@@ -125,7 +127,127 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "pgdpmp": (),
     "pop": ("cohorts",),
     "tFac": ("a", "fpNest"),
+    # E. institutions (model.inc:304-322, 376-393, 453)
+    "yh": ("h",),
+    "yhDsp": ("h",),
+    "savh": ("h",),
+    "pindh": ("h",),
+    "aps": ("h",),
+    "totTr": ("inst",),
+    "entrY": ("entr",),
+    "savEntr": ("entr",),
+    "transfers": ("inst", "inst"),
+    "xfmSupUpdateFac": ("fmAll", "instTot"),
+    "corrFac": ("fpNest",),
+    "chims": (),
+    "chiTotTr": ("inst",),
+    "chiTr": ("inst", "inst"),
+    "chiTaxRedist": ("inst",),
+    "YTaxRedist": (),
+    "rowtransfers": ("inst",),
+    # F. government (model.inc:356-374, 567-659)
+    "yg": ("g",),
+    "ygTot": (),
+    "ygov": (),
+    "gtax": (),
+    "ygPit": ("h",),
+    "ygCit": ("entr",),
+    "ygPaf": ("i",),
+    "primaryBalance": (),
+    "fiscalBalance": (),
+    "govBalance": (),
+    "rgovBalance": (),
+    "dgovtax": (),
+    "tPIT": ("h",),
+    "tCIT": ("entr",),
+    "tPIT0": ("h",),
+    "tPITD0": (),
+    "tPITD1": ("h",),
+    "tDr": (),
+    "tPITM0": (),
+    "tPITM1": ("h",),
+    "tmAll": (),
+    "tCIT0": ("entr",),
+    "tCITD0": (),
+    "tCITD1": ("entr",),
+    "tCITM0": (),
+    "tCITM1": ("entr",),
+    "tVat0": ("i", "n"),
+    "tVatD0": (),
+    "tVatD1": ("i",),
+    "tVatD2": ("n",),
+    "tVatM0": (),
+    "tVatM1": ("i",),
+    "tVatM2": ("n",),
+    "tPaf0": ("i", "aa"),
+    "tPafD0": (),
+    "tPafD1": ("i",),
+    "tPafD2": ("aa",),
+    "tPafM0": (),
+    "tPafM1": ("i",),
+    "tPafM2": ("aa",),
+    # G. funds and debt (model.inc:310-334)
+    "FundT": (),
+    "FundP": (),
+    "FundG": (),
+    "FundF": (),
+    "FundPrice": (),
+    "FundPriceD": (),
+    "interest": (),
+    "debtNew": ("inst",),
+    "debtStk": ("inst",),
+    "debtStkT": (),
+    "debtGDP": (),
+    "debtPay": ("inst",),
+    "debtInterest": ("inst",),
+    "debtPrincipal": ("inst",),
+    "avgDebtInt": ("inst",),
+    "debtNewT": (),
+    "chiFundG": (),
+    "riskPrem": ("inst",),
+    "rDebtStk": ("inst",),
+    "rDebtStkT": (),
+    # read by groups E-G, declared by later groups (H, J; model.inc:297, 341, 528)
+    "rore": (),
+    "rgdpmp": (),
+    "gdpmp": (),
+    "mdelst": ("i",),
 }
+
+# The variables groups E, F and G declare (ADR-0005: each once). Each is free
+# where GAMS leaves it free in the solve year and fixed at its level elsewhere
+# (``<var>_free``, from ``data.fixed``): the rate rows' pins, the instruments
+# (rowtransfers, chiTr, the tax shifters...) and the cells no row defines.
+INSTITUTION_VARIABLES: tuple[str, ...] = (
+    # E
+    "yh", "yhDsp", "savh", "pindh", "aps", "totTr", "xfd", "entrY", "savEntr",
+    "transfers", "xfmSupUpdateFac", "corrFac", "chims", "chiTotTr", "chiTr",
+    "chiTaxRedist", "YTaxRedist", "rowtransfers",
+    # F
+    "yg", "ygTot", "ygov", "gtax", "ygPit", "ygCit", "ygPaf", "primaryBalance",
+    "fiscalBalance", "govBalance", "rgovBalance", "dgovtax", "tPIT", "tCIT",
+    "tVat", "tImp", "tExp", "tFac", "tPrd", "tpsb", "tPhn",
+    "tPIT0", "tPITD0", "tPITD1", "tDr", "tPITM0", "tPITM1", "tmAll",
+    "tCIT0", "tCITD0", "tCITD1", "tCITM0", "tCITM1",
+    "tVat0", "tVatD0", "tVatD1", "tVatD2", "tVatM0", "tVatM1", "tVatM2",
+    "tPaf0", "tPafD0", "tPafD1", "tPafD2", "tPafM0", "tPafM1", "tPafM2",
+    # G
+    "FundT", "FundP", "FundG", "FundF", "FundPrice", "FundPriceD", "interest",
+    "debtNew", "debtStk", "debtStkT", "debtGDP", "debtPay", "debtInterest",
+    "debtPrincipal", "avgDebtInt", "debtNewT", "chiFundG", "riskPrem", "rDebtStk",
+    "rDebtStkT",
+)  # fmt: skip
+
+# The levels of the year before (``x.l(t-1)``) the rows of groups E-G read,
+# as the fixed variables ``<var>_lag``: the debt stock (e_DebtStk,
+# e_debtPrincipal, model.inc:2101, 2131), the history of new debt
+# (e_avgDebtInt, :2135-2143), last year's government income (the smoothing of
+# e_interest, :2079) and the sign of last year's rate (the rate rows,
+# :2618-2638).
+LAGGED: tuple[str, ...] = (
+    "debtStk", "debtNew", "interest", "riskPrem", "rDebtStk", "ygov", "tPIT",
+    "tCIT", "tVat", "tPaf",
+)  # fmt: skip
 
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
 # one of these is the same in 2014 and 2015 in GHA, which ``_check_year_free``
@@ -177,7 +299,22 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_epsFmA": ("fmAll", "actFmp", "v"),
     "p_gammaFmp": ("fmAll", "actFmp", "instTot", "v", "t"),
     "p_chiFac": ("inst", "actFmp", "t"),
+    # E-G. institutions, funds (model.inc:1629-1650, 1909, 1961-1979, 2085)
+    "p_aSav": ("h", "t"),
+    "p_omegaSav": ("h",),
+    "p_aSavEntr": ("entr", "t"),
+    "p_omegaSavEntr": ("entr",),
+    "p_aFundG": ("t",),
+    "p_omegaFund": ("t",),
+    "p_sigmaFInt": (),
+    "p_chiDebtNew": ("inst", "t"),
 }
+
+# Parameters read at the solve year: the 2015 rows read them there and they
+# differ from 2014. ``p_gammaFundF`` is assigned at t0 only (inical.inc:1751;
+# reBench.inc:99-103 is commented out), so its 2015 value is 0: the e_FundF
+# mystery (blocks/funds.py).
+SOLVE_YEAR_PARAMETERS: dict[str, tuple[str, ...]] = {"p_gammaFundF": ("t",)}
 
 # parameters with cells outside the domains above, which no row reads:
 # p_sigmaXFac is also given for nodes that are no parent, p_gammaFmp for the
@@ -224,6 +361,16 @@ INDICATORS: dict[str, tuple[str, ...]] = {
     "fmPar": ("fmAll",),
     "fmA": ("fmAll",),
     "isAdditiveCet": ("fmAll",),
+    # E-G. institutions
+    "instfd": ("inst",),
+    "instf": ("inst",),
+    "instd": ("inst",),
+    "gov": ("inst",),
+    "row": ("inst",),
+    "dinst": ("inst",),
+    "natres": ("fpNest",),
+    "actLnd": ("fpNest",),
+    "ginv": ("oa",),
 }
 
 # Equation families GAMS indexes by the vintage, as the last index
@@ -647,6 +794,79 @@ def _check_demand_rows(
         raise ValueError(f"p_af has edges outside map_i_knest: {stray[:3]}")
 
 
+def _check_institution_rows(
+    data: ManageData,
+    params: Mapping[str, Cells],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+) -> None:
+    """What ``ManageIncome``, ``ManageGovernment`` and ``ManageFunds`` leave out
+    must be off in the data: ``mapInst`` other than the identity (the rows
+    sum over it as one), the markups and R&D spending of e_entrY
+    (model.inc:1902-1904), the fiscal rule of e_govTr (:1840), the adaptive
+    investment of e_primaryBalance (:1862), a forward-looking debt stock
+    (e_DebtStk, :2101), a free tax rate whose rate row is not written (e_tImp,
+    e_tExp, e_tFac, e_tPrd, e_tpsb, e_tPhn, :2580-2610), and a non-positive
+    weight in e_avgDebtInt (its ``max(0, .)`` is written as the identity)."""
+    inst = {e for (e,) in gdx_sets["inst"]}
+    pairs = set(gdx_sets["mapinst"])
+    if pairs != {(e, e) for e in inst}:
+        raise NotImplementedError(
+            f"mapInst is not the identity on inst ({sorted(pairs)[:3]}): the "
+            "institution rows sum over it as one"
+        )
+    for name in ("p_markup", "p_chiFdRD"):
+        if any(params.get(name.lower(), {}).values()):
+            raise NotImplementedError(
+                f"{name} is not empty: e_entrY's markups and R&D are not written"
+            )
+    resp = params.get("iffiscalresp", {}).get((), 0.0)
+    if resp != 0:
+        raise NotImplementedError(
+            f"ifFiscalResp = {resp}: e_govTr's fiscal rule is not written"
+        )
+    if gdx_sets.get("map_adpinv"):
+        raise NotImplementedError("map_adpInv is not empty: adaptive investment")
+    if (BASE_YEAR,) in set(gdx_sets["tnext"]):
+        raise NotImplementedError(
+            f"{BASE_YEAR} is in tNext: e_DebtStk's forward-looking stock is not written"
+        )
+    base, fixed = _lower(data.base), _lower(data.fixed)
+    for name in ("tImp", "tExp", "tFac", "tPrd", "tpsb", "tPhn"):
+        cells = fixed.get(name.lower(), {})
+        free = sorted(
+            k for k in base.get(name.lower(), {}) if (*k, SOLVE_YEAR) not in cells
+        )
+        if free:
+            raise NotImplementedError(
+                f"{name}{free[0]} is free in {SOLVE_YEAR}: its rate row is not written"
+            )
+    rate = base.get("rdebtstk", {})
+    for (i,) in gdx_sets["instfd"]:
+        weight = (base.get("debtnew", {}).get((i,), 0.0) + 1e-10) * (
+            1 - rate.get((i,), 0.0)
+        )
+        if weight <= 0:
+            raise NotImplementedError(
+                f"e_avgDebtInt({i}): weight {weight} <= 0, max(0, .) is not written"
+            )
+
+
+def _free_cells(
+    data: ManageData, name: str, sets: Mapping[str, tuple[str, ...]]
+) -> np.ndarray:
+    """1 where variable ``name`` is free in the solve year: every cell but those
+    ``data.fixed`` holds at ``SOLVE_YEAR`` (``lo == up``)."""
+    dom = domains_of(name)
+    out = np.ones(tuple(len(sets[d]) for d in dom))
+    cells = {
+        k[:-1]: 0.0
+        for k in _lower(data.fixed).get(name.lower(), {})
+        if k[-1] == SOLVE_YEAR
+    }
+    fixed = _array(dict.fromkeys(cells, 1.0), dom, sets, what=name, strict=False)
+    return out - fixed
+
+
 def calibrate(data: ManageData) -> Calibration:
     """The arrays of the production, make matrix, trade and final demand
     groups, from GAMS's calibration."""
@@ -654,6 +874,9 @@ def calibrate(data: ManageData) -> Calibration:
     _check_switches(params, gdx_sets)
     _check_year_free(params)
     sets = {s: tuple(e for (e,) in gdx_sets[s.lower()]) for s in SETS}
+    # alias(inst, instp): a row over two institutions needs a second set name,
+    # the Pyomo backend names an equation's index sets by domain
+    sets["instp"] = sets["inst"]
 
     values: dict[str, Any] = {}
     for name, dom in PARAMETERS.items():
@@ -704,8 +927,26 @@ def calibrate(data: ManageData) -> Calibration:
         cells = dict.fromkeys(gdx_sets[name.lower()], 1.0)
         values[name] = _array(cells, dom, sets, what=name, strict=False)
 
+    # E-G. institutions, government, funds and debt
+    _check_institution_rows(data, params, gdx_sets)
+    for name, dom in SOLVE_YEAR_PARAMETERS.items():
+        values[name] = _array(
+            params.get(name.lower(), {}), dom, sets, what=name, year=SOLVE_YEAR
+        )
+    sam_inst = {
+        key: 1.0
+        for key, v in params["sam"].items()
+        if v != 0 and key[0] in sets["inst"] and key[1] in sets["inst"]
+    }
+    values["sam_inst"] = _array(sam_inst, ("inst", "inst"), sets, what="sam")
+    for name in INSTITUTION_VARIABLES:
+        values[f"{name}_free"] = _free_cells(data, name, sets)
+
     base = to_arrays(data.base, sets)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
     # the 2014 levels the factor rows read (model.inc:2751-2883: xfmSup.l(t0)...)
     t0 |= {f"{v}_t0": base[v] for v in ("xfmSup", "pfmSup", "pfmSupD")}
-    return Calibration(sets=sets, values=values, base=base, t0=t0)
+    # ... and the funds rows (model.inc:1961-1982, 2070: interest.l(t0)...)
+    t0 |= {f"{v}_t0": base[v] for v in ("interest", "rore", "rgdpmp")}
+    lag = {f"{v}_lag": base[v] for v in LAGGED}
+    return Calibration(sets=sets, values=values, base=base, lag=lag, t0=t0)
