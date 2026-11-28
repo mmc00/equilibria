@@ -20,7 +20,11 @@ from equilibria.blocks.base import Block
 from equilibria.core.sets import Set as ESet
 from equilibria.core.variables import Variable
 from equilibria.model import Model
-from equilibria.templates.manage.blocks import production_group, trade_group
+from equilibria.templates.manage.blocks import (
+    final_demand_group,
+    production_group,
+    trade_group,
+)
 from equilibria.templates.manage.calibration import (
     Calibration,
     domains_of,
@@ -38,6 +42,7 @@ from equilibria.templates.manage.residuals import block_residuals
 GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "production": production_group,
     "trade": trade_group,
+    "final_demand": final_demand_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -108,8 +113,13 @@ def put_levels(pm: Any, cal: Calibration, arrays: Mapping[str, np.ndarray]) -> N
             cell.set_value(float(arr[pos]), skip_validation=True)
 
 
-# rows GAMS does not scale (model.inc:1582, 2704, 2711-2712, 2718-2719)
-UNSCALED = frozenset({"e_ElecMix", "e_pe"})
+# rows GAMS does not scale (model.inc:1582, 2704, 2711-2712, 2718-2719,
+# 2244-2257)
+UNSCALED = frozenset({"e_ElecMix", "e_pe", "e_uh", "e_mmuh", "e_xakShr"})
+
+# rows scaled by %s1% /max(1e-5, x.l(t-1)*%scaleMult%), no abs (model.inc:2216-2232)
+CDE_SCALED = {"e_cdeInt": "cdeInt", "e_consScale": "consScale"}
+CDE_MIN_SCALE = 1e-5
 
 # rows whose s() names another variable when the elasticity of the good is
 # +Inf (model.inc:2668, 2679, 2689, 2711): {family: (elasticity, variable)}
@@ -147,6 +157,8 @@ def row_divisor(
         return max(MIN_SCALE, base["chiP"].get(key, 0.0) * base["p"].get(key, 0.0))
     if family in UNSCALED:
         return 1.0
+    if family in CDE_SCALED:
+        return max(CDE_MIN_SCALE, base[CDE_SCALED[family]].get(key, 0.0))
     if family in INFINITE_SCALE:
         assert params is not None, f"{family}: the scale needs the GAMS params"
         elasticity, other = INFINITE_SCALE[family]
@@ -180,6 +192,15 @@ def row_divisor(
         "e_eds": ("xe", key),
         "e_ps": ("ps", key),
         "e_pwe": ("xe", key),
+        # final demand (model.inc:2238-2435)
+        "e_xakh": ("xak", key),
+        "e_pfh": ("pf", key),
+        "e_xakf": ("xak", key),
+        "e_pf": ("pf", key),
+        "e_xak": ("xak", key),
+        "e_pxak": ("pxak", key),
+        "e_xaoa": ("xa", key),
+        "e_yf": ("yf", key),
     }[family]
     return max(MIN_SCALE, abs(base.get(var, {}).get(cell, 0.0)))
 
