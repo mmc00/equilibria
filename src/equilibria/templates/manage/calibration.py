@@ -16,7 +16,8 @@ elements. It computes nothing that GAMS computed.
 One vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
 ``new``, ``ifVint = 0``). Python drops that index everywhere (``domains_of``) and
 ``gams_key`` puts it back to compare a row with GAMS's. Today this holds the
-production group (design, group A); later groups add their names.
+production group (design, group A) and the make matrix and trade (groups B and
+C) and final demand (group D); later groups add their names.
 """
 
 from __future__ import annotations
@@ -33,7 +34,9 @@ SOLVE_YEAR = "2015"
 
 # The model's sets, by the name the blocks use (model.inc's spelling); the GDX
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
-SETS: tuple[str, ...] = ("fpNest", "fpPar", "a", "i", "aa", "em", "aagr")
+SETS: tuple[str, ...] = (
+    "fpNest", "fpPar", "a", "i", "aa", "em", "aagr", "n", "kNest", "oa", "h", "f",
+)  # fmt: skip
 
 # GAMS's domain of each variable the groups declare or read ("v": the vintage,
 # dropped; model.inc:272-624). pxfacInd is declared over fpNest in GAMS and
@@ -66,6 +69,47 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "chixFacFP": (),
     "chixFacNRG": (),
     "chixFacAgr": ("aagr", "fpNest"),
+    # B. make matrix (model.inc:285-298, 683)
+    "x": ("a", "i"),
+    "p": ("a", "i"),
+    "chiP": ("a", "i"),
+    "ps": ("i",),
+    "ElecMix": ("a", "i"),
+    # C. trade (model.inc:296-297, 421-444, 601-666)
+    "xat": ("i",),
+    "pa": ("i",),
+    "xd": ("i",),
+    "pd": ("i",),
+    "pda": ("i",),
+    "xe": ("i",),
+    "pe": ("i",),
+    "pwe": ("i",),
+    "xm": ("i",),
+    "pwm": ("i",),
+    "pma": ("i",),
+    "tPaf": ("i", "aa"),
+    "er": (),
+    "tImp": ("i",),
+    "tExp": ("i",),
+    "tVat": ("i", "n"),
+    "tmg": ("i", "n"),
+    "pmarg": ("i",),
+    "delst": ("i",),
+    "pweROW": ("i",),
+    "pwmROW": ("i",),
+    # D. final demand (model.inc:127-145, 318-345, 550-551)
+    "xak": ("oa", "kNest"),
+    "pxak": ("oa", "kNest"),
+    "lambdaOa": ("oa", "i", "kNest"),
+    "cdeInt": ("h", "kNest"),
+    "consScale": ("h",),
+    "uh": ("h",),
+    "mmuh": ("h",),
+    "xakShr": ("oa", "kNest"),
+    "hpop": ("h",),
+    "yf": ("oa",),
+    "xfd": ("oa",),
+    "pf": ("oa",),
 }
 
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
@@ -78,6 +122,48 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_as": ("a", "i", "t"),
     "p_rhoEmiXP": ("em", "a"),
     "p_phiEmiXP": ("em", "a", "t"),
+    # B. make matrix
+    "p_ap": ("a", "i", "t"),
+    "p_gammaP": ("a", "i", "t"),
+    "p_omegaP": ("a",),
+    "p_sigmaS": ("i",),
+    "p_chiPs": ("i",),
+    # C. trade
+    "p_ad": ("i", "t"),
+    "p_am": ("i", "t"),
+    "p_gammaMd": ("i", "t"),
+    "p_gammaMm": ("i", "t"),
+    "p_sigmaM": ("i",),
+    "p_gd": ("i", "t"),
+    "p_ge": ("i", "t"),
+    "p_gammaXd": ("i", "t"),
+    "p_gammaXe": ("i", "t"),
+    "p_omegaX": ("i",),
+    "p_chiPMa": ("i",),
+    "p_chiPDa": ("i",),
+    "p_chiPD": ("i",),
+    "p_chiPE": ("i",),
+    "p_chiPWE": ("i",),
+    "p_gammaPWE": ("i", "t"),
+    "p_etaE": ("i",),
+    "p_chiE": ("i", "t"),
+    "p_omegaM": ("i",),
+    # D. final demand
+    "p_afk": ("oa", "kNest", "kNest", "t"),
+    "p_af": ("oa", "i", "kNest", "t"),
+    "p_sigmaC": ("oa", "kNest"),
+    "p_akf": ("oa", "kNest", "t"),
+    "p_sigmaF": ("f",),
+    "p_pafini": ("i", "h"),
+    "p_yf0": ("oa", "t"),
+}
+
+# Variables GAMS holds fixed in the solve (bh, eh: the CDE's parameters,
+# calCDE.inc), read as parameters at the base year (``_fixed_parameters``
+# checks that every cell is fixed and the same in both years).
+FIXED_PARAMETERS: dict[str, tuple[str, ...]] = {
+    "bh": ("h", "kNest", "t"),
+    "eh": ("h", "kNest", "t"),
 }
 
 # GAMS sets a block reads as 0/1 arrays: name in the GDX -> the domain here.
@@ -94,6 +180,20 @@ INDICATORS: dict[str, tuple[str, ...]] = {
     "actHa": ("fpNest",),
     "mapAagr": ("aagr", "a"),
     "emiFlag": ("em", "aa"),
+    "iDom": ("i",),
+    "iImp": ("i",),
+    "iArm": ("i",),
+    "iExp": ("i",),
+    "iAct": ("i",),
+    "aaIn": ("aa",),
+    "aElec": ("a",),
+    "iElec": ("i",),
+    # D. final demand
+    "akFact": ("oa", "kNest"),
+    "consCont": ("oa", "kNest"),
+    "xakAct": ("oa", "kNest"),
+    "topKNest": ("kNest",),
+    "map_i_knest": ("i", "kNest"),
 }
 
 # Equation families GAMS indexes by the vintage, as the last index
@@ -200,6 +300,17 @@ def _check_switches(
             raise NotImplementedError(f"{name} is not empty: the twist is not written")
     if any(params.get("p_markupnoncomp", {}).values()):
         raise NotImplementedError("p_markUpNonComp is not written (model.inc:1300)")
+    # the additive CES/CET of the make matrix and trade (model.inc:1544-1575,
+    # 2519-2551, 2660-2700) and the emission taxes in agent prices (:2647)
+    if sets.get("addcest"):
+        raise NotImplementedError(
+            "addCest is not empty: the additive CES is not written"
+        )
+    has_emi = params.get("hasemit", {}).get((), 0.0)
+    if has_emi != 0:
+        raise NotImplementedError(
+            f"hasEmiT = {has_emi}: e_paf's emission term is not written"
+        )
 
 
 def _fixed(data: ManageData, name: str, key: tuple[str, ...]) -> bool:
@@ -311,8 +422,156 @@ def _check_tree_rows(
             )
 
 
+def _check_trade_rows(
+    values: Mapping[str, np.ndarray], sets: Mapping[str, tuple[str, ...]]
+) -> None:
+    """``ArmingtonDual`` and ``CETDual`` write a row where a share is non-zero;
+    GAMS writes ``e_xdd`` over ``iDom``, ``e_xm`` over ``iImp``, ``e_xat`` and
+    ``e_pa`` over ``iArm`` (model.inc:2512-2535), ``e_xds`` over ``iDom``,
+    ``e_eds`` over ``iExp`` and ``e_ps`` over ``iAct`` (:2660-2682). The two
+    must give the same rows."""
+    goods = sets["i"]
+
+    def where(arr: np.ndarray) -> set[str]:
+        return {goods[k] for k in np.nonzero(arr)[0]}
+
+    pairs = (
+        ("p_ad", where(values["p_ad"]), "iDom"),
+        ("p_am", where(values["p_am"]), "iImp"),
+        ("p_ad or p_am", where(values["p_ad"]) | where(values["p_am"]), "iArm"),
+        ("p_gd", where(values["p_gd"]), "iDom"),
+        ("p_ge", where(values["p_ge"]), "iExp"),
+        ("p_gd or p_ge", where(values["p_gd"]) | where(values["p_ge"]), "iAct"),
+    )
+    for share, ours, gams_set in pairs:
+        gams = where(values[gams_set])
+        if ours != gams:
+            raise ValueError(
+                f"{share} is non-zero on goods other than {gams_set}: "
+                f"{sorted(ours - gams)} extra, {sorted(gams - ours)} missing"
+            )
+
+
+def _agent_cells(
+    params: Mapping[str, Cells], sets: Mapping[str, tuple[str, ...]], values: Mapping
+) -> np.ndarray:
+    """1 on the rows of ``e_paf`` and the terms of ``e_xat``: ``iArm(i)``,
+    ``aaIn(aa)`` and ``sam(i,aa)`` non-zero (model.inc:2513, 2644)."""
+    goods, agents = sets["i"], sets["aa"]
+    arm = {goods[k] for k in np.nonzero(values["iArm"])[0]}
+    inside = {agents[k] for k in np.nonzero(values["aaIn"])[0]}
+    cells = {
+        key: 1.0
+        for key, v in params["sam"].items()
+        if v != 0 and key[0] in arm and key[1] in inside
+    }
+    return _array(cells, ("i", "aa"), sets, what="sam")
+
+
+def _rate_free(data: ManageData, cells: np.ndarray, sets: Mapping) -> np.ndarray:
+    """1 where ``tPaf`` is free in the solve year, on the rows of ``e_paf``
+    (iterloop.inc fixes every rate but those of the goods GHA does not
+    produce, which ``e_tPaf`` defines)."""
+    goods, agents = sets["i"], sets["aa"]
+    out = np.zeros_like(cells)
+    for k, j in zip(*np.nonzero(cells), strict=True):
+        if not _fixed(data, "tPaf", (goods[k], agents[j])):
+            out[k, j] = 1.0
+    return out
+
+
+def _fixed_parameters(
+    data: ManageData, sets: Mapping[str, tuple[str, ...]]
+) -> dict[str, np.ndarray]:
+    """``FIXED_PARAMETERS`` as arrays at ``BASE_YEAR``: every cell must be fixed
+    in both years, at the same level (the solve reads them as constants)."""
+    fixed, base = _lower(data.fixed), _lower(data.base)
+    out: dict[str, np.ndarray] = {}
+    for name, dom in FIXED_PARAMETERS.items():
+        cells = fixed.get(name.lower(), {})
+        for key in base.get(name.lower(), {}):
+            years = [cells.get((*key, y)) for y in (BASE_YEAR, SOLVE_YEAR)]
+            if None in years or years[0] != years[1]:
+                raise ValueError(
+                    f"{name}{key}: not fixed at one level in {BASE_YEAR} and "
+                    f"{SOLVE_YEAR} ({years}); the blocks read it as a parameter"
+                )
+        out[name] = _array(cells, dom, sets, what=name, year=BASE_YEAR)
+    return out
+
+
+def _check_energy_shifter(data: ManageData) -> None:
+    """The demand tree does not write ``(1 + lambdaNRG(t)) $ e(i)``
+    (model.inc:2321, 2343): it must be fixed at 0 in both years."""
+    cells = _lower(data.fixed).get("lambdanrg", {})
+    for year in (BASE_YEAR, SOLVE_YEAR):
+        if cells.get((year,)) != 0.0:
+            raise NotImplementedError(
+                f"lambdaNRG({year}) = {cells.get((year,))} (fixed at 0 is written): "
+                "the energy shifter of the demand tree is not written"
+            )
+
+
+def _cells(arr: np.ndarray, *labels: tuple[str, ...]) -> set[tuple[str, ...]]:
+    return {
+        tuple(lab[i] for lab, i in zip(labels, pos, strict=True))
+        for pos in zip(*np.nonzero(arr), strict=True)
+    }
+
+
+def _check_demand_rows(
+    values: Mapping[str, np.ndarray],
+    sets: Mapping[str, tuple[str, ...]],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+) -> None:
+    """The demand tree (``CESTree``) writes ``e_xak`` where a nest share
+    ``p_afk`` is non-zero, ``e_xaoa`` where a good share ``p_af`` is, and
+    ``e_pxak`` where a nest has a child; GAMS writes them over ``consCont``,
+    ``xaact`` and ``xakAct`` (model.inc:2303, 2315, 2335), with the terms of
+    ``e_xaoa`` over ``map_i_knest``. ``CDEDemand`` writes ``e_xakShr`` over
+    ``akFact``, GAMS over ``xakAct`` x ``topKNest`` (:2256). Each pair must give
+    the same rows, extra and missing."""
+    owners, nests, goods = sets["oa"], sets["kNest"], sets["i"]
+    afk, af = values["p_afk"], values["p_af"]
+    top = {k for (k,) in gdx_sets["topknest"]}
+    live = set(gdx_sets["xakact"])
+    leaves = _cells((af != 0).any(axis=2), owners, goods)
+    ours = {
+        "e_xak": _cells((afk != 0).any(axis=2), owners, nests),
+        "e_xaoa": {(i, o) for o, i in leaves},
+        "e_pxak": _cells((afk != 0).any(axis=1), owners, nests)
+        | _cells((af != 0).any(axis=1), owners, nests),
+        "e_xakShr": _cells(values["akFact"], owners, nests),
+    }
+    gams = {
+        "e_xak": set(gdx_sets["conscont"]),
+        "e_xaoa": {(i, o) for i, o in gdx_sets["xaact"] if o in owners},
+        "e_pxak": live,
+        "e_xakShr": {(o, k) for o, k in live if k in top},
+    }
+    source = {
+        "e_xak": ("non-zero p_afk", "consCont"),
+        "e_xaoa": ("non-zero p_af", "xaact"),
+        "e_pxak": ("a nest with a child", "xakAct"),
+        "e_xakShr": ("akFact", "xakAct x topKNest"),
+    }
+    for fam, cells in ours.items():
+        if cells != gams[fam]:
+            extra, missing = sorted(cells - gams[fam]), sorted(gams[fam] - cells)
+            ref, theirs = source[fam]
+            raise ValueError(
+                f"{fam}: the blocks' rows ({ref}) differ from GAMS's ({theirs}): "
+                f"{len(extra)} extra {extra[:3]}, {len(missing)} missing {missing[:3]}"
+            )
+    edges = {(i, k) for _o, i, k in _cells(af, owners, goods, nests)}
+    stray = sorted(edges - set(gdx_sets["map_i_knest"]))
+    if stray:
+        raise ValueError(f"p_af has edges outside map_i_knest: {stray[:3]}")
+
+
 def calibrate(data: ManageData) -> Calibration:
-    """The arrays of the production group, from GAMS's calibration."""
+    """The arrays of the production, make matrix, trade and final demand
+    groups, from GAMS's calibration."""
     gdx_sets, params = _lower(data.sets), _lower(data.params)
     _check_switches(params, gdx_sets)
     _check_year_free(params)
@@ -341,7 +600,25 @@ def calibrate(data: ManageData) -> Calibration:
     values["sam"] = _array(sam_ia, ("i", "a"), sets, what="sam")
     _check_tree_rows(values, sets, gdx_sets)
     values["lambdaxfac_free"] = _lambda_free(data, sets, gdx_sets)
+    _check_trade_rows(values, sets)
+    values["sam_aa"] = _agent_cells(params, sets, values)
+    values["tPaf_free"] = _rate_free(data, values["sam_aa"], sets)
+    # D. final demand: xaact over the final demanders (model.inc:2335), sam(i,h)
+    # (the sum of e_pfh, :2261), bh and eh (fixed variables)
+    values["xaact"] = _array(
+        dict.fromkeys(gdx_sets["xaact"], 1.0), ("i", "oa"), sets, what="xaact",
+        strict=False,
+    )  # fmt: skip
+    sam_ih = {
+        key: 1.0
+        for key, v in params["sam"].items()
+        if v != 0 and key[0] in sets["i"] and key[1] in sets["h"]
+    }
+    values["sam_h"] = _array(sam_ih, ("i", "h"), sets, what="sam")
+    _check_energy_shifter(data)
+    _check_demand_rows(values, sets, gdx_sets)
+    values |= _fixed_parameters(data, sets)
 
     base = to_arrays(data.base, sets)
-    t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"]}
+    t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
     return Calibration(sets=sets, values=values, base=base, t0=t0)
