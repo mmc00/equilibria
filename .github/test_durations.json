@@ -4153,5 +4153,11 @@
  "tests/blocks/test_cet_dual.py::test_cet_dual_rows_and_base": 0.01,
  "tests/blocks/test_cet_dual.py::test_cet_dual_infinite": 0.01,
  "tests/blocks/test_cet_dual.py::test_cet_dual_keeps_the_value_identity_off_the_base": 0.01,
- "tests/blocks/test_armington_dual.py::test_armington_dual_rejects_a_unit_elasticity": 0.01
+ "tests/blocks/test_armington_dual.py::test_armington_dual_rejects_a_unit_elasticity": 0.01,
+ "tests/blocks/test_agent_prices.py::test_agent_prices_row_holds_at_the_formula": 0.01,
+ "tests/blocks/test_agent_prices.py::test_agent_prices_row_moves_with_a_rate": 0.01,
+ "tests/blocks/test_agent_prices.py::test_agent_prices_fix_the_rates_outside_rate_free": 0.01,
+ "tests/blocks/test_agent_prices.py::test_agent_prices_rate_free_needs_a_start": 0.01,
+ "tests/templates/manage/test_trade.py::test_finite_supply_elasticity_is_not_written": 0.01,
+ "tests/templates/manage/test_trade.py::test_finite_import_elasticity_is_not_written": 0.01
 }
