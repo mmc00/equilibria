@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import numpy as np
 import pyomo.environ as pyo
 import pytest
 
@@ -90,3 +91,12 @@ def test_ncp_vu_pow_expr_is_a_pyomo_expression_with_three_branches() -> None:
     r.set_value(2.0)
     assert pyo.value(expr) == 1.0 + 3e-7  # t >= mu: s
     assert inside == pytest.approx(ncp_vu_pow(1.0, 1.0 + 0.3e-7, 1e-7), abs=1e-16)
+
+
+def test_ncp_vu_pow_expr_checks_a_numpy_mu() -> None:
+    """A numpy scalar or 0-d array is a number: ``mu < 0`` still raises."""
+    m = pyo.ConcreteModel()
+    r, s = _var(m, "r", 1.0), _var(m, "s", 2.0)
+    for mu in (np.float64(-1e-7), np.array(-1e-7), np.int64(-1)):
+        with pytest.raises(ValueError, match="negative"):
+            ncp_vu_pow_expr(r, s, mu)
