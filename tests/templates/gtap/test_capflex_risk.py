@@ -72,6 +72,23 @@ def test_a_region_without_capital_return_raises() -> None:
         capflex_risk_from_data(p)
 
 
+@pytest.mark.skipif(not has_dataset("nus333"), reason="nus333 not present")
+def test_zero_world_net_investment_raises_naming_it() -> None:
+    """Depreciation equal to gross investment in every region: rorg's weights sum
+    to 0. An error saying so, not a ZeroDivisionError (MAR-264)."""
+    from equilibria.blocks.gtap.capflex_risk import capflex_risk_from_data
+
+    p = copy.deepcopy(_params("nus333"))
+    b = p.benchmark
+    for r in p.sets.r:
+        b.vdep[r] = sum(
+            float(b.vdip.get((r, i), 0.0)) + float(b.vmip.get((r, i), 0.0))
+            for i in p.sets.i
+        )
+    with pytest.raises(ValueError, match="net investment"):
+        capflex_risk_from_data(p)
+
+
 def _capflex_closure(if_sub: bool = False):
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
