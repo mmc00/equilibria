@@ -21,8 +21,14 @@ REL = 1e-9
 
 
 def _run(
-    backend: str, ifsub: int, savf: Literal["capFix", "capFlex"], cache_root=None
+    backend: str,
+    ifsub: int,
+    savf: Literal["capFix", "capFlex"],
+    cache_root=None,
+    params=None,
 ) -> tuple[dict, dict]:
+    """One exercise; ``params`` reused as given (a test of what a run leaves on it),
+    else a fresh copy."""
     import copy
 
     from equilibria.core.exercise import Exercise
@@ -31,7 +37,7 @@ def _run(
     from equilibria.templates.gtap.template import GTAP
     from tests.family._data import load_params
 
-    p = copy.deepcopy(load_params(DATASET))
+    p = copy.deepcopy(load_params(DATASET)) if params is None else params
     extra = {} if cache_root is None else {"EQUILIBRIA_FAMILY_CACHE": str(cache_root)}
     with solver_env(extra):
         ex = Exercise(
@@ -75,13 +81,19 @@ def test_family_capflex_ifsub0_equals_pyomo(family_ifsub0, pyomo_ifsub0):
 
 
 def test_other_closures_in_the_same_process_do_not_leak(family_ifsub0, cache):
-    """A capFix run and a capFlex ifSUB=1 run in the same process and cache, then
-    capFlex ifSUB=0 again: it equals its first run, and ifSUB=1 is another solution
-    (no record or stamp of one closure is reused by another)."""
+    """A capFix run and a capFlex ifSUB=1 run in the same process, cache and params
+    object, then capFlex ifSUB=0 again on it: it equals its first run (made on its
+    own params), and ifSUB=1 is another solution. No record, and nothing a run
+    leaves on the params (the capFlex risk stamp), is reused by another closure."""
+    import copy
+
+    from tests.family._data import load_params
+
     _, first = family_ifsub0
-    _run("family", 0, "capFix", cache)
-    _, ifsub1 = _run("family", 1, "capFlex", cache)
-    codes, again = _run("family", 0, "capFlex", cache)
+    p = copy.deepcopy(load_params(DATASET))
+    _run("family", 0, "capFix", cache, params=p)
+    _, ifsub1 = _run("family", 1, "capFlex", cache, params=p)
+    codes, again = _run("family", 0, "capFlex", cache, params=p)
     assert codes["shock"] == "optimal"
     assert not mismatches(again, first, 1e-12)
     assert mismatches(ifsub1, first, 1e-9)
