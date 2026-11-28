@@ -35,12 +35,16 @@ def test_family_failed_step_reports_its_status(monkeypatch, tmp_path):
 
     rb = _rb()
     calls = {"n": 0}
+    full: dict = {}
     real = strategies.in_steps
 
     def failing_in_steps(lambdas):
         inner = real(lambdas)
 
         def strategy(model, solver):
+            # the shocked cells at the full shock, before any step moves them
+            full.update({(n, i): x for n, i, _, x in strategies.shocked_cells(model)})
+
             def flaky(m):
                 calls["n"] += 1
                 return "infeasible" if calls["n"] == 2 else solver(m)
@@ -56,4 +60,5 @@ def test_family_failed_step_reports_its_status(monkeypatch, tmp_path):
         cells = strategies.shocked_cells(ex.model)
     assert out["shock"]["code"] == "infeasible"
     assert calls["n"] == 2
-    assert cells, "the shocked cells are back at the full shock"
+    assert full, "the exercise shocks some cell"
+    assert {(n, i): x for n, i, _, x in cells} == full, "back at the full shock"

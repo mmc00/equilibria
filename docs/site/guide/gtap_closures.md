@@ -28,9 +28,9 @@ data as GAMS does (`cal.gms`), with no GAMS GDX, and the shock can go in steps
 or as one Johansen step. All 37 Burfisher exercises of
 `scripts/gtap/run_burfisher.py` and the four `@overwrite` notebooks (TBL65B,
 ME3C, TBL94, ME9A) give the same numbers on both backends. Under `@overwrite`
-the family backend caches nothing (records, pairings, compiled programs): the
-hooks change the equations. A hook rule that needs `exp` or `log` takes them
-from `equilibria.blocks.gtap.overwrite`, which work on both backends. The
+the family backend writes no cache files (records, pairings, compiled programs):
+the hooks change the equations. A hook rule that needs `exp`, `log` or `sqrt`
+takes them from `equilibria.blocks.gtap.overwrite`, which work on both backends. The
 family backend has no EV yet (MAR-251).
 ```
 
