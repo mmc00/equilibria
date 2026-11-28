@@ -38,6 +38,12 @@ per dataset, and every dataset change would become a code change.
   index set of each family), not only its residuals.
 - The first block of this kind is `CESTree` (`src/equilibria/blocks/production/`),
   change `manage-template` (`specs/templates/manage/changes/manage-template/`).
+- The second tree, MANAGE's demand nests, is a second `CESTree` instance. It
+  needed three options the production tree does not use: leaves that are
+  another block's variable (`xa(i,oa)` priced at `p_chiPA·paf`, with their own
+  share table `p_af`), a shifter on each leaf edge (`lambdaOa(oa,i,kNest)`: a
+  good may sit in two nests), and GAMS's owner-first index order
+  (`xak(oa,kNest)`).
 
 ## Sources
 
