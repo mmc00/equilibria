@@ -572,3 +572,23 @@ def test_pyomo_exp_in_a_hook_names_the_fix() -> None:
     )
     with pytest.raises(TypeError, match=r"equilibria\.blocks\.gtap\.overwrite\.exp"):
         row.symbolic("eq_bad").build_expression(_recording_pa_xaa(), ("USA",))
+
+
+def test_overwrite_sqrt_records_and_the_error_names_it() -> None:
+    """``overwrite.sqrt`` records on the family recorder, and a hook that calls
+    Pyomo's sqrt there is told to use it (MAR-264)."""
+    import math
+
+    from pyomo.environ import sqrt
+
+    from equilibria.blocks.gtap.overwrite import _Row
+    from equilibria.blocks.gtap.overwrite import sqrt as ow_sqrt
+
+    m = _recording_pa_xaa()
+    assert ow_sqrt(m.pa["USA", "A", "hhd"]).evaluate() == pytest.approx(math.sqrt(1.5))
+    row = _Row(
+        ("r",),
+        {("USA",): lambda m, r: m.pa[r, "A", "hhd"] == sqrt(m.pa[r, "A", "hhd"])},
+    )
+    with pytest.raises(TypeError, match=r"overwrite\.sqrt"):
+        row.symbolic("eq_bad").build_expression(m, ("USA",))

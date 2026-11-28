@@ -6,7 +6,12 @@ levels are written into family's arrays for every period, and family's target ro
 the shock must be zero there. Before anchoring, the row still carries the BASE
 quantity it folded when it was recorded; for ME9A (check != base) that is not zero,
 so the test can fail. Each exercise runs in its own process (hooks last the whole
-process, #214)."""
+process, #214).
+
+These call ``anchor_targets`` directly; the solve path (``period_newton._period_system``
+and the compiled-system cache) is covered by
+``tests/examples/test_burfisher_notebooks_family.py`` end to end and by
+``test_the_kept_system_follows_the_records_version`` below."""
 
 from __future__ import annotations
 
@@ -156,3 +161,69 @@ def test_a_target_whose_base_quantity_is_one_anchors(check: float) -> None:
         assert node_value(res.lhs, leaf) - node_value(res.rhs, leaf) == pytest.approx(
             0.0, abs=1e-15
         )
+
+
+def test_a_target_reading_a_var_family_lacks_is_named() -> None:
+    """A target quantity on a Var the family arrays do not hold fails naming the Var
+    and the period, not with a bare KeyError (MAR-264)."""
+    from equilibria.family.overwrite_targets import leaf_reader
+
+    run, mp, _ = _price_target(1.05)
+    del mp.vars["pft"]
+    leaf = leaf_reader(run.backend, mp, "check")
+    with pytest.raises(KeyError, match=r"pft.*check"):
+        leaf("pft", 0)
+
+
+def test_a_new_anchor_bumps_the_records_version_and_the_same_one_does_not() -> None:
+    """Each shock step re-anchors: the same check keeps the records (no recompile);
+    another check gives new records and a new ``_records_version`` (MAR-264)."""
+    from equilibria.family.overwrite_targets import anchor_targets
+
+    run, mp, records = _price_target(1.05)
+    anchor_targets(run, mp, "shock")
+    first, version = records["eq_pf_target"], run.backend._records_version
+    anchor_targets(run, mp, "shock")
+    assert records["eq_pf_target"] is first
+    assert run.backend._records_version == version
+    mp.vars["pft"].value[1] = 1.10  # the check moved
+    anchor_targets(run, mp, "shock")
+    assert records["eq_pf_target"] is not first
+    assert run.backend._records_version == version + 1
+
+
+def test_the_kept_system_follows_the_records_version() -> None:
+    """``_kept_system`` compiles once per layout pattern, and again after the records
+    changed (``_records_version``): a shock system never keeps an older anchor."""
+    from types import SimpleNamespace
+    from typing import Any, cast
+
+    import numpy as np
+
+    from equilibria.family.squared_system import _kept_system
+
+    class Recording:
+        compiles = 0
+        _records_version = 0
+
+        def system(self, layout):
+            Recording.compiles += 1
+            return SimpleNamespace(fixed_values=None)
+
+    rec = Recording()
+    layout = cast(
+        Any,
+        SimpleNamespace(
+            var_domains={"x": ("r",)},
+            slots={"x": np.array([0])},
+            n_cols=1,
+            fixed_values=np.array([1.0]),
+        ),
+    )
+    index = cast(Any, SimpleNamespace(cache={}))
+    _kept_system(rec, layout, index, ("sp", "shock"))
+    _kept_system(rec, layout, index, ("sp", "shock"))
+    assert Recording.compiles == 1
+    rec._records_version = 1
+    _kept_system(rec, layout, index, ("sp", "shock"))
+    assert Recording.compiles == 2

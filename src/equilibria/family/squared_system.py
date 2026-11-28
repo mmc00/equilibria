@@ -469,7 +469,9 @@ def _kept_system(recording: Any, layout: VarLayout, index: CellIndex, part: tupl
     ``fixed_values`` only), which is the system a compile of this layout gives."""
     import copy
 
-    key = ("system", id(recording), part)
+    # ``_records_version``: bumped when records change in place within a run (the
+    # @overwrite targets anchored to a new check, ``overwrite_targets``)
+    key = ("system", id(recording), part, getattr(recording, "_records_version", 0))
     sig = _layout_pattern(layout)
     hit = index.cache.get(key)
     kept = hit[1] if hit is not None and hit[0] is recording else []

@@ -52,7 +52,12 @@ def leaf_reader(backend: Any, mp: Any, period: str) -> Leaf:
         if var not in keys:
             doms = backend.var_domains[var]
             keys[var] = list(itertools.product(*(backend.sets[d] for d in doms)))
-        arr = mp.vars[var]
+        arr = mp.vars.get(var)
+        if arr is None:
+            raise KeyError(
+                f"b.target: its quantity reads {var!r} at {period!r}, which the "
+                "family arrays do not hold (a single-period or Fisher auxiliary Var)"
+            )
         return float(arr.value[arr.pos((*keys[var][flat], period))])
 
     return leaf
@@ -82,21 +87,22 @@ def anchor_targets(run: Any, mp: Any, period: str) -> None:
         fam = target_row(name)
         if fam not in records:
             continue
+        anchors = [node_value(res.lhs, leaf) for _, res in records[fam]]
+        kept = run.backend.__dict__.setdefault("_target_anchors", {})
+        if kept.get(fam) == anchors:
+            continue  # the same check: keep the records and their compiled system
+        kept[fam] = anchors
         # target x quantity[check] as a node of its own: ``*`` would fold a 1.0 (or 0.0)
-        # away and the row would lose its target; a new list for the backend's tables
+        # away and the row would lose its target
         records[fam] = [
             (
                 idx,
                 Residual(
                     res.lhs,
-                    Node(
-                        "mul",
-                        (
-                            _target_leaf(run.backend, name, idx),
-                            node_value(res.lhs, leaf),
-                        ),
-                    ),
+                    Node("mul", (_target_leaf(run.backend, name, idx), q)),
                 ),
             )
-            for idx, res in records[fam]
+            for (idx, res), q in zip(records[fam], anchors, strict=True)
         ]
+        # a new compile of the shock system (``squared_system._kept_system``)
+        run.backend._records_version = getattr(run.backend, "_records_version", 0) + 1

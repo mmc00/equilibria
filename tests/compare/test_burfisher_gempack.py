@@ -122,3 +122,29 @@ def test_gempack_dir_elige_las_corridas(tmp_path, monkeypatch) -> None:
     )  # fmt: skip
     assert mod.main() == 0
     assert json.loads(out.read_text())["TBL45A"]["method"] == "Gragg"
+
+
+def test_json_says_whether_equilibria_solved(tmp_path, monkeypatch) -> None:
+    """``--json`` carries the solve codes and ``solved``: a report from a solve that
+    did not reach the optimum is marked, not passed off as a result (MAR-264). From
+    stored levels (``--eq-dir``) nothing was solved: ``solved`` is None."""
+    import json
+
+    mod = _script()
+    stored = mod.cg.load_eq_json(O.EX18_EQ["tbl45a"])
+    codes = {"check": "optimal", "shock": "infeasible"}
+    monkeypatch.setattr(mod, "solve_with_codes", lambda exp, backend: (*stored, codes))
+    out = tmp_path / "r.json"
+    monkeypatch.setattr(sys, "argv", ["x", "--only", "TBL45A", "--json", str(out)])
+    assert mod.main() == 0
+    got = json.loads(out.read_text())["TBL45A"]
+    assert got["solved"] is False and got["codes"] == codes
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["x", "--only", "TBL45A", "--eq-dir", str(O.EX18_EQ["tbl45a"].parent),
+         "--json", str(out)],
+    )  # fmt: skip
+    assert mod.main() == 0
+    assert json.loads(out.read_text())["TBL45A"]["solved"] is None
