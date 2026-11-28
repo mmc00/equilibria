@@ -89,19 +89,19 @@ equations:
   - {gams: e_Birth, why: "pending: Task 8 (demography)"}
   - {gams: e_pop, why: "pending: Task 8 (demography)"}
   - {gams: e_hpop, why: "pending: Task 8 (demography)"}
-  - {gams: e_consScale, why: "pending: Task 5 (final demand)"}
-  - {gams: e_cdeInt, why: "pending: Task 5 (final demand)"}
-  - {gams: e_xakh, why: "pending: Task 5 (final demand)"}
-  - {gams: e_uh, why: "pending: Task 5 (final demand)"}
-  - {gams: e_mmuh, why: "pending: Task 5 (final demand)"}
-  - {gams: e_xakShr, why: "pending: Task 5 (final demand)"}
-  - {gams: e_pfh, why: "pending: Task 5 (final demand)"}
-  - {gams: e_xaoa, why: "pending: Task 5 (final demand)"}
-  - {gams: e_xak, why: "pending: Task 5 (final demand)"}
-  - {gams: e_xakf, why: "pending: Task 5 (final demand)"}
-  - {gams: e_pxak, why: "pending: Task 5 (final demand)"}
-  - {gams: e_pf, why: "pending: Task 5 (final demand)"}
-  - {gams: e_yf, why: "pending: Task 5 (final demand)"}
+  - {gams: e_consScale, equilibria: e_consScale}
+  - {gams: e_cdeInt, equilibria: e_cdeInt}
+  - {gams: e_xakh, equilibria: e_xakh}
+  - {gams: e_uh, equilibria: e_uh}
+  - {gams: e_mmuh, equilibria: e_mmuh}
+  - {gams: e_xakShr, equilibria: e_xakShr}
+  - {gams: e_pfh, equilibria: e_pfh}
+  - {gams: e_xaoa, equilibria: e_xaoa}
+  - {gams: e_xak, equilibria: e_xak}
+  - {gams: e_xakf, equilibria: e_xakf}
+  - {gams: e_pxak, equilibria: e_pxak}
+  - {gams: e_pf, equilibria: e_pf}
+  - {gams: e_yf, equilibria: e_yf}
   - {gams: e_pma, equilibria: e_pma}
   - {gams: e_pda, equilibria: e_pda}
   - {gams: e_xat, equilibria: e_xat}
@@ -241,17 +241,17 @@ variables:
   - {gams: bot, why: "pending: Task 8 (macro)"}
   - {gams: botGDP, why: "pending: Task 8 (macro)"}
   - {gams: transfers, why: "pending: Task 7 (institutions)"}
-  - {gams: yf, why: "pending: Task 5 (final demand)"}
+  - {gams: yf, equilibria: yf}
   - {gams: xfd, why: "pending: Task 7 (institutions)"}
-  - {gams: pf, why: "pending: Task 5 (final demand)"}
-  - {gams: cdeInt, why: "pending: Task 5 (final demand)"}
-  - {gams: consScale, why: "pending: Task 5 (final demand)"}
-  - {gams: uh, why: "pending: Task 5 (final demand)"}
-  - {gams: mmuh, why: "pending: Task 5 (final demand)"}
+  - {gams: pf, equilibria: pf}
+  - {gams: cdeInt, equilibria: cdeInt}
+  - {gams: consScale, equilibria: consScale}
+  - {gams: uh, equilibria: uh}
+  - {gams: mmuh, equilibria: mmuh}
   - {gams: hpop, why: "pending: Task 8 (demography)"}
-  - {gams: xakShr, why: "pending: Task 5 (final demand)"}
-  - {gams: xak, why: "pending: Task 5 (final demand)"}
-  - {gams: pxak, why: "pending: Task 5 (final demand)"}
+  - {gams: xakShr, equilibria: xakShr}
+  - {gams: xak, equilibria: xak}
+  - {gams: pxak, equilibria: pxak}
   - {gams: xa, equilibria: xa}
   - {gams: xat, equilibria: xat}
   - {gams: pa, equilibria: pa}
