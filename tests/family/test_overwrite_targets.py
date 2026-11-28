@@ -156,3 +156,15 @@ def test_a_target_whose_base_quantity_is_one_anchors(check: float) -> None:
         assert node_value(res.lhs, leaf) - node_value(res.rhs, leaf) == pytest.approx(
             0.0, abs=1e-15
         )
+
+
+def test_a_target_reading_a_var_family_lacks_is_named() -> None:
+    """A target quantity on a Var the family arrays do not hold fails naming the Var
+    and the period, not with a bare KeyError (MAR-264)."""
+    from equilibria.family.overwrite_targets import leaf_reader
+
+    run, mp, _ = _price_target(1.05)
+    del mp.vars["pft"]
+    leaf = leaf_reader(run.backend, mp, "check")
+    with pytest.raises(KeyError, match=r"pft.*check"):
+        leaf("pft", 0)
