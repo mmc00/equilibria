@@ -1657,8 +1657,6 @@
  "tests/family/test_mp_build.py::test_build_attributes[gtap7_3x3]": 0.01036437300012949,
  "tests/family/test_mp_build.py::test_build_equals_photo_001_a_base[gtap7_10x7]": 1.95799346900003,
  "tests/family/test_mp_build.py::test_build_equals_photo_001_a_base[gtap7_3x3]": 2.5826741519999814,
- "tests/family/test_mp_build.py::test_build_refuses_overwrite_hooks[gtap7_10x7]": 0.0005399210001542087,
- "tests/family/test_mp_build.py::test_build_refuses_overwrite_hooks[gtap7_3x3]": 0.0003730890002771048,
  "tests/family/test_mp_build.py::test_sp_reference_from_composed_state_is_bitwise_todays[gtap7_10x7]": 0.3199002170001677,
  "tests/family/test_mp_build.py::test_sp_reference_from_composed_state_is_bitwise_todays[gtap7_3x3]": 0.0662073999999393,
  "tests/family/test_pairing_cache.py::test_a_bad_file_is_recomputed": 0.029770904000315568,
@@ -4146,5 +4144,6 @@
  "tests/templates/manage/test_production.py::test_production_residuals_2014": 0.06,
  "tests/templates/manage/test_production.py::test_production_rows_are_gams_rows_at_the_start": 0.44,
  "tests/templates/manage/test_production.py::test_guard_rejects_an_alpha_cell_outside_flagxfac": 0.01,
- "tests/templates/manage/test_production.py::test_guard_rejects_a_year_dependent_parameter": 0.01
+ "tests/templates/manage/test_production.py::test_guard_rejects_a_year_dependent_parameter": 0.01,
+ "tests/family/test_family_driver_guards.py::test_active_overwrite_hooks_pass_the_guards": 0.0003
 }
