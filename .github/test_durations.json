@@ -4172,5 +4172,7 @@
  "tests/templates/manage/test_final_demand.py::test_guard_rejects_a_nest_share_outside_conscont": 0.01,
  "tests/templates/manage/test_final_demand.py::test_guard_rejects_a_conscont_row_with_no_share": 0.01,
  "tests/templates/manage/test_final_demand.py::test_guard_rejects_a_leaf_share_outside_xaact": 0.01,
- "tests/templates/manage/test_final_demand.py::test_guard_rejects_an_energy_shifter": 0.01
+ "tests/templates/manage/test_final_demand.py::test_guard_rejects_an_energy_shifter": 0.01,
+ "tests/blocks/test_ces_tree.py::test_ces_tree_leaf_row_name_is_a_field": 0.5,
+ "tests/blocks/test_ces_tree.py::test_ces_tree_refuses_a_name_that_is_leaf_and_node": 0.5
 }

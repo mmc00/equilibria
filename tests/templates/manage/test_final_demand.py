@@ -154,14 +154,18 @@ def test_final_demand_rows_are_gams_rows_off_every_solution(
     each of our rows, divided as GAMS divides it, still equals GAMS's."""
     gms = "gha2015_scalar.gms"
     levels = shaken(run_dir, gms)
+    # e_mmuh depends on mmuh/hpop, so a common factor would cancel: move mmuh
+    names = read_dict(run_dir / "gha2015_dict.txt")
+    for j, (fam, _) in enumerate(names.cols, start=1):
+        if fam == "mmuh":
+            levels[j] *= 1.5
     put_levels(
         pm, cal, to_arrays(convert_point(run_dir, bau_path, gms, levels), cal.sets)
     )
     ours = gams_rows(pm, FINAL_DEMAND_FAMILIES, data.base)
     theirs = convert_rows(run_dir, gms, FINAL_DEMAND_FAMILIES, levels)
-    # every family off by far more than the floor (the least: e_mmuh, 8.7e-5,
-    # whose terms move together with mmuh and hpop)
+    # every family off by far more than the floor
     off = {f: max(abs(theirs[(f, k)]) for k in rows) for f, rows in ours.items()}
-    assert all(v > 1e4 * SOLUTION_FLOOR for v in off.values()), off
+    assert all(v > 1e-4 for v in off.values()), off
     gap = _gap(ours, theirs)
     assert all(g <= SOLUTION_FLOOR for g in gap.values()), gap

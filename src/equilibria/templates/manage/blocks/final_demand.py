@@ -48,7 +48,7 @@ def demand_tree(values: dict[str, Any], start: dict[str, Any]) -> CESTree:
         start=start,
         quantity="xak",
         price="pxak",
-        shifter="lambdaOa",
+        leaf_shifter="lambdaOa",
         node_set="kNest",
         owner_set="oa",
         owner_first=True,

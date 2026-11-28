@@ -268,8 +268,8 @@ def test_ces_tree_leaf_fields_come_together() -> None:
 # e_xak, e_pxak, e_xaoa (model.inc:2303-2352): the nests are xak(owner, nest),
 # indexed owner first as GAMS indexes them; the leaves are goods xa(good,
 # owner) priced at chi(good)·paf(good, owner); the shifter lambdaOa(owner,
-# good, nest) sits on each leaf edge, and a nest child has none. The leaf row
-# is named after the leaf quantity and the owner set: e_xa + oa = e_xaoa.
+# good, nest) is the leaf_shifter field, and a nest child has none. The leaf
+# row is named after the leaf quantity and the owner set: e_xa + oa = e_xaoa.
 
 GOODS = ("g1", "g2", "g3")
 
@@ -309,7 +309,7 @@ def _demand_tree(
         name="DemandTree",
         values={"afk": afk, "af": af, "sigmaC": sig,
                 "chi": np.array([chi[g] for g in GOODS])},
-        quantity="xak", price="pxak", shifter="lambdaOa",
+        quantity="xak", price="pxak", leaf_shifter="lambdaOa",
         node_set="K", owner_set="oa", owner_first=True,
         alpha="afk", sigma="sigmaC",
         leaf_set="I", leaf_alpha="af", leaf_quantity="xa", leaf_price="paf",
@@ -456,3 +456,61 @@ def test_demand_tree_rows_at_any_point() -> None:
     assert res["e_pxak"][("o1", "sub")] == pytest.approx(
         pxak[("o1", "sub")] - sub, rel=1e-12
     )
+
+
+def _leaf_tree_model(**kw: Any) -> Any:
+    """A built model of a one-nest tree with leaves, extra CESTree fields ``kw``."""
+    no, ng = len(OWNERS), len(GOODS)
+    afk = np.zeros((no, 2, 2))
+    afk[:, 1, 0] = 1.0  # k2 is a child of k1
+    block = CESTree(
+        name="DemandTree",
+        values={"afk": afk, "af": np.ones((no, ng, 2)),
+                "sigmaC": np.full((no, 2), 2.0), "chi": np.ones(ng)},
+        quantity="xak", price="pxak", node_set="K", owner_set="oa",
+        owner_first=True, alpha="afk", sigma="sigmaC",
+        leaf_set="I", leaf_alpha="af", leaf_quantity="xa", leaf_price="paf",
+        leaf_coef="chi", **kw,
+    )  # fmt: skip
+    model = Model(name="toy_leaf_row")
+    model.add_sets(
+        [
+            ESet(name="K", elements=("k1", "k2")),
+            ESet(name="I", elements=GOODS),
+            ESet(name="oa", elements=OWNERS),
+        ]
+    )
+    model.add_block(_Leaves())
+    model.add_block(block)
+    backend = PyomoBackend()
+    backend.build(model)
+    return backend.pyomo_model
+
+
+def test_ces_tree_leaf_row_name_is_a_field() -> None:
+    """The leaf row is e_<leaf_quantity><owner_set> unless ``leaf_row`` names it."""
+    default = _leaf_tree_model()
+    assert default.find_component("e_xaoa_con") is not None
+    renamed = _leaf_tree_model(leaf_row="e_goods")
+    assert renamed.find_component("e_goods_con") is not None
+    assert renamed.find_component("e_xaoa_con") is None
+
+
+def test_ces_tree_refuses_a_name_that_is_leaf_and_node() -> None:
+    """A good that is also a nest would read the wrong share: refused."""
+    no, ng = len(OWNERS), len(GOODS)
+    block = CESTree(
+        name="DemandTree",
+        values={"afk": np.zeros((no, ng, ng)), "af": np.ones((no, ng, ng)),
+                "sigmaC": np.ones((no, ng)), "chi": np.ones(ng)},
+        quantity="xak", price="pxak", node_set="I", owner_set="oa",
+        owner_first=True, alpha="afk", sigma="sigmaC",
+        leaf_set="I", leaf_alpha="af", leaf_quantity="xa", leaf_price="paf",
+        leaf_coef="chi",
+    )  # fmt: skip
+    model = Model(name="toy_clash")
+    model.add_sets([ESet(name="I", elements=GOODS), ESet(name="oa", elements=OWNERS)])
+    model.add_block(_Leaves())
+    with pytest.raises(ValueError, match="both"):
+        model.add_block(block)
+        PyomoBackend().build(model)
