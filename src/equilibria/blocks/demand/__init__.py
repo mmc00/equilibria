@@ -16,6 +16,7 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.blocks.base import Block, ParameterSpec, VariableSpec
+from equilibria.blocks.demand.cde import CDEDemand as CDEDemand
 from equilibria.core.calibration_phase import CalibrationPhase
 from equilibria.core.parameters import Parameter
 from equilibria.core.sets import SetManager
