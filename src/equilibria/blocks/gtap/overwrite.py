@@ -121,9 +121,9 @@ class _Row(NamedTuple):
                         raise
                     raise TypeError(
                         f"{name}{tuple(indices)}: the rule calls a Pyomo function "
-                        "(exp, log, ...) on the family recorder; use "
-                        "equilibria.blocks.gtap.overwrite.exp / .log, which work on "
-                        "both backends"
+                        "(exp, log, sqrt) on the family recorder; use "
+                        "equilibria.blocks.gtap.overwrite.exp, overwrite.log or "
+                        "overwrite.sqrt, which work on both backends"
                     ) from e
 
         return _Eq(name=name, domains=self.domains)
@@ -492,6 +492,17 @@ def log(x: Any) -> Any:
     from pyomo.environ import log as pyomo_log
 
     return pyomo_log(x)
+
+
+def sqrt(x: Any) -> Any:
+    """``sqrt`` for a hook rule on either backend (see ``exp``)."""
+    if _is_node(x):
+        from equilibria.family.recorder import intrinsic
+
+        return intrinsic("sqrt")(x)
+    from pyomo.environ import sqrt as pyomo_sqrt
+
+    return pyomo_sqrt(x)
 
 
 def ppriv_tornqvist(m: Any, r: str) -> Any:

@@ -52,7 +52,12 @@ def leaf_reader(backend: Any, mp: Any, period: str) -> Leaf:
         if var not in keys:
             doms = backend.var_domains[var]
             keys[var] = list(itertools.product(*(backend.sets[d] for d in doms)))
-        arr = mp.vars[var]
+        arr = mp.vars.get(var)
+        if arr is None:
+            raise KeyError(
+                f"b.target: its quantity reads {var!r} at {period!r}, which the "
+                "family arrays do not hold (a single-period or Fisher auxiliary Var)"
+            )
         return float(arr.value[arr.pos((*keys[var][flat], period))])
 
     return leaf
