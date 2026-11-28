@@ -535,12 +535,12 @@ def _check_demand_rows(
     afk, af = values["p_afk"], values["p_af"]
     top = {k for (k,) in gdx_sets["topknest"]}
     live = set(gdx_sets["xakact"])
-    leaves = _cells(af.sum(axis=2), owners, goods)
+    leaves = _cells((af != 0).any(axis=2), owners, goods)
     ours = {
-        "e_xak": _cells(afk.sum(axis=2), owners, nests),
+        "e_xak": _cells((afk != 0).any(axis=2), owners, nests),
         "e_xaoa": {(i, o) for o, i in leaves},
-        "e_pxak": _cells(afk.sum(axis=1), owners, nests)
-        | _cells(af.sum(axis=1), owners, nests),
+        "e_pxak": _cells((afk != 0).any(axis=1), owners, nests)
+        | _cells((af != 0).any(axis=1), owners, nests),
         "e_xakShr": _cells(values["akFact"], owners, nests),
     }
     gams = {

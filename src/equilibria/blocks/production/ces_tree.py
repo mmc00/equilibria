@@ -28,9 +28,10 @@ Leaves of another family (MANAGE's demand tree, ``e_xak``, ``e_pxak``,
 owner)`` of a variable another block declares, priced at ``leaf_coef(leaf)·
 leaf_price(leaf, owner)``. Its demand row is ``e_<prefix><leaf_quantity>
 <owner_set>`` (``e_xaoa``), over (leaf, owner), the sum over its parents as for a
-node. In such a tree the shifter sits on each leaf edge,
-``shifter(leaf, parent, owner)`` (``lambdaOa``), and a node child has none; no
-parent is ``top``.
+node. The shifter of a leaf edge is its own field, ``leaf_shifter(leaf, parent,
+owner)`` (``lambdaOa``); ``shifter`` stays the per-node one. The leaf row is
+named by ``leaf_row`` (default ``e_<prefix><leaf_quantity><owner_set>``). A name
+cannot be both a node and a leaf.
 
 ``owner_first`` indexes every array and variable the block declares by the
 owner first, as GAMS's ``xak(oa,kNest)``, ``p_afk(oa,kNest,kNest1)``:
@@ -83,6 +84,10 @@ class CESTree(LevelBlock):
     leaf_quantity: str | None = None
     leaf_price: str | None = None
     leaf_coef: str | None = None
+    # shifter of each leaf edge (leaf, parent, owner), None: no shifter
+    leaf_shifter: str | None = None
+    # name of the leaf demand row (default e_<prefix><leaf_quantity><owner_set>)
+    leaf_row: str | None = None
     owner_first: bool = False
     prefix: str = ""
     # lower bound of every variable it declares (a model whose columns are
@@ -161,10 +166,11 @@ class CESTree(LevelBlock):
                     f"CESTree {self.name}: {self.leaf_alpha} is {leaf_alpha.shape} "
                     f"(owner last), the sets give {(len(leaves), npar, no)}"
                 )
-            if top.any():
+            both = sorted(set(leaves) & set(nodes))
+            if both:
                 raise ValueError(
-                    f"CESTree {self.name}: a tree with leaves has its shifter on "
-                    "the leaf edges, so no parent can be top"
+                    f"CESTree {self.name}: {both} are in both {self.leaf_set} "
+                    f"and {node_set}; a name is a leaf or a node"
                 )
 
         # the tree: a non-zero share is an edge (model.inc:1256, 1320, 2306, 2340)
@@ -207,26 +213,25 @@ class CESTree(LevelBlock):
             self.param(parameters, self.leaf_alpha, dims(self.leaf_set, parent_set))
             self.param(parameters, self.leaf_coef, (self.leaf_set,))
         if self.shifter is not None:
-            if has_leaves:  # one per leaf edge
-                assert self.leaf_set is not None
-                edge = (len(leaves), npar)
-                self.var(
-                    variables, self.shifter, dims(self.leaf_set, parent_set),
-                    (no, *edge) if first else (*edge, no), lower=self.lower,
-                )  # fmt: skip
-            else:
-                self.var(variables, self.shifter, *cells, lower=self.lower)
+            self.var(variables, self.shifter, *cells, lower=self.lower)
+        if self.leaf_shifter is not None:
+            assert self.leaf_set is not None
+            edge = (len(leaves), npar)
+            self.var(
+                variables, self.leaf_shifter, dims(self.leaf_set, parent_set),
+                (no, *edge) if first else (*edge, no), lower=self.lower,
+            )  # fmt: skip
 
         def lam(m: Any, n: str, o: str) -> Any:
-            """A node's shifter (1 in a tree with leaves: none on a node)."""
-            if self.shifter is None or has_leaves:
+            """A node's shifter (1 when it has none)."""
+            if self.shifter is None:
                 return 1.0
             return getattr(m, self.shifter)[key(n, o)]
 
         def lam_leaf(m: Any, g: str, p: str, o: str) -> Any:
-            if self.shifter is None:
+            if self.leaf_shifter is None:
                 return 1.0
-            return getattr(m, self.shifter)[key3(g, p, o)]
+            return getattr(m, self.leaf_shifter)[key3(g, p, o)]
 
         def leaf_price(m: Any, g: str, o: str) -> Any:
             assert self.leaf_coef is not None and self.leaf_price is not None
@@ -270,7 +275,7 @@ class CESTree(LevelBlock):
             pr = getattr(m, self.price)[key(c, o)]
 
             def shift(p: str) -> Any:
-                if self.shifter is None or has_leaves:
+                if self.shifter is None:
                     return None
                 return lam(m, c, o) * (lam(m, p, o) if is_top[p] else 1.0)
 
@@ -283,7 +288,7 @@ class CESTree(LevelBlock):
                 return None
 
             def shift(p: str) -> Any:
-                return None if self.shifter is None else lam_leaf(m, g, p, o)
+                return None if self.leaf_shifter is None else lam_leaf(m, g, p, o)
 
             rhs = demand_terms(
                 m, g, o, leaf_parents[(g, o)], leaf_price(m, g, o), shift
@@ -301,6 +306,8 @@ class CESTree(LevelBlock):
             ]
             return out
 
+        shifted = self.shifter is not None or self.leaf_shifter is not None
+
         def has_kids(p: str, o: str) -> bool:
             return (p, o) in children or (p, o) in leaf_kids
 
@@ -317,7 +324,7 @@ class CESTree(LevelBlock):
             terms = []
             for c, pc, lc in kids:
                 term = share(m, c, p, o) * pc**power
-                if self.shifter is not None:
+                if shifted:
                     term = term * lc ** shift_power(m, p, o)
                 terms.append(term)
             return lhs == sum(terms) ** (1 / power)
@@ -330,7 +337,7 @@ class CESTree(LevelBlock):
             terms = []
             for c, pc, lc in kids_of(m, p, o):
                 term = share(m, c, p, o) * pc ** (1 - s)
-                if self.shifter is not None:
+                if shifted:
                     term = term * lc ** (-s)
                 terms.append(term)
             pr = getattr(m, self.price)[key(p, o)]
@@ -350,7 +357,7 @@ class CESTree(LevelBlock):
             assert self.leaf_set is not None and self.leaf_quantity is not None
             rows.append(
                 eq(
-                    f"{e}{self.leaf_quantity}{owner_set}",
+                    self.leaf_row or f"{e}{self.leaf_quantity}{owner_set}",
                     (self.leaf_set, owner_set),
                     leaf_demand,
                 )
