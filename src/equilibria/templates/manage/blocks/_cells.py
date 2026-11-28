@@ -1,0 +1,69 @@
+"""Variables of MANAGE's groups E-G: free where GAMS leaves them free in the
+solve year, fixed at their start elsewhere.
+
+GAMS fixes a cell with ``.fx`` and, with ``holdfixed = 1``, reads it as a
+number (``prepSolve.inc:117``). ``calibrate`` writes the free cells of each
+variable a block of these groups declares as ``<var>_free`` (1 free, 0 fixed);
+the lags ``<var>_lag`` are always fixed. A step that moves a fixed cell
+(``advance_year``) sets its value; the bounds follow it.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from equilibria.blocks._levels import LevelBlock
+from equilibria.core.variables import Variable
+
+
+def _start(block: LevelBlock, name: str, shape: tuple[int, ...]) -> np.ndarray:
+    if name not in block.start:
+        raise ValueError(f"block {block.name!r} needs the start of {name!r}")
+    return np.broadcast_to(np.asarray(block.start[name], dtype=float), shape).copy()
+
+
+def declare(
+    block: LevelBlock,
+    variables: dict[str, Variable],
+    name: str,
+    domains: tuple[str, ...],
+    shape: tuple[int, ...],
+) -> None:
+    """``name`` over ``domains``: free on ``<name>_free``, fixed elsewhere."""
+    start = _start(block, name, shape)
+    free = np.broadcast_to(block.value(f"{name}_free") != 0, shape)
+    lower = np.where(free, -np.inf, start)
+    upper = np.where(free, np.inf, start)
+    _add(variables, name, domains, start, lower, upper)
+
+
+def declare_lag(
+    block: LevelBlock,
+    variables: dict[str, Variable],
+    name: str,
+    domains: tuple[str, ...],
+    shape: tuple[int, ...],
+) -> None:
+    """``<name>_lag``, last year's level of ``name``: fixed."""
+    lag = f"{name}_lag"
+    start = _start(block, lag, shape)
+    _add(variables, lag, domains, start, start, start)
+
+
+def _add(
+    variables: dict[str, Variable],
+    name: str,
+    domains: tuple[str, ...],
+    start: np.ndarray,
+    lower: np.ndarray,
+    upper: np.ndarray,
+) -> None:
+    scalar = not domains
+    variables[name] = Variable(
+        name=name,
+        value=np.atleast_1d(start) if scalar else start,
+        domains=domains,
+        domain="Reals",
+        lower=float(lower) if scalar else lower,
+        upper=float(upper) if scalar else upper,
+    )
