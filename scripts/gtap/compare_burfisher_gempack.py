@@ -103,9 +103,9 @@ def run(
     return cg.run(levels, xscale, har, BASEDATA, d / "updated.har", linear=linear)
 
 
-def solve(exp: str, backend: str = "pyomo") -> tuple[dict, dict]:
-    """(levels, xscale) of equilibria in the exercise, with Table 3's closure, on
-    ``backend`` (``"pyomo"`` or ``"family"``)."""
+def solve_with_codes(exp: str, backend: str = "pyomo") -> tuple[dict, dict, dict]:
+    """(levels, xscale, codes) of equilibria in the exercise, with Table 3's closure,
+    on ``backend`` (``"pyomo"`` or ``"family"``); ``codes``: each solved period's."""
     from equilibria._local_refs import nus333_dir, path_capi_src
     from equilibria.blocks.gtap._derived_params import xscale_data
     from equilibria.compare.gtap7_side import period_model_levels
@@ -113,11 +113,18 @@ def solve(exp: str, backend: str = "pyomo") -> tuple[dict, dict]:
     sys.path.insert(0, str(path_capi_src()))
     ex = rb.exercise(exp, nus333_dir(), backend=backend)
     res = ex.run()
-    bad = {k: r["code"] for k, r in res.items() if k != "base" and r["code"] != "optimal"}
+    codes = {k: r["code"] for k, r in res.items() if k != "base"}
+    bad = {k: c for k, c in codes.items() if c != "optimal"}
     if bad:
         print(f"{exp:7s} equilibria no resolvio: {bad}", flush=True)
     p = ex.template.params
-    return period_model_levels(ex.model), dict(xscale_data(p, p.sets))
+    return period_model_levels(ex.model), dict(xscale_data(p, p.sets)), codes
+
+
+def solve(exp: str, backend: str = "pyomo") -> tuple[dict, dict]:
+    """(levels, xscale) of ``solve_with_codes``."""
+    levels, xscale, _ = solve_with_codes(exp, backend)
+    return levels, xscale
 
 
 def exercises(only: str, source: Source) -> list[str]:
@@ -180,8 +187,9 @@ def main() -> int:
                 print(f"{exp:7s} sin niveles de equilibria ({eq.name})", flush=True)
                 continue
             levels, xscale = cg.load_eq_json(eq)
+            codes = None  # stored levels: nothing solved here
         else:
-            levels, xscale = solve(exp, a.backend)
+            levels, xscale, codes = solve_with_codes(exp, a.backend)
             if a.save_eq_dir:
                 path = a.save_eq_dir / f"eq_burfisher_{exp.lower()}_levels.json.gz"
                 cg.save_eq_json(path, levels, xscale)
@@ -189,7 +197,14 @@ def main() -> int:
         r = run(exp, levels, xscale, a.gempack_dir)
         print(_line(exp, meth, r), flush=True)
         excluded = r.excluded
-        results[exp] = {"method": meth, "report": json.loads(r.to_json())}
+        results[exp] = {
+            "method": meth,
+            "solved": None
+            if codes is None
+            else all(c == "optimal" for c in codes.values()),
+            "codes": codes,
+            "report": json.loads(r.to_json()),
+        }
 
     for meth in ("Gragg", "Johansen"):
         rs = [x["report"]["overall"] for x in results.values() if x["method"] == meth]
