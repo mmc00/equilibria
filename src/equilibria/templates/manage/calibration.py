@@ -36,6 +36,7 @@ SOLVE_YEAR = "2015"
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
 SETS: tuple[str, ...] = (
     "fpNest", "fpPar", "a", "i", "aa", "em", "aagr", "n", "kNest", "oa", "h", "f",
+    "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts",
 )  # fmt: skip
 
 # GAMS's domain of each variable the groups declare or read ("v": the vintage,
@@ -110,6 +111,20 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "yf": ("oa",),
     "xfd": ("oa",),
     "pf": ("oa",),
+    # I. factor markets (model.inc:42-43, 166-178, 448-452, 470, 527, 567); the
+    # second index of the supply tree is GAMS's fmp, every cell of which is in
+    # actFmp, and its vintage vf (= {""}) is dropped as v
+    "xfmSup": ("fmAll", "actFmp", "instTot", "v"),
+    "pfmSup": ("fmAll", "actFmp", "instTot", "v"),
+    "pfmSupD": ("fmAll", "actFmp", "instTot", "v"),
+    "pxfac_preTax": ("actFp", "a", "v"),
+    "facty": ("actFp",),
+    "kapy": (),
+    "unemp": (),
+    "atFmSup": ("fmAll", "instTot", "v"),
+    "pgdpmp": (),
+    "pop": ("cohorts",),
+    "tFac": ("a", "fpNest"),
 }
 
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
@@ -156,7 +171,18 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_sigmaF": ("f",),
     "p_pafini": ("i", "h"),
     "p_yf0": ("oa", "t"),
+    # I. factor markets (the tree's cells outside actFmp are never read)
+    "p_omegaFmp": ("fmAll", "v"),
+    "p_epsFmp": ("fmAll", "v"),
+    "p_epsFmA": ("fmAll", "actFmp", "v"),
+    "p_gammaFmp": ("fmAll", "actFmp", "instTot", "v", "t"),
+    "p_chiFac": ("inst", "actFmp", "t"),
 }
+
+# parameters with cells outside the domains above, which no row reads:
+# p_sigmaXFac is also given for nodes that are no parent, p_gammaFmp for the
+# factors of fmp outside actFmp
+NOT_STRICT = frozenset({"p_sigmaXFac", "p_gammaFmp"})
 
 # Variables GAMS holds fixed in the solve (bh, eh: the CDE's parameters,
 # calCDE.inc), read as parameters at the base year (``_fixed_parameters``
@@ -194,12 +220,17 @@ INDICATORS: dict[str, tuple[str, ...]] = {
     "xakAct": ("oa", "kNest"),
     "topKNest": ("kNest",),
     "map_i_knest": ("i", "kNest"),
+    # I. factor markets
+    "fmPar": ("fmAll",),
+    "fmA": ("fmAll",),
+    "isAdditiveCet": ("fmAll",),
 }
 
 # Equation families GAMS indexes by the vintage, as the last index
 # (gha2015_dict.txt: e_xfac(c-pdr,a-pdr,"",2015)).
 WITH_VINTAGE = frozenset(
     {"e_xfac", "e_pxfac", "e_pxfacInd", "e_pap", "e_lambdaxfac", "e_xpNew"}
+    | {"e_xfmSup", "e_pfmSup", "e_pfmSupD", "e_xfacFp", "e_pxfac_preTax"}
 )
 
 
@@ -354,6 +385,49 @@ def _lambda_free(
         if not fixed:
             out[nodes.index(n), acts.index(a)] = 1.0
     return out
+
+
+def _check_factor_rows(
+    params: Mapping[str, Cells],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+    base: Mapping[str, Cells],
+) -> None:
+    """What ``ManageFactorSupply`` leaves out must be off in the data: the sticky
+    wage (model.inc:2814), the short-run intensive margin (:2745), a second
+    vintage of factors, a nest with two parents for one factor (e_xfmSup's
+    branches assume one, :2808), and e_xfmsupTot (:2887), whose rows exist for
+    a factor no institution owns a share of."""
+    if any(params.get("p_stickywage", {}).values()):
+        raise NotImplementedError(
+            "p_stickyWage is not empty: the sticky wage is not written"
+        )
+    short = params.get("isshortrun", {}).get((), 0.0)
+    if short != 0:
+        raise NotImplementedError(f"isShortRun = {short}: only the long run is written")
+    if (
+        gdx_sets["vf"] != (("",),)
+        or gdx_sets["oldf"] != (("",),)
+        or gdx_sets.get("newf")
+    ):
+        raise NotImplementedError(f"factor vintages {gdx_sets['vf']}: one only")
+    seen: dict[tuple[str, str], str] = {}
+    for child, parent, factor in gdx_sets["fmnesting"]:
+        other = seen.setdefault((child, factor), parent)
+        if other != parent:
+            raise NotImplementedError(
+                f"{child} has two parents for {factor} ({other}, {parent}): "
+                "e_xfmSup's branches are written for one"
+            )
+    owned = {f for (_i, f, _t) in params.get("p_chifac", {})}
+    levels = _lower(base).get("xfmsup", {})
+    lone = sorted(
+        f for (node, f, inst, _v), x in levels.items()
+        if node == f and inst == "sumInst" and x != 0 and f not in owned
+    )  # fmt: skip
+    if lone:
+        raise NotImplementedError(
+            f"no institution owns {lone}: e_xfmsupTot is not written"
+        )
 
 
 def _check_year_free(params: Mapping[str, Cells]) -> None:
@@ -585,8 +659,7 @@ def calibrate(data: ManageData) -> Calibration:
             sets,
             what=name,
             year=BASE_YEAR,
-            # p_sigmaXFac is also given for nodes that are no parent; no row reads it
-            strict=name != "p_sigmaXFac",
+            strict=name not in NOT_STRICT,
         )
     for name, dom in INDICATORS.items():
         cells = dict.fromkeys(gdx_sets[name.lower()], 1.0)
@@ -618,7 +691,17 @@ def calibrate(data: ManageData) -> Calibration:
     _check_energy_shifter(data)
     _check_demand_rows(values, sets, gdx_sets)
     values |= _fixed_parameters(data, sets)
+    # I. factor markets: the tree's nests, its cells outside actFmp dropped
+    _check_factor_rows(params, gdx_sets, data.base)
+    for name, dom in (
+        ("fmNestFmp", ("fmAll", "actFmp")),
+        ("fmNesting", ("fmAll", "fmAll", "actFmp")),
+    ):
+        cells = dict.fromkeys(gdx_sets[name.lower()], 1.0)
+        values[name] = _array(cells, dom, sets, what=name, strict=False)
 
     base = to_arrays(data.base, sets)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
+    # the 2014 levels the factor rows read (model.inc:2751-2883: xfmSup.l(t0)...)
+    t0 |= {f"{v}_t0": base[v] for v in ("xfmSup", "pfmSup", "pfmSupD")}
     return Calibration(sets=sets, values=values, base=base, t0=t0)
