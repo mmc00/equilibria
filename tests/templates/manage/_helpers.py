@@ -8,6 +8,7 @@ that declares every variable the group uses and no block of it declares.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ from equilibria.blocks.base import Block
 from equilibria.core.sets import Set as ESet
 from equilibria.core.variables import Variable
 from equilibria.model import Model
-from equilibria.templates.manage.blocks import production_group
+from equilibria.templates.manage.blocks import production_group, trade_group
 from equilibria.templates.manage.calibration import (
     Calibration,
     domains_of,
@@ -36,6 +37,7 @@ from equilibria.templates.manage.residuals import block_residuals
 
 GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "production": production_group,
+    "trade": trade_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -106,17 +108,52 @@ def put_levels(pm: Any, cal: Calibration, arrays: Mapping[str, np.ndarray]) -> N
             cell.set_value(float(arr[pos]), skip_validation=True)
 
 
+# rows GAMS does not scale (model.inc:1582, 2704, 2711-2712, 2718-2719)
+UNSCALED = frozenset({"e_ElecMix", "e_pe"})
+
+# rows whose s() names another variable when the elasticity of the good is
+# +Inf (model.inc:2668, 2679, 2689, 2711): {family: (elasticity, variable)}
+INFINITE_SCALE = {
+    "e_xds": ("p_omegaX", "pd"),
+    "e_eds": ("p_omegaX", "pe"),
+    "e_ps": ("p_omegaX", "xs"),
+    "e_pwe": ("p_etaE", None),
+    "e_pwm": ("p_omegaM", None),
+}
+
+
+def _elasticity(
+    params: Mapping[str, Mapping], name: str, key: tuple[str, ...]
+) -> float:
+    cells = next(v for k, v in params.items() if k.lower() == name.lower())
+    return cells[key]
+
+
 def row_divisor(
     family: str,
     key: tuple[str, ...],
     base: Mapping[str, Mapping[tuple[str, ...], float]],
+    params: Mapping[str, Mapping[tuple[str, ...], float]] | None = None,
 ) -> float:
     """GAMS's row scale of ``family(key)`` (GAMS key, vintage included): the
     2014 level of the variable its ``s()`` names, at least 1e-3
-    (``model.inc:1198-1217``; the production rows at model.inc:1253-1480, 2997)."""
+    (``model.inc:1198-1217``; the production rows at model.inc:1253-1480, 2997,
+    the make matrix and trade at 1528-1582, 2499-2719). A trade row's scale
+    depends on its branch, so it needs the GAMS ``params``."""
     if family == "e_px":  # %s1% /max(%minScale%, xp.l(a,t-1)*px.l(a,t-1)), :1457
         (a,) = key
         return max(MIN_SCALE, base["xp"].get((a,), 0.0) * base["px"].get((a,), 0.0))
+    if family == "e_p":  # %s1% /max(%minScale%, chip.l(a,i,t-1)*p.l(a,i,t-1)), :1553
+        return max(MIN_SCALE, base["chiP"].get(key, 0.0) * base["p"].get(key, 0.0))
+    if family in UNSCALED:
+        return 1.0
+    if family in INFINITE_SCALE:
+        assert params is not None, f"{family}: the scale needs the GAMS params"
+        elasticity, other = INFINITE_SCALE[family]
+        if _elasticity(params, elasticity, key) == float("inf"):
+            if other is None:
+                return 1.0
+            return max(MIN_SCALE, abs(base.get(other, {}).get(key, 0.0)))
     var, cell = {
         "e_xfac": ("xfac", key),
         "e_pxfac": ("pxfac", key),
@@ -127,6 +164,22 @@ def row_divisor(
         "e_pp": ("pp", key),
         "e_xpNew": ("xp", key[1:2]),
         "e_yieldLnd": ("xp", key),
+        # make matrix (the branches of GHA: p_omegaP = p_sigmaS = +Inf)
+        "e_x": ("p", key),
+        "e_xp": ("pp", key),
+        "e_xs": ("xs", key),
+        # trade (finite branches of e_xds, e_eds, e_ps, e_pwe)
+        "e_pma": ("pma", key),
+        "e_pda": ("pda", key),
+        "e_xat": ("xat", key),
+        "e_xdd": ("xd", key),
+        "e_xm": ("xm", key),
+        "e_pa": ("pa", key),
+        "e_paf": ("paf", key),
+        "e_xds": ("xd", key),
+        "e_eds": ("xe", key),
+        "e_ps": ("ps", key),
+        "e_pwe": ("xe", key),
     }[family]
     return max(MIN_SCALE, abs(base.get(var, {}).get(cell, 0.0)))
 
@@ -135,6 +188,7 @@ def gams_rows(
     pm: Any,
     families: Iterable[str],
     base: Mapping[str, Mapping[tuple[str, ...], float]],
+    params: Mapping[str, Mapping[tuple[str, ...], float]] | None = None,
 ) -> dict[str, dict[tuple[str, ...], float]]:
     """``{family: {GAMS key: residual / GAMS's row scale}}``."""
     out: dict[str, dict[tuple[str, ...], float]] = {}
@@ -142,19 +196,37 @@ def gams_rows(
         out[fam] = {}
         for key, r in rows.items():
             gkey = gams_key(fam, tuple(str(k) for k in key))
-            out[fam][gkey] = r / row_divisor(fam, gkey, base)
+            out[fam][gkey] = r / row_divisor(fam, gkey, base, params)
     return out
 
 
-def convert_point(run_dir: Path, bau_path: Path, gms: str) -> dict[str, dict]:
-    """The 2015 point of a CONVERT file (``gha2015_scalar.gms``: GAMS's start):
-    its free columns, and every other cell at its 2015 GDX level (the cells GAMS
-    held fixed, constants in the CONVERT rows)."""
+def shaken(run_dir: Path, gms: str) -> dict[int, float]:
+    """Every column of the CONVERT file ``gms`` moved off its level by a fixed
+    pattern: ``v·(1 + 0.05·sin j)``, and ``0.01·cos j`` where ``v`` is 0. A point
+    where no row of a family holds, to compare the rows' forms, not their zeros."""
     names = read_dict(run_dir / "gha2015_dict.txt")
-    point = {
-        k: dict(v)
-        for k, v in levels_by_family(names, read_levels(run_dir / gms)).items()
-    }
+    levels = read_levels(run_dir / gms)
+    out: dict[int, float] = {}
+    for j in range(1, len(names.cols) + 1):
+        v = levels.get(j, 0.0)
+        out[j] = v * (1 + 0.05 * math.sin(j)) if v else 0.01 * math.cos(j)
+    return out
+
+
+def convert_point(
+    run_dir: Path,
+    bau_path: Path,
+    gms: str,
+    levels: Mapping[int, float] | None = None,
+) -> dict[str, dict]:
+    """The 2015 point of a CONVERT file (``gha2015_scalar.gms``: GAMS's start),
+    or of ``levels`` over its columns: the free columns, and every other cell at
+    its 2015 GDX level (the cells GAMS held fixed, constants in the CONVERT
+    rows)."""
+    names = read_dict(run_dir / "gha2015_dict.txt")
+    if levels is None:
+        levels = read_levels(run_dir / gms)
+    point = {k: dict(v) for k, v in levels_by_family(names, levels).items()}
     free = {(f, i[:-1]) for f, i in names.cols}
     for name, cells in gams_levels(bau_path, "2015").items():
         for key, v in cells.items():
@@ -164,12 +236,17 @@ def convert_point(run_dir: Path, bau_path: Path, gms: str) -> dict[str, dict]:
 
 
 def convert_rows(
-    run_dir: Path, gms: str, families: Iterable[str]
+    run_dir: Path,
+    gms: str,
+    families: Iterable[str],
+    levels: Mapping[int, float] | None = None,
 ) -> dict[tuple[str, tuple[str, ...]], float]:
-    """GAMS's own rows of ``families`` at the point of the CONVERT file ``gms``
-    (``{(family, GAMS key): residual}``, GAMS's row scaling)."""
+    """GAMS's own rows of ``families`` at the point of the CONVERT file ``gms``,
+    or at ``levels`` (``{(family, GAMS key): residual}``, GAMS's row scaling)."""
     names = read_dict(run_dir / "gha2015_dict.txt")
-    rows = ConvertRows.from_gms(run_dir / gms).residuals(read_levels(run_dir / gms))
+    if levels is None:
+        levels = read_levels(run_dir / gms)
+    rows = ConvertRows.from_gms(run_dir / gms).residuals(levels)
     keep = set(families)
     return {
         (f, i[:-1]): r for (f, i), r in zip(names.rows, rows, strict=True) if f in keep
