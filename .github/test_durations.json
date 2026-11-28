@@ -4139,5 +4139,19 @@
  "tests/templates/manage/test_production.py::test_production_residuals_2014": 0.06,
  "tests/templates/manage/test_production.py::test_production_rows_are_gams_rows_at_the_start": 0.44,
  "tests/templates/manage/test_production.py::test_guard_rejects_an_alpha_cell_outside_flagxfac": 0.01,
- "tests/templates/manage/test_production.py::test_guard_rejects_a_year_dependent_parameter": 0.01
+ "tests/templates/manage/test_production.py::test_guard_rejects_a_year_dependent_parameter": 0.01,
+ "tests/templates/manage/test_trade.py::test_instance_trade": 2.99,
+ "tests/templates/manage/test_trade.py::test_trade_rows_are_gams_rows_at_the_start": 0.45,
+ "tests/templates/manage/test_trade.py::test_trade_rows_are_gams_rows_off_every_solution": 0.4,
+ "tests/templates/manage/test_trade.py::test_trade_residuals_2015": 0.12,
+ "tests/templates/manage/test_trade.py::test_trade_residuals_2014": 0.03,
+ "tests/templates/manage/test_trade.py::test_instance_agent_prices": 0.02,
+ "tests/templates/manage/test_trade.py::test_finite_make_elasticity_is_not_written": 0.01,
+ "tests/templates/manage/test_trade.py::test_guard_rejects_a_share_outside_the_armington_set": 0.01,
+ "tests/blocks/test_armington_dual.py::test_armington_dual_one_source": 0.01,
+ "tests/blocks/test_armington_dual.py::test_armington_dual_keeps_the_value_identity_off_the_base": 0.01,
+ "tests/blocks/test_cet_dual.py::test_cet_dual_rows_and_base": 0.01,
+ "tests/blocks/test_cet_dual.py::test_cet_dual_infinite": 0.01,
+ "tests/blocks/test_cet_dual.py::test_cet_dual_keeps_the_value_identity_off_the_base": 0.01,
+ "tests/blocks/test_armington_dual.py::test_armington_dual_rejects_a_unit_elasticity": 0.01
 }
