@@ -166,6 +166,11 @@ class CESTree(LevelBlock):
                     f"CESTree {self.name}: {self.leaf_alpha} is {leaf_alpha.shape} "
                     f"(owner last), the sets give {(len(leaves), npar, no)}"
                 )
+            if self.shifter is not None and top.any():
+                raise NotImplementedError(
+                    f"CESTree {self.name} (prefix {self.prefix!r}): a top shifter "
+                    "in a tree with leaves is not written for the leaf edges"
+                )
             both = sorted(set(leaves) & set(nodes))
             if both:
                 raise ValueError(

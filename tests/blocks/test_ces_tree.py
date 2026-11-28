@@ -514,3 +514,31 @@ def test_ces_tree_refuses_a_name_that_is_leaf_and_node() -> None:
     with pytest.raises(ValueError, match="both"):
         model.add_block(block)
         PyomoBackend().build(model)
+
+
+def test_ces_tree_refuses_a_top_shifter_with_leaves() -> None:
+    """lam(top) would reach node children but not leaf edges: refused."""
+    no, ng = len(OWNERS), len(GOODS)
+    block = CESTree(
+        name="DemandTree",
+        values={"afk": np.ones((no, 2, 2)), "af": np.ones((no, ng, 2)),
+                "sigmaC": np.full((no, 2), 2.0), "chi": np.ones(ng),
+                "top": np.array([1.0, 0.0])},
+        quantity="xak", price="pxak", shifter="lam", top="top",
+        node_set="K", owner_set="oa", owner_first=True,
+        alpha="afk", sigma="sigmaC",
+        leaf_set="I", leaf_alpha="af", leaf_quantity="xa", leaf_price="paf",
+        leaf_coef="chi",
+    )  # fmt: skip
+    model = Model(name="toy_top_leaves")
+    model.add_sets(
+        [
+            ESet(name="K", elements=("k1", "k2")),
+            ESet(name="I", elements=GOODS),
+            ESet(name="oa", elements=OWNERS),
+        ]
+    )
+    model.add_block(_Leaves())
+    with pytest.raises(NotImplementedError, match="top shifter"):
+        model.add_block(block)
+        PyomoBackend().build(model)
