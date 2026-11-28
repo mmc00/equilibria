@@ -56,7 +56,13 @@ def capflex_risk_from_data(params: Any) -> dict[str, float]:
             )
         rore[r] = value
         netinv[r] = xi - depr * kstock
-    rorg = sum(rore[r] * netinv[r] for r in rore) / sum(netinv.values())
+    total = sum(netinv.values())
+    if abs(total) <= 1e-12:
+        raise ValueError(
+            f"capFlex risk: world net investment is {total!r} at the benchmark "
+            "(rorg's weights sum to 0)"
+        )
+    rorg = sum(rore[r] * netinv[r] for r in rore) / total
     return {r: rorg / rore[r] for r in rore}
 
 
