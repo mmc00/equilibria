@@ -4145,5 +4145,6 @@
  "tests/templates/manage/test_production.py::test_production_rows_are_gams_rows_at_the_start": 0.44,
  "tests/templates/manage/test_production.py::test_guard_rejects_an_alpha_cell_outside_flagxfac": 0.01,
  "tests/templates/manage/test_production.py::test_guard_rejects_a_year_dependent_parameter": 0.01,
- "tests/family/test_family_driver_guards.py::test_active_overwrite_hooks_pass_the_guards": 0.0003
+ "tests/family/test_family_driver_guards.py::test_active_overwrite_hooks_pass_the_guards": 0.0003,
+ "tests/family/test_family_johansen_ifsub1.py::test_family_johansen_ifsub1_equals_pyomo": 14.29
 }
