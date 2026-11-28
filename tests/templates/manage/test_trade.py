@@ -100,6 +100,30 @@ def test_finite_make_elasticity_is_not_written(data) -> None:  # noqa: ANN001
         group_model("trade", cal)
 
 
+def _finite_cell(data, param: str, set_name: str):  # noqa: ANN001, ANN202
+    """``data`` with a finite elasticity ``param`` on the first good of a set."""
+    name = next(k for k in data.params if k.lower() == param.lower())
+    good = sorted(k[0] if isinstance(k, tuple) else k for k in data.sets[set_name])[0]
+    cells = {**data.params[name], (good,): 2.0}
+    return good, calibrate(replace(data, params={**data.params, name: cells}))
+
+
+def test_finite_supply_elasticity_is_not_written(data) -> None:  # noqa: ANN001
+    """ManageMake writes only the +Inf branch of ``e_ps``'s sigmaS: a finite one
+    on a good of the instance names its cell."""
+    good, cal = _finite_cell(data, "p_sigmaS", "iact")
+    with pytest.raises(NotImplementedError, match=good):
+        group_model("trade", cal)
+
+
+def test_finite_import_elasticity_is_not_written(data) -> None:  # noqa: ANN001
+    """ManageBorder writes only the +Inf branch of ``e_pwm``: a finite omegaM on
+    an imported good names its cell."""
+    good, cal = _finite_cell(data, "p_omegaM", "iimp")
+    with pytest.raises(NotImplementedError, match=good):
+        group_model("trade", cal)
+
+
 def test_guard_rejects_a_share_outside_the_armington_set(data) -> None:  # noqa: ANN001
     """ArmingtonDual writes a row where a share is non-zero, GAMS where the good
     is in iDom / iImp / iArm: calibrate refuses data where the two part."""

@@ -18,6 +18,18 @@ fewer. With ω = +Inf the share is only the flag of a destination. Each row is
 written as GAMS writes it (``lhs = rhs``, or ``B = A`` for GAMS's
 ``0 = A - B``), so its residual is GAMS's. MANAGE's additive branch
 (``addCest``) is not written.
+
+Left out, and relied on: the ``m_dmgAgg(dmgTrd)`` factor of ``e_eds`` and ``e_ps``
+(:2673, 2685) is not written, which holds only with ``ifDmg = 0`` (MANAGE's
+calibration refuses anything else, ``templates/manage/calibration.py``).
+
+Edge case: with ω = +Inf, a good in ``iAct`` but not in ``iDom`` drops ``xd`` from
+``e_ps``'s volume balance, while GAMS keeps ``xd`` unconditionally (:2689). That
+does not arise in GHA (``iDom = iAct``).
+
+Ownership is MANAGE's: the block declares ``price``, ``domestic_price`` (``pd``)
+and ``exports`` (``xe``), and only reads ``total``, ``domestic`` (``xd``) and
+``export_price`` (``pe``), whose declarations live in other blocks.
 """
 
 from __future__ import annotations

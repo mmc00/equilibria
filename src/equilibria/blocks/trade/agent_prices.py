@@ -53,6 +53,11 @@ class AgentPrices(LevelBlock):
         dom = (self.good_set, self.agent_set)
 
         self.var(variables, self.agent_price, dom, shape, lower=self.lower)
+        if self.rate_free is not None and self.rate not in self.start:
+            raise ValueError(
+                f"AgentPrices {self.name}: rate_free is given but {self.rate} "
+                "is not in start; the fixed cells need their level"
+            )
         start = np.broadcast_to(
             np.asarray(self.start.get(self.rate, 0.0), dtype=float), shape
         ).copy()

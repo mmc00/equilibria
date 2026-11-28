@@ -46,6 +46,7 @@ tests/blocks/gtap/test_production_supply_init.py
 tests/blocks/gtap/test_seed_cache_prune.py
 tests/blocks/gtap/test_shock_block.py
 tests/blocks/gtap/test_shock_instruments_fase2.py
+tests/blocks/test_agent_prices.py
 tests/blocks/test_armington_dual.py
 tests/blocks/test_block_equations.py
 tests/blocks/test_ces_tree.py
