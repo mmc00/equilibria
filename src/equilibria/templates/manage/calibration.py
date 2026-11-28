@@ -418,11 +418,15 @@ def _check_factor_rows(
                 f"{child} has two parents for {factor} ({other}, {parent}): "
                 "e_xfmSup's branches are written for one"
             )
-    owned = {f for (_i, f, _t) in params.get("p_chifac", {})}
+    owned = {
+        f
+        for (_i, f, t), v in params.get("p_chifac", {}).items()
+        if v != 0 and t == BASE_YEAR
+    }
     levels = _lower(base).get("xfmsup", {})
     lone = sorted(
-        f for (node, f, inst, _v), x in levels.items()
-        if node == f and inst == "sumInst" and x != 0 and f not in owned
+        {f for (_node, f, inst, _v), x in levels.items()
+         if inst == "sumInst" and x != 0 and f not in owned}
     )  # fmt: skip
     if lone:
         raise NotImplementedError(

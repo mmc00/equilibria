@@ -188,3 +188,22 @@ def test_a_rescaled_sumInst_is_caught(
     put_levels(pm, cal, wrong)
     gap = _gap(_rows(pm, data), convert_rows(run_dir, GMS, FACTOR_FAMILIES))
     assert gap["e_xfmSup"] > 1.0, gap
+
+
+def test_a_sigmoid_kink_removed_is_caught(
+    cal,
+    data,
+    bau_path: Path,  # noqa: ANN001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Review item 3: a-oil sits on the sigmoid side of the kinked immobile
+    supply (155) in 2015. A block built without the kink (the sigmoid pinned
+    at 1 by a threshold far below any price) leaves a 2015 row off by far more
+    than the floor, so a data change that moves oil off the kink fails here."""
+    from equilibria.templates.manage.blocks import factors
+
+    monkeypatch.setattr(factors, "KINK_PRICE", -1e3)
+    pm = group_model("factors", cal)
+    put_levels(pm, cal, to_arrays(gams_levels(bau_path, "2015"), cal.sets))
+    worst = _worst(_rows(pm, data))
+    assert max(worst.values()) > 1e3 * SOLUTION_FLOOR, worst

@@ -172,7 +172,7 @@ class ManageFactorSupply(LevelBlock):
                     body -= sum(
                         m.xfmSup[c, f, i]
                         for c in children.get((f, f), [])
-                        if (c, f) in nest_fmp
+                        if (c, f) in nest_fmp and c in fma
                     )
                 if not top and om != 0 and g != 0:  # (157)
                     body -= sum(
