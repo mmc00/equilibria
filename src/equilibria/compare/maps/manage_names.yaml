@@ -28,57 +28,57 @@ equations:
   - {gams: e_xs, equilibria: e_xs}
   - {gams: e_facty, equilibria: e_facty}
   - {gams: e_kapy, equilibria: e_kapy}
-  - {gams: e_yh, why: "pending: Task 7 (institutions)"}
-  - {gams: e_yhDsp, why: "pending: Task 7 (institutions)"}
+  - {gams: e_yh, equilibria: e_yh}
+  - {gams: e_yhDsp, equilibria: e_yhDsp}
   - {gams: e_deprate, why: "pending: Task 8 (demography)"}
-  - {gams: e_aps, why: "pending: Task 7 (institutions)"}
-  - {gams: e_hhtr, why: "pending: Task 7 (institutions)"}
-  - {gams: e_yfh, why: "pending: Task 7 (institutions)"}
-  - {gams: e_savh, why: "pending: Task 7 (institutions)"}
-  - {gams: e_pindh, why: "pending: Task 7 (institutions)"}
-  - {gams: e_FundT, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_FundG, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_FundP, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_FundF, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_FundPrice, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_FundPriceD, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_interest, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_ygov, why: "pending: Task 7 (government)"}
-  - {gams: e_tPit, why: "pending: Task 7 (government)"}
-  - {gams: e_tCIT, why: "pending: Task 7 (government)"}
-  - {gams: e_tVat, why: "pending: Task 7 (government)"}
-  - {gams: e_tPaf, why: "pending: Task 7 (government)"}
-  - {gams: e_ygPit, why: "pending: Task 7 (government)"}
-  - {gams: e_ygCit, why: "pending: Task 7 (government)"}
-  - {gams: e_ygPaf, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotFacLand, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotFacNatres, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotFacLab, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotFacCap, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotpsb, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotPrd, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotPhn, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotExp, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotImp, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotEmi, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotEmiXP, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotPit, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotCit, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotVatDom, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotVatImp, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTotPaf, why: "pending: Task 7 (government)"}
-  - {gams: e_ygTot, why: "pending: Task 7 (government)"}
-  - {gams: e_gtax, why: "pending: Task 7 (government)"}
-  - {gams: e_govTr, why: "pending: Task 7 (government)"}
-  - {gams: e_primaryBalance, why: "pending: Task 7 (government)"}
-  - {gams: e_fiscalBalance, why: "pending: Task 7 (government)"}
-  - {gams: e_govBalance, why: "pending: Task 7 (government)"}
-  - {gams: e_rgovBalance, why: "pending: Task 7 (government)"}
-  - {gams: e_entrY, why: "pending: Task 7 (institutions)"}
-  - {gams: e_savEntr, why: "pending: Task 7 (institutions)"}
-  - {gams: e_entrTr, why: "pending: Task 7 (institutions)"}
-  - {gams: e_dtransfers, why: "pending: Task 7 (institutions)"}
-  - {gams: e_rowtransfers, why: "pending: Task 7 (institutions)"}
+  - {gams: e_aps, equilibria: e_aps}
+  - {gams: e_hhtr, equilibria: e_hhtr}
+  - {gams: e_yfh, equilibria: e_yfh}
+  - {gams: e_savh, equilibria: e_savh}
+  - {gams: e_pindh, equilibria: e_pindh}
+  - {gams: e_FundT, equilibria: e_FundT}
+  - {gams: e_FundG, equilibria: e_FundG}
+  - {gams: e_FundP, equilibria: e_FundP}
+  - {gams: e_FundF, equilibria: e_FundF}
+  - {gams: e_FundPrice, equilibria: e_FundPrice}
+  - {gams: e_FundPriceD, equilibria: e_FundPriceD}
+  - {gams: e_interest, equilibria: e_interest}
+  - {gams: e_ygov, equilibria: e_ygov}
+  - {gams: e_tPit, equilibria: e_tPit}
+  - {gams: e_tCIT, equilibria: e_tCIT}
+  - {gams: e_tVat, equilibria: e_tVat}
+  - {gams: e_tPaf, equilibria: e_tPaf}
+  - {gams: e_ygPit, equilibria: e_ygPit}
+  - {gams: e_ygCit, equilibria: e_ygCit}
+  - {gams: e_ygPaf, equilibria: e_ygPaf}
+  - {gams: e_ygTotFacLand, equilibria: e_ygTotFacLand}
+  - {gams: e_ygTotFacNatres, equilibria: e_ygTotFacNatres}
+  - {gams: e_ygTotFacLab, equilibria: e_ygTotFacLab}
+  - {gams: e_ygTotFacCap, equilibria: e_ygTotFacCap}
+  - {gams: e_ygTotpsb, equilibria: e_ygTotpsb}
+  - {gams: e_ygTotPrd, equilibria: e_ygTotPrd}
+  - {gams: e_ygTotPhn, equilibria: e_ygTotPhn}
+  - {gams: e_ygTotExp, equilibria: e_ygTotExp}
+  - {gams: e_ygTotImp, equilibria: e_ygTotImp}
+  - {gams: e_ygTotEmi, equilibria: e_ygTotEmi}
+  - {gams: e_ygTotEmiXP, equilibria: e_ygTotEmiXP}
+  - {gams: e_ygTotPit, equilibria: e_ygTotPit}
+  - {gams: e_ygTotCit, equilibria: e_ygTotCit}
+  - {gams: e_ygTotVatDom, equilibria: e_ygTotVatDom}
+  - {gams: e_ygTotVatImp, equilibria: e_ygTotVatImp}
+  - {gams: e_ygTotPaf, equilibria: e_ygTotPaf}
+  - {gams: e_ygTot, equilibria: e_ygTot}
+  - {gams: e_gtax, equilibria: e_gtax}
+  - {gams: e_govTr, equilibria: e_govTr}
+  - {gams: e_primaryBalance, equilibria: e_primaryBalance}
+  - {gams: e_fiscalBalance, equilibria: e_fiscalBalance}
+  - {gams: e_govBalance, equilibria: e_govBalance}
+  - {gams: e_rgovBalance, equilibria: e_rgovBalance}
+  - {gams: e_entrY, equilibria: e_entrY}
+  - {gams: e_savEntr, equilibria: e_savEntr}
+  - {gams: e_entrTr, equilibria: e_entrTr}
+  - {gams: e_dtransfers, equilibria: e_dtransfers}
+  - {gams: e_rowtransfers, equilibria: e_rowtransfers}
   - {gams: e_inv, why: "pending: Task 8 (capital)"}
   - {gams: e_kstocke, why: "pending: Task 8 (capital)"}
   - {gams: e_ror, why: "pending: Task 8 (capital)"}
@@ -159,18 +159,18 @@ equations:
   - {gams: e_emiInv, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_emiInt, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_emiSecA, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_debtGDP, why: "pending: Task 7 (funds and debt)"}
+  - {gams: e_debtGDP, equilibria: e_debtGDP}
   - {gams: e_dCarbon, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_lCovArea, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_builtUpArea, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_avgDebtInt, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_DebtStk, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_debtPay, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_debtInterest, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_debtPrincipal, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_debtNew, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_debtNewT, why: "pending: Task 7 (funds and debt)"}
-  - {gams: e_DebtStkT, why: "pending: Task 7 (funds and debt)"}
+  - {gams: e_avgDebtInt, equilibria: e_avgDebtInt}
+  - {gams: e_DebtStk, equilibria: e_DebtStk}
+  - {gams: e_debtPay, equilibria: e_debtPay}
+  - {gams: e_debtInterest, equilibria: e_debtInterest}
+  - {gams: e_debtPrincipal, equilibria: e_debtPrincipal}
+  - {gams: e_debtNew, equilibria: e_debtNew}
+  - {gams: e_debtNewT, equilibria: e_debtNewT}
+  - {gams: e_DebtStkT, equilibria: e_DebtStkT}
   - {gams: e_walras, why: "pending: Task 8 (macro)"}
   - {gams: e_BOT, why: "pending: Task 8 (macro)"}
   - {gams: e_BOTGdp, why: "pending: Task 8 (macro)"}
@@ -198,51 +198,51 @@ variables:
   - {gams: ElecMix, equilibria: ElecMix}
   - {gams: facty, equilibria: facty}
   - {gams: kapy, equilibria: kapy}
-  - {gams: yh, why: "pending: Task 7 (institutions)"}
-  - {gams: yhDsp, why: "pending: Task 7 (institutions)"}
-  - {gams: aps, why: "pending: Task 7 (institutions)"}
-  - {gams: pindh, why: "pending: Task 7 (institutions)"}
-  - {gams: savh, why: "pending: Task 7 (institutions)"}
-  - {gams: FundT, why: "pending: Task 7 (funds and debt)"}
-  - {gams: FundG, why: "pending: Task 7 (funds and debt)"}
-  - {gams: FundF, why: "pending: Task 7 (funds and debt)"}
-  - {gams: FundP, why: "pending: Task 7 (funds and debt)"}
-  - {gams: FundPrice, why: "pending: Task 7 (funds and debt)"}
-  - {gams: FundPriceD, why: "pending: Task 7 (funds and debt)"}
-  - {gams: interest, why: "pending: Task 7 (funds and debt)"}
-  - {gams: totTr, why: "pending: Task 7 (institutions)"}
-  - {gams: avgDebtInt, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtStk, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtStkT, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtGDP, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtPay, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtInterest, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtPrincipal, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtNew, why: "pending: Task 7 (funds and debt)"}
-  - {gams: debtNewT, why: "pending: Task 7 (funds and debt)"}
+  - {gams: yh, equilibria: yh}
+  - {gams: yhDsp, equilibria: yhDsp}
+  - {gams: aps, equilibria: aps}
+  - {gams: pindh, equilibria: pindh}
+  - {gams: savh, equilibria: savh}
+  - {gams: FundT, equilibria: FundT}
+  - {gams: FundG, equilibria: FundG}
+  - {gams: FundF, equilibria: FundF}
+  - {gams: FundP, equilibria: FundP}
+  - {gams: FundPrice, equilibria: FundPrice}
+  - {gams: FundPriceD, equilibria: FundPriceD}
+  - {gams: interest, equilibria: interest}
+  - {gams: totTr, equilibria: totTr}
+  - {gams: avgDebtInt, equilibria: avgDebtInt}
+  - {gams: debtStk, equilibria: debtStk}
+  - {gams: debtStkT, equilibria: debtStkT}
+  - {gams: debtGDP, equilibria: debtGDP}
+  - {gams: debtPay, equilibria: debtPay}
+  - {gams: debtInterest, equilibria: debtInterest}
+  - {gams: debtPrincipal, equilibria: debtPrincipal}
+  - {gams: debtNew, equilibria: debtNew}
+  - {gams: debtNewT, equilibria: debtNewT}
   - {gams: ror, why: "pending: Task 8 (capital)"}
   - {gams: rorc, why: "pending: Task 8 (capital)"}
   - {gams: rore, why: "pending: Task 8 (capital)"}
   - {gams: grK, why: "pending: Task 8 (capital)"}
-  - {gams: yg, why: "pending: Task 7 (government)"}
-  - {gams: ygTot, why: "pending: Task 7 (government)"}
-  - {gams: ygov, why: "pending: Task 7 (government)"}
-  - {gams: gtax, why: "pending: Task 7 (government)"}
-  - {gams: ygPit, why: "pending: Task 7 (government)"}
-  - {gams: ygCit, why: "pending: Task 7 (government)"}
-  - {gams: ygPaf, why: "pending: Task 7 (government)"}
-  - {gams: fiscalBalance, why: "pending: Task 7 (government)"}
-  - {gams: primaryBalance, why: "pending: Task 7 (government)"}
-  - {gams: govBalance, why: "pending: Task 7 (government)"}
-  - {gams: rgovBalance, why: "pending: Task 7 (government)"}
-  - {gams: entrY, why: "pending: Task 7 (institutions)"}
-  - {gams: savEntr, why: "pending: Task 7 (institutions)"}
+  - {gams: yg, equilibria: yg}
+  - {gams: ygTot, equilibria: ygTot}
+  - {gams: ygov, equilibria: ygov}
+  - {gams: gtax, equilibria: gtax}
+  - {gams: ygPit, equilibria: ygPit}
+  - {gams: ygCit, equilibria: ygCit}
+  - {gams: ygPaf, equilibria: ygPaf}
+  - {gams: fiscalBalance, equilibria: fiscalBalance}
+  - {gams: primaryBalance, equilibria: primaryBalance}
+  - {gams: govBalance, equilibria: govBalance}
+  - {gams: rgovBalance, equilibria: rgovBalance}
+  - {gams: entrY, equilibria: entrY}
+  - {gams: savEntr, equilibria: savEntr}
   - {gams: savf, why: "pending: Task 8 (macro)"}
   - {gams: bot, why: "pending: Task 8 (macro)"}
   - {gams: botGDP, why: "pending: Task 8 (macro)"}
-  - {gams: transfers, why: "pending: Task 7 (institutions)"}
+  - {gams: transfers, equilibria: transfers}
   - {gams: yf, equilibria: yf}
-  - {gams: xfd, why: "pending: Task 7 (institutions)"}
+  - {gams: xfd, equilibria: xfd}
   - {gams: pf, equilibria: pf}
   - {gams: cdeInt, equilibria: cdeInt}
   - {gams: consScale, equilibria: consScale}
@@ -311,9 +311,9 @@ variables:
   - {gams: cpi, why: "pending: Task 8 (macro)"}
   - {gams: walras, why: "pending: Task 8 (macro)"}
   - {gams: chixFacL, why: "pending: Task 8 (macro)"}
-  - {gams: tVat, why: "pending: Task 7 (government)"}
-  - {gams: tPIT, why: "pending: Task 7 (government)"}
-  - {gams: tCIT, why: "pending: Task 7 (government)"}
+  - {gams: tVat, equilibria: tVat}
+  - {gams: tPIT, equilibria: tPIT}
+  - {gams: tCIT, equilibria: tCIT}
   - {gams: tPaf, equilibria: tPaf}
   - {gams: SectTot, why: "pending: Task 10 (reporting)"}
   - {gams: SectShr, why: "pending: Task 10 (reporting)"}
