@@ -27,10 +27,11 @@ REL = 1e-9
 # 2.0e-8 after Johansen (GTAPV7 2.6e-8, check period 1.7e-13). The bound is 150 x REL.
 REL_JOHANSEN = 1.5e-7
 # TBL62B (sectorspecifick.prm) has ETRAE(CAPITAL) = -1e-5: pft(CAPITAL) enters
-# eq_xfteq, the only row that pins it, with that exponent, so a solve knows it only to
-# residual / |ETRAE| (measured: 1.7e-7 apart, both backends at the same residual). Its
-# bound is REL / |ETRAE|.
-LOOSE = {"TBL62B": {"pft": REL / 1e-5}}
+# eq_xfteq, the only row that pins it, with that exponent, so it is pinned weakly:
+# both backends stop at the same residual (8.9e-7) with pft(CAPITAL) up to 1.7e-7
+# apart (USA shock; ROW 5.7e-8), every other pft cell <= 6.5e-12 (measured
+# 2026-11-28). Only pft(CAPITAL) gets a looser bound, about 6x the measured gap.
+LOOSE = {"TBL62B": {("pft", "CAPITAL"): 1e-6}}
 
 
 def _rb() -> Any:
@@ -81,15 +82,20 @@ def test_family_equals_pyomo(exp: str, tmp_path) -> None:
     want, got = levels(p.model), levels(f.model)
     rel = REL_JOHANSEN if exp in JOHANSEN else REL
     loose = LOOSE.get(exp, {})
+
+    def band(k) -> tuple[str, str] | None:  # (var, last index) with its own bound
+        key = (k[0], k[1][-1]) if k[1] else None
+        return key if key in loose else None
+
     bad = mismatches(
-        {k: v for k, v in got.items() if k[0] not in loose},
-        {k: v for k, v in want.items() if k[0] not in loose},
+        {k: v for k, v in got.items() if band(k) is None},
+        {k: v for k, v in want.items() if band(k) is None},
         rel,
     )
-    for var, bound in loose.items():
+    for key, bound in loose.items():
         bad += mismatches(
-            {k: v for k, v in got.items() if k[0] == var},
-            {k: v for k, v in want.items() if k[0] == var},
+            {k: v for k, v in got.items() if band(k) == key},
+            {k: v for k, v in want.items() if band(k) == key},
             bound,
         )
     assert not bad, f"{exp}: {len(bad)} of {len(got)} cells differ, first: {bad[:5]}"
