@@ -4203,5 +4203,7 @@
  "tests/templates/manage/test_institutions.py::test_guard_rejects_fiscal_responsibility": 0.01,
  "tests/templates/manage/test_institutions.py::test_guard_rejects_markups": 0.01,
  "tests/templates/manage/test_institutions.py::test_guard_rejects_a_free_import_tax": 0.01,
- "tests/templates/manage/test_institutions.py::test_guard_rejects_a_forward_looking_debt_stock": 0.01
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_a_forward_looking_debt_stock": 0.01,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_a_free_rate_at_a_zero_level": 0.01,
+ "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_checks_a_numpy_mu": 0.01
 }

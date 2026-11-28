@@ -5,7 +5,8 @@ GAMS fixes a cell with ``.fx`` and, with ``holdfixed = 1``, reads it as a
 number (``prepSolve.inc:117``). ``calibrate`` writes the free cells of each
 variable a block of these groups declares as ``<var>_free`` (1 free, 0 fixed);
 the lags ``<var>_lag`` are always fixed. A step that moves a fixed cell
-(``advance_year``) sets its value; the bounds follow it.
+(Task 9's ``advance_year``) must set the value and both bounds: a fixed cell
+is ``lb == ub == start`` and setting a value does not move the bounds.
 """
 
 from __future__ import annotations

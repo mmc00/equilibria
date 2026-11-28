@@ -23,8 +23,10 @@ to 1e-15; ``tests/templates/manage/test_intrinsics.py`` checks it.
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Any
 
+import numpy as np
 import pyomo.environ as pyo
 
 # Below this GAMS's sigmoid is exactly 0 (the grid: -ln(1e250)).
@@ -59,7 +61,8 @@ def ncp_vu_pow_expr(r: Any, s: Any, mu: Any = 0.0) -> Any:
     positive Pyomo expression of fixed cells (``e_interest`` smooths by last
     year's government income, model.inc:2079).
     """
-    if isinstance(mu, int | float):
+    if isinstance(mu, numbers.Real) or (isinstance(mu, np.ndarray) and mu.ndim == 0):
+        mu = float(mu)
         if mu < 0:
             raise ValueError(f"ncpVUpow: mu = {mu} must not be negative")
         if mu == 0:

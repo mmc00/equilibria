@@ -326,6 +326,23 @@ def test_guard_rejects_a_free_import_tax(data) -> None:  # noqa: ANN001
         calibrate(replace(data, fixed={**data.fixed, name: cells}))
 
 
+def test_guard_rejects_a_free_rate_at_a_zero_level(data) -> None:  # noqa: ANN001
+    """The guard reads the cells the rows read, not only the non-zero levels:
+    a free tExp cell of iExp fires it although ``data.base`` holds no level."""
+    name = next(k for k in data.fixed if k.lower() == "texp")
+    sets = {k.lower(): v for k, v in data.sets.items()}
+    good = sets["iexp"][0][0]
+    cells = {k: v for k, v in data.fixed[name].items() if k[:-1] != (good,)}
+    base_name = next((k for k in data.base if k.lower() == "texp"), None)
+    base = dict(data.base)
+    if base_name:
+        base[base_name] = {
+            k: v for k, v in data.base[base_name].items() if k != (good,)
+        }
+    with pytest.raises(NotImplementedError, match="tExp"):
+        calibrate(replace(data, fixed={**data.fixed, name: cells}, base=base))
+
+
 def test_guard_rejects_a_forward_looking_debt_stock(data) -> None:  # noqa: ANN001
     """e_DebtStk reads the 2014 stock as a number unless 2014 is in tNext
     (model.inc:2101)."""

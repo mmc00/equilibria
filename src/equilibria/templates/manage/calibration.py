@@ -831,11 +831,19 @@ def _check_institution_rows(
             f"{BASE_YEAR} is in tNext: e_DebtStk's forward-looking stock is not written"
         )
     base, fixed = _lower(data.base), _lower(data.fixed)
-    for name in ("tImp", "tExp", "tFac", "tPrd", "tpsb", "tPhn"):
+    # the cells each rate row reads: iImp, iExp, aact and flagXFac's (a, actFp)
+    act_fp = {n for (n,) in gdx_sets["actfp"]}
+    read = {
+        "tImp": gdx_sets["iimp"],
+        "tExp": gdx_sets["iexp"],
+        "tFac": [(a, n) for n, a, _v in gdx_sets["flagxfac"] if n in act_fp],
+        "tPrd": gdx_sets["aact"],
+        "tpsb": gdx_sets["aact"],
+        "tPhn": gdx_sets["aact"],
+    }
+    for name, keys in read.items():
         cells = fixed.get(name.lower(), {})
-        free = sorted(
-            k for k in base.get(name.lower(), {}) if (*k, SOLVE_YEAR) not in cells
-        )
+        free = sorted(k for k in keys if (*k, SOLVE_YEAR) not in cells)
         if free:
             raise NotImplementedError(
                 f"{name}{free[0]} is free in {SOLVE_YEAR}: its rate row is not written"
@@ -875,7 +883,10 @@ def calibrate(data: ManageData) -> Calibration:
     _check_year_free(params)
     sets = {s: tuple(e for (e,) in gdx_sets[s.lower()]) for s in SETS}
     # alias(inst, instp): a row over two institutions needs a second set name,
-    # the Pyomo backend names an equation's index sets by domain
+    # the Pyomo backend names an equation's index sets by domain. GAMS has no
+    # ``instp`` set (it is a Python-only alias of ``inst`` that works around the
+    # backend giving a repeated domain the first dimension's index set for both);
+    # a consumer mapping ``cal.sets`` to GDX sets must skip it.
     sets["instp"] = sets["inst"]
 
     values: dict[str, Any] = {}
