@@ -91,6 +91,21 @@ class ManageData:
     fixed: dict[str, Cells]  # fixed cells of both years, the year kept
     scale: dict[str, float]
 
+    def fixed_in(self, year: str) -> dict[str, Cells]:
+        """The cells GAMS holds fixed in ``year``, the year dropped from the key
+        (a variable with no fixed cell that year is left out)."""
+        out: dict[str, Cells] = {}
+        for name, cells in self.fixed.items():
+            kept = {k[:-1]: v for k, v in cells.items() if _yearly(k) and k[-1] == year}
+            if kept:
+                out[name] = kept
+        return out
+
+    @property
+    def fixed_2015(self) -> dict[str, Cells]:
+        """The exogenous cells of the 2015 solve (``fixed_in("2015")``)."""
+        return self.fixed_in("2015")
+
 
 class _Gdx:
     """One GDX, its sets by lower-case name, and the unit conversion."""
@@ -120,8 +135,12 @@ class _Gdx:
 
 
 @cache
-def _open(path: Path) -> _Gdx:
+def open_gdx(path: Path) -> _Gdx:
+    """The GDX of a GAMS run (scales and set members), read once per file."""
     return _Gdx(path)
+
+
+_open = open_gdx
 
 
 def _yearly(key: tuple[str, ...]) -> bool:

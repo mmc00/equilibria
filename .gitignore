@@ -419,3 +419,6 @@ gtap7_status_sweep_*.md
 !data/manage/**/inc/output/
 !data/manage/**/gams_*/baseline.lst
 !data/manage/**/gams_*/baseline.log
+
+# MANAGE parity measurement, written by test_manage_gams_parity.py
+tests/templates/manage/_measured.txt

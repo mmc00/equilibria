@@ -31,6 +31,7 @@ from equilibria.templates.manage.blocks import (
 from equilibria.templates.manage.calibration import (
     Calibration,
     domains_of,
+    gams_cell,
     gams_key,
 )
 from equilibria.templates.manage.convert import (
@@ -445,3 +446,24 @@ def convert_rows(
     return {
         (f, i[:-1]): r for (f, i), r in zip(names.rows, rows, strict=True) if f in keep
     }
+
+
+def stepped(template: Any, recipe: Any = None) -> Any:
+    """``template``'s model with every step before the solve run, period by
+    period, and nothing solved: the 2015 start point the solver would get
+    (under ``recipe``, the template's by default)."""
+    from equilibria.core.recipe import StepContext
+
+    recipe = recipe or template.default_recipe()
+    model = template.build(recipe.names)
+    for period in recipe.periods:
+        ctx = StepContext(
+            model=model,
+            template=template,
+            recipe=recipe,
+            period=period,
+            prior=recipe.prior(period),
+        )
+        for step in recipe.plan(period).before:
+            step(ctx)
+    return model
