@@ -410,6 +410,7 @@ tests/templates/manage/test_factors.py
 tests/templates/manage/test_final_demand.py
 tests/templates/manage/test_institutions.py
 tests/templates/manage/test_intrinsics.py
+tests/templates/manage/test_macro.py
 tests/templates/manage/test_names.py
 tests/templates/manage/test_production.py
 tests/templates/manage/test_rescale.py
