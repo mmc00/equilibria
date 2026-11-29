@@ -30,7 +30,7 @@ equations:
   - {gams: e_kapy, equilibria: e_kapy}
   - {gams: e_yh, equilibria: e_yh}
   - {gams: e_yhDsp, equilibria: e_yhDsp}
-  - {gams: e_deprate, why: "pending: Task 8 (demography)"}
+  - {gams: e_deprate, equilibria: e_deprate}
   - {gams: e_aps, equilibria: e_aps}
   - {gams: e_hhtr, equilibria: e_hhtr}
   - {gams: e_yfh, equilibria: e_yfh}
@@ -79,16 +79,16 @@ equations:
   - {gams: e_entrTr, equilibria: e_entrTr}
   - {gams: e_dtransfers, equilibria: e_dtransfers}
   - {gams: e_rowtransfers, equilibria: e_rowtransfers}
-  - {gams: e_inv, why: "pending: Task 8 (capital)"}
-  - {gams: e_kstocke, why: "pending: Task 8 (capital)"}
-  - {gams: e_ror, why: "pending: Task 8 (capital)"}
-  - {gams: e_rorc, why: "pending: Task 8 (capital)"}
-  - {gams: e_rore, why: "pending: Task 8 (capital)"}
-  - {gams: e_grK, why: "pending: Task 8 (capital)"}
-  - {gams: e_popAge, why: "pending: Task 8 (demography)"}
-  - {gams: e_Birth, why: "pending: Task 8 (demography)"}
-  - {gams: e_pop, why: "pending: Task 8 (demography)"}
-  - {gams: e_hpop, why: "pending: Task 8 (demography)"}
+  - {gams: e_inv, equilibria: e_inv}
+  - {gams: e_kstocke, equilibria: e_kstocke}
+  - {gams: e_ror, equilibria: e_ror}
+  - {gams: e_rorc, equilibria: e_rorc}
+  - {gams: e_rore, equilibria: e_rore}
+  - {gams: e_grK, equilibria: e_grK}
+  - {gams: e_popAge, equilibria: e_popAge}
+  - {gams: e_Birth, equilibria: e_Birth}
+  - {gams: e_pop, equilibria: e_pop}
+  - {gams: e_hpop, equilibria: e_hpop}
   - {gams: e_consScale, equilibria: e_consScale}
   - {gams: e_cdeInt, equilibria: e_cdeInt}
   - {gams: e_xakh, equilibria: e_xakh}
@@ -118,39 +118,39 @@ equations:
   - {gams: e_pwe, equilibria: e_pwe}
   - {gams: e_pwm, equilibria: e_pwm}
   - {gams: e_pxfac_preTax, equilibria: e_pxfac_preTax}
-  - {gams: e_atCap, why: "pending: Task 8 (capital)"}
-  - {gams: e_trent, why: "pending: Task 8 (capital)"}
+  - {gams: e_atCap, equilibria: e_atCap}
+  - {gams: e_trent, equilibria: e_trent}
   - {gams: e_xfacFp, equilibria: e_xfacFp}
   - {gams: e_xfmSup, equilibria: e_xfmSup}
   - {gams: e_pfmSup, equilibria: e_pfmSup}
   - {gams: e_pfmSupD, equilibria: e_pfmSupD}
   - {gams: e_unemp, equilibria: e_unemp}
-  - {gams: e_trentAvg, why: "pending: Task 8 (capital)"}
+  - {gams: e_trentAvg, equilibria: e_trentAvg}
   - {gams: e_xpNew, equilibria: e_xpNew}
-  - {gams: e_totexp, why: "pending: Task 8 (macro)"}
-  - {gams: e_rtotexp, why: "pending: Task 8 (macro)"}
-  - {gams: e_pexp, why: "pending: Task 8 (macro)"}
-  - {gams: e_totimp, why: "pending: Task 8 (macro)"}
-  - {gams: e_rtotimp, why: "pending: Task 8 (macro)"}
-  - {gams: e_pimp, why: "pending: Task 8 (macro)"}
-  - {gams: e_gdpmp, why: "pending: Task 8 (macro)"}
-  - {gams: e_pgdpmp, why: "pending: Task 8 (macro)"}
-  - {gams: e_savf, why: "pending: Task 8 (macro)"}
+  - {gams: e_totexp, equilibria: e_totexp}
+  - {gams: e_rtotexp, equilibria: e_rtotexp}
+  - {gams: e_pexp, equilibria: e_pexp}
+  - {gams: e_totimp, equilibria: e_totimp}
+  - {gams: e_rtotimp, equilibria: e_rtotimp}
+  - {gams: e_pimp, equilibria: e_pimp}
+  - {gams: e_gdpmp, equilibria: e_gdpmp}
+  - {gams: e_pgdpmp, equilibria: e_pgdpmp}
+  - {gams: e_savf, equilibria: e_savf}
   - {gams: e_rgdppc, why: "pending: Task 10 (reporting)"}
   - {gams: e_gdpfc, why: "pending: Task 10 (reporting)"}
   - {gams: e_rgdpfc, why: "pending: Task 10 (reporting)"}
   - {gams: e_pgdpfc, why: "pending: Task 10 (reporting)"}
   - {gams: e_rshrGDP, why: "pending: Task 10 (reporting)"}
-  - {gams: e_rshrGDPGov, why: "pending: Task 8 (macro)"}
+  - {gams: e_rshrGDPGov, equilibria: e_rshrGDPGov}
   - {gams: e_nshrGDP, why: "pending: Task 10 (reporting)"}
   - {gams: e_GdpCompShr, why: "pending: Task 10 (reporting)"}
   - {gams: e_GdpCompShrX, why: "pending: Task 10 (reporting)"}
   - {gams: e_GdpCompShrM, why: "pending: Task 10 (reporting)"}
-  - {gams: e_cpi, why: "pending: Task 8 (macro)"}
-  - {gams: e_kaps, why: "pending: Task 8 (capital)"}
-  - {gams: e_depr, why: "pending: Task 8 (capital)"}
-  - {gams: e_prodInv, why: "pending: Task 8 (capital)"}
-  - {gams: e_kstock, why: "pending: Task 8 (capital)"}
+  - {gams: e_cpi, equilibria: e_cpi}
+  - {gams: e_kaps, equilibria: e_kaps}
+  - {gams: e_depr, equilibria: e_depr}
+  - {gams: e_prodInv, equilibria: e_prodInv}
+  - {gams: e_kstock, equilibria: e_kstock}
   - {gams: e_emiComm, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_emiFact, why: "pending: Task 10 (emissions and land)"}
   - {gams: e_emiProd, why: "pending: Task 10 (emissions and land)"}
@@ -171,12 +171,12 @@ equations:
   - {gams: e_debtNew, equilibria: e_debtNew}
   - {gams: e_debtNewT, equilibria: e_debtNewT}
   - {gams: e_DebtStkT, equilibria: e_DebtStkT}
-  - {gams: e_walras, why: "pending: Task 8 (macro)"}
-  - {gams: e_BOT, why: "pending: Task 8 (macro)"}
-  - {gams: e_BOTGdp, why: "pending: Task 8 (macro)"}
+  - {gams: e_walras, equilibria: e_walras}
+  - {gams: e_BOT, equilibria: e_BOT}
+  - {gams: e_BOTGdp, equilibria: e_BOTGdp}
   - {gams: e_ElecMix, equilibria: e_ElecMix}
   - {gams: e_SectTot, why: "pending: Task 10 (reporting)"}
-  - {gams: e_rgdpmp, why: "pending: Task 8 (macro)"}
+  - {gams: e_rgdpmp, equilibria: e_rgdpmp}
   - {gams: e_ggdppc, why: "pending: Task 10 (reporting)"}
   - {gams: e_SectShr, why: "pending: Task 10 (reporting)"}
   - {gams: e_dummy, why: "pending: Task 10 (reporting)"}
@@ -220,10 +220,10 @@ variables:
   - {gams: debtPrincipal, equilibria: debtPrincipal}
   - {gams: debtNew, equilibria: debtNew}
   - {gams: debtNewT, equilibria: debtNewT}
-  - {gams: ror, why: "pending: Task 8 (capital)"}
-  - {gams: rorc, why: "pending: Task 8 (capital)"}
-  - {gams: rore, why: "pending: Task 8 (capital)"}
-  - {gams: grK, why: "pending: Task 8 (capital)"}
+  - {gams: ror, equilibria: ror}
+  - {gams: rorc, equilibria: rorc}
+  - {gams: rore, equilibria: rore}
+  - {gams: grK, equilibria: grK}
   - {gams: yg, equilibria: yg}
   - {gams: ygTot, equilibria: ygTot}
   - {gams: ygov, equilibria: ygov}
@@ -237,9 +237,9 @@ variables:
   - {gams: rgovBalance, equilibria: rgovBalance}
   - {gams: entrY, equilibria: entrY}
   - {gams: savEntr, equilibria: savEntr}
-  - {gams: savf, why: "pending: Task 8 (macro)"}
-  - {gams: bot, why: "pending: Task 8 (macro)"}
-  - {gams: botGDP, why: "pending: Task 8 (macro)"}
+  - {gams: savf, equilibria: savf}
+  - {gams: bot, equilibria: bot}
+  - {gams: botGDP, equilibria: botGDP}
   - {gams: transfers, equilibria: transfers}
   - {gams: yf, equilibria: yf}
   - {gams: xfd, equilibria: xfd}
@@ -248,7 +248,7 @@ variables:
   - {gams: consScale, equilibria: consScale}
   - {gams: uh, equilibria: uh}
   - {gams: mmuh, equilibria: mmuh}
-  - {gams: hpop, why: "pending: Task 8 (demography)"}
+  - {gams: hpop, equilibria: hpop}
   - {gams: xakShr, equilibria: xakShr}
   - {gams: xak, equilibria: xak}
   - {gams: pxak, equilibria: pxak}
@@ -268,18 +268,18 @@ variables:
   - {gams: xfmSup, equilibria: xfmSup}
   - {gams: pfmSup, equilibria: pfmSup}
   - {gams: pfmSupD, equilibria: pfmSupD}
-  - {gams: atFmSup, why: "pending: Task 8 (capital)"}
-  - {gams: trent, why: "pending: Task 8 (capital)"}
-  - {gams: trentAvg, why: "pending: Task 8 (capital)"}
-  - {gams: kaps, why: "pending: Task 8 (capital)"}
-  - {gams: prodInv, why: "pending: Task 8 (capital)"}
-  - {gams: kstock, why: "pending: Task 8 (capital)"}
-  - {gams: kstocke, why: "pending: Task 8 (capital)"}
-  - {gams: depr, why: "pending: Task 8 (capital)"}
-  - {gams: pop, why: "pending: Task 8 (demography)"}
+  - {gams: atFmSup, equilibria: atFmSup}
+  - {gams: trent, equilibria: trent}
+  - {gams: trentAvg, equilibria: trentAvg}
+  - {gams: kaps, equilibria: kaps}
+  - {gams: prodInv, equilibria: prodInv}
+  - {gams: kstock, equilibria: kstock}
+  - {gams: kstocke, equilibria: kstocke}
+  - {gams: depr, equilibria: depr}
+  - {gams: pop, equilibria: pop}
   - {gams: unemp, equilibria: unemp}
-  - {gams: deprate, why: "pending: Task 8 (demography)"}
-  - {gams: popAge, why: "pending: Task 8 (demography)"}
+  - {gams: deprate, equilibria: deprate}
+  - {gams: popAge, equilibria: popAge}
   - {gams: emiComm, why: "pending: Task 10 (emissions and land)"}
   - {gams: emiFact, why: "pending: Task 10 (emissions and land)"}
   - {gams: emiXP, why: "pending: Task 10 (emissions and land)"}
@@ -292,14 +292,14 @@ variables:
   - {gams: nrgInt, why: "pending: Task 10 (emissions and land)"}
   - {gams: dCarbon, why: "pending: Task 10 (emissions and land)"}
   - {gams: lCovArea, why: "pending: Task 10 (emissions and land)"}
-  - {gams: totExp, why: "pending: Task 8 (macro)"}
-  - {gams: rTotExp, why: "pending: Task 8 (macro)"}
-  - {gams: pexp, why: "pending: Task 8 (macro)"}
-  - {gams: totimp, why: "pending: Task 8 (macro)"}
-  - {gams: rtotimp, why: "pending: Task 8 (macro)"}
-  - {gams: pimp, why: "pending: Task 8 (macro)"}
-  - {gams: pgdpmp, why: "pending: Task 8 (macro)"}
-  - {gams: gdpmp, why: "pending: Task 8 (macro)"}
+  - {gams: totExp, equilibria: totExp}
+  - {gams: rTotExp, equilibria: rTotExp}
+  - {gams: pexp, equilibria: pexp}
+  - {gams: totimp, equilibria: totimp}
+  - {gams: rtotimp, equilibria: rtotimp}
+  - {gams: pimp, equilibria: pimp}
+  - {gams: pgdpmp, equilibria: pgdpmp}
+  - {gams: gdpmp, equilibria: gdpmp}
   - {gams: rgdppc, why: "pending: Task 10 (reporting)"}
   - {gams: ggdppc, why: "pending: Task 10 (reporting)"}
   - {gams: pgdpfc, why: "pending: Task 10 (reporting)"}
@@ -308,9 +308,9 @@ variables:
   - {gams: rshrGDP, why: "pending: Task 10 (reporting)"}
   - {gams: nshrGDP, why: "pending: Task 10 (reporting)"}
   - {gams: GdpCompShr, why: "pending: Task 10 (reporting)"}
-  - {gams: cpi, why: "pending: Task 8 (macro)"}
-  - {gams: walras, why: "pending: Task 8 (macro)"}
-  - {gams: chixFacL, why: "pending: Task 8 (macro)"}
+  - {gams: cpi, equilibria: cpi}
+  - {gams: walras, equilibria: walras}
+  - {gams: chixFacL, equilibria: chixFacL}
   - {gams: tVat, equilibria: tVat}
   - {gams: tPIT, equilibria: tPIT}
   - {gams: tCIT, equilibria: tCIT}
