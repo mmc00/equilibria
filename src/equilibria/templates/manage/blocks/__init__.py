@@ -6,6 +6,11 @@ from equilibria.templates.manage.blocks.border import (
     ManageBorder,
     trade_group,
 )
+from equilibria.templates.manage.blocks.factors import (
+    FACTOR_FAMILIES,
+    ManageFactorSupply,
+    factor_group,
+)
 from equilibria.templates.manage.blocks.final_demand import (
     FINAL_DEMAND_FAMILIES,
     ManageFinalDemand,
@@ -22,15 +27,18 @@ from equilibria.templates.manage.blocks.production import (
 )
 
 __all__ = [
+    "FACTOR_FAMILIES",
     "FINAL_DEMAND_FAMILIES",
     "MAKE_FAMILIES",
     "PRODUCTION_FAMILIES",
     "TRADE_FAMILIES",
     "ManageBorder",
+    "ManageFactorSupply",
     "ManageFinalDemand",
     "ManageMake",
     "ManageProduction",
     "demand_tree",
+    "factor_group",
     "final_demand_group",
     "household_demand",
     "production_group",

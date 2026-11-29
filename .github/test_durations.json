@@ -4182,5 +4182,19 @@
  "tests/templates/manage/test_final_demand.py::test_guard_rejects_an_energy_shifter": 0.01,
  "tests/blocks/test_ces_tree.py::test_ces_tree_leaf_row_name_is_a_field": 0.5,
  "tests/blocks/test_ces_tree.py::test_ces_tree_refuses_a_name_that_is_leaf_and_node": 0.5,
- "tests/blocks/test_ces_tree.py::test_ces_tree_refuses_a_top_shifter_with_leaves": 0.01
+ "tests/blocks/test_ces_tree.py::test_ces_tree_refuses_a_top_shifter_with_leaves": 0.01,
+ "tests/templates/manage/test_factors.py::test_instance_factors": 3.13,
+ "tests/templates/manage/test_factors.py::test_guard_rejects_a_sticky_wage": 0.01,
+ "tests/templates/manage/test_factors.py::test_guard_rejects_the_short_run": 0.01,
+ "tests/templates/manage/test_factors.py::test_guard_rejects_a_supply_shift_between_years": 0.01,
+ "tests/templates/manage/test_factors.py::test_guard_rejects_a_node_with_two_parents": 0.01,
+ "tests/templates/manage/test_factors.py::test_factors_residuals_2015": 0.15,
+ "tests/templates/manage/test_factors.py::test_factors_residuals_2014": 0.06,
+ "tests/templates/manage/test_factors.py::test_factor_rows_are_gams_rows_at_the_start": 0.43,
+ "tests/templates/manage/test_factors.py::test_factor_rows_are_gams_rows_off_every_solution": 0.45,
+ "tests/templates/manage/test_factors.py::test_a_rescaled_sumInst_is_caught": 0.41,
+ "tests/templates/manage/test_intrinsics.py::test_intrinsics_match_gams": 0.03,
+ "tests/templates/manage/test_intrinsics.py::test_sigmoid_turns_to_zero_where_gams_does": 0.01,
+ "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_is_a_pyomo_expression_with_three_branches": 0.01,
+ "tests/templates/manage/test_factors.py::test_a_sigmoid_kink_removed_is_caught": 0.4
 }
