@@ -1,0 +1,9 @@
+kind: model
+model: manage
+source: 'Written for equilibria (MANAGE port, Task 6): evaluates GAMS''s ncpVUpow
+  and sigmoid on a grid'
+outputs:
+  grid.gms: 110914be57f49715802cfcfcb95a5faaf0939d157e3e6d19d38c8afd5df5fc2c
+status: verified
+notes: 're-run: write_source.py on data/manage/manage_intrinsics/gams_grid with -- gams ../grid.gms
+  lo=3 o=/dev/null'

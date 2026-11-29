@@ -1,0 +1,28 @@
+kind: result
+model: manage
+dataset: manage_intrinsics
+tool: gams
+tool_version: 53.5.0
+variant:
+  form: grid
+generated_from:
+  model:
+    path: manage/manage_intrinsics/grid.gms
+    sha256: 110914be57f49715802cfcfcb95a5faaf0939d157e3e6d19d38c8afd5df5fc2c
+command: gams ../grid.gms lo=3 o=/dev/null
+equilibria_commit: 9340a78a
+exit:
+  code: 0
+outputs:
+  grid.gdx: d8d8c46c6888b8b4fc5a6da4968d86e5d56168ebe1abd4edeb0fc07421bc567a
+run:
+  date: '2026-11-28T13:55:15-06:00'
+  duration_s: 0.654
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: GAMS's ncpVUpow and sigmoid on a grid; grid.gdx holds the inputs and the values
+  (eps marks a zero)
