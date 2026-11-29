@@ -1,9 +1,10 @@
 """MANAGE's 2015 start point: what ``advance_year`` fixes and what
-``start_from_last_year`` sets, against GAMS (no solve).
+``start_from_last_year`` and ``unread_from_last_year`` set, against GAMS (no
+solve).
 
-``ManageTemplate``'s recipe runs ``freeze_other_periods``, ``advance_year`` and
-``start_from_last_year`` before the 2015 solve. Here the steps run and the solve
-does not. The exogenous 2015 cells must be GAMS's fixed cells of 2015
+``ManageTemplate``'s recipe runs ``freeze_other_periods``, ``advance_year``,
+``start_from_last_year`` and ``unread_from_last_year`` before the 2015 solve.
+Here the steps run and the solve does not. The exogenous 2015 cells must be GAMS's fixed cells of 2015
 (``GHA_BaU.gdx``), the free cells GAMS's start point (``gha2015_scalar.gms``,
 written by the recorded run at the start of its solve), and every 2015 row,
 divided as GAMS divides it, must equal GAMS's own row there.

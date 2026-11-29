@@ -135,8 +135,12 @@ class _Gdx:
 
 
 @cache
-def _open(path: Path) -> _Gdx:
+def open_gdx(path: Path) -> _Gdx:
+    """The GDX of a GAMS run (scales and set members), read once per file."""
     return _Gdx(path)
+
+
+_open = open_gdx
 
 
 def _yearly(key: tuple[str, ...]) -> bool:

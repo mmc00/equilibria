@@ -15,7 +15,8 @@ so the free cells the rows read are exactly the 8,843 core columns of
 Task 10: ``include_reporting``).
 
 ``default_recipe`` is ``manage_one_year``: 2014 calibrated, not solved; 2015
-solved after ``advance_year`` and ``start_from_last_year`` (``steps``).
+solved after ``advance_year``, ``start_from_last_year`` and
+``unread_from_last_year`` (``steps``).
 """
 
 from __future__ import annotations
@@ -217,7 +218,9 @@ class ManageTemplate(ModelTemplate):
                 cell.setub(cell.value)
                 cell.fix()
                 unread.add((var.name, tuple(str(k) for k in _key(index))))
-        self._unread = frozenset(unread)
+        cast("Any", pm).manage_unread = frozenset(
+            unread
+        )  # per build, never on the template
         return pm
 
     def _pin_gams_fixed(self, pm: Any) -> None:
@@ -247,12 +250,29 @@ class ManageTemplate(ModelTemplate):
                     cell.setub(cell.value)
                     cell.fix()
 
-    def unread_cells(self) -> frozenset[Cell]:
-        """The cells ``period_model`` fixed because no row reads them."""
-        if self._unread is None:
-            self.period_model()
-        assert self._unread is not None
-        return self._unread
+    def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
+        """The base build, with the cells no row reads of THIS build (its own
+        ``overwrite``) carried on the reflected model for the start steps."""
+        from equilibria.backends.pyomo_periods import PyomoPeriodModel, reflect
+
+        if not overwrite:
+            model = super().build(periods)
+            cast("Any", model).pyomo.manage_unread = self.unread_cells()
+            return model
+        single = cast("Any", self.period_model(overwrite))
+        reflected = reflect(single, periods)
+        reflected.manage_unread = single.manage_unread
+        return PyomoPeriodModel(reflected)
+
+    def unread_cells(self, pyomo_model: Any = None) -> frozenset[Cell]:
+        """The cells ``period_model`` fixed because no row reads them, in the
+        given build (the Pyomo model it returned). With none, in a default
+        build of its own, made once."""
+        if pyomo_model is None:
+            if self._unread is None:
+                self._unread = self.unread_cells(self.period_model())
+            return self._unread
+        return cast("frozenset[Cell]", pyomo_model.manage_unread)
 
     def free_read(self, model: Any, period: str) -> set[Cell]:
         """The free cells of ``period`` an active row of ``period`` reads: the
