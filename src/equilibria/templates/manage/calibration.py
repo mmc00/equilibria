@@ -287,6 +287,17 @@ MACRO_GROUP_VARIABLES: tuple[str, ...] = (
     "popAge", "pop", "hpop", "deprate",
 )  # fmt: skip
 
+# The variables the rows read that GAMS holds fixed in the 2015 solve and no
+# group declares (``ManageInstruments``): the margins of the border prices
+# (``tmg``, ``pmarg``, model.inc:2499-2703), the stock changes of the CET
+# (``delst``: ifDelSt = 0), the world prices (``pweROW``, ``pwmROW``) and the
+# emission instruments of the production rows (``tEmi``, ``emical``,
+# ``chiEmiXP``). None is a CONVERT column; each is free or fixed by its mask
+# like any other, so a free cell would show in the squareness test.
+INSTRUMENT_VARIABLES: tuple[str, ...] = (
+    "tmg", "pmarg", "delst", "pweROW", "pwmROW", "tEmi", "emical", "chiEmiXP",
+)  # fmt: skip
+
 # The levels of the year before (``x.l(t-1)``) the rows of groups E-G read,
 # as the fixed variables ``<var>_lag``: the debt stock (e_DebtStk,
 # e_debtPrincipal, model.inc:2101, 2131), the history of new debt
@@ -480,6 +491,13 @@ class Calibration:
 def domains_of(name: str) -> tuple[str, ...]:
     """The domains of variable ``name`` in Python (GAMS's, the vintage dropped)."""
     return tuple(d for d in VARIABLES[name] if d != "v")
+
+
+def gams_cell(name: str, key: tuple[str, ...]) -> tuple[str, ...]:
+    """The GAMS key (year dropped) of the Python cell ``name(key)``: the vintage
+    ``""`` put back where GAMS's domain has ``v``."""
+    rest = iter(key)
+    return tuple("" if d == "v" else next(rest) for d in VARIABLES[name])
 
 
 def gams_key(family: str, key: tuple[str, ...]) -> tuple[str, ...]:
@@ -1113,6 +1131,8 @@ def calibrate(data: ManageData) -> Calibration:
     for name in (*MACRO_GROUP_VARIABLES, "rshrGDP", "nshrGDP"):
         values[f"{name}_free"] = _free_cells(data, name, sets)
     values["rshrGDPGov_rows"] = _rshr_gdp_gov_rows(values, sets)
+    for name in INSTRUMENT_VARIABLES:
+        values[f"{name}_free"] = _free_cells(data, name, sets)
 
     base = to_arrays(data.base, sets)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}

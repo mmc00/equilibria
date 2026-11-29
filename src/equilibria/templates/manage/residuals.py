@@ -16,10 +16,14 @@ import pyomo.environ as pyo
 Rows = dict[tuple[Any, ...], float]
 
 
-def block_residuals(pyomo_model: Any, families: Iterable[str]) -> dict[str, Rows]:
+def block_residuals(
+    pyomo_model: Any, families: Iterable[str], period: str | None = None
+) -> dict[str, Rows]:
     """``{family: {index: body - bound}}`` of the named equation families at the
     values the model holds. A family is the equation's name (``eq_va``); the
-    backend builds it as the Constraint ``<name>_con``."""
+    backend builds it as the Constraint ``<name>_con``. In a model with periods
+    (``reflect``), ``period`` keeps that period's rows, the period dropped from
+    the index."""
     out: dict[str, Rows] = {}
     for name in families:
         con = pyomo_model.find_component(f"{name}_con")
@@ -28,6 +32,10 @@ def block_residuals(pyomo_model: Any, families: Iterable[str]) -> dict[str, Rows
         rows: Rows = {}
         for index, c in con.items():
             key = index if isinstance(index, tuple) else (index,)
+            if period is not None:
+                if key[-1] != period:
+                    continue
+                key = key[:-1] or (None,)
             bound = c.upper if c.upper is not None else c.lower
             rows[key] = float(pyo.value(c.body) - pyo.value(bound))
         out[name] = rows
