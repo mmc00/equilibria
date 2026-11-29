@@ -448,12 +448,13 @@ def convert_rows(
     }
 
 
-def stepped(template: Any) -> Any:
+def stepped(template: Any, recipe: Any = None) -> Any:
     """``template``'s model with every step before the solve run, period by
-    period, and nothing solved: the 2015 start point the solver would get."""
+    period, and nothing solved: the 2015 start point the solver would get
+    (under ``recipe``, the template's by default)."""
     from equilibria.core.recipe import StepContext
 
-    recipe = template.default_recipe()
+    recipe = recipe or template.default_recipe()
     model = template.build(recipe.names)
     for period in recipe.periods:
         ctx = StepContext(

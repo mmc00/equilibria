@@ -169,14 +169,42 @@ EXPORTED_ONLY = {"tPaf": "flat", "tPaf0": "flat", "tPafD1": "flat",
                  "tPafM1": "flat", "chiP": "flat", "ygPaf": "value"}  # fmt: skip
 # tPaf, tPaf0 and the goods-first families are indexed (i, ...); chiP (a, i)
 GOOD_AT = {"chiP": 1}
+# The sets resLastYear.inc writes a family over (its first index, :60-189): a
+# cell outside them keeps the level it had before the file ran. Inside the
+# rows' domains this changes nothing; it matters for the cells GAMS leaves free
+# and no row reads (a good GHA neither produces nor trades), which GAMS reports
+# at that level.
+OVER = {
+    "px": "aact", "pp": "aact", "xp": "aact",  # :60-62
+    "ps": "iAct", "xs": "iAct",  # :65-67
+    "pd": "iDom", "pda": "iDom", "xd": "iDom",  # :181-183
+    "pe": "iExp", "pwe": "iExp", "xe": "iExp",  # :184-186
+    "pma": "iImp", "pwm": "iImp", "xm": "iImp",  # :187-189
+    "pa": "iArm", "xat": "iArm", "pmarg": "iArm",  # :117, 175-176
+}  # fmt: skip
 
 
 def start_from_last_year(ctx: StepContext) -> None:
     """Set the start of every free cell of ``ctx.period`` as ``resLastYear.inc``
     does, from last year's levels: a copy, or the volume, value or price factor
-    (``p_updateFac``, :20-29), the per-capita and population rules, and 0 for
-    a cell the file does not set (the exported-goods quirks). No-op for the
-    first period. Run after ``advance_year``."""
+    (``p_updateFac``, :20-29), the per-capita and population rules, and the
+    level before the file for a cell it does not set (the exported-goods
+    quirks). No-op for the first period. Run after ``advance_year``."""
+    _res_last_year(ctx, solved=True)
+
+
+def unread_from_last_year(ctx: StepContext) -> None:
+    """``resLastYear.inc`` on the cells GAMS leaves free and no row reads (the
+    template fixes them: no column). The solve never moves them, so GHA_BaU.gdx
+    reports them at this level: ``totTr(w-ww_world)`` grown as a value
+    (:128), the supply price of the energy goods GHA does not produce at its
+    level before the file (iniEmis.inc:640, ``ps`` is written on iAct only,
+    :67), the prices of the goods it does not trade at 0. They stay fixed,
+    value and both bounds. No-op for the first period."""
+    _res_last_year(ctx, solved=False)
+
+
+def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     if ctx.prior is None:
         return
     t, prior = _years(ctx)
@@ -185,6 +213,21 @@ def start_from_last_year(ctx: StepContext) -> None:
     gdp, pop = _param(data, "p_GDP"), _param(data, "p_popT")
     pop_age = _param(data, "p_popAge0")
     exported = _members(data, "iExp")
+    over = {name: _members(data, sets) for name, sets in OVER.items()}
+    # the level a cell has before resLastYear.inc runs: inical.inc sets the
+    # base year only, so 0, but for the supply price of an energy good (mtoe
+    # in its SAM row): iniEmis.inc:640 sets ps over ttCal (both years) to the
+    # energy price, which inical.inc:1602 keeps as p_chiPS before :1603 resets
+    # the base year to 1
+    sam, mtoe = _param(data, "sam"), _param(data, "mtoe")
+    energy = {i for (i, j), v in mtoe.items() if v != 0 and sam.get((i, j), 0.0) != 0}
+    chi_ps = _param(data, "p_chiPS")
+
+    def before(name: str, key: tuple) -> float:
+        if name == "ps" and key[0].lower() in energy:
+            return chi_ps[(key[0].lower(),)]
+        return 0.0
+
     tl, pl = t.lower(), prior.lower()
     # resLastYear.inc:20-29: the volume factor is GDP growth, at least
     # 1 - depr + 0.01 in the first year after the base (depr of the solve year
@@ -227,13 +270,37 @@ def start_from_last_year(ctx: StepContext) -> None:
             "resLastYear.inc is written for it"
         )
 
+    # GAMS's free cells: the model's (solved), or those the template fixed
+    # because no row reads them (GAMS leaves them free, so the file sets them
+    # too; they stay fixed here, value and bounds)
+    unread: dict[str, list[tuple]] = {}
+    if not solved:
+        for name, key in ctx.template.unread_cells():
+            unread.setdefault(name, []).append(key)
     for name in m.var_names():
         if name.endswith("_lag"):
             continue
         held = m.fixed_cells(name, t)
-        free = [k for k in m.var_cells(name, t) if k not in held]
-        if not free:
+        free = [k for k in m.var_cells(name, t) if k not in held] if solved else []
+        pinned = unread.get(name, [])
+        if not free and not pinned:
             continue
-        f = rule(name)
         last = m.values(name, prior)
-        m.set_values(name, t, {k: f(k, last[k]) for k in free})
+        try:
+            f = rule(name)
+        except NotImplementedError:
+            if free:
+                raise
+            # a family the file does not write keeps its level before it: the
+            # unread cells of chiEmiXP, tEmi, xfmSupUpdateFac... (0: no record)
+            f = lambda k, _x, name=name: before(name, k)  # noqa: E731
+        inside = over.get(name)
+
+        def start(k: tuple, f=f, last=last, inside=inside, name=name) -> float:
+            if inside is not None and k[0] not in inside:
+                return before(name, k)
+            return f(k, last[k])
+
+        m.set_values(name, t, {k: start(k) for k in free})
+        if pinned:
+            _move_fixed(m, name, t, {k: start(k) for k in pinned})

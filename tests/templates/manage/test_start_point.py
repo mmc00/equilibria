@@ -167,3 +167,50 @@ def test_start_rows_are_gams_rows(model, template, run_dir: Path) -> None:  # no
     assert max(abs(r) for r in theirs.values()) > 1.0  # far from the solution
     bad = {f: g for f, g in gap.items() if g > SOLUTION_FLOOR}
     assert bad == {}, bad
+
+
+# GAMS leaves these free and no row reads them, so GHA_BaU.gdx reports them at
+# the level resLastYear.inc gives them (steps.unread_from_last_year)
+UNREAD = {
+    ("totTr", ("w-ww_world",)): 4974.5918641306425,  # value growth, :128
+    ("ps", ("c-coa",)): 0.17329658250446553,  # iniEmis.inc:640, ps on iAct only
+    ("ps", ("c-gas",)): 0.3617170875051258,
+    ("ps", ("c-gdt",)): 0.3503459708520223,
+}
+
+
+def test_unread_cells_are_gams_levels(model, template) -> None:  # noqa: ANN001
+    """Every cell no row reads is at GHA_BaU.gdx's 2015 level (0 where the GDX
+    has no record), fixed at it; the four that differ from 2014 included."""
+    levels = {k.lower(): v for k, v in gams_levels(template.bau_path, YEAR).items()}
+    wrong = []
+    for name, key in template.unread_cells():
+        want = levels.get(name.lower(), {}).get(gams_cell(name, key), 0.0)
+        got = model.value(name, key, YEAR)
+        if not _close(got, want) and not (got == want == 0.0):
+            wrong.append((name, key, got, want))
+        assert model.is_fixed(name, key, YEAR), (name, key)
+    assert wrong == [], wrong[:10]
+    for (name, key), want in UNREAD.items():
+        assert (name, key) in template.unread_cells()
+        assert model.value(name, key, YEAR) == pytest.approx(want, rel=REL)
+
+
+def test_mutant_without_unread_from_last_year(template) -> None:  # noqa: ANN001
+    """Without the step the four cells keep their 2014 level, not GAMS's."""
+    from dataclasses import replace
+
+    from equilibria.core.recipe import KindPlan
+    from equilibria.templates.manage.steps import unread_from_last_year
+
+    recipe = template.default_recipe()
+    plan = recipe.plans["step"]
+    before = tuple(s for s in plan.before if s is not unread_from_last_year)
+    assert len(before) == len(plan.before) - 1
+    mutant = replace(
+        recipe,
+        plans={**recipe.plans, "step": KindPlan(before=before, solver=plan.solver)},
+    )
+    model = stepped(template, mutant)
+    for (name, key), want in UNREAD.items():
+        assert not _close(model.value(name, key, YEAR), want), (name, key)
