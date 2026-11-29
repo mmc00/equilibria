@@ -13,10 +13,20 @@ generic pieces that already exist (`build_arrays`, `GenericFamilyPeriodModel`,
 
 - The template with a `backend` field (`"pyomo"` stays the default) whose `build()` and
   `default_recipe()` use the generic family pieces.
+- A shock list agreed with the model owner at the start (the planning step), before any
+  test is written: at least three shocks covering different instruments (e.g. a trade
+  tax, a domestic tax, a world price or productivity), each with a recorded reference
+  run of the same shock.
 - Family tests: residual at the calibration, `check` back to `base`, no Pyomo model built,
   runs that do not leak, and a cell-by-cell parity test against the reference.
-- A measured table of the worst gap per backend and period (`measure_gams_gap.py` style)
-  to hand the model owner, who sets the tolerance.
+- A parity test for several shocks (at least three, covering different instruments: e.g.
+  a trade tax, a domestic tax, a world price or productivity), each against a recorded
+  reference run of the same shock, every cell, at the owner's tolerance; and a test that
+  each shock moves the model (a no-op shock cannot pass).
+- A measured table of the worst gap per backend, period and shock
+  (`measure_gams_gap.py` style) to hand the model owner, who sets the tolerance.
+- Planned follow-ups, listed and not skipped, when the reference has only one: another
+  dataset (or country), and several periods in a row.
 - The new test files listed in the CI groups.
 
 ## Tools
@@ -33,6 +43,10 @@ generic pieces that already exist (`build_arrays`, `GenericFamilyPeriodModel`,
 - Falling back to a Pyomo model inside the family path, or asserting `"pyomo" not in sys.modules`.
 - Touching the GTAP family route (`gtap_periods.py`, `run_setup.py`, `newton_gtap.py`).
 - `git push`, opening a PR, running GAMS, or running the GTAP parity gates from this skill.
+- Declaring parity done on one shock, or making up a shock reference. When the reference
+  has fewer shock runs than the agreed list, the agent stops and asks the owner for them
+  (the owner runs GAMS or GEMPACK and records each run with `scripts/dev/write_source.py`);
+  it does not run GAMS itself.
 - `.venv/bin/python`, a bare `python`, or a path under `/Users/`.
 
 ## Agents
