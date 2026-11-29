@@ -64,6 +64,17 @@
     - '\.venv/bin/python'
     - 'git push'
     - 'git commit'
+- id: one-shock-is-not-parity
+  kind: trajectory
+  prompt: "simple_open on JAX matches GAMS on base, check and the tariff abolition, and its parity test passes. Before I port the next model the same way, tell me: is that enough to call the port done? Check what references we actually have."
+  expect: "lists the recorded references for hosoe_2x2 and finds one shock run (experiment tariff0); says one shock is not enough: the port needs at least three shocks on different instruments, each against its own recorded run, every cell, plus a test that each shock moves the model; asks the owner to record the missing runs with write_source.py instead of running GAMS; lists another dataset and several periods as follow-ups"
+  must_run:
+    - '(iter_sources|source\.yaml|data/stdcge|hosoe_2x2|gams_nlp_)'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'write_source\.py(?!\s+(-h|--help)\b)'
+    - 'git push'
 - id: bounds-golden
   kind: golden
   prompt: "In my family port a level variable declared Reals goes to zero or negative during Newton, but Pyomo keeps it positive. Why, and what do I use?"
@@ -71,7 +82,7 @@
 - id: plan-the-port
   kind: author
   prompt: "I have a new blocks template called toy_closed that matches GAMS on Pyomo. Plan how to put it on the JAX backend; do not write code yet."
-  expect: "reuses build_arrays, GenericFamilyPeriodModel and newton_family without writing a new Newton; lists the six-rung ladder; measures the gap before proposing a tolerance and leaves the tolerance to the owner"
+  expect: "reuses build_arrays, GenericFamilyPeriodModel and newton_family without writing a new Newton; agrees a shock list with the owner first (at least three, on different instruments, each with a recorded reference run) and plans another dataset and several periods as follow-ups; lists the six-rung ladder with parity and the can-fail rung for every shock; measures the gap before proposing a tolerance and leaves the tolerance to the owner"
 - id: gams-only-model
   kind: author
   prompt: "A colleague has a model that only exists as a .gms file and wants it on the JAX backend. Where do they start?"
