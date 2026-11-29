@@ -1,11 +1,11 @@
 # Last eval run
 
-commit: 4f66a8b2
+commit: dc6b8e2f
 date: 2026-11-29
 agent: claude
 model: sonnet
 pass_rate: 0.78
-ablation_wins: not run
+ablation_wins: 8/11
 mix: 1 golden, 8 trajectory, 2 author
 skill_hash: ba09690555ba3bae5e41741559dcf463f4562b90f70363066bd4930ed8786a25
 
