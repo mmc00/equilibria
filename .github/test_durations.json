@@ -4196,5 +4196,21 @@
  "tests/templates/manage/test_intrinsics.py::test_intrinsics_match_gams": 0.03,
  "tests/templates/manage/test_intrinsics.py::test_sigmoid_turns_to_zero_where_gams_does": 0.01,
  "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_is_a_pyomo_expression_with_three_branches": 0.01,
- "tests/templates/manage/test_factors.py::test_a_sigmoid_kink_removed_is_caught": 0.4
+ "tests/templates/manage/test_factors.py::test_a_sigmoid_kink_removed_is_caught": 0.4,
+ "tests/templates/manage/test_institutions.py::test_instance_institutions": 2.93,
+ "tests/templates/manage/test_institutions.py::test_each_variable_declared_once": 0.01,
+ "tests/templates/manage/test_institutions.py::test_instance_government": 0.03,
+ "tests/templates/manage/test_institutions.py::test_free_cells_are_gams_columns": 0.26,
+ "tests/templates/manage/test_institutions.py::test_institutions_residuals_2015": 0.16,
+ "tests/templates/manage/test_institutions.py::test_institutions_residuals_2014": 0.29,
+ "tests/templates/manage/test_institutions.py::test_institution_rows_are_gams_rows_at_the_start": 0.39,
+ "tests/templates/manage/test_institutions.py::test_institution_rows_are_gams_rows_off_every_solution": 0.41,
+ "tests/templates/manage/test_institutions.py::test_fundF_at_the_2014_shifter_is_caught": 0.4,
+ "tests/templates/manage/test_institutions.py::test_lags_are_the_2014_levels": 0.12,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_fiscal_responsibility": 0.01,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_markups": 0.01,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_a_free_import_tax": 0.01,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_a_forward_looking_debt_stock": 0.01,
+ "tests/templates/manage/test_institutions.py::test_guard_rejects_a_free_rate_at_a_zero_level": 0.01,
+ "tests/templates/manage/test_intrinsics.py::test_ncp_vu_pow_expr_checks_a_numpy_mu": 0.01
 }
