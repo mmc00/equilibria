@@ -1,207 +1,217 @@
 # MANAGE-WB (Ghana, one-year baseline): equilibria's ManageTemplate (A) against
-# GAMS (B), in levels. ADR-0009; design "Parity test" (specs/templates/manage/
-# changes/manage-template/design.md).
+# GAMS (B), in levels, both years. ADR-0009; design "Parity test"
+# (specs/templates/manage/changes/manage-template/design.md).
 #
-# A: Exercise(ManageTemplate()).run(), read with from_dict, periods 2014 and
-#    2015, in solve units (GDP = 1e5). B: GHA_BaU.gdx of the nlpec-ipopt run,
-#    read with from_gdx(period_dim=-1, params=["reScale", "reEscale", "usd"]).
+# A: Exercise(ManageTemplate()).run(), read with parity.model_solution (from_dict,
+#    period last, in solve units, GDP = 1e5). B: GHA_BaU.gdx of the nlpec-ipopt
+#    run, read with parity.gdx_solution (from_gdx(period_dim=-1,
+#    params=["reScale", "reEscale", "usd"])).
 # One row per variable family the template declares (the lags <var>_lag are
-# Python-only: the 2014 level of <var>). Reporting families (groups L, M) are
-# Task 10.
+# Python-only). Reporting families (groups L, M) are Task 10.
 #
-# DRAFT (Task 9): every tol is TBD-by-owner. The maintainer sets them from the
-# measurement of test_manage_gams_parity.py::test_gams_parity_measure (design,
-# "Tolerance policy"); until then this file does not load (Mapping wants
-# numbers) and nothing reads it. Open for Step 5, not decided here:
-# - B's dims keep GAMS's vintage index v ("" only); A drops it. The compare
-#   module has no rule that drops a dimension yet.
-# - divide_by lists reScale/reEscale/usd once per power of rescale.inc's rule
-#   (rescale.py). A rule marked "domain" touches only part of the records
-#   (rescale.inc narrows them); a plain divide_by would divide every cell.
-model: manage
+# Dims are GAMS's domain on both sides: A's keys carry the vintage v = "" that
+# Python drops (calibration.gams_cell). A repeated set gets a second label.
+# divide_by undoes rescale.inc (rescale.py): on B, one scalar per power, where
+# the rule is a positive power over every record; on A, <var>_to_gdx (1/factor
+# where the rule applies) for atFmSup (inst only), xfac (flagXFac only) and
+# tEmi (reScale/reEscale).
+#
+# Tolerance: rel 1e-6, abs_floor 1e-8 on every row, the simple_open precedent,
+# set by the maintainer (2026-11-29) from the Task 9 measurement.
 variables:
-  - {name: aps, a: {var: aps, dims: [h]}, b: {var: aps, dims: [h]}, tol: TBD-by-owner}
-  - {name: atFmSup, a: {var: atFmSup, dims: [fmAll, instTot]}, b: {var: atFmSup, dims: [fmAll, instTot, v], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}  # rescale.inc:74: domain [None, 'inst', None]
-  - {name: avgDebtInt, a: {var: avgDebtInt, dims: [inst]}, b: {var: avgDebtInt, dims: [inst]}, tol: TBD-by-owner}
-  - {name: bot, a: {var: bot, dims: []}, b: {var: bot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: botGDP, a: {var: botGDP, dims: []}, b: {var: botGDP, dims: []}, tol: TBD-by-owner}
-  - {name: cdeInt, a: {var: cdeInt, dims: [h, kNest]}, b: {var: cdeInt, dims: [h, kNest]}, tol: TBD-by-owner}
-  - {name: chiEmiXP, a: {var: chiEmiXP, dims: [em, a]}, b: {var: chiEmiXP, dims: [em, a]}, tol: TBD-by-owner}
-  - {name: chiFundG, a: {var: chiFundG, dims: []}, b: {var: chiFundG, dims: []}, tol: TBD-by-owner}
-  - {name: chims, a: {var: chims, dims: []}, b: {var: chims, dims: []}, tol: TBD-by-owner}
-  - {name: chiP, a: {var: chiP, dims: [a, i]}, b: {var: chiP, dims: [a, i]}, tol: TBD-by-owner}
-  - {name: chiTaxRedist, a: {var: chiTaxRedist, dims: [inst]}, b: {var: chiTaxRedist, dims: [inst]}, tol: TBD-by-owner}
-  - {name: chiTotTr, a: {var: chiTotTr, dims: [inst]}, b: {var: chiTotTr, dims: [inst]}, tol: TBD-by-owner}
-  - {name: chiTr, a: {var: chiTr, dims: [inst, inst]}, b: {var: chiTr, dims: [inst, inst]}, tol: TBD-by-owner}
-  - {name: chixFacA, a: {var: chixFacA, dims: [a]}, b: {var: chixFacA, dims: [a]}, tol: TBD-by-owner}
-  - {name: chixFacAgr, a: {var: chixFacAgr, dims: [aagr, fpNest]}, b: {var: chixFacAgr, dims: [aagr, fpNest]}, tol: TBD-by-owner}
-  - {name: chixFacF, a: {var: chixFacF, dims: [fpNest]}, b: {var: chixFacF, dims: [fpNest]}, tol: TBD-by-owner}
-  - {name: chixFacFA, a: {var: chixFacFA, dims: [fpNest, a]}, b: {var: chixFacFA, dims: [fpNest, a]}, tol: TBD-by-owner}
-  - {name: chixFacFP, a: {var: chixFacFP, dims: []}, b: {var: chixFacFP, dims: []}, tol: TBD-by-owner}
-  - {name: chixFacK, a: {var: chixFacK, dims: []}, b: {var: chixFacK, dims: []}, tol: TBD-by-owner}
-  - {name: chixFacKL, a: {var: chixFacKL, dims: []}, b: {var: chixFacKL, dims: []}, tol: TBD-by-owner}
-  - {name: chixFacL, a: {var: chixFacL, dims: []}, b: {var: chixFacL, dims: []}, tol: TBD-by-owner}
-  - {name: chixFacNRG, a: {var: chixFacNRG, dims: []}, b: {var: chixFacNRG, dims: []}, tol: TBD-by-owner}
-  - {name: chixFacV, a: {var: chixFacV, dims: []}, b: {var: chixFacV, dims: [v]}, tol: TBD-by-owner}
-  - {name: consScale, a: {var: consScale, dims: [h]}, b: {var: consScale, dims: [h]}, tol: TBD-by-owner}
-  - {name: corrFac, a: {var: corrFac, dims: [fpNest]}, b: {var: corrFac, dims: [fpNest]}, tol: TBD-by-owner}
-  - {name: cpi, a: {var: cpi, dims: []}, b: {var: cpi, dims: []}, tol: TBD-by-owner}
-  - {name: debtGDP, a: {var: debtGDP, dims: []}, b: {var: debtGDP, dims: []}, tol: TBD-by-owner}
-  - {name: debtInterest, a: {var: debtInterest, dims: [inst]}, b: {var: debtInterest, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtNew, a: {var: debtNew, dims: [inst]}, b: {var: debtNew, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtNewT, a: {var: debtNewT, dims: []}, b: {var: debtNewT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtPay, a: {var: debtPay, dims: [inst]}, b: {var: debtPay, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtPrincipal, a: {var: debtPrincipal, dims: [inst]}, b: {var: debtPrincipal, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtStk, a: {var: debtStk, dims: [inst]}, b: {var: debtStk, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: debtStkT, a: {var: debtStkT, dims: []}, b: {var: debtStkT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: delst, a: {var: delst, dims: [i]}, b: {var: delst, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: depr, a: {var: depr, dims: []}, b: {var: depr, dims: []}, tol: TBD-by-owner}
-  - {name: deprA, a: {var: deprA, dims: [a]}, b: {var: deprA, dims: [a]}, tol: TBD-by-owner}
-  - {name: deprate, a: {var: deprate, dims: [cohorts]}, b: {var: deprate, dims: [cohorts]}, tol: TBD-by-owner}
-  - {name: dgovtax, a: {var: dgovtax, dims: []}, b: {var: dgovtax, dims: []}, tol: TBD-by-owner}
-  - {name: ElecMix, a: {var: ElecMix, dims: [a, i]}, b: {var: ElecMix, dims: [a, i]}, tol: TBD-by-owner}
-  - {name: emical, a: {var: emical, dims: []}, b: {var: emical, dims: []}, tol: TBD-by-owner}
-  - {name: entrY, a: {var: entrY, dims: [entr]}, b: {var: entrY, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: epsRoRE, a: {var: epsRoRE, dims: []}, b: {var: epsRoRE, dims: []}, tol: TBD-by-owner}
-  - {name: er, a: {var: er, dims: []}, b: {var: er, dims: []}, tol: TBD-by-owner}
-  - {name: facty, a: {var: facty, dims: [actFp]}, b: {var: facty, dims: [actFp], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: fiscalBalance, a: {var: fiscalBalance, dims: []}, b: {var: fiscalBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: FundF, a: {var: FundF, dims: []}, b: {var: FundF, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: FundG, a: {var: FundG, dims: []}, b: {var: FundG, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: FundP, a: {var: FundP, dims: []}, b: {var: FundP, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: FundPrice, a: {var: FundPrice, dims: []}, b: {var: FundPrice, dims: []}, tol: TBD-by-owner}
-  - {name: FundPriceD, a: {var: FundPriceD, dims: []}, b: {var: FundPriceD, dims: []}, tol: TBD-by-owner}
-  - {name: FundT, a: {var: FundT, dims: []}, b: {var: FundT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: gdpmp, a: {var: gdpmp, dims: []}, b: {var: gdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: govBalance, a: {var: govBalance, dims: []}, b: {var: govBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: grK, a: {var: grK, dims: []}, b: {var: grK, dims: []}, tol: TBD-by-owner}
-  - {name: gtax, a: {var: gtax, dims: []}, b: {var: gtax, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: hpop, a: {var: hpop, dims: [h]}, b: {var: hpop, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: interest, a: {var: interest, dims: []}, b: {var: interest, dims: []}, tol: TBD-by-owner}
-  - {name: kaps, a: {var: kaps, dims: []}, b: {var: kaps, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: kapy, a: {var: kapy, dims: []}, b: {var: kapy, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: kstock, a: {var: kstock, dims: []}, b: {var: kstock, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: kstocke, a: {var: kstocke, dims: []}, b: {var: kstocke, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: lambdaOa, a: {var: lambdaOa, dims: [oa, i, kNest]}, b: {var: lambdaOa, dims: [oa, i, kNest]}, tol: TBD-by-owner}
-  - {name: lambdaxfac, a: {var: lambdaxfac, dims: [fpNest, a]}, b: {var: lambdaxfac, dims: [fpNest, a, v]}, tol: TBD-by-owner}
-  - {name: mdelst, a: {var: mdelst, dims: [i]}, b: {var: mdelst, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: mmuh, a: {var: mmuh, dims: [h]}, b: {var: mmuh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: p, a: {var: p, dims: [a, i]}, b: {var: p, dims: [a, i]}, tol: TBD-by-owner}
-  - {name: pa, a: {var: pa, dims: [i]}, b: {var: pa, dims: [i]}, tol: TBD-by-owner}
-  - {name: paf, a: {var: paf, dims: [i, aa]}, b: {var: paf, dims: [i, aa]}, tol: TBD-by-owner}
-  - {name: pd, a: {var: pd, dims: [i]}, b: {var: pd, dims: [i]}, tol: TBD-by-owner}
-  - {name: pda, a: {var: pda, dims: [i]}, b: {var: pda, dims: [i]}, tol: TBD-by-owner}
-  - {name: pe, a: {var: pe, dims: [i]}, b: {var: pe, dims: [i]}, tol: TBD-by-owner}
-  - {name: pexp, a: {var: pexp, dims: []}, b: {var: pexp, dims: []}, tol: TBD-by-owner}
-  - {name: pf, a: {var: pf, dims: [oa]}, b: {var: pf, dims: [oa]}, tol: TBD-by-owner}
-  - {name: pfmSup, a: {var: pfmSup, dims: [fmAll, actFmp, instTot]}, b: {var: pfmSup, dims: [fmAll, actFmp, instTot, v]}, tol: TBD-by-owner}
-  - {name: pfmSupD, a: {var: pfmSupD, dims: [fmAll, actFmp, instTot]}, b: {var: pfmSupD, dims: [fmAll, actFmp, instTot, v]}, tol: TBD-by-owner}
-  - {name: pgdpmp, a: {var: pgdpmp, dims: []}, b: {var: pgdpmp, dims: []}, tol: TBD-by-owner}
-  - {name: pimp, a: {var: pimp, dims: []}, b: {var: pimp, dims: []}, tol: TBD-by-owner}
-  - {name: pindh, a: {var: pindh, dims: [h]}, b: {var: pindh, dims: [h]}, tol: TBD-by-owner}
-  - {name: pma, a: {var: pma, dims: [i]}, b: {var: pma, dims: [i]}, tol: TBD-by-owner}
-  - {name: pmarg, a: {var: pmarg, dims: [i]}, b: {var: pmarg, dims: [i]}, tol: TBD-by-owner}
-  - {name: pop, a: {var: pop, dims: [cohorts]}, b: {var: pop, dims: [cohorts], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: popAge, a: {var: popAge, dims: [age]}, b: {var: popAge, dims: [age], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: pp, a: {var: pp, dims: [a]}, b: {var: pp, dims: [a]}, tol: TBD-by-owner}
-  - {name: primaryBalance, a: {var: primaryBalance, dims: []}, b: {var: primaryBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: prodInv, a: {var: prodInv, dims: []}, b: {var: prodInv, dims: []}, tol: TBD-by-owner}
-  - {name: ps, a: {var: ps, dims: [i]}, b: {var: ps, dims: [i]}, tol: TBD-by-owner}
-  - {name: pwe, a: {var: pwe, dims: [i]}, b: {var: pwe, dims: [i]}, tol: TBD-by-owner}
-  - {name: pweROW, a: {var: pweROW, dims: [i]}, b: {var: pweROW, dims: [i]}, tol: TBD-by-owner}
-  - {name: pwm, a: {var: pwm, dims: [i]}, b: {var: pwm, dims: [i]}, tol: TBD-by-owner}
-  - {name: pwmROW, a: {var: pwmROW, dims: [i]}, b: {var: pwmROW, dims: [i]}, tol: TBD-by-owner}
-  - {name: px, a: {var: px, dims: [a]}, b: {var: px, dims: [a]}, tol: TBD-by-owner}
-  - {name: pxak, a: {var: pxak, dims: [oa, kNest]}, b: {var: pxak, dims: [oa, kNest]}, tol: TBD-by-owner}
-  - {name: pxfac, a: {var: pxfac, dims: [fpNest, a]}, b: {var: pxfac, dims: [fpNest, a, v]}, tol: TBD-by-owner}
-  - {name: pxfac_preTax, a: {var: pxfac_preTax, dims: [actFp, a]}, b: {var: pxfac_preTax, dims: [actFp, a, v]}, tol: TBD-by-owner}
-  - {name: pxfacInd, a: {var: pxfacInd, dims: [fpPar, a]}, b: {var: pxfacInd, dims: [fpPar, a, v]}, tol: TBD-by-owner}
-  - {name: rDebtStk, a: {var: rDebtStk, dims: [inst]}, b: {var: rDebtStk, dims: [inst]}, tol: TBD-by-owner}
-  - {name: rDebtStkT, a: {var: rDebtStkT, dims: []}, b: {var: rDebtStkT, dims: []}, tol: TBD-by-owner}
-  - {name: rgdpmp, a: {var: rgdpmp, dims: []}, b: {var: rgdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: rgovBalance, a: {var: rgovBalance, dims: []}, b: {var: rgovBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: riskPrem, a: {var: riskPrem, dims: [inst]}, b: {var: riskPrem, dims: [inst]}, tol: TBD-by-owner}
-  - {name: ror, a: {var: ror, dims: []}, b: {var: ror, dims: []}, tol: TBD-by-owner}
-  - {name: rorc, a: {var: rorc, dims: []}, b: {var: rorc, dims: []}, tol: TBD-by-owner}
-  - {name: rore, a: {var: rore, dims: []}, b: {var: rore, dims: []}, tol: TBD-by-owner}
-  - {name: rowtransfers, a: {var: rowtransfers, dims: [inst]}, b: {var: rowtransfers, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: rTotExp, a: {var: rTotExp, dims: []}, b: {var: rTotExp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: rtotimp, a: {var: rtotimp, dims: []}, b: {var: rtotimp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: savEntr, a: {var: savEntr, dims: [entr]}, b: {var: savEntr, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: savf, a: {var: savf, dims: []}, b: {var: savf, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: savfGDP, a: {var: savfGDP, dims: []}, b: {var: savfGDP, dims: []}, tol: TBD-by-owner}
-  - {name: savh, a: {var: savh, dims: [h]}, b: {var: savh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: tCIT, a: {var: tCIT, dims: [entr]}, b: {var: tCIT, dims: [entr]}, tol: TBD-by-owner}
-  - {name: tCIT0, a: {var: tCIT0, dims: [entr]}, b: {var: tCIT0, dims: [entr]}, tol: TBD-by-owner}
-  - {name: tCITD0, a: {var: tCITD0, dims: []}, b: {var: tCITD0, dims: []}, tol: TBD-by-owner}
-  - {name: tCITD1, a: {var: tCITD1, dims: [entr]}, b: {var: tCITD1, dims: [entr]}, tol: TBD-by-owner}
-  - {name: tCITM0, a: {var: tCITM0, dims: []}, b: {var: tCITM0, dims: []}, tol: TBD-by-owner}
-  - {name: tCITM1, a: {var: tCITM1, dims: [entr]}, b: {var: tCITM1, dims: [entr]}, tol: TBD-by-owner}
-  - {name: tDr, a: {var: tDr, dims: []}, b: {var: tDr, dims: []}, tol: TBD-by-owner}
-  - {name: tEmi, a: {var: tEmi, dims: [em, aa]}, b: {var: tEmi, dims: [em, aa], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}  # rescale.inc:120: a negative power of reEscale
-  - {name: tExp, a: {var: tExp, dims: [i]}, b: {var: tExp, dims: [i]}, tol: TBD-by-owner}
-  - {name: tFac, a: {var: tFac, dims: [a, fpNest]}, b: {var: tFac, dims: [a, fpNest]}, tol: TBD-by-owner}
-  - {name: tImp, a: {var: tImp, dims: [i]}, b: {var: tImp, dims: [i]}, tol: TBD-by-owner}
-  - {name: tmAll, a: {var: tmAll, dims: []}, b: {var: tmAll, dims: []}, tol: TBD-by-owner}
-  - {name: tmg, a: {var: tmg, dims: [i, n]}, b: {var: tmg, dims: [i, n]}, tol: TBD-by-owner}
-  - {name: totExp, a: {var: totExp, dims: []}, b: {var: totExp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: totimp, a: {var: totimp, dims: []}, b: {var: totimp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: totTr, a: {var: totTr, dims: [inst]}, b: {var: totTr, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: tPaf, a: {var: tPaf, dims: [i, aa]}, b: {var: tPaf, dims: [i, aa]}, tol: TBD-by-owner}
-  - {name: tPaf0, a: {var: tPaf0, dims: [i, aa]}, b: {var: tPaf0, dims: [i, aa]}, tol: TBD-by-owner}
-  - {name: tPafD0, a: {var: tPafD0, dims: []}, b: {var: tPafD0, dims: []}, tol: TBD-by-owner}
-  - {name: tPafD1, a: {var: tPafD1, dims: [i]}, b: {var: tPafD1, dims: [i]}, tol: TBD-by-owner}
-  - {name: tPafD2, a: {var: tPafD2, dims: [aa]}, b: {var: tPafD2, dims: [aa]}, tol: TBD-by-owner}
-  - {name: tPafM0, a: {var: tPafM0, dims: []}, b: {var: tPafM0, dims: []}, tol: TBD-by-owner}
-  - {name: tPafM1, a: {var: tPafM1, dims: [i]}, b: {var: tPafM1, dims: [i]}, tol: TBD-by-owner}
-  - {name: tPafM2, a: {var: tPafM2, dims: [aa]}, b: {var: tPafM2, dims: [aa]}, tol: TBD-by-owner}
-  - {name: tPhn, a: {var: tPhn, dims: [a]}, b: {var: tPhn, dims: [a]}, tol: TBD-by-owner}
-  - {name: tPIT, a: {var: tPIT, dims: [h]}, b: {var: tPIT, dims: [h]}, tol: TBD-by-owner}
-  - {name: tPIT0, a: {var: tPIT0, dims: [h]}, b: {var: tPIT0, dims: [h]}, tol: TBD-by-owner}
-  - {name: tPITD0, a: {var: tPITD0, dims: []}, b: {var: tPITD0, dims: []}, tol: TBD-by-owner}
-  - {name: tPITD1, a: {var: tPITD1, dims: [h]}, b: {var: tPITD1, dims: [h]}, tol: TBD-by-owner}
-  - {name: tPITM0, a: {var: tPITM0, dims: []}, b: {var: tPITM0, dims: []}, tol: TBD-by-owner}
-  - {name: tPITM1, a: {var: tPITM1, dims: [h]}, b: {var: tPITM1, dims: [h]}, tol: TBD-by-owner}
-  - {name: tPrd, a: {var: tPrd, dims: [a]}, b: {var: tPrd, dims: [a]}, tol: TBD-by-owner}
-  - {name: tpsb, a: {var: tpsb, dims: [a]}, b: {var: tpsb, dims: [a]}, tol: TBD-by-owner}
-  - {name: transfers, a: {var: transfers, dims: [inst, inst]}, b: {var: transfers, dims: [inst, inst], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: trent, a: {var: trent, dims: []}, b: {var: trent, dims: []}, tol: TBD-by-owner}
-  - {name: trentAvg, a: {var: trentAvg, dims: []}, b: {var: trentAvg, dims: []}, tol: TBD-by-owner}
-  - {name: tVat, a: {var: tVat, dims: [i, n]}, b: {var: tVat, dims: [i, n]}, tol: TBD-by-owner}
-  - {name: tVat0, a: {var: tVat0, dims: [i, n]}, b: {var: tVat0, dims: [i, n]}, tol: TBD-by-owner}
-  - {name: tVatD0, a: {var: tVatD0, dims: []}, b: {var: tVatD0, dims: []}, tol: TBD-by-owner}
-  - {name: tVatD1, a: {var: tVatD1, dims: [i]}, b: {var: tVatD1, dims: [i]}, tol: TBD-by-owner}
-  - {name: tVatD2, a: {var: tVatD2, dims: [n]}, b: {var: tVatD2, dims: [n]}, tol: TBD-by-owner}
-  - {name: tVatM0, a: {var: tVatM0, dims: []}, b: {var: tVatM0, dims: []}, tol: TBD-by-owner}
-  - {name: tVatM1, a: {var: tVatM1, dims: [i]}, b: {var: tVatM1, dims: [i]}, tol: TBD-by-owner}
-  - {name: tVatM2, a: {var: tVatM2, dims: [n]}, b: {var: tVatM2, dims: [n]}, tol: TBD-by-owner}
-  - {name: uh, a: {var: uh, dims: [h]}, b: {var: uh, dims: [h]}, tol: TBD-by-owner}
-  - {name: unemp, a: {var: unemp, dims: []}, b: {var: unemp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: walras, a: {var: walras, dims: []}, b: {var: walras, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: x, a: {var: x, dims: [a, i]}, b: {var: x, dims: [a, i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xa, a: {var: xa, dims: [i, aa]}, b: {var: xa, dims: [i, aa], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xak, a: {var: xak, dims: [oa, kNest]}, b: {var: xak, dims: [oa, kNest], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xakShr, a: {var: xakShr, dims: [oa, kNest]}, b: {var: xakShr, dims: [oa, kNest]}, tol: TBD-by-owner}
-  - {name: xat, a: {var: xat, dims: [i]}, b: {var: xat, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xd, a: {var: xd, dims: [i]}, b: {var: xd, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xe, a: {var: xe, dims: [i]}, b: {var: xe, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xfac, a: {var: xfac, dims: [fpNest, a]}, b: {var: xfac, dims: [fpNest, a, v], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}  # rescale.inc:23: domain ['flagXFac']
-  - {name: xfd, a: {var: xfd, dims: [oa]}, b: {var: xfd, dims: [oa], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xfmSup, a: {var: xfmSup, dims: [fmAll, actFmp, instTot]}, b: {var: xfmSup, dims: [fmAll, actFmp, instTot, v], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xfmSupUpdateFac, a: {var: xfmSupUpdateFac, dims: [fmAll, instTot]}, b: {var: xfmSupUpdateFac, dims: [fmAll, instTot]}, tol: TBD-by-owner}
-  - {name: xm, a: {var: xm, dims: [i]}, b: {var: xm, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xp, a: {var: xp, dims: [a]}, b: {var: xp, dims: [a], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: xs, a: {var: xs, dims: [i]}, b: {var: xs, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: yf, a: {var: yf, dims: [oa]}, b: {var: yf, dims: [oa], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: yg, a: {var: yg, dims: [g]}, b: {var: yg, dims: [g], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: ygCit, a: {var: ygCit, dims: [entr]}, b: {var: ygCit, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: ygov, a: {var: ygov, dims: []}, b: {var: ygov, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: ygPaf, a: {var: ygPaf, dims: [i]}, b: {var: ygPaf, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: ygPit, a: {var: ygPit, dims: [h]}, b: {var: ygPit, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: ygTot, a: {var: ygTot, dims: []}, b: {var: ygTot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: yh, a: {var: yh, dims: [h]}, b: {var: yh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: yhDsp, a: {var: yhDsp, dims: [h]}, b: {var: yhDsp, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: TBD-by-owner}
-  - {name: yieldLnd, a: {var: yieldLnd, dims: [a]}, b: {var: yieldLnd, dims: [a]}, tol: TBD-by-owner}
-  - {name: YTaxRedist, a: {var: YTaxRedist, dims: []}, b: {var: YTaxRedist, dims: []}, tol: TBD-by-owner}
+  - {name: aps, a: {var: aps, dims: [h]}, b: {var: aps, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: atFmSup, a: {var: atFmSup, dims: [fmAll, instTot, v], divide_by: [{param: atFmSup_to_gdx, dims: [fmAll, instTot, v]}]}, b: {var: atFmSup, dims: [fmAll, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: avgDebtInt, a: {var: avgDebtInt, dims: [inst]}, b: {var: avgDebtInt, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: bot, a: {var: bot, dims: []}, b: {var: bot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: botGDP, a: {var: botGDP, dims: []}, b: {var: botGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: cdeInt, a: {var: cdeInt, dims: [h, kNest]}, b: {var: cdeInt, dims: [h, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiEmiXP, a: {var: chiEmiXP, dims: [em, a]}, b: {var: chiEmiXP, dims: [em, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiFundG, a: {var: chiFundG, dims: []}, b: {var: chiFundG, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chims, a: {var: chims, dims: []}, b: {var: chims, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiP, a: {var: chiP, dims: [a, i]}, b: {var: chiP, dims: [a, i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiTaxRedist, a: {var: chiTaxRedist, dims: [inst]}, b: {var: chiTaxRedist, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiTotTr, a: {var: chiTotTr, dims: [inst]}, b: {var: chiTotTr, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiTr, a: {var: chiTr, dims: [inst, inst2]}, b: {var: chiTr, dims: [inst, inst2]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacA, a: {var: chixFacA, dims: [a]}, b: {var: chixFacA, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacAgr, a: {var: chixFacAgr, dims: [aagr, fpNest]}, b: {var: chixFacAgr, dims: [aagr, fpNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacF, a: {var: chixFacF, dims: [fpNest]}, b: {var: chixFacF, dims: [fpNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacFA, a: {var: chixFacFA, dims: [fpNest, a]}, b: {var: chixFacFA, dims: [fpNest, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacFP, a: {var: chixFacFP, dims: []}, b: {var: chixFacFP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacK, a: {var: chixFacK, dims: []}, b: {var: chixFacK, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacKL, a: {var: chixFacKL, dims: []}, b: {var: chixFacKL, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacL, a: {var: chixFacL, dims: []}, b: {var: chixFacL, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacNRG, a: {var: chixFacNRG, dims: []}, b: {var: chixFacNRG, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chixFacV, a: {var: chixFacV, dims: [v]}, b: {var: chixFacV, dims: [v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: consScale, a: {var: consScale, dims: [h]}, b: {var: consScale, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: corrFac, a: {var: corrFac, dims: [fpNest]}, b: {var: corrFac, dims: [fpNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: cpi, a: {var: cpi, dims: []}, b: {var: cpi, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtGDP, a: {var: debtGDP, dims: []}, b: {var: debtGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtInterest, a: {var: debtInterest, dims: [inst]}, b: {var: debtInterest, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtNew, a: {var: debtNew, dims: [inst]}, b: {var: debtNew, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtNewT, a: {var: debtNewT, dims: []}, b: {var: debtNewT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtPay, a: {var: debtPay, dims: [inst]}, b: {var: debtPay, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtPrincipal, a: {var: debtPrincipal, dims: [inst]}, b: {var: debtPrincipal, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtStk, a: {var: debtStk, dims: [inst]}, b: {var: debtStk, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: debtStkT, a: {var: debtStkT, dims: []}, b: {var: debtStkT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: delst, a: {var: delst, dims: [i]}, b: {var: delst, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: depr, a: {var: depr, dims: []}, b: {var: depr, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: deprA, a: {var: deprA, dims: [a]}, b: {var: deprA, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: deprate, a: {var: deprate, dims: [cohorts]}, b: {var: deprate, dims: [cohorts]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: dgovtax, a: {var: dgovtax, dims: []}, b: {var: dgovtax, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ElecMix, a: {var: ElecMix, dims: [a, i]}, b: {var: ElecMix, dims: [a, i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emical, a: {var: emical, dims: []}, b: {var: emical, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: entrY, a: {var: entrY, dims: [entr]}, b: {var: entrY, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: epsRoRE, a: {var: epsRoRE, dims: []}, b: {var: epsRoRE, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: er, a: {var: er, dims: []}, b: {var: er, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: facty, a: {var: facty, dims: [actFp]}, b: {var: facty, dims: [actFp], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: fiscalBalance, a: {var: fiscalBalance, dims: []}, b: {var: fiscalBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundF, a: {var: FundF, dims: []}, b: {var: FundF, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundG, a: {var: FundG, dims: []}, b: {var: FundG, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundP, a: {var: FundP, dims: []}, b: {var: FundP, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundPrice, a: {var: FundPrice, dims: []}, b: {var: FundPrice, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundPriceD, a: {var: FundPriceD, dims: []}, b: {var: FundPriceD, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: FundT, a: {var: FundT, dims: []}, b: {var: FundT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: gdpmp, a: {var: gdpmp, dims: []}, b: {var: gdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: govBalance, a: {var: govBalance, dims: []}, b: {var: govBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: grK, a: {var: grK, dims: []}, b: {var: grK, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: gtax, a: {var: gtax, dims: []}, b: {var: gtax, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: hpop, a: {var: hpop, dims: [h]}, b: {var: hpop, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: interest, a: {var: interest, dims: []}, b: {var: interest, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: kaps, a: {var: kaps, dims: []}, b: {var: kaps, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: kapy, a: {var: kapy, dims: []}, b: {var: kapy, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: kstock, a: {var: kstock, dims: []}, b: {var: kstock, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: kstocke, a: {var: kstocke, dims: []}, b: {var: kstocke, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: lambdaOa, a: {var: lambdaOa, dims: [oa, i, kNest]}, b: {var: lambdaOa, dims: [oa, i, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: lambdaxfac, a: {var: lambdaxfac, dims: [fpNest, a, v]}, b: {var: lambdaxfac, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: mdelst, a: {var: mdelst, dims: [i]}, b: {var: mdelst, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: mmuh, a: {var: mmuh, dims: [h]}, b: {var: mmuh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: p, a: {var: p, dims: [a, i]}, b: {var: p, dims: [a, i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pa, a: {var: pa, dims: [i]}, b: {var: pa, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: paf, a: {var: paf, dims: [i, aa]}, b: {var: paf, dims: [i, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pd, a: {var: pd, dims: [i]}, b: {var: pd, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pda, a: {var: pda, dims: [i]}, b: {var: pda, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pe, a: {var: pe, dims: [i]}, b: {var: pe, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pexp, a: {var: pexp, dims: []}, b: {var: pexp, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pf, a: {var: pf, dims: [oa]}, b: {var: pf, dims: [oa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pfmSup, a: {var: pfmSup, dims: [fmAll, actFmp, instTot, v]}, b: {var: pfmSup, dims: [fmAll, actFmp, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pfmSupD, a: {var: pfmSupD, dims: [fmAll, actFmp, instTot, v]}, b: {var: pfmSupD, dims: [fmAll, actFmp, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pgdpmp, a: {var: pgdpmp, dims: []}, b: {var: pgdpmp, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pimp, a: {var: pimp, dims: []}, b: {var: pimp, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pindh, a: {var: pindh, dims: [h]}, b: {var: pindh, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pma, a: {var: pma, dims: [i]}, b: {var: pma, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pmarg, a: {var: pmarg, dims: [i]}, b: {var: pmarg, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pop, a: {var: pop, dims: [cohorts]}, b: {var: pop, dims: [cohorts], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: popAge, a: {var: popAge, dims: [age]}, b: {var: popAge, dims: [age], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pp, a: {var: pp, dims: [a]}, b: {var: pp, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: primaryBalance, a: {var: primaryBalance, dims: []}, b: {var: primaryBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: prodInv, a: {var: prodInv, dims: []}, b: {var: prodInv, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ps, a: {var: ps, dims: [i]}, b: {var: ps, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pwe, a: {var: pwe, dims: [i]}, b: {var: pwe, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pweROW, a: {var: pweROW, dims: [i]}, b: {var: pweROW, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pwm, a: {var: pwm, dims: [i]}, b: {var: pwm, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pwmROW, a: {var: pwmROW, dims: [i]}, b: {var: pwmROW, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: px, a: {var: px, dims: [a]}, b: {var: px, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxak, a: {var: pxak, dims: [oa, kNest]}, b: {var: pxak, dims: [oa, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxfac, a: {var: pxfac, dims: [fpNest, a, v]}, b: {var: pxfac, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxfac_preTax, a: {var: pxfac_preTax, dims: [actFp, a, v]}, b: {var: pxfac_preTax, dims: [actFp, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxfacInd, a: {var: pxfacInd, dims: [fpPar, a, v]}, b: {var: pxfacInd, dims: [fpPar, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rDebtStk, a: {var: rDebtStk, dims: [inst]}, b: {var: rDebtStk, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rDebtStkT, a: {var: rDebtStkT, dims: []}, b: {var: rDebtStkT, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rgdpmp, a: {var: rgdpmp, dims: []}, b: {var: rgdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rgovBalance, a: {var: rgovBalance, dims: []}, b: {var: rgovBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: riskPrem, a: {var: riskPrem, dims: [inst]}, b: {var: riskPrem, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ror, a: {var: ror, dims: []}, b: {var: ror, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rorc, a: {var: rorc, dims: []}, b: {var: rorc, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rore, a: {var: rore, dims: []}, b: {var: rore, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rowtransfers, a: {var: rowtransfers, dims: [inst]}, b: {var: rowtransfers, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rTotExp, a: {var: rTotExp, dims: []}, b: {var: rTotExp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rtotimp, a: {var: rtotimp, dims: []}, b: {var: rtotimp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: savEntr, a: {var: savEntr, dims: [entr]}, b: {var: savEntr, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: savf, a: {var: savf, dims: []}, b: {var: savf, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: savfGDP, a: {var: savfGDP, dims: []}, b: {var: savfGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: savh, a: {var: savh, dims: [h]}, b: {var: savh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCIT, a: {var: tCIT, dims: [entr]}, b: {var: tCIT, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCIT0, a: {var: tCIT0, dims: [entr]}, b: {var: tCIT0, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCITD0, a: {var: tCITD0, dims: []}, b: {var: tCITD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCITD1, a: {var: tCITD1, dims: [entr]}, b: {var: tCITD1, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCITM0, a: {var: tCITM0, dims: []}, b: {var: tCITM0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tCITM1, a: {var: tCITM1, dims: [entr]}, b: {var: tCITM1, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tDr, a: {var: tDr, dims: []}, b: {var: tDr, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmi, a: {var: tEmi, dims: [em, aa], divide_by: [{param: tEmi_to_gdx, dims: [em, aa]}]}, b: {var: tEmi, dims: [em, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tExp, a: {var: tExp, dims: [i]}, b: {var: tExp, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tFac, a: {var: tFac, dims: [a, fpNest]}, b: {var: tFac, dims: [a, fpNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tImp, a: {var: tImp, dims: [i]}, b: {var: tImp, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tmAll, a: {var: tmAll, dims: []}, b: {var: tmAll, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tmg, a: {var: tmg, dims: [i, n]}, b: {var: tmg, dims: [i, n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: totExp, a: {var: totExp, dims: []}, b: {var: totExp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: totimp, a: {var: totimp, dims: []}, b: {var: totimp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: totTr, a: {var: totTr, dims: [inst]}, b: {var: totTr, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPaf, a: {var: tPaf, dims: [i, aa]}, b: {var: tPaf, dims: [i, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPaf0, a: {var: tPaf0, dims: [i, aa]}, b: {var: tPaf0, dims: [i, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafD0, a: {var: tPafD0, dims: []}, b: {var: tPafD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafD1, a: {var: tPafD1, dims: [i]}, b: {var: tPafD1, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafD2, a: {var: tPafD2, dims: [aa]}, b: {var: tPafD2, dims: [aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafM0, a: {var: tPafM0, dims: []}, b: {var: tPafM0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafM1, a: {var: tPafM1, dims: [i]}, b: {var: tPafM1, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPafM2, a: {var: tPafM2, dims: [aa]}, b: {var: tPafM2, dims: [aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPhn, a: {var: tPhn, dims: [a]}, b: {var: tPhn, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPIT, a: {var: tPIT, dims: [h]}, b: {var: tPIT, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPIT0, a: {var: tPIT0, dims: [h]}, b: {var: tPIT0, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPITD0, a: {var: tPITD0, dims: []}, b: {var: tPITD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPITD1, a: {var: tPITD1, dims: [h]}, b: {var: tPITD1, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPITM0, a: {var: tPITM0, dims: []}, b: {var: tPITM0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPITM1, a: {var: tPITM1, dims: [h]}, b: {var: tPITM1, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tPrd, a: {var: tPrd, dims: [a]}, b: {var: tPrd, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tpsb, a: {var: tpsb, dims: [a]}, b: {var: tpsb, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: transfers, a: {var: transfers, dims: [inst, inst2]}, b: {var: transfers, dims: [inst, inst2], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: trent, a: {var: trent, dims: []}, b: {var: trent, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: trentAvg, a: {var: trentAvg, dims: []}, b: {var: trentAvg, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVat, a: {var: tVat, dims: [i, n]}, b: {var: tVat, dims: [i, n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVat0, a: {var: tVat0, dims: [i, n]}, b: {var: tVat0, dims: [i, n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatD0, a: {var: tVatD0, dims: []}, b: {var: tVatD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatD1, a: {var: tVatD1, dims: [i]}, b: {var: tVatD1, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatD2, a: {var: tVatD2, dims: [n]}, b: {var: tVatD2, dims: [n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatM0, a: {var: tVatM0, dims: []}, b: {var: tVatM0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatM1, a: {var: tVatM1, dims: [i]}, b: {var: tVatM1, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tVatM2, a: {var: tVatM2, dims: [n]}, b: {var: tVatM2, dims: [n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: uh, a: {var: uh, dims: [h]}, b: {var: uh, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: unemp, a: {var: unemp, dims: []}, b: {var: unemp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: walras, a: {var: walras, dims: []}, b: {var: walras, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: x, a: {var: x, dims: [a, i]}, b: {var: x, dims: [a, i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xa, a: {var: xa, dims: [i, aa]}, b: {var: xa, dims: [i, aa], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xak, a: {var: xak, dims: [oa, kNest]}, b: {var: xak, dims: [oa, kNest], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xakShr, a: {var: xakShr, dims: [oa, kNest]}, b: {var: xakShr, dims: [oa, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xat, a: {var: xat, dims: [i]}, b: {var: xat, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xd, a: {var: xd, dims: [i]}, b: {var: xd, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xe, a: {var: xe, dims: [i]}, b: {var: xe, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xfac, a: {var: xfac, dims: [fpNest, a, v], divide_by: [{param: xfac_to_gdx, dims: [fpNest, a, v]}]}, b: {var: xfac, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xfd, a: {var: xfd, dims: [oa]}, b: {var: xfd, dims: [oa], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xfmSup, a: {var: xfmSup, dims: [fmAll, actFmp, instTot, v]}, b: {var: xfmSup, dims: [fmAll, actFmp, instTot, v], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xfmSupUpdateFac, a: {var: xfmSupUpdateFac, dims: [fmAll, instTot]}, b: {var: xfmSupUpdateFac, dims: [fmAll, instTot]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xm, a: {var: xm, dims: [i]}, b: {var: xm, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xp, a: {var: xp, dims: [a]}, b: {var: xp, dims: [a], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xs, a: {var: xs, dims: [i]}, b: {var: xs, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: yf, a: {var: yf, dims: [oa]}, b: {var: yf, dims: [oa], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: yg, a: {var: yg, dims: [g]}, b: {var: yg, dims: [g], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygCit, a: {var: ygCit, dims: [entr]}, b: {var: ygCit, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygov, a: {var: ygov, dims: []}, b: {var: ygov, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygPaf, a: {var: ygPaf, dims: [i]}, b: {var: ygPaf, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygPit, a: {var: ygPit, dims: [h]}, b: {var: ygPit, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygTot, a: {var: ygTot, dims: []}, b: {var: ygTot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: yh, a: {var: yh, dims: [h]}, b: {var: yh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: yhDsp, a: {var: yhDsp, dims: [h]}, b: {var: yhDsp, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: yieldLnd, a: {var: yieldLnd, dims: [a]}, b: {var: yieldLnd, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: YTaxRedist, a: {var: YTaxRedist, dims: []}, b: {var: YTaxRedist, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
 
-thresholds: TBD-by-owner  # report bands, set with the tolerances
+exclude:
+  - {var: tEmi, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: tVat, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: tPhn, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: tpsb, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: chixFacL, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: gtax, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: tCIT, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: walras, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: ygCit, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+
+thresholds: [1.0e-6, 1.0e-4, 1.0e-2]  # report bands, as stdcge.yaml
