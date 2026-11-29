@@ -4225,5 +4225,5 @@
  "tests/templates/manage/test_macro.py::test_solve_year_drivers_are_fixed": 0.02,
  "tests/templates/manage/test_macro.py::test_lags_are_base_levels": 0.01,
  "tests/templates/manage/test_data.py::test_a_fixed_cell_with_its_lower_bound_killed": 2.15,
- "tests/templates/manage/test_data.py::test_a_fixed_cell_with_its_upper_bound_killed": 0.01
+ "tests/templates/manage/test_data.py::test_a_cell_with_both_bounds_killed_is_not_read_as_fixed": 0.01
 }
