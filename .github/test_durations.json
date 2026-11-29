@@ -4234,14 +4234,15 @@
  "tests/templates/manage/test_square.py::test_reporting_split": 0.02,
  "tests/templates/manage/test_square.py::test_square": 5.23,
  "tests/templates/manage/test_square.py::test_only_2015_rows_are_active": 0.01,
- "tests/templates/manage/test_manage_gams_parity.py::test_solve_converges": 9.88,
+ "tests/templates/manage/test_manage_gams_parity.py::test_solve_converges": 10.51,
  "tests/templates/manage/test_manage_gams_parity.py::test_second_run_identical": 3.95,
  "tests/templates/manage/test_manage_gams_parity.py::test_matches_gams[2014]": 3.04,
- "tests/templates/manage/test_manage_gams_parity.py::test_matches_gams[2015]": 4.23,
+ "tests/templates/manage/test_manage_gams_parity.py::test_matches_gams[2015]": 3.54,
  "tests/templates/manage/test_manage_gams_parity.py::test_excluded_cells_are_zero": 0.09,
- "tests/templates/manage/test_manage_gams_parity.py::test_matches_path": 21.11,
- "tests/templates/manage/test_manage_gams_parity.py::test_only_walras_is_off": 3.26,
+ "tests/templates/manage/test_manage_gams_parity.py::test_matches_path": 20.86,
+ "tests/templates/manage/test_manage_gams_parity.py::test_only_walras_is_off": 3.34,
  "tests/templates/manage/test_names.py::test_compare_map_agrees_with_the_names_map": 0.05,
  "tests/templates/manage/test_start_point.py::test_unread_cells_are_gams_levels": 0.26,
- "tests/templates/manage/test_start_point.py::test_mutant_without_unread_from_last_year": 3.13
+ "tests/templates/manage/test_start_point.py::test_mutant_without_unread_from_last_year": 3.13,
+ "tests/templates/manage/test_manage_gams_parity.py::test_walras_margin": 0.05
 }

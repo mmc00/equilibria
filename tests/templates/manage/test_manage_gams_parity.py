@@ -11,15 +11,15 @@ IPOPT (12 iterations, under a second in IPOPT; the build is about 10 s).
 - ``test_matches_path``: the 8,843 core columns against PATH's solution
   (``out.gdx``: ``x1..xN``, named by ``gha2015_dict.txt``), in solve units.
 
-One cell fails both, ``walras(2015)``: Walras's slack, numerically zero on
-every side (Python 2.3e-11, nlpec-ipopt -3.1e-10, PATH 2.0e-7), which the
-abs_floor of 1e-8 turns into a relative gap of 0.03 and 1.0. The two cases
-are ``xfail(strict=True)`` until the maintainer decides;
-``test_only_walras_is_off`` fails if any other cell does.
+``walras`` (Walras's slack, numerically zero on every side: Python 2.3e-11,
+nlpec-ipopt -3.1e-10, PATH 2.0e-7) is compared at a fixed margin of 1e-6
+(abs_floor 1.0, the maintainer's decision); ``test_walras_margin`` checks the
+map keeps it so, and that it is the only row that is not rel 1e-6 / 1e-8.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -36,8 +36,6 @@ from equilibria.templates.manage.parity import families, gdx_solution, model_sol
 from equilibria.templates.manage.template import REPORTING_COLUMNS, ManageTemplate
 
 YEAR = "2015"
-WALRAS = ("walras", YEAR, ())
-OPEN = "walras(2015) is Walras's slack, ~0 on every side; the maintainer decides"
 MAP = Path(__file__).parents[3] / "src/equilibria/compare/maps/manage.yaml"
 
 
@@ -100,10 +98,7 @@ def _check(report: Any) -> None:
     assert o["passed"] == o["cells"], (o, sorted(_failed(report)))
 
 
-@pytest.mark.parametrize(
-    "year",
-    ["2014", pytest.param(YEAR, marks=pytest.mark.xfail(strict=True, reason=OPEN))],
-)
+@pytest.mark.parametrize("year", ["2014", YEAR])
 def test_matches_gams(run, template, year: str) -> None:  # noqa: ANN001
     report = _gams_report(run, template, year)
     assert report.periods_compared == [year]
@@ -163,7 +158,17 @@ def _path_report(run, template, dict_path: Path) -> Any:  # noqa: ANN001
         if v["name"] in levels
     ]
     raw.pop("exclude", None)
-    return compare(a, b, Mapping.from_dict(raw), reference="b")
+    return _PathRun(a, b, raw, compare(a, b, Mapping.from_dict(raw), reference="b"))
+
+
+@dataclass(frozen=True)
+class _PathRun:
+    """PATH's side of the comparison: A, B, the map as a dict, the report."""
+
+    a: Any
+    b: Any
+    mapping_raw: dict
+    report: Any
 
 
 @pytest.fixture(scope="module")
@@ -171,20 +176,51 @@ def path_report(run, template, dict_path: Path):  # noqa: ANN001, ANN201
     return _path_report(run, template, dict_path)
 
 
-@pytest.mark.xfail(strict=True, reason=OPEN)
 def test_matches_path(path_report) -> None:  # noqa: ANN001
-    assert path_report.overall["cells"] == 8843
-    _check(path_report)
+    assert path_report.report.overall["cells"] == 8843
+    _check(path_report.report)
+
+
+def test_walras_margin() -> None:
+    """Every row is rel 1e-6 / abs_floor 1e-8 but walras's, which is the fixed
+    margin |A-B| <= 1e-6 (abs_floor 1.0) with its reason."""
+    rows = yaml.safe_load(MAP.read_text())["variables"]
+    other = {
+        v["name"] for v in rows if v["tol"] != {"rel": 1.0e-6, "abs_floor": 1.0e-8}
+    }
+    assert other == {"walras"}
+    (walras,) = (v for v in rows if v["name"] == "walras")
+    assert walras["tol"] == {"rel": 1.0e-6, "abs_floor": 1.0}
+    assert "slack" in walras["why"]
+
+
+def _general(raw: dict) -> Mapping:
+    """``raw`` with walras's row at the general rel 1e-6 / abs_floor 1e-8."""
+    rows = [
+        {**v, "tol": {"rel": 1.0e-6, "abs_floor": 1.0e-8}}
+        if v["name"] == "walras"
+        else v
+        for v in raw["variables"]
+    ]
+    return Mapping.from_dict({**raw, "variables": rows})
 
 
 def test_only_walras_is_off(run, template, path_report) -> None:  # noqa: ANN001
-    """The xfails above hide nothing else: against each reference the only
-    cell off the tolerance is walras(2015), no cell is missing, and the
-    solved columns are all 8,843."""
-    gams = _gams_report(run, template, YEAR)
-    for report in (gams, path_report):
+    """The margin covers one cell and nothing else: at the general tolerance,
+    against each reference, the only cell off is walras(2015), none missing."""
+    exercise, _ = run
+    model = exercise.model
+    raw = yaml.safe_load(MAP.read_text())
+    gams = compare(
+        model_solution(model, template.bau_path, years=(YEAR,)),
+        gdx_solution(template.bau_path, families(model)),
+        _general(raw),
+        reference="b",
+    )
+    path_raw = path_report.mapping_raw
+    path = compare(path_report.a, path_report.b, _general(path_raw), reference="b")
+    for report in (gams, path):
         o = report.overall
         assert o["missing_in_a"] == o["missing_in_b"] == 0, o
         assert o["cells"] - o["passed"] == 1, o
-        assert _failed(report) == {WALRAS}
-    assert path_report.overall["cells"] == 8843
+        assert _failed(report) == {("walras", YEAR, ())}
