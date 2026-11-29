@@ -4233,5 +4233,7 @@
  "tests/templates/manage/test_start_point.py::test_start_rows_are_gams_rows": 0.59,
  "tests/templates/manage/test_square.py::test_reporting_split": 0.02,
  "tests/templates/manage/test_square.py::test_square": 5.23,
- "tests/templates/manage/test_square.py::test_only_2015_rows_are_active": 0.01
+ "tests/templates/manage/test_square.py::test_only_2015_rows_are_active": 0.01,
+ "tests/templates/manage/test_manage_gams_parity.py::test_second_run_identical": 15.44,
+ "tests/templates/manage/test_manage_gams_parity.py::test_gams_parity_measure": 27.87
 }
