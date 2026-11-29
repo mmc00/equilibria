@@ -53,40 +53,31 @@ KILLED_LOWER = frozenset(
         "xfac",  # kill_equ.inc:33
         "pxfac_pretax", "pxfac", "pa",  # :33
         "xfd", "facty", "rore", "fundpriced", "xs", "xsexp", "st", "xp",  # :34
-        "ps", "p", "psexp", "psexprel", "secttot", "oldcap",  # :35
+        "ps", "p", "psexp", "secttot", "oldcap",  # :35
         "pfmsup", "pfmsupd", "pgdpmp",  # :37, flexFactor off
         "interest",  # :39, interest.lo(ts) = -inf
     }
 )  # fmt: skip
 
-# Variables whose upper bound GAMS kills: a fixed cell is then (lo = level,
-# up = +inf). Only psExpRel (kill_equ.inc:35, ``kill=psExpRel.up``); no GHA
-# record is one-sided this way.
-KILLED_UPPER = frozenset({"psexprel"})
-
-# lambdaxfac is not listed: kill_equ.inc:28-29 reset both its lower and upper
-# bounds (-inf, +inf), so a cell it fixed cannot be recovered from the GDX. Do
-# not guess; Task 3 re-derives its fixing from iterloop.inc via ``_lambda_free``.
+# lambdaxfac and psExpRel are not listed: kill_equ.inc resets both of their
+# bounds (lambdaxfac :28-29; psExpRel :35, ``kill=psExpRel.lo,kill=psExpRel.up``),
+# so a cell either fixed shows as (-inf, +inf) and cannot be recovered from the
+# GDX (no GHA record is one-sided). Do not guess: lambdaxfac's fixing is
+# re-derived by Task 3 from iterloop.inc via ``_lambda_free``; psExpRel's, if
+# ever needed, must come from the GAMS source, not the GDX.
 
 
 def is_fixed(name: str, record: dict[str, float], level: float) -> bool:
     """A GDX variable record the solve held fixed: ``lo == up``, or, where
-    ``kill_equ.inc`` removed one bound, the other bound at the level
+    ``kill_equ.inc`` removed the lower bound, the upper bound at the level
     (``level`` in solve units, converted from the rescaled GDX level, so
     equal to the never-rescaled bound up to rounding)."""
     if record["lower"] == record["upper"]:
         return True
-    key = name.lower()
-    if (
-        key in KILLED_LOWER
+    return (
+        name.lower() in KILLED_LOWER
         and record["lower"] == -math.inf
         and math.isclose(record["upper"], level, rel_tol=1e-12, abs_tol=0.0)
-    ):
-        return True
-    return (
-        key in KILLED_UPPER
-        and record["upper"] == math.inf
-        and math.isclose(record["lower"], level, rel_tol=1e-12, abs_tol=0.0)
     )
 
 

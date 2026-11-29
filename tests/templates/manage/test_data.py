@@ -15,7 +15,6 @@ from equilibria.babel.gdx.reader import read_gdx, read_variable_values
 from equilibria.templates.manage.convert import read_dict, read_levels
 from equilibria.templates.manage.data import (
     KILLED_LOWER,
-    KILLED_UPPER,
     gams_levels,
     is_fixed,
     load_bau,
@@ -57,8 +56,6 @@ def test_fixed_cells_agree_with_their_bounds(data, bau_path: Path) -> None:  # n
     for name, cells in data.fixed.items():
         records = read_variable_values(gdx, name)
         bound = "upper" if name.lower() in KILLED_LOWER else "lower"
-        if name.lower() in KILLED_UPPER:
-            bound = "lower"
         for key, value in cells.items():
             assert value == pytest.approx(records[key][bound], rel=1e-12, abs=1e-300), (
                 name,
@@ -81,13 +78,13 @@ def test_a_fixed_cell_with_its_lower_bound_killed(data, bau_path: Path) -> None:
     }  # fmt: skip
 
 
-def test_a_fixed_cell_with_its_upper_bound_killed() -> None:
-    """kill_equ.inc:35 (kill=psExpRel.up): a cell fixed at its level shows as
-    (lo = level, up = +inf); a free cell and other variables are not fixed."""
+def test_a_cell_with_both_bounds_killed_is_not_read_as_fixed() -> None:
+    """kill_equ.inc:35 resets psExpRel's lower and upper bounds (like lambdaxfac,
+    :28-29): (-inf, +inf) cannot be told from a free cell, so it is not fixed.
+    A killed lower bound with the level as upper bound is fixed."""
     inf = float("inf")
-    assert is_fixed("psExpRel", {"lower": 2.0, "upper": inf}, 2.0)
-    assert not is_fixed("psExpRel", {"lower": 1.0, "upper": inf}, 2.0)
-    assert not is_fixed("pa", {"lower": 2.0, "upper": inf}, 2.0)
+    assert not is_fixed("psExpRel", {"lower": -inf, "upper": inf}, 2.0)
+    assert not is_fixed("psExpRel", {"lower": 2.0, "upper": inf}, 2.0)
     assert is_fixed("interest", {"lower": -inf, "upper": 0.5}, 0.5)
 
 
