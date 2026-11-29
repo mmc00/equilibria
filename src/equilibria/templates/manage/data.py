@@ -5,7 +5,8 @@ first", and decision 6): ``GHA_BaU.gdx`` of the reference run holds every symbol
 after ``inc/cal/rescale.inc``. ``load_bau`` returns its sets, its parameters, the
 2014 level of every variable (the calibrated base; GAMS never solves 2014) and
 every fixed cell of both years (``lo == up``: the exogenous values and the
-calibrated "parameters" that MANAGE declares as fixed variables). It never
+calibrated "parameters" that MANAGE declares as fixed variables; ``KILLED_LOWER``
+for the cells whose lower bound GAMS removed before writing the GDX). It never
 returns a 2015 level of a free cell: those are what the 2015 solve must find,
 and only ``gams_levels`` (for the parity tests) reads them.
 
@@ -18,6 +19,7 @@ undoes rescale.inc record by record.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -38,6 +40,35 @@ BASE_YEAR = "2014"
 _SCALE_NAMES = ("reScale", "reEscale", "usd", "inScale")
 
 Cells = dict[tuple[str, ...], float]
+
+# Variables whose lower bounds GAMS kills after each solve and before the GDX is
+# written (``inc/solve/kill_equ.inc:31-35``, included at run.gms:382 and 397;
+# pfmSup, pfmSupD and pgdpmp because flexFactor is off): a cell the solve held
+# with ``.fx`` is (lo = -inf, up = level) in GHA_BaU.gdx, and is fixed. In GHA
+# only xfd has one (i-ginv in both years, iterloop.inc:199; i-CGDS in 2014,
+# :398). ``rrat`` is left out: its lower bound is killed too, but its upper
+# bound 1 is a real bound (Base.inc:1460), not a fixed cell.
+KILLED_LOWER = frozenset(
+    {
+        "xfac", "pxfac_pretax", "pxfac", "pa", "xfd", "facty", "rore",
+        "fundpriced", "xs", "xsexp", "st", "xp", "ps", "p", "psexp", "psexprel",
+        "secttot", "oldcap", "pfmsup", "pfmsupd", "pgdpmp",
+    }
+)  # fmt: skip
+
+
+def is_fixed(name: str, record: dict[str, float], level: float) -> bool:
+    """A GDX variable record the solve held fixed: ``lo == up``, or, where
+    ``kill_equ.inc`` removed the lower bound, a finite upper bound at the
+    level (``level`` in solve units, converted from the rescaled GDX level, so
+    equal to the never-rescaled bound up to rounding)."""
+    if record["lower"] == record["upper"]:
+        return True
+    return (
+        name.lower() in KILLED_LOWER
+        and record["lower"] == -math.inf
+        and math.isclose(record["upper"], level, rel_tol=1e-12, abs_tol=0.0)
+    )
 
 
 @dataclass(frozen=True)
@@ -103,7 +134,7 @@ def load_bau(path: Path) -> ManageData:
         name = v["name"]
         for key, rec in read_variable_values(gdx.data, name).items():
             level = gdx.solve(name, key, rec["level"])
-            if rec["lower"] == rec["upper"]:
+            if is_fixed(name, rec, level):
                 fixed.setdefault(name, {})[key] = level
             if _yearly(key) and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level

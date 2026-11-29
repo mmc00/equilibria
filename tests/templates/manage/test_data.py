@@ -13,7 +13,7 @@ import pytest
 
 from equilibria.babel.gdx.reader import read_gdx, read_variable_values
 from equilibria.templates.manage.convert import read_dict, read_levels
-from equilibria.templates.manage.data import gams_levels, load_bau
+from equilibria.templates.manage.data import KILLED_LOWER, gams_levels, load_bau
 
 RESCALE = 3.95423752973879e-4
 
@@ -44,20 +44,33 @@ def test_sets_sizes(data) -> None:  # noqa: ANN001
 def test_fixed_cells_agree_with_their_bounds(data, bau_path: Path) -> None:  # noqa: ANN001
     """A fixed cell's bound was never rescaled, its level was: level/factor must
     equal the bound for every fixed cell, which checks the rescale table's domains
-    (atFmSup is rescaled only for inst, not for 'sumInst')."""
+    (atFmSup is rescaled only for inst, not for 'sumInst'). A cell whose lower
+    bound kill_equ.inc removed keeps its upper bound."""
     gdx = read_gdx(bau_path)
     checked = 0
     for name, cells in data.fixed.items():
         records = read_variable_values(gdx, name)
+        bound = "upper" if name.lower() in KILLED_LOWER else "lower"
         for key, value in cells.items():
-            assert value == pytest.approx(
-                records[key]["lower"], rel=1e-12, abs=1e-300
-            ), (
+            assert value == pytest.approx(records[key][bound], rel=1e-12, abs=1e-300), (
                 name,
                 key,
             )
             checked += 1
     assert checked > 1000
+
+
+def test_a_fixed_cell_with_its_lower_bound_killed(data, bau_path: Path) -> None:  # noqa: ANN001
+    """kill_equ.inc (run.gms:382, 397) removes xfd's lower bound before the GDX
+    is written: xfd(i-ginv) is fixed at 0 in the 2015 solve (iterloop.inc:199,
+    no CONVERT column), and shows as (lo = -inf, up = 0) in GHA_BaU.gdx."""
+    raw = read_variable_values(read_gdx(bau_path), "xfd")[("i-ginv", "2015")]
+    assert (raw["lower"], raw["upper"]) == (float("-inf"), 0.0)
+    assert data.fixed["xfd"][("i-ginv", "2015")] == 0.0
+    # i-CGDS is fixed in 2014 only (iterloop.inc:398), free in 2015
+    assert set(data.fixed["xfd"]) == {
+        ("i-ginv", "2014"), ("i-ginv", "2015"), ("i-CGDS", "2014"),
+    }  # fmt: skip
 
 
 def test_calibration_reads_no_free_2015_level(data, dict_path: Path) -> None:  # noqa: ANN001
