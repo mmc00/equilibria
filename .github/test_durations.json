@@ -4285,5 +4285,8 @@
  "tests/templates/manage/test_manage_gams_parity.py::test_mutant_without_the_rescale[rgdpfc]": 0.06,
  "tests/templates/manage/test_manage_gams_parity.py::test_mutant_without_the_rescale[SectTot]": 0.06,
  "tests/templates/manage/test_manage_gams_parity.py::test_mutant_rescale_at_re_escale[emiInt]": 0.06,
- "tests/templates/manage/test_manage_gams_parity.py::test_mutant_rescale_at_re_escale[lCovArea]": 0.06
+ "tests/templates/manage/test_manage_gams_parity.py::test_mutant_rescale_at_re_escale[lCovArea]": 0.06,
+ "tests/templates/manage/test_manage_gams_parity.py::test_unscaled_corner_is_zero[emiComm]": 0.3,
+ "tests/templates/manage/test_manage_gams_parity.py::test_unscaled_corner_is_zero[emiFact]": 0.3,
+ "tests/templates/manage/test_manage_gams_parity.py::test_unscaled_corner_is_zero[emiXP]": 0.3
 }

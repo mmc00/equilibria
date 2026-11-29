@@ -279,6 +279,31 @@ def test_mutant_without_the_rescale(solutions, name: str) -> None:  # noqa: ANN0
     assert s["passed"] < s["cells"], s
 
 
+# rescale.inc converts these on part of their domain only (rescale.py:
+# emiComm on emiCommFlag, emiFact on actFp x aact, emiXP on aact)
+PARTIAL_DOMAIN = ("emiComm", "emiFact", "emiXP")
+
+
+@pytest.mark.parametrize("name", PARTIAL_DOMAIN)
+def test_unscaled_corner_is_zero(template, name: str) -> None:  # noqa: ANN001
+    """In GHA every GDX record of these families lies inside the rescaled
+    domain: the corner outside it is all 0, so the per-cell tables are not yet
+    tested there. A dataset with a record outside fails here, loudly."""
+    from equilibria.templates.manage.data import gams_levels, open_gdx
+    from equilibria.templates.manage.rescale import RESCALED
+
+    gdx = open_gdx(template.bau_path)
+    rule = RESCALED[name.lower()]
+    for year in ("2014", YEAR):
+        cells = {k.lower(): v for k, v in gams_levels(template.bau_path, year).items()}
+        corner = {
+            k: v
+            for k, v in cells[name.lower()].items()
+            if not rule.applies(k, gdx.member)
+        }
+        assert all(v == 0 for v in corner.values()), (year, corner)
+
+
 @pytest.mark.parametrize("name", NOT_RE_ESCALE)
 def test_mutant_rescale_at_re_escale(solutions, name: str) -> None:  # noqa: ANN001
     s = _mutant_report(solutions, name, [{"param": "reEscale", "dims": []}])

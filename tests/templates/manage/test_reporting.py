@@ -173,10 +173,25 @@ def test_free_cells_are_gams_columns(pm, run_dir: Path) -> None:  # noqa: ANN001
     assert {v for v, _ in gams} == {c.lower() for c in REPORTING_COLUMNS}
 
 
-def test_reporting_residuals_2015(pm, cal, data, bau_path: Path) -> None:  # noqa: ANN001
+# Families checked against GAMS's own row at its 2015 solution rather than as
+# an absolute residual: e_dCarbon has no 2014 level, so its scale is the floor
+# 1e-3, and its row is rounding on terms of ~1e6 (carbCnt x lCovArea) times
+# 1e3. GAMS's own CONVERT row there is 2.79e-9 (gha2015_solution.gms), ours at
+# the GDX levels 2.98e-9: both at the floor, so the gap is what is compared.
+AGAINST_GAMS_ROW = frozenset({"e_dCarbon"})
+
+
+def test_reporting_residuals_2015(pm, cal, data, bau_path: Path, run_dir: Path) -> None:  # noqa: ANN001
+    """Every row holds at GAMS's 2015 solution within the floor, but
+    ``AGAINST_GAMS_ROW``, which equals GAMS's own row there within it."""
     put_levels(pm, cal, to_arrays(gams_levels(bau_path, "2015"), cal.sets))
-    worst = _worst(_rows(pm, data))
+    rows = _rows(pm, data)
+    worst = _worst({f: r for f, r in rows.items() if f not in AGAINST_GAMS_ROW})
+    assert set(worst) | AGAINST_GAMS_ROW == set(REPORTING_GROUP_FAMILIES)
     assert all(w <= SOLUTION_FLOOR for w in worst.values()), worst
+    theirs = convert_rows(run_dir, "gha2015_solution.gms", AGAINST_GAMS_ROW)
+    gap = _gap({f: rows[f] for f in AGAINST_GAMS_ROW}, theirs)
+    assert all(g <= SOLUTION_FLOOR for g in gap.values()), gap
 
 
 def test_rows_are_gams_rows_at_the_2014_point(

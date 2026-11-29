@@ -1105,7 +1105,9 @@ def _check_emission_rows(
     carbon term of e_emiInv (:3418, for an inventory named "LUCF"; GHA's is
     "LULUCF"), and exogenous land cover change (``p_exolCovAreaChg``, :3470).
     e_emiTot's carbon term (:3433) is compiled out: ``considerCarbon`` is off
-    (mac/gui_baseline_one_year.gms:83)."""
+    (mac/gui_baseline_one_year.gms:83); a compile switch the GDX does not hold,
+    so its run-time check is the shaken-point gap of e_emiTot against GAMS's
+    own row (test_reporting.test_reporting_rows_are_gams_rows_off_every_solution)."""
     if any(params.get("p_rhoemilnd", {}).values()):
         raise NotImplementedError(
             "p_rhoEmiLnd is not empty: e_emiLUCF (land-use emissions) is not written"
