@@ -48,7 +48,7 @@ def _read_json(path: Path) -> Any:
         return json.load(fh)
 
 
-def load_source(
+def _load_solution(
     path: Path,
     period_dim: int | None,
     period: str | None,
@@ -237,14 +237,14 @@ def compare_command(
 
     try:
         mapping = Mapping.from_yaml(map_path)
-        sol_a = load_source(
+        sol_a = _load_solution(
             a,
             *side_rule(a_period_dim, a_period),
             own_period=a_period_dim is not None or a_period is not None,
             variables=sorted({v.a.var for v in mapping.variables}),
             params=mapping.params("a"),
         )
-        sol_b = load_source(
+        sol_b = _load_solution(
             b,
             *side_rule(b_period_dim, b_period),
             own_period=b_period_dim is not None or b_period is not None,
