@@ -11,19 +11,29 @@ from __future__ import annotations
 from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
 from equilibria.core.steps import freeze_other_periods
 from equilibria.solver.ipopt import ipopt
-from equilibria.templates.manage.steps import advance_year, start_from_last_year
+from equilibria.templates.manage.steps import (
+    advance_year,
+    start_from_last_year,
+    unread_from_last_year,
+)
 
 
 def manage_one_year(solver: Solver | None = None) -> Recipe:
     """``2014`` (calibrate, no solve) then ``2015`` (step): the exogenous cells
     and the lags moved to 2015, the start point built as ``resLastYear.inc``
-    builds it, then the solve."""
+    builds it (the free cells, then those no row reads, which GAMS reports
+    at that level), then the solve."""
     return Recipe(
         periods=(Period("2014", "calibrate"), Period("2015", "step")),
         plans={
             "calibrate": KindPlan(before=(freeze_other_periods,)),
             "step": KindPlan(
-                before=(freeze_other_periods, advance_year, start_from_last_year),
+                before=(
+                    freeze_other_periods,
+                    advance_year,
+                    start_from_last_year,
+                    unread_from_last_year,
+                ),
                 solver=solver or ipopt(),
             ),
         },
