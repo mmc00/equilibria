@@ -7,9 +7,12 @@ dimension is dropped in the map.
 
 GHA_BaU.gdx holds the levels rescale.inc scaled. Where a family's rule is a
 power of ``reScale``/``reEscale``/``usd`` over every record, B divides by those
-scalars (``from_gdx(params=SCALES)``). Three rules cannot be written that way
+scalars (``from_gdx(params=SCALES)``). Eight rules cannot be written that way
 (``rescale.py``): ``atFmSup`` (only its ``inst`` records), ``xfac`` (only
-``flagXFac``) and ``tEmi`` (``reScale/reEscale``, a negative power). For those
+``flagXFac``), ``tEmi`` (``reScale/reEscale``, a negative power), the
+emissions written on part of their domain (``emiComm`` on ``emiCommFlag``,
+``emiFact`` on ``actFp`` x ``aact``, ``emiXP`` on ``aact``), ``emiInt``
+(``reEscale/reScale``) and ``lCovArea`` (``1/(inScale·usd)``). For those
 A carries ``<var>_to_gdx`` = 1 / the factor where the rule applies and 1
 elsewhere, so A / it is A in the GDX's units.
 """
@@ -17,18 +20,26 @@ elsewhere, so A / it is A in the GDX's units.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from equilibria.babel.gdx.reader import read_variable_values
 from equilibria.compare.solution import Solution
 from equilibria.compare.sources import from_dict, from_gdx
-from equilibria.templates.manage.calibration import VARIABLES, gams_cell
+from equilibria.templates.manage.calibration import SOLVE_YEAR, VARIABLES, gams_cell
 from equilibria.templates.manage.data import open_gdx
 from equilibria.templates.manage.rescale import RESCALED
 
 SCALES: tuple[str, ...] = ("reScale", "reEscale", "usd")
+# variables GAMS declares with no year: dummy, the CNS objective
+# (model.inc:686, e_dummy :3609). Its one GDX record is the level of the solve
+# it belongs to, the solve year's; it has no level of another year.
+YEARLESS: tuple[str, ...] = ("dummy",)
 # the rescale.inc rules that are not a power of the scalars over every record
-ON_A: tuple[str, ...] = ("atFmSup", "xfac", "tEmi")
+ON_A: tuple[str, ...] = (
+    "atFmSup", "xfac", "tEmi", "emiComm", "emiFact", "emiXP", "emiInt", "lCovArea",
+)  # fmt: skip
 
 
 def families(model: Any) -> tuple[str, ...]:
@@ -72,5 +83,15 @@ def model_solution(
 
 
 def gdx_solution(bau_path: Path, names: Iterable[str]) -> Solution:
-    """B: GHA_BaU.gdx's levels of ``names``, both years, with the scalars."""
-    return from_gdx(bau_path, period_dim=-1, variables=list(names), params=list(SCALES))
+    """B: GHA_BaU.gdx's levels of ``names``, both years, with the scalars; a
+    ``YEARLESS`` variable's record at the solve year."""
+    names = list(names)
+    yearly = [n for n in names if n not in YEARLESS]
+    out = from_gdx(bau_path, period_dim=-1, variables=yearly, params=list(SCALES))
+    gdx = open_gdx(Path(bau_path))
+    levels, ndim = dict(out.levels), dict(out.ndim)
+    for name in (n for n in names if n in YEARLESS):
+        records = read_variable_values(gdx.data, name)
+        levels[name] = {(SOLVE_YEAR, k): r["level"] for k, r in records.items()}
+        ndim[name] = 0
+    return replace(out, levels=levels, ndim=ndim)
