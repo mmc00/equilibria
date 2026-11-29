@@ -384,7 +384,11 @@ SOLVE_YEAR_FIXED: dict[str, tuple[str, ...]] = {
 
 # The value GHA_BaU.gdx stores for capAccClosure: the acronym savfExoRel
 # (gui_baseline_one_year.gms:51 "Fixed as nominal GDP Share" -> opt.inc:385),
-# the branch e_savf and e_rore are written for.
+# the branch e_savf and e_rore are written for. The number is GAMS's acronym
+# index (164) x 1e301, not a name: ``gdxdump GHA_BaU.gdx symb=capAccClosure``
+# prints ``Scalar capAccClosure / savfExoRel /``. It can change with the GAMS
+# version or upstream edits, so the guard at the use site fails closed. The GDX
+# reader (equilibria.babel.gdx) does not expose the acronym table.
 SAVF_EXO_REL = 1.64e303
 
 # parameters with cells outside the domains above, which no row reads:

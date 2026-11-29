@@ -13,7 +13,13 @@ import pytest
 
 from equilibria.babel.gdx.reader import read_gdx, read_variable_values
 from equilibria.templates.manage.convert import read_dict, read_levels
-from equilibria.templates.manage.data import KILLED_LOWER, gams_levels, load_bau
+from equilibria.templates.manage.data import (
+    KILLED_LOWER,
+    KILLED_UPPER,
+    gams_levels,
+    is_fixed,
+    load_bau,
+)
 
 RESCALE = 3.95423752973879e-4
 
@@ -51,6 +57,8 @@ def test_fixed_cells_agree_with_their_bounds(data, bau_path: Path) -> None:  # n
     for name, cells in data.fixed.items():
         records = read_variable_values(gdx, name)
         bound = "upper" if name.lower() in KILLED_LOWER else "lower"
+        if name.lower() in KILLED_UPPER:
+            bound = "lower"
         for key, value in cells.items():
             assert value == pytest.approx(records[key][bound], rel=1e-12, abs=1e-300), (
                 name,
@@ -71,6 +79,16 @@ def test_a_fixed_cell_with_its_lower_bound_killed(data, bau_path: Path) -> None:
     assert set(data.fixed["xfd"]) == {
         ("i-ginv", "2014"), ("i-ginv", "2015"), ("i-CGDS", "2014"),
     }  # fmt: skip
+
+
+def test_a_fixed_cell_with_its_upper_bound_killed() -> None:
+    """kill_equ.inc:35 (kill=psExpRel.up): a cell fixed at its level shows as
+    (lo = level, up = +inf); a free cell and other variables are not fixed."""
+    inf = float("inf")
+    assert is_fixed("psExpRel", {"lower": 2.0, "upper": inf}, 2.0)
+    assert not is_fixed("psExpRel", {"lower": 1.0, "upper": inf}, 2.0)
+    assert not is_fixed("pa", {"lower": 2.0, "upper": inf}, 2.0)
+    assert is_fixed("interest", {"lower": -inf, "upper": 0.5}, 0.5)
 
 
 def test_calibration_reads_no_free_2015_level(data, dict_path: Path) -> None:  # noqa: ANN001
