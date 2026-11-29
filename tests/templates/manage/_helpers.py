@@ -23,6 +23,7 @@ from equilibria.model import Model
 from equilibria.templates.manage.blocks import (
     factor_group,
     final_demand_group,
+    institution_group,
     production_group,
     trade_group,
 )
@@ -45,6 +46,7 @@ GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "trade": trade_group,
     "final_demand": final_demand_group,
     "factors": factor_group,
+    "institutions": institution_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -174,6 +176,52 @@ def _factor_scale(
     return max(MIN_SCALE, abs(lvl[var].get(key, 0.0)))
 
 
+# groups E-G: the variable each row's s() names, at its own key
+# (model.inc:1603-2149, 2618-2638); e_rowtransfers is scaled by the
+# instrument, at its first index (s(rowtransfers,'inst,t-1'), :1940)
+INSTITUTION_SCALE: dict[str, str] = {
+    "e_yh": "yh", "e_yhDsp": "yhDsp", "e_savh": "savh", "e_pindh": "pindh",
+    "e_hhtr": "totTr", "e_yfh": "yf", "e_entrY": "entrY", "e_savEntr": "savEntr",
+    "e_entrTr": "totTr", "e_dtransfers": "transfers", "e_ygPit": "ygPit",
+    "e_ygCit": "ygCit", "e_ygPaf": "ygPaf", "e_ygTot": "ygTot", "e_ygov": "ygov",
+    "e_gtax": "gtax", "e_govTr": "totTr", "e_primaryBalance": "primaryBalance",
+    "e_fiscalBalance": "fiscalBalance", "e_govBalance": "govBalance",
+    "e_rgovBalance": "govBalance", "e_FundT": "FundT", "e_FundP": "FundP",
+    "e_FundPriceD": "FundPriceD", "e_FundG": "FundG", "e_FundPrice": "FundT",
+    "e_FundF": "FundF", "e_debtNew": "debtNew", "e_DebtStk": "debtStk",
+    "e_DebtStkT": "debtStkT", "e_debtPay": "debtPay",
+    "e_debtInterest": "debtInterest", "e_debtPrincipal": "debtPrincipal",
+    "e_avgDebtInt": "avgDebtInt",
+}  # fmt: skip
+# rows with no s(): e_aps, e_debtGDP (:1652, 2112) and the rate rows (:2618-2638)
+INSTITUTION_UNSCALED = frozenset(
+    {"e_aps", "e_debtGDP", "e_tPit", "e_tCIT", "e_tVat", "e_tPaf"}
+)
+
+
+def _institution_scale(
+    family: str, key: tuple[str, ...], base: Mapping[str, Mapping]
+) -> float | None:
+    """The scale of a row of groups E-G, or None for a row of another group.
+    ``e_interest`` and ``e_debtNewT`` divide by ``max(1e-3, debtNewT.l(t-1),
+    1e-2·|ygov.l(t-1)|)`` (no abs on debtNewT, :2078, 2149); the yg streams by
+    ``yg`` at their own label (:1690-1807)."""
+    lvl = {k.lower(): v for k, v in base.items()}
+    if family in INSTITUTION_UNSCALED:
+        return 1.0
+    if family in ("e_interest", "e_debtNewT"):
+        new, gov = lvl["debtnewt"].get((), 0.0), lvl["ygov"].get((), 0.0)
+        return max(MIN_SCALE, new, 1e-2 * abs(gov))
+    if family.startswith("e_ygTot") and family != "e_ygTot":
+        return max(MIN_SCALE, abs(lvl["yg"].get(key, 0.0)))
+    if family == "e_rowtransfers":
+        return max(MIN_SCALE, abs(lvl["rowtransfers"].get(key[:1], 0.0)))
+    var = INSTITUTION_SCALE.get(family)
+    if var is None:
+        return None
+    return max(MIN_SCALE, abs(lvl.get(var.lower(), {}).get(key, 0.0)))
+
+
 def _set(sets: Mapping[str, tuple], name: str) -> tuple:
     return next(v for k, v in sets.items() if k.lower() == name.lower())
 
@@ -200,6 +248,9 @@ def row_divisor(
     factor = _factor_scale(family, key, base, params, sets)
     if factor is not None:
         return factor
+    institution = _institution_scale(family, key, base)
+    if institution is not None:
+        return institution
     if family in CDE_SCALED:
         return max(CDE_MIN_SCALE, base[CDE_SCALED[family]].get(key, 0.0))
     if family in INFINITE_SCALE:
@@ -305,6 +356,17 @@ def convert_point(
             if (name, key) not in free:
                 point.setdefault(name, {})[key] = v
     return point
+
+
+def base_columns(run_dir: Path, data: Any) -> dict[int, float]:
+    """Every CONVERT column at its 2014 level (``data.base``, solve units): the
+    2014 base point in GAMS's 2015 rows, as Task 2 measured them."""
+    names = read_dict(run_dir / "gha2015_dict.txt")
+    base = {k.lower(): v for k, v in data.base.items()}
+    return {
+        j: base.get(fam.lower(), {}).get(idx[:-1], 0.0)
+        for j, (fam, idx) in enumerate(names.cols, start=1)
+    }
 
 
 def convert_rows(

@@ -23,8 +23,10 @@ to 1e-15; ``tests/templates/manage/test_intrinsics.py`` checks it.
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Any
 
+import numpy as np
 import pyomo.environ as pyo
 
 # Below this GAMS's sigmoid is exactly 0 (the grid: -ln(1e250)).
@@ -48,19 +50,23 @@ def ncp_vu_pow(r: float, s: float, mu: float = 0.0) -> float:
     return _vu_band(r, s, mu)
 
 
-def ncp_vu_pow_expr(r: Any, s: Any, mu: float = 0.0) -> Any:
+def ncp_vu_pow_expr(r: Any, s: Any, mu: Any = 0.0) -> Any:
     """GAMS ``ncpVUpow(r, s, mu)`` as a Pyomo expression of ``r`` and ``s``.
 
     Three branches in an ``Expr_if``: ``s`` where ``r - s >= mu``, ``r`` where
     ``r - s <= -mu``, the band polynomial between. They join with equal value,
     slope and curvature, so a Newton solver sees a C2 function; ``mu`` is a
     number (the smoothing constant of the equation), and with ``mu = 0`` the
-    band is empty and the function is ``min(r, s)``.
+    band is empty and the function is ``min(r, s)``. ``mu`` may also be a
+    positive Pyomo expression of fixed cells (``e_interest`` smooths by last
+    year's government income, model.inc:2079).
     """
-    if mu < 0:
-        raise ValueError(f"ncpVUpow: mu = {mu} must not be negative")
-    if mu == 0:
-        return pyo.Expr_if(IF=r - s >= 0, THEN=s, ELSE=r)
+    if isinstance(mu, numbers.Real) or (isinstance(mu, np.ndarray) and mu.ndim == 0):
+        mu = float(mu)
+        if mu < 0:
+            raise ValueError(f"ncpVUpow: mu = {mu} must not be negative")
+        if mu == 0:
+            return pyo.Expr_if(IF=r - s >= 0, THEN=s, ELSE=r)
     return pyo.Expr_if(
         IF=r - s >= mu,
         THEN=s,
