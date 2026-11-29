@@ -7,14 +7,16 @@
 #    run, read with parity.gdx_solution (from_gdx(period_dim=-1,
 #    params=["reScale", "reEscale", "usd"])).
 # One row per variable family the template declares (the lags <var>_lag are
-# Python-only). Reporting families (groups L, M) are Task 10.
+# Python-only), the reporting families of groups L and M included.
 #
 # Dims are GAMS's domain on both sides: A's keys carry the vintage v = "" that
 # Python drops (calibration.gams_cell). A repeated set gets a second label.
 # divide_by undoes rescale.inc (rescale.py): on B, one scalar per power, where
 # the rule is a positive power over every record; on A, <var>_to_gdx (1/factor
-# where the rule applies) for atFmSup (inst only), xfac (flagXFac only) and
-# tEmi (reScale/reEscale).
+# where the rule applies) for atFmSup (inst only), xfac (flagXFac only), tEmi
+# (reScale/reEscale), the emissions read on part of their domain (emiComm on
+# emiCommFlag, emiFact on actFp x aact, emiXP on aact), emiInt
+# (reEscale/reScale) and lCovArea (1/(inScale·usd), run.gms:402).
 #
 # Tolerance: rel 1e-6, abs_floor 1e-8 on every row, the simple_open precedent,
 # set by the maintainer (2026-11-29) from the Task 9 measurement; walras alone
@@ -26,6 +28,8 @@ variables:
   - {name: bot, a: {var: bot, dims: []}, b: {var: bot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: botGDP, a: {var: botGDP, dims: []}, b: {var: botGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: cdeInt, a: {var: cdeInt, dims: [h, kNest]}, b: {var: cdeInt, dims: [h, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiEmi, a: {var: chiEmi, dims: [em, emSrc, aa]}, b: {var: chiEmi, dims: [em, emSrc, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: chiEmiFac, a: {var: chiEmiFac, dims: [em, actFp, a]}, b: {var: chiEmiFac, dims: [em, actFp, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: chiEmiXP, a: {var: chiEmiXP, dims: [em, a]}, b: {var: chiEmiXP, dims: [em, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: chiFundG, a: {var: chiFundG, dims: []}, b: {var: chiFundG, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: chims, a: {var: chims, dims: []}, b: {var: chims, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -46,6 +50,7 @@ variables:
   - {name: consScale, a: {var: consScale, dims: [h]}, b: {var: consScale, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: corrFac, a: {var: corrFac, dims: [fpNest]}, b: {var: corrFac, dims: [fpNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: cpi, a: {var: cpi, dims: []}, b: {var: cpi, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: dCarbon, a: {var: dCarbon, dims: [fpNest, lCov]}, b: {var: dCarbon, dims: [fpNest, lCov], divide_by: [{param: reEscale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: debtGDP, a: {var: debtGDP, dims: []}, b: {var: debtGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: debtInterest, a: {var: debtInterest, dims: [inst]}, b: {var: debtInterest, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: debtNew, a: {var: debtNew, dims: [inst]}, b: {var: debtNew, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -59,8 +64,18 @@ variables:
   - {name: deprA, a: {var: deprA, dims: [a]}, b: {var: deprA, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: deprate, a: {var: deprate, dims: [cohorts]}, b: {var: deprate, dims: [cohorts]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: dgovtax, a: {var: dgovtax, dims: []}, b: {var: dgovtax, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: dummy, a: {var: dummy, dims: []}, b: {var: dummy, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: ElecMix, a: {var: ElecMix, dims: [a, i]}, b: {var: ElecMix, dims: [a, i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: elyInt, a: {var: elyInt, dims: []}, b: {var: elyInt, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: emical, a: {var: emical, dims: []}, b: {var: emical, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiComm, a: {var: emiComm, dims: [em, emSrc, aa], divide_by: [{param: emiComm_to_gdx, dims: [em, emSrc, aa]}]}, b: {var: emiComm, dims: [em, emSrc, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiFact, a: {var: emiFact, dims: [em, actFp, a], divide_by: [{param: emiFact_to_gdx, dims: [em, actFp, a]}]}, b: {var: emiFact, dims: [em, actFp, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiGHG, a: {var: emiGHG, dims: [polltype]}, b: {var: emiGHG, dims: [polltype], divide_by: [{param: reEscale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiInt, a: {var: emiInt, dims: [polltype], divide_by: [{param: emiInt_to_gdx, dims: [polltype]}]}, b: {var: emiInt, dims: [polltype]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiInv, a: {var: emiInv, dims: [ghgInv, em]}, b: {var: emiInv, dims: [ghgInv, em], divide_by: [{param: reEscale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiSecA, a: {var: emiSecA, dims: [em, aa]}, b: {var: emiSecA, dims: [em, aa], divide_by: [{param: reEscale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiTot, a: {var: emiTot, dims: [em]}, b: {var: emiTot, dims: [em], divide_by: [{param: reEscale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: emiXP, a: {var: emiXP, dims: [em, a], divide_by: [{param: emiXP_to_gdx, dims: [em, a]}]}, b: {var: emiXP, dims: [em, a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: entrY, a: {var: entrY, dims: [entr]}, b: {var: entrY, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: epsRoRE, a: {var: epsRoRE, dims: []}, b: {var: epsRoRE, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: er, a: {var: er, dims: []}, b: {var: er, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -72,7 +87,10 @@ variables:
   - {name: FundPrice, a: {var: FundPrice, dims: []}, b: {var: FundPrice, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: FundPriceD, a: {var: FundPriceD, dims: []}, b: {var: FundPriceD, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: FundT, a: {var: FundT, dims: []}, b: {var: FundT, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: GdpCompShr, a: {var: GdpCompShr, dims: [nipa]}, b: {var: GdpCompShr, dims: [nipa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: gdpfc, a: {var: gdpfc, dims: []}, b: {var: gdpfc, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: gdpmp, a: {var: gdpmp, dims: []}, b: {var: gdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ggdppc, a: {var: ggdppc, dims: []}, b: {var: ggdppc, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: govBalance, a: {var: govBalance, dims: []}, b: {var: govBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: grK, a: {var: grK, dims: []}, b: {var: grK, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: gtax, a: {var: gtax, dims: []}, b: {var: gtax, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -84,8 +102,11 @@ variables:
   - {name: kstocke, a: {var: kstocke, dims: []}, b: {var: kstocke, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: lambdaOa, a: {var: lambdaOa, dims: [oa, i, kNest]}, b: {var: lambdaOa, dims: [oa, i, kNest]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: lambdaxfac, a: {var: lambdaxfac, dims: [fpNest, a, v]}, b: {var: lambdaxfac, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: lCovArea, a: {var: lCovArea, dims: [fpNest, lCov], divide_by: [{param: lCovArea_to_gdx, dims: [fpNest, lCov]}]}, b: {var: lCovArea, dims: [fpNest, lCov]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: mdelst, a: {var: mdelst, dims: [i]}, b: {var: mdelst, dims: [i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: mmuh, a: {var: mmuh, dims: [h]}, b: {var: mmuh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: nrgInt, a: {var: nrgInt, dims: []}, b: {var: nrgInt, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: nshrGDP, a: {var: nshrGDP, dims: [oa]}, b: {var: nshrGDP, dims: [oa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: p, a: {var: p, dims: [a, i]}, b: {var: p, dims: [a, i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pa, a: {var: pa, dims: [i]}, b: {var: pa, dims: [i]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: paf, a: {var: paf, dims: [i, aa]}, b: {var: paf, dims: [i, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -96,6 +117,7 @@ variables:
   - {name: pf, a: {var: pf, dims: [oa]}, b: {var: pf, dims: [oa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pfmSup, a: {var: pfmSup, dims: [fmAll, actFmp, instTot, v]}, b: {var: pfmSup, dims: [fmAll, actFmp, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pfmSupD, a: {var: pfmSupD, dims: [fmAll, actFmp, instTot, v]}, b: {var: pfmSupD, dims: [fmAll, actFmp, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pgdpfc, a: {var: pgdpfc, dims: []}, b: {var: pgdpfc, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pgdpmp, a: {var: pgdpmp, dims: []}, b: {var: pgdpmp, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pimp, a: {var: pimp, dims: []}, b: {var: pimp, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: pindh, a: {var: pindh, dims: [h]}, b: {var: pindh, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -118,19 +140,24 @@ variables:
   - {name: pxfacInd, a: {var: pxfacInd, dims: [fpPar, a, v]}, b: {var: pxfacInd, dims: [fpPar, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rDebtStk, a: {var: rDebtStk, dims: [inst]}, b: {var: rDebtStk, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rDebtStkT, a: {var: rDebtStkT, dims: []}, b: {var: rDebtStkT, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rgdpfc, a: {var: rgdpfc, dims: []}, b: {var: rgdpfc, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rgdpmp, a: {var: rgdpmp, dims: []}, b: {var: rgdpmp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rgdppc, a: {var: rgdppc, dims: []}, b: {var: rgdppc, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rgovBalance, a: {var: rgovBalance, dims: []}, b: {var: rgovBalance, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: riskPrem, a: {var: riskPrem, dims: [inst]}, b: {var: riskPrem, dims: [inst]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: ror, a: {var: ror, dims: []}, b: {var: ror, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rorc, a: {var: rorc, dims: []}, b: {var: rorc, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rore, a: {var: rore, dims: []}, b: {var: rore, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rowtransfers, a: {var: rowtransfers, dims: [inst]}, b: {var: rowtransfers, dims: [inst], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rshrGDP, a: {var: rshrGDP, dims: [oa]}, b: {var: rshrGDP, dims: [oa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rTotExp, a: {var: rTotExp, dims: []}, b: {var: rTotExp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: rtotimp, a: {var: rtotimp, dims: []}, b: {var: rtotimp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: savEntr, a: {var: savEntr, dims: [entr]}, b: {var: savEntr, dims: [entr], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: savf, a: {var: savf, dims: []}, b: {var: savf, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: savfGDP, a: {var: savfGDP, dims: []}, b: {var: savfGDP, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: savh, a: {var: savh, dims: [h]}, b: {var: savh, dims: [h], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: SectShr, a: {var: SectShr, dims: [aagr]}, b: {var: SectShr, dims: [aagr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: SectTot, a: {var: SectTot, dims: []}, b: {var: SectTot, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: tCIT, a: {var: tCIT, dims: [entr]}, b: {var: tCIT, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: tCIT0, a: {var: tCIT0, dims: [entr]}, b: {var: tCIT0, dims: [entr]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: tCITD0, a: {var: tCITD0, dims: []}, b: {var: tCITD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -214,5 +241,8 @@ exclude:
   - {var: tCIT, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
   - {var: walras, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
   - {var: ygCit, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: dCarbon, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: ggdppc, where: {period: ["2014"]}, why: "GHA_BaU.gdx has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default); test_manage_gams_parity checks A is 0 there"}
+  - {var: dummy, where: {period: ["2014"]}, why: "GAMS declares dummy, the CNS objective, with no year (model.inc:686): its one GHA_BaU.gdx record is the 2015 solve's level, so B has no 2014 level (parity.gdx_solution); test_manage_gams_parity checks A is 0 there"}
 
 thresholds: [1.0e-6, 1.0e-4, 1.0e-2]  # report bands, as stdcge.yaml

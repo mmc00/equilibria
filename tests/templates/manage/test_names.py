@@ -36,19 +36,23 @@ def test_pending_rows_name_their_task() -> None:
             assert e.why.startswith("pending: Task "), e
 
 
+def test_no_row_is_pending() -> None:
+    """Task 10 paired the last GAMS-only rows (groups L and M)."""
+    assert [e.gams for e in load_names("manage").entries if e.equilibria is None] == []
+
+
 def test_compare_map_agrees_with_the_names_map() -> None:
     """Every variable the names map pairs is a row of the compare map
     (manage.yaml, which also lists the families that are no CONVERT column:
-    fixed instruments, shifters), and the pending ones are the reporting
-    columns of Task 10."""
+    fixed instruments, shifters), and none is pending: every family of the
+    9,452 columns, the reporting ones of groups L and M included, is paired."""
     from equilibria.compare.mapping import Mapping
     from equilibria.templates.manage.calibration import VARIABLES
-    from equilibria.templates.manage.template import REPORTING_COLUMNS
 
     d = load_names("manage")
     rows = {v.name for v in Mapping.builtin("manage").variables}
     paired = {e.equilibria for e in d.entries if e.kind == "var" and e.equilibria}
     pending = {e.gams for e in d.entries if e.kind == "var" and not e.equilibria}
     assert paired <= rows, sorted(paired - rows)
-    assert pending == set(REPORTING_COLUMNS)
+    assert pending == set()
     assert rows <= set(VARIABLES), sorted(rows - set(VARIABLES))

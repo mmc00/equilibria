@@ -17,6 +17,11 @@ from equilibria.templates.manage.blocks.demography import (
     DEMOGRAPHY_VARIABLES,
     ManageDemography,
 )
+from equilibria.templates.manage.blocks.emissions import (
+    EMISSION_FAMILIES,
+    EMISSION_VARIABLES,
+    ManageEmissions,
+)
 from equilibria.templates.manage.blocks.factors import (
     FACTOR_FAMILIES,
     ManageFactorSupply,
@@ -56,6 +61,11 @@ from equilibria.templates.manage.blocks.production import (
     production_group,
     production_tree,
 )
+from equilibria.templates.manage.blocks.reporting import (
+    REPORT_FAMILIES,
+    REPORT_VARIABLES,
+    ManageReporting,
+)
 from equilibria.templates.manage.calibration import Calibration
 
 INSTITUTION_FAMILIES: tuple[str, ...] = (
@@ -94,7 +104,28 @@ def macro_group(cal: Calibration) -> tuple[Block, ...]:
     )
 
 
+REPORTING_GROUP_FAMILIES: tuple[str, ...] = (*EMISSION_FAMILIES, *REPORT_FAMILIES)
+
+
+def reporting_group(cal: Calibration) -> tuple[Block, ...]:
+    """The blocks of groups L and M, from the calibration."""
+    inputs = cal.block_inputs()
+    values, start = inputs["values"], inputs["start"]
+    return (
+        ManageEmissions(values=values, start=start),
+        ManageReporting(values=values, start=start),
+    )
+
+
 __all__ = [
+    "EMISSION_FAMILIES",
+    "EMISSION_VARIABLES",
+    "REPORT_FAMILIES",
+    "REPORT_VARIABLES",
+    "REPORTING_GROUP_FAMILIES",
+    "ManageEmissions",
+    "ManageReporting",
+    "reporting_group",
     "CAPITAL_FAMILIES",
     "CAPITAL_VARIABLES",
     "DEMOGRAPHY_FAMILIES",

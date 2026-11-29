@@ -40,6 +40,7 @@ SOLVE_YEAR = "2015"
 SETS: tuple[str, ...] = (
     "fpNest", "fpPar", "a", "i", "aa", "em", "aagr", "n", "kNest", "oa", "h", "f",
     "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts", "entr", "g", "age",
+    "emSrc", "polltype", "ghgInv", "lCov", "nipa",
 )  # fmt: skip
 
 # GAMS's domain of each variable the groups declare or read ("v": the vintage,
@@ -242,9 +243,38 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     # K. demography (model.inc:473-474)
     "popAge": ("age",),
     "deprate": ("cohorts",),
-    # M. reporting, read by e_rshrGDPGov's condition (model.inc:538-539)
+    # L. emissions, energy and land cover (model.inc:489-512). emiComm and
+    # chiEmi are declared over i in GAMS and only exist for the goods of emSrc
+    # (emiCommFlag): Python keeps them over emSrc; emiFact and chiEmiFac
+    # (fpNest, aa in GAMS) only for the factors of actFp and the activities
+    # (p_rhoEmiFac): Python keeps them over (actFp, a). The cells are the same.
+    "emiComm": ("em", "emSrc", "aa"),
+    "chiEmi": ("em", "emSrc", "aa"),
+    "emiFact": ("em", "actFp", "a"),
+    "chiEmiFac": ("em", "actFp", "a"),
+    "emiXP": ("em", "a"),
+    "emiSecA": ("em", "aa"),
+    "emiTot": ("em",),
+    "emiGHG": ("polltype",),
+    "emiInv": ("ghgInv", "em"),
+    "emiInt": ("polltype",),
+    "dCarbon": ("fpNest", "lCov"),
+    "lCovArea": ("fpNest", "lCov"),
+    "nrgInt": (),
+    "elyInt": (),
+    # M. reporting (model.inc:531-540, 684-686); rshrGDP and nshrGDP are also
+    # read by e_rshrGDPGov's condition (model.inc:3328)
+    "rgdppc": (),
+    "ggdppc": (),
+    "gdpfc": (),
+    "rgdpfc": (),
+    "pgdpfc": (),
     "rshrGDP": ("oa",),
     "nshrGDP": ("oa",),
+    "GdpCompShr": ("nipa",),
+    "SectTot": (),
+    "SectShr": ("aagr",),
+    "dummy": (),
 }
 
 # The variables groups E, F and G declare (ADR-0005: each once). Each is free
@@ -298,6 +328,19 @@ INSTRUMENT_VARIABLES: tuple[str, ...] = (
     "tmg", "pmarg", "delst", "pweROW", "pwmROW", "tEmi", "emical", "chiEmiXP",
 )  # fmt: skip
 
+# The variables groups L and M declare, free or fixed as above: every row
+# defines one of them and no core row reads them (design, role R). chiEmi and
+# chiEmiFac, the emission shifters of e_emiComm and e_emiFact, are fixed in
+# 2015 (and read by no core row, unlike ManageInstruments' emical, chiEmiXP).
+REPORTING_VARIABLES: tuple[str, ...] = (
+    # L
+    "emiComm", "chiEmi", "emiFact", "chiEmiFac", "emiXP", "emiSecA", "emiTot",
+    "emiGHG", "emiInv", "emiInt", "dCarbon", "lCovArea", "nrgInt", "elyInt",
+    # M
+    "rgdppc", "ggdppc", "gdpfc", "rgdpfc", "pgdpfc", "rshrGDP", "nshrGDP",
+    "GdpCompShr", "SectTot", "SectShr", "dummy",
+)  # fmt: skip
+
 # The levels of the year before (``x.l(t-1)``) the rows of groups E-G read,
 # as the fixed variables ``<var>_lag``: the debt stock (e_DebtStk,
 # e_debtPrincipal, model.inc:2101, 2131), the history of new debt
@@ -305,10 +348,13 @@ INSTRUMENT_VARIABLES: tuple[str, ...] = (
 # e_interest, :2079) and the sign of last year's rate (the rate rows,
 # :2618-2638); and those of groups H and K: the capital stock, depreciation and
 # productive investment (e_kstock, :3558-3575), the population by age and of
-# working age (e_popAge, e_Birth, :2184-2196).
+# working age (e_popAge, e_Birth, :2184-2196); and those of groups L and M:
+# the factor use and land cover of last year (e_lCovArea, e_dCarbon,
+# :3438-3484) and real GDP per capita (e_ggdppc, :3283).
 LAGGED: tuple[str, ...] = (
     "debtStk", "debtNew", "interest", "riskPrem", "rDebtStk", "ygov", "tPIT",
     "tCIT", "tVat", "tPaf", "kstock", "depr", "prodInv", "popAge", "pop",
+    "xfac", "lCovArea", "rgdppc",
 )  # fmt: skip
 
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
@@ -377,6 +423,13 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_nonProdInv": ("oa", "t"),
     "p_pop0": ("cohorts",),
     "p_hpop0": ("h",),
+    # L. emissions and land cover (model.inc:3375-3500): the emission
+    # coefficients, the GHG weights, carbon contents and the land transitions
+    "p_rhoEmi": ("em", "emSrc", "aa"),
+    "p_rhoEmiFac": ("em", "actFp", "a"),
+    "p_emiConv": ("em", "polltype"),
+    "carbCnt": ("fpNest", "lCov"),
+    "lndTransMat": ("fpNest", "lCov", "lCov"),
 }
 
 # Parameters read at the solve year: the 2015 rows read them there and they
@@ -404,8 +457,9 @@ SAVF_EXO_REL = 1.64e303
 
 # parameters with cells outside the domains above, which no row reads:
 # p_sigmaXFac is also given for nodes that are no parent, p_gammaFmp for the
-# factors of fmp outside actFmp
-NOT_STRICT = frozenset({"p_sigmaXFac", "p_gammaFmp"})
+# factors of fmp outside actFmp, carbCnt for the labels f-AEZ3_0... that are
+# no node (the land rows run over actHa)
+NOT_STRICT = frozenset({"p_sigmaXFac", "p_gammaFmp", "carbCnt"})
 
 # Variables GAMS holds fixed in the solve (bh, eh: the CDE's parameters,
 # calCDE.inc), read as parameters at the base year (``_fixed_parameters``
@@ -460,6 +514,17 @@ INDICATORS: dict[str, tuple[str, ...]] = {
     # H-K. investment, demography
     "inv": ("oa",),
     "mapAge": ("age", "cohorts"),
+    # L-M. emissions, land cover, reporting
+    "emiCommFlag": ("em", "emSrc", "aa"),
+    "ema": ("em",),
+    "lCovMng": ("lCov",),
+    "lCovUnMng": ("lCov",),
+    "lCovDrv": ("lCov",),
+    "crops": ("a",),
+    "anim": ("a",),
+    "frs": ("a",),
+    "e": ("i",),
+    "mapn": ("oa", "nipa"),
 }
 
 # Equation families GAMS indexes by the vintage, as the last index
@@ -1028,6 +1093,82 @@ def _rshr_gdp_gov_rows(
     return out
 
 
+def _check_emission_rows(
+    data: ManageData,
+    params: Mapping[str, Cells],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+) -> None:
+    """What ``ManageEmissions`` leaves out must be off in the data: land-use
+    emissions (e_emiLUCF and its terms in e_emiSecA and e_emiInv, model.inc:3392,
+    3404, 3417; their rows exist where ``p_rhoEmiLnd`` is not 0), the real
+    emission tax (e_rtEmi, :3420, rows where ``tEmi`` is free or not 0), the
+    carbon term of e_emiInv (:3418, for an inventory named "LUCF"; GHA's is
+    "LULUCF"), and exogenous land cover change (``p_exolCovAreaChg``, :3470).
+    e_emiTot's carbon term (:3433) is compiled out: ``considerCarbon`` is off
+    (mac/gui_baseline_one_year.gms:83)."""
+    if any(params.get("p_rhoemilnd", {}).values()):
+        raise NotImplementedError(
+            "p_rhoEmiLnd is not empty: e_emiLUCF (land-use emissions) is not written"
+        )
+    taxed = sorted(
+        k
+        for k, v in _lower(data.fixed).get("temi", {}).items()
+        if k[-1] == SOLVE_YEAR and v != 0
+    )
+    emitters = {(e, a) for e, a in gdx_sets["emiflag"]}
+    fixed = {k[:-1] for k in _lower(data.fixed).get("temi", {}) if k[-1] == SOLVE_YEAR}
+    free = sorted(emitters - fixed)
+    if taxed or free:
+        raise NotImplementedError(
+            f"tEmi is free or not 0 in {SOLVE_YEAR} ({(taxed + free)[:3]}): "
+            "e_rtEmi is not written"
+        )
+    if any(g.lower() == "lucf" for (g,) in gdx_sets["ghginv"]):
+        raise NotImplementedError(
+            "ghgInv has LUCF: the carbon term of e_emiInv is not written"
+        )
+    if any(params.get("p_exolcovareachg", {}).values()):
+        raise NotImplementedError(
+            "p_exolCovAreaChg is not empty: e_lCovArea's exogenous change is not "
+            "written"
+        )
+
+
+def _inventory_shares(
+    params: Mapping[str, Cells], sets: Mapping[str, tuple[str, ...]]
+) -> dict[str, np.ndarray]:
+    """``p_ghgInvAlloc(ghgInv, em, src, a)`` as the three sums of e_emiInv read
+    it (model.inc:3410-3416): ``src`` a good of emSrc (``emiComm``), a factor of
+    actFp (``emiFact``) or the label "EmiXP" (``emiXP``)."""
+    goods, factors = set(sets["emSrc"]), set(sets["actFp"])
+    comm: dict[tuple[str, ...], float] = {}
+    fact: dict[tuple[str, ...], float] = {}
+    xp: dict[tuple[str, ...], float] = {}
+    for (g, e, src, a), v in params.get("p_ghginvalloc", {}).items():
+        if src in goods:
+            comm[(g, e, src, a)] = v
+        elif src in factors:
+            fact[(g, e, src, a)] = v
+        elif src.lower() == "emixp":
+            xp[(g, e, a)] = v
+        else:
+            raise ValueError(
+                f"p_ghgInvAlloc{(g, e, src, a)}: {src!r} is no good of emSrc, factor "
+                "of actFp or EmiXP (e_emiInv's sums)"
+            )
+    return {
+        "p_ghgInvAlloc_comm": _array(
+            comm, ("ghgInv", "em", "emSrc", "aa"), sets, what="p_ghgInvAlloc"
+        ),
+        "p_ghgInvAlloc_fact": _array(
+            fact, ("ghgInv", "em", "actFp", "a"), sets, what="p_ghgInvAlloc"
+        ),
+        "p_ghgInvAlloc_xp": _array(
+            xp, ("ghgInv", "em", "a"), sets, what="p_ghgInvAlloc"
+        ),
+    }
+
+
 def _free_cells(
     data: ManageData, name: str, sets: Mapping[str, tuple[str, ...]]
 ) -> np.ndarray:
@@ -1134,6 +1275,13 @@ def calibrate(data: ManageData) -> Calibration:
     for name in INSTRUMENT_VARIABLES:
         values[f"{name}_free"] = _free_cells(data, name, sets)
 
+    # L-M. emissions, land cover, reporting
+    _check_emission_rows(data, params, gdx_sets)
+    values |= _inventory_shares(params, sets)
+    for name in REPORTING_VARIABLES:
+        if name not in ("rshrGDP", "nshrGDP"):  # above, with the macro group's
+            values[f"{name}_free"] = _free_cells(data, name, sets)
+
     base = to_arrays(data.base, sets)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
     # the 2014 levels the factor rows read (model.inc:2751-2883: xfmSup.l(t0)...)
@@ -1145,5 +1293,7 @@ def calibrate(data: ManageData) -> Calibration:
         f"{v}_t0": base[v]
         for v in ("kaps", "atFmSup", "ror", "trent", "er", "pwe", "pwm", "xfd")
     }
+    # ... and the land cover and reporting rows (model.inc:3291, 3438-3490)
+    t0 |= {f"{v}_t0": base[v] for v in ("lCovArea", "pop", "pxfac")}
     lag = {f"{v}_lag": base[v] for v in LAGGED}
     return Calibration(sets=sets, values=values, base=base, lag=lag, t0=t0)

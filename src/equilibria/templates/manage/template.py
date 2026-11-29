@@ -4,15 +4,18 @@
 inventory (production, make matrix and trade, final demand, factor markets,
 institutions, government and funds, capital, macro and demography) and the
 fixed variables no group declares (``ManageInstruments``) into one
-single-period model, in GAMS's solve units (GDP = 1e5). The calibration is
-GAMS's own, read from ``GHA_BaU.gdx`` (``data.load_bau``, ``calibration``).
+single-period model, in GAMS's solve units (GDP = 1e5), and with
+``include_reporting`` (the default) the reporting groups: emissions, land cover
+and the reporting identities (groups L and M). The calibration is GAMS's own,
+read from ``GHA_BaU.gdx`` (``data.load_bau``, ``calibration``).
 
 The closure is in the free masks (``<var>_free``, GAMS's 2015 bounds), not in
 the blocks. A cell no row reads is not a column of GAMS's model (CONVERT lists
 only the variables that enter a row); ``period_model`` fixes it at its start,
-so the free cells the rows read are exactly the 8,843 core columns of
-``gha2015_dict.txt`` (the reporting families of groups L and M, 609 more, are
-Task 10: ``include_reporting``).
+so the free cells the rows read are exactly the 9,452 columns of
+``gha2015_dict.txt`` (the 8,843 core columns without ``include_reporting``:
+the reporting families of groups L and M are 609 rows and columns that no core
+row reads, so the core alone is square too).
 
 ``default_recipe`` is ``manage_one_year``: 2014 calibrated, not solved; 2015
 solved after ``advance_year``, ``start_from_last_year`` and
@@ -42,12 +45,14 @@ from equilibria.templates.manage.blocks import (
     INSTITUTION_FAMILIES,
     MACRO_GROUP_FAMILIES,
     PRODUCTION_FAMILIES,
+    REPORTING_GROUP_FAMILIES,
     TRADE_FAMILIES,
     factor_group,
     final_demand_group,
     institution_group,
     macro_group,
     production_group,
+    reporting_group,
     trade_group,
 )
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
@@ -68,17 +73,8 @@ CORE_FAMILIES: tuple[str, ...] = (
 )
 
 # Groups L and M of the design (emissions and land cover, reporting
-# identities): 26 families, 583 + 26 = 609 rows of the 9,452. Task 10.
-REPORTING_FAMILIES: frozenset[str] = frozenset(
-    {
-        "e_emiComm", "e_emiFact", "e_emiProd", "e_emiSecA", "e_emiTot", "e_emiGHG",
-        "e_emiInv", "e_emiInt", "e_dCarbon", "e_lCovArea", "e_builtUpArea",
-        "e_nrgInt", "e_elyInt",
-        "e_rgdppc", "e_ggdppc", "e_gdpfc", "e_rgdpfc", "e_pgdpfc", "e_rshrGDP",
-        "e_nshrGDP", "e_GdpCompShr", "e_GdpCompShrX", "e_GdpCompShrM", "e_SectTot",
-        "e_SectShr", "e_dummy",
-    }
-)  # fmt: skip
+# identities): 26 families, 583 + 26 = 609 rows of the 9,452.
+REPORTING_FAMILIES: frozenset[str] = frozenset(REPORTING_GROUP_FAMILIES)
 # ... and the column families they pair with (design, "Why 167 equation blocks
 # fill 136 variable blocks": e_emiProd.emiXP, e_builtUpArea.lCovArea).
 REPORTING_COLUMNS: frozenset[str] = frozenset(
@@ -152,7 +148,7 @@ class ManageTemplate(ModelTemplate):
     description: str = Field(default="MANAGE-WB, Ghana one-year baseline (GTAP 9)")
     bau_path: Path = Field(default_factory=_default_bau)
     include_reporting: bool = Field(
-        default=False, description="the reporting rows of groups L and M (Task 10)"
+        default=True, description="the reporting rows of groups L and M"
     )
     backend: Literal["pyomo"] = Field(default="pyomo")
 
@@ -167,13 +163,13 @@ class ManageTemplate(ModelTemplate):
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""
+        if self.include_reporting:
+            return (*CORE_FAMILIES, *REPORTING_GROUP_FAMILIES)
         return CORE_FAMILIES
 
     def create_model(
         self, calibration: Calibration | None = None, overwrite: Sequence[Block] = ()
     ) -> Model:
-        if self.include_reporting:
-            raise NotImplementedError("the reporting rows (groups L, M) are Task 10")
         cal = calibration or self.calibration()
         model = Model(name=self.name, description=self.description)
         model.add_sets([ESet(name=k, elements=v) for k, v in cal.sets.items()])
@@ -185,6 +181,7 @@ class ManageTemplate(ModelTemplate):
             *factor_group(cal),
             *institution_group(cal),
             *macro_group(cal),
+            *(reporting_group(cal) if self.include_reporting else ()),
             ManageInstruments(values=inputs["values"], start=inputs["start"]),
         )
         for block in _overwritten(blocks, overwrite):
