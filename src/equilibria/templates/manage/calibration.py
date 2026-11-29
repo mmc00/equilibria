@@ -18,8 +18,9 @@ One vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
 ``new``, ``ifVint = 0``). Python drops that index everywhere (``domains_of``) and
 ``gams_key`` puts it back to compare a row with GAMS's. Today this holds the
 production group (design, group A) and the make matrix and trade (groups B and
-C), final demand (group D), factor markets (group I) and the institutions,
-government, funds and debt (groups E, F, G); later groups add their names.
+C), final demand (group D), factor markets (group I), the institutions,
+government, funds and debt (groups E, F, G) and the capital, macro closure and
+demography (groups H, J, K); later groups add their names.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ SOLVE_YEAR = "2015"
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
 SETS: tuple[str, ...] = (
     "fpNest", "fpPar", "a", "i", "aa", "em", "aagr", "n", "kNest", "oa", "h", "f",
-    "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts", "entr", "g",
+    "fmAll", "actFmp", "actFp", "instTot", "inst", "cohorts", "entr", "g", "age",
 )  # fmt: skip
 
 # GAMS's domain of each variable the groups declare or read ("v": the vintage,
@@ -207,11 +208,43 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "riskPrem": ("inst",),
     "rDebtStk": ("inst",),
     "rDebtStkT": (),
-    # read by groups E-G, declared by later groups (H, J; model.inc:297, 341, 528)
+    # read by groups E-G, declared by groups H and J (model.inc:297, 341, 528)
     "rore": (),
     "rgdpmp": (),
     "gdpmp": (),
     "mdelst": ("i",),
+    # H. capital (model.inc:339-352, 457-466)
+    "prodInv": (),
+    "kstocke": (),
+    "kstock": (),
+    "rorc": (),
+    "ror": (),
+    "kaps": (),
+    "depr": (),
+    "grK": (),
+    "trent": (),
+    "trentAvg": (),
+    "deprA": ("a",),
+    "epsRoRE": (),
+    # J. macro (model.inc:354, 381-383, 520-545)
+    "totExp": (),
+    "rTotExp": (),
+    "pexp": (),
+    "totimp": (),
+    "rtotimp": (),
+    "pimp": (),
+    "savf": (),
+    "savfGDP": (),
+    "walras": (),
+    "bot": (),
+    "botGDP": (),
+    "cpi": (),
+    # K. demography (model.inc:473-474)
+    "popAge": ("age",),
+    "deprate": ("cohorts",),
+    # M. reporting, read by e_rshrGDPGov's condition (model.inc:538-539)
+    "rshrGDP": ("oa",),
+    "nshrGDP": ("oa",),
 }
 
 # The variables groups E, F and G declare (ADR-0005: each once). Each is free
@@ -238,15 +271,33 @@ INSTITUTION_VARIABLES: tuple[str, ...] = (
     "rDebtStkT",
 )  # fmt: skip
 
+# The variables groups H, J and K declare, free or fixed as above. The closure
+# of the 2015 solve is in these masks, not in the blocks: ``er`` (the
+# numeraire), ``rgdpmp`` (the GDP target) and ``savfGDP`` are fixed, and
+# ``chixFacL`` (e_rgdpmp's), ``kstock`` and ``popAge`` (the pins) free.
+MACRO_GROUP_VARIABLES: tuple[str, ...] = (
+    # H
+    "prodInv", "kstocke", "kstock", "rorc", "rore", "ror", "kaps", "depr", "grK",
+    "trent", "trentAvg", "atFmSup", "deprA", "epsRoRE",
+    # J
+    "totExp", "rTotExp", "pexp", "totimp", "rtotimp", "pimp", "gdpmp", "rgdpmp",
+    "pgdpmp", "savf", "savfGDP", "er", "mdelst", "chixFacL", "walras", "bot",
+    "botGDP", "cpi",
+    # K
+    "popAge", "pop", "hpop", "deprate",
+)  # fmt: skip
+
 # The levels of the year before (``x.l(t-1)``) the rows of groups E-G read,
 # as the fixed variables ``<var>_lag``: the debt stock (e_DebtStk,
 # e_debtPrincipal, model.inc:2101, 2131), the history of new debt
 # (e_avgDebtInt, :2135-2143), last year's government income (the smoothing of
 # e_interest, :2079) and the sign of last year's rate (the rate rows,
-# :2618-2638).
+# :2618-2638); and those of groups H and K: the capital stock, depreciation and
+# productive investment (e_kstock, :3558-3575), the population by age and of
+# working age (e_popAge, e_Birth, :2184-2196).
 LAGGED: tuple[str, ...] = (
     "debtStk", "debtNew", "interest", "riskPrem", "rDebtStk", "ygov", "tPIT",
-    "tCIT", "tVat", "tPaf",
+    "tCIT", "tVat", "tPaf", "kstock", "depr", "prodInv", "popAge", "pop",
 )  # fmt: skip
 
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
@@ -308,6 +359,13 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_omegaFund": ("t",),
     "p_sigmaFInt": (),
     "p_chiDebtNew": ("inst", "t"),
+    # H, K. capital and demography (model.inc:1132-1134, 1176-1177; inv is a
+    # subset of oa)
+    "p_chiRor": ("t",),
+    "p_phiPcInv": ("oa", "t"),
+    "p_nonProdInv": ("oa", "t"),
+    "p_pop0": ("cohorts",),
+    "p_hpop0": ("h",),
 }
 
 # Parameters read at the solve year: the 2015 rows read them there and they
@@ -315,6 +373,23 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
 # reBench.inc:99-103 is commented out), so its 2015 value is 0: the e_FundF
 # mystery (blocks/funds.py).
 SOLVE_YEAR_PARAMETERS: dict[str, tuple[str, ...]] = {"p_gammaFundF": ("t",)}
+
+# Fixed variables the 2015 rows read as numbers, held at 2015 only (no 2014
+# record): the birth and survival rates of e_Birth and e_popAge
+# (model.inc:2184-2196). ``_solve_year_fixed`` checks they are fixed.
+SOLVE_YEAR_FIXED: dict[str, tuple[str, ...]] = {
+    "brateU": ("t",),
+    "drate": ("age", "t"),
+}
+
+# The value GHA_BaU.gdx stores for capAccClosure: the acronym savfExoRel
+# (gui_baseline_one_year.gms:51 "Fixed as nominal GDP Share" -> opt.inc:385),
+# the branch e_savf and e_rore are written for. The number is GAMS's acronym
+# index (164) x 1e301, not a name: ``gdxdump GHA_BaU.gdx symb=capAccClosure``
+# prints ``Scalar capAccClosure / savfExoRel /``. It can change with the GAMS
+# version or upstream edits, so the guard at the use site fails closed. The GDX
+# reader (equilibria.babel.gdx) does not expose the acronym table.
+SAVF_EXO_REL = 1.64e303
 
 # parameters with cells outside the domains above, which no row reads:
 # p_sigmaXFac is also given for nodes that are no parent, p_gammaFmp for the
@@ -371,6 +446,9 @@ INDICATORS: dict[str, tuple[str, ...]] = {
     "natres": ("fpNest",),
     "actLnd": ("fpNest",),
     "ginv": ("oa",),
+    # H-K. investment, demography
+    "inv": ("oa",),
+    "mapAge": ("age", "cohorts"),
 }
 
 # Equation families GAMS indexes by the vintage, as the last index
@@ -378,6 +456,7 @@ INDICATORS: dict[str, tuple[str, ...]] = {
 WITH_VINTAGE = frozenset(
     {"e_xfac", "e_pxfac", "e_pxfacInd", "e_pap", "e_lambdaxfac", "e_xpNew"}
     | {"e_xfmSup", "e_pfmSup", "e_pfmSupD", "e_xfacFp", "e_pxfac_preTax"}
+    | {"e_atCap"}
 )
 
 
@@ -859,6 +938,78 @@ def _check_institution_rows(
             )
 
 
+def _check_macro_rows(
+    data: ManageData,
+    params: Mapping[str, Cells],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+) -> None:
+    """What ``ManageCapital``, ``ManageMacro`` and ``ManageDemography`` leave out
+    must be off in the data: a capital account closure other than savfExoRel
+    (e_savf's and e_rore's other branches, model.inc:1985-1997, 3148-3180),
+    stock changes (``tdelst $ ifDelSt`` in e_inv and e_gdpmp, :2169, 3264), the
+    forward-looking branches of e_rore and e_kstock (:1988, 3565), and the
+    elasticity branch of e_ror (``epsRor.l(t0)`` not 0, :2047)."""
+    closure = params.get("capaccclosure", {}).get((), 0.0)
+    if closure != SAVF_EXO_REL:
+        raise NotImplementedError(
+            f"capAccClosure = {closure}: only savfExoRel ({SAVF_EXO_REL}) is written"
+        )
+    for flag in ("ifDelSt", "ifForwardLooking"):
+        value = params.get(flag.lower(), {}).get((), 0.0)
+        if value != 0:
+            raise NotImplementedError(f"{flag} = {value}: only {flag} = 0 is written")
+    eps = _lower(data.base).get("epsror", {}).get((), 0.0)
+    if eps != 0:
+        raise NotImplementedError(
+            f"epsRoR.l(t0) = {eps}: e_ror's elasticity branch is not written"
+        )
+    if (BASE_YEAR,) in set(gdx_sets["tnext"]):
+        raise NotImplementedError(
+            f"{BASE_YEAR} is in tNext: e_kstock's forward-looking stock is not written"
+        )
+
+
+def _solve_year_fixed(
+    data: ManageData,
+    sets: Mapping[str, tuple[str, ...]],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+) -> dict[str, np.ndarray]:
+    """``SOLVE_YEAR_FIXED`` as arrays at ``SOLVE_YEAR``. The rows read every
+    cell of ``brateU`` and the ``drate`` of each age but the first
+    (model.inc:2184-2196): each must be fixed in the solve year."""
+    fixed = _lower(data.fixed)
+    ages = [e for (e,) in gdx_sets["age"]]
+    read = {"brateU": [(SOLVE_YEAR,)], "drate": [(a, SOLVE_YEAR) for a in ages[1:]]}
+    out: dict[str, np.ndarray] = {}
+    for name, dom in SOLVE_YEAR_FIXED.items():
+        cells = fixed.get(name.lower(), {})
+        missing = [k for k in read[name] if k not in cells]
+        if missing:
+            raise ValueError(
+                f"{name}{missing[0]} is not fixed: the {SOLVE_YEAR} rows read it "
+                "as a number"
+            )
+        out[name] = _array(cells, dom, sets, what=name, year=SOLVE_YEAR)
+    return out
+
+
+def _rshr_gdp_gov_rows(
+    values: Mapping[str, np.ndarray], sets: Mapping[str, tuple[str, ...]]
+) -> np.ndarray:
+    """1 on the rows of e_rshrGDPGov: ``(ginv(f) or gov(f))`` and ``xfd``,
+    ``rshrGDP`` and ``nshrGDP`` free (``.range ne 0``, model.inc:3328)."""
+    owners = sets["oa"]
+    # gov is a subset of inst (INDICATORS) and of f: matched by name
+    gov = {sets["inst"][k] for k in np.nonzero(values["gov"])[0]}
+    ginv = {owners[k] for k in np.nonzero(values["ginv"])[0]}
+    free = values["xfd_free"] * values["rshrGDP_free"] * values["nshrGDP_free"]
+    out = np.zeros(len(owners))
+    for k, f in enumerate(owners):
+        if f in sets["f"] and f in gov | ginv and free[k] != 0:
+            out[k] = 1.0
+    return out
+
+
 def _free_cells(
     data: ManageData, name: str, sets: Mapping[str, tuple[str, ...]]
 ) -> np.ndarray:
@@ -871,7 +1022,10 @@ def _free_cells(
         for k in _lower(data.fixed).get(name.lower(), {})
         if k[-1] == SOLVE_YEAR
     }
-    fixed = _array(dict.fromkeys(cells, 1.0), dom, sets, what=name, strict=False)
+    # the keys keep the vintage, which _array drops
+    fixed = _array(
+        dict.fromkeys(cells, 1.0), VARIABLES[name], sets, what=name, strict=False
+    )
     return out - fixed
 
 
@@ -953,11 +1107,23 @@ def calibrate(data: ManageData) -> Calibration:
     for name in INSTITUTION_VARIABLES:
         values[f"{name}_free"] = _free_cells(data, name, sets)
 
+    # H-K. capital, macro closure, demography
+    _check_macro_rows(data, params, gdx_sets)
+    values |= _solve_year_fixed(data, sets, gdx_sets)
+    for name in (*MACRO_GROUP_VARIABLES, "rshrGDP", "nshrGDP"):
+        values[f"{name}_free"] = _free_cells(data, name, sets)
+    values["rshrGDPGov_rows"] = _rshr_gdp_gov_rows(values, sets)
+
     base = to_arrays(data.base, sets)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
     # the 2014 levels the factor rows read (model.inc:2751-2883: xfmSup.l(t0)...)
     t0 |= {f"{v}_t0": base[v] for v in ("xfmSup", "pfmSup", "pfmSupD")}
     # ... and the funds rows (model.inc:1961-1982, 2070: interest.l(t0)...)
     t0 |= {f"{v}_t0": base[v] for v in ("interest", "rore", "rgdpmp")}
+    # ... and the capital and macro rows (model.inc:2047, 2904, 3238, 3253, 3330)
+    t0 |= {
+        f"{v}_t0": base[v]
+        for v in ("kaps", "atFmSup", "ror", "trent", "er", "pwe", "pwm", "xfd")
+    }
     lag = {f"{v}_lag": base[v] for v in LAGGED}
     return Calibration(sets=sets, values=values, base=base, lag=lag, t0=t0)

@@ -24,6 +24,7 @@ from equilibria.templates.manage.blocks import (
     factor_group,
     final_demand_group,
     institution_group,
+    macro_group,
     production_group,
     trade_group,
 )
@@ -47,6 +48,7 @@ GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "final_demand": final_demand_group,
     "factors": factor_group,
     "institutions": institution_group,
+    "macro": macro_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -77,21 +79,34 @@ class Given(Block):
         return []
 
 
-def group_model(group: str, cal: Calibration) -> Any:
-    """Pyomo model of the blocks of ``group``, every variable they use and no
-    block of the group declares fixed at the calibrated base."""
+def _group(group: str, cal: Calibration) -> tuple[Model, tuple[Block, ...]]:
     blocks = GROUPS[group](cal)
     model = Model(name=f"manage_{group}")
     model.add_sets([ESet(name=k, elements=v) for k, v in cal.sets.items()])
     for block in blocks:
         model.add_block(block)
+    return model, blocks
+
+
+def declared_by(group: str, cal: Calibration) -> set[str]:
+    """The variables the blocks of ``group`` declare."""
+    model, _ = _group(group, cal)
+    return set(model.variable_manager.list_vars())
+
+
+def group_model(group: str, cal: Calibration) -> Any:
+    """Pyomo model of the blocks of ``group``, every variable they use and no
+    block of the group declares fixed at the calibrated base (another group's
+    lag ``<var>_lag`` at last year's level)."""
+    model, blocks = _group(group, cal)
     others = sorted(
         {u for b in blocks for u in b.uses} - set(model.variable_manager.list_vars())
     )
+    levels = {**cal.base, **cal.lag}
     model.add_block(
         Given(
-            given={n: cal.base[n] for n in others},
-            domains={n: domains_of(n) for n in others},
+            given={n: levels[n] for n in others},
+            domains={n: domains_of(n.removesuffix("_lag")) for n in others},
         )
     )
     backend = PyomoBackend()
@@ -222,6 +237,48 @@ def _institution_scale(
     return max(MIN_SCALE, abs(lvl.get(var.lower(), {}).get(key, 0.0)))
 
 
+# groups H, J, K: the variable each row's s() names, at its own key
+# (model.inc:1985-2205, 2918, 3148-3364, 3558); e_inv by yf, e_grK by prodInv,
+# e_pexp and e_pimp by the nominal aggregate, e_rshrGDPGov by xfd
+MACRO_SCALE: dict[str, str] = {
+    "e_inv": "yf", "e_prodInv": "prodInv", "e_kstocke": "kstocke", "e_rorc": "rorc",
+    "e_rore": "rore", "e_kaps": "kaps", "e_kstock": "kstock", "e_grK": "prodInv",
+    "e_trent": "trent", "e_totexp": "totExp", "e_rtotexp": "rTotExp",
+    "e_pexp": "totExp", "e_totimp": "totimp", "e_rtotimp": "rtotimp",
+    "e_pimp": "totimp", "e_gdpmp": "gdpmp", "e_rgdpmp": "rgdpmp",
+    "e_rshrGDPGov": "xfd", "e_BOT": "bot", "e_popAge": "popAge",
+    "e_Birth": "popAge", "e_pop": "pop", "e_hpop": "hpop",
+}  # fmt: skip
+# rows with no s() (model.inc:1674, 2032, 2047, 2904, 3018, 3274, 3345, 3365)
+MACRO_UNSCALED = frozenset(
+    {"e_ror", "e_depr", "e_atCap", "e_trentAvg", "e_pgdpmp", "e_BOTGdp", "e_cpi",
+     "e_deprate"}
+)  # fmt: skip
+
+
+def _macro_scale(
+    family: str, key: tuple[str, ...], base: Mapping[str, Mapping]
+) -> float | None:
+    """The scale of a row of groups H-K, or None for a row of another group.
+    ``e_savf`` divides by ``(|totImp.l + totExp.l|·0.5)`` and ``e_walras`` by
+    ``|bot.l| + |savf.l·er.l|``, at least 1e-3 (model.inc:3152, 3192)."""
+    lvl = {k.lower(): v for k, v in base.items()}
+
+    def at(name: str, cell: tuple[str, ...] = ()) -> float:
+        return lvl[name.lower()].get(cell, 0.0)
+
+    if family in MACRO_UNSCALED:
+        return 1.0
+    if family == "e_savf":
+        return max(MIN_SCALE, abs(at("totimp") + at("totExp")) * 0.5)
+    if family == "e_walras":
+        return max(MIN_SCALE, abs(at("bot")) + abs(at("savf") * at("er")))
+    var = MACRO_SCALE.get(family)
+    if var is None:
+        return None
+    return max(MIN_SCALE, abs(at(var, key)))
+
+
 def _set(sets: Mapping[str, tuple], name: str) -> tuple:
     return next(v for k, v in sets.items() if k.lower() == name.lower())
 
@@ -251,6 +308,9 @@ def row_divisor(
     institution = _institution_scale(family, key, base)
     if institution is not None:
         return institution
+    macro = _macro_scale(family, key, base)
+    if macro is not None:
+        return macro
     if family in CDE_SCALED:
         return max(CDE_MIN_SCALE, base[CDE_SCALED[family]].get(key, 0.0))
     if family in INFINITE_SCALE:
