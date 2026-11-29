@@ -23,7 +23,7 @@ from typing import Any
 from equilibria.compare.solution import Solution
 from equilibria.compare.sources import from_dict, from_gdx
 from equilibria.templates.manage.calibration import VARIABLES, gams_cell
-from equilibria.templates.manage.data import _open
+from equilibria.templates.manage.data import open_gdx
 from equilibria.templates.manage.rescale import RESCALED
 
 SCALES: tuple[str, ...] = ("reScale", "reEscale", "usd")
@@ -59,7 +59,7 @@ def model_solution(
             data[name] = out
     params: dict[str, dict[tuple, float]] = {}
     if scaled:
-        gdx = _open(Path(bau_path))
+        gdx = open_gdx(Path(bau_path))
         for name in ON_A:
             rule = RESCALED[name.lower()]
             factor = rule.factor(gdx.scale)

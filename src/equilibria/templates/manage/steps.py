@@ -17,7 +17,7 @@ One year only: ``p_updateFac("","p")`` is 1 when there is no year before last
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from equilibria.core.recipe import StepContext
 
@@ -27,12 +27,16 @@ Cells = dict[tuple, float]
 def _param(data: Any, name: str) -> dict[tuple[str, ...], float]:
     """A GDX parameter, its name and labels matched case-insensitively (GAMS
     labels are; the GDX keeps the first spelling, ``pTotl``)."""
-    cells = next(v for k, v in data.params.items() if k.lower() == name.lower())
+    cells = next((v for k, v in data.params.items() if k.lower() == name.lower()), None)
+    if cells is None:
+        raise KeyError(f"parameter {name!r} is not in the GDX")
     return {tuple(e.lower() for e in k): v for k, v in cells.items()}
 
 
 def _members(data: Any, name: str) -> frozenset[str]:
-    cells = next(v for k, v in data.sets.items() if k.lower() == name.lower())
+    cells = next((v for k, v in data.sets.items() if k.lower() == name.lower()), None)
+    if cells is None:
+        raise KeyError(f"set {name!r} is not in the GDX")
     return frozenset(k[0] for k in cells)
 
 
@@ -220,7 +224,12 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     # energy price, which inical.inc:1602 keeps as p_chiPS before :1603 resets
     # the base year to 1
     sam, mtoe = _param(data, "sam"), _param(data, "mtoe")
-    energy = {i for (i, j), v in mtoe.items() if v != 0 and sam.get((i, j), 0.0) != 0}
+    # GAMS: sum(is $ sam(i,is), mtoe(i,is)) != 0, per good
+    mtoe_sum: dict[str, float] = {}
+    for (i, j), v in mtoe.items():
+        if sam.get((i, j), 0.0) != 0:
+            mtoe_sum[i] = mtoe_sum.get(i, 0.0) + v
+    energy = {i for i, v in mtoe_sum.items() if v != 0}
     chi_ps = _param(data, "p_chiPS")
 
     def before(name: str, key: tuple) -> float:
@@ -275,7 +284,7 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     # too; they stay fixed here, value and bounds)
     unread: dict[str, list[tuple]] = {}
     if not solved:
-        for name, key in ctx.template.unread_cells():
+        for name, key in ctx.template.unread_cells(cast("Any", m).pyomo):
             unread.setdefault(name, []).append(key)
     for name in m.var_names():
         if name.endswith("_lag"):
