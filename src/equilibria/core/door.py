@@ -60,6 +60,9 @@ PENDING: dict[str, str] = {
         "no closure class of its own (no ModelClosureConfig subclass) yet; its "
         "door equilibria.simple_open comes after MAR-249"
     ),
+    "equilibria.templates.manage.template.ManageTemplate": (
+        "no door yet; its door equilibria.manage comes with MAR-258 Task 11"
+    ),
 }
 
 
