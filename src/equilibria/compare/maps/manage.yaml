@@ -17,7 +17,8 @@
 # tEmi (reScale/reEscale).
 #
 # Tolerance: rel 1e-6, abs_floor 1e-8 on every row, the simple_open precedent,
-# set by the maintainer (2026-11-29) from the Task 9 measurement.
+# set by the maintainer (2026-11-29) from the Task 9 measurement; walras alone
+# has abs_floor 1.0 (a fixed margin of 1e-6: its row says why).
 variables:
   - {name: aps, a: {var: aps, dims: [h]}, b: {var: aps, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: atFmSup, a: {var: atFmSup, dims: [fmAll, instTot, v], divide_by: [{param: atFmSup_to_gdx, dims: [fmAll, instTot, v]}]}, b: {var: atFmSup, dims: [fmAll, instTot, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
@@ -176,7 +177,7 @@ variables:
   - {name: tVatM2, a: {var: tVatM2, dims: [n]}, b: {var: tVatM2, dims: [n]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: uh, a: {var: uh, dims: [h]}, b: {var: uh, dims: [h]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: unemp, a: {var: unemp, dims: []}, b: {var: unemp, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
-  - {name: walras, a: {var: walras, dims: []}, b: {var: walras, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: walras, a: {var: walras, dims: []}, b: {var: walras, dims: [], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0}, why: "Walras's slack: ~0 on every side (PATH 2.0e-7, nlpec-ipopt -3.1e-10, Python 2.3e-11; GDP is 1e5 in solve units): a fixed margin |A-B| <= 1e-6 (maintainer, 2026-11-29)"}
   - {name: x, a: {var: x, dims: [a, i]}, b: {var: x, dims: [a, i], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: xa, a: {var: xa, dims: [i, aa]}, b: {var: xa, dims: [i, aa], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
   - {name: xak, a: {var: xak, dims: [oa, kNest]}, b: {var: xak, dims: [oa, kNest], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
