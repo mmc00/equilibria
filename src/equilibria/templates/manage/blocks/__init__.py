@@ -7,6 +7,16 @@ from equilibria.templates.manage.blocks.border import (
     ManageBorder,
     trade_group,
 )
+from equilibria.templates.manage.blocks.capital import (
+    CAPITAL_FAMILIES,
+    CAPITAL_VARIABLES,
+    ManageCapital,
+)
+from equilibria.templates.manage.blocks.demography import (
+    DEMOGRAPHY_FAMILIES,
+    DEMOGRAPHY_VARIABLES,
+    ManageDemography,
+)
 from equilibria.templates.manage.blocks.factors import (
     FACTOR_FAMILIES,
     ManageFactorSupply,
@@ -33,6 +43,11 @@ from equilibria.templates.manage.blocks.income import (
     INCOME_FAMILIES,
     INCOME_VARIABLES,
     ManageIncome,
+)
+from equilibria.templates.manage.blocks.macro import (
+    MACRO_FAMILIES,
+    MACRO_VARIABLES,
+    ManageMacro,
 )
 from equilibria.templates.manage.blocks.make import MAKE_FAMILIES, ManageMake
 from equilibria.templates.manage.blocks.production import (
@@ -61,7 +76,36 @@ def institution_group(cal: Calibration) -> tuple[Block, ...]:
     )
 
 
+MACRO_GROUP_FAMILIES: tuple[str, ...] = (
+    *CAPITAL_FAMILIES,
+    *MACRO_FAMILIES,
+    *DEMOGRAPHY_FAMILIES,
+)
+
+
+def macro_group(cal: Calibration) -> tuple[Block, ...]:
+    """The blocks of groups H, J and K, from the calibration."""
+    inputs = cal.block_inputs()
+    values, start = inputs["values"], inputs["start"]
+    return (
+        ManageCapital(values=values, start=start),
+        ManageMacro(values=values, start=start),
+        ManageDemography(values=values, start=start),
+    )
+
+
 __all__ = [
+    "CAPITAL_FAMILIES",
+    "CAPITAL_VARIABLES",
+    "DEMOGRAPHY_FAMILIES",
+    "DEMOGRAPHY_VARIABLES",
+    "MACRO_FAMILIES",
+    "MACRO_GROUP_FAMILIES",
+    "MACRO_VARIABLES",
+    "ManageCapital",
+    "ManageDemography",
+    "ManageMacro",
+    "macro_group",
     "FACTOR_FAMILIES",
     "FINAL_DEMAND_FAMILIES",
     "FUNDS_FAMILIES",
