@@ -1,9 +1,8 @@
 """MANAGE's 2015 solve against GAMS: run twice, and measured family by family.
 
-Both tests solve the assembled 8,843-row system with IPOPT. The Task 9
-dispatch stopped before the first full solve (the maintainer decides whether
-it runs on the Mac, from the measured build and the solve estimate), so they
-are skipped until then. ``test_gams_parity_measure`` asserts only that the
+Both tests solve the assembled 8,843-row system with IPOPT (12 iterations,
+under a second in IPOPT; the build dominates, about 10 s per run).
+``test_gams_parity_measure`` asserts only that the
 solve converged and that Walras's law holds; it writes the largest absolute
 and relative difference of each family against nlpec-ipopt (``GHA_BaU.gdx``)
 and against PATH (``out.gdx``, through the CONVERT dictionary) to
@@ -23,10 +22,6 @@ from equilibria.templates.manage.calibration import VARIABLES
 from equilibria.templates.manage.data import gams_levels
 from equilibria.templates.manage.template import ManageTemplate
 
-STOPPED = (
-    "STOPPED BEFORE SOLVE: the 2015 IPOPT solve has not been run yet; the "
-    "maintainer decides from the Task 9 solve estimate"
-)
 YEAR = "2015"
 MEASURED = Path(__file__).with_name("_measured.txt")
 
@@ -94,8 +89,6 @@ def _measure(
     return out
 
 
-@pytest.mark.slow
-@pytest.mark.skip(reason=STOPPED)
 def test_second_run_identical(bau_path: Path) -> None:
     """Two runs give the same 2015 vector, bit for bit."""
     first, second = (Exercise(ManageTemplate(bau_path=bau_path)) for _ in range(2))
@@ -104,8 +97,6 @@ def test_second_run_identical(bau_path: Path) -> None:
     assert _vector(first.model) == _vector(second.model)
 
 
-@pytest.mark.slow
-@pytest.mark.skip(reason=STOPPED)
 def test_gams_parity_measure(bau_path: Path, dict_path: Path) -> None:
     exercise = Exercise(ManageTemplate(bau_path=bau_path))
     codes = exercise.run()
