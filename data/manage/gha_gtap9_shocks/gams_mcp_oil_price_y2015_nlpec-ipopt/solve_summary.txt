@@ -1,0 +1,23 @@
+MODEL STATISTICS
+     MODEL   m_ghgInv            OBJECTIVE  v_hpdGhgInv
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      4 Infeasible
+**** OBJECTIVE VALUE                0.1220
+**** ERRORS/WARNINGS IN EQUATION e_ghgInv(Waste,n2o)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   m_balanceXfmsup     OBJECTIVE  hpdXfmsup
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      2 Locally Optimal
+**** OBJECTIVE VALUE                0.0000
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        1.555 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_test            
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-omn,,2015)
+**** REPORT SUMMARY :        0     NONOPT
+**** REPORT FILE SUMMARY
+EXECUTION TIME       =        0.378 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
+**** FILE SUMMARY
