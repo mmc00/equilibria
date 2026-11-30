@@ -58,7 +58,7 @@ Rules that hold in every step: never loosen a tolerance, a floor or an exclusion
    ```
    Check: you reported the estimate and the owner said go; the solver says optimal within their caps and a second run is identical (a no-leak test).
 
-8. Parity and tolerance. Compare the baseline cell by cell, measure the worst gap per year and variable, and give the table to the owner, who sets the tolerance and every exclusion with its reason. A near-zero variable (like `walras`) is shown, never decided: leave a strict xfail and a guard that only that cell fails.
+8. Parity and tolerance. Compare the baseline cell by cell, measure the worst gap per year and variable, and give the table to the owner, who sets the tolerance and every exclusion with its reason. A near-zero variable (like `walras`) is shown, never decided: measure it, stop, and let the owner choose an absolute floor or an exclusion (no xfail of your own: it is an exclusion).
    ```bash
    uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/manage/test_manage_gams_parity.py
    ```
@@ -96,7 +96,7 @@ Rules that hold in every step: never loosen a tolerance, a floor or an exclusion
 | An equation over `(inst, inst)` has zero rows | The Pyomo backend reuses the first index's values for a repeated domain (MAR-265). Use an alias set, add a row-count test, ticket the backend. |
 | A free cell is in the model but in no CONVERT column, or a fixed cell is missing a row | A killed bound (`kill_equ.inc`) or a cell no row reads. Compare free cells read by rows with the CONVERT columns; fix at the start level or count the killed-bound cell as fixed. |
 | 4 cells differ from the GDX and no row reads them | GAMS set them before the solve, not after. Find the last assignment (`resLastYear`, init include) and add it to the start step; any exclusion needs the owner. |
-| Parity fails on one cell by 1e-4 while all rows hold | A badly conditioned cell in the reference. Plug the GDX point into the rows, finite-difference the cell, divide by GAMS's row scale; show the owner and leave a strict xfail. |
+| Parity fails on one cell by 1e-4 while all rows hold | A badly conditioned cell in the reference. Plug the GDX point into the rows, finite-difference the cell, divide by GAMS's row scale; show the owner and stop until they decide (a floor, an exclusion or a tighter rerun). |
 | Parity fails on one shock by a large amount | Probably a second root. Evaluate the reference's point in your rows and run the economic check; do not hunt block bugs first. |
 | IPOPT is infeasible on a shock GAMS solves | GAMS divides rows by a lagged level. Follow `references/shock-nonconvergence.md`: reference point, row scaling, `newton_tr`, then steps. Not IPOPT options. |
 | A step count passes locally and fails on Linux CI | IPOPT's path differs by platform. Raise the count by the same reference-free rule (fewest steps, no sign change) and tell the owner. |

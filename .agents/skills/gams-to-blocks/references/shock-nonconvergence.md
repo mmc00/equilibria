@@ -42,7 +42,7 @@ the roots without the reference.
 Measure conditioning, not only residuals: plug the GDX point into the rows, finite-difference the suspect
 cell and divide by GAMS's row scale (MANAGE vat_up interest: d residual / d interest was -6.3e-3, so a
 1e-8 residual is worth 7.6e-5). Re-recording at a tighter GAMS tolerance (ask the owner) needs proof that the
-baseline does not move. Leave a strict xfail plus a guard that only that cell fails; the owner decides.
+baseline does not move. Show the measurement and stop: the owner chooses an absolute floor, an exclusion or a tighter rerun. Do not add an xfail on your own; an xfail is an exclusion.
 
 ## The moves test
 
