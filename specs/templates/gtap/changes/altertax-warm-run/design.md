@@ -35,35 +35,56 @@ computation itself: two Newton solves of the base, one of the shock, and the pat
 (four Newton steps plus the headers and changes at each point, which `012b0983` cut
 from about 57 to 35 s of Python).
 
-Winning needs a change of numerical method, in this order of size:
+### Where the time goes (profile, 2026-11-29)
 
-- A GEMPACK-like shock: Johansen steps with Gragg extrapolation and the decomposition
-  accumulated inside the same steps (the recipe has `shock_method="johansen"`; the
-  family route refuses it today). This needs its own ADR.
-- Item 3 below within the current Newton method: at most one solve less (~20 s).
+The numerical method stays (Newton and the path decomposition with Richardson): the
+maintainer ruled out Johansen steps and Gragg extrapolation. A cProfile of one warm run
+on the Mac (M3 Pro, MUMPS, `OMP_NUM_THREADS=1`; 75 s unprofiled, 116 s profiled) shows
+the gap is still Python that walks cells or trees, plus one repeated solve:
+
+| Hotspot | profiled s | What |
+|---|---|---|
+| `updated._dense_table`, `_Period.__missing__` | ~17 | headers read cell by cell from the arrays |
+| `compare/sources._as_index` (1.8 M calls) | ~8 | `compare_all` builds one index per cell |
+| `recorder._collect_leaves` (12.8 M calls) | ~7 | the row trees walked again in every run (`fscale`, `squared_system`) |
+| `settle_check` + `check` | ~8 real | two Newton solves that land on the same point (2 iterations each, residual 4.97e-12) |
+| MUMPS, `F`, `J`, Newton | ~15 | the computation itself |
+
+The Mac runs the warm exercise about 2.2x faster than the laptop (76 s against
+~170 s). Cutting ~25-30 real seconds on the Mac is ~55-65 s on the laptop, which puts
+the run, `compare_all` included, under GEMPACK's 127 s.
 
 ## Approach
 
-1. Persist, per family cache key and period, what `_period_system` builds and does not
-   depend on the levels: `CellIndex`, `ArrayIncidence`, the squared ids and the kept
-   family systems. Load them when the key and the code digest match.
-2. Let the family route copy the settled base into the check period when the recipe has
-   `base_calibrated=True` and `solve_check=False`, with the residual at that point
-   checked against the Newton tolerance (refuse, as today, when it does not hold).
-3. Solve the shock path in K sub-steps once (K from the auto rule) and take both the
-   shock point and the decomposition from those sub-steps.
-4. Add a `--no-compare` timing to the bench and a script that interleaves GEMPACK and
-   equilibria runs.
+In this order, timing after each step:
+
+1. **Headers and `compare_all` as arrays.** `updated._dense_table` and the
+   `_Period.__missing__` reads build whole arrays from `mp` (same codes and order), and
+   `compare/sources._add` / `_as_index` index a header in one vectorized pass.
+2. **No second solve of the base.** When the recipe has `base_calibrated=True`, the
+   family route copies the settled base into the check period instead of solving it
+   again, after checking the residual there against the Newton tolerance (refuse, as
+   today, when it does not hold).
+3. **The row trees' leaves on disk.** The leaf tables `fscale.leaf_table` and the
+   squared system read from `recorder.var_leaves`, plus what `_period_system` builds
+   and does not depend on the levels (`CellIndex`, `ArrayIncidence`, squared ids), kept
+   next to the family records under the same key and code digest.
+4. **The shock and the path share points.** The shock is the last point of the K-step
+   path (each sub-step a Newton solve from the previous point), so the separate shock
+   solve goes.
+5. **Timing like for like.** A script that interleaves GEMPACK and equilibria on the
+   laptop, at least three rounds, `compare_all` included.
 
 ## Alternatives considered
 
-- More Python polishing: after `perf/family-warm-windows`, what is left is under the
-  noise of the machine (about 10 s against a ±25 % spread).
+- Johansen steps with Gragg extrapolation, as GEMPACK: ruled out by the maintainer.
+- More Python polishing judged by wall clocks alone: the machine's spread (±25 %) hid
+  the hotspots; the profile above names them.
 - A multithreaded MUMPS: worth a measurement, but threads did not help the BLAS part.
 
 ## Verification
 
-- Items 1 and 4: the MAR-246 golden and the family tests unchanged, bit for bit.
-- Items 2 and 3: every AlterTax gate against the GEMPACK references of
+- Items 1, 3 and 5: the MAR-246 golden and the family tests unchanged, bit for bit.
+- Items 2 and 4: every AlterTax gate against the GEMPACK references of
   `data/gtap7/*/gempack_altertax-*` and `tests/family/test_altertax_*`.
 - Time: GEMPACK and equilibria interleaved, at least three rounds, on the laptop.
