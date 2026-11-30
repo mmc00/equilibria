@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -64,14 +65,25 @@ def pct_dims(name: str) -> tuple[str, ...]:
     return tuple(_SET[d] for d in gtap7_rows()[name].b.dims)
 
 
+def equilibria_side_of(run: AltertaxRun) -> Any:
+    """``equilibria_side`` of the run's levels (:data:`EQ_VARS`), built once while the
+    levels hold (the levels gate, the zero-base cells and the pct gate all read it)."""
+    from equilibria.blocks.gtap._derived_params import xscale_data
+    from equilibria.compare import gtap7_side
+
+    digest = _levels_digest(run)
+    if run._side is None or run._side[0] != digest:
+        levels = family_levels(run.result.mp, EQ_VARS)
+        xscale = dict(xscale_data(run.params, run.params.sets))
+        run._side = (digest, gtap7_side.equilibria_side(levels, xscale))
+    return run._side[1]
+
+
 def _changes(run: AltertaxRun, pre: str, post: str) -> tuple[Pct, dict[str, set]]:
     """``(% changes, cells whose pre value is 0)``: the second has no change to report."""
-    from equilibria.blocks.gtap._derived_params import xscale_data
-
-    levels = family_levels(run.result.mp, EQ_VARS)
-    xscale = dict(xscale_data(run.params, run.params.sets))
+    side = equilibria_side_of(run)
     # pfactwld: FIXED overrides the gtap7.yaml row (pwfact)
-    out, zero = gempack_pct(levels, xscale, pre, post, skip=FIXED)
+    out, zero = gempack_pct({}, {}, pre, post, skip=FIXED, side=side)
     # the zero cells read only ``pre``: kept for zero_base_cells while the levels hold
     run._zero_base[(pre, _levels_digest(run))] = zero
     A, B = _Period(run, pre), _Period(run, post)

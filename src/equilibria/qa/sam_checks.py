@@ -747,22 +747,26 @@ def run_sam_data_contracts(
                     matrix,
                     specs["STR001"],
                     max_samples,
-                    predicate=lambda key: ("MARG", "MARG")
-                    in {
-                        (key[0], key[1]),
-                        (key[2], key[3]),
-                    },
+                    predicate=lambda key: (
+                        ("MARG", "MARG")
+                        in {
+                            (key[0], key[1]),
+                            (key[2], key[3]),
+                        }
+                    ),
                     reason="explicit_marg_account_is_active",
                 ),
                 _check_no_active_entries(
                     matrix,
                     specs["STR002"],
                     max_samples,
-                    predicate=lambda key: ("AG", "TX")
-                    in {
-                        (key[0], key[1]),
-                        (key[2], key[3]),
-                    },
+                    predicate=lambda key: (
+                        ("AG", "TX")
+                        in {
+                            (key[0], key[1]),
+                            (key[2], key[3]),
+                        }
+                    ),
                     reason="explicit_ag_tx_account_is_active",
                 ),
                 _check_unsupported_commodity_inflows(
