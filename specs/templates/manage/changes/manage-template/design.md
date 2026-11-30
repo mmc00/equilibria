@@ -833,6 +833,13 @@ against its own GAMS run, every cell, at the map's tolerance (Task 10b).
   (`sign_flips`, checked without the reference): tariff_half 3, oil_price 2,
   the others 1. Lower bounds in the blocks would exclude that root by
   construction: a follow-up, to be measured against GAMS's free MCP.
+  GAMS reaches tariff_half in one solve because of its row scaling (each row
+  divided by a lagged level, the `s()` macro): with `--scaleModel=off` it fails
+  all 6 attempts (the unscaled baseline still solves), and Python's IPOPT with
+  GAMS's row divisors as user scaling solves it in one, every cell equal. The
+  negative root is IPOPT's path, not the model's: `newton_tr` on the same
+  unscaled rows reaches GAMS's root in 2 steps (the other shocks and the
+  baseline in 1), every cell equal, which the JAX port should reproduce.
 - **Shocks.** `tariff_half` (`tImpM0` × 0.5), `vat_up` (`tVatD0` + 0.02),
   `oil_price` (`pwmROW`, `pweROW` of c-oil × 1.3), `agri_labour`
   (`chixFacAgr(agri, l)` × 1.02), `gov_spending` (`rshrGDP(gov)` fixed at
