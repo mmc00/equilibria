@@ -174,6 +174,22 @@ class MPArrays:
             keys = [tuple(idx) for idx, _ in recs]
             rows[fam] = RowArr(keys, np.ones(len(keys), dtype=bool))
 
+        # the cross recording reads these variables over (*their sets, periods): their
+        # keys are that product in C order, so their dense positions are 0..n-1
+        from equilibria.family.squared_system import seed_flat_index
+
+        for name, cdoms in cross.var_domains.items():
+            var, doms = vars_.get(name), state.var_domains.get(name)
+            if (
+                var is not None
+                and doms is not None
+                and tuple(cdoms[:-1]) == tuple(doms)
+                and list(cross.sets[cdoms[-1]]) == periods
+                and all(list(cross.sets[d]) == list(state.sets[d]) for d in doms)
+            ):
+                n = len(var.keys)
+                seed_flat_index(var, tuple(cdoms), cross.sets, np.arange(n))
+
         for name, cells in mq_keys(list(state.sets["r"]), periods).items():
             n = len(cells)
             vars_[name] = VarArr(
