@@ -78,3 +78,57 @@ def test_no_cache_folder_builds_in_memory(tmp_path, monkeypatch):
     assert run.records_dir is None
     assert run.cell_index.fits(mp)
     assert not list(tmp_path.glob("*/scaffold.pkl"))
+
+
+def test_period_tables_are_read_from_disk_on_a_second_run(tmp_path, monkeypatch):
+    from equilibria.family import squared_system as sqs
+
+    run1, mp1 = _prepare(tmp_path)
+    want = sqs._single_period_tables(
+        run1.backend, run1.state, mp1, "check", run1.cell_index
+    )
+    assert list(tmp_path.glob("*/table-sp-check.pkl"))
+
+    def boom(*a, **k):
+        raise AssertionError("period tables rebuilt on a cache hit")
+
+    monkeypatch.setattr(sqs, "_build_sp_tables", boom)
+    run2, mp2 = _prepare(tmp_path)
+    got = sqs._single_period_tables(
+        run2.backend, run2.state, mp2, "check", run2.cell_index
+    )
+    assert got.cells.keys() == want.cells.keys()
+    for v, g in want.cells.items():
+        assert (g is None and got.cells[v] is None) or np.array_equal(got.cells[v], g)
+    assert got.rows.keys() == want.rows.keys()
+    for f, r in want.rows.items():
+        assert np.array_equal(got.rows[f], r), f
+
+
+def test_period_tables_of_another_backend_stay_in_memory(tmp_path):
+    from equilibria.family import squared_system as sqs
+    from tests.family.test_squared_system import _backends
+
+    run, mp = _prepare(tmp_path)
+    _p, other, state, _cross = _backends(DS)  # same records, not the run's object
+    sqs._single_period_tables(other, state, mp, "check", run.cell_index)
+    assert not list(tmp_path.glob("*/table-sp-check.pkl"))
+
+
+def test_incidence_pattern_is_read_from_the_store(tmp_path, monkeypatch):
+    from equilibria.family import squared_system as sqs
+
+    run1, _ = _prepare(tmp_path)
+    want = sqs.incidence_csr(run1.backend, run1.state, store=run1.records_dir)
+    assert (run1.records_dir / "incidence_csr.pkl").exists()
+
+    def boom(*a, **k):
+        raise AssertionError("incidence pattern rebuilt from the store")
+
+    monkeypatch.setattr(sqs, "_pattern_csr", boom)
+    run2, _ = _prepare(tmp_path)
+    got = sqs.incidence_csr(run2.backend, run2.state, store=run2.records_dir)
+    assert np.array_equal(got.indptr, want.indptr)
+    assert np.array_equal(got.indices, want.indices)
+    assert got.row_names == want.row_names and got.col_names == want.col_names
+    assert got.family_off == want.family_off and got.family_len == want.family_len

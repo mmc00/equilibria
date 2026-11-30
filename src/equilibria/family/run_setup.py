@@ -250,7 +250,7 @@ def prepare_run(
         ref = sp_reference_arrays(params, closure, residual_region, state=state)
     records_dir = None if key is None else root / key
     with phase("masks"):
-        masks, cell_index = _scaffold(params, mp, records_dir)
+        masks, cell_index = _scaffold(params, mp, records_dir, (backend, cross))
     run = FamilyRun(
         params=params,
         closure=_driver_closure(closure),
@@ -272,10 +272,13 @@ def prepare_run(
     return run, mp
 
 
-def _scaffold(params: Any, mp: MPArrays, folder: Path | None) -> tuple[Any, Any]:
+def _scaffold(
+    params: Any, mp: MPArrays, folder: Path | None, recordings: tuple = ()
+) -> tuple[Any, Any]:
     """``(ConditionalMasks, CellIndex)`` of ``mp``: from ``folder/scaffold.pkl`` when it
     fits ``mp``'s keys, else built (and saved there). Both depend on the params and the
-    keys only, which the records' key covers."""
+    keys only, which the records' key covers. The index keeps the derived tables of
+    ``recordings`` (the run's) in ``folder`` too (``CellIndex.table``)."""
     from equilibria.family.cell_index import CellIndex
     from equilibria.family.disk_cache import _load_pickle, _save_pickle
     from equilibria.family.prep_square import ConditionalMasks
@@ -286,11 +289,13 @@ def _scaffold(params: Any, mp: MPArrays, folder: Path | None) -> tuple[Any, Any]
         masks = ConditionalMasks.bound(data.get("masks", {}), mp)
         index = CellIndex.from_disk(data["index"], mp) if "index" in data else None
         if masks is not None and index is not None:
+            index.bind_store(folder, *recordings)
             return masks, index
     masks = ConditionalMasks.from_params(params, mp)
     index = CellIndex(mp)
     if path is not None:
         _save_pickle({"masks": masks.outside, "index": index.to_disk()}, path)
+    index.bind_store(folder, *recordings)
     return masks, index
 
 

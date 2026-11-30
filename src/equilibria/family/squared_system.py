@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -114,13 +115,28 @@ def _pattern(backend: Any, layout: VarLayout, period: str | None) -> dict[str, l
     }
 
 
-def incidence_csr(backend: Any, state: Any) -> PatternCSR:
+def incidence_csr(backend: Any, state: Any, store: Any = None) -> PatternCSR:
     """The single-period J pattern with every variable cell free, once per backend
-    (the pattern does not depend on the closure, the period or the levels)."""
+    (the pattern does not depend on the closure, the period or the levels).
+
+    ``store``: the records' cache folder of ``backend`` and ``state`` (``disk_cache``),
+    where the pattern is kept for the next run; ``None`` keeps it in memory only."""
     cached = getattr(backend, "_incidence_csr", None)
+    if cached is not None:
+        return cached
+    from equilibria.family.disk_cache import _load_pickle, _save_pickle
+
+    path = None if store is None else Path(store) / "incidence_csr.pkl"
+    if path is not None and path.exists():
+        hit = _load_pickle(path)
+        if isinstance(hit, tuple):
+            cached = PatternCSR(*hit)
     if cached is None:
         layout = _all_free_layout(backend, state)
-        cached = backend._incidence_csr = _pattern_csr(backend.system(layout), layout)
+        cached = _pattern_csr(backend.system(layout), layout)
+        if path is not None:
+            _save_pickle(tuple(cached), path)
+    backend._incidence_csr = cached
     return cached
 
 
@@ -219,7 +235,7 @@ class ArrayIncidence:
             cross,
         )
         self.store = store
-        self.pat = incidence_csr(backend, state)
+        self.pat = incidence_csr(backend, state, store=store)
         self._cross_pat = _cross_pattern(cross) if cross is not None else {}
 
     def _tables(self, mp: MPArrays, index: Any):
@@ -338,6 +354,15 @@ def _cell_name(var: str, idx: tuple, period: str) -> str:
     return f"{var}[{','.join((*idx, period))}]"
 
 
+def seed_flat_index(
+    var: Any, doms: tuple[str, ...], sets: dict[str, list[str]], flat: np.ndarray
+) -> None:
+    """Give ``_flat_index(var, doms, sets)`` its value ``flat``, known to the caller
+    that built ``var``'s keys (``MPArrays.build``: a product of the sets)."""
+    key = (doms, tuple(tuple(sets[d]) for d in doms))
+    var.__dict__.setdefault("_dense_flat", {})[key] = flat
+
+
 def _flat_index(var: Any, doms: tuple[str, ...], sets: dict[str, list[str]]):
     """Flat C-order position of every cell of ``var`` in the dense array over ``doms``
     (cached on the arrays: keys never change). ``KeyError`` for a key element outside
@@ -369,11 +394,19 @@ def _single_period_tables(
     backend: Any, state: Any, mp: MPArrays, period: str, index: CellIndex
 ) -> _SPTables:
     """Per run, backend and period: where the single-period layout's cells and the
-    backend's records sit in the arrays (the keys never change within a run)."""
-    key = ("build_sp", id(backend), period)
-    hit = index.cache.get(key)
-    if hit is not None and hit[0] is backend:
-        return hit[1]
+    backend's records sit in the arrays (the keys never change within a run; kept on
+    disk next to the run's records, see ``CellIndex.table``)."""
+    return index.table(
+        backend,
+        ("build_sp", id(backend), period),
+        lambda: _build_sp_tables(backend, state, mp, period, index),
+        disk=f"sp-{period}",
+    )
+
+
+def _build_sp_tables(
+    backend: Any, state: Any, mp: MPArrays, period: str, index: CellIndex
+) -> _SPTables:
     cells: dict[str, np.ndarray | None] = {}
     for v, doms in backend.var_domains.items():
         var = mp.vars.get(v)
@@ -403,9 +436,7 @@ def _single_period_tables(
         where = {row.keys[i][:-1]: i for i in ids.tolist()}
         pos = np.array([where.get(tuple(idx), -1) for idx, _ in recs], np.int64)
         rows[fam] = np.where(pos >= 0, index.row_off[fam] + pos, -1)
-    out = _SPTables(cells, rows)
-    index.cache[key] = (backend, out)
-    return out
+    return _SPTables(cells, rows)
 
 
 class _CrossTables(NamedTuple):

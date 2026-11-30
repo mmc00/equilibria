@@ -14,6 +14,7 @@ Ids are global: a row is ``row_off[family] + i`` and a variable cell
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -54,6 +55,7 @@ class CellIndex:
         self._var_pos: dict[str, dict[tuple, int]] = {}
         self._name_gid: dict[str, dict[str, int]] = {}
         self.cache: dict[Any, Any] = {}  # derived per-run tables (see ArrayIncidence)
+        self._store: tuple[Any, tuple] | None = None  # see bind_store
 
     _DISK = ("var_off", "row_off", "col_names", "row_names", "col_rank", "row_rank")
 
@@ -89,7 +91,41 @@ class CellIndex:
         self._var_pos = {}
         self._name_gid = {}
         self.cache = {}
+        self._store = None
         return self
+
+    def bind_store(self, folder: Any, *owners: Any) -> None:
+        """Keep the tables of :meth:`table` built for ``owners`` (the run's recordings)
+        in ``folder`` (the records' cache folder, whose key covers them), so the next
+        run reads them; ``None`` keeps them in memory only."""
+        self._store = None if folder is None else (folder, owners)
+
+    def table(self, owner: Any, key: tuple, build: Any, disk: str | None = None) -> Any:
+        """The derived table ``key`` of ``owner`` (a recording), built by ``build()``
+        once per run; with a ``disk`` name and ``owner`` one of the recordings of
+        :meth:`bind_store`, read from / written to ``table-<disk>.pkl`` there."""
+        hit = self.cache.get(key)
+        # id() of a freed recording can be reused: keep the recording in the entry
+        if hit is not None and hit[0] is owner:
+            return hit[1]
+        path = None
+        if disk is not None and self._store is not None:
+            folder, owners = self._store
+            if any(owner is o for o in owners):
+                path = Path(folder) / f"table-{disk}.pkl"
+        val = None
+        if path is not None and path.exists():
+            from equilibria.family.disk_cache import _load_pickle
+
+            val = _load_pickle(path)
+        if val is None:
+            val = build()
+            if path is not None:
+                from equilibria.family.disk_cache import _save_pickle
+
+                _save_pickle(val, path)
+        self.cache[key] = (owner, val)
+        return val
 
     def fits(self, mp: MPArrays) -> bool:
         """Whether ``mp`` has the very key lists this index was built from (a copy of
