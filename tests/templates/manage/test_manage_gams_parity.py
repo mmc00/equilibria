@@ -1,14 +1,14 @@
 """MANAGE's 2015 solve against GAMS, cell by cell, at the maintainer's tolerance.
 
-``Exercise(ManageTemplate()).run()`` solves the 8,843-row 2015 system with
-IPOPT (12 iterations, under a second in IPOPT; the build is about 10 s).
+``Exercise(ManageTemplate()).run()`` solves the 9,452-row 2015 system (the core
+and the reporting rows of groups L and M) with IPOPT.
 
 - ``test_matches_gams[2014|2015]``: every cell of every family against
   GHA_BaU.gdx (nlpec-ipopt), through ``compare/maps/manage.yaml``
   (``tol: rel 1e-6, abs_floor 1e-8`` on every row, set by the maintainer);
   no cell missing on either side but the map's exclusions (families with no
-  2014 record in the GDX, which must be 0 in A).
-- ``test_matches_path``: the 8,843 core columns against PATH's solution
+  record in the GDX in that year, which must be 0 in A).
+- ``test_matches_path``: the 9,452 columns against PATH's solution
   (``out.gdx``: ``x1..xN``, named by ``gha2015_dict.txt``), in solve units.
 
 ``walras`` (Walras's slack, numerically zero on every side: Python 2.3e-11,
@@ -33,7 +33,7 @@ from equilibria.core.exercise import Exercise
 from equilibria.sources import reference
 from equilibria.templates.manage.convert import read_dict
 from equilibria.templates.manage.parity import families, gdx_solution, model_solution
-from equilibria.templates.manage.template import REPORTING_COLUMNS, ManageTemplate
+from equilibria.templates.manage.template import ManageTemplate
 
 YEAR = "2015"
 MAP = Path(__file__).parents[3] / "src/equilibria/compare/maps/manage.yaml"
@@ -105,19 +105,29 @@ def test_matches_gams(run, template, year: str) -> None:  # noqa: ANN001
     _check(report)
 
 
-def test_excluded_cells_are_zero(run) -> None:  # noqa: ANN001
-    """The map's exclusions are the families GHA_BaU.gdx has no 2014 record
-    of: A must be 0 there, as GAMS's default level."""
+def test_excluded_cells_are_zero(run, bau_path: Path) -> None:  # noqa: ANN001
+    """The map's exclusions are the families GHA_BaU.gdx has no record of in
+    a year: A must be 0 there, as GAMS's default level, and the GDX must hold
+    no record of the family that year."""
+    from equilibria.templates.manage.data import gams_levels
+
     exercise, _ = run
     model = exercise.model
-    excluded = {e["var"] for e in yaml.safe_load(MAP.read_text())["exclude"]}
+    excluded = {
+        (e["var"], year)
+        for e in yaml.safe_load(MAP.read_text())["exclude"]
+        for year in e["where"]["period"]
+    }
     off = {
-        (name, key): v
-        for name in excluded
-        for key, v in model.values(name, "2014").items()
+        (name, year, key): v
+        for name, year in excluded
+        for key, v in model.values(name, year).items()
         if v != 0
     }
     assert off == {}
+    for year in ("2014", YEAR):
+        held = {k.lower() for k, v in gams_levels(bau_path, year).items() if v}
+        assert {n for n, y in excluded if y == year and n.lower() in held} == set()
 
 
 def _path_report(run, template, dict_path: Path) -> Any:  # noqa: ANN001
@@ -132,10 +142,10 @@ def _path_report(run, template, dict_path: Path) -> Any:  # noqa: ANN001
     gdx = read_gdx(folder / "out.gdx")
     levels: dict[str, dict[tuple, float]] = {}
     for j, (fam, idx) in enumerate(read_dict(dict_path).cols, start=1):
-        if fam in REPORTING_COLUMNS:
-            continue
         rec = read_variable_values(gdx, f"x{j}")
-        levels.setdefault(fam, {})[tuple(idx)] = (
+        # a column with no year (dummy, model.inc:686) is of the solve year
+        key = tuple(idx) if idx and idx[-1] == YEAR else (*idx, YEAR)
+        levels.setdefault(fam, {})[key] = (
             next(iter(rec.values()))["level"] if rec else 0.0
         )
     b = from_dict(levels, period_dim=-1, origin="PATH out.gdx")
@@ -177,7 +187,7 @@ def path_report(run, template, dict_path: Path):  # noqa: ANN001, ANN201
 
 
 def test_matches_path(path_report) -> None:  # noqa: ANN001
-    assert path_report.report.overall["cells"] == 8843
+    assert path_report.report.overall["cells"] == 9452
     _check(path_report.report)
 
 
@@ -224,3 +234,77 @@ def test_only_walras_is_off(run, template, path_report) -> None:  # noqa: ANN001
         assert o["missing_in_a"] == o["missing_in_b"] == 0, o
         assert o["cells"] - o["passed"] == 1, o
         assert _failed(report) == {("walras", YEAR, ())}
+
+
+# the emission and land families rescale.inc (and run.gms:402) converted:
+# without their conversion each is off by its factor
+RESCALED_REPORTING = (
+    "emiComm", "emiFact", "emiXP", "emiSecA", "emiTot", "emiGHG", "emiInv",
+    "emiInt", "dCarbon", "lCovArea", "gdpfc", "rgdpfc", "SectTot",
+)  # fmt: skip
+# ... and the ones whose factor is not reEscale alone (emiInt:
+# reEscale/reScale; lCovArea: 1/(inScale·usd)): read at reEscale, they fail
+NOT_RE_ESCALE = ("emiInt", "lCovArea")
+
+
+@pytest.fixture(scope="module")
+def solutions(run, template):  # noqa: ANN001, ANN201
+    """A and B of the solve year, read once for the mutants."""
+    exercise, _ = run
+    model = exercise.model
+    a = model_solution(model, template.bau_path, years=(YEAR,))
+    return a, gdx_solution(template.bau_path, families(model))
+
+
+def _mutant_report(solutions, name: str, b_divide: list) -> dict:  # noqa: ANN001
+    """The map's row of ``name`` alone, without its conversion on A and with
+    ``b_divide`` (or none) on B, against the solve year."""
+    raw = yaml.safe_load(MAP.read_text())
+    (v,) = (v for v in raw["variables"] if v["name"] == name)
+    a = {k: x for k, x in v["a"].items() if k != "divide_by"}
+    b = {k: x for k, x in v["b"].items() if k != "divide_by"}
+    if b_divide:
+        b["divide_by"] = b_divide
+    mapping = Mapping.from_dict(
+        {"variables": [{**v, "a": a, "b": b}], "thresholds": raw["thresholds"]}
+    )
+    a_side, b_side = solutions
+    report = compare(a_side, b_side, mapping, reference="b")
+    return report.summary[name]
+
+
+@pytest.mark.parametrize("name", RESCALED_REPORTING)
+def test_mutant_without_the_rescale(solutions, name: str) -> None:  # noqa: ANN001
+    s = _mutant_report(solutions, name, [])
+    assert s["passed"] < s["cells"], s
+
+
+# rescale.inc converts these on part of their domain only (rescale.py:
+# emiComm on emiCommFlag, emiFact on actFp x aact, emiXP on aact)
+PARTIAL_DOMAIN = ("emiComm", "emiFact", "emiXP")
+
+
+@pytest.mark.parametrize("name", PARTIAL_DOMAIN)
+def test_unscaled_corner_is_zero(template, name: str) -> None:  # noqa: ANN001
+    """In GHA every GDX record of these families lies inside the rescaled
+    domain: the corner outside it is all 0, so the per-cell tables are not yet
+    tested there. A dataset with a record outside fails here, loudly."""
+    from equilibria.templates.manage.data import gams_levels, open_gdx
+    from equilibria.templates.manage.rescale import RESCALED
+
+    gdx = open_gdx(template.bau_path)
+    rule = RESCALED[name.lower()]
+    for year in ("2014", YEAR):
+        cells = {k.lower(): v for k, v in gams_levels(template.bau_path, year).items()}
+        corner = {
+            k: v
+            for k, v in cells[name.lower()].items()
+            if not rule.applies(k, gdx.member)
+        }
+        assert all(v == 0 for v in corner.values()), (year, corner)
+
+
+@pytest.mark.parametrize("name", NOT_RE_ESCALE)
+def test_mutant_rescale_at_re_escale(solutions, name: str) -> None:  # noqa: ANN001
+    s = _mutant_report(solutions, name, [{"param": "reEscale", "dims": []}])
+    assert s["passed"] < s["cells"], s
