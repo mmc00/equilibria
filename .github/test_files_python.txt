@@ -159,6 +159,7 @@ tests/family/test_family_gempack_parity.py
 tests/family/test_family_johansen_ifsub1.py
 tests/family/test_family_multishock.py
 tests/family/test_family_shock_steps.py
+tests/family/test_flat_index_seed.py
 tests/family/test_fscale.py
 tests/family/test_gate1_all_families.py
 tests/family/test_gate1_fidelity.py
@@ -189,6 +190,8 @@ tests/family/test_post_solve.py
 tests/family/test_post_solve_margins.py
 tests/family/test_prep_square.py
 tests/family/test_recorder.py
+tests/family/test_row_leaves.py
+tests/family/test_scaffold_cache.py
 tests/family/test_settle_cache.py
 tests/family/test_shock_cell.py
 tests/family/test_simple_open_family.py
@@ -199,6 +202,7 @@ tests/family/test_squared_system.py
 tests/family/test_state_model.py
 tests/family/test_structure_reuse.py
 tests/family/test_unit_sigma.py
+tests/family/test_writeback_plan.py
 tests/gtap/test_door.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
