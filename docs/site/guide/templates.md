@@ -35,6 +35,7 @@ in every cell (`equilibria.compare` with the `manage` map, references in
 `data/manage/`). The calibration is GAMS's own, read from its GDX: porting it is a
 later change.
 
+<!-- fragmento -->
 ```python
 from equilibria.manage import Exercise, ManageTemplate, manage_one_year, results, shock_exercise
 
