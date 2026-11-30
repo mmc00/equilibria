@@ -415,10 +415,11 @@ gtap7_status_sweep_*.md
 !data/**/gams_*/model.lst
 !data/**/gams_*/neos.log
 # MANAGE-WB (data/manage/): the model's inc/output/ include folder (not an
-# output folder) and the local result's listing and log, listed as outputs.
+# output folder) and the local results' listings and logs, listed as outputs.
 !data/manage/**/inc/output/
 !data/manage/**/gams_*/baseline.lst
 !data/manage/**/gams_*/baseline.log
+!data/manage/**/gams_*/run.log
 
 # MANAGE parity measurement, written by test_manage_gams_parity.py
 tests/templates/manage/_measured.txt
