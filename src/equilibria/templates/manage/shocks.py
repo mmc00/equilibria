@@ -12,7 +12,8 @@ here as ``Shock``s:
 - ``tariff_half``: ``tImpM0.fx = 0.5·tImpM0.l(t-1)``. ``tImp``'s shifters are
   not declared here (no row reads them); ``tImp = (tImp0 + tImpD0 + tImpD1)·
   tImpM0·tImpM1`` with ``tImp0 = tImp(2014)``, ``tImpD0 = tImpD1 = 0``,
-  ``tImpM1 = 1`` in GHA, so the shock is ``tImp × 0.5`` on every import;
+  ``tImpM1 = 1`` in GHA (asserted by test_manage_shocks), so the shock is
+  ``tImp × 0.5`` on every import;
 - ``vat_up``: ``tVatD0.fx = tVatD0.l(t-1) + 0.02``; ``fix_taxes_from_shifters``
   then fixes ``tVat`` of the produced goods, and ``e_tVat`` moves the free ones;
 - ``oil_price``: ``pwmROW`` and ``pweROW`` of c-oil × 1.3;
@@ -24,6 +25,12 @@ A shock fixes its cells: those the baseline leaves free (``Shock.hold``) go to
 ``ManageTemplate(hold=...)``, which removes them from the free masks before the
 blocks are built (the closure is in the masks); the levels are set by the
 ``apply_shock`` step from the exercise's shock (``Shock.levels``).
+
+A shock IPOPT does not reach from resLastYear's start in one solve is solved
+in ``Shock.steps`` equal steps (``stepped``), the fewest that converge to a
+solution with no sign change in a quantity or price (``sign_flips``): the
+system has a second root with negative output (tariff_half, two steps), which
+GAMS's MCP does not exclude either.
 
 Upstream's redGhg.inc (``hasEmit = 1``: new emission-tax rows) is separate work.
 """
@@ -44,9 +51,9 @@ from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.blocks.macro import ManageMacro
 from equilibria.templates.manage.data import ManageData
 from equilibria.templates.manage.steps import (
-    _members,
-    _move_fixed,
     advance_year,
+    members,
+    move_fixed,
     start_from_last_year,
     unread_from_last_year,
 )
@@ -95,7 +102,7 @@ def _over(set_name: str, *, before: Key = (), after: Key = ()):  # noqa: ANN202
     """One cell per member of ``set_name``, between ``before`` and ``after``."""
 
     def cells(data: ManageData) -> tuple[Key, ...]:
-        return tuple((*before, m, *after) for m in sorted(_members(data, set_name)))
+        return tuple((*before, m, *after) for m in sorted(members(data, set_name)))
 
     return cells
 
@@ -103,10 +110,15 @@ def _over(set_name: str, *, before: Key = (), after: Key = ()):  # noqa: ANN202
 SHOCKS: dict[str, Shock] = {
     s.name: s
     for s in (
-        # IPOPT does not reach these two from resLastYear's start in one solve
-        # (infeasible / internal error). tariff_half has two roots: 2 steps reach
-        # one GAMS does not; 3, 4, 6 and 8 reach GAMS's (worst 8.1e-8). oil_price:
-        # 2, 3 and 4 steps reach GAMS's. Measured 2026-11-29.
+        # steps: the fewest with which the solve converges and stays economic
+        # (``sign_flips``: no quantity or price changes sign), measured
+        # 2026-11-29. tariff_half: 1 step does not converge (IPOPT infeasible),
+        # 2 converge to a second root with negative output (xp(a-omf) = -14,097,
+        # xe(c-omf) = -14,066: 195 free cells change sign), 3 pass. oil_price:
+        # 1 step does not converge (internal error), 2 pass. GAMS's MCP has no
+        # bound against that root either (kill_equ.inc kills the lower bounds
+        # of xp, xfac, xs, p, ps; setBoundsForCns.inc is in the CNS/NLP branch
+        # only); NLPEC reaches the positive one in one solve.
         Shock("tariff_half", (Change("tImp", _over("iImp"), scale=0.5),), steps=3),
         Shock("vat_up", (Change("tVatD0", _all(), add=0.02),)),
         Shock(
@@ -115,7 +127,7 @@ SHOCKS: dict[str, Shock] = {
                 Change("pwmROW", _all("c-oil"), scale=1.3),
                 Change("pweROW", _all("c-oil"), scale=1.3),
             ),
-            steps=3,
+            steps=2,
         ),
         Shock(
             "agri_labour",
@@ -168,6 +180,7 @@ def apply_shock(ctx: StepContext) -> None:
     if ctx.prior is None:
         raise ValueError(f"period {ctx.period.name}: a shock needs a year before it")
     m, t, prior = ctx.model, ctx.period.name, ctx.prior.name
+    setattr(m, _PATH, {})  # a new run of the steps starts a new path
     names = set(m.var_names())
     for var, cells in ctx.shock.items():
         if var not in names:
@@ -200,7 +213,7 @@ def fix_taxes_from_shifters(ctx: StepContext) -> None:
     )  # fmt: skip
     if any(set(m.fixed_cells(s, t)) != set(m.var_cells(s, t)) for s in shifters):
         return  # a free shifter: e_tVat defines tVat (none in GHA)
-    produced = _members(ctx.template.data(), "iAct")
+    produced = members(ctx.template.data(), "iAct")
     v = {s: m.values(s, t) for s in shifters}
     last = m.values("tVat", prior)
     held = m.fixed_cells("tVat", t)
@@ -225,7 +238,7 @@ _PATH = "manage_shock_path"
 
 
 def _move_fixed_logged(m: Any, var: str, t: str, levels: dict[Key, float]) -> None:
-    """``_move_fixed``, keeping each moved cell's level before it on the model
+    """``move_fixed``, keeping each moved cell's level before it on the model
     (``stepped``'s path); a cell already logged keeps its first level."""
     path = getattr(m, _PATH, None)
     if path is None:
@@ -235,7 +248,7 @@ def _move_fixed_logged(m: Any, var: str, t: str, levels: dict[Key, float]) -> No
     for k, v in levels.items():
         first = path.get((var, t, k), (before[k], v))[0]
         path[(var, t, k)] = (first, v)
-    _move_fixed(m, var, t, levels)
+    move_fixed(m, var, t, levels)
 
 
 def stepped(steps: int) -> Callable[[Any, Solver], str]:
@@ -254,13 +267,41 @@ def stepped(steps: int) -> Callable[[Any, Solver], str]:
             for (var, t, k), (a, b) in path.items():
                 by.setdefault((var, t), {})[k] = a + w * (b - a)
             for (var, t), levels in by.items():
-                _move_fixed(model, var, t, levels)
+                move_fixed(model, var, t, levels)
             status = solver(model)
             if status != "optimal":
                 return f"{status} (step {n} of {steps})"
         return status
 
     return strategy
+
+
+# The quantity and price families: an economic solution keeps the sign each
+# free cell had last year. (Balances and net revenues may change sign: in
+# GAMS's runs only yg, govBalance, rgovBalance and fiscalBalance do.)
+QUANTITIES_AND_PRICES: frozenset[str] = frozenset(
+    {
+        "xp", "x", "xs", "xd", "xe", "xm", "xa", "xat", "xfac", "xfd", "xak",
+        "kstock", "kaps", "facty", "kapy", "xfmSup",
+        "px", "pp", "p", "ps", "pe", "pwe", "pwm", "pxfac", "pxfac_preTax",
+        "pxfacInd", "pf", "pa", "paf", "pd", "pda", "pma", "pmarg", "pfmSup",
+        "pfmSupD", "pxak", "pexp", "pimp", "pgdpmp", "cpi", "pindh",
+    }
+)  # fmt: skip
+
+
+def sign_flips(model: Any, prior: str, t: str) -> list[tuple[str, Key, float, float]]:
+    """The free cells of ``t`` in ``QUANTITIES_AND_PRICES`` whose level in
+    ``prior`` is strictly signed and changes sign in ``t``: a check that needs
+    no reference (a root with negative output fails it)."""
+    out: list[tuple[str, Key, float, float]] = []
+    for name in sorted(QUANTITIES_AND_PRICES & set(model.var_names())):
+        held = set(model.fixed_cells(name, t))
+        last, now = model.values(name, prior), model.values(name, t)
+        for k, v in now.items():
+            if k not in held and last.get(k, 0.0) * v < 0:
+                out.append((name, k, last[k], v))
+    return out
 
 
 def manage_shock_year(solver: Solver | None = None, steps: int = 1) -> Recipe:
@@ -316,6 +357,7 @@ def shock_exercise(name: str, template: Any = None) -> Any:
 
 
 __all__ = [
+    "QUANTITIES_AND_PRICES",
     "SHOCKS",
     "Change",
     "ManageMacroNoGovShare",
@@ -325,5 +367,6 @@ __all__ = [
     "hold_cells",
     "manage_shock_year",
     "shock_exercise",
+    "sign_flips",
     "stepped",
 ]
