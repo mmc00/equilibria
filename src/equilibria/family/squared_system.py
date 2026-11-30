@@ -20,7 +20,6 @@ import scipy.sparse as sp
 from equilibria.family.cell_index import CellIndex, SquaredIds
 from equilibria.family.layout import VarLayout
 from equilibria.family.mp_arrays import MPArrays, Squared
-from equilibria.family.recorder import Node
 
 # Cross-period rows (the Fisher/Tornqvist block of ``build_equations_fisher``): the
 # backend records them in their single-period form, which is not the multiperiod row,
@@ -141,18 +140,18 @@ def _cross_pattern(cross: Any) -> dict[str, list[str]]:
             for idx in itertools.product(*(cross.sets[d] for d in doms)):
                 names.append(f"{v}[{','.join(idx)}]" if idx else v)
         cached = {}
+        leaves = cross.row_leaves()
+        var_off = np.array([offsets[v] for v in leaves.vars], dtype=np.int64)
+        cols = (var_off[leaves.code] + leaves.flat).tolist()
+        ptr = leaves.indptr.tolist()
+        k = 0
         for fam, recs in cross.records.items():
-            for idx, res in recs:
+            for idx, _res in recs:
                 lab = ",".join(str(i) for i in idx)
-                cols = {
-                    offsets[v] + flat
-                    for node in (res.lhs, res.rhs)
-                    if isinstance(node, Node)
-                    for v, flat in node.var_leaves()
-                }
                 cached[f"{fam}[{lab}]" if lab != "" else fam] = [
-                    names[c] for c in sorted(cols)
+                    names[c] for c in sorted(cols[ptr[k] : ptr[k + 1]])
                 ]
+                k += 1
         cross._pattern_cache = cached
     return cached
 
@@ -559,7 +558,7 @@ class SquaredSystem:
         )
         zperm = np.concatenate(zcols) if zcols else np.zeros(0, dtype=np.int64)
         k = _squared_rows(tab.rows, backend.records, ids)
-        ctx = (backend.records, values, free, k)
+        ctx = (backend, values, free, k)
         system = _kept_system(backend, layout, ids.index, ("sp", period))
         return system, zperm, k, ctx, layout
 
@@ -590,7 +589,7 @@ class SquaredSystem:
         layout = VarLayout.from_state(sets, cross.var_domains, values, free)
         zperm = np.concatenate(zcols) if zcols else np.zeros(0, dtype=np.int64)
         k = _squared_rows(tab.rows, cross.records, ids)
-        ctx = (cross.records, values, free, k)
+        ctx = (cross, values, free, k)
         system = _kept_system(cross, layout, ids.index, ("cross",))
         return system, zperm, k, ctx, layout
 
@@ -738,8 +737,10 @@ class SquaredSystem:
         from equilibria.family.fscale import leaf_table
 
         out = np.ones(self._n)
-        for records, values, free, k_of_row, _row_name, _single in self._fscale_ctx:
-            mag = leaf_table(records, values).fscale(values, free)
+        for owner, values, free, k_of_row, _row_name, _single in self._fscale_ctx:
+            mag = leaf_table(owner.records, values, owner.row_leaves()).fscale(
+                values, free
+            )
             ok = k_of_row >= 0
             out[k_of_row[ok]] = mag[ok]
         return out

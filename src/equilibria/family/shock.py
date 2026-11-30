@@ -71,15 +71,21 @@ def _leaves(sys: Any, eq_name: str, cell: tuple) -> set[tuple[str, int]]:
     cache = sys.__dict__.setdefault("_shock_leaves", {})
     if eq_name not in cache:
         cache[eq_name] = {
-            tuple(idx): res
-            for idx, res in sys.records.get(eq_name, ())  # a family may be absent
-        }
-    res = cache[eq_name].get(tuple(cell))
-    if res is None:
+            tuple(idx): (k, res)
+            for k, (idx, res) in enumerate(sys.records.get(eq_name, ()))
+        }  # a family may be absent
+    hit = cache[eq_name].get(tuple(cell))
+    if hit is None:
         return set()
     key = ("leaves", eq_name, tuple(cell))
     if key not in cache:
-        cache[key] = row_leaves(res)
+        k, res = hit
+        table = sys.row_leaves() if hasattr(sys, "row_leaves") else None
+        cache[key] = (
+            row_leaves(res)
+            if table is None
+            else table.leaves(table.fam_off[eq_name] + k)
+        )
     return cache[key]
 
 
