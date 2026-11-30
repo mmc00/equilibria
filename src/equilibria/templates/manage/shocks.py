@@ -115,7 +115,8 @@ SHOCKS: dict[str, Shock] = {
         # 2026-11-29. tariff_half: 1 step does not converge (IPOPT infeasible),
         # 2 converge to a second root with negative output (xp(a-omf) = -14,097,
         # xe(c-omf) = -14,066: 163 quantity and price cells change sign), 3
-        # pass. oil_price: 1 step does not converge (internal error), 2 pass.
+        # pass. oil_price: 1 step does not converge (internal error); 2 pass on
+        # macOS but IPOPT is infeasible at step 2 on Linux CI; 3 pass on both.
         # GAMS's MCP has no bound against that root either (kill_equ.inc kills
         # the lower bounds of xp, xfac, xs, p, ps; setBoundsForCns.inc is in the
         # CNS/NLP branch only); NLPEC reaches the positive one in one solve.
@@ -127,7 +128,7 @@ SHOCKS: dict[str, Shock] = {
                 Change("pwmROW", _all("c-oil"), scale=1.3),
                 Change("pweROW", _all("c-oil"), scale=1.3),
             ),
-            steps=2,
+            steps=3,
         ),
         Shock(
             "agri_labour",

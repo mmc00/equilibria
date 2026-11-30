@@ -830,8 +830,9 @@ against its own GAMS run, every cell, at the map's tolerance (Task 10b).
   does not exclude it (kill_equ.inc kills the lower bounds of xp, xfac, xs, p, ps;
   setBoundsForCns.inc is in the CNS/NLP branch only). Each shock's step count is
   the fewest that converge with no sign change in a quantity or price
-  (`sign_flips`, checked without the reference): tariff_half 3, oil_price 2,
-  the others 1. Lower bounds in the blocks would exclude that root by
+  (`sign_flips`, checked without the reference): tariff_half 3, oil_price 3
+  (2 pass on macOS, not on Linux CI: IPOPT's path differs by platform), the
+  others 1. Lower bounds in the blocks would exclude that root by
   construction: a follow-up, to be measured against GAMS's free MCP.
   GAMS reaches tariff_half in one solve because of its row scaling (each row
   divided by a lagged level, the `s()` macro): with `--scaleModel=off` it fails
