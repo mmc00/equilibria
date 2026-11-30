@@ -18,15 +18,18 @@ import make_cmf as gen  # noqa: E402  # ty: ignore[unresolved-import]
 SMALL = DATA_ROOT / "horridge_simple"
 DATASETS = ("horridge_simple", "horridge_simple_d050", "horridge_simple_d100")
 SHOCK_LINE = {
-    ("horridge_simple", "prod"): 'shock afac("Labor", srv) = -10;',
-    ("horridge_simple", "pfimp"): "shock pfimp(mnf) = 10;",
-    ("horridge_simple", "fqexp"): "shock fqexp(agr) = 10;",
-    ("horridge_simple_d050", "prod"): 'shock afac("Labor", S1) = -10;',
-    ("horridge_simple_d050", "pfimp"): "shock pfimp(S2) = 10;",
-    ("horridge_simple_d050", "fqexp"): "shock fqexp(S3) = 10;",
-    ("horridge_simple_d100", "prod"): 'shock afac("Labor", S1) = -10;',
-    ("horridge_simple_d100", "pfimp"): "shock pfimp(S2) = 10;",
-    ("horridge_simple_d100", "fqexp"): "shock fqexp(S3) = 10;",
+    ("horridge_simple", "prod"): 'shock afac("Labor", "srv") = -10;',
+    ("horridge_simple", "pfimp"): 'shock pfimp("mnf") = 10;',
+    ("horridge_simple", "fqexp"): 'shock fqexp("agr") = 10;',
+    ("horridge_simple", "ftot"): 'shock ftot("Gov") = 5;',
+    ("horridge_simple_d050", "prod"): 'shock afac("Labor", IND) = uniform -2;',
+    ("horridge_simple_d050", "pfimp"): 'shock pfimp("S2") = 10;',
+    ("horridge_simple_d050", "fqexp"): 'shock fqexp("S3") = 10;',
+    ("horridge_simple_d050", "ftot"): 'shock ftot("Gov") = 0.5;',
+    ("horridge_simple_d100", "prod"): 'shock afac("Labor", IND) = uniform -2;',
+    ("horridge_simple_d100", "pfimp"): 'shock pfimp("S2") = 10;',
+    ("horridge_simple_d100", "fqexp"): 'shock fqexp("S3") = 10;',
+    ("horridge_simple_d100", "ftot"): 'shock ftot("Gov") = 0.5;',
 }
 
 
@@ -63,7 +66,7 @@ def test_closure_is_horridges_and_only_infile_shock_change(
     assert got[: len(head)] == head
     tail = [ln for ln in got[len(head) :] if ln]
     assert len(tail) == 2 and tail[0].startswith("Verbal Description =")
-    want = SHOCK_LINE.get((dataset, shock), 'shock ftot("Gov") = 5;')
+    want = SHOCK_LINE[(dataset, shock)]
     assert tail[1] == want
     assert ("mmnz" in text) is big
     assert "method = GRAGG" in text and "steps = 4 6 8;" in text

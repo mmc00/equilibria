@@ -104,8 +104,10 @@ def test_the_job_copies_the_dataset_it_is_given(
 ) -> None:
     model = tmp_path / "model"
     model.mkdir()
-    for name in ("simple.tab", "hugeD050.har", "prod_fixcap.cmf", "simdata.har"):
+    for name in ("simple.tab", "hugeD050.har", "simdata.har"):
         (model / name).write_text(name)
+    # as make_cmf writes it: GEMSIM names the update <cmf>.UPD (upper case; Linux tells)
+    (model / "prod_fixcap.cmf").write_text("Updated File INFILE = <cmf>.UPD;\n")
     seen: list[list[str]] = []
 
     def spy(cmd: list[str], cwd: Path, console: Path) -> int:
@@ -128,4 +130,4 @@ def test_the_job_copies_the_dataset_it_is_given(
         "run.cmf", "solution.sl4", "updated.har", "sl4dump.har", "tablo_console.txt",
         "gemsim_console.txt", "sltoht_console.txt",
     }  # fmt: skip
-    assert (out / "run.cmf").read_text() == "prod_fixcap.cmf"
+    assert (out / "run.cmf").read_text() == "Updated File INFILE = <cmf>.UPD;\n"
