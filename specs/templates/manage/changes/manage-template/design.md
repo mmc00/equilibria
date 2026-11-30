@@ -794,6 +794,77 @@ plans = {
   No tolerance is chosen in this design, and none is loosened later to make a
   test pass (AGENTS.md rules).
 
+## Shocks (scope added by the maintainer, 2026-11-29)
+
+The baseline tests one point; several shocks test the policy levers, each
+against its own GAMS run, every cell, at the map's tolerance (Task 10b).
+
+- **Reference.** `data/manage/gha_gtap9_shocks/`: six shock files in the format
+  of upstream's `inc/shockFiles/none.inc` and `run_shock.sh`, step 5 of
+  `run_gha_one_year.sh` with the shock file in place of `none.inc` (task
+  Baseline, the recorded bridge file, NLPEC + IPOPT). One result folder per
+  shock, `reference("gha_gtap9_shocks", "gams", shock=<name>)`. The runner
+  reproduces the recorded baseline (gdxdiff at 1e-9: no variable differs), and
+  2014 is identical in every shock run.
+- **How run.gms applies a shock file.** In the year loop (run.gms:120-157):
+  `prepSolve.inc` (the year's rules and `resLastYear.inc`'s start), the shock
+  file's `run` part (its `.fx` statements), `iterloop.inc` "fixTaxesLambda"
+  (every rate whose shifters are all fixed is fixed at their product: a shock on
+  a shifter reaches the rate there, a `.fx` on the rate itself is overwritten),
+  `release.inc`, `iterloop.inc` "final" (adds nothing with `iniAddVars` off).
+  The task stays Baseline: real GDP stays at its target and `chixFacL` adjusts;
+  the Simulation task (GDP free, productivity at the BaU level) is a follow-up.
+- **Python.** `shocks.py` writes each file as data (ADR-0003): `Change(var,
+  cells, scale, add)` = `var.fx(cell, t) = scale·var.l(cell, t-1) + add`. A
+  shock that fixes a cell the baseline leaves free (`gov_spending`'s
+  `rshrGDP(gov)`) gives `ManageTemplate(hold=...)`, which takes it out of the
+  free masks before the blocks are built; the recipe `manage_shock_year` runs
+  the baseline's year steps, `apply_shock` and `fix_taxes_from_shifters` (the
+  fixTaxesLambda of `tVat`, the one rate whose shifters the blocks declare), in
+  run.gms's order. With `rshrGDP(gov)` held, `e_rshrGDPGov` has no row and an
+  `@overwrite` of `ManageMacro` drops it (ADR-0004). IPOPT does not reach
+  `tariff_half` and `oil_price` from resLastYear's start in one solve; the
+  strategy `stepped(n)` reaches them in n equal steps. The system has a second
+  root with negative output (tariff_half in two steps: xp(a-omf) = -14,097,
+  xe(c-omf) = -14,066, 163 quantity and price cells change sign); GAMS's MCP
+  does not exclude it (kill_equ.inc kills the lower bounds of xp, xfac, xs, p, ps;
+  setBoundsForCns.inc is in the CNS/NLP branch only). Each shock's step count is
+  the fewest that converge with no sign change in a quantity or price
+  (`sign_flips`, checked without the reference): tariff_half 3, oil_price 3
+  (2 pass on macOS, not on Linux CI: IPOPT's path differs by platform), the
+  others 1. Lower bounds in the blocks would exclude that root by
+  construction: a follow-up, to be measured against GAMS's free MCP.
+  GAMS reaches tariff_half in one solve because of its row scaling (each row
+  divided by a lagged level, the `s()` macro): with `--scaleModel=off` it fails
+  all 6 attempts (the unscaled baseline still solves), and Python's IPOPT with
+  GAMS's row divisors as user scaling solves it in one, every cell equal. The
+  negative root is IPOPT's path, not the model's: `newton_tr` on the same
+  unscaled rows reaches GAMS's root in 2 steps (the other shocks and the
+  baseline in 1), every cell equal, which the JAX port should reproduce.
+- **Shocks.** `tariff_half` (`tImpM0` × 0.5), `vat_up` (`tVatD0` + 0.02),
+  `oil_price` (`pwmROW`, `pweROW` of c-oil × 1.3), `agri_labour`
+  (`chixFacAgr(agri, l)` × 1.02), `gov_spending` (`rshrGDP(gov)` fixed at
+  1.1 × last year's). Upstream's redGhg.inc is separate work (maintainer,
+  2026-11-29): it sets `hasEmit = 1`, which adds 488 rows (e_tEmi, e_rtEmi 151
+  each, e_ygEmi 125, e_ygEmiXP 61) and the emission-tax terms of e_paf,
+  e_pxfac_preTax and e_ygTotEmi*, which the blocks write for `hasEmit = 0` only.
+- **Solver tolerance of the shock runs.** IPOPT at tol = constr_viol_tol = 1e-10
+  (run_shock.sh). At the default 1e-8 vat_up's interest(2015) was loose by
+  9.1e-4: once the VAT turns the government balance positive, e_interest's
+  `ncpVuPow` is on its linear branch (|r - s| = 2,417 against a band of 0.0025)
+  and fixes new debt at 1e-6, FundG falls from 902 to 1e-6, and interest enters
+  e_FundG only through a term of size FundT x 1e-8: d(residual)/d(interest) is
+  -6.3e-3 (-817 in the baseline). GAMS's e_FundG residual in its scaling,
+  4.9e-10, is within IPOPT's 1e-8 and is worth an interest error of 7.58e-5, the
+  whole gap. At 1e-10 every other cell of every shock run is unchanged and the
+  baseline rerun equals the recorded baseline in every cell; 1e-12 does not
+  converge for the baseline or tariff_half.
+- **What the shocks test.** They run in the Baseline task: rgdpmp is fixed at
+  its target (102,178.21 in every run) and `chixFacL` absorbs the shock (base
+  -0.0286, tariff_half -0.0886, vat_up -0.0176, oil_price -0.0215, agri_labour
+  -0.0338, gov_spending -0.0265). They test the policy levers' equations against
+  GAMS, not policy simulations; the Simulation task (GDP free) is MAR-269.
+
 ## Risks and unknowns, ranked
 
 1. **The GDX reader**, measured on this branch at origin/main de84529a:
