@@ -20,4 +20,4 @@ swap xfac("capital",IND) = ffac("capital",IND); ! fix industry capital stocks
 swap ffac_i("capital")   = xfac_i("capital");   ! unfix total capital stock
 
 Verbal Description = Right shift in export demand: fixed industry capital;
-shock fqexp(agr) = 10;
+shock fqexp("agr") = 10;

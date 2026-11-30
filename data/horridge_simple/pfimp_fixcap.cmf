@@ -20,4 +20,4 @@ swap xfac("capital",IND) = ffac("capital",IND); ! fix industry capital stocks
 swap ffac_i("capital")   = xfac_i("capital");   ! unfix total capital stock
 
 Verbal Description = Rise in the foreign price of imports: fixed industry capital;
-shock pfimp(mnf) = 10;
+shock pfimp("mnf") = 10;

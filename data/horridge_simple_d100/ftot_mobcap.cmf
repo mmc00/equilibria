@@ -21,4 +21,4 @@ Rest endogenous;       ! end of TABmate automatic closure
 !swap ffac_i("capital")   = xfac_i("capital");   ! unfix total capital stock
 
 Verbal Description = Rise in government spending relative to GDP: mobile capital;
-shock ftot("Gov") = 5;
+shock ftot("Gov") = 0.5;

@@ -1,0 +1,84 @@
+kind: result
+model: horridge_simple
+dataset: horridge_simple
+tool: gemsim
+tool_version: 11.3.004
+variant:
+  experiment: ftot_fixcap
+phases:
+- shock
+generated_from:
+  model:
+    path: horridge_shocks
+    sha256:
+      tools/make_cmf.py: ba9eee9ec0dff12564b586370dada56eba84602b556cfcfa74904fce87b24d4c
+      tools/regenerate.py: bcc9cf2c1fc5a759f71ec23293b429785993f4369d72303cca55373f0ecaeb77
+      tools/shocks_job.py: bf77cf8b07b760c712b35f95ea44542352dc6c9c841870c71a59746e41f2e97f
+  data:
+    path: horridge_simple
+    sha256:
+      dogams.bat: 7f5c2a3fa16b8f25caf7092e001dd2f3b03315a4ac4b2b0e53d5c6052dfa66f7
+      fixcap.cmf: 955c425dc18b8fa0155fa28e56c7b8fc948465575dea84ebf8885a1a2637ad01
+      fqexp_fixcap.cmf: f3f7dfa0042b01896641a79aa13aec0ea8fbbcf282a36cc350e27cdc8a6159f7
+      fqexp_mobcap.cmf: 08b25b49c937c2a093deb7aff8ad3fcf570144d866bf33b88f4d9e5f6b23060a
+      ftot_fixcap.cmf: bc34fe9bfd9c7c9721452a5161aa274e0b3f5c26d436c30c8c87e4e99e76d539
+      ftot_mobcap.cmf: a935b40498d39580f6796bc1a200f1730010008fa5c54c48fa4ea83918dc2c94
+      gempack.bat: 1daaa73abfeb4666bf5b4f33a7f2ee2a29b5f81b81dbc6252cbfd37e984e1a9e
+      input.gdx: 334ed0acfe459b19117707601ad52d0adeeef989ec1e4f71a09671e0e6de2a55
+      mobcap.cmf: 38a981e073cb1ab4f2d7e66ff840bbf179c9763bc4abb5a6e4b8f80b658ce546
+      mpsgevh.gms: e80f19820637c50248bc75d8a67a539111db2f9a82ddf82465f5ed73446d692f
+      pfimp_fixcap.cmf: af7eba342eb6cb9ac84453ec68b4aa2b414e8de8467674e197b246e2cd2c7281
+      pfimp_mobcap.cmf: 54baf271ae86a9b3b4cc364f6678359f414304f9c2f2982136f6a46b372d8b56
+      prod_fixcap.cmf: 10f5c0a043b7cb84e96a154115934c81b75b56273f583ef0fc3936a7910d6aa6
+      prod_mobcap.cmf: c9a7d7526c2a29332388265a018a01768d81a40488882783575142e07f3d1fec
+      readme.txt: ffde046c57fd2f8ccf6b31636dea71166ce8507f3280fa16083dc198bf7a06ff
+      simdata.har: 26bc9e0e7b42ae7b994ee709121c056f3eaa68f6e2e30a102f4c97fa9eea07dd
+      simple.tab: cab28224a9f5710fd8ed2a3143a47df04d60f421d9e81a7ad0e33919c9110b70
+      simpleMCP.gms: f3ebc09deee16c792a8cbb2cd83ffbee89edb553d615e8cdbc057ee4fead5068
+      simpleMCP_tariff.gms: f1062088ddd589d19a49e812a36812ec2806ec583f7f2721902dcafb22d2fd26
+      simpleNLP.gms: 2f350ba3503043bf70dcce777a9f3b5b237efc0ee77abf87f71a8367e08d9cc5
+      simpleNLP_tariff.gms: 9bf1a82ea785824d81cada9c22664885fb11c65ce6c77f0112b8f92b5027e7a7
+      tariff10.cmf: 2812572a281fa6bb3223676c6f4bcbe9f947ae691e3b498830f6eb1ec1aafd61
+      tools/gams_job.py: 4cb5e20cda6122d681eda4b8842d2a948b69732041b0a3d36cf948f85b097088
+external:
+  tablo.exe:
+    path: C:\GP\tablo.exe
+    sha256: 68d033bdc7d2aeeec18fc4a4321c6d8cf4d94a0b4e5dc2609716c2c81ea7b94e
+    release: 11.3.004
+  gemsim.exe:
+    path: C:\GP\gemsim.exe
+    sha256: 15efc8a74164317e6c8139623fabdb3d45ef105b0bac536649f2bdcd1a821851
+    release: 11.3.004
+  sltoht.exe:
+    path: C:\GP\sltoht.exe
+    sha256: 8f9b37c53d42cae5272fc70576abb0f5bd4c62ea0fa97896c25e8d6f02a91d20
+    release: 11.3.004
+solver:
+  name: gemsim
+command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\horridge_shocks\tools\shocks_job.py''
+  --experiment ftot_fixcap --model-dir ''C:\Documentos\proyectos\equilibria\data\horridge_simple''
+  --har simdata.har --tablo ''C:\GP\tablo.exe'' --gemsim ''C:\GP\gemsim.exe'' --sltoht
+  ''C:\GP\sltoht.exe'' --out ''C:\Documentos\proyectos\equilibria\data\horridge_simple\gemsim_ftot_fixcap''
+  --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
+  --release tablo.exe=11.3.004 --release gemsim.exe=11.3.004 --release sltoht.exe=11.3.004'
+equilibria_commit: 758b5476
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: 20ddea7ab9d2ca3a047d582ceb6bdd1aa0adb3aa82b7c8ebde5f09beb031873f
+  run.cmf: bc34fe9bfd9c7c9721452a5161aa274e0b3f5c26d436c30c8c87e4e99e76d539
+  sl4dump.har: 0afb803644a4f254e122307a2466939ccc9dbac561ccbbc755543617456956c9
+  sltoht_console.txt: b36fccecb5324405c7ebe358543dcd31a30168306dca65f2d47e93057088d565
+  solution.sl4: 611df26cf56f31b0623233b5e1b87ab3f79c5660f49181a4e9eb9b878f91c4b5
+  tablo_console.txt: 3ccbb9dc7dd92774871d1481d317cbb4700ba2bb491a59862956df9043062c3e
+  updated.har: 9b855e7bdfb1740578b69cda36278aae9bf2431b9b4a6d71a22a00ffb33c12e6
+run:
+  date: '2026-11-30T14:44:01-06:00'
+  duration_s: 7.575
+  machine:
+    os: Windows 11 (10.0.26200)
+    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
+    cores: 10
+    ram_gb: 31.4
+status: verified
+notes: ''

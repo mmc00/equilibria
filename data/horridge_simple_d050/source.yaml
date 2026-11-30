@@ -7,15 +7,15 @@ source: 'Horridge and Pearson''s SIMPLE (tpmh0103 archive, sizetest/): simple.ta
   from Horridge''s fixcap.cmf and mobcap.cmf, with start with mmnz = 4000000 as in
   sizetest/simpleh.cmf (MAR-274).'
 outputs:
-  fqexp_fixcap.cmf: 361d598e772f55768b173d62879bf21e3c4bbe5cd7c8bfe2763299774a6c8c48
-  fqexp_mobcap.cmf: 427062e6ba4c264dc723e25c8a63cc3717903e29fd3ae86cdbb98d05b86cfa0f
-  ftot_fixcap.cmf: f513ec6dd91c52f2cf40d2a842f26d6a4efc92885816e6cdf26fac520479f5e2
-  ftot_mobcap.cmf: 655c8060579ff375d68ae5f217d1a47cac00bae013aac23f1789ed29f78cf6fb
+  fqexp_fixcap.cmf: e27a15707e108ef47b8fc01c8123430b7d549ceda0722fa1de6326ddf7af6ad2
+  fqexp_mobcap.cmf: 847322208c327ddd79ef04aaba860867c049751962a2732a06ad9ad040b64e5a
+  ftot_fixcap.cmf: e47f73c3c884c27f82c63fb5a045a4102b5a7bc89ad991dd2e8e1e0a79c55ef3
+  ftot_mobcap.cmf: 79e86e9f2c15117fd709051f75abf272a5a1e2728065a2d51f9667bf56e43973
   hugeD050.har: 907890a23d86f6fb8ed968bce972d3cc868e0d84085593436b17dd3f7ecd34b2
-  pfimp_fixcap.cmf: dcfac557b6541567c3c9519a49815744245d4bb4d5f68371e4fed0310a23cdeb
-  pfimp_mobcap.cmf: a5d8845c8ff399db6e0947b166beb69b3cbc9feffd8bb069fa3fb3e1522cc78e
-  prod_fixcap.cmf: 1b3d581d7693c6f560234c3a891a2e222fe6bd3ce6a4c24e393ec8df0feec04f
-  prod_mobcap.cmf: 7f89d5cebe0298405ba3482715a37d7097348cd18650931bd18240d98a3159fb
+  pfimp_fixcap.cmf: 9f186938ea218300c02fb91aeac7b9b68618fb50053165b877ca5e515d52f4ba
+  pfimp_mobcap.cmf: 53f9131be59f10a7a2ac6caa72c1fe674739cc1ed088fe1b322263c8026cf3ea
+  prod_fixcap.cmf: 3397628a86ac760093c10d2b1965a4960695cc4e89ba55433dfad304acc9bdae
+  prod_mobcap.cmf: b7282c0a7de2a599af7686e47c673db0f2b799f8d6293c0c5cb83680c645ab8e
   simple.tab: 15db822917d43684bdaca9c21afd450cabc67bdd115d472ef5665ed2092d9bcc
 status: verified
 notes: 'licence: not stated by the source; to confirm'

@@ -21,4 +21,4 @@ Rest endogenous;       ! end of TABmate automatic closure
 !swap ffac_i("capital")   = xfac_i("capital");   ! unfix total capital stock
 
 Verbal Description = Right shift in export demand: mobile capital;
-shock fqexp(S3) = 10;
+shock fqexp("S3") = 10;

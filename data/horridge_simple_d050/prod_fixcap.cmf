@@ -20,5 +20,5 @@ Rest endogenous;       ! end of TABmate automatic closure
 swap xfac("capital",IND) = ffac("capital",IND); ! fix industry capital stocks
 swap ffac_i("capital")   = xfac_i("capital");   ! unfix total capital stock
 
-Verbal Description = Improvement in labor productivity: fixed industry capital;
-shock afac("Labor", S1) = -10;
+Verbal Description = Improvement in labor productivity (Horridge sizetest): fixed industry capital;
+shock afac("Labor", IND) = uniform -2;

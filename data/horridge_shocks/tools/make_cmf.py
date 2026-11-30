@@ -30,10 +30,26 @@ DATASETS = {
 }  # fmt: skip
 # shock -> (verbal description, shock line with {S} {C} {X} of the dataset)
 SHOCKS = {
-    "prod": ("Improvement in labor productivity", 'shock afac("Labor", {S}) = -10;'),
-    "pfimp": ("Rise in the foreign price of imports", "shock pfimp({C}) = 10;"),
-    "fqexp": ("Right shift in export demand", "shock fqexp({X}) = 10;"),
+    # element names in quotes: GEMSIM reads an unquoted name as a set
+    "prod": ("Improvement in labor productivity", 'shock afac("Labor", "{S}") = -10;'),
+    "pfimp": ("Rise in the foreign price of imports", 'shock pfimp("{C}") = 10;'),
+    "fqexp": ("Right shift in export demand", 'shock fqexp("{X}") = 10;'),
     "ftot": ("Rise in government spending relative to GDP", 'shock ftot("Gov") = 5;'),
+}
+# the big datasets replace two shocks: prod is the shock of Horridge and Pearson's
+# sizetest (CoPS G-214, Table 7, sizetest/simpleh.cmf); ftot is 0.5, as government
+# spends 1.3 to 1.9 times GDP in those data and GEMSIM finds no solution with 5
+BIG = {
+    "prod": (
+        "Improvement in labor productivity (Horridge sizetest)",
+        'shock afac("Labor", IND) = uniform -2;',
+    ),
+    "ftot": ("Rise in government spending relative to GDP", 'shock ftot("Gov") = 0.5;'),
+}
+SHOCKS_OF = {
+    "horridge_simple": SHOCKS,
+    "horridge_simple_d050": {**SHOCKS, **BIG},
+    "horridge_simple_d100": {**SHOCKS, **BIG},
 }
 VERBAL_CLOSURE = {"fixcap": "fixed industry capital", "mobcap": "mobile capital"}
 
@@ -57,7 +73,7 @@ def cmf_bytes(
         out.append(ln)
         if d["mmnz"] and re.match(r"steps\s*=", ln):
             out.append(MMNZ)
-    text, shock_line = SHOCKS[shock]
+    text, shock_line = SHOCKS_OF[dataset][shock]
     out += [f"Verbal Description = {text}: {VERBAL_CLOSURE[closure]};",
             shock_line.format(**d), ""]  # fmt: skip
     return "\r\n".join(out).encode("ascii")
