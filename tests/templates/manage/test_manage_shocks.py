@@ -19,7 +19,12 @@ cells, the recipe ``manage_shock_year``) and is compared with that run:
   stays within the tolerance of the baseline, as the baseline parity shows;
 - ``test_closure_is_the_shock_files[<name>]``: the cells GAMS fixes in the shock
   run and not in the baseline are the shock's ``hold`` cells, and none is
-  released.
+  released;
+- ``test_shock_stays_economic[<name>]``: no quantity or price changes sign (no
+  reference; it sets each shock's step count).
+
+The shock runs are recorded with IPOPT at tol 1e-10 (run_shock.sh): at the
+default 1e-8 vat_up's interest(2015) is loose by 9.1e-4 (see its source.yaml).
 """
 
 from __future__ import annotations
@@ -36,14 +41,20 @@ from equilibria.sources import reference
 from equilibria.templates.manage.calibration import gams_cell
 from equilibria.templates.manage.data import gams_levels, load_bau
 from equilibria.templates.manage.parity import families, gdx_solution, model_solution
-from equilibria.templates.manage.shocks import SHOCKS, hold_cells, shock_exercise
+from equilibria.templates.manage.shocks import (
+    SHOCKS,
+    hold_cells,
+    shock_exercise,
+    sign_flips,
+)
+from equilibria.templates.manage.steps import members
 from equilibria.templates.manage.template import ManageTemplate
 
 YEAR = "2015"
 NAMES = tuple(SHOCKS)
 REL = 1.0e-6
-# provisional (the maintainer has not set it): a shock must move some free
-# cell by more than this many times the tolerance, in our run and in GAMS's
+# PROVISIONAL, not a maintainer decision: a shock must move some free cell by
+# more than this many times the tolerance, in our run and in GAMS's
 MOVES = 100
 
 
@@ -89,39 +100,54 @@ def _report(shocked, year: str) -> Any:  # noqa: ANN001
     return report
 
 
-# vat_up's interest(2015): the VAT revenue turns the government balance
-# positive, so e_interest sits on its ncpVuPow kink (new debt ~ 0) and interest
-# is pinned by near-zero terms. GAMS's recorded level (IPOPT's default tol
-# under NLPEC, as the baseline) is 0.08386719; at it e_FundG's residual is
-# 4.7e-7, at Python's 0.08379126 it is 4.7e-10. A scratch GAMS run with IPOPT
-# tol 1e-12 gives 0.0837912640471 (Python: rel 2e-11). Re-recording with a
-# tighter tolerance, or an exclusion, is the maintainer's decision.
-OPEN = {("vat_up", YEAR): {("interest", YEAR, ())}}
-
-
 @pytest.mark.parametrize("year", ["2014", YEAR])
-def test_matches_gams_shock(shocked, year: str, request) -> None:  # noqa: ANN001
+def test_matches_gams_shock(shocked, year: str) -> None:  # noqa: ANN001
     name = shocked[0]
-    if (name, year) in OPEN:
-        request.applymarker(
-            pytest.mark.xfail(strict=True, reason=f"{name}: interest, see OPEN")
-        )
     report = _report(shocked, year)
     o = report.overall
     assert o["passed"] == o["cells"], (name, year, o, _failed(report))
 
 
-def test_only_the_open_cells_are_off(shocked) -> None:  # noqa: ANN001
-    """Where a cell is open (OPEN), it is the only one off the tolerance."""
-    name = shocked[0]
-    for (shock, year), cells in OPEN.items():
-        if shock != name:
-            continue
-        report = _report(shocked, year)
-        off = {f[:3] for f in _failed(report)}
-        assert off == cells, (name, year, _failed(report))
-        o = report.overall
-        assert o["cells"] - o["passed"] == len(cells), o
+def test_shock_stays_economic(shocked) -> None:  # noqa: ANN001
+    """No reference: no free quantity or price whose 2014 level is strictly
+    signed changes sign in 2015 (``shocks.sign_flips``). It is the rule that
+    sets each shock's step count: tariff_half in 2 steps reaches a root with
+    negative output (163 cells flip), in 3 it passes."""
+    name, exercise, _ = shocked
+    flips = sign_flips(exercise.model, "2014", YEAR)
+    assert flips == [], (name, len(flips), flips[:5])
+
+
+def test_tariff_shifters_make_timp_the_shock() -> None:
+    """tariff_half shocks ``tImp`` (its shifters are not declared) where the
+    file shocks ``tImpM0``: equal only while tImp = tImp0 in 2014, tImpD0 =
+    tImpD1 = 0, tImpM1 = 1 and tmAll = 1 on the imports (as in GHA)."""
+    base = load_bau(_base_gdx())
+    lv = {n.lower(): v for n, v in base.base.items()}
+    imports = sorted(members(base, "iImp"))
+    get = lambda n, k=(): lv.get(n.lower(), {}).get(k, 0.0)  # noqa: E731
+    assert get("tImpD0") == 0.0 and get("tImpM0") == 1.0 and get("tmAll") == 1.0
+    for i in imports:
+        assert get("tImpD1", (i,)) == 0.0, i
+        assert get("tImpM1", (i,)) == 1.0, i
+        assert get("tImp0", (i,)) == get("tImp", (i,)), i
+
+
+def test_second_run_identical() -> None:
+    """A second run of one exercise (a stepped shock) gives the same 2015
+    vector, bit for bit: the step path starts anew in each run."""
+    exercise = shock_exercise("tariff_half", ManageTemplate(bau_path=_base_gdx()))
+
+    def vector() -> dict:
+        exercise.run()
+        m = exercise.model
+        return {
+            (n, k): m.value(n, k, YEAR)
+            for n in m.var_names()
+            for k in m.var_cells(n, YEAR)
+        }
+
+    assert vector() == vector()
 
 
 def _floors() -> dict[str, float]:
