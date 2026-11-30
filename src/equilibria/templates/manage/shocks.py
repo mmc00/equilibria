@@ -25,10 +25,7 @@ A shock fixes its cells: those the baseline leaves free (``Shock.hold``) go to
 blocks are built (the closure is in the masks); the levels are set by the
 ``apply_shock`` step from the exercise's shock (``Shock.levels``).
 
-``red_ghg`` (upstream's redGhg.inc) is not written: it sets ``hasEmit = 1``,
-which adds four row families (e_tEmi, e_rtEmi, e_ygEmi, e_ygEmiXP: 488 rows
-in GHA) and the emission-tax terms of e_paf, e_pxfac_preTax and e_ygTotEmi*,
-which the blocks write for ``hasEmit = 0`` only.
+Upstream's redGhg.inc (``hasEmit = 1``: new emission-tax rows) is separate work.
 """
 
 from __future__ import annotations

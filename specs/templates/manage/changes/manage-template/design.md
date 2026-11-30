@@ -830,11 +830,10 @@ against its own GAMS run, every cell, at the map's tolerance (Task 10b).
 - **Shocks.** `tariff_half` (`tImpM0` × 0.5), `vat_up` (`tVatD0` + 0.02),
   `oil_price` (`pwmROW`, `pweROW` of c-oil × 1.3), `agri_labour`
   (`chixFacAgr(agri, l)` × 1.02), `gov_spending` (`rshrGDP(gov)` fixed at
-  1.1 × last year's). `red_ghg` (upstream's redGhg.inc with a one-year target)
-  is recorded but not ported: it sets `hasEmit = 1`, which adds 488 rows (e_tEmi,
-  e_rtEmi 151 each, e_ygEmi 125, e_ygEmiXP 61) and the emission-tax terms of
-  e_paf, e_pxfac_preTax and e_ygTotEmi*, which the blocks write for
-  `hasEmit = 0` only.
+  1.1 × last year's). Upstream's redGhg.inc is separate work (maintainer,
+  2026-11-29): it sets `hasEmit = 1`, which adds 488 rows (e_tEmi, e_rtEmi 151
+  each, e_ygEmi 125, e_ygEmiXP 61) and the emission-tax terms of e_paf,
+  e_pxfac_preTax and e_ygTotEmi*, which the blocks write for `hasEmit = 0` only.
 - **Open.** `vat_up`'s `interest(2015)` is off by 9.1e-4 relative: the VAT turns
   the government balance positive, `e_interest` sits on its `ncpVuPow` kink, and
   the recorded level is as precise as IPOPT's default tolerance; a GAMS run at
