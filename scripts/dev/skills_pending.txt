@@ -3,4 +3,3 @@
 equilibria-parity-debug
 xmodel-parity
 sam-audit
-gams-to-blocks
