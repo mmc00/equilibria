@@ -178,8 +178,8 @@ def test_a_door_without_an_api_page_fails(tmp_path) -> None:
     (tmp_path / "other.md").write_text(".. automodule:: equilibria.core\n")
     msgs = api_page_problems(tmp_path, DOORS)
     assert msgs == [
-        f"{DOORS[0].module} has no API page (an `.. automodule:: {DOORS[0].module}` "
-        f"in {tmp_path})"
+        f"{d.module} has no API page (an `.. automodule:: {d.module}` in {tmp_path})"
+        for d in DOORS
     ], msgs
 
 
@@ -216,6 +216,6 @@ def test_a_door_that_does_not_import_is_a_problem() -> None:
 def test_a_myst_automodule_fence_counts_as_a_page(tmp_path) -> None:
     from equilibria.core.door import DOORS, api_page_problems
 
-    m = DOORS[0].module
-    (tmp_path / "p.md").write_text(f"```{{automodule}} {m}\n```\n", encoding="utf-8")
+    fences = "".join(f"```{{automodule}} {d.module}\n```\n" for d in DOORS)
+    (tmp_path / "p.md").write_text(fences, encoding="utf-8")
     assert api_page_problems(tmp_path, DOORS) == []
