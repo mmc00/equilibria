@@ -826,8 +826,8 @@ against its own GAMS run, every cell, at the map's tolerance (Task 10b).
   `tariff_half` and `oil_price` from resLastYear's start in one solve; the
   strategy `stepped(n)` reaches them in n equal steps. The system has a second
   root with negative output (tariff_half in two steps: xp(a-omf) = -14,097,
-  xe(c-omf) = -14,066, 195 free cells change sign); GAMS's MCP does not exclude
-  it (kill_equ.inc kills the lower bounds of xp, xfac, xs, p, ps;
+  xe(c-omf) = -14,066, 163 quantity and price cells change sign); GAMS's MCP
+  does not exclude it (kill_equ.inc kills the lower bounds of xp, xfac, xs, p, ps;
   setBoundsForCns.inc is in the CNS/NLP branch only). Each shock's step count is
   the fewest that converge with no sign change in a quantity or price
   (`sign_flips`, checked without the reference): tariff_half 3, oil_price 2,
