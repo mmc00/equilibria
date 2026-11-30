@@ -4,7 +4,7 @@ The real, measured state of the project — not an aspiration. Every figure here
 run recorded in `docs/archive/findings/`, from a gate of `scripts/gtap/run_parity_gates.py` or from
 `scripts/paper/run_tables.py`.
 
-Last updated: 2026-10-27.
+Last updated: 2026-11-30.
 
 Each topic carries an ID (`R-…`) that the author's internal roadmap uses too, so the two
 documents do not drift apart.
@@ -71,6 +71,20 @@ MCP + NLP matrix (18 + 14 rows, 5 datasets, CES and Cobb–Douglas `altertax`, i
 cell of the three periods within 1 % of GAMS, `code=1` in all 96 stages (measured
 2026-10-27, after #174; before, the `shock` of the `altertax` rows gave 99.08–99.91 % because
 its tariff did not enter the solve).
+
+### MANAGE-WB (Ghana, one year)
+
+Built from blocks (spec `specs/templates/manage/`): 2014 calibrated, 2015 solved on Pyomo
+and IPOPT; it has no public door yet (it stays in `PENDING` of `core.door`: no closure class). The 9,452 rows and columns and the 5 shocks
+(`tariff_half`, `vat_up`, `oil_price`, `agri_labour`, `gov_spending`) match GAMS in every
+cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
+
+- MAR-258 step 4: the JAX port (not done; MANAGE has no family backend).
+- MAR-265: the backend bug with repeated domains.
+- MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
+  calibrated values are read from its GDX).
+- MAR-267: several years in a row.
+- MAR-269: the `red_ghg` shock and a `Simulation` task (GDP-free closure); the door `equilibria.manage` comes with it.
 
 ### Burfisher book exercises (3rd ed.)
 
