@@ -46,7 +46,7 @@ To open one per task when the change is accepted (see the plan,
 ## Impact (areas, ADRs)
 
 Areas: `templates/manage` (new area in `specs/areas.toml`:
-`src/equilibria/templates/manage/`, `src/equilibria/manage.py`; this change),
+`src/equilibria/templates/manage/`, `src/equilibria/manage/`; this change),
 `templates/simple_open` and `blocks` (new shared blocks under
 `src/equilibria/blocks/`; existing blocks are not changed), `data` (GDX reader
 coverage, design risk 1), `parity` (the name dictionary and the comparison).

@@ -53,6 +53,24 @@ A small function with one job that a recipe runs before or after a period's
 solve; it changes the model in place and returns nothing.
 _Avoid_: stage, action
 
+**CDE**:
+Constant difference of elasticities, the household demand system of GTAP and
+MANAGE: the shares of the consumption bundles move with income and prices through
+a utility level that solves one implicit equation. MANAGE splits it into rows
+(`e_cdeInt`, `e_uh`).
+_Avoid_: LES, AIDS (other demand systems)
+
+**Nest table**:
+The data that gives a CES tree: for each child, its parent, its share and the
+elasticity of each parent. A block reads the tree from it, so a wrong row moves
+the numbers and fails no solve (`CESTree`; ADR-0013).
+_Avoid_: tree file
+
+**Solve units**:
+The scale GAMS solves a model in (MANAGE: GDP = 1e5), which is not the scale of
+its reported GDX. Python solves in the same units, and every comparison converts.
+_Avoid_: scaled units
+
 ## Closures and shocks
 
 **Closure**:
@@ -81,6 +99,18 @@ exercise's own `@overwrite` blocks, run with `Exercise(...).run()`. It gets its
 own copy of the built model, so nothing it changes reaches the next exercise
 (ADR-0011).
 _Avoid_: run
+
+**Pin row**:
+An equation that holds only its own variable and fixes it to a number in the
+solved year (MANAGE: `e_tVat`, `e_pwm`). It adds a column and a row to a square
+system and no economics.
+_Avoid_: dummy equation
+
+**Lag cell**:
+A variable `<var>_lag`, fixed at the previous year's level, that stands for
+`x.l(t-1)` of a GAMS model. Blocks do not know periods, so the step that advances
+the year sets it (ADR-0006).
+_Avoid_: previous-period variable
 
 ## Periods and solving
 

@@ -10,6 +10,7 @@ implementation.
 | `equilibria.templates.gtap` | GTAP Standard 7 | MCP (PATH) · NLP (IPOPT), single- and multi-period | See the [GTAP 7 coverage matrix](gtap7_coverage_matrix.md) |
 | `equilibria.templates.pep_pyomo` | PEP-1-1 v2.1 | NLP (IPOPT) · MCP (PATH) | 100% vs GAMS — see the [PEP coverage matrix](pep_coverage_matrix.md) |
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
+| `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -20,6 +21,36 @@ single-period and multi-period (base → check → shock), both `ifSUB` modes,
 solved as MCP (PATH) or NLP (IPOPT) across 6 datasets (3×3 … 20×41).
 Start with the {doc}`GTAP quickstart <gtap_quickstart>`; welfare analysis
 in {doc}`welfare_decomposition`.
+
+## MANAGE-WB (`manage`)
+
+The World Bank's MANAGE model for Ghana (GTAP 9 data), one year: 2014 is the
+calibrated base and 2015 is solved. It is built from the blocks of
+`equilibria.blocks` plus thirteen model-specific ones: a seven-level production
+tree, a make matrix, Armington and CET trade in share-and-dual-price form, a CDE
+household and the government, funds, capital, factor-market, macro, demography and
+emissions groups. The 9,452 rows and columns, and five shocks (`tariff_half`,
+`vat_up`, `oil_price`, `agri_labour` and `gov_spending`), match the GAMS run
+in every cell (`equilibria.compare` with the `manage` map, references in
+`data/manage/`). The calibration is GAMS's own, read from its GDX: porting it is a
+later change.
+
+```python
+from equilibria.manage import Exercise, ManageTemplate, manage_one_year, results, shock_exercise
+
+ex = Exercise(ManageTemplate(), manage_one_year())
+ex.run()                    # 2014 calibrated, 2015 solved
+results(ex).tables["pcons"]  # one column per year
+
+ex = shock_exercise("vat_up")  # a shock file of data/manage/gha_gtap9_shocks
+ex.run()
+```
+
+MANAGE runs on Pyomo and IPOPT today; there is no JAX backend yet (the port is
+step 4 of MAR-258). Two shocks, `tariff_half` and `oil_price`, need three IPOPT
+steps (the shock applied in thirds) because one solve from the baseline does not
+converge or reaches a negative root; GAMS reaches the same point with its MCP form.
+The door is `equilibria.manage` ({doc}`../api/manage`).
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 
