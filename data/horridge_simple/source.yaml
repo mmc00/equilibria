@@ -5,8 +5,7 @@ source: 'Horridge and Pearson''s SIMPLE (tpmh0103 archive): simple.tab, simdata.
   gempack.bat, dogams.bat unchanged; tariff10.cmf, simpleNLP_tariff.gms, simpleMCP_tariff.gms
   written in this repo. Copied from runs/horridge_simple (phase 3a-2). tools/gams_job.py
   (this repo) runs the GAMS side. MAR-274: the <shock>_<closure>.cmf files are written
-  in this repo by data/gtap7/gempack/tools/make_horridge_cmf.py from fixcap.cmf and
-  mobcap.cmf.'
+  in this repo by data/horridge_shocks/tools/make_cmf.py from fixcap.cmf and mobcap.cmf.'
 outputs:
   dogams.bat: 7f5c2a3fa16b8f25caf7092e001dd2f3b03315a4ac4b2b0e53d5c6052dfa66f7
   fixcap.cmf: 955c425dc18b8fa0155fa28e56c7b8fc948465575dea84ebf8885a1a2637ad01

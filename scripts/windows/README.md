@@ -199,19 +199,20 @@ What to expect:
 
 ## MAR-274: Horridge's SIMPLE with four shocks, two closures, three datasets
 
-The `horridge-shocks` group of `regenerate_paper.py` runs 24 GEMSIM jobs: the
-shocks `prod` (`afac("Labor", S)`), `pfimp`, `fqexp` and `ftot` (`ftot("Gov")`),
-each under `fixcap` and `mobcap`, on `data/horridge_simple/` (5 sectors) and the
+`data/horridge_shocks/tools/regenerate.py` runs 24 GEMSIM jobs: the shocks `prod`
+(`afac("Labor", S)`), `pfimp`, `fqexp` and `ftot` (`ftot("Gov")`), each under
+`fixcap` and `mobcap`, on `data/horridge_simple/` (5 sectors) and the
 `hugeD050`/`hugeD100` datasets of the same archive (`data/horridge_simple_d050/`,
 `data/horridge_simple_d100/`, 50 and 100 sectors, `start with mmnz = 4000000`).
-Each result is `<dataset folder>/gemsim_<shock>_<closure>/`. The group runs only
-when named: a plain run of the script does not include it. The 24 `.cmf` files
-are written by `tools/make_horridge_cmf.py` from Horridge's `fixcap.cmf` and
-`mobcap.cmf`; `--check` compares them with the committed ones.
+Each result is `<dataset folder>/gemsim_<shock>_<closure>/`. The 24 `.cmf` files
+are written by `data/horridge_shocks/tools/make_cmf.py` from Horridge's
+`fixcap.cmf` and `mobcap.cmf` (`--check` compares them with the committed ones).
 
-Before running: the `tools/` change that added the group makes every other GEMPACK
-record stale (they hash `tools/`); regenerate those in the one batch of
-[Phase 3a-2](#phase-3a-2-the-corridas_paperps1-runs-and-runs-into-data), not here.
+The runner lives in its own folder, not in `data/gtap7/gempack/tools/`: every
+GEMPACK record hashes that one, so a change there would make them all stale.
+Only the 24 new records hash `data/horridge_shocks/`. It needs RunGTAP's GEMPACK
+only for `tablo`, `gemsim` and `sltoht` in `C:\GP` (else `--gp`); programs run in
+`runs/gempack_work/` (git-ignored).
 
 From the repo root:
 
@@ -220,20 +221,19 @@ git fetch origin
 git switch data/horridge-shocks
 git pull
 uv sync --frozen
-$r = @("--gempack-release", "12.1.003", "--gp-release", "11.3.004")
-$t = "data/gtap7/gempack/tools/regenerate_paper.py"
+$t = "data/horridge_shocks/tools/regenerate.py"
 
 # 1. what would run (24 jobs), nothing is solved
-uv run python $t @r --group horridge-shocks --dry-run
+uv run python $t --gp-release 11.3.004 --dry-run
 
 # 2. one small job first
-uv run python $t @r --group horridge-shocks --datasets horridge_simple --only gemsim_ftot_fixcap
+uv run python $t --gp-release 11.3.004 --datasets horridge_simple --only gemsim_ftot_fixcap
 
-# 3. the whole group, small dataset first; rerun until it prints "recorded 24/24"
-uv run python $t @r --group horridge-shocks
+# 3. the whole set, small dataset first; rerun until it prints "recorded 24/24"
+uv run python $t --gp-release 11.3.004
 
 # 4. commit only with a clean tree
-uv run python -c "from equilibria.sources import check_tree; print([e for e in check_tree() if 'horridge' in e and 'changed after' not in e])"   # must print []
+uv run python -c "from equilibria.sources import check_tree; print(check_tree())"   # must print []
 git add data/horridge_simple data/horridge_simple_d050 data/horridge_simple_d100
 git commit -m "data(horridge): GEMSIM results of the four shocks, two closures and three datasets (MAR-274)"
 git push -u origin data/horridge-shocks

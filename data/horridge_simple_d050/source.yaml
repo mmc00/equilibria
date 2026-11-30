@@ -3,7 +3,7 @@ model: horridge_simple_d050
 source: 'Horridge and Pearson''s SIMPLE (tpmh0103 archive, sizetest/): simple.tab
   and hugeD050.har unchanged (the sizetest simple.tab differs from simple.tab of the
   main folder only in the data-balance assertion tolerance, 0.09 instead of 0.001).
-  The <shock>_<closure>.cmf files are written in this repo by data/gtap7/gempack/tools/make_horridge_cmf.py
+  The <shock>_<closure>.cmf files are written in this repo by data/horridge_shocks/tools/make_cmf.py
   from Horridge''s fixcap.cmf and mobcap.cmf, with start with mmnz = 4000000 as in
   sizetest/simpleh.cmf (MAR-274).'
 outputs:
