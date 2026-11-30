@@ -143,6 +143,7 @@ tests/family/test_aot_cache.py
 tests/family/test_build_arrays.py
 tests/family/test_calibrate_arrays.py
 tests/family/test_capflex_risk.py
+tests/family/test_change_scan.py
 tests/family/test_ci_env.py
 tests/family/test_cli_fast_exit.py
 tests/family/test_conftest_slow_hook.py
