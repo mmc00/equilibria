@@ -3,6 +3,7 @@ and, at the check period (which reproduces the base), against the input ``baseda
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import numpy as np
@@ -241,3 +242,24 @@ def test_dense_reads_the_arrays_as_the_cell_table(altax_run):
             want = _dense_table(P[n], axes)
             assert got[n].dtype == want.dtype and got[n].shape == want.shape, n
             assert np.array_equal(got[n].view(np.int64), want.view(np.int64)), n
+
+
+def test_require_unchanged_on_the_arrays(altax_run):
+    """On a real run the unchanged check reads the arrays: check vs shock passes, and a
+    moved ``pop`` cell is named."""
+    import dataclasses
+
+    from equilibria.family.altertax.decomp import _require_unchanged
+    from equilibria.family.altertax.updated import _Period
+
+    _require_unchanged(_Period(altax_run, "check"), _Period(altax_run, "shock"))
+    mp = altax_run.result.mp.copy()
+    v = mp.vars["pop"]
+    i = next(j for j, k in enumerate(v.keys) if k[-1] == "shock")
+    v.value[i] *= 1.0 + 1e-6
+    moved = dataclasses.replace(
+        altax_run, result=dataclasses.replace(altax_run.result, mp=mp)
+    )
+    cell = v.keys[i][:-1]
+    with pytest.raises(NotImplementedError, match=rf"pop{re.escape(str(cell))} moved"):
+        _require_unchanged(_Period(altax_run, "check"), _Period(moved, "shock"))

@@ -409,6 +409,25 @@ def _grid_map(v: Any, period: str, axes: tuple) -> tuple[np.ndarray, np.ndarray]
     return hit
 
 
+# A level-free Param table (``mp_margin_params``: one dict per benchmark, shared by
+# every period and path point) on its grid: ``{(id, axes): (table, array)}``. The
+# table is kept so a reused ``id`` cannot hit; the array is read-only.
+_PARAM_GRIDS: dict[tuple, tuple[dict, np.ndarray]] = {}
+
+
+def _param_grid(table: dict, axes: list[list[str]]) -> np.ndarray:
+    """:func:`_dense_table` of a level-free Param table, built once per table and grid."""
+    key = (id(table), tuple(tuple(a) for a in axes))
+    hit = _PARAM_GRIDS.get(key)
+    if hit is None or hit[0] is not table:
+        arr = _dense_table(table, axes)
+        arr.setflags(write=False)
+        if len(_PARAM_GRIDS) > 64:  # one benchmark at a time in practice
+            _PARAM_GRIDS.clear()
+        hit = _PARAM_GRIDS[key] = (table, arr)
+    return hit[1]
+
+
 def _dense(P: _Period, name: str, axes: list[list[str]]) -> np.ndarray:
     """``_g(P[name], cell)`` over the grid ``axes``, built once per period, read from the
     variable's arrays (the period's cell dict is not built)."""
@@ -466,8 +485,8 @@ def _vtwr_array(P: _Period, els: dict) -> np.ndarray:
     """:func:`_vtwr` over the whole (MARG, COMM, REG, REG) grid, same operation order."""
     M, C, R = els["MARG"], els["COMM"], els["REG"]
     ptmg = _dense(P, "ptmg", [M])[:, None, None, None]
-    amgm = _dense_table(P.amgm, [M, R, C, R])
-    tmarg = _dense_table(P.tmarg, [R, C, R])[None]
+    amgm = _param_grid(P.amgm, [M, R, C, R])
+    tmarg = _param_grid(P.tmarg, [R, C, R])[None]
     xw = _dense(P, "xw", [R, C, R])[None]
     lam = _dense(P, "lambdamg", [M, R, C, R]) + 1e-12
     val = ptmg * amgm * tmarg * xw / lam / IN_SCALE

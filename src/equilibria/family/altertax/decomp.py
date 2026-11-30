@@ -88,6 +88,7 @@ from equilibria.family.altertax.updated import (
     _trade_arrays,
     headers_at,
 )
+from equilibria.family.mp_arrays import VarArr
 
 _COL = ["welcnt", "dvol", "taxrateb", "taxrateu"]
 _DIR = ["domestic", "imported"]
@@ -181,12 +182,45 @@ def _div(num: np.ndarray, den: np.ndarray) -> np.ndarray:
     return out
 
 
+def _period_cells(v: VarArr, period: str) -> tuple[np.ndarray, tuple[tuple, ...]]:
+    """Positions of ``v``'s ``period`` cells and their keys without the period, in the
+    arrays' order (the order of ``_Period[var]``). Kept on the variable, shared by
+    ``MPArrays.copy`` with the grid maps."""
+    cache = v.__dict__.setdefault("_grid", {})
+    key = ("cells", period)
+    hit = cache.get(key)
+    if hit is None:
+        idx = np.flatnonzero(v.period == period)
+        hit = cache[key] = (idx, tuple(v.keys[i][:-1] for i in idx))
+    return hit
+
+
 def _require_unchanged(A: _Period, B: _Period) -> None:
     for var in _UNCHANGED:
         if var not in A._vars:
             raise KeyError(
                 f"decomp.har needs the variable {var!r} to check it is unchanged"
             )
+        va = A._vars[var] if isinstance(A._vars, dict) else None
+        vb = B._vars.get(var) if isinstance(B._vars, dict) else None
+        if isinstance(va, VarArr) and isinstance(vb, VarArr):
+            (ia, ka), (ib, kb) = (
+                _period_cells(va, A.period),
+                _period_cells(vb, B.period),
+            )
+            if ka == kb:  # same cells in the same order: compare the arrays
+                x = np.asarray(va.value, dtype=np.float64)[ia]
+                y = np.asarray(vb.value, dtype=np.float64)[ib]
+                moved = np.flatnonzero(
+                    np.abs(y - x) > 1e-12 * np.maximum(1.0, np.abs(x))
+                )
+                if moved.size:
+                    k = ka[int(moved[0])]
+                    raise NotImplementedError(
+                        f"decomp.har assumes {var} is unchanged (ALTERTAX); "
+                        f"{var}{k} moved"
+                    )
+                continue
         a, b = A[var], B[var]
         if list(a) == list(b):  # same cells in the same order: compare as arrays
             x = np.fromiter(a.values(), np.float64, len(a))
