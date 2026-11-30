@@ -1,39 +1,39 @@
---- Job run.gms Start 11/29/26 18:42:53 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Job run.gms Start 11/29/26 19:52:51 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
 --- Applying:
     /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
     /Users/marmol/Library/Preferences/GAMS/gamsconfig.yaml
 --- GAMS Parameters defined
-    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/run.gms
-    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/logs/run.lst
-    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/run.gms
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/logs/run.lst
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/
     SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
     LogOption 3
     AppendLog 1
-    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/
     ResLim 600
 Licensee: Marlon                                         G260715+0003Cc-GEN
           marlon.molina.corella@una.cr                            FLP000519
           225a/gamslice.dat
           af70f2cc-0979-4cc8
-          node:25193606 mem:18 cores:11 ipport:65501 v:2                   
+          node:25193606 mem:18 cores:11 ipport:54008 v:2                   
           Other time limited license
           The time-limited license stops working on : Aug 09, 2027
 System information: 11 physical cores and 18 Gb physical memory detected
 GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
 --- Starting compilation
 --- run.gms(23) 2 Mb
---- > fromGuiToRun.gms(391) 3 Mb
+--- > fromGuiToRun.gms(390) 3 Mb
 --- run.gms(27) 3 Mb
 --- > opt.inc(60) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
---- > opt.inc(61) 3 Mb--- > opt.inc(155) 3 Mb
+--- > opt.inc(155) 3 Mb
 --- call mkdir ./htlm
 --- > opt.inc(158) 3 Mb
 --- call mkdir ./res/GHA
 --- > opt.inc(159) 3 Mb
 --- call mkdir ./gui/xml
---- > opt.inc(263) 3 Mb
+--- > opt.inc(160) 3 Mb--- > opt.inc(263) 3 Mb
 --- >> gdxxrw_cmd.inc(4) 3 Mb
 --- > opt.inc(264) 3 Mb
 --- call /Library/Frameworks/GAMS.framework/Versions/53/Resources/GMSPython/bin/python3 mac/gdxxrw.py i='reg/GHA/BaseBridge_GHA_GTAP_9.xlsx' o='sav/BaseBridge_GHA_GTAP_9.gdx' dSetText=Yes index=Layout!B4 MaxDupeErrors=100
@@ -105,50 +105,50 @@ BaseYear(2014):  yes
 --- Execute embedded library libembpycclib64.dylib
 GTAPVersion(GTAPData9):  yes
 --- > Base.inc(160) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(238) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
 --- > Base.inc(308) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(377) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(435) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(707) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/unPop.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/unPop.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/unPop.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/unPop.gdx
 --- > Base.inc(800) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(824) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
 --- > Base.inc(972) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(987) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
 --- > Base.inc(999) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
 --- > Base.inc(1022) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
 --- > Base.inc(1032) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(1181) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
 --- > Base.inc(1384) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- > Base.inc(1450) 3 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
@@ -160,17 +160,17 @@ GTAPVersion(GTAPData9):  yes
 --- >> title.inc(48) 3 Mb
 --- > inical.inc(107) 3 Mb
 --- >> iniEmis.inc(28) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GHG.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GHG.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GHG.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GHG.gdx
 --- >> iniEmis.inc(40) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- >> iniEmis.inc(42) 3 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
 --- >> iniEmis.inc(80) 4 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
---- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
 --- >> iniEmis.inc(657) 12 Mb
 --- > inical.inc(1533) 12 Mb
 --- >> calCDE.inc(138) 12 Mb
@@ -241,39 +241,39 @@ GTAPVersion(GTAPData9):  yes
 --- >> sets.txt(1) 13 Mb
 --- > generate_set_gdx.gms(43) 13 Mb
 --- run.gms(519) 13 Mb
---- Starting execution: elapsed 0:00:02.133
---- run.gms(5088) 14 Mb--- run.gms(5486) 16 Mb--- run.gms(5560) 16 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- run.gms(5582) 16 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/sav/BaseBridge_GHA_GTAP_9.gdx
---- run.gms(5604) 16 Mb--- run.gms(5656) 16 Mb--- run.gms(5881) 17 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
---- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/GTAPData9.gdx
---- run.gms(6061) 17 Mb
+--- Starting execution: elapsed 0:00:01.708
+--- run.gms(5462) 15 Mb--- run.gms(5559) 16 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- run.gms(5581) 16 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/sav/BaseBridge_GHA_GTAP_9.gdx
+--- run.gms(5603) 16 Mb--- run.gms(5655) 16 Mb--- run.gms(5670) 17 Mb--- run.gms(5880) 17 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/GTAPData9.gdx
+--- run.gms(6060) 17 Mb
     title Baseline :  Initialization of variables
---- run.gms(6165) 17 Mb
---- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/ghg.gdx
---- run.gms(6165) 17 Mb--- run.gms(6165) 22 Mb
---- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/dat/ghg.gdx
---- run.gms(6482) 26 Mb
+--- run.gms(6164) 17 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/ghg.gdx
+--- run.gms(6164) 22 Mb
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/dat/ghg.gdx
+--- run.gms(6481) 26 Mb
 --- Generating NLP model m_ghgInv
---- run.gms(6510) 28 Mb
+--- run.gms(6509) 28 Mb
 ---   20 rows  329 columns  657 non-zeroes
 ---   2,508 nl-code  328 nl-non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 2.600E-03, 4.000E+01]
 --- Bound     [min, max] : [ 9.901E+00, 1.000E+03] - Zero values observed as well
 --- Matrix    [min, max] : [ 2.220E-15, 3.280E+02] - Zero values observed as well
---- run.gms(6510) 26 Mb
---- Executing CONOPT4 (Solvelink=2): elapsed 0:00:03.654
+--- run.gms(6509) 26 Mb
+--- Executing CONOPT4 (Solvelink=2): elapsed 0:00:02.992
 
 CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
 
 --- *** This solver runs with a demo license. No commercial use.
 
-Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/conopt4.opt"
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/conopt4.opt"
 >>  * -------------------------------------------------
 >>  *   General Option file for CONOPT4
 >>  * -------------------------------------------------
@@ -288,7 +288,7 @@ Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.
 >>  tol_feas_max   = 2.E-7
 >>  Tol_Optimality = 5E-7
 >>  num_rounds     = 1
-Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/conopt4.opt"
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/conopt4.opt"
 
  
  
@@ -317,18 +317,18 @@ Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqz
     is infeasible.
  
 --- Reading solution for model m_ghgInv
---- Executing after solve: elapsed 0:00:03.693
---- run.gms(7688) 31 Mb
+--- Executing after solve: elapsed 0:00:03.015
+--- run.gms(7687) 31 Mb
 --- Generating NLP model m_balanceXfmsup
---- run.gms(7689) 33 Mb
+--- run.gms(7688) 33 Mb
 ---   361 rows  700 columns  2,098 non-zeroes
 ---   3,498 nl-code  699 nl-non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 1.000E+00, 1.000E+00] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
 --- Matrix    [min, max] : [ 1.148E-19, 8.941E+05] - Zero values observed as well
---- run.gms(7689) 31 Mb
---- Executing CONOPT4 (Solvelink=5): elapsed 0:00:03.765
+--- run.gms(7688) 31 Mb
+--- Executing CONOPT4 (Solvelink=5): elapsed 0:00:03.074
 
 CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
 
@@ -373,11 +373,11 @@ CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS
     Tolerance is relaxed due to large 2nd derivatives.
  
 --- Reading solution for model m_balanceXfmsup
---- Executing after solve: elapsed 0:00:03.800
---- run.gms(7716) 31 Mb--- run.gms(8229) 31 Mb
+--- Executing after solve: elapsed 0:00:03.101
+--- run.gms(8228) 31 Mb
     title Baseline :  Demand system calibration for h-hhold
 --- Generating NLP model ehcal
---- run.gms(8287) 33 Mb
+--- run.gms(8286) 33 Mb
 --- LOOPS hp = h-hhold
 ---   101 rows  109 columns  1,099 non-zeroes
 ---   786 nl-code  180 nl-non-zeroes
@@ -385,8 +385,8 @@ CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS
 --- RHS       [min, max] : [ 1.853E-03, 1.405E+00] - Zero values observed as well
 --- Bound     [min, max] : [ 1.000E-06, 2.000E+00]
 --- Matrix    [min, max] : [ 1.178E-05, 1.405E+00]
---- run.gms(8287) 31 Mb
---- Executing CONOPT4 (Solvelink=2): elapsed 0:00:03.857
+--- run.gms(8286) 31 Mb
+--- Executing CONOPT4 (Solvelink=2): elapsed 0:00:03.151
 
 CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
 
@@ -429,14 +429,14 @@ CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS
  ** Optimal solution. Reduced gradient less than tolerance.
  
 --- Reading solution for model ehcal
---- Executing after solve: elapsed 0:00:03.886
---- run.gms(8611) 31 Mb
---- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/reg/GHA/addData_GHA.gdx
---- run.gms(8959) 32 Mb
+--- Executing after solve: elapsed 0:00:03.174
+--- run.gms(8228) 31 Mb--- run.gms(8610) 31 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/reg/GHA/addData_GHA.gdx
+--- run.gms(8958) 32 Mb
     title Baseline :  GHA: Prepare for solving BaU scenario for 2015
     title Baseline :  GHA: Solve model for BaU scenario and 2015, attempt: 1
 --- Generating MCP model cge_test
---- run.gms(11860) 35 Mb
+--- run.gms(11856) 35 Mb
 --- LOOPS tt = 2015
 ---       shockMode = 
 ---       iter = 1
@@ -446,41 +446,8 @@ CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS
 --- RHS       [min, max] : [ 8.351E-15, 8.654E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA]
 --- Matrix    [min, max] : [ 1.228E-11, 1.198E+07] - Zero values observed as well
---- run.gms(11860) 32 Mb
---- Executing CONVERT (Solvelink=0): elapsed 0:00:03.987
-
-CONVERT          53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
-
-
-Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/convert.opt"
->>  * CONVERT: write the MCP instance as a scalar GAMS model for NEOS (see run.gms, convertMCP)
->>  Gams     mac/run/neos/gha2015_scalar.gms
->>  Dict     mac/run/neos/gha2015_dict.txt
->>  DictMap  mac/run/neos/gha2015_dictmap.gdx
-Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/convert.opt"
-
---- Writing Dict      : mac/run/neos/gha2015_dict.txt
---- Writing DictMap   : mac/run/neos/gha2015_dictmap.gdx
---- Writing Gams      : mac/run/neos/gha2015_scalar.gms
-
---- Restarting execution
---- run.gms(11860) 12 Mb
---- Reading solution for model cge_test
---- Executing after solve: elapsed 0:00:04.122
---- run.gms(8959) 14 Mb
---- Generating MCP model cge_test
---- run.gms(11866) 19 Mb
---- LOOPS tt = 2015
----       shockMode = 
----       iter = 1
----   9,452 rows  9,452 columns  32,014 non-zeroes
----   41,104 nl-code  11,920 nl-non-zeroes
---- Range statistics (absolute non-zero finite values)
---- RHS       [min, max] : [ 8.351E-15, 8.654E+06] - Zero values observed as well
---- Bound     [min, max] : [        NA,        NA]
---- Matrix    [min, max] : [ 1.228E-11, 1.198E+07] - Zero values observed as well
---- run.gms(11866) 17 Mb
---- Executing NLPEC (Solvelink=0): elapsed 0:00:04.189
+--- run.gms(11856) 32 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:03.250
 
 NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
 
@@ -488,13 +455,14 @@ Reformulates Nonlinear Programs with Equilibrium Constraints
 Michael Ferris, University of Wisconsin
 
 --- Using Option File
-Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/nlpec.opt"
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/nlpec.opt"
 >>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
 >>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
 >>  * model size.
 >>  subsolver=IPOPT
 >>  parmFile=opt/nlpec.par
-Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/nlpec.opt"
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/nlpec.opt"
 * Reformulation parameters, after checking for consistency.
 * Reform Type        SINGLE      DOUBLE
 *  refType             mult        mult
@@ -504,42 +472,42 @@ Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqz
 *  NCPBounds           none        none
 
 
---- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/gms.dat will be solved by GAMS
----  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/gms.dat
----    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/pf.dat
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/pf.dat
 
---- Job gms.dat Start 11/29/26 18:42:58 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Job gms.dat Start 11/29/26 19:52:55 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
 --- Applying:
     /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
     /Users/marmol/Library/Preferences/GAMS/gamsconfig.yaml
 --- GAMS Parameters defined
-    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/gms.dat
-    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/lst.dat
-    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/225a/
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/225a/
     SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
     LogOption 3
     AppendLog 1
     Suppress 1
-    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/nlpeccntr.dat
-    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/nlpecmatr.dat
-    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/nlpecstat.dat
-    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/nlpecsolu.dat
-    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/opt/
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/
     SolveLink 2
-    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a
     Digit off
 Licensee: Marlon                                         G260715+0003Cc-GEN
           marlon.molina.corella@una.cr                            FLP000519
-          /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/225a/gamslice.dat
+          /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/225a/gamslice.dat
           af70f2cc-0979-4cc8
-          node:25193606 mem:18 cores:11 ipport:65516 v:2                   
+          node:25193606 mem:18 cores:11 ipport:54019 v:2                   
           Other time limited license
           The time-limited license stops working on : Aug 09, 2027
 System information: 11 physical cores and 18 Gb physical memory detected
 GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
 --- Starting compilation
 --- gms.dat(35395) 9 Mb
---- Starting execution: elapsed 0:00:00.032
+--- Starting execution: elapsed 0:00:00.033
 --- gms.dat(35393) 10 Mb
 --- Generating DNLP model m
 --- gms.dat(35395) 15 Mb
@@ -550,12 +518,18 @@ GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
 --- Bound     [min, max] : [        NA,        NA]
 --- Matrix    [min, max] : [ 1.228E-11, 1.198E+07] - Zero values observed as well
 --- gms.dat(35395) 13 Mb
---- Executing IPOPT (Solvelink=2): elapsed 0:00:00.070
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.064
 
 COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
 
 COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
 written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
 
 ******************************************************************************
 This program contains Ipopt, a library for large-scale nonlinear optimization.
@@ -613,88 +587,262 @@ Warning: Cutting back alpha due to evaluation error
   19  0.0000000e+00 1.42e-08 0.00e+00 -11.0 9.99e-03    -  1.00e+00 1.00e+00h  1
 iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
   20  0.0000000e+00 1.86e-09 0.00e+00 -11.0 2.03e-03    -  1.00e+00 1.00e+00h  1
+  21  0.0000000e+00 4.66e-10 0.00e+00 -11.0 7.58e-05    -  1.00e+00 1.00e+00h  1
+  22  0.0000000e+00 1.86e-09 0.00e+00 -11.0 1.03e-07    -  1.00e+00 1.00e+00h  1
+  23  0.0000000e+00 4.66e-10 0.00e+00 -11.0 8.32e-11    -  1.00e+00 5.00e-01h  2
+  24  0.0000000e+00 4.66e-10 0.00e+00 -11.0 7.91e-11    -  1.00e+00 7.81e-03h  8
+  25  0.0000000e+00 4.66e-10 0.00e+00 -11.0 5.21e-11    -  1.00e+00 3.12e-02h  6
 
-Number of Iterations....: 20
+Number of Iterations....: 25
 
                                    (scaled)                 (unscaled)
 Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
 Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
-Constraint violation....:   4.9477889906827108e-10    1.8626451492309570e-09
+Constraint violation....:   1.8338343075942104e-13    4.6566128730773926e-10
 Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
 Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
-Overall NLP error.......:   4.9477889906827108e-10    1.8626451492309570e-09
+Overall NLP error.......:   1.8338343075942104e-13    4.6566128730773926e-10
 
 
-Number of objective function evaluations             = 29
+Number of objective function evaluations             = 73
 Number of objective gradient evaluations             = 1
-Number of equality constraint evaluations            = 39
+Number of equality constraint evaluations            = 83
 Number of inequality constraint evaluations          = 0
-Number of equality constraint Jacobian evaluations   = 21
+Number of equality constraint Jacobian evaluations   = 27
 Number of inequality constraint Jacobian evaluations = 0
-Number of Lagrangian Hessian evaluations             = 20
-Total seconds in IPOPT                               = 0.646
+Number of Lagrangian Hessian evaluations             = 26
+Total seconds in IPOPT                               = 0.631
 
-EXIT: Optimal Solution Found.
+EXIT: Solved To Acceptable Level.
 --- Reading solution for model m
 *** Status: Normal completion
 --- gms.dat(35395) 13 Mb
---- Job gms.dat Stop 11/29/26 18:42:59 elapsed 0:00:00.791
+--- Job gms.dat Stop 11/29/26 19:52:56 elapsed 0:00:00.760
 --- Returning from GAMS NLPEC step
 
 --- Additional Mpec Equations = 1
 --- Additional Mpec Variables = 1
 --- Restarting execution
---- run.gms(11866) 12 Mb
+--- run.gms(11856) 12 Mb
 --- Reading solution for model cge_test
---- run.gms(11866) 13 Mb
---- Executing after solve: elapsed 0:00:05.742
---- run.gms(8959) 15 Mb
+--- run.gms(11856) 13 Mb
+--- Executing after solve: elapsed 0:00:04.765
+--- run.gms(8958) 15 Mb
+    *
+    BaU for year 2015,attempt 1 solved with 4 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  GHA: Solve model for BaU scenario and 2015, attempt: 2
+--- run.gms(8958) 15 Mb
 --- Generating MCP model cge_test
---- run.gms(11879) 20 Mb
+--- run.gms(11856) 20 Mb
 --- LOOPS tt = 2015
 ---       shockMode = 
----       iter = 1
+---       iter = 2
 ---   9,452 rows  9,452 columns  32,014 non-zeroes
 ---   41,104 nl-code  11,920 nl-non-zeroes
 --- Range statistics (absolute non-zero finite values)
 --- RHS       [min, max] : [ 8.351E-15, 8.654E+06] - Zero values observed as well
 --- Bound     [min, max] : [        NA,        NA]
---- Matrix    [min, max] : [ 1.183E-13, 1.140E+07] - Zero values observed as well
---- run.gms(11879) 18 Mb
---- Executing CONVERT (Solvelink=0): elapsed 0:00:05.811
+--- Matrix    [min, max] : [ 1.228E-11, 1.198E+07] - Zero values observed as well
+--- run.gms(11856) 18 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:04.821
 
-CONVERT          53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
 
 
-Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/convert.op2"
->>  * CONVERT: the same instance at the solution of the first attempt (see run.gms, convertMCP)
->>  Gams     mac/run/neos/gha2015_solution.gms
-Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/mac/run/opt/convert.op2"
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/pf.dat
 
---- Writing Gams      : mac/run/neos/gha2015_solution.gms
+--- Job gms.dat Start 11/29/26 19:52:57 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    /Users/marmol/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a
+    Digit off
+Licensee: Marlon                                         G260715+0003Cc-GEN
+          marlon.molina.corella@una.cr                            FLP000519
+          /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/225a/gamslice.dat
+          af70f2cc-0979-4cc8
+          node:25193606 mem:18 cores:11 ipport:54032 v:2                   
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(35395) 9 Mb
+--- Starting execution: elapsed 0:00:00.039
+--- gms.dat(35393) 10 Mb
+--- Generating DNLP model m
+--- gms.dat(35395) 15 Mb
+---   9,453 rows  9,453 columns  32,015 non-zeroes
+---   38,395 nl-code  11,920 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 8.351E-15, 8.654E+06] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.228E-11, 1.198E+07] - Zero values observed as well
+--- gms.dat(35395) 13 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.068
 
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    32014
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15341
+
+Total number of variables............................:     9452
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:     9452
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 2.87e+06 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+Warning: Cutting back alpha due to evaluation error
+   1  0.0000000e+00 1.43e+06 0.00e+00 -11.0 2.23e+04    -  1.00e+00 5.00e-01h  2
+   2  0.0000000e+00 5.10e+02 0.00e+00 -11.0 1.14e+04    -  1.00e+00 1.00e+00h  1
+Warning: Cutting back alpha due to evaluation error
+Warning: Cutting back alpha due to evaluation error
+   3  0.0000000e+00 3.81e+02 0.00e+00 -11.0 8.05e+02    -  1.00e+00 2.50e-01h  3
+Warning: Cutting back alpha due to evaluation error
+   4  0.0000000e+00 1.85e+02 0.00e+00 -11.0 5.10e+02    -  1.00e+00 5.00e-01h  2
+   5  0.0000000e+00 2.90e+00 0.00e+00 -11.0 2.27e+02    -  1.00e+00 1.00e+00h  1
+Warning: Cutting back alpha due to evaluation error
+Warning: Cutting back alpha due to evaluation error
+   6  0.0000000e+00 2.09e+00 0.00e+00 -11.0 2.69e+02    -  1.00e+00 2.50e-01h  3
+Warning: Cutting back alpha due to evaluation error
+   7  0.0000000e+00 9.81e-01 0.00e+00 -11.0 1.16e+02    -  1.00e+00 5.00e-01h  2
+Warning: SOC step rejected due to evaluation error
+   8  0.0000000e+00 8.54e-01 0.00e+00 -11.0 1.28e+02    -  1.00e+00 1.25e-01h  4
+   9  0.0000000e+00 3.82e-01 0.00e+00 -11.0 7.02e+00    -  1.00e+00 1.00e+00h  1
+Warning: Cutting back alpha due to evaluation error
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  0.0000000e+00 3.32e-01 0.00e+00 -11.0 6.03e+01    -  1.00e+00 1.25e-01h  4
+Warning: Cutting back alpha due to evaluation error
+  11  0.0000000e+00 2.09e-01 0.00e+00 -11.0 4.54e+01    -  1.00e+00 6.25e-02h  5
+  12  0.0000000e+00 2.15e-02 0.00e+00 -11.0 8.28e-01    -  1.00e+00 1.00e+00h  1
+  13  0.0000000e+00 3.40e-04 0.00e+00 -11.0 1.19e-01    -  1.00e+00 1.00e+00h  1
+  14  0.0000000e+00 1.40e-05 0.00e+00 -11.0 8.88e-02    -  1.00e+00 1.00e+00h  1
+  15  0.0000000e+00 4.40e-06 0.00e+00 -11.0 6.62e-02    -  1.00e+00 1.00e+00h  1
+  16  0.0000000e+00 1.36e-06 0.00e+00 -11.0 4.88e-02    -  1.00e+00 1.00e+00h  1
+  17  0.0000000e+00 3.96e-07 0.00e+00 -11.0 3.46e-02    -  1.00e+00 1.00e+00h  1
+  18  0.0000000e+00 9.74e-08 0.00e+00 -11.0 2.19e-02    -  1.00e+00 1.00e+00h  1
+  19  0.0000000e+00 1.42e-08 0.00e+00 -11.0 9.99e-03    -  1.00e+00 1.00e+00h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  20  0.0000000e+00 4.94e-10 0.00e+00 -11.0 2.03e-03    -  1.00e+00 1.00e+00h  1
+  21  0.0000000e+00 2.33e-10 0.00e+00 -11.0 7.57e-05    -  1.00e+00 1.00e+00h  1
+  22  0.0000000e+00 1.86e-09 0.00e+00 -11.0 1.03e-07    -  1.00e+00 1.00e+00h  1
+  23  0.0000000e+00 1.86e-09 0.00e+00 -11.0 6.14e-11    -  1.00e+00 1.00e+00h  1
+  24  0.0000000e+00 9.31e-10 0.00e+00 -11.0 8.29e-11    -  1.00e+00 1.00e+00h  1
+  25  0.0000000e+00 4.66e-10 0.00e+00 -11.0 9.10e-11    -  1.00e+00 2.50e-01h  3
+  26  0.0000000e+00 5.82e-11 0.00e+00 -11.0 7.81e-11    -  1.00e+00 5.00e-01h  2
+
+Number of Iterations....: 26
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   1.9108926347637112e-13    5.8207660913467407e-11
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   1.9108926347637112e-13    5.8207660913467407e-11
+
+
+Number of objective function evaluations             = 40
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 50
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 27
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 26
+Total seconds in IPOPT                               = 0.611
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(35395) 13 Mb
+--- Job gms.dat Stop 11/29/26 19:52:57 elapsed 0:00:00.743
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
 --- Restarting execution
---- run.gms(11879) 13 Mb
+--- run.gms(11856) 13 Mb
 --- Reading solution for model cge_test
---- Executing after solve: elapsed 0:00:05.921
---- run.gms(8959) 15 Mb
+--- Executing after solve: elapsed 0:00:06.335
+--- run.gms(8958) 15 Mb
     *
-    BaU for year 2015,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    BaU for year 2015,attempt 2 solved with 0 infeas.,sum of infeas. 0.000
     *
---- run.gms(13101) 16 Mb
+--- run.gms(13072) 16 Mb
     title Baseline :  Post model reporting for backend
---- run.gms(14595) 21 Mb
+--- run.gms(14566) 21 Mb
 --- Initialize embedded library libembpycclib64.dylib
 --- Execute embedded library libembpycclib64.dylib
---- run.gms(14604) 21 Mb
---- run.gms(14673) 21 Mb
---- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/inc/gamsDocSets.gdx
---- run.gms(14687) 21 Mb
---- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/res/GHA/GHA_BaU.gdx
---- run.gms(14692) 21 Mb
---- Putfile logfile /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/225a/nonense.txt
---- Putfile xml /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.kcqzuwv099/gui/generated.xml
+--- run.gms(14575) 21 Mb
+--- run.gms(14644) 21 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/inc/gamsDocSets.gdx
+--- run.gms(14658) 21 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/res/GHA/GHA_BaU.gdx
+--- run.gms(14663) 21 Mb
+--- Putfile logfile /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/225a/nonense.txt
+--- Putfile xml /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.45LZiJSmze/gui/generated.xml
 *** Status: Normal completion
---- Job run.gms Stop 11/29/26 18:43:00 elapsed 0:00:06.351
+--- Job run.gms Stop 11/29/26 19:52:58 elapsed 0:00:06.677
 Delete file 225a/sets.txt
 Delete file 225a/equs.gms

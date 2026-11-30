@@ -12,22 +12,12 @@ MODEL STATISTICS
 **** OBJECTIVE VALUE                0.0000
 **** REPORT SUMMARY :        0     NONOPT
 MODEL STATISTICS
-EXECUTION TIME       =        1.806 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
-     MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
-MODEL STATISTICS
-EXECUTION TIME       =        0.061 SECONDS     17 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        1.555 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
      MODEL   cge_test            
 **** SOLVER STATUS     1 Normal Completion
 **** MODEL STATUS      1 Optimal
 **** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-omn,,2015)
 **** REPORT SUMMARY :        0     NONOPT
-MODEL STATISTICS
-EXECUTION TIME       =        0.115 SECONDS     18 MB  53.5.0 5dc151ca DAX-DAC
-     MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
 **** REPORT FILE SUMMARY
-EXECUTION TIME       =        0.404 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        0.378 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
 **** FILE SUMMARY
