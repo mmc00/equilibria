@@ -200,6 +200,7 @@ tests/family/test_unit_sigma.py
 tests/gtap/test_door.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
+tests/manage/test_door.py
 tests/paper/test_run_tables.py
 tests/parity/test_cascade_classify.py
 tests/parity/test_cascade_config.py

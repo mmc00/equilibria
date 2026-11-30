@@ -4315,5 +4315,11 @@
  "tests/templates/manage/test_manage_shocks.py::test_shock_stays_economic[oil_price]": 0.02,
  "tests/templates/manage/test_manage_shocks.py::test_shock_stays_economic[tariff_half]": 0.02,
  "tests/templates/manage/test_manage_shocks.py::test_shock_stays_economic[vat_up]": 0.02,
- "tests/templates/manage/test_manage_shocks.py::test_tariff_shifters_make_timp_the_shock": 0.19
+ "tests/templates/manage/test_manage_shocks.py::test_tariff_shifters_make_timp_the_shock": 0.19,
+ "tests/manage/test_door.py::test_manage_is_a_door": 0.7,
+ "tests/manage/test_door.py::test_same_objects": 0.2,
+ "tests/manage/test_door.py::test_closure_config_is_descriptive": 0.01,
+ "tests/manage/test_door.py::test_results_before_run_raises": 0.001,
+ "tests/manage/test_door.py::test_results_reads_each_period": 0.01,
+ "tests/manage/test_door.py::test_load_reads_the_recorded_run": 3.2
 }
