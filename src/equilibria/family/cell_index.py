@@ -22,7 +22,7 @@ from equilibria.family.mp_arrays import MPArrays, _name
 
 
 def _ranks(names: list[str]) -> np.ndarray:
-    order = sorted(range(len(names)), key=names.__getitem__)
+    order = sorted(range(len(names)), key=lambda i: names[i])
     rank = np.empty(len(names), dtype=np.int64)
     rank[np.asarray(order, dtype=np.int64)] = np.arange(len(names), dtype=np.int64)
     return rank
