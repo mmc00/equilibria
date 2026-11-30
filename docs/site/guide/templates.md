@@ -37,11 +37,14 @@ later change.
 
 <!-- fragmento -->
 ```python
-from equilibria.manage import Exercise, ManageTemplate, manage_one_year, results, shock_exercise
+from equilibria.core.exercise import Exercise
+from equilibria.templates.manage.recipe import manage_one_year
+from equilibria.templates.manage.shocks import shock_exercise
+from equilibria.templates.manage.template import ManageTemplate
 
 ex = Exercise(ManageTemplate(), manage_one_year())
-ex.run()                    # 2014 calibrated, 2015 solved
-results(ex).tables["pcons"]  # one column per year
+ex.run()                       # 2014 calibrated, 2015 solved
+ex.model.var_names()           # the variables; .values(name, "2015") reads one
 
 ex = shock_exercise("vat_up")  # a shock file of data/manage/gha_gtap9_shocks
 ex.run()
@@ -51,7 +54,7 @@ MANAGE runs on Pyomo and IPOPT today; there is no JAX backend yet (the port is
 step 4 of MAR-258). Two shocks, `tariff_half` and `oil_price`, need three IPOPT
 steps (the shock applied in thirds) because one solve from the baseline does not
 converge or reaches a negative root; GAMS reaches the same point with its MCP form.
-The door is `equilibria.manage` ({doc}`../api/manage`).
+It has no public door yet: ADR-0012 asks for a closure class, and MANAGE's door comes with MAR-269.
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 

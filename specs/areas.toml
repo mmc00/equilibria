@@ -51,7 +51,7 @@ templates = [
 ]
 "templates/manage" = [
   "src/equilibria/templates/manage/",
-  "src/equilibria/manage/",
+  "src/equilibria/manage.py",
 ]
 "templates/simple_open" = [
   "src/equilibria/templates/simple_open",

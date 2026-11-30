@@ -52,9 +52,6 @@ class DoorSpec:
 #: The public model doors; ``check_door`` runs on each.
 DOORS: tuple[DoorSpec, ...] = (
     DoorSpec("equilibria.gtap", "GTAP", "gtap_static", "gtap_default"),
-    DoorSpec(
-        "equilibria.manage", "ManageTemplate", "manage_one_year", "manage_default"
-    ),
 )
 
 #: Template classes without a door yet, and why (what unblocks it).
@@ -62,6 +59,10 @@ PENDING: dict[str, str] = {
     "equilibria.templates.simple_open.template.SimpleOpenEconomy": (
         "no closure class of its own (no ModelClosureConfig subclass) yet; its "
         "door equilibria.simple_open comes after MAR-249"
+    ),
+    "equilibria.templates.manage.template.ManageTemplate": (
+        "no closure class of its own (no ModelClosureConfig subclass) yet; its "
+        "door equilibria.manage comes with MAR-269, where a real closure switch appears"
     ),
 }
 

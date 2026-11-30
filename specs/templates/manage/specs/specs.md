@@ -11,8 +11,7 @@ GAMS reference (`data/manage/`).
 
 ## Scope
 
-`src/equilibria/templates/manage/` and the door `src/equilibria/manage/`
-(`specs/areas.toml`). The shared blocks it uses live under
+`src/equilibria/templates/manage/` (`specs/areas.toml`). The shared blocks it uses live under
 `src/equilibria/blocks/` and belong to their own areas.
 
 ## Requirements
@@ -63,13 +62,10 @@ of both years must match the shock's recorded GAMS run through
 baseline (`tariff_half`, `oil_price`) must be applied in IPOPT steps of its
 `steps` field, never by loosening a tolerance.
 
-### Requirement: The equilibria.manage door
-Source: change manage-template, ADR-0012
+### Requirement: ManageTemplate stays pending until it has a closure class
+Source: change manage-shocks-and-door, ADR-0012
 
-`equilibria.manage` must satisfy the door contract of `core.door` and be listed
-in `DOORS`: `load`, `ManageTemplate`, `ClosureConfig`, the recipe factory
-`manage_one_year`, `Exercise` (the core's) and `results`, plus the shock pieces
-`shock_exercise`, `manage_shock_year` and `SHOCKS`. Each name must be the same
-object as in `equilibria.templates.manage`, except `load`, `results` and
-`ClosureConfig`. `ClosureConfig` is descriptive only: MANAGE's closure is held by
-the template's free masks and the shock's hold cells.
+`ManageTemplate` must be listed in `core.door.PENDING`, with the reason that it has
+no closure class of its own, until a real closure switch exists (MAR-269). Its
+pieces (`ManageTemplate`, `manage_one_year`, `shock_exercise`, `manage_shock_year`,
+`SHOCKS`) are used from `equilibria.templates.manage`.

@@ -75,7 +75,7 @@ its tariff did not enter the solve).
 ### MANAGE-WB (Ghana, one year)
 
 Built from blocks (spec `specs/templates/manage/`): 2014 calibrated, 2015 solved on Pyomo
-and IPOPT, behind the door `equilibria.manage`. The 9,452 rows and columns and the 5 shocks
+and IPOPT; it has no public door yet (it stays in `PENDING` of `core.door`: no closure class). The 9,452 rows and columns and the 5 shocks
 (`tariff_half`, `vat_up`, `oil_price`, `agri_labour`, `gov_spending`) match GAMS in every
 cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
@@ -84,7 +84,7 @@ cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 - MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
   calibrated values are read from its GDX).
 - MAR-267: several years in a row.
-- MAR-269: the `red_ghg` shock and a `Simulation` task.
+- MAR-269: the `red_ghg` shock and a `Simulation` task (GDP-free closure); the door `equilibria.manage` comes with it.
 
 ### Burfisher book exercises (3rd ed.)
 

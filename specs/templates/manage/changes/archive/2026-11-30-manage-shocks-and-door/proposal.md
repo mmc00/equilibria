@@ -1,17 +1,17 @@
-# MANAGE shocks and the equilibria.manage door
+# MANAGE shocks, and its door kept pending
 
 ## Why
 
 The change `manage-template` built the one-year Ghana run. Its shocks (PR #303)
-and its public door were never written as requirements, so the baseline did not
-say what the template must do with a shock or how a user reaches the model.
+and its door status were never written as requirements, so the baseline did not
+say what the template must do with a shock or why it has no door.
 
 ## What changes
 
 - Requirement: the five shocks of `SHOCKS` reproduce GAMS's shock runs, two of
   them in IPOPT steps.
-- Requirement: the door `equilibria.manage` (ADR-0012), a package under
-  `src/equilibria/manage/` (`areas.toml` points to it, not to a `manage.py`).
+- Requirement: `ManageTemplate` stays in `PENDING` (ADR-0012) until it has a
+  closure class; its door comes with MAR-269.
 
 ## Issues
 
