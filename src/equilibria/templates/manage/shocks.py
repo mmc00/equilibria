@@ -114,11 +114,11 @@ SHOCKS: dict[str, Shock] = {
         # (``sign_flips``: no quantity or price changes sign), measured
         # 2026-11-29. tariff_half: 1 step does not converge (IPOPT infeasible),
         # 2 converge to a second root with negative output (xp(a-omf) = -14,097,
-        # xe(c-omf) = -14,066: 195 free cells change sign), 3 pass. oil_price:
-        # 1 step does not converge (internal error), 2 pass. GAMS's MCP has no
-        # bound against that root either (kill_equ.inc kills the lower bounds
-        # of xp, xfac, xs, p, ps; setBoundsForCns.inc is in the CNS/NLP branch
-        # only); NLPEC reaches the positive one in one solve.
+        # xe(c-omf) = -14,066: 163 quantity and price cells change sign), 3
+        # pass. oil_price: 1 step does not converge (internal error), 2 pass.
+        # GAMS's MCP has no bound against that root either (kill_equ.inc kills
+        # the lower bounds of xp, xfac, xs, p, ps; setBoundsForCns.inc is in the
+        # CNS/NLP branch only); NLPEC reaches the positive one in one solve.
         Shock("tariff_half", (Change("tImp", _over("iImp"), scale=0.5),), steps=3),
         Shock("vat_up", (Change("tVatD0", _all(), add=0.02),)),
         Shock(
