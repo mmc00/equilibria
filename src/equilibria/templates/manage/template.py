@@ -25,6 +25,7 @@ solved after ``advance_year``, ``start_from_last_year`` and
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -56,7 +57,12 @@ from equilibria.templates.manage.blocks import (
     trade_group,
 )
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
-from equilibria.templates.manage.calibration import Calibration, calibrate, gams_cell
+from equilibria.templates.manage.calibration import (
+    SOLVE_YEAR,
+    Calibration,
+    calibrate,
+    gams_cell,
+)
 from equilibria.templates.manage.data import ManageData, load_bau
 from equilibria.templates.manage.recipe import manage_one_year
 
@@ -97,14 +103,32 @@ def _default_bau() -> Path:
     return run / "GHA_BaU.gdx"
 
 
-@cache
-def _data(path: Path) -> ManageData:
-    return load_bau(path)
+Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 @cache
-def _calibration(path: Path) -> Calibration:
-    return calibrate(_data(path))
+def _data(path: Path, hold: Hold = ()) -> ManageData:
+    data = load_bau(path)
+    return _held(data, hold) if hold else data
+
+
+@cache
+def _calibration(path: Path, hold: Hold = ()) -> Calibration:
+    return calibrate(_data(path, hold))
+
+
+def _held(data: ManageData, hold: Hold) -> ManageData:
+    """``data`` with the ``hold`` cells (``(var, key)``, Python's key) fixed in
+    the solve year, at their base level: a shock file's ``.fx`` on a cell the
+    baseline leaves free. The level is a placeholder; the year steps set it."""
+    by_lower = {k.lower(): k for k in data.fixed}
+    fixed = {k: dict(v) for k, v in data.fixed.items()}
+    for var, key in hold:
+        name = by_lower.get(var.lower(), var)
+        cells = fixed.setdefault(name, {})
+        gkey = gams_cell(var, key)
+        cells[(*gkey, SOLVE_YEAR)] = data.base.get(name, {}).get(gkey, 0.0)
+    return replace(data, fixed=fixed)
 
 
 def _overwritten(blocks: Sequence[Block], overwrite: Sequence[Block]) -> list[Block]:
@@ -150,16 +174,21 @@ class ManageTemplate(ModelTemplate):
     include_reporting: bool = Field(
         default=True, description="the reporting rows of groups L and M"
     )
+    hold: Hold = Field(
+        default=(),
+        description="cells fixed in the solve year that GAMS's baseline leaves "
+        "free, (var, key): a shock's closure (shocks.hold_cells)",
+    )
     backend: Literal["pyomo"] = Field(default="pyomo")
 
     _unread: frozenset[Cell] | None = PrivateAttr(default=None)
 
     def data(self) -> ManageData:
         """GAMS's run, read once per file (solve units)."""
-        return _data(Path(self.bau_path))
+        return _data(Path(self.bau_path), tuple(self.hold))
 
     def calibration(self) -> Calibration:
-        return _calibration(Path(self.bau_path))
+        return _calibration(Path(self.bau_path), tuple(self.hold))
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""

@@ -794,6 +794,53 @@ plans = {
   No tolerance is chosen in this design, and none is loosened later to make a
   test pass (AGENTS.md rules).
 
+## Shocks (scope added by the maintainer, 2026-11-29)
+
+The baseline tests one point; several shocks test the policy levers, each
+against its own GAMS run, every cell, at the map's tolerance (Task 10b).
+
+- **Reference.** `data/manage/gha_gtap9_shocks/`: six shock files in the format
+  of upstream's `inc/shockFiles/none.inc` and `run_shock.sh`, step 5 of
+  `run_gha_one_year.sh` with the shock file in place of `none.inc` (task
+  Baseline, the recorded bridge file, NLPEC + IPOPT). One result folder per
+  shock, `reference("gha_gtap9_shocks", "gams", shock=<name>)`. The runner
+  reproduces the recorded baseline (gdxdiff at 1e-9: no variable differs), and
+  2014 is identical in every shock run.
+- **How run.gms applies a shock file.** In the year loop (run.gms:120-157):
+  `prepSolve.inc` (the year's rules and `resLastYear.inc`'s start), the shock
+  file's `run` part (its `.fx` statements), `iterloop.inc` "fixTaxesLambda"
+  (every rate whose shifters are all fixed is fixed at their product: a shock on
+  a shifter reaches the rate there, a `.fx` on the rate itself is overwritten),
+  `release.inc`, `iterloop.inc` "final" (adds nothing with `iniAddVars` off).
+  The task stays Baseline: real GDP stays at its target and `chixFacL` adjusts;
+  the Simulation task (GDP free, productivity at the BaU level) is a follow-up.
+- **Python.** `shocks.py` writes each file as data (ADR-0003): `Change(var,
+  cells, scale, add)` = `var.fx(cell, t) = scale·var.l(cell, t-1) + add`. A
+  shock that fixes a cell the baseline leaves free (`gov_spending`'s
+  `rshrGDP(gov)`) gives `ManageTemplate(hold=...)`, which takes it out of the
+  free masks before the blocks are built; the recipe `manage_shock_year` runs
+  the baseline's year steps, `apply_shock` and `fix_taxes_from_shifters` (the
+  fixTaxesLambda of `tVat`, the one rate whose shifters the blocks declare), in
+  run.gms's order. With `rshrGDP(gov)` held, `e_rshrGDPGov` has no row and an
+  `@overwrite` of `ManageMacro` drops it (ADR-0004). IPOPT does not reach
+  `tariff_half` and `oil_price` from resLastYear's start in one solve; the
+  strategy `stepped(3)` reaches them in three equal steps. `tariff_half` has a
+  second root (two steps reach it): GAMS's point satisfies Python's rows to
+  2.3e-7 and Python's to 7e-11, so the step count is part of the shock.
+- **Shocks.** `tariff_half` (`tImpM0` × 0.5), `vat_up` (`tVatD0` + 0.02),
+  `oil_price` (`pwmROW`, `pweROW` of c-oil × 1.3), `agri_labour`
+  (`chixFacAgr(agri, l)` × 1.02), `gov_spending` (`rshrGDP(gov)` fixed at
+  1.1 × last year's). `red_ghg` (upstream's redGhg.inc with a one-year target)
+  is recorded but not ported: it sets `hasEmit = 1`, which adds 488 rows (e_tEmi,
+  e_rtEmi 151 each, e_ygEmi 125, e_ygEmiXP 61) and the emission-tax terms of
+  e_paf, e_pxfac_preTax and e_ygTotEmi*, which the blocks write for
+  `hasEmit = 0` only.
+- **Open.** `vat_up`'s `interest(2015)` is off by 9.1e-4 relative: the VAT turns
+  the government balance positive, `e_interest` sits on its `ncpVuPow` kink, and
+  the recorded level is as precise as IPOPT's default tolerance; a GAMS run at
+  IPOPT tol 1e-12 matches Python to 2e-11. Strict xfail until the maintainer
+  decides (re-record at a tighter tolerance, or exclude).
+
 ## Risks and unknowns, ranked
 
 1. **The GDX reader**, measured on this branch at origin/main de84529a:
