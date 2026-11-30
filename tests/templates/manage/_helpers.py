@@ -26,6 +26,7 @@ from equilibria.templates.manage.blocks import (
     institution_group,
     macro_group,
     production_group,
+    reporting_group,
     trade_group,
 )
 from equilibria.templates.manage.calibration import (
@@ -50,6 +51,7 @@ GROUPS: dict[str, Callable[[Calibration], tuple[Block, ...]]] = {
     "factors": factor_group,
     "institutions": institution_group,
     "macro": macro_group,
+    "reporting": reporting_group,
 }
 
 MIN_SCALE = 1e-3  # %minScale% of the s() macro, model.inc:1206
@@ -280,6 +282,39 @@ def _macro_scale(
     return max(MIN_SCALE, abs(at(var, key)))
 
 
+# groups L and M: the variable each row's s() names, at its own key
+# (model.inc:3278-3500, 3589); e_emiProd by emiXP, e_rgdppc by rgdpmp (no key)
+REPORTING_SCALE: dict[str, str] = {
+    "e_emiComm": "emiComm", "e_emiFact": "emiFact", "e_emiProd": "emiXP",
+    "e_emiSecA": "emiSecA", "e_emiTot": "emiTot", "e_emiGHG": "emiGHG",
+    "e_emiInv": "emiInv", "e_emiInt": "emiInt", "e_dCarbon": "dCarbon",
+    "e_lCovArea": "lCovArea", "e_ggdppc": "rgdppc", "e_gdpfc": "gdpfc",
+    "e_rgdpfc": "rgdpfc", "e_SectTot": "SectTot",
+}  # fmt: skip
+# rows with no s() (model.inc:3299-3310, 3349-3360, 3486, 3594-3610)
+REPORTING_UNSCALED = frozenset(
+    {"e_pgdpfc", "e_rshrGDP", "e_nshrGDP", "e_GdpCompShr", "e_GdpCompShrX",
+     "e_GdpCompShrM", "e_builtUpArea", "e_SectShr", "e_nrgInt", "e_elyInt",
+     "e_dummy"}
+)  # fmt: skip
+
+
+def _reporting_scale(
+    family: str, key: tuple[str, ...], base: Mapping[str, Mapping]
+) -> float | None:
+    """The scale of a row of groups L and M, or None for a row of another
+    group."""
+    lvl = {k.lower(): v for k, v in base.items()}
+    if family in REPORTING_UNSCALED:
+        return 1.0
+    if family == "e_rgdppc":  # s(rgdpmp,'t-1'), :3279
+        return max(MIN_SCALE, abs(lvl["rgdpmp"].get((), 0.0)))
+    var = REPORTING_SCALE.get(family)
+    if var is None:
+        return None
+    return max(MIN_SCALE, abs(lvl.get(var.lower(), {}).get(key, 0.0)))
+
+
 def _set(sets: Mapping[str, tuple], name: str) -> tuple:
     return next(v for k, v in sets.items() if k.lower() == name.lower())
 
@@ -312,6 +347,9 @@ def row_divisor(
     macro = _macro_scale(family, key, base)
     if macro is not None:
         return macro
+    reporting = _reporting_scale(family, key, base)
+    if reporting is not None:
+        return reporting
     if family in CDE_SCALED:
         return max(CDE_MIN_SCALE, base[CDE_SCALED[family]].get(key, 0.0))
     if family in INFINITE_SCALE:
