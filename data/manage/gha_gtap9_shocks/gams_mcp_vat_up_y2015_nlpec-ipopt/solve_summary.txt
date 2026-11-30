@@ -12,23 +12,21 @@ MODEL STATISTICS
 **** OBJECTIVE VALUE                0.0000
 **** REPORT SUMMARY :        0     NONOPT
 MODEL STATISTICS
-EXECUTION TIME       =        1.857 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        1.545 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
      MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(labsk_labus,a-oil,,2015)
+**** REPORT SUMMARY :        0     NONOPT
 MODEL STATISTICS
-EXECUTION TIME       =        0.070 SECONDS     17 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        0.094 SECONDS     18 MB  53.5.0 5dc151ca DAX-DAC
      MODEL   cge_test            
 **** SOLVER STATUS     1 Normal Completion
 **** MODEL STATUS      1 Optimal
 **** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2015)
 **** ERRORS/WARNINGS IN EQUATION e_xfac(labsk_labus,a-oil,,2015)
 **** REPORT SUMMARY :        0     NONOPT
-MODEL STATISTICS
-EXECUTION TIME       =        0.118 SECONDS     18 MB  53.5.0 5dc151ca DAX-DAC
-     MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
 **** REPORT FILE SUMMARY
-EXECUTION TIME       =        0.424 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        0.376 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
 **** FILE SUMMARY

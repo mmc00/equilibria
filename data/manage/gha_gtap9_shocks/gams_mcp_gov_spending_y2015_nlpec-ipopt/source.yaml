@@ -99,22 +99,26 @@ generated_from:
     sha256: 4d9ffd96f57c72c161f5151988157b2ee0e8b49355f52c493e2fe2f8773e63c2
   runner:
     path: manage/gha_gtap9_shocks/run_shock.sh
-    sha256: cc34c72bdec96573149745317ad573e1d6e5ea0a57af8048a0473c1dd71734e3
+    sha256: 289a28dd12474e3f728a9db0df7b842d123f2ec22dde424e3e9452155adf7ef2
 solver:
   name: NLPEC (subsolver IPOPT)
-command: bash -c 'CONVERT=1 ../run_shock.sh gov_spending .'
-equilibria_commit: 9787f2b3
+  options:
+    tol: 1e-10
+    constr_viol_tol: 1e-10
+command: bash -c '../run_shock.sh gov_spending .'
+equilibria_commit: 52dd2d94
 exit:
   code: 0
 outputs:
-  GHA_BaU.gdx: f3cd9ef4a0b103f7bcd553f8e8b4749da70c7bbaab0bcda5682a492651e2d62e
-  gha2015_dict.txt: f45d027b0d7634fade23f3c8223e1e17e36126c766950cf967d8b09fcee6b8c5
-  run.log: 7bb7cb6d5e93167096c8136600f2ad1f3cf2a7c478341bbbd56f9a2ae5ea475d
-  solve_summary.txt: 9a2a5f196d0ff947e6a1c2f37d69c32216e6702e943418d23279a292dbad0b85
-  time.txt: 5f2099b183c425956cdec43ac1024db92fd7926b148a2b5378a73d3b30b74123
+  GHA_BaU.gdx: 980b31ecfb310247d54f17fa4dbd524a744f6e0d95df5ab04e9fcb2fff5e048f
+  ipopt.opt: 4106c4c54e4f61e590c9f0307a9591cacc45693882c0cbffef9bf122906a2a28
+  nlpec.opt: b078c31382b81594ac1ca45b1fefd3998258e19bfa3db7557df8dd6f5ee1f9c8
+  run.log: d51aba8e4767baf254b961a9b45a5f0e9b07fbbfd07e43ffde3faa5b19929d04
+  solve_summary.txt: 12c9c4acd5d0e9b560dbcfb15cdb544967c13cc0da4e04d84a434d10bf0f9b79
+  time.txt: d961e86c757e5e880830a8a30744b7ed7cd4f7c79fe92996ef854c75a16c8b96
 run:
-  date: '2026-11-29T18:43:17-06:00'
-  duration_s: 7.522
+  date: '2026-11-29T19:53:12-06:00'
+  duration_s: 6.207
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
@@ -124,7 +128,10 @@ status: verified
 notes: 'MANAGE-WB Ghana, task Baseline as gams_mcp_baseline_y2015_nlpec-ipopt (the
   same bridge file, base year 2014 calibrated, 2015 solved), with the shock file gov_spending.inc
   in place of none.inc. run_shock.sh runs run.gms once in a temporary copy of manage/gams
-  (benchmark and balanced growth checks not run), with convertMCP on: gha2015_dict.txt
-  is CONVERT''s dictionary of the 2015 instance. GHA_BaU.gdx holds every symbol after
-  inc/cal/rescale.inc (levels unscaled); solve_summary.txt is the solve report of
-  the listing, time.txt the /usr/bin/time -l of the run.'
+  (benchmark and balanced growth checks not run) with IPOPT at tol = constr_viol_tol
+  = 1e-10 (nlpec.opt with subsolveropt=1, ipopt.opt; both kept here): at IPOPT''s
+  default 1e-8 vat_up''s interest(2015) is loose by 9.1e-4 relative, every other cell
+  of every shock is the same. The baseline rerun at 1e-10 equals the recorded baseline
+  in every cell. GHA_BaU.gdx holds every symbol after inc/cal/rescale.inc (levels
+  unscaled); solve_summary.txt is the solve report of the listing, time.txt the /usr/bin/time
+  -l of the run.'

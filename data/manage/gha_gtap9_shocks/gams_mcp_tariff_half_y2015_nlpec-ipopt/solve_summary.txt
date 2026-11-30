@@ -12,12 +12,7 @@ MODEL STATISTICS
 **** OBJECTIVE VALUE                0.0000
 **** REPORT SUMMARY :        0     NONOPT
 MODEL STATISTICS
-EXECUTION TIME       =        1.915 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
-     MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
-MODEL STATISTICS
-EXECUTION TIME       =        0.065 SECONDS     17 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        1.589 SECONDS     32 MB  53.5.0 5dc151ca DAX-DAC
      MODEL   cge_test            
 **** SOLVER STATUS     1 Normal Completion
 **** MODEL STATUS      1 Optimal
@@ -28,11 +23,6 @@ EXECUTION TIME       =        0.065 SECONDS     17 MB  53.5.0 5dc151ca DAX-DAC
 **** ERRORS/WARNINGS IN EQUATION e_xdd(c-ele,2015)
 **** ERRORS/WARNINGS IN EQUATION e_xdd(c-omf,2015)
 **** REPORT SUMMARY :        0     NONOPT
-MODEL STATISTICS
-EXECUTION TIME       =        0.111 SECONDS     18 MB  53.5.0 5dc151ca DAX-DAC
-     MODEL   cge_test            
-**** SOLVER STATUS     1 Normal Completion
-**** MODEL STATUS      14 No Solution Returned
 **** REPORT FILE SUMMARY
-EXECUTION TIME       =        0.411 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
+EXECUTION TIME       =        0.372 SECONDS     21 MB  53.5.0 5dc151ca DAX-DAC
 **** FILE SUMMARY
