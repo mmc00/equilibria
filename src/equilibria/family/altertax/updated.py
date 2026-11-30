@@ -124,6 +124,7 @@ class _Period(dict):
         self._vars = mp.vars
         self.trade: dict[tuple[str, str, str], dict[str, float]] = {}
         self.dense: dict[tuple, np.ndarray] = {}  # see _dense
+        self.trade_arrays: dict[str, np.ndarray] | None = None  # see _trade_arrays
 
     def __missing__(self, name: str) -> dict[tuple[str, ...], float]:
         v = self._vars[name]
@@ -270,7 +271,9 @@ def _trade_fixed(P: _Period, C: list[str], R: list[str], M: list[str]) -> dict:
         for j, c in enumerate(C):
             for k, d in enumerate(R):
                 fob[i, j, k] = (
-                    1.0 + mac._safe(p, "taxes.rtxs", (s, c, d)) + mac.etax_value(p, s, c, d)
+                    1.0
+                    + mac._safe(p, "taxes.rtxs", (s, c, d))
+                    + mac.etax_value(p, s, c, d)
                 )
                 tmarg[i, j, k] = P.tmarg.get((s, c, d), 0.0)
                 mtax[i, j, k] = mac.mtax_value(p, d, c, s)
@@ -289,9 +292,8 @@ def _trade_fixed(P: _Period, C: list[str], R: list[str], M: list[str]) -> dict:
 def _trade_arrays(P: _Period, els: dict) -> dict[str, np.ndarray]:
     """:func:`_trade_prices_cell` over the whole (s, c, d) grid, in its operation
     order (bit for bit): ``{"pefob", "pmcif", "pm"}``, built once per period."""
-    hit = P.dense.get(("_trade",))
-    if hit is not None:
-        return hit
+    if P.trade_arrays is not None:
+        return P.trade_arrays
     C, R, M = els["COMM"], els["REG"], list(P.p.sets.marg)
     f = _trade_fixed(P, C, R, M)
     pefob = f["fob"] * _dense(P, "pe", [R, C, R])
@@ -303,8 +305,8 @@ def _trade_arrays(P: _Period, els: dict) -> dict[str, np.ndarray]:
     pmcif = pefob + pwmg * f["tmarg"]
     imptx = _dense(P, "imptx", [R, C, R])
     pm = (1.0 + imptx + f["mtax"]) * pmcif / f["chipm"]
-    hit = P.dense[("_trade",)] = {"pefob": pefob, "pmcif": pmcif, "pm": pm}
-    return hit
+    P.trade_arrays = {"pefob": pefob, "pmcif": pmcif, "pm": pm}
+    return P.trade_arrays
 
 
 def _trade_array(pvar: str) -> Callable[[_Period, dict], np.ndarray]:
