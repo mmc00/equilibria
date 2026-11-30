@@ -378,12 +378,49 @@ def _dense_table(table: dict, axes: list[list[str]]) -> np.ndarray:
     return out
 
 
+def _grid_map(v: Any, period: str, axes: tuple) -> tuple[np.ndarray, np.ndarray]:
+    """Positions in ``v``'s arrays of the ``period`` cells on the grid ``axes``, and their
+    flat positions on it: the cells :func:`_dense_table` places, in its rules. Built once
+    and kept on the variable (``MPArrays.copy`` shares it), so every point of a path
+    reuses it."""
+    cache = v.__dict__.setdefault("_grid", {})
+    key = (period, axes)
+    hit = cache.get(key)
+    if hit is None:
+        pos = [{e: i for i, e in enumerate(a)} for a in axes]
+        strides = np.cumprod([1, *[len(a) for a in axes[:0:-1]]])[::-1]
+        n = len(axes)
+        src: list[int] = []
+        dst: list[int] = []
+        for i in np.flatnonzero(v.period == period):
+            cell = v.keys[i][:-1]
+            if len(cell) != n:
+                continue
+            try:
+                ix = [p[e] for p, e in zip(pos, cell, strict=True)]
+            except KeyError:
+                continue
+            src.append(int(i))
+            dst.append(int(np.dot(ix, strides)) if n else 0)
+        hit = cache[key] = (
+            np.asarray(src, dtype=np.int64),
+            np.asarray(dst, dtype=np.int64),
+        )
+    return hit
+
+
 def _dense(P: _Period, name: str, axes: list[list[str]]) -> np.ndarray:
-    """``_g(P[name], cell)`` over the grid ``axes``, built once per period."""
-    key = (name, tuple(tuple(a) for a in axes))
+    """``_g(P[name], cell)`` over the grid ``axes``, built once per period, read from the
+    variable's arrays (the period's cell dict is not built)."""
+    grid = tuple(tuple(a) for a in axes)
+    key = (name, grid)
     hit = P.dense.get(key)
     if hit is None:
-        hit = P.dense[key] = _dense_table(P[name], axes)
+        v = P._vars[name]
+        src, dst = _grid_map(v, P.period, grid)
+        hit = np.zeros([len(a) for a in axes], dtype=np.float64)
+        hit.reshape(-1)[dst] = np.asarray(v.value, dtype=np.float64)[src]
+        P.dense[key] = hit
     return hit
 
 

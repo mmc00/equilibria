@@ -214,3 +214,30 @@ def test_require_unchanged_names_the_moved_cell() -> None:
         _require_unchanged(_p(base), _p(moved))
     tiny = {**base, "pop": {("USA", "x"): 1.0, ("ROW", "x"): 2.0 + 1e-13}}
     _require_unchanged(_p(base), _p(tiny))
+
+
+def test_dense_reads_the_arrays_as_the_cell_table(altax_run):
+    """``_dense`` reads a variable's arrays through a cell-to-grid map kept on the
+    variable: the same array the per-cell table gives (bit for bit, NaN and -0.0
+    included), a cell with a label off the grid left out, and the period's cell dict
+    never built."""
+    from equilibria.family.altertax.updated import _dense, _dense_table, _Period
+
+    s = altax_run.params.sets
+    R, C, A, M = list(s.r), list(s.i), list(s.a), list(s.marg)
+    grids = {
+        "xda": [R, C, A],
+        "pd": [R, C],
+        "pe": [R, C, R],
+        "lambdamg": [M, R, C, R],
+        "ptmg": [M],
+        "xma": [R[:-1], C, A],  # one region off the grid
+    }
+    for period in ("check", "shock"):
+        P = _Period(altax_run, period)
+        got = {n: _dense(P, n, axes) for n, axes in grids.items()}
+        assert not any(n in P for n in grids), "the cell dict was built"
+        for n, axes in grids.items():
+            want = _dense_table(P[n], axes)
+            assert got[n].dtype == want.dtype and got[n].shape == want.shape, n
+            assert np.array_equal(got[n].view(np.int64), want.view(np.int64)), n
