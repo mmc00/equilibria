@@ -285,6 +285,34 @@ def test_horridge_runs_tablo_gemsim_sltoht(tmp_path: Path, fake) -> None:
     }  # fmt: skip
 
 
+def test_horridge_copies_the_dataset_it_is_given(
+    tmp_path: Path, fake, monkeypatch
+) -> None:
+    """--har names the dataset file (default simdata.har); it runs from the model dir."""
+    model = tmp_path / "model"
+    model.mkdir()
+    for name in ("simple.tab", "hugeD050.har", "prod_fixcap.cmf", "simdata.har"):
+        (model / name).write_text(name)
+    seen: list[list[str]] = []
+
+    def spy(cmd: list[str], cwd: Path, console: Path) -> int:
+        if Path(cmd[0]).name == "gemsim.exe":
+            seen.append(sorted(p.name for p in cwd.iterdir()))
+        return fake(cmd, cwd, console)
+
+    monkeypatch.setattr(gemsim_job, "run", spy)
+    out = _out(tmp_path)
+    argv = ["horridge", "--experiment", "prod_fixcap", "--model-dir", str(model),
+            "--har", "hugeD050.har",
+            "--tablo", "C:/GP/tablo.exe", "--gemsim", "C:/GP/gemsim.exe", "--sltoht", "C:/GP/sltoht.exe",
+            "--release", "sltoht.exe=11.3.004", "--work", str(tmp_path / "work"),
+            "--out", str(out), "--expect-release", "11.3.004"]  # fmt: skip
+    assert gemsim_job.main(argv) == 0
+    assert "hugeD050.har" in seen[0]
+    assert "simdata.har" not in seen[0]
+    assert (out / "run.cmf").read_text() == "prod_fixcap.cmf"
+
+
 def _levels6(tmp_path: Path, rordelta: str) -> list[str]:
     closure = "capfix" if rordelta == "0" else "capflex"
     dump = (

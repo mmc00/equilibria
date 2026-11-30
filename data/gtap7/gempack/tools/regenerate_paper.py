@@ -19,6 +19,10 @@ group's result refuses a job whose prerequisite is not recorded yet:
     swap-sltoht   levels of the two tm10 swap runs                     2
     validation    runs/gempack_20x41_validation, the recorded abort    1
 
+and one group that runs only when named (``--group horridge-shocks``, MAR-274):
+
+    horridge-shocks  Horridge's SIMPLE, 4 shocks x 2 closures x 3 datasets  24
+
 As in 3a-1, a folder that already has a ``source.yaml`` is skipped, and a
 failed job leaves no folder behind.
 
@@ -61,9 +65,18 @@ BOOK_LEVELS = ("tbl45a", "me9c", "gtapv7")  # step 1 also exports their levels
 # step 5 as committed today (43), plus gtapv7 and tbl53 (maintainer, 2026-11-03):
 # gtapv7.exp declares the closure of the CONDENSED model, so it runs on step 4's
 # condensed gtapv7_levels; tbl53's target% shocks are translated to plain shocks
-GRAGG = tuple(sorted(set(BOOK) | {"altax", "closures", "me3c", "tbl65b", "tbl94", "tbl53"}))
+GRAGG = tuple(
+    sorted(set(BOOK) | {"altax", "closures", "me3c", "tbl65b", "tbl94", "tbl53"})
+)
 CONDENSED_GRAGG = ("gtapv7",)  # run on gtapv7_levels, not gtapuv7_levels
-MATRIX = ("gtap7_3x3", "gtap7_3x4", "gtap7_5x5", "gtap7_10x7", "gtap7_15x10", "gtap7_20x41")
+MATRIX = (
+    "gtap7_3x3",
+    "gtap7_3x4",
+    "gtap7_5x5",
+    "gtap7_10x7",
+    "gtap7_15x10",
+    "gtap7_20x41",
+)
 LEVELS = (*((ds, "capFlex") for ds in MATRIX[:5]), ("gtap7_20x41", "capFix"))
 HORRIDGE = ("fixcap", "mobcap", "tariff10")
 SWAP = (*(("nus333", k) for k in range(1, 11)), ("9x10", 10))
@@ -72,6 +85,7 @@ GROUPS = (
     "book", "book-sltoht", "levels", "horridge", "levels6", "gragg",
     "gragg-sltoht", "swap", "swap-sltoht", "validation",
 )  # fmt: skip
+OPT_IN_GROUPS = ("horridge-shocks",)  # run only when named with --group
 STEPS = "8-16-32"
 RDLT = {"capFlex": 1, "capFix": 0}
 RELEASE_KIND = {"gempack": "gempack", "gemsim": "gp", "sltoht": "gp"}
@@ -151,9 +165,13 @@ def jobs(
         "book": _book, "book-sltoht": _book_sltoht, "levels": _levels,
         "horridge": _horridge, "levels6": _levels6, "gragg": _gragg,
         "gragg-sltoht": _gragg_sltoht, "swap": _swap, "swap-sltoht": _swap_sltoht,
-        "validation": _validation,
+        "validation": _validation, "horridge-shocks": _horridge_shocks,
     }  # fmt: skip
-    return [replace(j, work=p.work) for g in GROUPS if g in groups for j in build[g](p)]
+    return [
+        replace(j, work=p.work)
+        for g in (*GROUPS, *OPT_IN_GROUPS) if g in groups
+        for j in build[g](p)
+    ]  # fmt: skip
 
 
 def _nus333(p: Paths) -> Path:
@@ -242,7 +260,9 @@ def _levels(p: Paths) -> list[Job]:
     out = []
     for ds, closure in LEVELS:
         matrix = _matrix_folder(p, ds, closure)
-        out.append(_resolve(p, "levels", ds, closure, matrix / "sl4dump.har", None, (matrix,)))
+        out.append(
+            _resolve(p, "levels", ds, closure, matrix / "sl4dump.har", None, (matrix,))
+        )
     return out
 
 
@@ -251,17 +271,62 @@ def _horridge(p: Paths) -> list[Job]:
     exes = {"tablo.exe": "gp", "gemsim.exe": "gp", "sltoht.exe": "gp"}
     return [
         Job(
-            group="horridge", name=f"gemsim_{exp}", model="horridge_simple",
-            dataset="horridge_simple", folder=model / f"gemsim_{exp}", tool="gemsim",
+            group="horridge",
+            name=f"gemsim_{exp}",
+            model="horridge_simple",
+            dataset="horridge_simple",
+            folder=model / f"gemsim_{exp}",
+            tool="gemsim",
             script="gemsim_job.py",
-            args=("horridge", "--experiment", exp, "--model-dir", str(model),
-                  *(a for e in exes for a in (f"--{e.removesuffix('.exe')}", str(p.exe(e))))),
-            data_dir=model, variant={"experiment": exp},
-            externals={e: p.exe(e) for e in exes}, external_release=exes,
-            solver="gemsim", needs=(model,),
+            args=(
+                "horridge",
+                "--experiment",
+                exp,
+                "--model-dir",
+                str(model),
+                *(
+                    a
+                    for e in exes
+                    for a in (f"--{e.removesuffix('.exe')}", str(p.exe(e)))
+                ),
+            ),
+            data_dir=model,
+            variant={"experiment": exp},
+            externals={e: p.exe(e) for e in exes},
+            external_release=exes,
+            solver="gemsim",
+            needs=(model,),
         )  # fmt: skip
         for exp in HORRIDGE
     ]
+
+
+def _horridge_shocks(p: Paths) -> list[Job]:
+    """Horridge's SIMPLE, 4 shocks x 2 closures on three datasets (MAR-274).
+
+    Each dataset is a folder with its own simple.tab, HAR file and the .cmf files
+    that make_horridge_cmf.py writes; the results sit next to them."""
+    sys.path.insert(0, str(TOOLS))
+    import make_horridge_cmf  # noqa: PLC0415 (a sibling module, imported on use)
+
+    exes = {"tablo.exe": "gp", "gemsim.exe": "gp", "sltoht.exe": "gp"}
+    out = []
+    for ds, spec in make_horridge_cmf.DATASETS.items():
+        model = p.root / ds
+        for shock in make_horridge_cmf.SHOCKS:
+            for closure in make_horridge_cmf.CLOSURES:
+                exp = f"{shock}_{closure}"
+                out.append(Job(
+                    group="horridge-shocks", name=f"gemsim_{exp}", model=ds, dataset=ds,
+                    folder=model / f"gemsim_{exp}", tool="gemsim", script="gemsim_job.py",
+                    args=("horridge", "--experiment", exp, "--model-dir", str(model),
+                          "--har", spec["har"],
+                          *(a for e in exes for a in (f"--{e.removesuffix('.exe')}", str(p.exe(e))))),
+                    data_dir=model, variant={"experiment": exp},
+                    externals={e: p.exe(e) for e in exes}, external_release=exes,
+                    solver="gemsim", needs=(model,),
+                ))  # fmt: skip
+    return out
 
 
 def _levels6(p: Paths) -> list[Job]:
@@ -352,7 +417,9 @@ def _swap_sltoht(p: Paths) -> list[Job]:
 
 
 def _validation(p: Paths) -> list[Job]:
-    return [_swap_job(p, "validation", "gtap7_20x41", 10, "abort", {"outcome": "abort"})]
+    return [
+        _swap_job(p, "validation", "gtap7_20x41", 10, "abort", {"outcome": "abort"})
+    ]
 
 
 def _variant_args(variant: Mapping[str, object]) -> list[str]:
@@ -373,7 +440,10 @@ def job_command(
     externals = []
     for name, path in job.externals.items():
         kind = job.external_release.get(name)
-        externals += ["--external", f"{name}={path}" + (f"@{release[kind]}" if kind else "")]
+        externals += [
+            "--external",
+            f"{name}={path}" + (f"@{release[kind]}" if kind else ""),
+        ]
     return [
         py, str(WRITE_SOURCE),
         "--data-root", str(root),
@@ -424,17 +494,37 @@ def _recorded(folder: Path) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--gempack-release", required=True,
-                    help="GEMPACK release gtapv7.exe prints (RunGTAP), e.g. 12.1.003")
-    ap.add_argument("--gp-release", required=True,
-                    help="GEMPACK release tablo/gemsim/sltoht print, e.g. 11.3.004")
-    ap.add_argument("--group", action="append", choices=GROUPS, default=[])
-    ap.add_argument("--only", action="append", default=[],
-                    help="run only this folder name (e.g. me9c); repeatable")
+    ap.add_argument(
+        "--gempack-release",
+        required=True,
+        help="GEMPACK release gtapv7.exe prints (RunGTAP), e.g. 12.1.003",
+    )
+    ap.add_argument(
+        "--gp-release",
+        required=True,
+        help="GEMPACK release tablo/gemsim/sltoht print, e.g. 11.3.004",
+    )
+    ap.add_argument(
+        "--group",
+        action="append",
+        choices=(*GROUPS, *OPT_IN_GROUPS),
+        default=[],
+        help="default: every group but the opt-in ones",
+    )
+    ap.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="run only this folder name (e.g. me9c); repeatable",
+    )
     ap.add_argument("--datasets", nargs="*", default=None)
     ap.add_argument("--data-root", type=Path, default=DATA_ROOT)
-    ap.add_argument("--work", type=Path, default=None,
-                    help="scratch for the compiled TABs (never under data/)")
+    ap.add_argument(
+        "--work",
+        type=Path,
+        default=None,
+        help="scratch for the compiled TABs (never under data/)",
+    )
     ap.add_argument("--gtapdir", type=Path, default=PureWindowsPath(r"C:\runGTAP375"))
     ap.add_argument("--gp", type=Path, default=PureWindowsPath(r"C:\GP"))
     ap.add_argument("--dry-run", action="store_true", help="print the commands only")
@@ -444,7 +534,10 @@ def main(argv: list[str] | None = None) -> int:
     groups = args.group or list(GROUPS)
     p = Paths(root, (args.work or _default_work()).resolve(), args.gtapdir, args.gp)
     if p.work.is_relative_to(DATA_ROOT) or p.work.is_relative_to(root):
-        print(f"--work {p.work} is under data/: compiled TABs never go there", file=sys.stderr)
+        print(
+            f"--work {p.work} is under data/: compiled TABs never go there",
+            file=sys.stderr,
+        )
         return 2
     every = jobs(groups, root=root, work=p.work, gtapdir=args.gtapdir, gp=args.gp)
     if args.datasets is not None:
@@ -478,7 +571,9 @@ def main(argv: list[str] | None = None) -> int:
         if _recorded(j.folder):
             print(f"{head}: already recorded, skipped")
             continue
-        missing_needs = [d.relative_to(root).as_posix() for d in j.needs if not _recorded(d)]
+        missing_needs = [
+            d.relative_to(root).as_posix() for d in j.needs if not _recorded(d)
+        ]
         if missing_needs:
             failed.append(name)
             print(f"{head}: needs {', '.join(missing_needs)} recorded first; skipped")
@@ -491,7 +586,9 @@ def main(argv: list[str] | None = None) -> int:
                 prepared[j.compiled] = f"{type(err).__name__}: {err}"
         if j.compiled and prepared[j.compiled]:
             failed.append(name)
-            print(f"{head}: {j.compiled} not compiled ({prepared[j.compiled]}); skipped")
+            print(
+                f"{head}: {j.compiled} not compiled ({prepared[j.compiled]}); skipped"
+            )
             continue
         if j.folder.exists():  # left by a run that died: not an input of anything
             shutil.rmtree(j.folder)

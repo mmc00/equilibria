@@ -39,7 +39,9 @@ TOOLS = Path(__file__).resolve().parent
 DIR_EXP = ("me8", "tbl813")  # run their -dir.exp (rate% translated)
 NORMAL_END = "completed without error"
 OUTPUTS = ("solution.sl4", "updated.har")  # a Burfisher run without both did not finish
-NOTE_FILE = "retry_note.txt"  # write_source --notes-from: appended to the record's notes
+NOTE_FILE = (
+    "retry_note.txt"  # write_source --notes-from: appended to the record's notes
+)
 RETRY_PAUSE_S = 15  # before running a program that did not start once more
 _MISMATCH = re.compile(r"xcheck-mismatch=(\d+)")
 
@@ -60,8 +62,13 @@ def _runner(runner: Callable[..., int] | None) -> Callable[..., int]:
 
 
 def run_retry(
-    cmd: list[str], cwd: Path, console: Path, *, note_dir: Path,
-    setup: Callable[[], None] | None = None, runner: Callable[..., int] | None = None,
+    cmd: list[str],
+    cwd: Path,
+    console: Path,
+    *,
+    note_dir: Path,
+    setup: Callable[[], None] | None = None,
+    runner: Callable[..., int] | None = None,
 ) -> int:
     """``cmd`` in ``cwd``; once more if the program never started.
 
@@ -74,7 +81,9 @@ def run_retry(
         if setup is not None:
             setup()
         if attempt == 2:
-            time.sleep(RETRY_PAUSE_S)  # an immediate retry failed like the first attempt
+            time.sleep(
+                RETRY_PAUSE_S
+            )  # an immediate retry failed like the first attempt
         rc = _runner(runner)(cmd, cwd, console)
         if attempt == 2 or release(console) is not None:
             return rc
@@ -98,7 +107,9 @@ def check_release(console: Path, expected: str, name: str) -> bool:
 
 
 def _normal_end(console: Path) -> bool:
-    return NORMAL_END in console.read_text(encoding=target_shocks.ENCODING, errors="replace")
+    return NORMAL_END in console.read_text(
+        encoding=target_shocks.ENCODING, errors="replace"
+    )
 
 
 def _digest(*files: Path) -> str:
@@ -136,7 +147,9 @@ def compile_levels_tab(
     stamp.write_text(digest)
 
 
-def sltoht_dump(sl4: Path, sltoht: Path, out_name: str, *, console: Path, note_dir: Path) -> int:
+def sltoht_dump(
+    sl4: Path, sltoht: Path, out_name: str, *, console: Path, note_dir: Path
+) -> int:
     """sltoht in batch on ``sl4``: its %-changes as the HAR ``out_name`` beside it.
 
     The answers of corridas_paper.ps1's Dump-Changes and run_gempack_matrix's
@@ -144,11 +157,19 @@ def sltoht_dump(sl4: Path, sltoht: Path, out_name: str, *, console: Path, note_d
     """
     sti = sl4.parent / f"{Path(out_name).stem}.sti"
     sti.write_text(f"\n{sl4.stem}\nc\nn\nhar\n{out_name}\ne\n", encoding="ascii")
-    return run_retry([str(sltoht), "-sti", sti.name], sl4.parent, console, note_dir=note_dir)
+    return run_retry(
+        [str(sltoht), "-sti", sti.name], sl4.parent, console, note_dir=note_dir
+    )
 
 
 def export_levels(
-    sl4: Path, sl4dump: Path, sltoht: Path, out_har: Path, *, console: Path, note_dir: Path
+    sl4: Path,
+    sl4dump: Path,
+    sltoht: Path,
+    out_har: Path,
+    *,
+    console: Path,
+    note_dir: Path,
 ) -> tuple[int, int | None]:
     """export_sl4_levels.py on ``sl4`` against ``sl4dump``: (rc, xcheck mismatches).
 
@@ -186,7 +207,9 @@ def gragg_method(exp: str) -> tuple[str, str]:
 
 
 def exp_file(package: Path, experiment: str) -> Path:
-    return package / (f"{experiment}-dir.exp" if experiment in DIR_EXP else f"{experiment}.exp")
+    return package / (
+        f"{experiment}-dir.exp" if experiment in DIR_EXP else f"{experiment}.exp"
+    )
 
 
 def cmf_text(aux: Path, out: Path, exp: str) -> str:
@@ -208,7 +231,13 @@ def cmf_text(aux: Path, out: Path, exp: str) -> str:
 
 
 def run_in_package_copy(
-    exe: Path, cmf: Path, *, package: Path, work: Path, name: str, console: Path,
+    exe: Path,
+    cmf: Path,
+    *,
+    package: Path,
+    work: Path,
+    name: str,
+    console: Path,
     runner: Callable[..., int] | None = None,
 ) -> int:
     """``exe -cmf cmf`` in a copy of ``package`` under ``work/package/<name>``.
@@ -268,7 +297,9 @@ def run_gragg(args: argparse.Namespace) -> int:
     rc = run_in_package_copy(args.gemsim, cmf, package=args.package,
                              work=args.aux.resolve().parent.parent, name=args.experiment,
                              console=console)  # fmt: skip
-    if not finish(out, console, rc, expect_release=args.expect_release, name=args.experiment):
+    if not finish(
+        out, console, rc, expect_release=args.expect_release, name=args.experiment
+    ):
         return 1
     if targets:
         bad = target_shocks.check(out / "updated.har", targets)
@@ -286,12 +317,14 @@ def run_horridge(args: argparse.Namespace) -> int:
     out: Path = args.out.resolve()
     exp = args.experiment
     wd = _fresh(_work(args) / "horridge" / exp)
-    for f in ("simple.tab", "simdata.har", f"{exp}.cmf"):
+    for f in ("simple.tab", args.har, f"{exp}.cmf"):
         shutil.copy2(args.model_dir / f, wd / f)
     tablo_console = out / "tablo_console.txt"
     rc = run_retry([str(args.tablo), "-pgs", "simple"], wd, tablo_console, note_dir=out)
     if rc != 0 or not (wd / "simple.gss").exists():
-        print(f"FAILED {exp}: tablo rc={rc} (see {tablo_console.name})", file=sys.stderr)
+        print(
+            f"FAILED {exp}: tablo rc={rc} (see {tablo_console.name})", file=sys.stderr
+        )
         return 1
     console = out / "gemsim_console.txt"
     rc = run_retry([str(args.gemsim), "-cmf", f"{exp}.cmf"], wd, console, note_dir=out)
@@ -303,9 +336,14 @@ def run_horridge(args: argparse.Namespace) -> int:
               file=sys.stderr)  # fmt: skip
         return 1
     dump_console = out / "sltoht_console.txt"
-    rc = sltoht_dump(sl4, args.sltoht, "sl4dump.har", console=dump_console, note_dir=out)
+    rc = sltoht_dump(
+        sl4, args.sltoht, "sl4dump.har", console=dump_console, note_dir=out
+    )
     sltoht_rel = releases(args).get("sltoht.exe", args.expect_release)
-    if not check_release(dump_console, sltoht_rel, exp) or not (wd / "sl4dump.har").exists():
+    if (
+        not check_release(dump_console, sltoht_rel, exp)
+        or not (wd / "sl4dump.har").exists()
+    ):
         print(f"FAILED {exp}: sltoht rc={rc}", file=sys.stderr)
         return 1
     _collect(out, [(wd / f"{exp}.cmf", "run.cmf"), (sl4, "solution.sl4"),
@@ -323,7 +361,9 @@ def run_levels6(args: argparse.Namespace) -> int:
     run_dir, tag = prepare(args.dataset, 10.0, "8 16 32", args.rordelta, run_root=root,
                            aux=str(args.aux))  # fmt: skip
     console = out / "gemsim_console.txt"
-    rc = run_retry([str(args.gemsim), "-cmf", f"{tag}.cmf"], run_dir, console, note_dir=out)
+    rc = run_retry(
+        [str(args.gemsim), "-cmf", f"{tag}.cmf"], run_dir, console, note_dir=out
+    )
     sl4 = run_dir / f"{tag}.sl4"
     if not check_release(console, args.expect_release, name):
         return 1
@@ -336,7 +376,10 @@ def run_levels6(args: argparse.Namespace) -> int:
     rc, mismatch = export_levels(sl4, args.sl4dump, args.sltoht, run_dir / "sl4levels.har",
                                  console=out / "export_console.txt", note_dir=out)  # fmt: skip
     if rc != 0 or not (run_dir / f"{tag}_levels.txt").exists():
-        print(f"FAILED {name}: levels export rc={rc} (see export_console.txt)", file=sys.stderr)
+        print(
+            f"FAILED {name}: levels export rc={rc} (see export_console.txt)",
+            file=sys.stderr,
+        )
         return 1
     # levels.txt (sltoht -SHL -SIC) is not kept: 60 MB for 20x41, and sltoht
     # rebuilds it from solution.sl4; sl4levels.har is the record (maintainer, 2026-11-04)
@@ -356,6 +399,9 @@ def main(argv: list[str] | None = None) -> int:
     horridge = sub.add_parser("horridge")
     horridge.add_argument("--experiment", required=True)
     horridge.add_argument("--model-dir", type=Path, required=True)
+    horridge.add_argument(
+        "--har", default="simdata.har", help="the dataset file of --model-dir"
+    )
     for exe in ("--tablo", "--gemsim", "--sltoht"):
         horridge.add_argument(exe, type=Path, required=True)
     common(horridge)
@@ -374,7 +420,9 @@ def main(argv: list[str] | None = None) -> int:
     gragg.add_argument("--gemsim", type=Path, required=True)
     common(gragg)
     args = ap.parse_args(argv)
-    mode = {"horridge": run_horridge, "levels6": run_levels6, "gragg": run_gragg}[args.mode]
+    mode = {"horridge": run_horridge, "levels6": run_levels6, "gragg": run_gragg}[
+        args.mode
+    ]
     try:
         return mode(args)
     except (JobError, target_shocks.TargetError) as err:
