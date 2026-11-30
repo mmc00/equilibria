@@ -55,6 +55,42 @@ class CellIndex:
         self._name_gid: dict[str, dict[str, int]] = {}
         self.cache: dict[Any, Any] = {}  # derived per-run tables (see ArrayIncidence)
 
+    _DISK = ("var_off", "row_off", "col_names", "row_names", "col_rank", "row_rank")
+
+    def to_disk(self) -> dict[str, Any]:
+        """What :meth:`from_disk` needs: the names, offsets and ranks (no per-run
+        tables)."""
+        return {a: getattr(self, a) for a in self._DISK}
+
+    @classmethod
+    def from_disk(cls, data: dict[str, Any], mp: MPArrays) -> CellIndex | None:
+        """The index :meth:`to_disk` wrote, bound to ``mp``'s key lists; ``None`` when
+        ``mp`` has other components or sizes (then build it)."""
+        var_off, row_off = data["var_off"], data["row_off"]
+        if list(var_off) != list(mp.vars) or list(row_off) != list(mp.rows):
+            return None
+        for off, comps, names in (
+            (var_off, mp.vars, data["col_names"]),
+            (row_off, mp.rows, data["row_names"]),
+        ):
+            o = 0
+            for n, c in comps.items():
+                if off[n] != o:
+                    return None
+                o += len(c.keys)
+            if o != len(names):
+                return None
+        self = cls.__new__(cls)
+        for a in cls._DISK:
+            setattr(self, a, data[a])
+        self._keys = {n: v.keys for n, v in mp.vars.items()}
+        self._row_keys = {n: r.keys for n, r in mp.rows.items()}
+        self._period_ids = {}
+        self._var_pos = {}
+        self._name_gid = {}
+        self.cache = {}
+        return self
+
     def fits(self, mp: MPArrays) -> bool:
         """Whether ``mp`` has the very key lists this index was built from (a copy of
         the arrays shares them)."""
