@@ -3,3 +3,4 @@
 equilibria-parity-debug
 xmodel-parity
 sam-audit
+gempack-to-blocks
