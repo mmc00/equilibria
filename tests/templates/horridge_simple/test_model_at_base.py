@@ -1,33 +1,43 @@
-"""SIMPLE's Pyomo period model: build and structure (Task 7)."""
+"""SIMPLE's Pyomo period model: square in both closures on all 3 datasets."""
 
 from __future__ import annotations
 
+from typing import Any, Literal
+
+import numpy as np
+import pyomo.environ as pyo
 import pytest
+from pyomo.core.expr.visitor import identify_variables
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
 
 from equilibria.templates.horridge_simple.data import DATASETS
 from equilibria.templates.horridge_simple.template import HorridgeSimple
 
 
-@pytest.fixture(scope="module", params=DATASETS)
-def template(request):  # noqa: ANN001, ANN201
-    return HorridgeSimple(dataset=request.param)
+def structure(pm: Any) -> tuple[int, int, int]:
+    """(free cells, rows, structural rank: a maximum matching of rows to the
+    free cells they read)."""
+    col: dict[int, int] = {}
+    for v in pm.component_data_objects(pyo.Var):
+        if not v.fixed:
+            col[id(v)] = len(col)
+    r, c = [], []
+    rows = list(pm.component_data_objects(pyo.Constraint, active=True))
+    for k, con in enumerate(rows):
+        for v in identify_variables(con.body, include_fixed=False):
+            r.append(k)
+            c.append(col[id(v)])
+    a = coo_matrix((np.ones(len(r)), (r, c)), shape=(len(rows), len(col))).tocsr()
+    match = maximum_bipartite_matching(a, perm_type="column")
+    return len(col), len(rows), int((match >= 0).sum())
 
 
-def test_period_model_builds(template) -> None:  # noqa: ANN001
-    """The period model (Pyomo, single period) builds without error at base.
-
-    Every instrument is fixed (the 8 variables the closure specifies as
-    exogenous). The model is the 9 blocks' rows over the template's sets."""
-    pm = template.period_model()
-    assert pm is not None
-    # Just verify the model built; the content is checked elsewhere
-    # (the build itself is the test - it shouldn't raise an exception)
-
-
-def test_instruments_are_fixed(template) -> None:  # noqa: ANN001
-    """The period model has instrument variables (the closure exogenous ones)."""
-    pm = template.period_model()
-    # At least PHI (the numeraire) should exist and be fixed
-    phi = pm.find_component("PHI")
-    assert phi is not None
-    assert phi() > 0  # At base, PHI = 1
+@pytest.mark.parametrize("closure", ["fixcap", "mobcap"])
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_square_and_structurally_nonsingular(
+    dataset: str, closure: Literal["fixcap", "mobcap"]
+) -> None:
+    pm = HorridgeSimple(dataset=dataset, closure=closure).period_model()
+    free, rows, rank = structure(pm)
+    assert free == rows == rank

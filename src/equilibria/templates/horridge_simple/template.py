@@ -14,7 +14,7 @@ and shock; results in ``sl4dump.har`` (cumulative levels).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
 
 import numpy as np
@@ -71,7 +71,9 @@ def fix_zero_data_cells(pm: Any, cal: Any) -> int:
       price of an industry (``e_pfac``): 1;
     - ``LAM(node,u)`` other than the factor-using shifters ``(f,i)`` that
       ``e_lam`` ties to ``AFAC``: 1 (the tree's other shifters are not
-      SIMPLE's)."""
+      SIMPLE's);
+    - ``XDEM(c.s)`` with ``SALES(c,s) = 0`` and ``XEXP(c)`` with no exports:
+      0, and their rows ``e_xdem`` and ``e_xexp`` dropped."""
     v, sets = cal.values, cal.sets
     nodes, users, cs = sets["NODE"], sets["LOCUSR"], sets["CS"]
     facs, inds = set(sets["FAC"]), set(sets["IND"])
@@ -95,8 +97,25 @@ def fix_zero_data_cells(pm: Any, cal: Any) -> int:
             if not leaf_edge[k, j]:
                 cells.append(("X", (g, u)))
     for name, index in cells:
-        cast("Any", pm.find_component(name))[index].fix()
-    return len(cells)
+        pm.find_component(name)[index].fix()
+    # a market with no data: E_xdem's ID01[SALES] and no export base, the cell
+    # is 0 and its row goes (left in, it pins a free 0 at its bound)
+    rows: list[tuple[str, str, tuple[str]]] = []
+    rows += [
+        ("XDEM", "e_xdem", (g,))
+        for g, s in zip(cs, cal.base["XDEM"], strict=True)
+        if s == 0
+    ]
+    coms = sets["COM"]
+    rows += [
+        ("XEXP", "e_xexp", (c,))
+        for c, e in zip(coms, v["xexp0"], strict=True)
+        if e == 0
+    ]
+    for name, row, index in rows:
+        pm.find_component(name)[index].fix(0.0)
+        pm.find_component(f"{row}_con")[index].deactivate()
+    return len(cells) + len(rows)
 
 
 def count_free_and_rows(pm: Any) -> tuple[int, int]:
@@ -281,3 +300,29 @@ class HorridgeSimple(ModelTemplate):
 
             return simple_static(solver=newton_family())
         return simple_static()
+
+
+def levels_shock(shocks: Mapping[str, Mapping[tuple[str, ...], float]]) -> dict:
+    """A cmf's shocks (``{GEMPACK var: {cell: pct}}``) as ``apply_shock`` takes
+    them: the levels instrument of each variable (``LEVELS``), same cells."""
+    out: dict[str, dict[tuple[str, ...], float]] = {}
+    for var, cells in shocks.items():
+        if var not in LEVELS:
+            raise ValueError(f"shock on {var}: no levels variable in LEVELS")
+        out[LEVELS[var]] = dict(cells)
+    return out
+
+
+def run_exercise(dataset: str, experiment: str, solver: Any = None) -> Any:
+    """The recorded run ``experiment`` of ``dataset``: its closure and shock
+    from its ``run.cmf``. Returns the ``Exercise`` after ``run()``."""
+    from equilibria.core.exercise import Exercise
+    from equilibria.templates.horridge_simple.cmf import read_cmf, run_cmf
+    from equilibria.templates.horridge_simple.data import load_simple
+
+    run = read_cmf(run_cmf(dataset, experiment), load_simple(dataset))
+    template = HorridgeSimple(dataset=dataset, closure=run.closure)
+    recipe = simple_static(solver) if solver is not None else None
+    ex = Exercise(template, recipe, shock=levels_shock(run.shocks))
+    ex.run()
+    return ex

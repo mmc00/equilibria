@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from functools import cache
 from itertools import product
 from pathlib import Path
+from typing import Literal
 
 from equilibria.sources import iter_sources
 from equilibria.templates.horridge_simple.data import (
@@ -45,7 +46,7 @@ Shocks = dict[str, dict[tuple[str, ...], float]]
 
 @dataclass(frozen=True)
 class CmfRun:
-    closure: str  # "fixcap" (swaps) or "mobcap" (none)
+    closure: Literal["fixcap", "mobcap"]  # swaps, or none
     shocks: Shocks  # {var: {cell: GEMPACK %}}
     exogenous: frozenset[Cell]  # every exogenous cell, after the swaps
 
