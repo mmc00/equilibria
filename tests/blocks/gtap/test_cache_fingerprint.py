@@ -354,7 +354,7 @@ def _digest(obj, numeric=True):
     import hashlib
 
     h = hashlib.sha256()
-    fingerprint._feed(h, obj, numeric)
+    fingerprint._feed(h, obj, numeric, fast=True)
     return h.hexdigest()
 
 
@@ -376,13 +376,23 @@ def test_a_dict_of_numbers_is_not_walked_cell_by_cell(monkeypatch):
     calls = []
     real = fingerprint._feed
 
-    def spy(h, obj, numeric, depth=0):
+    def spy(h, obj, numeric, depth=0, *, fast=False):
         calls.append(type(obj))
-        return real(h, obj, numeric, depth)
+        return real(h, obj, numeric, depth, fast=fast)
 
     monkeypatch.setattr(fingerprint, "_feed", spy)
-    fingerprint._feed(fingerprint.hashlib.sha256(), big, True)
+    fingerprint._feed(fingerprint.hashlib.sha256(), big, True, fast=True)
     assert len(calls) < 10
+
+
+def test_the_default_encoding_walks_cell_by_cell():
+    """The frozen snapshot photos hash params with ``_feed``'s default encoding."""
+    import hashlib
+
+    a, b = hashlib.sha256(), hashlib.sha256()
+    fingerprint._feed(a, {"x": 1.0}, True)
+    b.update(b"{" + repr("x").encode() + b":" + b"n" + repr(1.0).encode() + b"}")
+    assert a.hexdigest() == b.hexdigest()
 
 
 def test_bools_and_strings_in_a_dict_still_take_the_cell_walk():
