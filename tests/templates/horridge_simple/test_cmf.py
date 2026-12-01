@@ -138,3 +138,25 @@ def test_shock_on_an_endogenous_cell_is_an_error(tmp_path) -> None:  # noqa: ANN
     bad.write_text(text.replace('afac("Labor", "srv")', 'xfac("Labor", "srv")'))
     with pytest.raises(ValueError, match="endogenous"):
         read_cmf(bad, data)
+
+
+def _bad_shock(tmp_path, line: str):  # noqa: ANN001, ANN202
+    text = run_cmf(SMALL, "prod_mobcap").read_text()
+    bad = tmp_path / "bad.cmf"
+    bad.write_text(text.replace('shock afac("Labor", "srv") = -10;', line))
+    return bad
+
+
+def test_a_cell_shocked_twice_is_an_error(tmp_path) -> None:  # noqa: ANN001
+    bad = _bad_shock(
+        tmp_path,
+        'shock afac("Labor", "srv") = -10; shock afac("Labor", IND) = uniform -2;',
+    )
+    with pytest.raises(ValueError, match="shocked twice"):
+        read_cmf(bad, load_simple(SMALL))
+
+
+def test_one_value_over_many_cells_needs_uniform(tmp_path) -> None:  # noqa: ANN001
+    bad = _bad_shock(tmp_path, 'shock afac("Labor", IND) = -2;')
+    with pytest.raises(ValueError, match="uniform"):
+        read_cmf(bad, load_simple(SMALL))

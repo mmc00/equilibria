@@ -15,7 +15,8 @@ template knows those two closures only.
 A shock line is ``shock <var>[(<arg>, ...)] = [uniform] <pct>;``. An argument is
 an element (case-insensitive, as GEMPACK: ``"srv"``, ``Srv``) or a set name
 (every element); no arguments means every cell. Values are GEMPACK
-percentages (ADR-0003). A shock on an endogenous cell is an error, as in GEMSIM.
+percentages (ADR-0003). As in GEMSIM, a shock on an endogenous cell, a cell
+shocked twice, and one value for several cells without ``uniform`` are errors.
 """
 
 from __future__ import annotations
@@ -188,11 +189,18 @@ def read_cmf(path: Path, data: SimpleData) -> CmfRun:
             m = _SHOCK.match(st)
             if m is None:
                 raise ValueError(f"{what}: cannot read the shock")
-            var, args, _, value = m.groups()
+            var, args, uniform, value = m.groups()
             ref = f"{var}({args})" if args else var
-            for cell in _ref_cells(ref, data, what):
+            targets = _ref_cells(ref, data, what)
+            if len(targets) > 1 and not uniform:
+                raise ValueError(
+                    f"{what}: one value for {len(targets)} cells needs `uniform`"
+                )
+            for cell in targets:
                 if cell not in exogenous:
                     raise ValueError(f"{what}: {cell} is endogenous")
+                if cell[1] in shocks.get(cell[0], {}):
+                    raise ValueError(f"{what}: {cell} is shocked twice")
                 shocks.setdefault(cell[0], {})[cell[1]] = float(value)
     if names != EXOGENOUS:
         raise ValueError(
