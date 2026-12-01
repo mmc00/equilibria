@@ -23,6 +23,27 @@ def _n(set_manager: Any, name: str) -> int:
     return len(set_manager.get(name).elements)
 
 
+class AgentPrices(LevelBlock):
+    """``PA(c.s,u) = P(c.s)`` (every agent pays the same price for each source;
+    no agent-specific markup, taxes, or margins)."""
+
+    name: str = Field(default="AgentPrices")
+
+    def model_post_init(self, __context: Any) -> None:
+        self.required_sets = ["CS", "LOCUSR"]
+        self.uses = ["P"]
+
+    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
+        ncs, nu = _n(set_manager, "CS"), _n(set_manager, "LOCUSR")
+        self.var(variables, "PA", ("CS", "LOCUSR"), (ncs, nu))
+
+        def pa(m: Any, idx: tuple[str, ...]) -> Any:
+            g, u = idx
+            return m.PA[g, u] == m.P[g]
+
+        return [eq("e_pa", ("CS", "LOCUSR"), pa)]
+
+
 class SourcePrices(LevelBlock):
     """``P(c.dom) = PT('out', c)`` (E_pA: the industry's unit cost is its
     commodity's domestic price; SEC = COM = IND) and ``P(c.imp) = PFIMP(c)*PHI``

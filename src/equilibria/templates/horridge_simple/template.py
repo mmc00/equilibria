@@ -23,7 +23,6 @@ from pydantic import Field
 from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.base import Block
 from equilibria.blocks.production import CESTree
-from equilibria.blocks.trade import AgentPrices
 from equilibria.core import Set
 from equilibria.core.period_model import PeriodModel
 from equilibria.core.recipe import Recipe
@@ -31,6 +30,7 @@ from equilibria.model import Model
 from equilibria.templates.base import ModelTemplate
 from equilibria.templates.horridge_simple.blocks import (
     Absorption,
+    AgentPrices,
     ExportDemand,
     FactorMarkets,
     GoodsMarkets,
@@ -143,14 +143,15 @@ class HorridgeSimple(ModelTemplate):
         kw: dict[str, Any] = {"values": cal.values, "start": cal.base}
 
         # Blocks in order:
-        # 1. CESTree: the production and demand tree (all composite prices and quantities)
-        # 2. SourcePrices: how dom and imp prices relate to tree prices
-        # 3. ExportDemand: export demand (a function of dom price)
-        # 4. GoodsMarkets: goods market clearing (demand = supply)
-        # 5. FactorMarkets: factor demand and use (XT(f,i) for each factor)
-        # 6. Absorption: final users' budgets (Cobb-Douglas)
-        # 7. NationalAccounts: GDP income and expenditure, trade balance
-        # 8. AgentPrices: price links (factor prices link to absorption numeraire)
+        # 1. CESTree: the production and demand tree (all composite prices and quantities
+        #    including leaf prices PA for each (CS, LOCUSR))
+        # 2. AgentPrices: PA(c,s,u) = P(c,s), no agent-specific markups
+        # 3. SourcePrices: how dom and imp prices relate to tree prices
+        # 4. ExportDemand: export demand (a function of dom price)
+        # 5. GoodsMarkets: goods market clearing (demand = supply)
+        # 6. FactorMarkets: factor demand and use (XT(f,i) for each factor)
+        # 7. Absorption: final users' budgets (Cobb-Douglas)
+        # 8. NationalAccounts: GDP income and expenditure, trade balance
         # 9. NumeraireExchangeRate: set the exchange rate numeraire to 1
         blocks = (
             CESTree(
@@ -165,26 +166,17 @@ class HorridgeSimple(ModelTemplate):
                 leaf_set="CS",
                 leaf_quantity="X",
                 leaf_alpha="alpha_cs",
-                leaf_price="P",
+                leaf_price="PA",
                 leaf_coef="one_cs",
                 **kw,
             ),
+            AgentPrices(**kw),
             SourcePrices(**kw),
             ExportDemand(**kw),
             GoodsMarkets(**kw),
             FactorMarkets(**kw),
             Absorption(**kw),
             NationalAccounts(**kw),
-            AgentPrices(
-                name="AgentPrices",
-                good_set="CS",
-                agent_set="LOCUSR",
-                agent_price="PA",
-                rate="RATE",
-                price="P",
-                cells="pa_cells",
-                **kw,
-            ),
             NumeraireExchangeRate(**kw),
         )
         for block in _overwritten(blocks, overwrite):
