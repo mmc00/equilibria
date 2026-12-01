@@ -1,50 +1,56 @@
-"""SIMPLE closures: test that fixed cells match cmf exogenous after swaps."""
+"""SIMPLE's closures in the levels model: which cells the period model fixes.
+
+The expected cells are typed from the cmf's meaning (``swap A = B``: A becomes
+exogenous, B endogenous), not built by the code under test."""
 
 from __future__ import annotations
 
-import pyomo.environ as pyo
+from typing import Any
+
 import pytest
 
-from equilibria.templates.horridge_simple.cmf import experiments, read_cmf, run_cmf
-from equilibria.templates.horridge_simple.data import load_simple
 from equilibria.templates.horridge_simple.template import HorridgeSimple
 
+INDS = ("agr", "min", "mnf", "rsd", "srv")
 
-@pytest.mark.parametrize(
-    "closure,dataset", [("fixcap", "horridge_simple"), ("mobcap", "horridge_simple")]
-)
-def test_period_model_fixes_cmf_exogenous_cells(closure: str, dataset: str) -> None:
-    """period_model fixes exactly the cells the cmf specifies as exogenous.
 
-    Uses the cmf as the source of truth for which cells are exogenous,
-    accounting for swaps (fixcap vs mobcap).
-    """
-    template = HorridgeSimple(dataset=dataset)
+@pytest.fixture(scope="module")
+def models() -> dict[str, Any]:
+    return {c: HorridgeSimple(closure=c).period_model() for c in ("fixcap", "mobcap")}
 
-    # Read a cmf for this closure
-    exps = experiments(dataset)
-    experiment = next(e for e in exps if closure in e.lower() or e == closure)
 
-    # Get the exogenous cells from the cmf
-    cmf_run = read_cmf(run_cmf(dataset, experiment), load_simple(dataset))
-    cmf_exogenous_cells = cmf_run.exogenous_cells
+def fixed(pm: Any, name: str, *index: str) -> bool:
+    comp = pm.find_component(name)
+    return bool((comp[index] if index else comp).fixed)
 
-    # Build period model with the cmf's exogenous cells
-    pm = template.period_model(exogenous_cells=cmf_exogenous_cells)
 
-    # Check that exactly these cells are fixed
-    fixed_cells = set()
-    for var in pm.component_objects(pyo.Var):
-        if var.is_indexed():
-            for idx in var:
-                if var[idx].is_fixed():
-                    fixed_cells.add(
-                        (var.name, *idx) if isinstance(idx, tuple) else (var.name, idx)
-                    )
-        else:
-            if var.is_fixed():
-                fixed_cells.add((var.name,))
+def test_fixcap_fixes_capital_by_industry(models: dict[str, Any]) -> None:
+    pm = models["fixcap"]
+    for i in INDS:
+        assert fixed(pm, "XT", "Capital", i)  # xfac(capital,i) exogenous
+        assert not fixed(pm, "FFAC", "Capital", i)  # ffac(capital,i) freed
+        assert fixed(pm, "FFAC", "Labor", i)
+        assert fixed(pm, "AFAC", "Capital", i) and fixed(pm, "AFAC", "Labor", i)
+    assert fixed(pm, "FFAC_I", "Capital") and not fixed(pm, "XFAC_I", "Capital")
+    assert fixed(pm, "XFAC_I", "Labor") and not fixed(pm, "FFAC_I", "Labor")
+    assert fixed(pm, "PHI")
 
-    assert fixed_cells == cmf_exogenous_cells, (
-        f"Fixed cells {fixed_cells} != cmf exogenous {cmf_exogenous_cells}"
-    )
+
+def test_mobcap_fixes_the_capital_total(models: dict[str, Any]) -> None:
+    pm = models["mobcap"]
+    for i in INDS:
+        assert not fixed(pm, "XT", "Capital", i)
+        assert fixed(pm, "FFAC", "Capital", i) and fixed(pm, "FFAC", "Labor", i)
+    for f in ("Capital", "Labor"):
+        assert fixed(pm, "XFAC_I", f) and not fixed(pm, "FFAC_I", f)
+    assert fixed(pm, "PHI")
+
+
+def test_labor_in_rsd_is_zero_data(models: dict[str, Any]) -> None:
+    """FACTOR(Labor, rsd) = 0: its quantity has no row and stays at 0, in both
+    closures; its price still has E_pfac's row."""
+    for pm in models.values():
+        assert fixed(pm, "XT", "Labor", "rsd")
+        assert pm.XT["Labor", "rsd"].value == 0
+        assert not fixed(pm, "PT", "Labor", "rsd")
+        assert not fixed(pm, "XT", "Labor", "srv")

@@ -42,7 +42,6 @@ def test_model_has_blocks(template) -> None:  # noqa: ANN001
         "FactorMarkets",
         "Absorption",
         "NationalAccounts",
-        "NumeraireExchangeRate",
     }
     assert expected_blocks == block_names
 

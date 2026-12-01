@@ -17,6 +17,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, cast
 
+import numpy as np
 import pyomo.environ as pyo
 from pydantic import Field
 
@@ -35,24 +36,73 @@ from equilibria.templates.horridge_simple.blocks import (
     FactorMarkets,
     GoodsMarkets,
     NationalAccounts,
-    NumeraireExchangeRate,
     SourcePrices,
 )
-from equilibria.templates.horridge_simple.calibration import calibrate
+from equilibria.templates.horridge_simple.calibration import TOP, calibrate
+from equilibria.templates.horridge_simple.cmf import closure_cells
 from equilibria.templates.horridge_simple.data import load_simple
 from equilibria.templates.horridge_simple.recipe import simple_static
 
-# the exogenous variables that a closure fixes (instruments: a shock changes them)
-INSTRUMENTS: tuple[str, ...] = (
-    "afac",
-    "ffac",
-    "fqexp",
-    "ftot",
-    "pfimp",
-    "phi",
-    "xfac_i",
-    "ffac_i",
-)
+# GEMPACK variable -> levels variable, for every variable a closure may fix;
+# the index is the same (xfac(f,i) is the tree's XT(f,i): node f, owner i)
+LEVELS: dict[str, str] = {
+    "afac": "AFAC",
+    "ffac": "FFAC",
+    "fqexp": "FQEXP",
+    "ftot": "FTOT",
+    "pfimp": "PFIMP",
+    "phi": "PHI",
+    "xfac_i": "XFAC_I",
+    "ffac_i": "FFAC_I",
+    "xfac": "XT",
+}
+# the instruments a shock may change (family backend)
+INSTRUMENTS: tuple[str, ...] = ("AFAC", "FFAC", "FQEXP", "FTOT", "PFIMP", "PHI")
+
+
+def fix_zero_data_cells(pm: Any, cal: Any) -> int:
+    """Fix the cells the TABLO's ID01 guards leave without economics, at their
+    base level (design, "Zero data"). Returns how many.
+
+    - ``X(c.s,u)`` with no leaf edge (``USE(c,s,u) = 0``): 0;
+    - ``XT(node,u)``, ``node`` not the top and a child of no parent for ``u``
+      (va and factors for final users, ``FACTOR = 0``, ``USE_S = 0``): 0;
+    - ``PT(node,u)``, ``node`` a parent of nothing for ``u`` and not a factor
+      price of an industry (``e_pfac``): 1;
+    - ``LAM(node,u)`` other than the factor-using shifters ``(f,i)`` that
+      ``e_lam`` ties to ``AFAC``: 1 (the tree's other shifters are not
+      SIMPLE's)."""
+    v, sets = cal.values, cal.sets
+    nodes, users, cs = sets["NODE"], sets["LOCUSR"], sets["CS"]
+    facs, inds = set(sets["FAC"]), set(sets["IND"])
+    is_child = np.asarray(v["alpha_t"]).any(axis=1)  # (node, owner)
+    has_child = np.asarray(v["alpha_t"]).any(axis=0) | np.asarray(v["alpha_cs"]).any(
+        axis=0
+    )  # (node, owner)
+    leaf_edge = np.asarray(v["alpha_cs"]).any(axis=1)  # (leaf, owner)
+    cells: list[tuple[str, tuple[str, str]]] = []
+    for k, node in enumerate(nodes):
+        for j, u in enumerate(users):
+            factor_cell = node in facs and u in inds
+            if node != TOP and not is_child[k, j]:
+                cells.append(("XT", (node, u)))
+            if not has_child[k, j] and not factor_cell:
+                cells.append(("PT", (node, u)))
+            if not factor_cell:
+                cells.append(("LAM", (node, u)))
+    for k, g in enumerate(cs):
+        for j, u in enumerate(users):
+            if not leaf_edge[k, j]:
+                cells.append(("X", (g, u)))
+    for name, index in cells:
+        cast("Any", pm.find_component(name))[index].fix()
+    return len(cells)
+
+
+def count_free_and_rows(pm: Any) -> tuple[int, int]:
+    free = sum(1 for v in pm.component_data_objects(pyo.Var) if not v.fixed)
+    rows = sum(1 for _ in pm.component_data_objects(pyo.Constraint, active=True))
+    return free, rows
 
 
 def _overwritten(blocks: Sequence[Block], overwrite: Sequence[Block]) -> list[Block]:
@@ -82,6 +132,10 @@ class HorridgeSimple(ModelTemplate):
     dataset: str = Field(
         default="horridge_simple",
         description="Data folder: horridge_simple, horridge_simple_d050, or horridge_simple_d100",
+    )
+    closure: Literal["fixcap", "mobcap"] = Field(
+        default="fixcap",
+        description="fixcap (industry capital fixed) or mobcap (capital mobile)",
     )
     backend: Literal["pyomo", "family"] = Field(
         default="pyomo",
@@ -152,7 +206,7 @@ class HorridgeSimple(ModelTemplate):
         # 6. FactorMarkets: factor demand and use (XT(f,i) for each factor)
         # 7. Absorption: final users' budgets (Cobb-Douglas)
         # 8. NationalAccounts: GDP income and expenditure, trade balance
-        # 9. NumeraireExchangeRate: set the exchange rate numeraire to 1
+        # PHI (the numeraire) is fixed by the closure: phi is exogenous
         blocks = (
             CESTree(
                 name="CESTree",
@@ -177,54 +231,31 @@ class HorridgeSimple(ModelTemplate):
             FactorMarkets(**kw),
             Absorption(**kw),
             NationalAccounts(**kw),
-            NumeraireExchangeRate(**kw),
         )
         for block in _overwritten(blocks, overwrite):
             model.add_block(block)
         return model
 
-    def period_model(
-        self,
-        overwrite: Sequence[Block] = (),
-        exogenous_cells: set[tuple[str, ...]]
-        | frozenset[tuple[str, ...]]
-        | None = None,
-    ) -> pyo.ConcreteModel:
-        """The single-period Pyomo model at the calibrated base, with exogenous
-        cells fixed.
-
-        Args:
-            exogenous_cells: set of (VAR_UPPER, index1, ...) tuples to fix.
-                If None, fixes all INSTRUMENTS. Raises if a cell is not found."""
+    def period_model(self, overwrite: Sequence[Block] = ()) -> pyo.ConcreteModel:
+        """The single-period Pyomo model at the calibrated base: the closure's
+        exogenous cells fixed (read from the dataset's ``run.cmf`` files of
+        ``closure``, through ``LEVELS``), then every cell that no row reads
+        (the ID01 guards: zero data, nodes an owner does not have) fixed at its
+        base. Raises unless the free cells and the rows are as many."""
+        cal = self.calibration()
         backend = PyomoBackend()
-        backend.build(self.create_model(overwrite=overwrite))
+        backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = backend.pyomo_model
         assert pm is not None  # PyomoBackend.build populates pyomo_model
-
-        if exogenous_cells is None:
-            # Legacy: fix all instruments (all cells of each variable)
-            for instr in INSTRUMENTS:
-                var_name = instr.upper()
-                comp = pm.find_component(var_name)
-                if comp is not None:
-                    cast("Any", comp).fix()
-        else:
-            # Fix specific cells
-            for cell in exogenous_cells:
-                var_name = cell[0]  # e.g., "AFAC"
-                indices = cell[1:]  # e.g., ("Labor", "srv")
-                comp = pm.find_component(var_name)
-                if comp is None:
-                    raise ValueError(
-                        f"Variable {var_name} not found in model for cell {cell}"
-                    )
-                if indices:
-                    # Indexed variable
-                    comp[indices].fix()
-                else:
-                    # Scalar
-                    comp.fix()
-
+        for var, index in closure_cells(self.dataset, self.closure):
+            if var not in LEVELS:
+                raise ValueError(f"exogenous {var}: no levels variable in LEVELS")
+            comp = cast("Any", pm.find_component(LEVELS[var]))
+            (comp[index] if index else comp).fix()
+        fix_zero_data_cells(pm, cal)
+        free, rows = count_free_and_rows(pm)
+        if free != rows:
+            raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
         return pm
 
     def build(

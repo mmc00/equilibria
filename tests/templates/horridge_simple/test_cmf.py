@@ -56,3 +56,85 @@ def test_unknown_closure_is_an_error(tmp_path) -> None:  # noqa: ANN001
     bad.write_text(text.replace("Exogenous      fqexp", "Exogenous      xexp"))
     with pytest.raises(ValueError, match="closure"):
         read_cmf(bad, data)
+
+
+# the 5-sector dataset's elements, typed from simdata.har (not from the reader)
+INDS = ("agr", "min", "mnf", "rsd", "srv")
+FACS = ("Capital", "Labor")
+COMMON = {
+    *(("afac", (f, i)) for f in FACS for i in INDS),
+    *(("fqexp", (c,)) for c in INDS),
+    *(("pfimp", (c,)) for c in INDS),
+    *(("ftot", (u,)) for u in ("Hou", "Gov", "Inv")),
+    ("phi", ()),
+}
+# mobcap: the TABMate closure as listed (afac ffac fqexp ftot pfimp phi xfac_i)
+MOBCAP = {
+    *COMMON,
+    *(("ffac", (f, i)) for f in FACS for i in INDS),
+    ("xfac_i", ("Capital",)),
+    ("xfac_i", ("Labor",)),
+}
+# fixcap: swap xfac("capital",IND) = ffac("capital",IND) fixes xfac(Capital,i)
+# and frees ffac(Capital,i); swap ffac_i("capital") = xfac_i("capital") fixes
+# ffac_i(Capital) and frees xfac_i(Capital)
+FIXCAP = {
+    *COMMON,
+    *(("ffac", ("Labor", i)) for i in INDS),
+    *(("xfac", ("Capital", i)) for i in INDS),
+    ("xfac_i", ("Labor",)),
+    ("ffac_i", ("Capital",)),
+}
+
+
+@pytest.mark.parametrize(
+    ("experiment", "expected"),
+    [("prod_mobcap", MOBCAP), ("mobcap", MOBCAP), ("prod_fixcap", FIXCAP),
+     ("fixcap", FIXCAP), ("tariff10", FIXCAP)],
+)  # fmt: skip
+def test_closure_cells_after_swaps(experiment: str, expected: set) -> None:
+    run = read_cmf(run_cmf(SMALL, experiment), load_simple(SMALL))
+    assert set(run.exogenous) == expected
+
+
+def test_swaps_move_the_capital_cells() -> None:
+    data = load_simple(SMALL)
+    fix = read_cmf(run_cmf(SMALL, "prod_fixcap"), data).exogenous
+    mob = read_cmf(run_cmf(SMALL, "prod_mobcap"), data).exogenous
+    for i in INDS:
+        assert ("xfac", ("Capital", i)) in fix and ("xfac", ("Capital", i)) not in mob
+        assert ("ffac", ("Capital", i)) in mob and ("ffac", ("Capital", i)) not in fix
+        assert ("ffac", ("Labor", i)) in fix and ("ffac", ("Labor", i)) in mob
+    assert ("ffac_i", ("Capital",)) in fix and ("ffac_i", ("Capital",)) not in mob
+    assert ("xfac_i", ("Capital",)) in mob and ("xfac_i", ("Capital",)) not in fix
+    assert ("xfac_i", ("Labor",)) in fix and ("xfac_i", ("Labor",)) in mob
+    assert len(fix) == len(mob) == 36
+
+
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_run_of_a_closure_has_the_same_cells(dataset: str) -> None:
+    data = load_simple(dataset)
+    by_closure: dict[str, set] = {}
+    for exp in experiments(dataset):
+        run = read_cmf(run_cmf(dataset, exp), data)
+        by_closure.setdefault(run.closure, set()).add(run.exogenous)
+    assert {k: len(v) for k, v in by_closure.items()} == {"fixcap": 1, "mobcap": 1}
+
+
+def test_swap_of_an_endogenous_cell_is_an_error(tmp_path) -> None:  # noqa: ANN001
+    data = load_simple(SMALL)
+    text = run_cmf(SMALL, "prod_fixcap").read_text()
+    bad = tmp_path / "bad.cmf"
+    # z is endogenous: it cannot leave the exogenous list
+    bad.write_text(text.replace('ffac("capital",IND);', "z(IND);"))
+    with pytest.raises(ValueError, match="not exogenous"):
+        read_cmf(bad, data)
+
+
+def test_shock_on_an_endogenous_cell_is_an_error(tmp_path) -> None:  # noqa: ANN001
+    data = load_simple(SMALL)
+    text = run_cmf(SMALL, "prod_mobcap").read_text()
+    bad = tmp_path / "bad.cmf"
+    bad.write_text(text.replace('afac("Labor", "srv")', 'xfac("Labor", "srv")'))
+    with pytest.raises(ValueError, match="endogenous"):
+        read_cmf(bad, data)
