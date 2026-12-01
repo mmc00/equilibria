@@ -1,15 +1,18 @@
 """Horridge and Pearson's SIMPLE (GEMPACK TABLO) as a levels template.
 
-The model is the system of 20 linearized equations (ADR-0013, CESTree) solved at
-levels with zero objective (Pyomo NLP) or as a leveled system (family backend).
-Base: calibrated point where zero profit is exact (prices 1). Check: perturbed
-to match GEMSIM's check period (a replication test). Shock: exercise's shocks applied.
+The model is the levels counterpart of SIMPLE's 20 linearised TABLO
+equations: levels equations (a ``CESTree`` and six model-specific blocks),
+solved as a square system with a zero objective on Pyomo (IPOPT). Base: the
+calibrated point, every price 1. Check: an unshocked replication, solved from
+the base (it stays there). Shock: the run's shocks applied, then solved;
+``xgdp`` is computed after it (a Divisia index, ``steps.divisia_xgdp``).
 
-Closures: fixcap (capital quantity fixed per industry) or mobcap (capital price
-adjustment; factor income conserved).
+Closures: fixcap (capital fixed by industry) or mobcap (total capital fixed,
+mobile across industries), read with the shocks from a GEMSIM ``run.cmf``.
 
-Data: one of the recorded GEMSIM runs (``data/horridge_simple*``) with cmf closure
-and shock; results in ``sl4dump.har`` (cumulative levels).
+Reference: each recorded GEMSIM run (``data/horridge_simple*``); its
+``sl4dump.har`` holds the cumulative percent changes of every TABLO variable
+(``delB``: the ordinary change), compared in ``parity.py``.
 """
 
 from __future__ import annotations
@@ -19,13 +22,12 @@ from typing import Any, Literal, cast
 
 import numpy as np
 import pyomo.environ as pyo
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.base import Block
 from equilibria.blocks.production import CESTree
 from equilibria.core import Set
-from equilibria.core.period_model import PeriodModel
 from equilibria.core.recipe import Recipe
 from equilibria.model import Model
 from equilibria.templates.base import ModelTemplate
@@ -56,8 +58,6 @@ LEVELS: dict[str, str] = {
     "ffac_i": "FFAC_I",
     "xfac": "XT",
 }
-# the instruments a shock may change (family backend)
-INSTRUMENTS: tuple[str, ...] = ("AFAC", "FFAC", "FQEXP", "FTOT", "PFIMP", "PHI")
 
 
 def fix_zero_data_cells(pm: Any, cal: Any) -> int:
@@ -156,10 +156,21 @@ class HorridgeSimple(ModelTemplate):
         default="fixcap",
         description="fixcap (industry capital fixed) or mobcap (capital mobile)",
     )
-    backend: Literal["pyomo", "family"] = Field(
+    backend: str = Field(
         default="pyomo",
-        description="pyomo, or family (JAX: the blocks' arrays, no Pyomo model)",
+        description="pyomo only: the family (JAX) backend is not ported yet",
     )
+
+    @field_validator("backend")
+    @classmethod
+    def _pyomo_only(cls, value: str) -> str:
+        if value != "pyomo":
+            raise ValueError(
+                f"backend {value!r}: SIMPLE runs on Pyomo only. The family (JAX) "
+                "backend is not there yet (port-to-jax): it would need the cmf "
+                "closure and the zero-data cells that period_model fixes."
+            )
+        return value
 
     def calibration(self) -> Any:  # Calibration dataclass
         return calibrate(load_simple(self.dataset))
@@ -278,28 +289,8 @@ class HorridgeSimple(ModelTemplate):
             raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
         return pm
 
-    def build(
-        self, periods: Sequence[str], overwrite: Sequence[Block] = ()
-    ) -> PeriodModel:
-        """A fresh model with ``periods``: Pyomo's (``ModelTemplate.build``) or,
-        on the family backend, the blocks' arrays, recorded anew on every call."""
-        if self.backend != "family":
-            return super().build(periods, overwrite)
-        from equilibria.family.generic_arrays import build_arrays
-        from equilibria.family.generic_periods import GenericFamilyPeriodModel
-
-        t = tuple(periods)
-        mp, backend, state = build_arrays(
-            self.create_model(overwrite=overwrite), INSTRUMENTS, t
-        )
-        return GenericFamilyPeriodModel(mp, backend, state, t)
-
     def default_recipe(self) -> Recipe:
         """The default recipe: base (calibrate), check (replicate), shock."""
-        if self.backend == "family":
-            from equilibria.solver.newton_family import newton_family
-
-            return simple_static(solver=newton_family())
         return simple_static()
 
 

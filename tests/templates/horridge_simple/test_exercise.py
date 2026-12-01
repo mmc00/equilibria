@@ -141,3 +141,8 @@ def test_a_uniform_ffac_shock_runs() -> None:
                   shock={"FFAC": {("Labor", i): 5.0 for i in inds}})  # fmt: skip
     codes = ex.run()
     assert codes["shock"]["code"] == "optimal"
+
+
+def test_the_family_backend_is_not_there_yet() -> None:
+    with pytest.raises(ValueError, match="port-to-jax"):
+        HorridgeSimple(backend="family")
