@@ -89,13 +89,20 @@ def run_gempack(dataset: str, gtapv7: Path, work: Path) -> dict:
     return out
 
 
-def run_equilibria(dataset: str, cache: Path, work: Path) -> dict:
+def run_equilibria(
+    dataset: str, cache: Path, work: Path, threads: int | None = None
+) -> dict:
     env = {
         **os.environ,
         # SuperLU (the measure script's default) runs out of memory on the 20x41
         "EQUILIBRIA_GTAP_TR_LINSOLVE": "mumps",
         "EQUILIBRIA_FAMILY_CACHE": str(cache),
     }
+    if (
+        threads is not None
+    ):  # MUMPS's OpenMP and the BLAS under it; GEMPACK keeps its own
+        for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            env[var] = str(threads)
     with tempfile.TemporaryDirectory(prefix="altax_eq_", dir=work) as tmp:
         t0 = time.perf_counter()
         p = subprocess.run(
@@ -152,6 +159,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dataset", default="gtap7_20x41")
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument(
+        "--eq-threads",
+        type=int,
+        default=None,
+        help="threads of equilibria's MUMPS/BLAS only (default: the environment's)",
+    )
     ap.add_argument("--gtapv7", type=Path, default=Path(r"C:\runGTAP375\gtapv7.exe"))
     ap.add_argument(
         "--out",
@@ -183,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             "cores": os.cpu_count(),
         },
         "omp_num_threads": os.environ.get("OMP_NUM_THREADS"),
+        "eq_threads": a.eq_threads,
         "gtapv7": str(a.gtapv7),
         "python": sys.version.split()[0],
     }
@@ -204,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "results.json").write_text(json.dumps(payload, indent=1))
 
     print(f"warm-up (not counted); cache {cache}", flush=True)
-    record(run_equilibria(a.dataset, cache, work), "warmup")
+    record(run_equilibria(a.dataset, cache, work, a.eq_threads), "warmup")
     if not runs[-1]["ok"]:
         return 1
     record(run_gempack(a.dataset, a.gtapv7, work), "warmup")
@@ -217,7 +231,9 @@ def main(argv: list[str] | None = None) -> int:
             if tool == "gempack":
                 record(run_gempack(a.dataset, a.gtapv7, work), f"round {i}")
             else:
-                record(run_equilibria(a.dataset, cache, work), f"round {i}")
+                record(
+                    run_equilibria(a.dataset, cache, work, a.eq_threads), f"round {i}"
+                )
 
     timed = [r for r in runs if r["label"] != "warmup"]
     g, e = _summary(timed, "gempack"), _summary(timed, "equilibria")
