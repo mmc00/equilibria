@@ -20,6 +20,8 @@ uv run pytest tests/templates/horridge_simple -q
 - The reference is linearized: GEMSIM gives percent changes accurate to about 6
   figures (3 to 4 in some d100 cells), not levels. Compare against our own
   `check` level times `(1 + x/100)`.
-- `xgdp` is a path-dependent Divisia index with no static levels form.
+- `xgdp` is a Divisia (chain) index weighted by current factor values (VGDP is
+  recomputed and FACTOR updated every step): its level is an integral over the
+  shock, not a Laspeyres row of the end point.
 - `xfac_i` as a quantity sum is exact only while every industry pays the same
   factor price (no `ffac(f,i)` shock).

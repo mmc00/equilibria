@@ -20,9 +20,13 @@ levels forms in this design (not template code) solves all 10 small-dataset runs
 and matches GEMSIM's `sl4dump.har` to **4.1e-6 percentage points or better** in
 every variable but `xgdp`, and `updated.har` to 2.3e-5 absolute on values of
 about 100. That is GEMSIM's own accuracy (its console: 6 figures; float32
-output). `xgdp` is a path-dependent Divisia index: no static levels formula
-reproduces it, a 16-step chained Tornqvist along the shock path does (1.6297184
-against 1.629718). Details in "Feasibility check".
+output). `xgdp` differed by 0.069 percentage points; the cause is that the
+scratch row for it (a Laspeyres sum) is not the levels counterpart of `E_xgdp`.
+`E_xgdp` defines a chain (Divisia) index weighted by current factor values; its
+level is the integral of that index over the single-shock equilibrium curve. A
+Tornqvist quadrature over K levels solves converges to GEMSIM (K = 32:
+1.6297181 against 1.6297177). Details in "Feasibility check" and
+"The xgdp gap: evidence".
 
 **Decisions for the maintainer** are at the end (open questions). The tolerance is
 not proposed here: it is set after Task 8 measures all 27 runs.
@@ -139,7 +143,7 @@ and one composite per commodity.
 | 15 | E_pB: `p(i,"imp") = pfimp(i) + phi` | `P(c.imp) = PFIMP(c)*PHI` | model-specific `SourcePrices` (`e_pimp`) | - |
 | 16 | E_pfac: `pfac(f,i) = ptot("hou") + ffac(f,i) + ffac_i(f)` | `PT(f,i) = PT(out,Hou)*FFAC(f,i)*FFAC_I(f)` (wages indexed to the household CPI) | model-specific `FactorMarkets` | - |
 | 17 | E_wgdpinc: `VGDP*wgdpinc = sum FACTOR*(pfac + xfac)` | `GDPINC = sum_f,i PT(f,i)*XT(f,i)` | model-specific `NationalAccounts` | - |
-| 18 | E_xgdp: `VGDP*xgdp = sum FACTOR*(xfac - afac)` | **no static levels form**: a Divisia index of effective factor inputs `XT(f,i)*LAM(f,i)` with moving value weights. See open question 1. | post-solve step (proposed), not a row | - |
+| 18 | E_xgdp: `VGDP*xgdp = sum FACTOR*(xfac - afac)` (VGDP a Formula recomputed every step, FACTOR updated by `pfac*xfac`) | `d ln XGDP = sum_f,i [PT(f,i)*XT(f,i)/GDPINC] * d ln(XT(f,i)*LAM(f,i))`: a Divisia (chain) index of effective factor inputs with current value weights. Its level is the integral over the equilibrium curve of the shock; no algebraic row of the end point equals it (Laspeyres, Paasche, Fisher on factors, value added or expenditure all miss, by 2e-4 to 7e-2 points). See open question 1. | post-solve step (Tornqvist quadrature over K levels solves), not a row | - |
 | 19 | E_wgdpexp: `VGDP*wgdpexp = sum_c [sum_l USE_S(c,l)*wtot(l) + USE(c,dom,exp)*(p+xexp) - SALES(c,imp)*(p+xdem)]` | `GDPEXP = sum_l WTOT(l) + sum_c P(c.dom)*XEXP(c) - sum_c P(c.imp)*XDEM(c.imp)` | model-specific `NationalAccounts` | - |
 | 20 | E_delB: `100*VGDP*delB = sum E*(p+xexp-wgdpinc) - sum M*(p+xdem-wgdpinc)` | `BTOGDP = (sum_c P(c.dom)*XEXP(c) - sum_c P(c.imp)*XDEM(c.imp))/GDPINC`; `delB = BTOGDP(shock) - BTOGDP(check)` | model-specific `NationalAccounts` | - |
 | - | (glue, no TABLO equation) | `PA(c.s,u) = (1 + RATE(c.s,u))*P(c.s)`, `RATE` fixed at 0 | shared `AgentPrices` | 0/1 cells where `USE > 0` |
@@ -301,10 +305,45 @@ with every levels form above, `PA = P` substituted, calibrated from `simdata.har
 | 10 small-dataset runs (prod, pfimp, fqexp, ftot x fixcap, mobcap; fixcap, mobcap, tariff10), all variables but xgdp, vs `sl4dump.har` | worst 4.1e-6 percentage points (prod_mobcap); 4.7e-7 to 4.1e-6 by run |
 | `updated.har` (prod_fixcap, ftot_mobcap, pfimp_fixcap): P*X, P*XEXP, PF*XF | max abs gap 2.3e-5 on values up to about 100 |
 | `delB` (ftot runs: -0.008260) | gap 1e-9 |
-| `xgdp`, prod_fixcap | GEMSIM 1.629718; Laspeyres 1.699161, Paasche 1.563230, Fisher 1.631173; chained Tornqvist over 16 solves along `AFAC = 0.9^t`: 1.6297184 |
-| `xgdp`, prod_mobcap | GEMSIM 1.635857; chained Tornqvist (16): 1.635859 |
+| `xgdp`, prod_fixcap | GEMSIM 1.629718; Laspeyres 1.699161, Paasche 1.563230, Fisher 1.631173; Tornqvist quadrature K = 2, 4, 8, 16, 32: 1.6297433, 1.6297243, 1.6297195, 1.6297184, 1.6297181 |
+| `xgdp`, prod_mobcap | GEMSIM 1.635857; quadrature K = 16, 32: 1.6358591, 1.6358580 (Richardson 1.6358576) |
 | `xgdp`, pfimp/fqexp/ftot runs | 0 on both sides (no factor or technology change) |
 | d050, d100 data | balanced to 7e-8 relative; SIGMA in {0, 1, 2} |
+
+## The xgdp gap: evidence
+
+The first scratch row for `xgdp` was the Laspeyres sum `XGDP = sum XF/AFAC`
+(1.699161 against GEMSIM's 1.629718, prod_fixcap). Before any explanation,
+four checks (scratchpad, prod_fixcap; same results on prod_mobcap):
+
+1. **The TABLO.** `E_xgdp: VGDP*xgdp = sum{i,IND, sum{f,FAC, FACTOR(f,i)*
+   [xfac(f,i)-afac(f,i)]}}`, with `Formula VGDP = sum{i,IND,VALADD(i)}`,
+   `VALADD(i) = sum{f,FAC,FACTOR(f,i)}` and `Update FACTOR(f,i) =
+   pfac(f,i)*xfac(f,i)`. Every pass recomputes VGDP from the updated FACTOR
+   (console: "Update of 'FACTOR'" after each of the 5 Gragg passes). So the
+   weights are current factor values: the differential of a Divisia index, not of
+   a Laspeyres sum (whose weights are base-price quantities).
+2. **GEMSIM's point in our levels rows.** All 230 rows evaluated at
+   `base*(1 + x/100)` from `sl4dump.har`: one row above 1e-4, the xgdp row
+   (-0.315); the next is 9.9e-7. Only the xgdp row is wrong.
+3. **Our point against GEMSIM and the TABLO.** Every other variable matches cell
+   by cell (worst 2.3e-6 points, `xexp(srv)`). An independent emulator of the
+   linear TABLO (equations written literally, coefficients updated each step,
+   Euler 8/16/32/64 + Richardson) reproduces every GEMSIM variable to 4.3e-5;
+   its xgdp converges 1.621379, 1.625545, 1.627631, 1.628674 -> 1.629718. With
+   the coefficients frozen at base it gives 1.659765: the updating of FACTOR and
+   VGDP is what defines the number.
+4. **A second solver.** Pyomo + IPOPT from the base and from a start jittered by
+   -20 % to +30 % land on the scipy solution to 1.1e-13 (Laspeyres xgdp
+   1.699161405 in all three): the levels solution is unique and solver-free.
+
+Cause: the scratch xgdp row was the wrong levels form. With one shock
+instrument the equilibrium is a curve in the shock size, so the Divisia level
+is a well-defined function of the shock (not of the step count: the emulator
+and the quadrature converge to GEMSIM's value); it is just not an algebraic
+function of the end point. The template computes it by quadrature over K
+solves along the shock (K = 32, about 1e-7), or leaves it out of parity
+(open question 1). Fisher (1.631173) is its second-order approximation.
 
 ## Alternatives considered
 
@@ -373,8 +412,7 @@ Each task is one PR-sized step with its own test, in order.
 ## Open questions for the maintainer
 
 1. **xgdp.** (a) a post-solve step that integrates the Divisia index along the
-   shock path (K extra solves, 16 measured to match to 6 figures; costly on
-   d100), (b) report a Fisher index and exclude xgdp from parity with that
+   shock (K extra solves, 32 measured to match to 6 figures; costly on d100), (b) report a Fisher index and exclude xgdp from parity with that
    reason, or (c) leave xgdp out. Recommendation: (b) by default, (a) as an
    opt-in check on the small dataset.
 2. **Tolerance**: after Task 8. Small-dataset scratch gap is 4.1e-6 percentage
