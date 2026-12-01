@@ -132,5 +132,5 @@ the template to 1e-9 points from the same data (d050 with Gragg 8-16-32 steps).
 The updated values get 2e-6 because GEMSIM's own are up to 1.14e-6 off the exact
 TABLO solution in three runs (the emulator's evidence), where the template's are
 within 6.8e-8. The measured gaps are in
-`specs/templates/horridge_simple/changes/simple-levels-template/measurement.md`.
+`specs/templates/horridge_simple/changes/archive/2026-12-01-simple-levels-template/measurement.md`.
 SIMPLE has no public door yet (ADR-0012): it has no closure class.

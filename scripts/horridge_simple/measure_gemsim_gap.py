@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = (
-    ROOT / "specs/templates/horridge_simple/changes/simple-levels-template/measurement.md"
+    ROOT / "specs/templates/horridge_simple/changes/archive/2026-12-01-simple-levels-template/measurement.md"
 )
 
 
