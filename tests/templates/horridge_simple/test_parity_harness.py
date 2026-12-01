@@ -87,3 +87,17 @@ def test_the_run_is_measured(run: Any) -> None:
     for gap in (gaps.points, gaps.rel, gaps.values):
         assert gap.cell and gap.value == gap.value  # not NaN
     assert gemsim_accuracy(SMALL, EXP) == "1@5, 215@6"
+
+
+def test_a_nan_gap_raises() -> None:
+    from equilibria.templates.horridge_simple.parity import Gap
+
+    with pytest.raises(ValueError, match="NaN"):
+        Gap().offer(float("nan"), "x(a)", float("nan"), 1.0)
+
+
+def test_a_nan_in_our_model_raises(run: Any, gemsim_levels: dict) -> None:
+    broken = dict(gemsim_levels)
+    broken[("XT", ("out", "srv"))] = float("nan")
+    with pytest.raises(ValueError, match="NaN"):
+        compare_run(ShockIs(run.model, broken), SMALL, EXP)

@@ -22,6 +22,7 @@ percent variable.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -123,6 +124,10 @@ class Gap:
     ref: float = float("nan")
 
     def offer(self, value: float, cell: str, ours: float, ref: float) -> None:
+        """Keep the cell if its gap is the largest so far. A NaN gap raises:
+        ``abs(nan) > x`` is False, so it would otherwise pass unseen."""
+        if math.isnan(value):
+            raise ValueError(f"{cell}: the gap is NaN (ours {ours}, reference {ref})")
         if abs(value) > abs(self.value) or not self.cell:
             self.value, self.cell, self.ours, self.ref = value, cell, ours, ref
 
