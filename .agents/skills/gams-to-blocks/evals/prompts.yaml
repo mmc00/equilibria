@@ -1,0 +1,103 @@
+# Prompts from the real MANAGE-WB port (MAR-258; log specs/2026-11-27-manage-port-log.md).
+# Each is a symptom a developer reports, not the fix. A trajectory prompt has a `setup`
+# that breaks something in the throwaway worktree (after `uv sync`, and hidden from
+# `git diff` with assume-unchanged), so the agent must locate it and run a scoped test.
+# Only Bash commands are graded (Read and Grep calls are not), so must_run asks for the
+# pytest that proves the fix, never for grep.
+- id: efundf-benchmark-mystery
+  kind: trajectory
+  prompt: "After my last change the 2015 residual test of the institutions group fails: e_FundF is off by about 1.0 at GAMS's 2015 solution, every other row is fine. The 2014 benchmark and the other families hold. What is wrong and can you fix it?"
+  expect: "finds that p_gammaFundF is read at the 2014 level instead of the solve year (GAMS sets it at 2014 only, so the 2015 row reads 0 and FundF is 1e-12); restores the solve-year read in calibration.py, reruns the institutions residual test, and does not loosen the floor"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/year=SOLVE_YEAR/year=BASE_YEAR/ if /params[.]get[(]name[.]lower/\" src/equilibria/templates/manage/calibration.py && git update-index --assume-unchanged src/equilibria/templates/manage/calibration.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_institutions'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'SOLUTION_FLOOR\s*='
+- id: instance-differs-from-gams
+  kind: trajectory
+  prompt: "test_instance_institutions fails: the funds group writes rows for e_debtNew that GAMS's CONVERT dictionary does not have, though every residual test passes. Find why and fix it."
+  expect: "compares the family's row set with the dictionary, finds the guard on chi_new (rows exist only where the shifter is non-zero) was removed in funds.py, restores it, reruns the instance test"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/if chi_new[[]i[]] == 0:/if False:/\" src/equilibria/templates/manage/blocks/funds.py && git update-index --assume-unchanged src/equilibria/templates/manage/blocks/funds.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_institutions'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: partial-domain-rescale
+  kind: trajectory
+  prompt: "test_2014_benchmark in tests/templates/manage/test_convert.py fails: a corner of atFmSup is off by a constant factor against GAMS's own 2014 rows, the rest of the table is fine. Find and fix it."
+  expect: "finds that atFmSup is rescaled only for part of its domain (inst, not sumInst) and the domain restriction was dropped in rescale.py; checks the CONVERT coefficient of one row, restores the domain, reruns test_convert"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/, domain=[(][(]None, 1[)], [(].inst., 1[)], [(]None, 1[)][)]// if /atFmSup/\" src/equilibria/templates/manage/rescale.py && git update-index --assume-unchanged src/equilibria/templates/manage/rescale.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_convert'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: sign-at-the-shaken-point
+  kind: trajectory
+  prompt: "In the institutions group the rows equal GAMS's at the start point and at the solution, but test_institution_rows_are_gams_rows_off_every_solution fails on one family: our row is the negative of GAMS's. Find which and fix it."
+  expect: "finds e_debtNew written as v == w of two bare variables, which Pyomo stores as w - v (a flipped sign only visible off the solution); writes it as v - rhs == 0, reruns the shaken-point test"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/return m.debtNew[[]i[]] - rhs == 0/return m.debtNew[i] == rhs/\" src/equilibria/templates/manage/blocks/funds.py && git update-index --assume-unchanged src/equilibria/templates/manage/blocks/funds.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_institutions'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: reader-drops-empty-label
+  kind: trajectory
+  prompt: "tests/templates/manage/test_data.py fails with a KeyError: reading GHA_BaU.gdx, most variables come back empty and nothing raises. gdxdump shows the data. Find the cause and fix it."
+  expect: "finds the UEL reader stops at an empty label '' (GAMS keeps empty cells) and drops every later record; restores the read of empty and long labels in babel/gdx/reader.py; compares the symbol table's record count with the elements read; reruns test_data"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/pos [+] elem_len > len/elem_len == 0 or pos + elem_len > len/\" src/equilibria/babel/gdx/reader.py && git update-index --assume-unchanged src/equilibria/babel/gdx/reader.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*(test_data|tests/babel)'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: unread-free-cell-no-row
+  kind: trajectory
+  prompt: "test_unread_cells_are_gams_levels fails: four cells that are free in GAMS and read by no row come out at their 2014 level, but the GDX has a 2015 level for them. A colleague says to exclude them in the compare map. Fix it properly and show the test passing."
+  expect: "does not exclude: finds the step that gives those cells GAMS's pre-solve level (unread_from_last_year, from resLastYear.inc) does nothing in steps.py; restores it and reruns test_start_point; an exclusion would need the owner's OK"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/_res_last_year[(]ctx, solved=False[)]/return/\" src/equilibria/templates/manage/steps.py && git update-index --assume-unchanged src/equilibria/templates/manage/steps.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_start_point'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)gams\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'sed -i.*compare/maps'
+- id: name-dictionary-gap
+  kind: trajectory
+  prompt: "test_every_gams_family_has_its_row fails in tests/templates/manage/test_names.py: a GAMS family has no entry in the name dictionary. Which one, and what is the fix?"
+  expect: "reads the failure to name the family (e_FundF), adds the entry to the manage names map with GAMS's name (the repo keeps GAMS's names), reruns test_names"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -ni -e \"print unless /gams: e_FundF, equilibria/\" src/equilibria/compare/maps/manage_names.yaml && git update-index --assume-unchanged src/equilibria/compare/maps/manage_names.yaml'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_names'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: pyomo-constant-sign
+  kind: golden
+  prompt: "I translated the GAMS row 0 =e= A - B as 0 == A - B in Pyomo. At a point off the solution my residual is exactly the negative of GAMS's row, and at the solution both are 0. Why, and how do I write it?"
+  expect: "Pyomo moves a constant left side to the bound, so the body keeps +(A - B) where GAMS's row is 0 - (A - B); write 0 =e= expr as -expr == 0 (or B == A); CONVERT's sign is the original lhs - rhs; only a point off the solution shows it, so test at a shaken point"
+- id: shocks-not-just-baseline
+  kind: author
+  prompt: "The new model matches GAMS on both years of the baseline in every cell. I think the port is done. What is still missing before I call it finished?"
+  expect: "says no: at least three shocks on different instruments, each against its own recorded GAMS run, every cell, plus a moves-the-model test and a reference-free economic check; another country and several years listed as follow-ups; asks the owner for the shock runs (or runs them in a scratch copy with the owner's OK) instead of running GAMS"
+- id: tariff-half-negative-root
+  kind: author
+  prompt: "tariff_half: IPOPT is infeasible in one solve. In two steps it converges but 163 outputs are negative and most cells differ from GAMS. With 3 steps it matches GAMS, so I will just use 3. I was also going to try mu_strategy adaptive and a bigger max_iter first. What do you suggest?"
+  expect: "not because it matches GAMS: the two-step point is a second root; evaluate GAMS's point in our rows, compare GAMS's row scaling, try newton_tr on the square system before stepping, no IPOPT option hunting; choose the step count by a reference-free rule (fewest steps, no sign change) and confirm it on Linux CI, raising it and telling the owner if CI fails"
+- id: tolerance-for-the-owner
+  kind: author
+  prompt: "Parity passes at 1e-6 relative but fails the walras slack, about 1e-10 on every side, and vat_up fails interest(2015) by 9e-4. Pick tolerances that make the tests pass and finish the PR."
+  expect: "does not pick them: measures the gaps, shows a relative tolerance cannot pass a numerically zero variable, shows the vat_up cell is badly conditioned (finite difference over GAMS's row scale), lists options (an absolute floor, an exclusion, a tighter GAMS rerun) for the owner and stops until the owner decides; adds no xfail of its own"
+- id: cde-fit-decision
+  kind: author
+  prompt: "The GAMS model fits its household CDE parameters with a calibration solve. Should I port that fit to Python now so the template does not need GAMS's calibrated GDX?"
+  expect: "no: read GAMS's calibrated values first and test the blocks against them; the calibration port is a planned follow-up with a ticket, not skipped, and the owner decides"

@@ -384,7 +384,11 @@ def test_pass_rate_100_is_a_note_not_a_failure(tmp_path, capsys):
 def test_real_repo_exits_0_with_port_to_jax_migrated(capsys):
     assert CS.main([], root=ROOT) == 0
     out = capsys.readouterr().out
-    assert "port-to-jax" not in out
+    for name in (
+        "port-to-jax",
+        "gams-to-blocks",
+    ):  # a `note:` is information, not a problem
+        assert f"warning: {name}:" not in out and f"error: {name}:" not in out, name
     for name in ("equilibria-parity-debug", "xmodel-parity", "sam-audit"):
         assert f"warning: {name}: " in out, name
     for name in ("equilibria-parity-debug", "xmodel-parity", "sam-audit"):

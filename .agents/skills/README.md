@@ -4,6 +4,7 @@ Skills in the open Agent Skills format (`<name>/SKILL.md`), for any coding agent
 
 | Skill | Use when |
 |---|---|
+| [gams-to-blocks](gams-to-blocks/SKILL.md) | building an original GAMS model as a blocks template on Pyomo, or a blocks port does not match its GAMS run |
 | [port-to-jax](port-to-jax/SKILL.md) | moving a model to the JAX (family) backend, or a family run of a non-GTAP template fails |
 
 To add one: create `.agents/skills/<name>/SKILL.md`, link it with `ln -s ../../.agents/skills/<name> .claude/skills/<name>`, add a `!/.claude/skills/<name>` line to `.gitignore`, and list it here.

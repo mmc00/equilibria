@@ -2,7 +2,7 @@
 
 ## Goal
 
-Take an equilibria CGE model (a blocks template, or an original GAMS/GEMPACK model, via stretch 1) that is not GTAP and make it run on the
+Take an equilibria CGE model (a blocks template, or an original GAMS/GEMPACK model, first built by the `gams-to-blocks` skill, stretch 1) that is not GTAP and make it run on the
 JAX "family" backend with no Pyomo model, matching its GAMS or GEMPACK reference at a
 tolerance the model owner sets after measuring. The skill also rescues a family run of
 such a template that fails, is not square, or drifts from its reference. It reuses the
@@ -54,4 +54,4 @@ generic pieces that already exist (`build_arrays`, `GenericFamilyPeriodModel`,
 Claude Code, measured with Sonnet (`uv run python scripts/dev/run_skill_evals.py port-to-jax --agent claude --ablation`).
 The skill is plain Markdown in the open Agent Skills format, so Codex reads it too; it has not been measured there.
 
-The description keeps the old skill's trigger on an original GAMS/GEMPACK model: stretch 1 (original code to blocks) is still in the body, marked pending, and sends the agent to the parity skills until the GTAP dynamic port fills it.
+Stretch 1 (original code to blocks) is the `gams-to-blocks` skill; this skill's description keeps the trigger on an original GAMS/GEMPACK model and its body sends the agent there before the JAX steps.
