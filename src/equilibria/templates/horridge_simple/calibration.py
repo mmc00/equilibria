@@ -109,6 +109,7 @@ def calibrate(
         "WTOT": costs[ni:].copy(),
         "FTOT": costs[ni:] / vgdp,
         "GDPINC": vgdp,
+        "XGDP": vgdp,
         "GDPEXP": float(costs[ni:].sum()) + exp_v - imp_v,
         "BTOGDP": (exp_v - imp_v) / vgdp,
         "XFAC_I": data.factor.sum(axis=1),

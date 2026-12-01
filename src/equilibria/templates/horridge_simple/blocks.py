@@ -212,6 +212,9 @@ class NationalAccounts(LevelBlock):
         self.var(variables, "GDPINC", (), ())
         self.var(variables, "GDPEXP", (), ())
         self.var(variables, "BTOGDP", (), (), lower=float("-inf"))
+        # E_xgdp has no row: XGDP is the Divisia index the ``divisia_xgdp``
+        # step computes after the solve (design Decision 1); fixed here
+        self.var(variables, "XGDP", (), ())
 
         def exports(m: Any) -> Any:
             return sum(m.P[leaf(c, "dom")] * m.XEXP[c] for c in coms)

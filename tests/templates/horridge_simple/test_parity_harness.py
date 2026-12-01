@@ -55,15 +55,15 @@ def gemsim_levels(run: Any) -> dict[tuple[str, tuple], float]:
 
 
 def test_every_cell_is_compared_or_excluded(run: Any) -> None:
-    """265 cells in the 24 mapped variables; 42 have a zero base: 30 x and 9
+    """266 cells in the 25 mapped variables; 42 have a zero base: 30 x and 9
     xcomp with USE = 0, xfac(Labor,rsd), xexp(rsd), xdem(rsd,imp)."""
     gaps = compare_run(run.model, SMALL, EXP)
-    assert gaps.compared + gaps.excluded == 265
+    assert gaps.compared + gaps.excluded == 266
     assert gaps.excluded == 42
     assert {k: v[3] for k, v in gaps.by_var.items() if v[3]} == {
         "x": 30, "xcomp": 9, "xfac": 1, "xexp": 1, "xdem": 1,
     }  # fmt: skip
-    assert set(gaps.pending) == {"xgdp"}
+    assert not gaps.pending
 
 
 def test_gemsim_against_itself_has_no_gap(run: Any, gemsim_levels: dict) -> None:

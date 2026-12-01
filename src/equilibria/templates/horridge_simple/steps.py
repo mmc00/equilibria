@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+
+import numpy as np
 
 from equilibria.core.recipe import StepContext
 
@@ -22,6 +24,9 @@ def apply_shock(ctx: StepContext) -> None:
         raise ValueError(f"shock in {period!r}: no prior period to shock from")
     prior = ctx.prior.name
     exo = m.exogenous()
+    post = sorted(set(ctx.shock) & POST_SOLVE)
+    if post:
+        raise ValueError(f"shock on {post}: computed after the solve, not a shock")
     targets: dict[tuple[str, tuple], float] = {}
     for name, pcts in ctx.shock.items():
         cells = {key for n, key in exo if n == name}
@@ -43,3 +48,88 @@ def apply_shock(ctx: StepContext) -> None:
         raise ValueError(f"shock in {period!r} changes nothing: {dict(ctx.shock)}")
     for (name, key), pct in targets.items():
         m.fix(name, key, period, m.value(name, key, prior) * (1.0 + pct / 100.0))
+
+
+# variables a step computes after the solve: no row, never shocked
+POST_SOLVE: frozenset[str] = frozenset({"XGDP"})
+
+
+def shocked_cells(ctx: StepContext) -> dict[tuple[str, tuple], tuple[float, float]]:
+    """``{(name, index): (prior level, level)}`` of every fixed cell the
+    period changes from its prior."""
+    m, period = ctx.model, ctx.period.name
+    assert ctx.prior is not None
+    out = {}
+    for name, key in m.exogenous():
+        a, b = m.value(name, key, ctx.prior.name), m.value(name, key, period)
+        if a != b:
+            out[(name, key)] = (a, b)
+    return out
+
+
+def solve_along(
+    ctx: StepContext, points: int, record: Callable[[float], None]
+) -> list[str]:
+    """Solve the period at ``t = (points-1)/points, ..., 1/points`` of its
+    shock (each shocked cell at ``prior * (level/prior)**t``, the equal-ratio
+    path GEMSIM's steps follow), each from the one before, calling
+    ``record(t)`` after each solve; then put the period back at its own
+    solution (``t = 1``). Returns the solver codes."""
+    m, period = ctx.model, ctx.period.name
+    solver = ctx.recipe.plan(ctx.period).solver
+    assert solver is not None
+    cells = shocked_cells(ctx)
+    saved = {name: m.values(name, period) for name in m.var_names()}
+    codes = []
+    try:
+        for k in range(points - 1, 0, -1):
+            t = k / points
+            for (name, key), (a, b) in cells.items():
+                m.fix(name, key, period, a * (b / a) ** t)
+            codes.append(solver(m))
+            record(t)
+    finally:
+        for name, levels in saved.items():
+            m.set_values(name, period, levels)
+        for (name, key), (_, b) in cells.items():
+            m.fix(name, key, period, b)
+    return codes
+
+
+def divisia_xgdp(points: int = 32) -> Callable[[StepContext], None]:
+    """``XGDP`` in the period: E_xgdp's Divisia index of effective factor
+    inputs ``XT(f,i)*LAM(f,i)`` (``xfac - afac``) with current value weights
+    ``PT*XT/sum PT*XT`` (``FACTOR/VGDP``), chained (Tornqvist: the mean of the
+    two ends' weights) over ``points`` equal-ratio steps of the shock, from
+    the prior period (design Decision 1). Cells with no factor (base 0) have
+    no weight. Raises if a point along the path does not solve."""
+
+    def step(ctx: StepContext) -> None:
+        m, period = ctx.model, ctx.period.name
+        if ctx.status != "optimal" or ctx.prior is None:
+            return
+        prior = ctx.prior.name
+        # the factor cells (f, i): AFAC's index, with a factor in the data
+        cells = [k for k in m.values("AFAC", "base") if m.value("XT", k, "base")]
+
+        def state(p: str) -> tuple[np.ndarray, np.ndarray]:
+            xt, pt, lam = m.values("XT", p), m.values("PT", p), m.values("LAM", p)
+            q = np.array([xt[c] * lam[c] for c in cells])
+            v = np.array([pt[c] * xt[c] for c in cells])
+            return q, v / v.sum()
+
+        states = [state(period)]  # t = 1, then down to t = 1/points
+        codes = solve_along(ctx, points, lambda _t: states.append(state(period)))
+        bad = [c for c in codes if c != "optimal"]
+        if bad:
+            raise RuntimeError(f"xgdp: {len(bad)} of {len(codes)} path points failed")
+        states.append(state(prior))  # t = 0
+        states.reverse()
+        log_index = sum(
+            float(0.5 * (w0 + w1) @ np.log(q1 / q0))
+            for (q0, w0), (q1, w1) in zip(states[:-1], states[1:], strict=True)
+        )
+        m.fix("XGDP", (), period, m.value("XGDP", (), prior) * float(np.exp(log_index)))
+
+    step.__name__ = "divisia_xgdp"
+    return step

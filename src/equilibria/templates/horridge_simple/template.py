@@ -272,6 +272,7 @@ class HorridgeSimple(ModelTemplate):
             comp = cast("Any", pm.find_component(LEVELS[var]))
             (comp[index] if index else comp).fix()
         fix_zero_data_cells(pm, cal)
+        pm.find_component("XGDP").fix()  # computed after the solve, no row
         free, rows = count_free_and_rows(pm)
         if free != rows:
             raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")

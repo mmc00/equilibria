@@ -11,6 +11,7 @@ import pytest
 
 from equilibria.core.exercise import Exercise
 from equilibria.templates.horridge_simple.recipe import simple_static
+from equilibria.templates.horridge_simple.steps import POST_SOLVE
 from equilibria.templates.horridge_simple.template import HorridgeSimple, run_exercise
 
 PERIODS = ("base", "check", "shock")
@@ -62,7 +63,7 @@ def test_check_solves_in_zero_iterations(prod_fixcap) -> None:  # noqa: ANN001
     ex, iterations = prod_fixcap
     assert ex.codes["check"]["code"] == "optimal"
     assert ex.codes["shock"]["code"] == "optimal"
-    check, shock = iterations
+    check, shock = iterations[:2]  # then the xgdp path's solves
     assert check["inf_pr0"] < 1e-12
     assert check["step"] < 1e-12
     assert check["n"] <= 1
@@ -85,7 +86,7 @@ def test_shock_changes_only_the_shock_period(prod_fixcap) -> None:  # noqa: ANN0
         assert m.value("AFAC", ("Labor", "srv"), p) == 1.0
     assert m.value("AFAC", ("Labor", "srv"), "shock") == pytest.approx(0.9, 1e-15)
     for name, key in m.exogenous():
-        if (name, key) == ("AFAC", ("Labor", "srv")):
+        if (name, key) == ("AFAC", ("Labor", "srv")) or name in POST_SOLVE:
             continue
         base = m.value(name, key, "base")
         assert [m.value(name, key, p) for p in PERIODS] == [base] * 3, (name, key)

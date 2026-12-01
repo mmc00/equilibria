@@ -19,7 +19,7 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     "X": ("CS", "LOCUSR"), "PA": ("CS", "LOCUSR"), "RATE": ("CS", "LOCUSR"),
     "P": ("CS",), "XDEM": ("CS",), "XEXP": ("COM",), "FQEXP": ("COM",),
     "PHI": (), "PFIMP": ("COM",), "WTOT": ("LOCFIN",), "FTOT": ("LOCFIN",),
-    "GDPINC": (), "GDPEXP": (), "BTOGDP": (), "XFAC_I": ("FAC",),
+    "GDPINC": (), "GDPEXP": (), "BTOGDP": (), "XGDP": (), "XFAC_I": ("FAC",),
     "FFAC_I": ("FAC",), "FFAC": ("FAC", "IND"), "AFAC": ("FAC", "IND"),
 }  # fmt: skip
 

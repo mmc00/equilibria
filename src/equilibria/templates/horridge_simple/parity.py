@@ -14,8 +14,10 @@ It lives here, not in ``compare/maps/*_names.yaml``: the names dictionary
 TABLO variables into one (``z``, ``xtot``, ``xfac`` and ``xcomp`` are all
 ``XT``).
 
-``xgdp`` is a Divisia index with no levels row (design, Decision 1): it is
-Task 9 and is reported as pending.
+``xgdp`` is a Divisia index with no levels row (design, Decision 1): ``XGDP``
+is computed after the shock's solve by the ``divisia_xgdp`` step (a
+Tornqvist chain over 32 levels solves along the shock) and compared as any
+percent variable.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ from equilibria.templates.horridge_simple.data import load_simple
 # TABLO variable -> (levels variable, levels index template, kind)
 VARIABLES: dict[str, tuple[str, tuple[str, ...], str]] = {
     "delb": ("BTOGDP", (), "change"),
+    "xgdp": ("XGDP", (), "pct"),
     "wgdpinc": ("GDPINC", (), "pct"),
     "wgdpexp": ("GDPEXP", (), "pct"),
     "phi": ("PHI", (), "pct"),
@@ -59,7 +62,7 @@ VARIABLES: dict[str, tuple[str, tuple[str, ...], str]] = {
     "xcomp": ("XT", ("{0}", "{1}"), "pct"),
     "x": ("X", ("{0}.{1}", "{2}"), "pct"),
 }
-PENDING: dict[str, str] = {"xgdp": "Divisia index, Task 9 (design Decision 1)"}
+PENDING: dict[str, str] = {}  # TABLO variables not compared yet, with why
 
 
 def levels_index(template: tuple[str, ...], index: tuple[str, ...]) -> tuple:
