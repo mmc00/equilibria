@@ -184,30 +184,47 @@ class HorridgeSimple(ModelTemplate):
         return model
 
     def period_model(
-        self, overwrite: Sequence[Block] = (), exogenous: list[str] | None = None
+        self,
+        overwrite: Sequence[Block] = (),
+        exogenous_cells: set[tuple[str, ...]]
+        | frozenset[tuple[str, ...]]
+        | None = None,
     ) -> pyo.ConcreteModel:
         """The single-period Pyomo model at the calibrated base, with exogenous
-        variables fixed.
+        cells fixed.
 
         Args:
-            exogenous: list of lowercase variable names to fix (from the cmf closure).
-                If None, fixes all INSTRUMENTS. Raises if a variable is not found."""
+            exogenous_cells: set of (VAR_UPPER, index1, ...) tuples to fix.
+                If None, fixes all INSTRUMENTS. Raises if a cell is not found."""
         backend = PyomoBackend()
         backend.build(self.create_model(overwrite=overwrite))
         pm = backend.pyomo_model
         assert pm is not None  # PyomoBackend.build populates pyomo_model
 
-        to_fix = exogenous or list(INSTRUMENTS)
-        for instr in to_fix:
-            # Pyomo variables are uppercase; lowercase instrument names come from cmf
-            var_name = instr.upper()
-            comp = pm.find_component(var_name)
-            if comp is None:
-                raise ValueError(
-                    f"Instrument {instr!r} (Pyomo: {var_name}) not found in model. "
-                    f"Available variables: {sorted(pm.component_map(pyo.Var).keys())[:10]}..."
-                )
-            cast("Any", comp).fix()
+        if exogenous_cells is None:
+            # Legacy: fix all instruments (all cells of each variable)
+            for instr in INSTRUMENTS:
+                var_name = instr.upper()
+                comp = pm.find_component(var_name)
+                if comp is not None:
+                    cast("Any", comp).fix()
+        else:
+            # Fix specific cells
+            for cell in exogenous_cells:
+                var_name = cell[0]  # e.g., "AFAC"
+                indices = cell[1:]  # e.g., ("Labor", "srv")
+                comp = pm.find_component(var_name)
+                if comp is None:
+                    raise ValueError(
+                        f"Variable {var_name} not found in model for cell {cell}"
+                    )
+                if indices:
+                    # Indexed variable
+                    comp[indices].fix()
+                else:
+                    # Scalar
+                    comp.fix()
+
         return pm
 
     def build(

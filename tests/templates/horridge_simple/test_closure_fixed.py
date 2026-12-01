@@ -1,62 +1,50 @@
-"""SIMPLE closures: test that fixed variables match cmf exogenous for fixcap/mobcap."""
+"""SIMPLE closures: test that fixed cells match cmf exogenous after swaps."""
 
 from __future__ import annotations
 
 import pyomo.environ as pyo
 import pytest
 
+from equilibria.templates.horridge_simple.cmf import experiments, read_cmf, run_cmf
+from equilibria.templates.horridge_simple.data import load_simple
 from equilibria.templates.horridge_simple.template import HorridgeSimple
 
 
-@pytest.fixture(params=["fixcap", "mobcap"])
-def closure(request):  # noqa: ANN001, ANN201
-    """Test both closures."""
-    return request.param
+@pytest.mark.parametrize(
+    "closure,dataset", [("fixcap", "horridge_simple"), ("mobcap", "horridge_simple")]
+)
+def test_period_model_fixes_cmf_exogenous_cells(closure: str, dataset: str) -> None:
+    """period_model fixes exactly the cells the cmf specifies as exogenous.
 
-
-def test_fixed_set_matches_closure(closure) -> None:  # noqa: ANN001
-    """The period model fixes the right variables for each closure.
-
-    - fixcap: capital quantity is fixed per sector (xfac_i, ffac_i exogenous)
-    - mobcap: capital can move between sectors (only xfac_i exogenous)
+    Uses the cmf as the source of truth for which cells are exogenous,
+    accounting for swaps (fixcap vs mobcap).
     """
-    dataset = "horridge_simple"
     template = HorridgeSimple(dataset=dataset)
 
-    # Determine which variables should be fixed for this closure
-    if closure == "fixcap":
-        # In fixcap: capital is fixed, so both xfac_i and ffac_i are exogenous
-        exogenous_list = [
-            "afac",
-            "ffac",
-            "fqexp",
-            "ftot",
-            "pfimp",
-            "phi",
-            "xfac_i",
-            "ffac_i",
-        ]
-    else:  # mobcap
-        # In mobcap: capital can move, so only xfac_i is exogenous
-        exogenous_list = ["afac", "ffac", "fqexp", "ftot", "pfimp", "phi", "xfac_i"]
+    # Read a cmf for this closure
+    exps = experiments(dataset)
+    experiment = next(e for e in exps if closure in e.lower() or e == closure)
 
-    # Build the period model with the closure's exogenous list
-    pm = template.period_model(exogenous=exogenous_list)
+    # Get the exogenous cells from the cmf
+    cmf_run = read_cmf(run_cmf(dataset, experiment), load_simple(dataset))
+    cmf_exogenous_cells = cmf_run.exogenous_cells
 
-    # Verify exactly these variables (uppercase for Pyomo) are fixed
-    # Collect all fixed scalar variables
-    fixed_vars = set()
+    # Build period model with the cmf's exogenous cells
+    pm = template.period_model(exogenous_cells=cmf_exogenous_cells)
+
+    # Check that exactly these cells are fixed
+    fixed_cells = set()
     for var in pm.component_objects(pyo.Var):
         if var.is_indexed():
-            # Check if all data objects are fixed
-            if all(var[idx].is_fixed() for idx in var):
-                fixed_vars.add(var.name)
+            for idx in var:
+                if var[idx].is_fixed():
+                    fixed_cells.add(
+                        (var.name, *idx) if isinstance(idx, tuple) else (var.name, idx)
+                    )
         else:
-            # Scalar variable
             if var.is_fixed():
-                fixed_vars.add(var.name)
+                fixed_cells.add((var.name,))
 
-    expected_fixed = {e.upper() for e in exogenous_list}
-    assert fixed_vars == expected_fixed, (
-        f"Closure {closure}: fixed vars {fixed_vars} != expected {expected_fixed}"
+    assert fixed_cells == cmf_exogenous_cells, (
+        f"Fixed cells {fixed_cells} != cmf exogenous {cmf_exogenous_cells}"
     )
