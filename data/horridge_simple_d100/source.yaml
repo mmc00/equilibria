@@ -1,0 +1,21 @@
+kind: model
+model: horridge_simple_d100
+source: 'Horridge and Pearson''s SIMPLE (tpmh0103 archive, sizetest/): simple.tab
+  and hugeD100.har unchanged (the sizetest simple.tab differs from simple.tab of the
+  main folder only in the data-balance assertion tolerance, 0.09 instead of 0.001).
+  The <shock>_<closure>.cmf files are written in this repo by data/horridge_shocks/tools/make_cmf.py
+  from Horridge''s fixcap.cmf and mobcap.cmf, with start with mmnz = 4000000 as in
+  sizetest/simpleh.cmf (MAR-274).'
+outputs:
+  fqexp_fixcap.cmf: df37aa834ae1b8902fecdabdda021a26c631016c6beaf22b2d3dda55df2c1477
+  fqexp_mobcap.cmf: 227eb05a0c9d05a45ab8cf8f63f35a583259d8d1e241e3fa5e3966aaf7f1f085
+  ftot_fixcap.cmf: bb8dcecf8f4a020acec7cb858746d79a01e962c0ae8217df3e35e57056331b96
+  ftot_mobcap.cmf: 772fc672b6473b42e9bd23803e990f07a1fbc4e33b474a27257c563eca546e8a
+  hugeD100.har: 695a68c24a57e63b8a76077556c9358a4d382d1d1df3cabd72a396596c76b015
+  pfimp_fixcap.cmf: a8ee3bdb441df01a0cdfb8c0096046e19841cac2a6e3e5b26eb78beb75712ec5
+  pfimp_mobcap.cmf: 96b637a33ffc506ae2e322a9bb2a0ef81e85aeaec8e1b333cc29365311040bae
+  prod_fixcap.cmf: ba185cfe12ecdbd62b4120a3535ffe96a6af610c571ff5e48b14e6df54fce1bd
+  prod_mobcap.cmf: 54ecdcb5cecd6631ad8a3f19aa2df5b08ad57fe0c494806793a9409d67ff67c9
+  simple.tab: 15db822917d43684bdaca9c21afd450cabc67bdd115d472ef5665ed2092d9bcc
+status: verified
+notes: 'licence: not stated by the source; to confirm'

@@ -185,6 +185,9 @@ ALLOWED_PREFIXES: tuple[str, ...] = (
     # keep the author's upstream CamelCase — renaming would break fidelity to
     # the published sources and the references in dogams.bat / the README.
     "data/horridge_simple/",
+    # its two sizetest datasets (hugeD050.har, hugeD100.har keep the archive's names)
+    "data/horridge_simple_d050/",
+    "data/horridge_simple_d100/",
     # World Bank MANAGE-WB (github.com/worldbank/MANAGE-WB): upstream names
     # (Base.inc, RSCCDamages.inc, dat/MFMODgdp.gdx, ...), the bridge files the
     # model reads by name (reg/GHA/BaseBridge_GHA_GTAP_9.xlsx) and the result

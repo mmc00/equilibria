@@ -261,6 +261,8 @@ tests/scripts/test_gen_burfisher_gams.py
 tests/scripts/test_generate_pep_gams_nlp_reference_cli.py
 tests/scripts/test_har_to_consolidated.py
 tests/scripts/test_horridge_gams_job.py
+tests/scripts/test_horridge_shocks.py
+tests/scripts/test_horridge_shocks_cmf.py
 tests/scripts/test_inliner_interpreter.py
 tests/scripts/test_levels_job.py
 tests/scripts/test_make_levels_tab.py
