@@ -65,9 +65,9 @@ PENDING: dict[str, str] = {
         "door equilibria.manage comes with MAR-269, where a real closure switch appears"
     ),
     "equilibria.templates.horridge_simple.template.HorridgeSimple": (
-        "port in progress (MAR-274): no closure class (ClosureConfig subclass) or "
-        "load/results functions yet; door equilibria.horridge_simple comes with "
-        "Task 10 (parity test)"
+        "no closure class of its own (no ModelClosureConfig subclass; the closure "
+        "comes from a GEMSIM run.cmf) and no load/results functions yet; its door "
+        "equilibria.horridge_simple comes after the MAR-274 port"
     ),
 }
 

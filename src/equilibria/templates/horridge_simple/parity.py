@@ -34,6 +34,13 @@ from equilibria.sources import reference
 from equilibria.templates.horridge_simple.calibration import TOP, VA, leaf
 from equilibria.templates.horridge_simple.data import load_simple
 
+# The tolerance (maintainer, 2026-12-01, after the 27-run measurement): every
+# compared cell within 1e-4 percentage points AND 1e-6 relative in level, and
+# every updated.har value within 1e-6 relative. Not to be loosened for a run.
+TOL_POINTS = 1e-4
+TOL_REL = 1e-6
+TOL_VALUES = 1e-6
+
 # TABLO variable -> (levels variable, levels index template, kind)
 VARIABLES: dict[str, tuple[str, tuple[str, ...], str]] = {
     "delb": ("BTOGDP", (), "change"),

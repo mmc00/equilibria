@@ -151,6 +151,25 @@ GEMPACK's header array file format, which holds GTAP data and parameters.
 GEMPACK solutions (`.sl4`) are a separate format with the same structure.
 _Avoid_: header file
 
+**ID01 guard**:
+A TABLO factor `ID01[V]` that is 1 where the data `V` is 0, so a percent change
+of a zero flow is pinned to 0. In a levels template the cell has no row and is
+fixed at its base, and the comparison leaves it out.
+_Avoid_: zero guard, dummy
+
+**(change) variable**:
+A TABLO variable declared `(change)`: its result is an ordinary change, not a
+percent change (SIMPLE's `delB`). Its levels counterpart is compared as a
+difference between periods.
+_Avoid_: delta variable, absolute variable
+
+**Divisia index**:
+An index whose log change is the value-weighted mean of its components' log
+changes, with weights that move along the shock (SIMPLE's `xgdp`). It has no
+formula in the end point; a template computes it as a chain (Tornqvist) over
+solves along the shock.
+_Avoid_: Laspeyres, real GDP (when the index meant is the chained one)
+
 ## Validation
 
 **Oracle**:
