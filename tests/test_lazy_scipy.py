@@ -61,3 +61,19 @@ def test_a_submodule_of_a_deferred_package_runs_the_package_first():
         """
     )
     assert out == "5.0 1"
+
+
+def test_reading_a_har_leaves_pandas_unloaded_and_pandas_works_on_use():
+    out = _run(
+        """
+        import sys
+        import equilibria
+        from equilibria._lazy_imports import _Deferred
+        from equilibria.babel.har.reader import read_har
+        before = type(sys.modules["pandas"]) is _Deferred
+        import pandas as pd
+        from equilibria.babel import SAM
+        print(before, pd.DataFrame({"a": [1, 2]}).shape, SAM.__name__)
+        """
+    )
+    assert out == "True (2, 1) SAM"

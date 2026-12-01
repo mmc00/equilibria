@@ -6,6 +6,11 @@ Pyomo's ``pyomo.common.dependencies._finalize_scipy`` imports ``scipy.stats``,
 modules whose code runs on the first read of an attribute they do not have yet (``norm``,
 ``quad``...), so a user of scipy.stats sees no difference.
 
+``pandas`` too: equilibria imports it at the top of modules every run loads
+(``core.calibration_data``), but a family run never uses it (~0.2 s on a Mac, ~1.9 s on
+the Windows laptop). ``equilibria.babel`` exports its SAM classes on first use for the
+same reason (pydantic reads ``pd.DataFrame`` when the class is defined).
+
 Not ``importlib.util.LazyLoader``: its module loads on ANY attribute read, and a second
 ``import scipy.stats`` (Pyomo's) reads ``__spec__``, which loaded it at once.
 """
@@ -18,7 +23,7 @@ import sys
 import types
 from typing import Any
 
-DEFERRED = ("scipy.stats", "scipy.integrate", "scipy.spatial")
+DEFERRED = ("scipy.stats", "scipy.integrate", "scipy.spatial", "pandas")
 
 
 class _Deferred(types.ModuleType):
@@ -76,4 +81,5 @@ def defer(names: tuple[str, ...] = DEFERRED) -> None:
         module.__class__ = _Deferred
         sys.modules[name] = module
         parent, _, child = name.rpartition(".")
-        setattr(sys.modules[parent], child, module)
+        if parent:
+            setattr(sys.modules[parent], child, module)
