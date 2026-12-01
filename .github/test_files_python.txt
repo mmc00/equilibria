@@ -417,6 +417,7 @@ tests/templates/horridge_simple/test_cmf.py
 tests/templates/horridge_simple/test_data.py
 tests/templates/horridge_simple/test_exercise.py
 tests/templates/horridge_simple/test_model_at_base.py
+tests/templates/horridge_simple/test_parity_harness.py
 tests/templates/horridge_simple/test_parity_simple.py
 tests/templates/horridge_simple/test_template.py
 tests/templates/manage/test_convert.py
