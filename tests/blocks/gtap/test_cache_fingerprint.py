@@ -348,3 +348,48 @@ def test_a_missing_dependency_still_gives_a_key(monkeypatch):
     key = _fp()
     assert key is not None
     assert key == _fp()
+
+
+def _digest(obj, numeric=True):
+    import hashlib
+
+    h = hashlib.sha256()
+    fingerprint._feed(h, obj, numeric)
+    return h.hexdigest()
+
+
+def test_a_dict_of_numbers_keeps_the_rules_of_the_cell_walk():
+    """The numbers of a dict are encoded as one array: 1 and 1.0 alike, rounded to 10
+    decimals, key order irrelevant, any key or value change moves the digest."""
+    base = {("a", "x"): 1.0, ("b", "y"): 2.5, ("c", "z"): -3}
+    assert _digest(base) == _digest({("c", "z"): -3.0, ("a", "x"): 1, ("b", "y"): 2.5})
+    assert _digest(base) == _digest({**base, ("b", "y"): 2.5 + 1e-12})
+    assert _digest(base) != _digest({**base, ("b", "y"): 2.5 + 1e-9})
+    assert _digest(base) != _digest({("a", "x"): 1.0, ("b", "w"): 2.5, ("c", "z"): -3})
+    assert _digest(base) != _digest({("a", "x"): 1.0, ("b", "y"): 2.5})
+    # a value moved to another key is another dict
+    assert _digest({"a": 1.0, "b": 2.0}) != _digest({"a": 2.0, "b": 1.0})
+
+
+def test_a_dict_of_numbers_is_not_walked_cell_by_cell(monkeypatch):
+    big = {(f"r{i}", f"c{j}"): float(i * 100 + j) for i in range(30) for j in range(30)}
+    calls = []
+    real = fingerprint._feed
+
+    def spy(h, obj, numeric, depth=0):
+        calls.append(type(obj))
+        return real(h, obj, numeric, depth)
+
+    monkeypatch.setattr(fingerprint, "_feed", spy)
+    fingerprint._feed(fingerprint.hashlib.sha256(), big, True)
+    assert len(calls) < 10
+
+
+def test_bools_and_strings_in_a_dict_still_take_the_cell_walk():
+    assert _digest({"a": True}) != _digest({"a": 1})
+    with pytest.raises(fingerprint._Uncoverable):
+        _digest({"a": 1.0, "b": "text"}, numeric=True)
+
+
+def test_huge_numbers_keep_moving_the_digest():
+    assert _digest({"a": 1e300}) != _digest({"a": 2e300})

@@ -118,6 +118,18 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
         if numeric:
             raise _Uncoverable(f"non-numeric value {obj!r}")
         h.update(b"s" + obj.encode())
+    elif isinstance(obj, dict) and _all_numbers(obj.values()):
+        # the large params tables: one array, not a step per cell (same rules: int
+        # and float alike, rounded to 10 decimals, keys in sorted repr order)
+        import numpy as np
+
+        items = sorted((_repr_key(k), v) for k, v in obj.items())
+        h.update(b"{#")
+        h.update(b"\x00".join(k.encode() for k, _ in items))
+        vals = np.fromiter((v for _, v in items), dtype=np.float64, count=len(items))
+        rounded = np.round(vals, 10)  # x * 1e10 overflows for |x| near the max
+        rounded = np.where(np.isinf(rounded) & np.isfinite(vals), vals, rounded)
+        h.update(b"#" + rounded.tobytes() + b"}")
     elif isinstance(obj, dict):
         h.update(b"{")
         for k, v in sorted(obj.items(), key=lambda kv: _repr_key(kv[0])):
@@ -154,6 +166,11 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
         h.update(b")")
     else:
         h.update(b"r" + _repr_key(obj).encode())
+
+
+def _all_numbers(values) -> bool:
+    """Every value a plain int or float (a bool is not: it encodes as its repr)."""
+    return all(type(v) is float or type(v) is int for v in values)
 
 
 def _has_benchmark(params) -> bool:
