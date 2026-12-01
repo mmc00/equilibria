@@ -11,7 +11,7 @@ implementation.
 | `equilibria.templates.pep_pyomo` | PEP-1-1 v2.1 | NLP (IPOPT) · MCP (PATH) | 100% vs GAMS — see the [PEP coverage matrix](pep_coverage_matrix.md) |
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
-| `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 24 of 27 GEMSIM runs within 1e-4 points and 1e-6 relative in every cell; 3 runs miss the updated-values check by 1.0e-6 to 1.1e-6 (see below) |
+| `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -123,14 +123,14 @@ gaps = compare_run(ex.model, "horridge_simple", "prod_fixcap")  # against GEMSIM
 
 Each run is compared cell by cell with GEMSIM's `sl4dump.har` (percent changes
 rebuilt as levels on the template's own `check` period) and `updated.har` (the
-updated values), at 1e-4 percentage points and 1e-6 relative. Cells with no data
-(the TABLO's ID01 guards) are not compared. `xgdp` has no levels equation: it is a
+updated values), at 1e-4 percentage points and 1e-6 relative (updated values:
+2e-6). Cells with no data (the TABLO's ID01 guards) are not compared. `xgdp` has no levels equation: it is a
 Divisia index, computed after the shock's solve as a Tornqvist chain over 32
 solves along the shock. An independent emulator of the linearised TABLO
 (`scripts/horridge_simple/tablo_emulator.py`, GEMSIM's Gragg method) agrees with
-the template to 1e-9 points from the same data (d050 with Gragg 8-16-32 steps). Three runs (d050 `ftot_fixcap`,
-d100 `fqexp_fixcap` and `ftot_mobcap`) miss the updated-values check by up to
-1.1e-6 relative; the emulator puts that gap on GEMSIM's side, and the maintainer
-decides those runs. The measured gaps are in
+the template to 1e-9 points from the same data (d050 with Gragg 8-16-32 steps).
+The updated values get 2e-6 because GEMSIM's own are up to 1.14e-6 off the exact
+TABLO solution in three runs (the emulator's evidence), where the template's are
+within 6.8e-8. The measured gaps are in
 `specs/templates/horridge_simple/changes/simple-levels-template/measurement.md`.
 SIMPLE has no public door yet (ADR-0012): it has no closure class.

@@ -431,3 +431,17 @@ The open questions of the first version were answered as follows.
    CI or local `slow`.
 9. **Older runs**: fixcap, mobcap and tariff10 stay in parity (27 runs).
 10. **Licence**: stays "to confirm".
+
+## Decisions (maintainer, 2026-12-01, after Task 8)
+
+11. **Tolerance**: every compared cell within 1e-4 percentage points and 1e-6
+    relative in level; `updated.har` values within 2e-6 relative. The values
+    bound is 2e-6 because GEMSIM itself is off the exact TABLO there: the step
+    emulator (`scripts/horridge_simple/tablo_emulator.py`, Gragg's method,
+    started from the same HAR data) puts GEMSIM's updated value 1.05e-6
+    (d050 `ftot_fixcap`, `USE(S1,imp,S29)`), 1.03e-6 (d100 `fqexp_fixcap`,
+    `USE(S30,imp,S32)`) and 1.14e-6 (d100 `ftot_mobcap`, `USE(S44,dom,S64)`)
+    off it, and ours within 6.8e-8 in every `USE` cell. Started from our own
+    check data, the emulator agrees with the template to about 1e-9 points.
+12. **CI**: d050 and d100 run in CI; d100 takes three groups of its own, and
+    the python suite's `max-groups` goes from 20 to 24.

@@ -53,6 +53,7 @@ def one(dataset: str, experiment: str) -> dict:
         "compared": gaps.compared,
         "excluded": gaps.excluded,
         "pending": gaps.pending,
+        "xgdp": vars(gaps.by_var["xgdp"][0]) if "xgdp" in gaps.by_var else None,
         "gemsim_accuracy": gemsim_accuracy(dataset, experiment),
     }
 
@@ -83,14 +84,37 @@ def _g(x: float) -> str:
     return f"{x:.2e}"
 
 
+def _xgdp(r: dict) -> str:
+    x = r.get("xgdp")
+    if not x:
+        return "pending | | "
+    return f"{x['ours']:.7f} | {x['ref']:.7f} | {_g(x['value'])}"
+
+
+def _pass(r: dict) -> str:
+    from equilibria.templates.horridge_simple.parity import (
+        TOL_POINTS,
+        TOL_REL,
+        TOL_VALUES,
+    )
+
+    ok = (
+        abs(r["points"]["value"]) <= TOL_POINTS
+        and abs(r["rel"]["value"]) <= TOL_REL
+        and abs(r["values"]["value"]) <= TOL_VALUES
+    )
+    return "yes" if ok else "**no**"
+
+
 def table(results: list[dict], sha: str) -> str:
     lines = [
         "# SIMPLE against GEMSIM: measured gaps (design Task 8)",
         "",
         f"Measured at `{sha}` by `scripts/horridge_simple/measure_gemsim_gap.py --all`.",
-        "No tolerance is set here: the maintainer sets it from this table (ADR-0008).",
+        "Tolerance (maintainer, design Decision 11): 1e-4 points and 1e-6 relative per",
+        "cell, updated values 2e-6 relative (`parity.TOL_*`); **pass** applies it.",
         "",
-        "Per run, over every cell of the 24 mapped TABLO variables (`xgdp` apart):",
+        "Per run, over every cell of the 25 mapped TABLO variables:",
         "",
         "- **points**: our percent change minus GEMSIM's (`sl4dump.har`), in",
         "  percentage points (`delB`: in its own units), worst cell;",
@@ -101,11 +125,11 @@ def table(results: list[dict], sha: str) -> str:
         "- **excluded**: cells with a zero base level (ID01 cells), not compared;",
         "- **GEMSIM**: its console's accuracy summary for the linearised",
         "  variables, `n@k` = n results judged accurate to k figures;",
-        "- **xgdp**: pending (Task 9, Divisia index, design Decision 1); GEMSIM's",
-        "  value is shown, ours is not computed yet.",
+        "- **xgdp**: ours (Tornqvist chain over 32 solves, design Decision 1),",
+        "  GEMSIM's, and the gap in points (also inside **points**).",
         "",
-        "| dataset | experiment | points | worst cell | rel | worst cell | values | worst cell | compared / excluded | GEMSIM | xgdp (GEMSIM) | wall s | RSS MB |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| dataset | experiment | points | worst cell | rel | worst cell | values | worst cell | compared / excluded | GEMSIM | xgdp ours | xgdp GEMSIM | xgdp gap | pass | wall s | RSS MB |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in results:
         rss = r.get("max_rss_bytes")
@@ -114,7 +138,7 @@ def table(results: list[dict], sha: str) -> str:
             f"`{r['points']['cell']}` | {_g(r['rel']['value'])} | `{r['rel']['cell']}` | "
             f"{_g(r['values']['value'])} | `{r['values']['cell']}` | "
             f"{r['compared']} / {r['excluded']} | {r['gemsim_accuracy']} | "
-            f"{r['pending'].get('xgdp', float('nan')):.6f} | "
+            f"{_xgdp(r)} | {_pass(r)} | "
             f"{r.get('wall_seconds', float('nan')):.1f} | "
             f"{(rss or 0) / 2**20:.0f} |"
         )
