@@ -53,6 +53,7 @@ templates = [
   "src/equilibria/templates/manage/",
   "src/equilibria/manage.py",
 ]
+"templates/horridge_simple" = ["src/equilibria/templates/horridge_simple/"]
 "templates/simple_open" = [
   "src/equilibria/templates/simple_open",
   "src/equilibria/baseline/simple_open_",
@@ -105,6 +106,7 @@ parity = [
 ]
 "templates/manage" = ["docs/site/guide/templates.md"]
 "templates/simple_open" = ["docs/site/guide/templates.md"]
+"templates/horridge_simple" = ["docs/site/guide/templates.md"]
 templates = ["docs/site/guide/templates.md", "docs/notes/guides/simulations_api.md"]
 blocks = [
   "docs/site/api/blocks.md",

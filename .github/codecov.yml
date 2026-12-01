@@ -59,6 +59,10 @@ component_management:
     paths:
     - ^src/equilibria/templates/manage/
     - ^src/equilibria/manage\.py
+  - component_id: templates_horridge_simple
+    name: templates/horridge_simple
+    paths:
+    - ^src/equilibria/templates/horridge_simple/
   - component_id: templates_simple_open
     name: templates/simple_open
     paths:
