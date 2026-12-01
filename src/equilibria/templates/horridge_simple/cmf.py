@@ -75,7 +75,8 @@ def tablo_domains(tab: Path) -> dict[str, tuple[str, ...]]:
     in_variables = False
     for st in _statements(Path(tab).read_text()):
         st = re.sub(r"#.*?#", "", st).strip()  # labels
-        word = re.match(r"[a-z]*", st.lower()).group(0)
+        word = re.match(r"[a-z]*", st.lower())
+        word = word.group(0) if word else ""
         if word in _KEYWORDS:
             in_variables = word == "variable"
             if not in_variables:
