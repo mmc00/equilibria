@@ -44,11 +44,17 @@ def test_fixed_set_matches_closure(closure) -> None:  # noqa: ANN001
     pm = template.period_model(exogenous=exogenous_list)
 
     # Verify exactly these variables (uppercase for Pyomo) are fixed
-    fixed_vars = {
-        name
-        for name in pm.component_map(pyo.Var)
-        if pm.find_component(name) is not None and pm.find_component(name).is_fixed()
-    }
+    # Collect all fixed scalar variables
+    fixed_vars = set()
+    for var in pm.component_objects(pyo.Var):
+        if var.is_indexed():
+            # Check if all data objects are fixed
+            if all(var[idx].is_fixed() for idx in var):
+                fixed_vars.add(var.name)
+        else:
+            # Scalar variable
+            if var.is_fixed():
+                fixed_vars.add(var.name)
 
     expected_fixed = {e.upper() for e in exogenous_list}
     assert fixed_vars == expected_fixed, (
