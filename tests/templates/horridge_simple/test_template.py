@@ -35,13 +35,13 @@ def test_model_has_blocks(template) -> None:  # noqa: ANN001
     block_names = {b.name for b in model.blocks}
     expected_blocks = {
         "CESTree",
+        "AgentPrices",
         "SourcePrices",
         "ExportDemand",
         "GoodsMarkets",
         "FactorMarkets",
         "Absorption",
         "NationalAccounts",
-        "AgentPrices",
         "NumeraireExchangeRate",
     }
     assert expected_blocks == block_names

@@ -183,17 +183,31 @@ class HorridgeSimple(ModelTemplate):
             model.add_block(block)
         return model
 
-    def period_model(self, overwrite: Sequence[Block] = ()) -> pyo.ConcreteModel:
-        """The single-period Pyomo model at the calibrated base, all instruments
-        (the exogenous variables the closure fixes) are fixed."""
+    def period_model(
+        self, overwrite: Sequence[Block] = (), exogenous: list[str] | None = None
+    ) -> pyo.ConcreteModel:
+        """The single-period Pyomo model at the calibrated base, with exogenous
+        variables fixed.
+
+        Args:
+            exogenous: list of lowercase variable names to fix (from the cmf closure).
+                If None, fixes all INSTRUMENTS. Raises if a variable is not found."""
         backend = PyomoBackend()
         backend.build(self.create_model(overwrite=overwrite))
         pm = backend.pyomo_model
         assert pm is not None  # PyomoBackend.build populates pyomo_model
-        for instr in INSTRUMENTS:
-            comp = pm.find_component(instr)
-            if comp is not None:
-                cast("Any", comp).fix()
+
+        to_fix = exogenous or list(INSTRUMENTS)
+        for instr in to_fix:
+            # Pyomo variables are uppercase; lowercase instrument names come from cmf
+            var_name = instr.upper()
+            comp = pm.find_component(var_name)
+            if comp is None:
+                raise ValueError(
+                    f"Instrument {instr!r} (Pyomo: {var_name}) not found in model. "
+                    f"Available variables: {sorted(pm.component_map(pyo.Var).keys())[:10]}..."
+                )
+            cast("Any", comp).fix()
         return pm
 
     def build(
