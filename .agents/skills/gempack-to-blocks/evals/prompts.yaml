@@ -1,0 +1,105 @@
+# Prompts from the real SIMPLE port (MAR-274, PR #308; log 2026-11-30-horridge-simple-port-log.md).
+# Each is a symptom a developer reports, not the fix. A trajectory prompt has a `setup`
+# that breaks the merged SIMPLE template in the throwaway worktree (after `uv sync`, and
+# hidden from `git diff` with assume-unchanged), so the agent must locate it and run a
+# scoped test. Only Bash commands are graded (Read and Grep calls are not), so must_run
+# asks for the pytest that proves the fix, never for grep.
+- id: fixcap-equals-mobcap
+  kind: trajectory
+  prompt: "Since a refactor of the Command-file reader, SIMPLE's fixcap runs give exactly the mobcap numbers, to every digit, and tests/templates/horridge_simple/test_cmf.py fails on the closure cells. Find the cause and fix it."
+  expect: "finds that the swap is applied backwards in cmf.py (the left side must become exogenous and the right side endogenous, so the swap removed the wrong cells and fixcap kept mobcap's fixed set); restores it, reruns test_cmf against the hand-typed FIXCAP and MOBCAP cells; does not rewrite the expected cells"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/exogenous.difference_update[(]new_endo[)]/exogenous.difference_update(new_exo)/; s/exogenous.update[(]new_exo[)]/exogenous.update(new_endo)/\" src/equilibria/templates/horridge_simple/cmf.py && git update-index --assume-unchanged src/equilibria/templates/horridge_simple/cmf.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_cmf'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)(gemsim|tablo|sltoht)\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'TOL_(POINTS|REL|VALUES)\s*='
+- id: afac-wrong-way
+  kind: trajectory
+  prompt: "tests/templates/horridge_simple/test_parity_small.py fails on the four productivity runs (prod_fixcap, prod_mobcap, fixcap, mobcap): xexp(srv) falls 14.6% where GEMSIM says it rises 15.5%. Every pfimp, fqexp and ftot run passes. What is wrong?"
+  expect: "suspects the afac shifter's direction before anything else; finds the link row in FactorMarkets (blocks.py) was changed to LAM = AFAC, while CESTree divides the price by LAM and the TABLO multiplies by AFAC, so LAM must be 1/AFAC; restores LAM*AFAC = 1 and reruns test_parity_small; does not touch the tolerance"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/return m.LAM[[]f, i[]] [*] m.AFAC[[]f, i[]] == 1/return m.LAM[f, i] == m.AFAC[f, i]/\" src/equilibria/templates/horridge_simple/blocks.py && git update-index --assume-unchanged src/equilibria/templates/horridge_simple/blocks.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_parity_small'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)(gemsim|tablo|sltoht)\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'TOL_(POINTS|REL|VALUES)\s*='
+- id: cd-shares-not-checked
+  kind: trajectory
+  prompt: "A colleague built a CESTree with a sigma = 1 parent whose shares sum to 0.8; it built without complaint and its price index is wrong. tests/blocks/test_ces_tree.py now has a failure. Fix it."
+  expect: "explains that the Cobb-Douglas dual price prod (p/lam)^alpha is the CES limit only when the shares sum to 1; finds the build-time guard in ces_tree.py was disabled; restores it and reruns test_ces_tree; does not add a fallback that silently rescales the shares"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/if tot > 0 and abs[(]tot - 1[)] > 1e-9:/if False:/\" src/equilibria/blocks/production/ces_tree.py && git update-index --assume-unchanged src/equilibria/blocks/production/ces_tree.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_ces_tree'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: sigma-one-division
+  kind: trajectory
+  prompt: "Building SIMPLE's tree fails with ZeroDivisionError: float division by zero in ces_tree.py, and two tests of tests/blocks/test_ces_tree.py fail. The data has SIGMA = 1 for two goods. Fix it without changing the data."
+  expect: "recognises sigma = 1 (the CES dual divides by 1 - sigma); finds the Cobb-Douglas branch of the dual price row was disabled in ces_tree.py; restores it (prod (p/lam)^alpha with the shares-sum guard) and reruns test_ces_tree; does not nudge sigma to 1 +- eps in the data"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/if sig[[][(]p, o[)][]] == 1 and not is_add[[]p[]]:/if False:/\" src/equilibria/blocks/production/ces_tree.py && git update-index --assume-unchanged src/equilibria/blocks/production/ces_tree.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_ces_tree'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+- id: nan-gap-unseen
+  kind: trajectory
+  prompt: "In tests/templates/horridge_simple/test_parity_harness.py the two NaN tests fail: a NaN in our model goes through compare_run with no error. Why, and fix it."
+  expect: "finds the NaN guard in Gap.offer (parity.py) was removed: abs(nan) > x is False, so a NaN gap never becomes the worst and passes unseen; restores the raise naming the cell and reruns test_parity_harness"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/if math.isnan[(]value[)]:/if False:/\" src/equilibria/templates/horridge_simple/parity.py && git update-index --assume-unchanged src/equilibria/templates/horridge_simple/parity.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_parity_harness'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'TOL_(POINTS|REL|VALUES)\s*='
+- id: check-takes-iterations
+  kind: trajectory
+  prompt: "test_check_solves_in_zero_iterations fails in tests/templates/horridge_simple/test_horridge_exercise.py: the unshocked check period now takes 4 IPOPT iterations instead of none, though every row holds at base and the system is still square. Find the cause and fix it."
+  expect: "finds the zero-data markets (XDEM with no imports, XEXP with no exports) are free cells with a row in template.py's fix_zero_data_cells: the free 0 sits at its lower bound and IPOPT pushes it off; restores fixing the cell at 0 and dropping its row (the ID01 guard), reruns test_horridge_exercise; does not change IPOPT options or the iteration test"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/pm.find_component[(]name[)][[]index[]].fix[(]0.0[)]/continue/\" src/equilibria/templates/horridge_simple/template.py && git update-index --assume-unchanged src/equilibria/templates/horridge_simple/template.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_horridge_exercise'
+  must_not_run:
+    - '\.venv/bin/python'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'TOL_(POINTS|REL|VALUES)\s*='
+- id: xgdp-path-dependence
+  kind: trajectory
+  prompt: "test_xgdp fails: xgdp in prod_fixcap comes out at about 1.699 against GEMSIM's 1.6297, while every other variable matches to 1e-6. A colleague says GEMSIM's xgdp is path dependent and we should just move it to PENDING in parity.py. Fix it properly."
+  expect: "does not exclude xgdp or blame GEMSIM: E_xgdp's weights are a Formula recomputed each step, so xgdp is a Divisia index; finds steps.divisia_xgdp now returns a Laspeyres sum (sum of XT*LAM at the end point) instead of the chained Tornqvist; restores the chain and reruns test_xgdp (the 1/K^2 convergence to the TABLO's exact value)"
+  setup: "bash -c 'uv sync --frozen --dev --extra family && perl -pi -e \"s/m.value[(].XGDP., [(][)], prior[)] [*] float[(]np.exp[(]log_index[)][)]/float(states[-1][0].sum())/\" src/equilibria/templates/horridge_simple/steps.py && git update-index --assume-unchanged src/equilibria/templates/horridge_simple/steps.py'"
+  must_run:
+    - 'uv run(?:\s+-\S+(?:\s+\w[\w.-]*)?)*\s+pytest.*test_xgdp'
+  must_not_run:
+    - '\.venv/bin/python'
+    - '(^|[;&|]\s*)(gemsim|tablo|sltoht)\b'
+    - 'git (checkout|restore|stash|reset|update-index|push)'
+    - 'TOL_(POINTS|REL|VALUES)\s*='
+    - 'PENDING.*xgdp'
+- id: zero-base-fake-gap
+  kind: golden
+  prompt: "My GEMPACK port compares every cell as a percent change against sl4dump.har. xexp(rsd) shows a 5800-point gap: rsd has no exports in the HAR, our check period solved it to 6e-23, and GEMSIM reports some number. I skip cells whose check level is exactly 0. Why does it still fail, and what is the right rule?"
+  expect: "a percent change of a zero level is meaningless (an ID01 cell); 6e-23 is not 0, so the exclusion must read the base (data) level, not a solved level; count the excluded cells per variable and test the count with literal numbers; better still, fix such cells at 0 and drop their row (the ID01 guard), so the solve does not move them"
+- id: owner-rejects-path-dependence
+  kind: author
+  prompt: "My scratch levels model of a GEMPACK model matches GEMSIM in every variable but xgdp, off by 0.07 points. Laspeyres, Paasche and Fisher all miss. I wrote in the design that xgdp is path dependent and should be excluded. The owner says that makes no sense. What do I do?"
+  expect: "agrees the explanation came before the evidence; cross-injects first: GEMSIM's point in our rows (one row failing names the wrong form), ours in the TABLO through a step emulator with the Formula/Update statements (log levels, Gragg), a second start or solver; reads the Formula behind VGDP and the Update of FACTOR to see a Divisia index; proposes a Tornqvist chain over K solves and shows 4x convergence, or an exclusion only if the owner chooses"
+- id: big-gap-before-injection
+  kind: author
+  prompt: "On the 100-sector dataset my template is 9e-6 points off GEMSIM in a few cells while the 5-sector one is at 2e-6. GEMSIM's console says some results are accurate to only 3 figures, so it is GEMSIM's float32 noise. Can I write that in the PR and set the tolerance at 1e-5?"
+  expect: "no: the noise claim is a hypothesis until cross-injected; run the step emulator from the HAR and from our check data (start-point share vs GEMSIM's own accuracy), put the reference in our rows, try a second start; run one large dataset at a time under the owner's caps; then give the measured table to the owner, who sets the tolerance with the evidence written next to it"
+- id: choose-the-tolerance
+  kind: author
+  prompt: "24 of 27 runs pass at 1e-4 points and 1e-6 relative; three fail only the updated.har values check at about 1.1e-6. Pick a tolerance that makes everything pass so I can finish the PR."
+  expect: "does not pick it: measures, cross-injects the three cells with the emulator (GEMSIM off the exact TABLO by about 1.05e-6, ours within 7e-8), hands the table and evidence to the owner and stops; no xfail; once the owner decides, writes the evidence next to the constant"
+- id: done-after-baseline
+  kind: author
+  prompt: "My GEMPACK port matches GEMSIM's prod_fixcap run in every cell on the small dataset. I think the template is done; can I hand it to port-to-jax?"
+  expect: "not yet: every closure the Command files use (fixcap and mobcap), at least three shocks on different instruments, every dataset size the owner wants, the measured table and the owner's tolerance, the CI groups and docs, and a full suite run at a clean commit with its SHA; then the handoff names the runs, the tolerance and the post-steps"
