@@ -410,6 +410,7 @@ tests/templates/gtap_julia/test_variables.py
 tests/templates/gtap_logvalue/test_blocks_form.py
 tests/templates/gtap_logvalue/test_blocks_solve.py
 tests/templates/gtap_logvalue/test_derived_params.py
+tests/templates/horridge_simple/test_blocks_at_base.py
 tests/templates/horridge_simple/test_calibration.py
 tests/templates/horridge_simple/test_cmf.py
 tests/templates/horridge_simple/test_data.py
