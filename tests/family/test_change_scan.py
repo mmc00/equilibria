@@ -97,3 +97,52 @@ def test_decomp_thresholds_are_the_region_scale_of_each_cell():
         assert got[ix] == gates.NOISE * gates.region_scale(ha, ix, scale)
     none = SimpleNamespace(set_names=["COMM"], set_elements=[["x", "y"]])
     assert np.all(gates.decomp_thresholds(none, (2,), scale) == gates.NOISE * 7.0)
+
+
+def _worst_gap_by_cells(a, b):
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    d = np.vectorize(lambda x, y: rel_diff(x, y, y, gates.ABS_FLOOR))(a, b)
+    i = np.unravel_index(int(np.nanargmax(d)), d.shape) if d.size else ()
+    return float(d[i]) if d.size else 0.0, i
+
+
+def _worst_cells_by_cells(ours, gem, names, n=10):
+    rows = []
+    for name in names:
+        a = np.asarray(ours[name].array, dtype=float)
+        b = np.asarray(gem[name].array, dtype=float)
+        for ix in np.ndindex(a.shape):
+            rows.append(
+                (rel_diff(a[ix], b[ix], b[ix], gates.ABS_FLOOR), name, ix, a[ix], b[ix])
+            )
+    rows.sort(key=lambda r: (r[0] != r[0], r[0]), reverse=True)
+    return [gates._cell(h, ix, m, g, d) for d, h, ix, m, g in rows[:n]]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_worst_gap_and_worst_cells_on_arrays(seed):
+    from types import SimpleNamespace
+
+    ours, gem, _, _ = _case(seed)
+    ties = ours.copy()
+    ties[0, 0, :] = gem[0, 0, :] * 1.5  # equal gaps: the order among them is kept
+    tables = {
+        "A": (ours, gem),
+        "B": (ties, gem),
+        "C": (np.array(2.0), np.array(1.0)),
+    }
+    o = {k: SimpleNamespace(array=v[0]) for k, v in tables.items()}
+    g = {k: SimpleNamespace(array=v[1]) for k, v in tables.items()}
+    for k, (a, b) in tables.items():
+        got, want = gates.worst_gap(a, b), _worst_gap_by_cells(a, b)
+        assert got[1] == want[1] and (got[0] == want[0] or got[0] != got[0]), k
+    for n in (1, 3, 10, 500):
+        got = gates.worst_cells(o, g, list(tables), n)  # type: ignore[arg-type]  # duck-typed HeaderArray
+        want = _worst_cells_by_cells(o, g, list(tables), n)
+        assert len(got) == len(want)
+        for x, y in zip(got, want, strict=True):
+            assert x.keys() == y.keys()
+            for k in x:
+                same_nan = isinstance(x[k], float) and x[k] != x[k] and y[k] != y[k]
+                assert same_nan or x[k] == y[k], (k, x, y)

@@ -129,11 +129,19 @@ def read_sl4(path: Path):
 
 def worst_gap(a: Any, b: Any) -> tuple[float, tuple]:
     """Max of ``rel_diff(a, b, ref=b, ABS_FLOOR)`` over the cells, and its index."""
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    d = np.vectorize(lambda x, y: rel_diff(x, y, y, ABS_FLOOR))(a, b)
+    d = _rel_gaps(a, b)
     i = np.unravel_index(int(np.nanargmax(d)), d.shape) if d.size else ()
     return float(d[i]) if d.size else 0.0, i
+
+
+def _rel_gaps(a: Any, b: Any) -> np.ndarray:
+    """``rel_diff(a, b, ref=b, ABS_FLOOR)`` of every cell, as array arithmetic: the same
+    float operations, with Python's ``max`` (``max(x, f)`` is ``f`` only when ``f > x``,
+    so a NaN ``|b|`` stays NaN)."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    ab = np.abs(b)
+    return np.abs(a - b) / np.where(ab < ABS_FLOOR, ABS_FLOOR, ab)
 
 
 def gaps_by_header(
@@ -148,15 +156,24 @@ def worst_cells(
     names: Iterable[str],
     n: int = 10,
 ) -> list[dict]:
-    """The ``n`` cells with the largest relative gap over ``names``."""
-    rows = []
+    """The ``n`` cells with the largest relative gap over ``names`` (NaN gaps first;
+    among equal gaps, header order then C order)."""
+    tables = []
     for name in names:
         a = np.asarray(ours[name].array, dtype=float)
         b = np.asarray(gem[name].array, dtype=float)
-        for ix in np.ndindex(a.shape):
-            rows.append(
-                (rel_diff(a[ix], b[ix], b[ix], ABS_FLOOR), name, ix, a[ix], b[ix])
-            )
+        tables.append((name, a, b, _rel_gaps(a, b)))
+    flat = np.concatenate([d.ravel() for *_, d in tables]) if tables else np.zeros(0)
+    if n <= 0 or flat.size == 0:
+        return []
+    real = flat[flat == flat]
+    # the n-th largest non-NaN gap: every cell at or above it (and every NaN) is a
+    # candidate, so the sort below sees all ties at the cut
+    cut = np.sort(real)[-n] if len(real) >= n else -np.inf
+    rows = []
+    for name, a, b, d in tables:
+        for ix in _cells((d != d) | (d >= cut)):
+            rows.append((d[ix], name, ix, a[ix], b[ix]))
     rows.sort(key=lambda r: (r[0] != r[0], r[0]), reverse=True)
     return [_cell(h, ix, m, g, d) for d, h, ix, m, g in rows[:n]]
 
@@ -235,7 +252,7 @@ def report_updated(ours, gem, labels: bool = True) -> dict:
     gaps = gaps_by_header(ours, gem, names)
     bad_struct = structure_problems(ours, gem, UPDATED_HEADERS, labels=labels)
     mx = max((g[0] for g in gaps.values()), default=0.0)
-    ok = not updated_failures(ours, gem) and not bad_struct
+    ok = all(g[0] <= TOL_UPDATED for g in gaps.values()) and not bad_struct
     return _record(
         "updated",
         {"TOL_UPDATED": TOL_UPDATED},
