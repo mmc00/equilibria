@@ -129,7 +129,7 @@ and one composite per commodity.
 | 1 | E_pcomp: `ID01[USE_S]*pcomp(c,u) = sum_s USE(c,s,u)*p(c,s)` | `PT(c,u) = (sum_s alpha(c.s,c,u)*PA(c.s,u)^(1-sigma))^(1/(1-sigma))`; sigma = 1: `prod_s PA^alpha`; sigma = 0: `sum_s alpha*PA`. A composite with `USE_S = 0` has no row and is fixed at 1 (the ID01 guard). | `CESTree` dual-price row (sigma = 1 needs the new branch) | leaf shares, `SIGMA` |
 | 2 | E_x: `x(c,s,l) = xcomp(c,l) - SIGMA(c)*[p(c,s) - pcomp(c,l)]` | `X(c.s,u) = alpha(c.s,c,u)*XT(c,u)*(PT(c,u)/PA(c.s,u))^sigma` | `CESTree` leaf demand row | leaf shares |
 | 3 | E_pA: `ID01[COSTS(i)]*p(i,"dom") = sum_c USE_S(c,i)*pcomp(c,i) + VALADD(i)*pfac_f(i)` | `PT(out,i) = sum_c alpha(c,out,i)*PT(c,i) + alpha(va,out,i)*PT(va,i)` (Leontief dual) and the link `P(i.dom) = PT(out,i)` | `CESTree` dual-price row (sigma 0) + model-specific `SourcePrices` row `e_pdom` (the SEC map from industry to its commodity) | io and va coefficients |
-| 4 | E_pfac_f: `ID01[VALADD]*pfac_f(i) = sum_f FACTOR(f,i)*[pfac(f,i)+afac(f,i)]` | `PT(va,i) = (sum_f alpha(f,va,i)*(PT(f,i)/LAM(f,i))^(1-0.5))^(1/(1-0.5))`, with `LAM = 1/AFAC` | `CESTree` dual-price row with shifter | factor shares, `sigma_va` |
+| 4 | E_pfac_f: `ID01[VALADD]*pfac_f(i) = sum_f FACTOR(f,i)*[pfac(f,i)+afac(f,i)]` | `PT(va,i) = (sum_f alpha(f,va,i)*(PT(f,i)/LAM(f,i))^(1-0.5))^(1/(1-0.5))`, with `LAM(f,i)*AFAC(f,i) = 1` (link row, model-specific `FactorMarkets` `e_lam`) | `CESTree` dual-price row with shifter | factor shares, `sigma_va` |
 | 5 | E_xfac: `xfac = z + afac - 0.5*[pfac + afac - pfac_f]` | `XT(f,i) = alpha(f,va,i)*XT(va,i)*LAM(f,i)^(0.5-1)*(PT(va,i)/PT(f,i))^0.5`; with `XT(va,i) = alpha(va,out,i)*Z(i)` this is `AFAC*Z*share*(PT(va)/(PF*AFAC))^0.5`. `FACTOR = 0` cells (Labor in rsd) have no row and stay at 0. | `CESTree` demand rows (va under out, f under va) | factor shares |
 | 6 | E_xcompA: `xcomp(c,i) = z(i)` | `XT(c,i) = alpha(c,out,i)*XT(out,i)` (Leontief demand) | `CESTree` demand row (sigma 0) | io coefficients |
 | 7 | E_xcompB: `xcomp(c,l) + pcomp(c,l) = wtot(l)` | `XT(c,l) = alpha(c,out,l)*XT(out,l)*PT(out,l)/PT(c,l)` (Cobb-Douglas demand; with row 10, `PT(c,l)*XT(c,l) = alpha*WTOT(l)`) | `CESTree` demand row (sigma 1) | budget shares |
@@ -211,7 +211,7 @@ cells are excluded from the comparison and counted.
 | `pfac(f,i)` | `PT(f,i)` | 1 | price | % |
 | `pfac_f(i)` | `PT(va,i)` | 1 | price | % |
 | `xfac(f,i)` | `XT(f,i)` | `FACTOR(f,i)` | base-price value | % (closure-dependent) |
-| `afac(f,i)` | `LAM(f,i)` = 1/AFAC | 1 | efficiency | %, instrument: `afac = x` means `LAM = 1/(1 + x/100)` |
+| `afac(f,i)` | `AFAC(f,i)` (instrument); the tree's shifter `LAM(f,i)` is endogenous, tied by `LAM*AFAC = 1` | 1 | factor-using index | %, instrument |
 | `ffac(f,i)` | `FFAC(f,i)` | 1 | index | % (closure-dependent) |
 | `pcomp(c,u)` | `PT(c,u)` | 1 | price | % |
 | `xcomp(c,u)` | `XT(c,u)` | `USE_S(c,u)` | base-price value | % |
@@ -229,7 +229,7 @@ xfac_i`; the rest is endogenous. In levels:
 
 | | fixed | free |
 |---|---|---|
-| **mobcap** | `LAM` (all f,i), `FFAC` (all f,i), `FQEXP`, `FTOT`, `PFIMP`, `PHI`, `XFAC_I` (both factors) | `FFAC_I` (both), `XT(f,i)` (both factors) |
+| **mobcap** | `AFAC` (all f,i), `FFAC` (all f,i), `FQEXP`, `FTOT`, `PFIMP`, `PHI`, `XFAC_I` (both factors) | `FFAC_I` (both), `XT(f,i)` (both factors) |
 | **fixcap** = mobcap + `swap xfac("capital",IND) = ffac("capital",IND)` + `swap ffac_i("capital") = xfac_i("capital")` | as mobcap, but `XT(Capital,i)` fixed instead of `FFAC(Capital,i)`, and `FFAC_I(Capital)` fixed instead of `XFAC_I(Capital)` | `FFAC(Capital,i)`, `XFAC_I(Capital)`, `FFAC_I(Labor)`, `XT(Labor,i)` |
 
 `PHI = 1` is the numeraire. No Walras slack: the trade balance is free (`delB`
@@ -248,7 +248,7 @@ template's `apply_shock` step takes `{instrument: {cell: pct}}` from the run's
 
 | TABLO shock | instrument | kind |
 |---|---|---|
-| `afac("Labor","srv") = -10`, `afac("Labor", IND) = uniform -2` | `LAM(f,i)` | reciprocal: `LAM = LAM_check/(1 + x/100)` |
+| `afac("Labor","srv") = -10`, `afac("Labor", IND) = uniform -2` | `AFAC(f,i)` | pct |
 | `pfimp("mnf") = 10`, `pfimp = uniform 10` | `PFIMP(c)` | pct: `x (1 + x/100)` |
 | `fqexp("agr") = 10` | `FQEXP(c)` | pct |
 | `ftot("Gov") = 5` (0.5 on d050/d100) | `FTOT(l)` | pct |
@@ -409,28 +409,25 @@ Each task is one PR-sized step with its own test, in order.
     `docs/glossary.md`: Divisia index, ID01, `(change)` variable); the door or a
     `PENDING` entry (ADR-0012).
 
-## Open questions for the maintainer
+## Decisions (maintainer, 2026-11-30)
 
-1. **xgdp.** (a) a post-solve step that integrates the Divisia index along the
-   shock (K extra solves, 32 measured to match to 6 figures; costly on d100), (b) report a Fisher index and exclude xgdp from parity with that
-   reason, or (c) leave xgdp out. Recommendation: (b) by default, (a) as an
-   opt-in check on the small dataset.
-2. **Tolerance**: after Task 8. Small-dataset scratch gap is 4.1e-6 percentage
-   points; d100 GEMSIM itself is only 3-figure accurate in some cells.
-3. **Shared blocks or TABLO-shaped blocks?** The recommended design reuses
-   `CESTree` (with a new sigma = 1 branch) and `AgentPrices`; the alternative is
-   model-specific blocks named as the TABLO, easier to read against
-   `simple.tab`, nothing shared changed.
-4. **Source prices for the leaves**: `AgentPrices` with a fixed zero rate (reuse
-   now, ready for taxes; 80 extra rows on 5 sectors, ~20,000 on d100) or a small
-   `CESTree` option for an owner-free leaf price.
-5. **afac as `LAM = 1/AFAC`** (CESTree's shifter convention, a "reciprocal" shock
-   kind) or a separate `AFAC` variable with a link row.
-6. **xfac_i** as the quantity sum (exact for all 27 references; not for a run
-   that shocks `ffac(f,i)`) or the value-weighted Divisia form.
-7. **Comparison base**: our solved `check` period (recommended) or the raw HAR.
-8. **d050/d100 in CI** or local-only `slow`, and the time budget.
-9. **The three older runs** (fixcap = prod_fixcap, mobcap = prod_mobcap,
-   tariff10): keep them in parity or only the 24.
-10. **Licence** of the SIMPLE archive: `source.yaml` says "not stated; to
-    confirm".
+The open questions of the first version were answered as follows.
+
+1. **xgdp**: computed as the chained (Tornqvist) index along the shock with
+   K = 32 levels solves, and kept in parity.
+2. **Tolerance**: none chosen here. Task 8 measures all 27 runs; the maintainer
+   sets it.
+3. **Blocks**: reuse `CESTree` and add its sigma = 1 (Cobb-Douglas) branch.
+4. **Source prices**: `AgentPrices` with a fixed zero rate; its size on d100 is
+   measured and reported.
+5. **afac**: a separate instrument `AFAC(f,i)` and a link row
+   `LAM(f,i)*AFAC(f,i) = 1` (model-specific, in `FactorMarkets`); every shock is
+   then a plain percent change.
+6. **xfac_i**: the plain quantity sum `XFAC_I(f) = sum_i XT(f,i)`. It is exact
+   only while every industry pays the same price for a factor; a run that shocks
+   `ffac(f,i)` would need the value-weighted (Divisia) form.
+7. **Comparison base**: our own solved `check` period.
+8. **d050/d100**: time and memory measured first; the maintainer then decides
+   CI or local `slow`.
+9. **Older runs**: fixcap, mobcap and tariff10 stay in parity (27 runs).
+10. **Licence**: stays "to confirm".
