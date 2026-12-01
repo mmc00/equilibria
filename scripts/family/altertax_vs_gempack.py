@@ -153,7 +153,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dataset", default="gtap7_20x41")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--gtapv7", type=Path, default=Path(r"C:\runGTAP375\gtapv7.exe"))
-    ap.add_argument("--out", type=Path, default=ROOT / "runs" / "altertax_vs_gempack")
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=Path.home() / ".cache" / "equilibria" / "altertax_vs_gempack",
+        help="timings, work folders and (by default) the family cache",
+    )
     ap.add_argument(
         "--cache",
         type=Path,

@@ -308,8 +308,6 @@ scripts/gtap/*
 # .json). Antes esto eran 93 patrones enumerados por subdirectorio y extension.
 # phase 3a-2: what tablo compiles from data/gtap7/gempack_rungtap375_levels
 runs/gempack_work/
-# scripts/family/altertax_vs_gempack.py: its family cache and timings
-runs/altertax_vs_gempack/
 runs/**/__pycache__/
 runs/**/*.har
 runs/**/*.sl4
