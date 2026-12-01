@@ -116,6 +116,10 @@ def run_equilibria(
         wall = time.perf_counter() - t0
     text = p.stdout + p.stderr
     sec = re.search(r"^seconds exercise ([\d.]+) compare_all ([\d.]+)", text, re.M)
+    phases = {
+        m.group(1): float(m.group(2))
+        for m in re.finditer(r"^phase (\S+) (-?[\d.]+)$", text, re.M)
+    }
     ok = p.returncode == 0 and re.search(r"^overall PASS", text, re.M) is not None
     out = {
         "tool": "equilibria",
@@ -123,6 +127,7 @@ def run_equilibria(
         "ok": ok,
         "exercise": float(sec.group(1)) if sec else None,
         "compare_all": float(sec.group(2)) if sec else None,
+        "phases": phases,  # the exercise's 15 largest phases (seconds)
     }
     if not ok:
         out["output_tail"] = text.splitlines()[-30:]
@@ -248,6 +253,13 @@ def main(argv: list[str] | None = None) -> int:
         verdict = "faster" if e["median"] < g["median"] else "slower"
         print(f"equilibria / gempack (median): {e['median'] / g['median']:.2f} "
               f"-> equilibria is {verdict}")  # fmt: skip
+    eq = [r for r in timed if r["tool"] == "equilibria" and r["ok"] and r["phases"]]
+    if eq:
+        print("\nequilibria exercise by phase (median over the rounds, seconds):")
+        names = {k for r in eq for k in r["phases"]}
+        med = {k: statistics.median(r["phases"].get(k, 0.0) for r in eq) for k in names}
+        for k, v in sorted(med.items(), key=lambda kv: -kv[1])[:15]:
+            print(f"  {k:<40} {v:7.2f}")
     print(f"results: {out / 'results.json'}")
     return 0 if all(r["ok"] for r in runs) else 1
 

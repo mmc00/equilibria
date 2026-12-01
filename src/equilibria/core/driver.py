@@ -97,12 +97,21 @@ def fly_period(
         prior=recipe.prior(p),
         shock=dict(shock or {}),
     )
+    from equilibria.family.phases import (
+        phase,  # timing only (records nothing off a run)
+    )
+
+    def timed(step: Any) -> None:
+        name = getattr(step, "__qualname__", None) or type(step).__name__
+        with phase(f"{p.name}.step.{name}"):
+            step(ctx)
+
     # The Pyomo time cap is checked between steps and around the solve; the
     # solvers check it inside (ADR-0014). Without an open clock (the family
     # backend, or no exercise) each check is a no-op.
     for step in plan.before:
         time_cap.check(f"period {p.name}, before {_name(step)}")
-        step(ctx)
+        timed(step)
     time_cap.check(f"period {p.name}, before the solve")
     code = _solve(model, plan, p.name)
     time_cap.check(f"period {p.name}, after the solve")
@@ -110,7 +119,7 @@ def fly_period(
     ctx.status = code
     for step in plan.after:
         time_cap.check(f"period {p.name}, before {_name(step)}")
-        step(ctx)
+        timed(step)
     return {"code": code, "residual": residual}
 
 
