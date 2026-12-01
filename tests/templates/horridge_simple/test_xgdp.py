@@ -3,6 +3,7 @@ the shock (design Decision 1, Task 9)."""
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -69,3 +70,20 @@ def test_xgdp_cannot_be_shocked() -> None:
     ex = Exercise(HorridgeSimple(), simple_static(), shock={"XGDP": 1.0})
     with pytest.raises(ValueError, match="after the solve"):
         ex.run()
+
+
+def test_a_failed_shock_solve_gives_nan_xgdp_and_a_warning(caplog) -> None:  # noqa: ANN001
+    """No silent return: XGDP is NaN (so a comparison raises) and it is logged."""
+    import logging
+
+    def failing(_model: Any) -> str:
+        return "infeasible"
+
+    run_ = HorridgeSimple()
+    ex = Exercise(run_, simple_static(solver=failing),
+                  shock={"AFAC": {("Labor", "srv"): -10.0}})  # fmt: skip
+    with caplog.at_level(logging.WARNING):
+        ex.run()
+    assert ex.codes is not None and ex.codes["shock"]["code"] == "infeasible"
+    assert math.isnan(ex.model.value("XGDP", (), "shock"))
+    assert "XGDP set to NaN" in caplog.text

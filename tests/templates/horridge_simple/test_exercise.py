@@ -118,3 +118,26 @@ def test_a_shock_on_a_swapped_cell_raises() -> None:
     """Under fixcap, ffac(Capital, i) is endogenous (swapped for xfac)."""
     with pytest.raises(ValueError, match="endogenous"):
         _exercise({"FFAC": {("Capital", "srv"): 5.0}}).run()
+
+
+def test_a_non_uniform_ffac_shock_raises() -> None:
+    """XFAC_I is the plain sum of XT(f,i) (Decision 6): exact only while every
+    industry pays one price for a factor, so FFAC(f, i) may move only
+    uniformly over IND."""
+    ex = Exercise(HorridgeSimple(closure="mobcap"), simple_static(),
+                  shock={"FFAC": {("Labor", "srv"): 5.0}})  # fmt: skip
+    with pytest.raises(ValueError, match="uniform over IND"):
+        ex.run()
+    ex = Exercise(HorridgeSimple(closure="mobcap"), simple_static(),
+                  shock={"FFAC": {("Labor", i): 5.0 + k for k, i in
+                                  enumerate(("agr", "min", "mnf", "rsd", "srv"))}})  # fmt: skip
+    with pytest.raises(ValueError, match="uniform over IND"):
+        ex.run()
+
+
+def test_a_uniform_ffac_shock_runs() -> None:
+    inds = ("agr", "min", "mnf", "rsd", "srv")
+    ex = Exercise(HorridgeSimple(closure="mobcap"), simple_static(xgdp_points=2),
+                  shock={"FFAC": {("Labor", i): 5.0 for i in inds}})  # fmt: skip
+    codes = ex.run()
+    assert codes["shock"]["code"] == "optimal"

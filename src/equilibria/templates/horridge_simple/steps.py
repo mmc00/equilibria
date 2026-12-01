@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Mapping
+from typing import Any
 
 import numpy as np
 
 from equilibria.core.recipe import StepContext
+
+_log = logging.getLogger(__name__)
 
 
 def apply_shock(ctx: StepContext) -> None:
@@ -46,8 +50,26 @@ def apply_shock(ctx: StepContext) -> None:
             targets.update({(name, k): float(pcts) for k in cells})
     if not any(targets.values()):
         raise ValueError(f"shock in {period!r} changes nothing: {dict(ctx.shock)}")
+    _ffac_uniform(m, period, targets)
     for (name, key), pct in targets.items():
         m.fix(name, key, period, m.value(name, key, prior) * (1.0 + pct / 100.0))
+
+
+def _ffac_uniform(m: Any, period: str, targets: dict) -> None:
+    """A FFAC shock must be one percentage over every industry of a factor:
+    ``XFAC_I(f) = sum_i XT(f,i)`` (design Decision 6) is exact only while
+    every industry pays one price for a factor."""
+    inds = {k[1] for k in m.values("FFAC", period)}
+    by_factor: dict[str, dict[str, float]] = {}
+    for (name, (f, i)), pct in ((k, v) for k, v in targets.items() if k[0] == "FFAC"):
+        by_factor.setdefault(f, {})[i] = pct
+    for f, pcts in by_factor.items():
+        if set(pcts) != inds or len(set(pcts.values())) != 1:
+            raise ValueError(
+                f"shock on FFAC({f}, ...): must be uniform over IND (one "
+                "percentage for every industry); XFAC_I is the plain sum of XT, "
+                "exact only with one factor price across industries (Decision 6)"
+            )
 
 
 # variables a step computes after the solve: no row, never shocked
@@ -106,7 +128,13 @@ def divisia_xgdp(points: int = 32) -> Callable[[StepContext], None]:
 
     def step(ctx: StepContext) -> None:
         m, period = ctx.model, ctx.period.name
-        if ctx.status != "optimal" or ctx.prior is None:
+        if ctx.prior is None:
+            raise ValueError(f"xgdp in {period!r}: no prior period to chain from")
+        if ctx.status != "optimal":
+            # no point to chain from: XGDP is NaN, so a comparison raises
+            _log.warning("xgdp in %s: the shock solve gave %r; XGDP set to NaN",
+                         period, ctx.status)  # fmt: skip
+            m.fix("XGDP", (), period, float("nan"))
             return
         prior = ctx.prior.name
         # the factor cells (f, i): AFAC's index, with a factor in the data
