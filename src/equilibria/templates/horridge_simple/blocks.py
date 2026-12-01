@@ -172,6 +172,22 @@ class Absorption(LevelBlock):
         return [eq("e_wtot", ("LOCFIN",), wtot), eq("e_xtot", ("LOCFIN",), xtot)]
 
 
+class NumeraireExchangeRate(LevelBlock):
+    """``PHI = 1`` (the exchange rate is the numeraire, normalized to 1 at base)."""
+
+    name: str = Field(default="NumeraireExchangeRate")
+
+    def model_post_init(self, __context: Any) -> None:
+        self.required_sets = []
+        self.uses = ["PHI"]
+
+    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
+        def phi_numeraire(m: Any, idx: tuple[str, ...]) -> Any:
+            return m.PHI == 1
+
+        return [eq("e_phi", (), phi_numeraire)]
+
+
 class NationalAccounts(LevelBlock):
     """``GDPINC = sum PT(f,i)*XT(f,i)`` (E_wgdpinc), ``GDPEXP = sum WTOT +
     sum P(c.dom)*XEXP - sum P(c.imp)*XDEM(c.imp)`` (E_wgdpexp) and ``BTOGDP =
