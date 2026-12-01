@@ -77,11 +77,11 @@ def fix_zero_data_cells(pm: Any, cal: Any) -> int:
     v, sets = cal.values, cal.sets
     nodes, users, cs = sets["NODE"], sets["LOCUSR"], sets["CS"]
     facs, inds = set(sets["FAC"]), set(sets["IND"])
-    is_child: np.ndarray = np.asarray(v["alpha_t"]).any(axis=1)  # (node, owner)
-    has_child: np.ndarray = np.asarray(v["alpha_t"]).any(axis=0) | np.asarray(
-        v["alpha_cs"]
-    ).any(axis=0)  # (node, owner)
-    leaf_edge: np.ndarray = np.asarray(v["alpha_cs"]).any(axis=1)  # (leaf, owner)
+    is_child = np.asarray(np.asarray(v["alpha_t"]).any(axis=1))  # (node, owner)
+    has_child = np.asarray(
+        np.asarray(v["alpha_t"]).any(axis=0) | np.asarray(v["alpha_cs"]).any(axis=0)
+    )  # (node, owner)
+    leaf_edge = np.asarray(np.asarray(v["alpha_cs"]).any(axis=1))  # (leaf, owner)
     cells: list[tuple[str, tuple[str, str]]] = []
     for k, node in enumerate(nodes):
         for j, u in enumerate(users):
