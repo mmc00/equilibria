@@ -1,9 +1,10 @@
 # SIMPLE against GEMSIM: measured gaps (design Task 8)
 
-Measured at `a8040b2a` by `scripts/horridge_simple/measure_gemsim_gap.py --all`.
-No tolerance is set here: the maintainer sets it from this table (ADR-0008).
+Measured at `0e67b27e` by `scripts/horridge_simple/measure_gemsim_gap.py --all`.
+Tolerance (maintainer, design Decision 11): 1e-4 points and 1e-6 relative per
+cell, updated values 2e-6 relative (`parity.TOL_*`); **pass** applies it.
 
-Per run, over every cell of the 24 mapped TABLO variables (`xgdp` apart):
+Per run, over every cell of the 25 mapped TABLO variables:
 
 - **points**: our percent change minus GEMSIM's (`sl4dump.har`), in
   percentage points (`delB`: in its own units), worst cell;
@@ -14,38 +15,38 @@ Per run, over every cell of the 24 mapped TABLO variables (`xgdp` apart):
 - **excluded**: cells with a zero base level (ID01 cells), not compared;
 - **GEMSIM**: its console's accuracy summary for the linearised
   variables, `n@k` = n results judged accurate to k figures;
-- **xgdp**: pending (Task 9, Divisia index, design Decision 1); GEMSIM's
-  value is shown, ours is not computed yet.
+- **xgdp**: ours (Tornqvist chain over 32 solves, design Decision 1),
+  GEMSIM's, and the gap in points (also inside **points**).
 
-| dataset | experiment | points | worst cell | rel | worst cell | values | worst cell | compared / excluded | GEMSIM | xgdp (GEMSIM) | wall s | RSS MB |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| horridge_simple | fixcap | -2.32e-06 | `xexp(srv)` | -2.01e-08 | `xexp(srv)` | -6.58e-07 | `USE(agr,dom,min)` | 223 / 42 | 1@5, 215@6 | 1.629718 | 2.7 | 121 |
-| horridge_simple | fqexp_fixcap | -4.65e-07 | `pfac(Capital,agr)` | 2.14e-08 | `delb` | -4.83e-07 | `USE(agr,imp,mnf)` | 223 / 42 | 4@5, 211@6 | 0.000000 | 2.6 | 121 |
-| horridge_simple | fqexp_mobcap | -6.95e-07 | `x(mnf,imp,agr)` | 5.88e-08 | `delb` | -6.13e-07 | `USE(min,imp,mnf)` | 223 / 42 | 18@5, 210@6 | -0.000000 | 2.6 | 121 |
-| horridge_simple | ftot_fixcap | 1.27e-06 | `x(mnf,dom,Gov)` | 3.77e-08 | `delb` | 7.21e-07 | `USE(rsd,dom,srv)` | 223 / 42 | 1@4, 4@5, 211@6 | 0.000000 | 2.8 | 121 |
-| horridge_simple | ftot_mobcap | -1.43e-06 | `wtot(Gov)` | -1.36e-08 | `wtot(Gov)` | -4.89e-07 | `USE(agr,dom,Gov)` | 223 / 42 | 3@5, 226@6 | -0.000000 | 2.6 | 121 |
-| horridge_simple | mobcap | -4.13e-06 | `xexp(srv)` | -3.37e-08 | `xexp(srv)` | 6.77e-07 | `USE(srv,dom,Inv)` | 223 / 42 | 5@5, 224@6 | 1.635857 | 2.6 | 121 |
-| horridge_simple | pfimp_fixcap | -2.49e-06 | `x(mnf,imp,agr)` | 1.86e-07 | `delb` | 5.00e-07 | `USE(min,dom,Hou)` | 223 / 42 | 2@4, 9@5, 204@6 | -0.000000 | 2.6 | 121 |
-| horridge_simple | pfimp_mobcap | 2.36e-06 | `x(mnf,imp,Inv)` | 6.93e-08 | `delb` | 6.29e-07 | `USE(mnf,imp,mnf)` | 223 / 42 | 29@5, 199@6 | 0.000000 | 2.6 | 121 |
-| horridge_simple | prod_fixcap | -2.32e-06 | `xexp(srv)` | -2.01e-08 | `xexp(srv)` | -6.58e-07 | `USE(agr,dom,min)` | 223 / 42 | 1@5, 215@6 | 1.629718 | 2.6 | 121 |
-| horridge_simple | prod_mobcap | -4.13e-06 | `xexp(srv)` | -3.37e-08 | `xexp(srv)` | 6.77e-07 | `USE(srv,dom,Inv)` | 223 / 42 | 5@5, 224@6 | 1.635857 | 2.6 | 121 |
-| horridge_simple | tariff10 | 3.56e-06 | `x(mnf,imp,Gov)` | -5.53e-08 | `delb` | -4.83e-07 | `USE(srv,dom,mnf)` | 223 / 42 | 1@5, 216@6 | -0.000000 | 2.6 | 121 |
-| horridge_simple_d050 | fqexp_fixcap | -2.10e-06 | `pfac(Capital,S40)` | -2.06e-08 | `pfac(Capital,S40)` | -7.38e-07 | `USE(S45,dom,S33)` | 6532 / 4938 | 3@4, 776@5, 9158@6 | 0.000000 | 5.5 | 369 |
-| horridge_simple_d050 | fqexp_mobcap | -2.72e-06 | `xexp(S3)` | -2.51e-08 | `xexp(S3)` | 7.05e-07 | `USE(S14,imp,S3)` | 6532 / 4938 | 1@3, 7@4, 767@5, 10388@6 | 0.000000 | 5.3 | 369 |
-| horridge_simple_d050 | ftot_fixcap | 4.66e-05 | `xexp(S25)` | 5.00e-07 | `xexp(S25)` | -1.09e-06 | `USE(S1,imp,S29)` | 6532 / 4938 | 1@3, 14@4, 4932@5, 5097@6 | 0.000000 | 5.5 | 369 |
-| horridge_simple_d050 | ftot_mobcap | 1.49e-06 | `x(S7,imp,S29)` | 1.44e-08 | `x(S7,imp,S29)` | 8.01e-07 | `USE(S11,imp,Hou)` | 6532 / 4938 | 106@4, 1363@5, 9695@6 | -0.000000 | 5.3 | 369 |
-| horridge_simple_d050 | pfimp_fixcap | 1.95e-06 | `x(S2,imp,S7)` | 2.30e-08 | `x(S2,imp,S7)` | 6.56e-07 | `USE(S9,dom,S13)` | 6532 / 4938 | 1@3, 16@4, 816@5, 9220@6 | -0.000000 | 5.5 | 369 |
-| horridge_simple_d050 | pfimp_mobcap | -3.29e-06 | `x(S2,imp,S2)` | -3.87e-08 | `x(S2,imp,S2)` | 6.47e-07 | `USE(S13,imp,S1)` | 6532 / 4938 | 1@3, 4@4, 920@5, 10238@6 | 0.000000 | 5.3 | 369 |
-| horridge_simple_d050 | prod_fixcap | 2.72e-06 | `xexp(S42)` | 2.68e-08 | `xexp(S42)` | -6.50e-07 | `USE(S29,dom,S45)` | 6532 / 4938 | 29@4, 829@5, 9186@6 | 1.333705 | 5.5 | 369 |
-| horridge_simple_d050 | prod_mobcap | 3.89e-06 | `xexp(S1)` | 3.74e-08 | `xexp(S1)` | -7.11e-07 | `USE(S41,imp,S44)` | 6532 / 4938 | 4@3, 63@4, 796@5, 10301@6 | 1.335553 | 5.4 | 369 |
-| horridge_simple_d100 | fqexp_fixcap | -8.24e-07 | `pfac_f(S64)` | -8.29e-09 | `pfac_f(S64)` | -1.03e-06 | `USE(S30,imp,S32)` | 23830 / 19090 | 4@3, 85@4, 2211@5, 35571@6 | 0.000000 | 20.3 | 1265 |
-| horridge_simple_d100 | fqexp_mobcap | -6.47e-07 | `xexp(S3)` | -5.85e-09 | `xexp(S3)` | -9.61e-07 | `USE(S65,dom,S83)` | 23830 / 19090 | 4@3, 40@4, 9135@5, 33134@6 | 0.000000 | 20.1 | 1299 |
-| horridge_simple_d100 | ftot_fixcap | 8.30e-06 | `pfac(Capital,S68)` | 9.27e-08 | `pfac(Capital,S68)` | 9.34e-07 | `USE(S15,dom,S36)` | 23830 / 19090 | 213@3, 10@4, 2473@5, 35178@6 | 0.000000 | 20.3 | 1262 |
-| horridge_simple_d100 | ftot_mobcap | 5.63e-06 | `xexp(S26)` | 5.19e-08 | `xexp(S26)` | -1.13e-06 | `USE(S44,dom,S64)` | 23830 / 19090 | 215@4, 8293@5, 33806@6 | 0.000000 | 20.3 | 1180 |
-| horridge_simple_d100 | pfimp_fixcap | 2.95e-06 | `x(S2,imp,S20)` | 3.49e-08 | `x(S2,imp,S20)` | 9.20e-07 | `USE(S71,dom,S91)` | 23830 / 19090 | 18@4, 2860@5, 35015@6 | 0.000000 | 20.3 | 1286 |
-| horridge_simple_d100 | pfimp_mobcap | 4.31e-06 | `x(S2,imp,S44)` | 5.13e-08 | `x(S2,imp,S44)` | -7.45e-07 | `USE(S95,dom,S58)` | 23830 / 19090 | 4@3, 414@4, 3085@5, 38810@6 | 0.000000 | 20.3 | 1299 |
-| horridge_simple_d100 | prod_fixcap | -1.19e-05 | `pfac_f(S61)` | -1.03e-07 | `pfac_f(S61)` | 7.70e-07 | `USE(S71,dom,S11)` | 23830 / 19090 | 1@3, 11@4, 241@5, 37621@6 | 1.534560 | 20.4 | 1159 |
-| horridge_simple_d100 | prod_mobcap | 2.63e-06 | `pfac_f(S72)` | 2.51e-08 | `pfac_f(S72)` | -8.58e-07 | `USE(S41,imp,S48)` | 23830 / 19090 | 66@4, 1239@5, 41009@6 | 1.536985 | 20.3 | 1254 |
+| dataset | experiment | points | worst cell | rel | worst cell | values | worst cell | compared / excluded | GEMSIM | xgdp ours | xgdp GEMSIM | xgdp gap | pass | wall s | RSS MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| horridge_simple | fixcap | -2.32e-06 | `xexp(srv)` | -2.01e-08 | `xexp(srv)` | -6.58e-07 | `USE(agr,dom,min)` | 224 / 42 | 1@5, 215@6 | 1.6297181 | 1.6297177 | 3.58e-07 | yes | 3.4 | 121 |
+| horridge_simple | fqexp_fixcap | -4.65e-07 | `pfac(Capital,agr)` | 2.14e-08 | `delb` | -4.83e-07 | `USE(agr,imp,mnf)` | 224 / 42 | 4@5, 211@6 | 0.0000000 | 0.0000000 | 1.73e-09 | yes | 3.3 | 121 |
+| horridge_simple | fqexp_mobcap | -6.95e-07 | `x(mnf,imp,agr)` | 5.88e-08 | `delb` | -6.13e-07 | `USE(min,imp,mnf)` | 224 / 42 | 18@5, 210@6 | 0.0000000 | -0.0000000 | 3.86e-08 | yes | 3.4 | 117 |
+| horridge_simple | ftot_fixcap | 1.27e-06 | `x(mnf,dom,Gov)` | 3.77e-08 | `delb` | 7.21e-07 | `USE(rsd,dom,srv)` | 224 / 42 | 1@4, 4@5, 211@6 | -0.0000000 | 0.0000000 | -2.21e-10 | yes | 3.6 | 117 |
+| horridge_simple | ftot_mobcap | -1.43e-06 | `wtot(Gov)` | -1.36e-08 | `wtot(Gov)` | -4.89e-07 | `USE(agr,dom,Gov)` | 224 / 42 | 3@5, 226@6 | -0.0000000 | -0.0000000 | -8.84e-10 | yes | 3.5 | 117 |
+| horridge_simple | mobcap | -4.13e-06 | `xexp(srv)` | -3.37e-08 | `xexp(srv)` | 6.77e-07 | `USE(srv,dom,Inv)` | 224 / 42 | 5@5, 224@6 | 1.6358580 | 1.6358573 | 6.23e-07 | yes | 3.5 | 118 |
+| horridge_simple | pfimp_fixcap | -2.49e-06 | `x(mnf,imp,agr)` | 1.86e-07 | `delb` | 5.00e-07 | `USE(min,dom,Hou)` | 224 / 42 | 2@4, 9@5, 204@6 | 0.0000000 | -0.0000000 | 1.64e-08 | yes | 3.3 | 118 |
+| horridge_simple | pfimp_mobcap | 2.36e-06 | `x(mnf,imp,Inv)` | 6.93e-08 | `delb` | 6.29e-07 | `USE(mnf,imp,mnf)` | 224 / 42 | 29@5, 199@6 | 0.0000000 | 0.0000000 | 2.93e-08 | yes | 3.3 | 117 |
+| horridge_simple | prod_fixcap | -2.32e-06 | `xexp(srv)` | -2.01e-08 | `xexp(srv)` | -6.58e-07 | `USE(agr,dom,min)` | 224 / 42 | 1@5, 215@6 | 1.6297181 | 1.6297177 | 3.58e-07 | yes | 3.3 | 119 |
+| horridge_simple | prod_mobcap | -4.13e-06 | `xexp(srv)` | -3.37e-08 | `xexp(srv)` | 6.77e-07 | `USE(srv,dom,Inv)` | 224 / 42 | 5@5, 224@6 | 1.6358580 | 1.6358573 | 6.23e-07 | yes | 3.3 | 117 |
+| horridge_simple | tariff10 | 3.56e-06 | `x(mnf,imp,Gov)` | -5.53e-08 | `delb` | -4.83e-07 | `USE(srv,dom,mnf)` | 224 / 42 | 1@5, 216@6 | 0.0000000 | -0.0000000 | 4.24e-09 | yes | 3.3 | 118 |
+| horridge_simple_d050 | fqexp_fixcap | -2.10e-06 | `pfac(Capital,S40)` | -2.06e-08 | `pfac(Capital,S40)` | -7.38e-07 | `USE(S45,dom,S33)` | 6533 / 4938 | 3@4, 776@5, 9158@6 | 0.0000000 | 0.0000000 | 3.57e-10 | yes | 16.3 | 355 |
+| horridge_simple_d050 | fqexp_mobcap | -2.72e-06 | `xexp(S3)` | -2.51e-08 | `xexp(S3)` | 7.05e-07 | `USE(S14,imp,S3)` | 6533 / 4938 | 1@3, 7@4, 767@5, 10388@6 | 0.0000000 | 0.0000000 | 5.42e-10 | yes | 14.1 | 354 |
+| horridge_simple_d050 | ftot_fixcap | 4.66e-05 | `xexp(S25)` | 5.00e-07 | `xexp(S25)` | -1.09e-06 | `USE(S1,imp,S29)` | 6533 / 4938 | 1@3, 14@4, 4932@5, 5097@6 | -0.0000000 | 0.0000000 | -4.38e-09 | yes | 16.4 | 355 |
+| horridge_simple_d050 | ftot_mobcap | 1.49e-06 | `x(S7,imp,S29)` | 1.44e-08 | `x(S7,imp,S29)` | 8.01e-07 | `USE(S11,imp,Hou)` | 6533 / 4938 | 106@4, 1363@5, 9695@6 | 0.0000000 | -0.0000000 | 1.06e-09 | yes | 14.4 | 356 |
+| horridge_simple_d050 | pfimp_fixcap | 1.95e-06 | `x(S2,imp,S7)` | 2.30e-08 | `x(S2,imp,S7)` | 6.56e-07 | `USE(S9,dom,S13)` | 6533 / 4938 | 1@3, 16@4, 816@5, 9220@6 | 0.0000000 | -0.0000000 | 1.05e-10 | yes | 16.3 | 356 |
+| horridge_simple_d050 | pfimp_mobcap | -3.29e-06 | `x(S2,imp,S2)` | -3.87e-08 | `x(S2,imp,S2)` | 6.47e-07 | `USE(S13,imp,S1)` | 6533 / 4938 | 1@3, 4@4, 920@5, 10238@6 | 0.0000000 | 0.0000000 | 6.85e-11 | yes | 13.3 | 368 |
+| horridge_simple_d050 | prod_fixcap | 2.72e-06 | `xexp(S42)` | 2.68e-08 | `xexp(S42)` | -6.50e-07 | `USE(S29,dom,S45)` | 6533 / 4938 | 29@4, 829@5, 9186@6 | 1.3337058 | 1.3337053 | 4.45e-07 | yes | 16.1 | 345 |
+| horridge_simple_d050 | prod_mobcap | 3.89e-06 | `xexp(S1)` | 3.74e-08 | `xexp(S1)` | -7.11e-07 | `USE(S41,imp,S44)` | 6533 / 4938 | 4@3, 63@4, 796@5, 10301@6 | 1.3355533 | 1.3355531 | 2.11e-07 | yes | 13.9 | 358 |
+| horridge_simple_d100 | fqexp_fixcap | -8.24e-07 | `pfac_f(S64)` | -8.29e-09 | `pfac_f(S64)` | -1.03e-06 | `USE(S30,imp,S32)` | 23831 / 19090 | 4@3, 85@4, 2211@5, 35571@6 | 0.0000000 | 0.0000000 | 4.55e-11 | yes | 70.1 | 1042 |
+| horridge_simple_d100 | fqexp_mobcap | -6.47e-07 | `xexp(S3)` | -5.85e-09 | `xexp(S3)` | -9.61e-07 | `USE(S65,dom,S83)` | 23831 / 19090 | 4@3, 40@4, 9135@5, 33134@6 | 0.0000000 | 0.0000000 | 3.84e-11 | yes | 69.5 | 1099 |
+| horridge_simple_d100 | ftot_fixcap | 8.30e-06 | `pfac(Capital,S68)` | 9.27e-08 | `pfac(Capital,S68)` | 9.34e-07 | `USE(S15,dom,S36)` | 23831 / 19090 | 213@3, 10@4, 2473@5, 35178@6 | 0.0000000 | 0.0000000 | 2.64e-10 | yes | 69.8 | 1008 |
+| horridge_simple_d100 | ftot_mobcap | 5.63e-06 | `xexp(S26)` | 5.19e-08 | `xexp(S26)` | -1.13e-06 | `USE(S44,dom,S64)` | 23831 / 19090 | 215@4, 8293@5, 33806@6 | -0.0000000 | 0.0000000 | -1.20e-09 | yes | 72.3 | 1081 |
+| horridge_simple_d100 | pfimp_fixcap | 2.95e-06 | `x(S2,imp,S20)` | 3.49e-08 | `x(S2,imp,S20)` | 9.20e-07 | `USE(S71,dom,S91)` | 23831 / 19090 | 18@4, 2860@5, 35015@6 | 0.0000000 | 0.0000000 | 1.46e-10 | yes | 71.3 | 1035 |
+| horridge_simple_d100 | pfimp_mobcap | 4.31e-06 | `x(S2,imp,S44)` | 5.13e-08 | `x(S2,imp,S44)` | -7.45e-07 | `USE(S95,dom,S58)` | 23831 / 19090 | 4@3, 414@4, 3085@5, 38810@6 | 0.0000000 | 0.0000000 | 1.13e-10 | yes | 67.0 | 1085 |
+| horridge_simple_d100 | prod_fixcap | -1.19e-05 | `pfac_f(S61)` | -1.03e-07 | `pfac_f(S61)` | 7.70e-07 | `USE(S71,dom,S11)` | 23831 / 19090 | 1@3, 11@4, 241@5, 37621@6 | 1.5345600 | 1.5345597 | 2.49e-07 | yes | 71.1 | 1075 |
+| horridge_simple_d100 | prod_mobcap | 2.63e-06 | `pfac_f(S72)` | 2.51e-08 | `pfac_f(S72)` | -8.58e-07 | `USE(S41,imp,S48)` | 23831 / 19090 | 66@4, 1239@5, 41009@6 | 1.5369854 | 1.5369852 | 2.38e-07 | yes | 70.6 | 1044 |
 
 ## Next worst variables per run (points)
 
