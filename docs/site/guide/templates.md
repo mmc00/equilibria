@@ -11,6 +11,7 @@ implementation.
 | `equilibria.templates.pep_pyomo` | PEP-1-1 v2.1 | NLP (IPOPT) · MCP (PATH) | 100% vs GAMS — see the [PEP coverage matrix](pep_coverage_matrix.md) |
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
+| `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -97,3 +98,39 @@ The shock gives new levels of instruments: the tax rates `tau_d`, `tau_z` and
 `tau_m` are fixed variables, changed only in the shock period. The three periods
 match GAMS in every cell (`equilibria.compare` with the `stdcge` map, reference
 in `data/stdcge/`). Example: `examples/cge/example_07_templates.py`.
+
+## SIMPLE (`horridge_simple`)
+
+Horridge and Pearson's SIMPLE, a GEMPACK teaching model written as 20
+linearised TABLO equations (`data/horridge_simple/simple.tab`), ported to levels:
+every base price is 1, so the calibration is the HAR's value shares. Eight of the
+equations are one `CESTree` (Leontief industries, Cobb-Douglas final users, a CES
+per good and user over domestic and imported sources); the rest are six small
+model-specific blocks. The closure and the shock of a run come from its GEMSIM
+command file (`run.cmf`): `exogenous` lines and `swap` lines give the fixed cells,
+`shock` lines the GEMPACK percentages. The datasets are `horridge_simple` (5
+sectors), `horridge_simple_d050` and `horridge_simple_d100`.
+
+<!-- fragmento -->
+```python
+from equilibria.templates.horridge_simple.template import run_exercise
+from equilibria.templates.horridge_simple.parity import compare_run
+
+ex = run_exercise("horridge_simple", "prod_fixcap")  # closure and shock from run.cmf
+ex.model.value("XT", ("out", "srv"), "shock")       # z("srv") in levels
+gaps = compare_run(ex.model, "horridge_simple", "prod_fixcap")  # against GEMSIM
+```
+
+Each run is compared cell by cell with GEMSIM's `sl4dump.har` (percent changes
+rebuilt as levels on the template's own `check` period) and `updated.har` (the
+updated values), at 1e-4 percentage points and 1e-6 relative (updated values:
+2e-6). Cells with no data (the TABLO's ID01 guards) are not compared. `xgdp` has no levels equation: it is a
+Divisia index, computed after the shock's solve as a Tornqvist chain over 32
+solves along the shock. An independent emulator of the linearised TABLO
+(`scripts/horridge_simple/tablo_emulator.py`, GEMSIM's Gragg method) agrees with
+the template to 1e-9 points from the same data (d050 with Gragg 8-16-32 steps).
+The updated values get 2e-6 because GEMSIM's own are up to 1.14e-6 off the exact
+TABLO solution in three runs (the emulator's evidence), where the template's are
+within 6.8e-8. The measured gaps are in
+`specs/templates/horridge_simple/changes/archive/2026-12-01-simple-levels-template/measurement.md`.
+SIMPLE has no public door yet (ADR-0012): it has no closure class.
