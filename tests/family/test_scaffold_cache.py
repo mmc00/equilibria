@@ -99,7 +99,11 @@ def test_period_tables_are_read_from_disk_on_a_second_run(tmp_path, monkeypatch)
     )
     assert got.cells.keys() == want.cells.keys()
     for v, g in want.cells.items():
-        assert (g is None and got.cells[v] is None) or np.array_equal(got.cells[v], g)
+        c = got.cells[v]
+        if g is None or c is None:
+            assert g is None and c is None, v
+        else:
+            assert np.array_equal(c, g), v
     assert got.rows.keys() == want.rows.keys()
     for f, r in want.rows.items():
         assert np.array_equal(got.rows[f], r), f
