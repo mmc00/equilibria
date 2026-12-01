@@ -1,4 +1,4 @@
-"""SIMPLE's own steps: apply the recorded shocks from the cmf to the model."""
+"""SIMPLE's own steps: set a run's shock (GEMPACK percentages) in the levels."""
 
 from __future__ import annotations
 
@@ -8,45 +8,38 @@ from equilibria.core.recipe import StepContext
 
 
 def apply_shock(ctx: StepContext) -> None:
-    """Set the exercise's shock in ``ctx.period``: the instruments' new levels.
+    """Set the exercise's shock in ``ctx.period`` from the prior period's levels.
 
-    ``ctx.shock`` maps an instrument (e.g. ``afac``, ``pfimp``, ``ftot``) to a
-    float (GEMPACK percentage: a shock of -10 means 10% decrease), or to
-    ``{(factor, industry): float}`` for indexed instruments. Each shock is
-    converted to a level: new = old * (1 + pct/100).
-
-    The instruments are the exogenous variables the closure fixes: afac, ffac,
-    fqexp, ftot, pfimp, phi, xfac_i, ffac_i. The cmf specifies which closure
-    (fixcap or mobcap) and which cells of which variables change.
+    ``ctx.shock`` maps a levels instrument (``AFAC``, ``PFIMP``, ``FTOT``...;
+    ``levels_shock`` turns a cmf's shocks into this) to ``{index: pct}``, or to
+    one ``pct`` for every cell; ``pct`` is a GEMPACK percentage, so the new
+    level is ``prior * (1 + pct/100)``. Raises on a shock to a cell the model
+    does not fix (an endogenous cell, as GEMSIM does), and on a shock that
+    changes nothing (no cell, or every percentage 0): a run is a shock.
     """
     m, period = ctx.model, ctx.period.name
+    if ctx.prior is None:
+        raise ValueError(f"shock in {period!r}: no prior period to shock from")
+    prior = ctx.prior.name
     exo = m.exogenous()
-    instruments = {name for name, _ in exo}
+    targets: dict[tuple[str, tuple], float] = {}
     for name, pcts in ctx.shock.items():
-        if name not in instruments:
-            raise ValueError(
-                f"shock on {name!r}: not an instrument of this model "
-                f"(instruments: {', '.join(sorted(instruments))})"
-            )
         cells = {key for n, key in exo if n == name}
+        if not cells:
+            raise ValueError(
+                f"shock on {name!r}: not fixed in this model's closure (endogenous)"
+            )
         if isinstance(pcts, Mapping):
-            # Indexed shock: {(index, ...): percentage}
-            targets = {}
             for key, pct in pcts.items():
                 k = key if isinstance(key, tuple) else (key,)
-                targets[k] = float(pct)
-            missing = sorted(str(k) for k in targets if k not in cells)
-            if missing:
-                raise ValueError(f"shock on {name!r}: no index {', '.join(missing)}")
+                if k not in cells:
+                    raise ValueError(
+                        f"shock on {name}{k}: not fixed in this closure (endogenous)"
+                    )
+                targets[(name, k)] = float(pct)
         else:
-            # Uniform shock: apply the same percentage to every cell
-            targets = dict.fromkeys(cells, float(pcts))
-
-        # For each cell, convert GEMPACK % to level: new = old * (1 + pct/100)
-        for key in targets:
-            old_level = m.value(name, key, "base")
-            if old_level is None:
-                raise ValueError(f"shock on {name!r}, index {key}: no base value")
-            pct = targets[key]
-            new_level = float(old_level) * (1.0 + pct / 100.0)
-            m.fix(name, key, period, new_level)
+            targets.update({(name, k): float(pcts) for k in cells})
+    if not any(targets.values()):
+        raise ValueError(f"shock in {period!r} changes nothing: {dict(ctx.shock)}")
+    for (name, key), pct in targets.items():
+        m.fix(name, key, period, m.value(name, key, prior) * (1.0 + pct / 100.0))
