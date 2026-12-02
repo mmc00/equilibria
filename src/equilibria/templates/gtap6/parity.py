@@ -27,80 +27,7 @@ from equilibria.templates.gtap6.data import Gtap6Data
 from equilibria.templates.gtap6.reports import Result, State, percent
 
 # TABLO variables not compared yet, with why
-EV_HOUSEHOLD = [
-    "uelasev",
-    "ueprivev",
-    "ugev",
-    "upev",
-    "qsaveev",
-    "yev",
-    "ypev",
-    "ygev",
-    "qpev",
-    "ysaveev",
-    "dpavev",
-    "EV",
-    "WEV",
-]
-LINEAR = [
-    "EV_ALT",
-    "WEV_ALT",
-    "CNTdpar",
-    "CNTpopr",
-    "CNTqor",
-    "CNTqoir",
-    "CNTqfer",
-    "CNTqfeir",
-    "CNTqfeijr",
-    "CNTqfmr",
-    "CNTqfmir",
-    "CNTqfmijr",
-    "CNTqfdr",
-    "CNTqfdir",
-    "CNTqfdijr",
-    "CNTqpmr",
-    "CNTqpmir",
-    "CNTqpdr",
-    "CNTqpdir",
-    "CNTqgmr",
-    "CNTqgmir",
-    "CNTqgdr",
-    "CNTqgdir",
-    "CNTqxsr",
-    "CNTqxsirs",
-    "CNTqimr",
-    "CNTqimisr",
-    "CNTalleffr",
-    "CNTalleffir",
-    "CNTtotr",
-    "CNTcgdsr",
-    "CNTendwr",
-    "CNTendwir",
-    "CNTtechr",
-    "CNTtech_aor",
-    "CNTtech_aoir",
-    "CNTtech_afer",
-    "CNTtech_afeijr",
-    "CNTtech_avar",
-    "CNTtech_avajr",
-    "CNTtech_afr",
-    "CNTtech_afijr",
-    "CNTtech_atrr",
-    "CNTtech_afmfdsd",
-    "CNTtech_amsr",
-    "CNTtech_amsirs",
-    "CNTkbr",
-]
-PENDING: dict[str, str] = {
-    **dict.fromkeys(
-        EV_HOUSEHOLD,
-        "EV household: path-dependent (uelasev uses the actual XSHRPRIV); "
-        "integrator not written yet",
-    ),
-    **dict.fromkeys(
-        LINEAR, "(linear,change) path sum over EVSCALFACT: needs the EV household"
-    ),
-}
+PENDING: dict[str, str] = {}
 
 
 def dead_cells(d: Gtap6Data) -> dict[str, np.ndarray]:
@@ -223,6 +150,7 @@ def compare_run(ours: Result, d: Gtap6Data, dataset: str, experiment: str,
         mask = dead.get(name, np.zeros(x.shape, dtype=bool))
         vg = VarGap(kind=kind)
         lvl = ours.levels.get(name)
+        scale = float(np.abs(x).max()) if x.size else 0.0
         for idx in np.ndindex(x.shape):
             if mask[idx]:
                 vg.excluded += 1
@@ -242,6 +170,8 @@ def compare_run(ours: Result, d: Gtap6Data, dataset: str, experiment: str,
                 )
                 level = base + r
                 rel = (o - r) / abs(level) if level else 0.0
+            elif kind == "lin":  # no level: scaled by the variable's largest cell
+                rel = (o - r) / scale if scale else 0.0
             else:
                 rel = (1 + o / 100) / (1 + r / 100) - 1
             vg.rel.offer(rel, label, o, r)

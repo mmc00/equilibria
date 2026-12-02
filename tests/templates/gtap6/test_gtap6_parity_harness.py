@@ -12,7 +12,7 @@ from equilibria.templates.gtap6.reports import Result
 
 CHG = {"del_taxrgc", "del_taxrpc", "del_taxriu", "del_taxrfu", "del_taxrout",
        "del_taxrexp", "del_taxrimp", "del_taxrinc", "del_indtaxr", "del_ttaxr",
-       "DTBALi", "DTBAL", "DTBALR"}  # fmt: skip
+       "DTBALi", "DTBAL", "DTBALR", "EV", "WEV"}  # fmt: skip
 
 
 def _as_ours(ref: dict) -> Result:
@@ -23,6 +23,8 @@ def _as_ours(ref: dict) -> Result:
         if name in CHG:
             out[name] = ("chg", x.copy())
             out.levels[name] = np.ones_like(x)
+        elif name.startswith("CNT") or name in ("EV_ALT", "WEV_ALT"):
+            out[name] = ("lin", x.copy())
         else:
             out[name] = ("pct", 100.0 * np.log1p(x / 100.0))
     return out
@@ -33,11 +35,12 @@ def test_reference_as_ours_is_zero() -> None:
     ref = read_reference("gtap6_3x3", "tariff_std")
     gaps = compare_run(_as_ours(ref), d, "gtap6_3x3", "tariff_std")
     assert abs(gaps.worst(("pct", "div")).value) < 1e-12
-    assert gaps.worst(("chg",)).value == 0.0
+    assert gaps.worst(("chg", "lin")).value == 0.0
     # 3x3: VFM = 0 in 24 cells (8 of them sluggish), VVA = 0 for cgds, VTWR = 0 in 11
     assert gaps.excluded == {"pfe": 24, "qfe": 24, "pmes": 15, "qoes": 15,
                              "pva": 3, "qva": 3, "qtmfsd": 11}  # fmt: skip
-    assert len(gaps.pending) == len(PENDING) == 60
+    assert gaps.pending == [] and PENDING == {}  # every variable is compared
+    assert len(gaps.by_var) == 234
 
 
 def test_one_moved_cell_is_the_worst() -> None:

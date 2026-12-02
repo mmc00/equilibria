@@ -476,6 +476,18 @@ def results(states: Sequence[State], cal: Any) -> Result:
     keep("pwu", use_index(True))
     keep("qowu", use_index(False))
     _tot_decomposition(states, cal, keep, incs)
+    ev = ev_household(states, cal)
+    for name in ("yev", "ypev", "ygev", "ysaveev", "qsaveev", "qpev", "upev", "ugev",
+                 "ueprivev", "uelasev"):  # fmt: skip
+        out[name] = ("div", ev[-1][name])
+    out["dpavev"] = ("div", np.zeros(len(st["REG"])))
+    ev_level = ev[-1]["incomeev"] - ev[0]["incomeev"]
+    out["EV"] = ("chg", ev_level)
+    out.levels["EV"] = ev[0]["incomeev"]
+    out["WEV"] = ("chg", np.asarray(ev_level.sum()))
+    out.levels["WEV"] = np.asarray(ev[0]["incomeev"].sum())
+    for name, v in linear_changes(states, cal, ev, incs["pxwwld"]).items():
+        out[name] = ("lin", np.asarray(v))
     return out
 
 
@@ -562,3 +574,210 @@ def richardson(k: Result, k2: Result) -> Result:
 
 
 _ = (TOT,)
+
+
+def ev_household(states: Sequence[State], cal: Any, substeps: int = 16) -> list[dict]:
+    """The EV household (GOVUSHD ... EVREG) integrated along the path: the
+    CDE at the ``check`` prices (PRIVDMNDSEV has no price term) driven by the
+    path's utility ``u``, with ``uelasev = XSHRPRIV ueprivev`` read from the
+    actual economy (UTILITELASTICEV), which makes it path-dependent: no levels
+    form. Per step, ``ln U`` and ``XSHRPRIV`` are interpolated linearly and the
+    ODE is integrated with RK4 over ``substeps``. Returns, per path state, the
+    EV household's levels (``incomeev``, ``utilelasev``, ``vpaev``...) and the
+    log changes (x100) from the start of its percent variables."""
+    d = cal.data
+    alpha = 1.0 - d.subpar  # (T, R)
+    inc = d.incpar
+
+    def rates(vpaev: Arr, uelev: Arr, du: Arr, xp: Arr) -> dict[str, Arr]:
+        conshr = vpaev / vpaev.sum(axis=0)
+        ue = (conshr * inc).sum(axis=0)
+        ey = (inc * (1 - alpha) + (conshr * inc * alpha).sum(axis=0)) / ue
+        ey = ey + alpha - (conshr * alpha).sum(axis=0)
+        xw = conshr * inc / ue
+        kappa = (xw * (ey - 1)).sum(axis=0)
+        yev = uelev * du
+        ypev = yev / (1 + (1 - xp) * kappa)
+        uepriv = kappa * ypev
+        uelas = xp * uepriv
+        ygev = yev + uelas
+        return {"yev": yev, "ypev": ypev, "ygev": ygev, "ysaveev": ygev,
+                "qsaveev": ygev, "qpev": ey * ypev, "upev": ypev / ue,
+                "ugev": ygev, "ueprivev": uepriv, "uelasev": uelas}  # fmt: skip
+
+    s0 = states[0]
+    vpaev = s0.vpa.copy()
+    uelev = s0.utilelas.copy()
+    incomeev = s0.income.copy()
+    logs = {k: np.zeros_like(v) for k, v in rates(vpaev, uelev, 0 * s0.u,
+                                                   s0.yp / s0.income).items()}  # fmt: skip
+    path = [{"incomeev": incomeev.copy(), "utilelasev": uelev.copy(),
+             "vpaev": vpaev.copy(), **{k: v.copy() for k, v in logs.items()}}]  # fmt: skip
+    for sa, sb in zip(states[:-1], states[1:], strict=True):
+        du = lnr(sb.u, sa.u)  # x100 over the step
+        xa, xb = sa.yp / sa.income, sb.yp / sb.income
+        h = 1.0 / substeps
+        for n in range(substeps):
+            t0 = n * h
+
+            def f(t: float, y: tuple[Arr, Arr]) -> dict[str, Arr]:
+                return rates(y[0], y[1], du, xa + (xb - xa) * t)
+
+            def step(
+                y: tuple[Arr, Arr], r: dict[str, Arr], c: float
+            ) -> tuple[Arr, Arr]:
+                return (
+                    y[0] * np.exp(c * r["qpev"] / 100),
+                    y[1] * np.exp(c * r["uelasev"] / 100),
+                )
+
+            y0 = (vpaev, uelev)
+            k1 = f(t0, y0)
+            k2 = f(t0 + h / 2, step(y0, k1, h / 2))
+            k3 = f(t0 + h / 2, step(y0, k2, h / 2))
+            k4 = f(t0 + h, step(y0, k3, h))
+            avg = {k: (k1[k] + 2 * k2[k] + 2 * k3[k] + k4[k]) / 6 for k in k1}
+            vpaev = vpaev * np.exp(h * avg["qpev"] / 100)
+            uelev = uelev * np.exp(h * avg["uelasev"] / 100)
+            incomeev = incomeev * np.exp(h * avg["yev"] / 100)
+            for k in logs:
+                logs[k] = logs[k] + h * avg[k]
+        path.append({"incomeev": incomeev.copy(), "utilelasev": uelev.copy(),
+                     "vpaev": vpaev.copy(), **{k: v.copy() for k, v in logs.items()}})  # fmt: skip
+    return path
+
+
+def linear_changes(states: Sequence[State], cal: Any, ev: list[dict],
+                   pxwwld: Callable[[State, State], Arr]) -> dict[str, Arr]:  # fmt: skip
+    """The ``(linear,change)`` variables (EV_DECOMPOSITION, WORLDEV, the CNT*
+    contributions): the trapezoid sum over the steps of their right-hand
+    sides, coefficients at both ends of a step averaged, percent changes
+    ``100 dln x``. ``pop``, ``dppriv``, ``dpgov``, ``dpsave`` never move in
+    these runs: their terms are 0 (``CNTpopr``, ``CNTdpar``)."""
+    st = cal.sets
+    nt, ne = len(st["TRAD"]), len(st["ENDW"])
+    mi = [st["TRAD"].index(m) for m in st["MARG"]]
+    nr = len(st["REG"])
+
+    def coef(s: State, e: dict) -> dict[str, Arr]:
+        f = 0.01 * (e["utilelasev"] / s.utilelas) * (e["incomeev"] / s.income)
+        vom_p, voa_p = s.vom[ne:], s.voa[ne:]
+        return {
+            "f": f,
+            "ptax": s.vom - s.voa, "etax": s.evfa - s.vfm, "iftax": s.vifa - s.vifm,
+            "dftax": s.vdfa - s.vdfm, "iptax": s.vipa - s.vipm, "dptax": s.vdpa - s.vdpm,
+            "igtax": s.viga - s.vigm, "dgtax": s.vdga - s.vdgm,
+            "xtaxd": s.vxwd - s.vxmd, "mtax": s.vims - s.viws,
+            "voa_e": s.voa[:ne], "voa_p": voa_p, "vdep": s.vdep, "vva": s.vva,
+            "vfa_e": s.evfa, "vfa_t": s.vfa, "vtmfsd": s.vtmfsd, "vims": s.vims,
+            "vxwd": s.vxwd, "vst": s.vst, "netinv": s.netinv, "save": s.save,
+            "vtmd": s.vtmfsd.sum(axis=(1, 2)), "vom_p": vom_p,
+        }  # fmt: skip
+
+    out: dict[str, Arr] = {}
+
+    def add(name: str, v: Arr) -> None:
+        out[name] = out.get(name, 0.0) + v
+
+    for k, (sa, sb) in enumerate(zip(states[:-1], states[1:], strict=True)):
+        ca, cb = coef(sa, ev[k]), coef(sb, ev[k + 1])
+
+        fa, fb = ca["f"], cb["f"]
+
+        def fx(key: str, x: Arr, f_axis: Any = None) -> Arr:
+            """``trapezoid of f(r) V`` times ``x`` (f broadcast on the last axis
+            unless ``f_axis`` says which axis is the region)."""
+            va, vb = ca[key], cb[key]
+            if f_axis is None:
+                wa, wb = va * fa, vb * fb
+            else:
+                shape = [1] * va.ndim
+                shape[f_axis] = nr
+                wa, wb = va * fa.reshape(shape), vb * fb.reshape(shape)
+            return 0.5 * (wa + wb) * x
+
+        g = lambda name: lnr(getattr(sb, name), getattr(sa, name))  # noqa: E731
+        qo, qfe, kb = g("qo"), g("qfe"), g("kb")
+        qfm, qfd = g("qfi"), g("qfd")
+        qpm, qpd, qgm, qgd = g("qpi"), g("qpd"), g("qgi"), g("qgd")
+        qxs = g("qxs")
+        ao, ava, af, afe = g("ao"), g("ava"), g("af"), g("afe")
+        atm, ams, pfob, pt = g("atmfsd"), g("ams"), g("pfob"), g("pt")
+        pm, pcgds, psave = g("pm"), g("pcgds"), g("psave")
+        pw = pxwwld(sa, sb)
+        c_qoir = fx("ptax", qo)
+        c_qfe = fx("etax", qfe)
+        c_qfm, c_qfd = fx("iftax", qfm), fx("dftax", qfd)
+        c_qpm, c_qpd = fx("iptax", qpm), fx("dptax", qpd)
+        c_qgm, c_qgd = fx("igtax", qgm), fx("dgtax", qgd)
+        c_qxs = fx("xtaxd", qxs, f_axis=1)  # XTAXD(i,r,s) with f(r)
+        c_qim = fx("mtax", qxs)  # MTAX(i,s,r) with f(r): r the last axis
+        add("CNTqoir", c_qoir)
+        add("CNTqor", c_qoir.sum(axis=0))
+        add("CNTqfeijr", c_qfe)
+        add("CNTqfeir", c_qfe.sum(axis=1))
+        add("CNTqfer", c_qfe.sum(axis=(0, 1)))
+        for nm, c in (("qfm", c_qfm), ("qfd", c_qfd)):
+            add(f"CNT{nm}ijr", c)
+            add(f"CNT{nm}ir", c.sum(axis=1))
+            add(f"CNT{nm}r", c.sum(axis=(0, 1)))
+        for nm, c in (("qpm", c_qpm), ("qpd", c_qpd), ("qgm", c_qgm), ("qgd", c_qgd)):
+            add(f"CNT{nm}ir", c)
+            add(f"CNT{nm}r", c.sum(axis=0))
+        add("CNTqxsirs", c_qxs)
+        add("CNTqxsr", c_qxs.sum(axis=(0, 2)))
+        add("CNTqimisr", c_qim)
+        add("CNTqimr", c_qim.sum(axis=(0, 1)))
+        alleff = (c_qoir.sum(axis=0) + c_qfe.sum(axis=(0, 1)) + c_qfm.sum(axis=(0, 1))
+                  + c_qfd.sum(axis=(0, 1)) + c_qpm.sum(axis=0) + c_qpd.sum(axis=0)
+                  + c_qgm.sum(axis=0) + c_qgd.sum(axis=0) + c_qxs.sum(axis=(0, 2))
+                  + c_qim.sum(axis=(0, 1)))  # fmt: skip
+        add("CNTalleffr", alleff)
+        e_part = c_qoir[:ne] + c_qfe.sum(axis=1)
+        t_part = (c_qoir[ne : ne + nt] + c_qfm.sum(axis=1) + c_qfd.sum(axis=1) + c_qpm
+                  + c_qpd + c_qgm + c_qgd + c_qxs.sum(axis=2) + c_qim.sum(axis=1))  # fmt: skip
+        add("CNTalleffir", np.concatenate([e_part, t_part]))
+        # terms of trade and investment-saving
+        exp_part = fx("vxwd", pfob - pw, f_axis=1).sum(axis=(0, 2))
+        exp_part = exp_part + fx("vst", pm[ne : ne + nt][mi] - pw).sum(axis=0)
+        imp_part = fx("vxwd", pfob - pw).sum(axis=(0, 1))
+        imp_part = imp_part + fx("vtmd", (pt - pw)[:, None]).sum(axis=0)
+        add("CNTtotr", exp_part - imp_part)
+        cgds = fx("netinv", pcgds - pw) - fx("save", psave - pw)
+        add("CNTcgdsr", cgds)
+        c_endw = fx("voa_e", qo[:ne])
+        c_kb = fx("vdep", kb)
+        add("CNTendwir", c_endw)
+        add("CNTendwr", c_endw.sum(axis=0) - c_kb)
+        add("CNTkbr", -c_kb)
+        c_ao = fx("voa_p", ao)
+        c_afe = fx("vfa_e", afe)
+        c_ava = fx("vva", ava)
+        c_af = fx("vfa_t", af)
+        c_atr = fx("vtmfsd", atm)  # VTMFSD(m,i,s,r) atmfsd, f(r): destination last
+        c_ams = fx("vims", ams)  # VIMS(i,s,r) ams(i,s,r), f(r)
+        add("CNTtech_aoir", c_ao)
+        add("CNTtech_aor", c_ao.sum(axis=0))
+        add("CNTtech_afeijr", c_afe)
+        add("CNTtech_afer", c_afe.sum(axis=(0, 1)))
+        add("CNTtech_avajr", c_ava)
+        add("CNTtech_avar", c_ava.sum(axis=0))
+        add("CNTtech_afijr", c_af)
+        add("CNTtech_afr", c_af.sum(axis=(0, 1)))
+        add("CNTtech_atrr", c_atr.sum(axis=(0, 1, 2)))
+        add("CNTtech_afmfdsd", c_atr)  # EVSCALFACT(s): s is the last axis
+        add("CNTtech_amsr", c_ams.sum(axis=(0, 1)))
+        add("CNTtech_amsirs", fx("vims", ams, f_axis=1))  # EVSCALFACT(r), r source
+        tech = (c_ao.sum(axis=0) + c_afe.sum(axis=(0, 1)) + c_ava.sum(axis=0)
+                + c_af.sum(axis=(0, 1)) + c_atr.sum(axis=(0, 1, 2)) + c_ams.sum(axis=(0, 1)))  # fmt: skip
+        add("CNTtechr", tech)
+        trade = (fx("vxwd", pfob, f_axis=1).sum(axis=(0, 2))
+                 + fx("vst", pm[ne : ne + nt][mi]).sum(axis=0)
+                 + fx("netinv", pcgds) - fx("vxwd", pfob).sum(axis=(0, 1))
+                 - fx("vtmd", pt[:, None]).sum(axis=0) - fx("save", psave))  # fmt: skip
+        add("EV_ALT", alleff + c_endw.sum(axis=0) - c_kb + tech + trade)
+    zero = np.zeros(nr)
+    out["CNTpopr"] = zero
+    out["CNTdpar"] = zero.copy()
+    out["WEV_ALT"] = np.asarray(out["EV_ALT"]).sum()
+    return out
