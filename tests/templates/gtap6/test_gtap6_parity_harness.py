@@ -1,0 +1,64 @@
+"""The comparison harness, with no tolerance: the reference fed as ours gives
+0, one moved cell is the worst, a NaN raises, dead cells are counted."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from equilibria.templates.gtap6.data import load_gtap6
+from equilibria.templates.gtap6.parity import PENDING, compare_run, read_reference
+from equilibria.templates.gtap6.reports import Result
+
+CHG = {"del_taxrgc", "del_taxrpc", "del_taxriu", "del_taxrfu", "del_taxrout",
+       "del_taxrexp", "del_taxrimp", "del_taxrinc", "del_indtaxr", "del_ttaxr",
+       "DTBALi", "DTBAL", "DTBALR"}  # fmt: skip
+
+
+def _as_ours(ref: dict) -> Result:
+    out = Result()
+    for name, (_, x) in ref.items():
+        if name in PENDING:
+            continue
+        if name in CHG:
+            out[name] = ("chg", x.copy())
+            out.levels[name] = np.ones_like(x)
+        else:
+            out[name] = ("pct", 100.0 * np.log1p(x / 100.0))
+    return out
+
+
+def test_reference_as_ours_is_zero() -> None:
+    d = load_gtap6("gtap6_3x3")
+    ref = read_reference("gtap6_3x3", "tariff_std")
+    gaps = compare_run(_as_ours(ref), d, "gtap6_3x3", "tariff_std")
+    assert abs(gaps.worst(("pct", "div")).value) < 1e-12
+    assert gaps.worst(("chg",)).value == 0.0
+    # 3x3: VFM = 0 in 24 cells (8 of them sluggish), VVA = 0 for cgds, VTWR = 0 in 11
+    assert gaps.excluded == {"pfe": 24, "qfe": 24, "pmes": 15, "qoes": 15,
+                             "pva": 3, "qva": 3, "qtmfsd": 11}  # fmt: skip
+    assert len(gaps.pending) == len(PENDING) == 60
+
+
+def test_one_moved_cell_is_the_worst() -> None:
+    d = load_gtap6("gtap6_3x3")
+    ref = read_reference("gtap6_3x3", "tariff_std")
+    ours = _as_ours(ref)
+    kind, raw = ours["qo"]
+    raw = raw.copy()
+    raw[5, 1] += 0.01  # qo(Food, EU_28): NSAV = 5 endowments first
+    ours["qo"] = (kind, raw)
+    gaps = compare_run(ours, d, "gtap6_3x3", "tariff_std")
+    worst = gaps.worst(("pct", "div"))
+    assert worst.cell == "qo(Food,EU_28)"
+    x = ref["qo"][1][5, 1]
+    assert worst.value == pytest.approx(100 * (1 + x / 100) * np.expm1(1e-4), rel=1e-9)
+
+
+def test_nan_raises() -> None:
+    d = load_gtap6("gtap6_3x3")
+    ours = _as_ours(read_reference("gtap6_3x3", "tariff_std"))
+    kind, raw = ours["y"]
+    ours["y"] = (kind, np.full_like(raw, np.nan))
+    with pytest.raises(ValueError, match="NaN"):
+        compare_run(ours, d, "gtap6_3x3", "tariff_std")
