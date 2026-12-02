@@ -69,6 +69,11 @@ PENDING: dict[str, str] = {
         "comes from a GEMSIM run.cmf) and no load/results functions yet; its door "
         "equilibria.horridge_simple comes after the MAR-274 port"
     ),
+    "equilibria.templates.gtap6.template.Gtap6": (
+        "no closure class of its own (the closure comes from a GEMSIM run.cmf), "
+        "no load/results functions and no parity tolerance yet; its door comes "
+        "after the MAR-274 GTAP 6.2 port"
+    ),
 }
 
 
