@@ -1,0 +1,112 @@
+!   init.cmf
+!   ========
+!
+!   maiden run for GTAP 6.1:
+!   *   define standard closure
+!   *   perform price homogeneity test
+
+
+!   run
+!   ---
+
+auxiliary files = gtap;
+
+method = gragg;   ! init.cmf: euler
+steps = 2 4 6;   ! init.cmf: 2
+harwell parameter = 0.1;
+
+check-on-read all = no; ! Never use this.
+iz1 = yes;              ! Ignore zeros at step 1.
+nds = yes;              ! Do no displays.
+nrp = yes;              ! Don't reuse pivots.
+
+
+!   base data
+!   ---------
+
+file gtapsets = sets.har;
+file gtapparm = default.prm;
+file gtapdata = basedata.har;
+
+
+!   closure
+!   -------
+
+exogenous
+    afall
+    afcom
+    afeall
+    afecom
+    afereg
+    afesec
+    afreg
+    afsec
+    ams
+    aoall
+    aoreg
+    aosec
+    atall               ! omitted by gtap.sti, exogenous here
+    atd
+    atf
+    atm
+    ats
+    au
+    avaall              ! omitted by gtap.sti, exogenous here
+    avareg
+    avasec
+    cgdslack
+    dpgov
+    dppriv
+    dpsave
+    endwslack
+    incomeslack
+    pfactwld
+    pop
+    profitslack
+    psaveslack
+    qo(ENDW_COMM,REG)
+    tf                  ! omitted by gtap.sti, exogenous here
+    tfd                 ! omitted by gtap.sti, exogenous here
+    tfm                 ! omitted by gtap.sti, exogenous here
+    tgd                 ! omitted by gtap.sti, exogenous here
+    tgm                 ! omitted by gtap.sti, exogenous here
+    tm
+    tms
+    to
+    tpd                 ! omitted by gtap.sti, exogenous here
+    tpm                 ! omitted by gtap.sti, exogenous here
+    tp
+    tradslack
+    tx
+    txs
+    ;
+
+rest endogenous;  ! init.cmf's list, with what gtap.sti backsolves
+
+save environment file standard;
+
+
+!   shocks
+!   ------
+
+shock aoall("Manuf","USA") = 2;
+
+
+!   verbal description
+!   ------------------
+
+model               = WASTE ;
+version             = 0     ;
+identifier          = TIME  ;
+verbal description  = Output-augmenting technical change +2 percent in Manuf of USA, standard closure of init.cmf;
+
+
+!   outputs
+!   -------
+
+extrapolation accuracy file = no;
+updated file gtapdata = <cmf>_data.har;
+
+
+!   end of commands
+!   ---------------

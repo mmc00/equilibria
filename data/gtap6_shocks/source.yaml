@@ -1,0 +1,45 @@
+kind: model
+model: gtap6_shocks
+source: 'Tools of this repo (MAR-274) that record Purdue GTAP 6.2 (data/gtap6/gempack_purdue62)
+  with GEMSIM: five shocks (numeraire, tariff, prod, endow, exptax), two closures
+  (std, unemp), three datasets (gtap6_3x3, gtap6_10x7, gtap6_20x41). make_cmf.py writes
+  the 30 cmf/<dataset>/<shock>_<closure>.cmf files from init.cmf, gtap6_job.py solves
+  one job (tablo -pgs gtap, gemsim, sltoht), regenerate.py lists the 30 jobs and records
+  each under write_source. Kept apart from data/gtap7/gempack/tools, which every GEMPACK
+  record hashes.'
+outputs:
+  cmf/gtap6_10x7/endow_std.cmf: 496f91805aea0cd54e1001bc079de5a99b4168fc1a1cc9b806ddc496b100ad2b
+  cmf/gtap6_10x7/endow_unemp.cmf: ac373e65604168cbdf8e563c13133c8ddaf4256a709f14ae7fec38bb6a49ca00
+  cmf/gtap6_10x7/exptax_std.cmf: 7c83d0034069868d0c7c02f5550430357577e2e4845f0b7cb55dc05858513401
+  cmf/gtap6_10x7/exptax_unemp.cmf: ab5cff5a0330d0df2514cd0e4ca34f6b3f125321eeeccc574858b432743e4607
+  cmf/gtap6_10x7/numeraire_std.cmf: 2378edf820623fad8e300ed6c688b63352a8b8e61437cf2f9e4e8b12b8e03efa
+  cmf/gtap6_10x7/numeraire_unemp.cmf: d6afe42275523c594df4629e32bf1c30fe4c2f4fd12de81f0319ffbd279c6ec5
+  cmf/gtap6_10x7/prod_std.cmf: 77ca2c6144934c1edcb89345bad83cae069b663114c4da6b966b075b4f371e6e
+  cmf/gtap6_10x7/prod_unemp.cmf: cf61b6f279cac7140fc32137b44601f165818fdce760ce1507e5e4a22d192dc5
+  cmf/gtap6_10x7/tariff_std.cmf: 25969b9f51549d20af662dd21bab6df9073e1291919f1331dd94f1e9312e4211
+  cmf/gtap6_10x7/tariff_unemp.cmf: b9afdf7b393c679fde4b5ebfcd5a6265680488c8db681996c8c63161cfbf8b58
+  cmf/gtap6_20x41/endow_std.cmf: 496f91805aea0cd54e1001bc079de5a99b4168fc1a1cc9b806ddc496b100ad2b
+  cmf/gtap6_20x41/endow_unemp.cmf: ac373e65604168cbdf8e563c13133c8ddaf4256a709f14ae7fec38bb6a49ca00
+  cmf/gtap6_20x41/exptax_std.cmf: 252d8ff5b097681d15df633ad35c866e399cee033821e7082e88ae08de106876
+  cmf/gtap6_20x41/exptax_unemp.cmf: b88e8df5ed2ee818a7be76014f6512924ef6a8051cc99ca4e44ab007174428a3
+  cmf/gtap6_20x41/numeraire_std.cmf: 2378edf820623fad8e300ed6c688b63352a8b8e61437cf2f9e4e8b12b8e03efa
+  cmf/gtap6_20x41/numeraire_unemp.cmf: d6afe42275523c594df4629e32bf1c30fe4c2f4fd12de81f0319ffbd279c6ec5
+  cmf/gtap6_20x41/prod_std.cmf: a09bec704e7a659f818bfc79ee645967ebbb96879daa0f23b7b48a2ea60d0dc9
+  cmf/gtap6_20x41/prod_unemp.cmf: c6f02a0250b253e3d58ee1fc648454242aee0a33cb0d5a899e5e40e9b4edc9e6
+  cmf/gtap6_20x41/tariff_std.cmf: 43e371b7b610d941fe734c536a7a6f420d3e6d91577f0cd8d7f6e69b03b24f8c
+  cmf/gtap6_20x41/tariff_unemp.cmf: c9964203c412b7a6e005f896dbdd3c2ddc56fecb8b66648bdcc05bba25a6ba42
+  cmf/gtap6_3x3/endow_std.cmf: 496f91805aea0cd54e1001bc079de5a99b4168fc1a1cc9b806ddc496b100ad2b
+  cmf/gtap6_3x3/endow_unemp.cmf: ac373e65604168cbdf8e563c13133c8ddaf4256a709f14ae7fec38bb6a49ca00
+  cmf/gtap6_3x3/exptax_std.cmf: a90e64c7989d6261e5ea5ad3a17c60cc662624460ddf92266d3f01ee86227cd0
+  cmf/gtap6_3x3/exptax_unemp.cmf: 50181407205894a5d1d0ae003007f5ad0ce118296adfa0f83385258ca6576e21
+  cmf/gtap6_3x3/numeraire_std.cmf: 2378edf820623fad8e300ed6c688b63352a8b8e61437cf2f9e4e8b12b8e03efa
+  cmf/gtap6_3x3/numeraire_unemp.cmf: d6afe42275523c594df4629e32bf1c30fe4c2f4fd12de81f0319ffbd279c6ec5
+  cmf/gtap6_3x3/prod_std.cmf: 0b26ab9c7a17866982257d18084c48d40173bf2f7658a726ea1709672347bd03
+  cmf/gtap6_3x3/prod_unemp.cmf: 47be36e3a0139539bc2369f9804b9041abe0a7688a360b692ae74212e75520ae
+  cmf/gtap6_3x3/tariff_std.cmf: 19c2975ef79e41097e732fd0bf7e7524b58231c85a633856c99681ea9f265c95
+  cmf/gtap6_3x3/tariff_unemp.cmf: 47de720f55aba6429a8644960e8640eb39981bea481809a606d64d5092bcfbb3
+  tools/gtap6_job.py: 9933be2912fece79bd72d7b6be84535d4c226776fbd639e4653ee02a5ab67856
+  tools/make_cmf.py: 4fac10de1af9653e51a38906e06dc30dd662c7d2c85e44f8ea6f9defbdb41117
+  tools/regenerate.py: c15dc191c11578536256d935da41f7cfe44955090547b4df735ebac51dd4f518
+status: verified
+notes: ''
