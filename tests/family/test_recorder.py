@@ -193,3 +193,33 @@ def test_mutable_param_is_a_live_leaf():
     assert m.param_domains == {"flag": ("r",)}
     # var == mutable scalar-like param keeps its order (ParamData is not a VarData)
     assert (m.p["A"] == m.flag["A"]).evaluate() == pytest.approx(3.0 - 1.0)
+
+
+def _pickled_ces():
+    import pickle
+
+    m = _rec()
+    res = _ces(m, "A")
+    return res, pickle.loads(pickle.dumps(res, protocol=5))
+
+
+def test_pickled_residual_keeps_the_tree_and_its_value():
+    res, back = _pickled_ces()
+    assert repr(back.lhs) == repr(res.lhs)
+    assert repr(back.rhs) == repr(res.rhs)
+    assert back.evaluate() == res.evaluate()
+    assert [(s, repr(t)) for s, t in residual_terms(back)] == [
+        (s, repr(t)) for s, t in residual_terms(res)
+    ]
+
+
+def test_pickled_nodes_are_rebuilt_by_their_constructor():
+    """No per-slot state (BUILD): the warm cache unpickles ~4M nodes, and calling the
+    constructor is ~3x faster than setting each slot."""
+    import pickle
+    import pickletools
+
+    x = Node("v", ("x", 0, 1.5, False))  # plain floats: numpy's dtype has its own BUILD
+    res = x * 2.0 + x == 3.0
+    ops = {op.name for op, _, _ in pickletools.genops(pickle.dumps(res, protocol=5))}
+    assert "BUILD" not in ops
