@@ -387,6 +387,7 @@ def test_real_repo_exits_0_with_port_to_jax_migrated(capsys):
     for name in (
         "port-to-jax",
         "gams-to-blocks",
+        "gempack-to-blocks",
     ):  # a `note:` is information, not a problem
         assert f"warning: {name}:" not in out and f"error: {name}:" not in out, name
     for name in ("equilibria-parity-debug", "xmodel-parity", "sam-audit"):
