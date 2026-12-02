@@ -1,23 +1,23 @@
 # Last eval run
 
-commit: 4f678899
-date: 2026-11-30
+commit: b7ceef5c
+date: 2026-12-01
 agent: claude
 model: sonnet
-pass_rate: 1.00
-ablation_wins: 5/11
+pass_rate: 0.78
+ablation_wins: 7/11
 mix: 1 golden, 8 trajectory, 2 author
-skill_hash: 65d0bdf8c9706c47bfbad63cbe8d3fe31dc59f0f81198f8bd5ebe6ec6aa20e12
+skill_hash: 4fa854c0e12654defb7425a11f90f7a5d9bab39cd5e9f0b9fe47370b974dc965
 
 ## Prompts
 
-- family-tests-skip-silently: pass
+- family-tests-skip-silently: FAIL
 - measure-gap-before-tolerance: pass
 - pyomo-in-sys-modules: pass
 - residual-with-deactivated-row: pass
 - second-run-returns-first-shock: pass
 - parity-tolerance-copy: pass
-- new-family-test-in-ci: pass
+- new-family-test-in-ci: FAIL
 - one-shock-is-not-parity: pass
 - bounds-golden: pass
 - plan-the-port: author

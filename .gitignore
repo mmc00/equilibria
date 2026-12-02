@@ -366,6 +366,7 @@ docs/GTAP_*.md
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/port-to-jax
+!/.claude/skills/gempack-to-blocks
 !/.claude/skills/gams-to-blocks
 .superpowers/
 docs/superpowers/
