@@ -20,6 +20,7 @@ References, loaded only when a step points at them:
 - **Never loosen** a tolerance, a floor or an exclusion, and never add an xfail: you measure, the owner sets them.
 - **No circular tests**: closure cells, shock cells and reader output are typed by hand from the Command file and the HAR, never built by the code under test.
 - **No "done"** without a run at a clean commit with its SHA (`git rev-parse --short HEAD`), over every closure and every shock, not the baseline alone.
+- **Prove a fix with the test that failed**, scoped (`uv run pytest tests/templates/horridge_simple/test_cmf.py`), plus the fast files of its group. The whole template folder takes about 15 minutes (the d050 and d100 parity files are not marked `slow`; d100 alone is about 11): run it once, in step 10, in the foreground, never to check a one-line fix.
 - Never run GEMPACK (TABLO, GEMSIM, sltoht) without the owner's prior OK; a missing run means stop and ask. Reuse shared blocks first (ADR-0001, 0003 to 0006). No `git push`.
 
 ## Steps
@@ -88,6 +89,7 @@ References, loaded only when a step points at them:
     uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/horridge_simple tests/core/test_door_contract.py
     git rev-parse --short HEAD
     ```
+    It takes about 15 minutes (d100 about 11, 1.3 GB): say so to the owner before starting it.
     Check: the suite passes at a clean commit (quote the SHA with the result, a failing one too), and the handoff names the template, the runs, the tolerance and each post-step, and the follow-ups still open.
 
 ## Errors
@@ -96,7 +98,7 @@ References, loaded only when a step points at them:
 |---|---|---|
 | `ZeroDivisionError` or NaN building a CES price | σ = 1 in the data: the CES dual divides by `1 - σ` | Use `CESTree`'s Cobb-Douglas branch (`prod (p/λ)^α`), valid only when the parent's shares sum to 1; keep the build-time guard that refuses other shares. Test it against the CES at σ = 1 ± 1e-6. |
 | One variable is off (1e-3 to 1e-1 points) while every other matches to 1e-6 | Its levels form is wrong: a `V*x = sum V_i*x_i` row whose weights are a Formula recomputed each step is a Divisia index, not a Laspeyres sum | Cross-inject first (step 8). Then compute it as a chained Tornqvist over K solves along the shock (`steps.divisia_xgdp`, error falling 4x per doubling of K), or ask the owner to exclude it. A plain sum is exact only if the weights' ratios cannot move (one price for all). |
-| A huge gap (thousands of points) on a cell whose base is 0 | A zero-base cell compared as a percent: the exclusion read the solved `check` level (6e-23), not the data | Exclude by the `base` (data) level, count the excluded cells per variable, and test the count with literal numbers. |
+| A huge gap (thousands of points) on a cell whose base is 0 | A zero-base cell compared as a percent: the exclusion read the solved `check` level (6e-23), not the data | Exclude by the `base` (data) level, count the excluded cells per variable, and test the count with literal numbers. Also fix the zero-data cell at 0 and drop its row (the ID01 guard, `template.fix_zero_data_cells`), so the solve cannot move it at all. |
 | An `afac` (or other shifter) shock moves output the wrong way; other shocks match | The block's shifter is the reciprocal of the TABLO's (`CESTree` divides the price by λ, the TABLO multiplies by A) | Keep the TABLO's instrument and a link row `LAM * AFAC = 1`; check the direction algebraically for every shifter in step 2. |
 | The fixcap runs give exactly the mobcap numbers | The `swap` was applied backwards or not at all | `swap A = B`: A becomes exogenous, B endogenous; A must be endogenous and B exogenous before, else raise. The closure test types the expected cells by hand. |
 | `read_sl4_changes` reports "not decoded" for swapped variables, or `read_sl4_levels` raises `KeyError` | `solution.sl4` cannot place partly exogenous variables and a linear TABLO has no levels | Read `sl4dump.har` (one header per variable, every cell) and rebuild levels as `check * (1 + x/100)`. |
@@ -109,6 +111,7 @@ References, loaded only when a step points at them:
 | CI: `ty` rejects `np.asarray(a).any(axis=1)` indexing | `.any(axis=)` is typed as a union of bool and ndarray | Wrap it: `np.asarray(np.asarray(a).any(axis=1))`. |
 | CI: the planner cannot fit the suite | A large dataset pushed the python groups past `max-groups` | Check with `plan_test_groups.py --explain`; mark the largest runs `slow` or ask the owner to raise `max-groups` in `tests.yml`. |
 | CI: a job dies with `Illegal instruction` inside jax import | A runner CPU lacks an instruction jax's wheel needs; not your change | Confirm the crash is in the import and the same job passes on `main`, then `gh run rerun <run-id> --failed` once; if it repeats on the same test, read the log as a real failure. |
+| Checking a one-line fix takes over 10 minutes | The whole `tests/templates/<model>` folder was run, d050 and d100 parity included | Stop it; run the file that failed and the fast files of its group. The full folder runs once, at step 10. |
 | A test number typed from memory is wrong (GDP 474 vs 454) | A hand value is a hypothesis | Compute it once from the HAR, then type it into the test. |
 
 ## Claude Code tips
