@@ -212,6 +212,7 @@ class MPArrays:
             # a table built later on either side is then seen by both (``periods``)
             v.__dict__.setdefault("_table", {})
             v.__dict__.setdefault("_columns", {})
+            v.__dict__.setdefault("_grid", {})  # altertax.updated._grid_map
             c = copy.copy(v)
             c.value, c.fixed, c.lb, c.ub = (
                 v.value.copy(),
