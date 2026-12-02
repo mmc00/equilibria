@@ -1,0 +1,323 @@
+!   init.cmf
+!   ========
+!
+!   maiden run for GTAP 6.1:
+!   *   define standard closure
+!   *   perform price homogeneity test
+
+
+!   run
+!   ---
+
+auxiliary files = gtap;
+
+method = gragg;   ! init.cmf: euler
+steps = 2 4 6;   ! init.cmf: 2
+harwell parameter = 0.1;
+
+check-on-read all = no; ! Never use this.
+iz1 = yes;              ! Ignore zeros at step 1.
+nds = yes;              ! Do no displays.
+nrp = yes;              ! Don't reuse pivots.
+
+
+!   base data
+!   ---------
+
+file gtapsets = sets.har;
+file gtapparm = default.prm;
+file gtapdata = basedata.har;
+
+
+!   closure
+!   -------
+
+exogenous
+    afall
+    afcom
+    afeall
+    afecom
+    afereg
+    afesec
+    afreg
+    afsec
+    ams
+    aoall
+    aoreg
+    aosec
+  ! atall               omitted
+    atd
+    atf
+    atm
+    ats
+    au
+  ! avaall              omitted
+    avareg
+    avasec
+    cgdslack
+    dpgov
+    dppriv
+    dpsave
+    endwslack
+    incomeslack
+    pfactwld
+    pop
+    profitslack
+    psaveslack
+    qo(ENDW_COMM,REG)
+  ! tf                  omitted
+  ! tfd                 omitted
+  ! tfm                 omitted
+  ! tgd                 omitted
+  ! tgm                 omitted
+    tm
+    tms
+    to
+  ! tpd                 omitted
+  ! tpm                 omitted
+    tp
+    tradslack
+    tx
+    txs
+    ;
+
+endogenous
+  ! pgov                            GPRICEINDEX          backsolved
+  ! qg                              GOVDMNDS             backsolved
+    ug                            ! GOVU
+  ! pgd                             GHHDPRICE            backsolved
+  ! pgm                             GHHIPRICES           backsolved
+  ! pg                              GCOMPRICE            backsolved
+  ! qgm                             GHHLDAGRIMP          backsolved
+    qgd                           ! GHHLDDOM
+    del_taxrgc                    ! TGCRATIO
+    ppriv                         ! PHHLDINDEX
+    up                            ! PRIVATEU
+    uepriv                        ! UTILELASPRIV
+  ! qp                              PRIVDMNDS            backsolved
+    atpd                          ! TPDSHIFT
+  ! ppd                             PHHDPRICE            backsolved
+    atpm                          ! TPMSHIFT
+  ! ppm                             PHHIPRICES           backsolved
+    del_taxrpc                    ! TPCRATIO
+    pp                            ! PCOMPRICE
+    qpd                           ! PHHLDDOM
+  ! qpm                             PHHLDAGRIMP          backsolved
+  ! ao                              AOWORLD              backsolved
+  ! ava                             AVAWORLD             backsolved
+  ! qva                             VADEMAND             backsolved
+  ! af                              AFWORLD              backsolved
+  ! qf                              INTDEMAND            backsolved
+  ! pfd                             DMNDDPRICE           backsolved
+  ! pfm                             DMNDIPRICES          backsolved
+    del_taxriu                    ! TIURATIO
+  ! pf                              ICOMPRICE            backsolved
+  ! qfm                             INDIMP               backsolved
+    qfd                           ! INDDOM
+    pfe(ENDWM_COMM,PROD_COMM,REG) ! MPFACTPRICE
+    pfe(ENDWS_COMM,PROD_COMM,REG) ! SPFACTPRICE
+  ! afe                             AFEWORLD             backsolved
+  ! pva                             VAPRICE              backsolved
+    del_taxrfu                    ! TFURATIO
+  ! qfe                             ENDWDEMAND           backsolved
+    pm(PROD_COMM,REG)             ! OUTPUTPRICES
+    del_taxrout                   ! TOUTRATIO
+    ps(PROD_COMM,REG)             ! ZEROPROFITS
+    ksvces                        ! KAPSVCES
+    rental                        ! KAPRENTAL
+    qo(CGDS_COMM,REG)             ! CAPGOODS
+    pcgds                         ! PRCGOODS
+    kb                            ! KBEGINNING
+    qcgds                         ! KEND
+    rorc                          ! RORCURRENT
+    ke                            ! ROREXPECTED
+    EXPAND                        ! BALDWIN
+    rore                          ! RORGLOBAL
+    globalcgds                    ! GLOBALINV
+    pcgdswld                      ! PRICGDS
+    psave                         ! SAVEPRICE
+  ! pfob                            EXPRICES             backsolved
+    del_taxrexp                   ! TEXPRATIO
+  ! pms                             MKTPRICES            backsolved
+    pr                            ! PRICETGT
+    pim                           ! DPRICEIMP
+    qxs                           ! IMPORTDEMAND
+    del_taxrimp                   ! TIMPRATIO
+  ! qtmfsd                          QTRANS_MFSD          backsolved
+    qtm                           ! TRANS_DEMAND
+    pt                            ! PTRANSPORT
+  ! ptrans                          TRANSCOSTINDEX       backsolved
+  ! atmfsd                          TRANSTECHANGE        backsolved
+    qst                           ! TRANSVCES
+  ! pcif                            FOBCIF               backsolved
+    ps(ENDW_COMM,REG)             ! FACTORINCPRICES
+    del_taxrinc                   ! TINCRATIO
+    pm(ENDWS_COMM,REG)            ! ENDW_PRICE
+    qoes                          ! ENDW_SUPPLY
+    fincome                       ! FACTORINCOME
+    del_indtaxr                   ! DINDTAXRATIO
+    del_ttaxr                     ! DTAXRATIO
+    y                             ! REGIONALINCOME
+    dpav                          ! DPARAV
+    uelas                         ! UTILITELASTIC
+    yp                            ! PRIVCONSEXP
+    yg                            ! GOVCONSEXP
+    qsave                         ! SAVING
+    p                             ! PRICEINDEXREG
+    u                             ! UTILITY
+    dpsum                         ! DISTPARSUM
+    qo(MARG_COMM,REG)             ! MKTCLTRD_MARG
+    qo(NMRG_COMM,REG)             ! MKTCLTRD_NMRG
+    qim                           ! MKTCLIMP
+    qds                           ! MKTCLDOM
+    pm(ENDWM_COMM,REG)            ! MKTCLENDWM
+    pmes                          ! MKTCLENDWS
+    walras_sup                    ! WALRAS_S
+    walras_dem                    ! WALRAS_D
+    walraslack                    ! WALRAS
+    pfactreal                     ! REALRETURN
+    pfactor                       ! PRIMFACTPR
+    rorg                          ! PRIMFACTPRWLD
+    psw                           ! REGSUPRICE
+    pdw                           ! REGDEMPRICE
+    tot                           ! TOTeq
+    ugev                          ! GOVUSHD
+    qpev                          ! PRIVDMNDSEV
+    upev                          ! PRIVATEUEV
+    ueprivev                      ! UTILELASPRIVEV
+    dpavev                        ! DPARAVEV
+    uelasev                       ! UTILITELASTICEV
+    ypev                          ! PCONSEXPEV
+    ygev                          ! GOVCONSEXPEV
+    ysaveev                       ! SAVINGEV
+    qsaveev                       ! SAVEUEV
+    yev                           ! INCOME_EQUIV
+    EV                            ! EVREG
+    WEV                           ! EVWLD
+    vgdp                          ! VGDP_r
+    pgdp                          ! PGDP_r
+    qgdp                          ! QGDP_r
+  ! compvalad                       COMPVALADEQ          backsolved
+    vxwfob(MARG_COMM,REG)         ! VREGEX_ir_MARG
+    vxwfob(NMRG_COMM,REG)         ! VREGEX_ir_NMRG
+    vxwreg                        ! VREGEX_r
+    vxwcom                        ! VWLDEX_i
+    vxwwld                        ! VWLDEX
+    viwcif                        ! VREGIM_is
+    viwreg                        ! VREGIM_s
+    viwcom                        ! VWLDIM_i
+    valuew                        ! VWLDOUT
+    valuewu                       ! VWLDOUTUSE
+    pxw(MARG_COMM,REG)            ! PREGEX_ir_MARG
+    pxw(NMRG_COMM,REG)            ! PREGEX_ir_NMRG
+    pxwreg                        ! PREGEX_r
+    pxwcom                        ! PWLDEX_i
+    pxwwld                        ! PWLDEX
+    piw                           ! PREGIM_is
+    piwreg                        ! PREGIM_s
+    piwcom                        ! PWLDIM_i
+    pw                            ! PWLDOUT
+    pwu                           ! PWLDUSE
+    qxw(MARG_COMM,REG)            ! QREGEX_ir_MARG
+    qxw(NMRG_COMM,REG)            ! QREGEX_ir_NMRG
+    qxwreg                        ! QREGEX_r
+    qxwcom                        ! QWLDEX_i
+    qxwwld                        ! QWLDEX
+    qiw                           ! QREGIM_is
+    qiwreg                        ! QREGIM_s
+    qiwcom                        ! QWLDIM_i
+    qow                           ! QWLDOUT
+    qowu                          ! QWLDOUTU
+    DTBALi                        ! TRADEBAL_i
+    DTBAL                         ! TRADEBALANCE
+    DTBALR                        ! DTBALRATIO
+    EV_ALT                        ! EV_DECOMPOSITION
+    WEV_ALT                       ! WORLDEV
+    CNTdpar                       ! CNT_WEV_dpar
+    CNTpopr                       ! CONT_EV_pop
+  ! CNTqor                          CONT_EV_qor          backsolved
+  ! CNTqoir                         CONT_EV_qoir         backsolved
+  ! CNTqfer                         CONT_EV_qfer         backsolved
+  ! CNTqfeir                        CONT_EV_qfeir        backsolved
+  ! CNTqfeijr                       CONT_EV_qfeijr       backsolved
+  ! CNTqfmr                         CONT_EV_qfmr         backsolved
+  ! CNTqfmir                        CONT_EV_qfmir        backsolved
+  ! CNTqfmijr                       CONT_EV_qfmijr       backsolved
+  ! CNTqfdr                         CONT_EV_qfdr         backsolved
+  ! CNTqfdir                        CONT_EV_qfdir        backsolved
+  ! CNTqfdijr                       CONT_EV_qfdijr       backsolved
+  ! CNTqpmr                         CONT_EV_qpmr         backsolved
+  ! CNTqpmir                        CONT_EV_qpmir        backsolved
+  ! CNTqpdr                         CONT_EV_qpdr         backsolved
+  ! CNTqpdir                        CONT_EV_qpdir        backsolved
+  ! CNTqgmr                         CONT_EV_qgmr         backsolved
+  ! CNTqgmir                        CONT_EV_qgmir        backsolved
+  ! CNTqgdr                         CONT_EV_qgdr         backsolved
+  ! CNTqgdir                        CONT_EV_qgdir        backsolved
+  ! CNTqxsr                         CONT_EV_qxsr         backsolved
+  ! CNTqxsirs                       CONT_EV_qxsirs       backsolved
+  ! CNTqimr                         CONT_EV_qimr         backsolved
+  ! CNTqimisr                       CONT_EV_qimisr       backsolved
+  ! CNTalleffr                      CONT_EV_alleffr      backsolved
+    CNTalleffir(ENDW_COMM,REG)    ! CONT_EV_alleffir_E
+    CNTalleffir(TRAD_COMM,REG)    ! CONT_EV_alleffir_T
+  ! CNTtotr                         CONT_EV_totr         backsolved
+    CNTcgdsr                      ! CNT_EV_cgdsr
+    CNTendwr                      ! CONT_EV_endwr
+    CNTendwir                     ! CONT_EV_endwir
+    CNTtechr                      ! CONT_EV_techr
+    CNTtech_aor                   ! CONT_EV_tech_aor
+  ! CNTtech_aoir                    CONT_EV_tech_aoir    backsolved
+    CNTtech_afer                  ! CONT_EV_tech_afer
+  ! CNTtech_afeijr                  CONT_EV_tech_afeijr  backsolved
+    CNTtech_avar                  ! CONT_EV_tech_avar
+  ! CNTtech_avajr                   CONT_EV_tech_avajr   backsolved
+    CNTtech_afr                   ! CONT_EV_tech_afr
+  ! CNTtech_afijr                   CONT_EV_tech_afijr   backsolved
+    CNTtech_atrr                  ! CONT_EV_tech_atrr
+  ! CNTtech_afmfdsd                 CONT_EV_tech_afmfdsd backsolved
+    CNTtech_amsr                  ! CONT_EV_tech_amsr
+  ! CNTtech_amsirs                  CONT_EV_tech_amsirs  backsolved
+    CNTkbr                        ! CONT_EV_kbr
+    px_ir(MARG_COMM,REG)          ! EXPPRICE_MARG
+    px_ir(NMRG_COMM,REG)          ! EXPPRICE_NMRG
+    pm_ir(MARG_COMM,REG)          ! IMPPRICE1_MARG
+    pm_ir(NMRG_COMM,REG)          ! IMPPRICE1_NMRG
+    px_i                          ! WRLDPRICEi
+    px_                           ! WRLDPRICE
+    c1_ir                         ! c1_irEQ
+    c2_ir                         ! c2_irEQ
+    c3_ir                         ! c3_irEQ
+    c1_r                          ! c1_rEQ
+    c2_r                          ! c2_rEQ
+    c3_r                          ! c3_rEQ
+    tot2                          ! TOT2eq
+    ;
+
+save environment file standard;
+
+
+!   shocks
+!   ------
+
+shock txs("Manuf","USA","EU_28") = 2;
+
+
+!   verbal description
+!   ------------------
+
+model               = WASTE ;
+version             = 0     ;
+identifier          = TIME  ;
+verbal description  = Export subsidy power +2 percent (an export tax cut) on Manuf from USA to EU_28, standard closure of init.cmf;
+
+
+!   outputs
+!   -------
+
+extrapolation accuracy file = no;
+updated file gtapdata = <cmf>_data.har;
+
+
+!   end of commands
+!   ---------------
