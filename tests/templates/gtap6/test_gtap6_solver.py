@@ -69,6 +69,7 @@ def test_tiny_flows_solve_to_relative_precision() -> None:
                   gtap6_path(steps=2), shock=levels_shock(run.shocks))  # fmt: skip
     ex.run()
     tiny = ex.model
+    assert tiny is not None
     dead = plain.exogenous()
     moved = 0
     for name in ("QXS", "QO", "QPT", "PM", "PS"):
@@ -81,3 +82,29 @@ def test_tiny_flows_solve_to_relative_precision() -> None:
                 name, k, "check"
             ) == pytest.approx(g, rel=1e-9), (name, k)
     assert moved  # the tariff moves something
+
+
+def test_freeing_nlps_changes_no_bit() -> None:
+    """Each period's NLP is freed once the next is built, and the K path is
+    freed before the 2K path runs: the Richardson result is bit-identical to
+    the run that keeps every NLP alive (the old behaviour). The direct LU
+    on both: multithreaded MUMPS is not bit-reproducible run to run (5e-8
+    raw at 3x3, the 1e-10 relative tolerance times 100; exact on one
+    thread)."""
+    from equilibria.templates.gtap6.parity import richardson_run
+    from equilibria.templates.gtap6.recipe import newton_relative
+
+    def free() -> Any:
+        return newton_relative(linsolve="direct")
+
+    def keep() -> Any:
+        return newton_relative(linsolve="direct", keep_nlps=True)
+
+    a, va = richardson_run("gtap6_3x3", "tariff_std", solver=free)
+    b, vb = richardson_run("gtap6_3x3", "tariff_std", solver=keep)
+    assert a.keys() == b.keys()
+    for name, (kind, raw) in a.items():
+        assert kind == b[name][0]
+        assert np.array_equal(np.asarray(raw), np.asarray(b[name][1])), name
+    for h, (base, growth) in va.items():
+        assert np.array_equal(base, vb[h][0]) and np.array_equal(growth, vb[h][1]), h

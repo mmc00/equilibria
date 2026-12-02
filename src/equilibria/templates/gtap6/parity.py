@@ -233,4 +233,40 @@ def path_states(m: Any, cal: Any) -> list[State]:
     return [read_state(m, p, cal) for p in names]
 
 
+def richardson_run(
+    dataset: str,
+    experiment: str,
+    steps: tuple[int, int] = (2, 4),
+    solver: Callable[[], Any] | None = None,
+) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]]]:
+    """Ours for one recorded run, ready for ``compare_run``: the ``K`` and
+    ``2K`` paths combined by Richardson, and ``values`` (the check-period
+    value coefficients with their Richardson growth). The paths run one
+    after the other and only their reports are kept, so the ``K`` path's
+    model is freed before the ``2K`` path is built. ``solver`` makes a fresh
+    solver per path (default ``newton_relative``)."""
+    import gc
+
+    from equilibria.templates.gtap6.recipe import newton_relative
+    from equilibria.templates.gtap6.reports import results, richardson
+    from equilibria.templates.gtap6.template import run_exercise
+
+    make = solver or newton_relative
+    rs: list[Result] = []
+    growth: list[dict[str, np.ndarray]] = []
+    base: dict[str, np.ndarray] = {}
+    for k in steps:
+        ex = run_exercise(dataset, experiment, steps=k, solver=make())
+        cal = ex.template.calibration()
+        states = path_states(ex.model, cal)
+        rs.append(results(states, cal))
+        growth.append(value_growth(states[0], states[-1]))
+        base = {h: np.array(_STATE_OF[h](states[0])) for h in VALUE_HEADERS}
+        del ex, states
+        gc.collect()
+    values = {h: (base[h], (4.0 * growth[1][h] - growth[0][h]) / 3.0)
+              for h in VALUE_HEADERS}  # fmt: skip
+    return richardson(rs[0], rs[1]), values
+
+
 _ = (SCALE, Path)

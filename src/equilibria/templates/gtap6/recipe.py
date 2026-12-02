@@ -88,7 +88,10 @@ def _linsolve() -> str:
 
 
 def newton_relative(
-    reltol: float = 1e-10, maxit: int = 50, linsolve: str | None = None
+    reltol: float = 1e-10,
+    maxit: int = 50,
+    linsolve: str | None = None,
+    keep_nlps: bool = False,
 ) -> Callable[[Any], str]:
     """The repo's sparse Newton (``newton_tr``: dogleg trust region, exact
     Jacobian every step) on the square system the steps left free, built once
@@ -99,8 +102,10 @@ def newton_relative(
     the scaled rows (the step is the same; the trust region's merit
     ``||F/scale||^2`` then weighs a tiny flow's row like a large one), to
     ``||F/scale||_inf < reltol``. The linear solve is MUMPS when it imports (``linsolve``
-    overrides). Every NLP is kept on ``solve.nlps``: freeing one built from
-    the same model crashes the next build (MANAGE port, rc 138). Each call
+    overrides). A period's NLP is freed only once the next period's NLP is
+    built (``solve.nlps`` holds the live one): the MANAGE port crashed (rc
+    138) when an NLP was freed before the next build of the same model.
+    ``keep_nlps=True`` keeps them all (the old behaviour, for tests). Each call
     appends ``{"nit"`` (Newton steps taken), ``"nfact", "rel", "seconds", "linsolve", "n"}`` to
     ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
     import time
@@ -123,6 +128,8 @@ def newton_relative(
             model.add_component("_obj", pyo.Objective(expr=0.0))
         nlp = PyomoNLP(model)
         nlps.append(nlp)
+        if not keep_nlps:
+            del nlps[:-1]  # the previous period's NLP, now that this one exists
         n, m = nlp.n_primals(), nlp.n_eq_constraints()
         if nlp.n_ineq_constraints() or n != m:
             return f"newton: not square ({m} rows, {n} columns, " \
