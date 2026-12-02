@@ -49,7 +49,10 @@ data/
       gempack_tm<k>_s8-16-32_dpsaveswap/     tm 1-10 with the retired swap closure
     9x10/ ...
   horridge_simple/            Horridge's SIMPLE (kind: model) and its gemsim_<experiment>/ results
-  gtap6/ ...
+  gtap6/
+    gempack_purdue62/         Purdue GTAP 6.2 gtap.tab, decomp.tab, init.cmf, unchanged (kind: model)
+    gtap6_3x3/ ...            + gemsim_<shock>_<closure>/ results
+  gtap6_shocks/               tools and .cmf files that record GTAP 6.2 with GEMSIM (kind: model)
   pep/ ...
   gdx_tests/                  GDX format specimens for the reader tests (specimens/: one folder per generator)
   solver_tests/               solver output files (.sol) for the backend tests
