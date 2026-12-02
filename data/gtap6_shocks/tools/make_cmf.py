@@ -8,13 +8,13 @@
   ``basedata.har``;
 - ``method = gragg; steps = 2 4 6;`` instead of Euler 2 (the homogeneity test is
   linear, the other shocks are not; the SIMPLE references used Gragg too);
-- the nine variables ``gtap.sti`` omits (atall avaall tf tfd tfm tgd tgm tpd tpm)
-  are exogenous, and the endogenous list is ``rest endogenous``: the jobs run
-  ``tablo -pgs gtap`` without the .sti, so nothing is omitted or backsolved, and
-  this is the same closure (an omitted variable is an exogenous one at zero);
-- ``unemp`` adds one swap, ``pfactreal`` exogenous and ``qo`` endogenous for one
+- ``unemp`` adds one swap after init.cmf's endogenous list, ``pfactreal`` exogenous and ``qo`` endogenous for one
   region's unskilled labour;
 - the shock and the verbal description.
+
+The exogenous and endogenous lists are init.cmf's, line for line: the jobs
+compile gtap.tab with the package's gtap.sti (condensed), so the variables
+init.cmf leaves out are the ones gtap.sti omits or backsolves.
 
 Element names differ between aggregations, so each dataset names its own cells
 (``CELLS``); tests/data check them against each dataset's sets.har.
@@ -33,14 +33,13 @@ from pathlib import Path
 from equilibria.sources import DATA_ROOT
 
 TOOLS = Path(__file__).resolve().parent
-MODEL = "gtap6/gempack_purdue62"  # gtap.tab and init.cmf, under the data root
+MODEL = "gtap6/gempack_purdue62"  # gtap.tab, gtap.sti and init.cmf, under the data root
 CMF_DIR = "gtap6_shocks/cmf"  # where the .cmf files go, under the data root
 EOL = "\r\n"  # init.cmf's line ends
 
 # logical file of gtap.tab -> its file in every gtap6 dataset folder
 FILES = {"gtapsets": "sets.har", "gtapparm": "default.prm", "gtapdata": "basedata.har"}
 METHOD = ("method = gragg;", "steps = 2 4 6;")
-OMITTED = ("atall", "avaall", "tf", "tfd", "tfm", "tgd", "tgm", "tpd", "tpm")
 
 # the cells each shock hits, per dataset; tariff and exptax cells have a nonzero
 # base rate (tariff 13-17 %, export tax 4.5-7 %), see tests/data/test_gtap6_shocks_cmf.py
@@ -118,20 +117,10 @@ def cmf_text(dataset: str, shock: str, closure: str, *, root: Path = DATA_ROOT) 
             out.append(METHOD[1] + "   ! init.cmf: 2")
         elif m := re.match(r"file (gtap\w+) = ", low):
             out.append(f"file {m.group(1)} = {FILES[m.group(1)]};")
-        elif low == "exogenous":
-            end = _block_end(lines, i)
-            for body in lines[i:end]:
-                m = re.match(r"\s*!\s*(\w+)\s+omitted\s*$", body)
-                if m and m.group(1) in OMITTED:
-                    body = f"    {m.group(1):<20}! omitted by gtap.sti, exogenous here"
-                out.append(body)
-            out.append(lines[end])
-            i = end
         elif low == "endogenous":
-            i = _block_end(lines, i)
-            out.append(
-                "rest endogenous;  ! init.cmf's list, with what gtap.sti backsolves"
-            )
+            end = _block_end(lines, i)
+            out += lines[i : end + 1]  # init.cmf's list, unchanged
+            i = end
             if closure == "unemp":
                 out.append(SWAP)
         elif low.startswith("shock "):

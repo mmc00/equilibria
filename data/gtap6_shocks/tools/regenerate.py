@@ -4,9 +4,10 @@ Runs on the Windows machine with GEMPACK (tablo, gemsim, sltoht in C:\\GP): 30
 GEMSIM jobs, each recorded by ``write_source.py`` into
 ``data/gtap6/<dataset>/gemsim_<shock>_<closure>/`` with the variant
 ``experiment: <shock>_<closure>``. The model is gtap.tab of
-data/gtap6/gempack_purdue62 (Purdue GTAP 6.2), compiled by ``tablo -pgs gtap``
-in every job; make_cmf.py wrote the .cmf files under data/gtap6_shocks/cmf/;
-gtap6_job.py solves one job (Gragg 2-4-6).
+data/gtap6/gempack_purdue62 (Purdue GTAP 6.2), compiled in every job with
+the package's gtap.sti (condensed; ``tablo -sti gtap.sti``, its Fortran answer
+``wfp`` turned into ``pgs``); make_cmf.py wrote the .cmf files under
+data/gtap6_shocks/cmf/; gtap6_job.py solves one job (Gragg 2-4-6).
 
 - shocks: numeraire (pfactwld 1), tariff (tms -10), prod (aoall +2), endow
   (qo Capital EU_28 +5), exptax (txs +2); the cells per dataset are in make_cmf.CELLS
@@ -28,10 +29,10 @@ release tablo/gemsim/sltoht print):
     # one small job first (under 1 minute)
     uv run python data/gtap6_shocks/tools/regenerate.py --gp-release 11.3.004 `
         --datasets gtap6_3x3 --only gemsim_numeraire_std
-    # then the small and middle datasets (3x3 about 1 min per job, 10x7 a few)
+    # then the small and middle datasets (under 1 min per job each)
     uv run python data/gtap6_shocks/tools/regenerate.py --gp-release 11.3.004 `
         --datasets gtap6_3x3 gtap6_10x7
-    # then 20x41 (uncondensed: expect 15 to 45 min per job, a few hours for 10)
+    # then 20x41 (condensed, Gragg 2-4-6: expect 5 to 15 min per job, 1 to 2 hours for 10)
     uv run python data/gtap6_shocks/tools/regenerate.py --gp-release 11.3.004 `
         --datasets gtap6_20x41
     uv run pytest tests/data/test_data_tree.py

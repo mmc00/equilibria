@@ -104,10 +104,12 @@ def test_the_job_runs_tablo_gemsim_sltoht_and_keeps_four_files(
 
     fake = FakeGempack()
     seen: dict[str, list[str]] = {}
+    cmds: dict[str, list[str]] = {}
 
     def run(cmd: list[str], cwd: Path, console: Path) -> int:
         prog = Path(cmd[0]).name
         seen[prog] = sorted(p.name for p in cwd.iterdir())
+        cmds[prog] = cmd
         rc = fake(cmd, cwd, console)
         if prog == "tablo.exe":  # the fake writes simple.gss
             (cwd / "gtap.gss").write_bytes(b"x")
@@ -128,10 +130,22 @@ def test_the_job_runs_tablo_gemsim_sltoht_and_keeps_four_files(
     assert job.main(argv) == 0
     assert [p for p, _ in fake.calls] == ["tablo.exe", "gemsim.exe", "sltoht.exe"]
     assert seen["tablo.exe"] == sorted(
-        ["gtap.tab", "sets.har", "default.prm", "basedata.har", "tariff_unemp.cmf"]
+        [
+            "gtap.tab",
+            "gtap.sti",
+            "sets.har",
+            "default.prm",
+            "basedata.har",
+            "tariff_unemp.cmf",
+        ]
     )
     assert {p.name for p in out.iterdir()} == {
-        "run.cmf", "solution.sl4", "updated.har", "sl4dump.har", "tablo_console.txt",
+        "run.cmf", "solution.sl4", "updated.har", "sl4dump.har", "tablo.sti", "tablo_console.txt",
         "gemsim_console.txt", "sltoht_console.txt",
     }  # fmt: skip
     assert (out / "run.cmf").read_bytes() == (cmf_dir / "tariff_unemp.cmf").read_bytes()
+    assert cmds["tablo.exe"][1:] == ["-sti", "gtap.sti"]
+    sti = (out / "tablo.sti").read_bytes().decode("ascii")
+    assert "\r\npgs ! Prepare output for GEMSIM\r\n" in sti and "wfp" not in sti
+    model_sti = (DATA_ROOT / "gtap6" / "gempack_purdue62" / "gtap.sti").read_bytes()
+    assert sti.count("\r\n") == model_sti.decode("ascii").count("\r\n")

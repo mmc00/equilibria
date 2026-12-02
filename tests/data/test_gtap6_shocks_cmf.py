@@ -91,23 +91,41 @@ def test_the_committed_files_are_what_make_cmf_writes() -> None:
 def test_the_model_folder_is_the_package_unchanged() -> None:
     rec = load_source(MODEL)
     assert rec.kind == "model" and rec.model == "gtap6"
-    assert set(rec.raw["outputs"]) == {"gtap.tab", "decomp.tab", "init.cmf"}
+    assert set(rec.raw["outputs"]) == {"gtap.tab", "gtap.sti", "decomp.tab", "init.cmf"}
     assert "to confirm" in rec.raw["notes"]
     assert "GTAP Version 6.2" in (MODEL / "gtap.tab").read_text()
 
 
-def test_rest_endogenous_is_init_cmfs_closure_on_the_uncondensed_tab() -> None:
+def _sti_condensed() -> tuple[set[str], set[str]]:
+    """The variables gtap.sti omits (``o``) and backsolves (``b``)."""
+    lines = [
+        ln.split("!", 1)[0].strip()
+        for ln in (MODEL / "gtap.sti").read_bytes().decode("ascii").split("\r\n")
+    ]
+    o = lines.index("o")
+    omitted = set(lines[o + 1 : lines.index("", o)])
+    backsolved = {lines[i + 1] for i, ln in enumerate(lines) if ln == "b"}
+    return omitted, backsolved
+
+
+def test_the_closure_is_init_cmfs_on_the_tab_condensed_by_gtap_sti() -> None:
     exo, endo, commented = _init_closure()
-    variables = _tab_variables()
-    # every variable of gtap.tab is placed by init.cmf: exogenous, endogenous,
-    # omitted by gtap.sti or backsolved by it
-    assert variables == exo | endo | commented
-    assert set(gen.OMITTED) <= commented and not set(gen.OMITTED) & (exo | endo)
-    text = gen.cmf_text("gtap6_3x3", "tariff", "std")
-    lines = _lines(text)
-    got = {ln.split("(")[0] for ln in _block(lines, "exogenous")}
-    assert got == exo | set(gen.OMITTED)
-    assert "rest endogenous;" in lines and "endogenous" not in lines
+    omitted, backsolved = _sti_condensed()
+    assert len(omitted) == 9 and len(backsolved) > 50
+    # what init.cmf leaves out of its lists is what gtap.sti omits or backsolves
+    assert commented == omitted | backsolved
+    assert not commented & (exo | endo)
+    # and every variable of gtap.tab is placed
+    assert _tab_variables() == exo | endo | commented
+    for closure in ("std", "unemp"):
+        lines = _lines(gen.cmf_text("gtap6_3x3", "tariff", closure))
+        init = [ln.split("!", 1)[0].strip() for ln in
+                (MODEL / "init.cmf").read_bytes().decode("ascii").split("\r\n")]  # fmt: skip
+        assert _block(lines, "exogenous") == _block(init, "exogenous")
+        assert _block(lines, "endogenous") == _block(init, "endogenous")
+        assert "rest endogenous;" not in lines
+    # the swapped and shocked variables survive condensation
+    assert not {"pfactreal", "qo", "pfactwld", "tms", "txs", "aoall"} & commented
 
 
 @pytest.mark.parametrize(("dataset", "shock", "closure"), CASES)
