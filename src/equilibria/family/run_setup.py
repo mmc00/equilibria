@@ -211,7 +211,6 @@ def prepare_run(
     set before the cache keys are taken."""
     from equilibria.family import cross_period
     from equilibria.family.disk_cache import cache_key, enable_jax_cache, load_or_build
-    from equilibria.family.prep_square import ConditionalMasks
     from equilibria.family.sp_arrays import sp_reference_arrays
     from equilibria.templates.gtap.residual_region import resolve_residual_region
 
@@ -249,8 +248,9 @@ def prepare_run(
         mp = MPArrays.build(state, backend, cross, params=params, base_calibrated=False)
     with phase("sp_reference"):
         ref = sp_reference_arrays(params, closure, residual_region, state=state)
+    records_dir = None if key is None else root / key
     with phase("masks"):
-        masks = ConditionalMasks.from_params(params, mp)
+        masks, cell_index = _scaffold(params, mp, records_dir, (backend, cross))
     run = FamilyRun(
         params=params,
         closure=_driver_closure(closure),
@@ -266,9 +266,37 @@ def prepare_run(
         settle_key=_settle_base_key(
             params, closure, residual_region, ref_gdx, newton_tol
         ),
-        records_dir=None if key is None else root / key,
+        records_dir=records_dir,
+        cell_index=cell_index,
     )
     return run, mp
+
+
+def _scaffold(
+    params: Any, mp: MPArrays, folder: Path | None, recordings: tuple = ()
+) -> tuple[Any, Any]:
+    """``(ConditionalMasks, CellIndex)`` of ``mp``: from ``folder/scaffold.pkl`` when it
+    fits ``mp``'s keys, else built (and saved there). Both depend on the params and the
+    keys only, which the records' key covers. The index keeps the derived tables of
+    ``recordings`` (the run's) in ``folder`` too (``CellIndex.table``)."""
+    from equilibria.family.cell_index import CellIndex
+    from equilibria.family.disk_cache import _load_pickle, _save_pickle
+    from equilibria.family.prep_square import ConditionalMasks
+
+    path = None if folder is None else folder / "scaffold.pkl"
+    data = _load_pickle(path) if path is not None and path.exists() else None
+    if isinstance(data, dict):
+        masks = ConditionalMasks.bound(data.get("masks", {}), mp)
+        index = CellIndex.from_disk(data["index"], mp) if "index" in data else None
+        if masks is not None and index is not None:
+            index.bind_store(folder, *recordings)
+            return masks, index
+    masks = ConditionalMasks.from_params(params, mp)
+    index = CellIndex(mp)
+    if path is not None:
+        _save_pickle({"masks": masks.outside, "index": index.to_disk()}, path)
+    index.bind_store(folder, *recordings)
+    return masks, index
 
 
 SETTLE_CACHE_ENV = "EQUILIBRIA_FAMILY_SETTLE_CACHE"

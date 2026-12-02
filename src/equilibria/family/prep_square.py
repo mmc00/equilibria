@@ -306,6 +306,20 @@ class ConditionalMasks:
                 keys[name] = v.keys
         return cls(out, keys)
 
+    @classmethod
+    def bound(
+        cls, outside: dict[str, np.ndarray], mp: MPArrays
+    ) -> ConditionalMasks | None:
+        """Masks built earlier for ``mp``'s keys (``outside`` as kept on disk), bound to
+        its key lists; ``None`` when a component is missing or has another size."""
+        keys: dict[str, list] = {}
+        for name, m in outside.items():
+            v = mp.vars.get(name)
+            if v is None or len(v.keys) != len(m):
+                return None
+            keys[name] = v.keys
+        return cls(outside, keys)
+
     def get(self, mp: MPArrays, name: str) -> np.ndarray:
         """The mask of ``name``; raises if ``mp`` has other keys (size or order).
 

@@ -14,6 +14,7 @@ Ids are global: a row is ``row_off[family] + i`` and a variable cell
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -54,6 +55,77 @@ class CellIndex:
         self._var_pos: dict[str, dict[tuple, int]] = {}
         self._name_gid: dict[str, dict[str, int]] = {}
         self.cache: dict[Any, Any] = {}  # derived per-run tables (see ArrayIncidence)
+        self._store: tuple[Any, tuple] | None = None  # see bind_store
+
+    _DISK = ("var_off", "row_off", "col_names", "row_names", "col_rank", "row_rank")
+
+    def to_disk(self) -> dict[str, Any]:
+        """What :meth:`from_disk` needs: the names, offsets and ranks (no per-run
+        tables)."""
+        return {a: getattr(self, a) for a in self._DISK}
+
+    @classmethod
+    def from_disk(cls, data: dict[str, Any], mp: MPArrays) -> CellIndex | None:
+        """The index :meth:`to_disk` wrote, bound to ``mp``'s key lists; ``None`` when
+        ``mp`` has other components or sizes (then build it)."""
+        var_off, row_off = data["var_off"], data["row_off"]
+        if list(var_off) != list(mp.vars) or list(row_off) != list(mp.rows):
+            return None
+        for off, comps, names in (
+            (var_off, mp.vars, data["col_names"]),
+            (row_off, mp.rows, data["row_names"]),
+        ):
+            o = 0
+            for n, c in comps.items():
+                if off[n] != o:
+                    return None
+                o += len(c.keys)
+            if o != len(names):
+                return None
+        self = cls.__new__(cls)
+        for a in cls._DISK:
+            setattr(self, a, data[a])
+        self._keys = {n: v.keys for n, v in mp.vars.items()}
+        self._row_keys = {n: r.keys for n, r in mp.rows.items()}
+        self._period_ids = {}
+        self._var_pos = {}
+        self._name_gid = {}
+        self.cache = {}
+        self._store = None
+        return self
+
+    def bind_store(self, folder: Any, *owners: Any) -> None:
+        """Keep the tables of :meth:`table` built for ``owners`` (the run's recordings)
+        in ``folder`` (the records' cache folder, whose key covers them), so the next
+        run reads them; ``None`` keeps them in memory only."""
+        self._store = None if folder is None else (folder, owners)
+
+    def table(self, owner: Any, key: tuple, build: Any, disk: str | None = None) -> Any:
+        """The derived table ``key`` of ``owner`` (a recording), built by ``build()``
+        once per run; with a ``disk`` name and ``owner`` one of the recordings of
+        :meth:`bind_store`, read from / written to ``table-<disk>.pkl`` there."""
+        hit = self.cache.get(key)
+        # id() of a freed recording can be reused: keep the recording in the entry
+        if hit is not None and hit[0] is owner:
+            return hit[1]
+        path = None
+        if disk is not None and self._store is not None:
+            folder, owners = self._store
+            if any(owner is o for o in owners):
+                path = Path(folder) / f"table-{disk}.pkl"
+        val = None
+        if path is not None and path.exists():
+            from equilibria.family.disk_cache import _load_pickle
+
+            val = _load_pickle(path)
+        if val is None:
+            val = build()
+            if path is not None:
+                from equilibria.family.disk_cache import _save_pickle
+
+                _save_pickle(val, path)
+        self.cache[key] = (owner, val)
+        return val
 
     def fits(self, mp: MPArrays) -> bool:
         """Whether ``mp`` has the very key lists this index was built from (a copy of
