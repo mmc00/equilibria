@@ -479,3 +479,37 @@ Each task is one PR-sized step with its own test, in order.
 12. **Datasets without references** (`gtap6_3x4`, `gtap6_5x5`, `gtap6_15x10`):
     smoke tests (build, square, homogeneity) only (recommended), or record GEMSIM
     runs for them (needs the owner's OK to run GEMPACK).
+
+## Decisions (maintainer, 2026-12-02)
+
+The twelve open questions were answered with the recommendations above, and
+two points were added.
+
+1. **Divisia rows inside the solve** (numeraire `pfactwld`, `ppriv` under the
+   unemp real wage, `psave`): (a), the shock walked in K = 4 step periods, each
+   Divisia row a Tornqvist increment from the previous period, with Richardson
+   against K = 2. This is the default, and the one held to parity with GEMSIM.
+   **Also measured**: an end-point variant (a template flag, not the default)
+   that solves the shock in one solve with each of those rows replaced by a
+   Fisher index (the geometric mean of the Laspeyres and Paasche forms between
+   `check` and the shock). Its gap to GEMSIM is reported per run; it is not
+   held to the parity tolerance.
+2. **Divisia report indices and decompositions**: (a), all as post-steps over
+   the same path.
+3. **Tolerance**: none chosen here. Task 10 measures every run (3x3 and 10x7
+   first), then stops; the maintainer sets it.
+4. **3-D index domains**: (A), flattened compound sets in the template, no
+   shared change; (B) is a follow-up if the 20x41 build is slow.
+5. **Tax wedges**: (a), `AgentPrices` where its index domain fits, a
+   model-specific `TaxWedges` for the rest.
+6. **Sluggish endowments**: (a), `CESTree` with sigma = ETRAE < 0 if a test
+   shows its rows are the CET's, else (b), a model-specific block.
+7. **The EV household**: (a), a model-specific post-step at the `check` prices.
+8. **Zero-by-zero cells (10x7)**: fixed at 0, excluded by base data and
+   counted.
+9. **The 34 detail CNT headers**: (a), computed.
+10. **20x41**: never solved on the Mac. Before any 20x41 solve the port stops
+    and reports the measured size (rows, nonzeros) and the memory estimated
+    from the 10x7 measurement; the maintainer arranges the homelab.
+11. **cmf reader**: (a), a shared GEMPACK module.
+12. **Datasets without references**: smoke tests only.
