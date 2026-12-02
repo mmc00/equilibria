@@ -53,7 +53,8 @@ gaps yet, so nothing here explains a gap):
   million USD in GEMSIM's sl4dump.har (EV_ALT, CNTalleffr): the
   relative column is then 1.0 by construction.
 - The del_taxrexp relative gaps (up to 8.3e-5) are on levels near 0
-  (regions with no export taxes); their absolute gaps are below 1e-12.
+  (regions with no export taxes); their worst absolute gap is 4.6e-10 (2.3e-9
+  over every ``del_*`` ratio).
 - Before 9e5b2fc5 the 10x7 numeraire runs missed by 0.88 and 1.08 points on
   qxs(Rice,CHN,CHN): IPOPT's absolute tolerance left that flow (VXMD = 2e-6)
   2.7 % off in one step. Rows are now scaled by their own size in the solve.
