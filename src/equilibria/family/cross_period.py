@@ -435,6 +435,7 @@ def record_cross_period(
     backend.sets = rec.sets
     for n, recs in backend.records.items():  # saved with the records
         backend._term_table(n, recs)
+    backend.row_leaves()  # saved with the records too
     return backend
 
 

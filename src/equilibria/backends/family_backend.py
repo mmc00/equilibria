@@ -87,6 +87,7 @@ class FamilyBackend:
                     self.records[name] = cells
         for n, recs in self.records.items():  # saved with the records (see save)
             self._term_table(n, recs)
+        self.row_leaves()
 
     _SAVED = ("records", "var_domains", "param_domains", "sets")
 
@@ -110,6 +111,10 @@ class FamilyBackend:
                     for n, hit in self.__dict__.get("_term_tables", {}).items()
                     if self.records.get(n) is hit[0]
                 }
+                # and the leaves of every row, when built: a warm run walks no tree
+                leaves = self.__dict__.get("_row_leaves")
+                if leaves is not None and leaves[0] is self.records:
+                    data["_row_leaves"] = leaves[1]
                 pickle.dump(data, fh, protocol=5)
                 fh.flush()
                 os.fsync(fh.fileno())
@@ -132,7 +137,19 @@ class FamilyBackend:
             setattr(backend, k, data[k])
         if "_term_tables" in data:  # same pickle: each table's records are ours
             backend.__dict__["_term_tables"] = data["_term_tables"]
+        if "_row_leaves" in data:
+            backend.__dict__["_row_leaves"] = (backend.records, data["_row_leaves"])
         return backend
+
+    def row_leaves(self) -> Any:
+        """The :class:`~equilibria.family.fscale.RowLeaves` of the records, built once
+        per records object (and saved with them)."""
+        from equilibria.family.fscale import RowLeaves
+
+        hit = self.__dict__.get("_row_leaves")
+        if hit is None or hit[0] is not self.records:
+            hit = self.__dict__["_row_leaves"] = (self.records, RowLeaves(self.records))
+        return hit[1]
 
     def layout(self, state: Any) -> Any:
         """Variable layout from a ``StateModel``: free cells are columns; fixed cells and

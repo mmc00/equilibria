@@ -87,6 +87,41 @@ def _writeback_plan(mp: MPArrays, sq: Squared) -> list[tuple[str, Any, Any, Any]
         and all(mp.vars.get(comp) is var for comp, var, _, _ in hit[2])
     ):
         return hit[2]
+    plan = _plan_from_ids(mp, sq)
+    if plan is None:
+        plan = _plan_from_names(mp, sq)
+    sq.__dict__["_writeback_plan"] = (sq.col_names, mp, plan)
+    return plan
+
+
+def _plan_from_ids(mp: MPArrays, sq: Squared) -> list | None:
+    """The plan from ``sq.ids`` (``CellIndex`` ids: variable ``n``'s cells are
+    ``var_off[n] + position``), without the name strings; ``None`` when ``sq`` has no
+    ids for ``mp``'s keys."""
+    ids = sq.ids
+    if ids is None or not ids.index.fits(mp):
+        return None
+    gid = ids.col_gid
+    if len(gid) != len(sq.col_names) or (gid < 0).any():
+        return None
+    names = list(ids.index.var_off)
+    offs = np.fromiter(ids.index.var_off.values(), dtype=np.int64, count=len(names))
+    vi = np.searchsorted(offs, gid, side="right") - 1
+    pos = gid - offs[vi]
+    order = np.argsort(vi, kind="stable")  # by variable, columns ascending inside
+    uniq, first, counts = np.unique(vi, return_index=True, return_counts=True)
+    groups = dict(
+        zip(uniq.tolist(), np.split(order, np.cumsum(counts)[:-1]), strict=True)
+    )
+    plan = []
+    for k in np.sort(first).tolist():  # variables in first appearance order
+        v = int(vi[k])
+        cols = groups[v].astype(np.int64)
+        plan.append((names[v], mp.vars[names[v]], cols, pos[cols]))
+    return plan
+
+
+def _plan_from_names(mp: MPArrays, sq: Squared) -> list:
     by_var: dict[str, tuple[list[int], list[int]]] = {}
     for j, name in enumerate(sq.col_names):
         comp, key = _split(name)
@@ -103,7 +138,6 @@ def _writeback_plan(mp: MPArrays, sq: Squared) -> list[tuple[str, Any, Any, Any]
         )
         for comp, (cols, pos) in by_var.items()
     ]
-    sq.__dict__["_writeback_plan"] = (sq.col_names, mp, plan)
     return plan
 
 

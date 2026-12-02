@@ -243,7 +243,7 @@ def test_family_backend_load_runs_with_gc_paused(tmp_path, monkeypatch):
 def _stub_prepare_run(monkeypatch, seen):
     import types
 
-    from equilibria.family import cross_period, disk_cache, prep_square, sp_arrays
+    from equilibria.family import cross_period, disk_cache, sp_arrays
     from equilibria.family import run_setup as drv
     from equilibria.templates.gtap import residual_region as rr
 
@@ -271,9 +271,7 @@ def _stub_prepare_run(monkeypatch, seen):
     monkeypatch.setattr(drv.MPArrays, "build", staticmethod(build))
     monkeypatch.setattr(rr, "resolve_residual_region", lambda *a, **k: "R")
     monkeypatch.setattr(sp_arrays, "sp_reference_arrays", lambda *a, **k: None)
-    monkeypatch.setattr(
-        prep_square.ConditionalMasks, "from_params", staticmethod(lambda *a, **k: None)
-    )
+    monkeypatch.setattr(drv, "_scaffold", lambda *a, **k: (None, None))
     monkeypatch.setattr(drv, "_driver_closure", lambda c: c)
     monkeypatch.delenv("EQUILIBRIA_GTAP_GC_FREEZE", raising=False)
     return params, keep

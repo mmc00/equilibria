@@ -123,7 +123,7 @@ def _legacy_single_period_part(backend, state, mp, period, sq, col_pos):
         state.sets, {**backend.var_domains, **backend.param_domains}, values, free
     )
     names = [_with_period(n, period) for n in layout.col_names]
-    ctx = (backend.records, values, free)
+    ctx = (backend, values, free)
     return backend.system(layout), names, lambda n: _with_period(n, period), ctx
 
 
@@ -143,7 +143,7 @@ def _legacy_cross_period_part(cross, mp):
         mask.flat[flat] = ~var.fixed
         values[v], free[v] = vals, mask
     layout = VarLayout.from_state(sets, cross.var_domains, values, free)
-    ctx = (cross.records, values, free)
+    ctx = (cross, values, free)
     return cross.system(layout), list(layout.col_names), lambda n: n, ctx
 
 
