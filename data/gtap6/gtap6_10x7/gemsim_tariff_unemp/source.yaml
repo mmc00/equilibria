@@ -1,0 +1,105 @@
+kind: result
+model: gtap6
+dataset: gtap6_10x7
+tool: gemsim
+tool_version: 11.3.004
+variant:
+  experiment: tariff_unemp
+phases:
+- shock
+generated_from:
+  model:
+    path: gtap6/gempack_purdue62
+    sha256:
+      decomp.tab: c2e42eabc4c96b25b1caf87f0960e1a1fbe441518b164b394a4ce080d58e5f6c
+      gtap.sti: dc33e1bcce2d0f9bc87b642d2423a557ed7b479b637d3411dba428b7eeef8a15
+      gtap.tab: c0f5d0d43fdc37c0b3f596cb1612e25885695a8055a52a6dee012ba69da75f19
+      init.cmf: 6d27892744d65c32d79d3d0ebc56401b9708720267edb168411e492c0a0e3de0
+  data:
+    path: gtap6/gtap6_10x7
+    sha256:
+      basedata.har: e3a9978ff23b307ea9ccc4d40bed372342f1da7ce729ec67b57526e249f26b57
+      baserate.har: f7915f854f352363439ec9da4a1a6c23f4bab4749bb222e287114114e6d03570
+      default.prm: 7a26da78cdc71e3f4337326d5e3a8c06ce0073def53241d3dd30be34f40fca70
+      sets.har: 34a3b2b673f311af122e8e4f1e3cae808086411e4c4088548f24d36029f79e25
+  tools:
+    path: gtap6_shocks
+    sha256:
+      cmf/gtap6_10x7/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
+      cmf/gtap6_10x7/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
+      cmf/gtap6_10x7/exptax_std.cmf: 8c48b98a3b1cd2672d144622af35b782ce70c81483ecdc62d465e26df46c9ae5
+      cmf/gtap6_10x7/exptax_unemp.cmf: a169d4c114112976a5bf4535eed9a5ed1bee61ff33d9df62c9c6128eb90dd3c0
+      cmf/gtap6_10x7/numeraire_std.cmf: e97f4eb39af489108a99cd14e697e51b79cf20438b86774ad51515349e6c39b7
+      cmf/gtap6_10x7/numeraire_unemp.cmf: fe21771448dc12d83b08a89f96b4bc6bf4ba0815a48ac6ab3ded049b707f899e
+      cmf/gtap6_10x7/prod_std.cmf: 2e796f183b0de34377a735ea7b70bc9ebfc69f156a6595a46e543003a681e312
+      cmf/gtap6_10x7/prod_unemp.cmf: 7cca143a2fc1259e9b58af7f01116fbb76b49222d43165cbfb32b496428de1f6
+      cmf/gtap6_10x7/tariff_std.cmf: 5cfd8147beb6488b2c2bf183a6634b45a39dadeaa6a9631b4b44a5f174a3a1f0
+      cmf/gtap6_10x7/tariff_unemp.cmf: 4b38062e2122050c0db47a5cd92533cf35dfc5bda18da97e8b18169a7be50dd5
+      cmf/gtap6_20x41/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
+      cmf/gtap6_20x41/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
+      cmf/gtap6_20x41/exptax_std.cmf: 1eab708bf8b2ffd3af096409677730818997e9edd46b66ad93df13e94584c414
+      cmf/gtap6_20x41/exptax_unemp.cmf: 06373c52a4186443b06e4550eb3fce604810bf63d1da0f1ffdfad4b032b1c3aa
+      cmf/gtap6_20x41/numeraire_std.cmf: e97f4eb39af489108a99cd14e697e51b79cf20438b86774ad51515349e6c39b7
+      cmf/gtap6_20x41/numeraire_unemp.cmf: fe21771448dc12d83b08a89f96b4bc6bf4ba0815a48ac6ab3ded049b707f899e
+      cmf/gtap6_20x41/prod_std.cmf: d7268ebee816a4773cfd08064309e75c50ed40cb21d0aee88eab0a2ea06f5aab
+      cmf/gtap6_20x41/prod_unemp.cmf: 5a251db7bc8bca11c583d5050aef8ce96cbf6eda6287b10648cf8e4bece3f45e
+      cmf/gtap6_20x41/tariff_std.cmf: d8630c8bf1b05927ffcbfc48bfbc9d704674002435e39cf032b4b4879b5fe67f
+      cmf/gtap6_20x41/tariff_unemp.cmf: 1047c4ef74aff7062744e6a5938bd7c9a6c7947394ef7e98109f8ed989d26df9
+      cmf/gtap6_3x3/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
+      cmf/gtap6_3x3/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
+      cmf/gtap6_3x3/exptax_std.cmf: 553171c1dfbd45de7feacfb33ace1421845ac54d0609e1736894a53d6a59feb5
+      cmf/gtap6_3x3/exptax_unemp.cmf: fab0cef3e1ee7d60c6b48996a6cd8fb0f1bde582e24aa1432113fedbeaa7a131
+      cmf/gtap6_3x3/numeraire_std.cmf: e97f4eb39af489108a99cd14e697e51b79cf20438b86774ad51515349e6c39b7
+      cmf/gtap6_3x3/numeraire_unemp.cmf: fe21771448dc12d83b08a89f96b4bc6bf4ba0815a48ac6ab3ded049b707f899e
+      cmf/gtap6_3x3/prod_std.cmf: d5223b7b3d6b0f5858d60f9215d7a79c35e84fc749ca95566e9867e9e528af51
+      cmf/gtap6_3x3/prod_unemp.cmf: e3e694311c918cd7aab066f9baaa6229d3d1521a8e5fd10ae301ef13f60f8cf2
+      cmf/gtap6_3x3/tariff_std.cmf: 48c08b1c7cad0b0fd9d4fd81cafc6270c6e54c1041f7f1ab541867173b7a196b
+      cmf/gtap6_3x3/tariff_unemp.cmf: 5ecc6236430e0fd22a10c6cbfd3a84fd3cff9d34462d6177ebf0d6d9096b6099
+      tools/gtap6_job.py: e8585774c97c115b31a1554266184624fa7bd64da4e114e432848eaa027819d5
+      tools/make_cmf.py: c256d9f59ac16f8c53e2d3cbe9a5c946b75af264387678792e42ae791057628d
+      tools/regenerate.py: 305235910217ae08f2d96def80ea02327561dae028d561518a71483cfe96e5dc
+external:
+  tablo.exe:
+    path: C:\GP\tablo.exe
+    sha256: 68d033bdc7d2aeeec18fc4a4321c6d8cf4d94a0b4e5dc2609716c2c81ea7b94e
+    release: 11.3.004
+  gemsim.exe:
+    path: C:\GP\gemsim.exe
+    sha256: 15efc8a74164317e6c8139623fabdb3d45ef105b0bac536649f2bdcd1a821851
+    release: 11.3.004
+  sltoht.exe:
+    path: C:\GP\sltoht.exe
+    sha256: 8f9b37c53d42cae5272fc70576abb0f5bd4c62ea0fa97896c25e8d6f02a91d20
+    release: 11.3.004
+solver:
+  name: gemsim
+command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtap6_shocks\tools\gtap6_job.py''
+  --experiment tariff_unemp --model-dir ''C:\Documentos\proyectos\equilibria\data\gtap6\gempack_purdue62''
+  --data-dir ''C:\Documentos\proyectos\equilibria\data\gtap6\gtap6_10x7'' --cmf-dir
+  ''C:\Documentos\proyectos\equilibria\data\gtap6_shocks\cmf\gtap6_10x7'' --tablo
+  ''C:\GP\tablo.exe'' --gemsim ''C:\GP\gemsim.exe'' --sltoht ''C:\GP\sltoht.exe''
+  --out ''C:\Documentos\proyectos\equilibria\data\gtap6\gtap6_10x7\gemsim_tariff_unemp''
+  --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
+  --release tablo.exe=11.3.004 --release gemsim.exe=11.3.004 --release sltoht.exe=11.3.004'
+equilibria_commit: efc9e1ca
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: 178f258cb04de77446e4d972427cbbe67edaa322d1f6cf5ce27945187e21bdc7
+  run.cmf: 4b38062e2122050c0db47a5cd92533cf35dfc5bda18da97e8b18169a7be50dd5
+  sl4dump.har: e66e6e5be37614b02a88d0afcbd331ada790a2973ddc75ea3424bd94c81ea573
+  sltoht_console.txt: 21599e69864131fda38476861e3ac661e7e433146dda3f33068d02568e7835a3
+  solution.sl4: 66ea0c7e4f6cc845ed07f0129aadf7a01c22314318c4343f1d0098e1826c3ca5
+  tablo.sti: 7a65abb638f91afdd70bade00433186a7f298b25f8ab1f3074e74fa02c15d47d
+  tablo_console.txt: 0a7d836493b1f0fb350faddfb42acd4872253d6f7ebe9746f9e2a2482da6be7b
+  updated.har: 03e8e5d9cb9a5eb54d86820de40150e458c9b00c55b09f5fd3bca0ea591066e7
+run:
+  date: '2026-12-01T21:34:30-06:00'
+  duration_s: 9.785
+  machine:
+    os: Windows 11 (10.0.26200)
+    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
+    cores: 10
+    ram_gb: 31.4
+status: verified
+notes: ''

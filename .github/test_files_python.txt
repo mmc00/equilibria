@@ -95,6 +95,8 @@ tests/data/test_datasets_present.py
 tests/data/test_gams_model_present.py
 tests/data/test_gempack_rungtap375.py
 tests/data/test_gempack_tools.py
+tests/data/test_gtap6_shocks_cmf.py
+tests/data/test_gtap6_shocks_jobs.py
 tests/data/test_no_test_fixtures.py
 tests/data/test_reference_keys.py
 tests/data/test_release_check.py
