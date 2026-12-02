@@ -5,9 +5,15 @@ CHN) = 2e-6 in gtap6_10x7 (basedata.har): an absolute 1e-10 tolerance left it
 
 from __future__ import annotations
 
+from dataclasses import replace
+from typing import Any
+
+import numpy as np
 import pytest
 
-from equilibria.templates.gtap6.template import run_exercise
+from equilibria.templates.gtap6.calibration import SCALE, calibrate
+from equilibria.templates.gtap6.data import VALUES, load_gtap6
+from equilibria.templates.gtap6.template import Gtap6, run_exercise
 
 
 def test_tiny_flow_holds_homogeneity() -> None:
@@ -32,3 +38,46 @@ def test_newton_matches_ipopt_3x3() -> None:
     for name in ("QO", "PM", "QXS", "U"):
         for k, v in a.values(name, "step_2").items():
             assert v == pytest.approx(b.value(name, k, "step_2"), rel=1e-8, abs=1e-14)
+
+
+class _Shrunk(Gtap6):
+    """3x3 with every value multiplied by one factor (``DPSM`` is a sum of
+    shares, not a value): the data stay balanced and the economy is the same
+    up to the unit, but its smallest live trade flow is 1e-24 after
+    ``SCALE``, as VXMD(Rice, PER, COL) is in gtap6_20x41."""
+
+    def calibration(self) -> Any:
+        d = load_gtap6(self.dataset)
+        f = 1e-24 / (d.vxmd[d.vxmd > 0].min() * SCALE)
+        values = {k: getattr(d, k) * f for k in VALUES if k != "dparsum"}
+        return calibrate(replace(d, **values))
+
+
+def test_tiny_flows_solve_to_relative_precision() -> None:
+    """A row whose live terms are all below 1e-14 is scaled by its own size
+    like any other: only a row of exact zeros keeps scale 1. The shrunk 3x3
+    is the same economy in another unit, so a tariff run must give the same
+    growth of every cell as the plain 3x3."""
+    from equilibria.core.exercise import Exercise
+    from equilibria.templates.gtap6.cmf import load_run
+    from equilibria.templates.gtap6.recipe import gtap6_path
+    from equilibria.templates.gtap6.template import levels_shock
+
+    run = load_run("gtap6_3x3", "tariff_std")
+    plain = run_exercise("gtap6_3x3", "tariff_std", steps=2).model
+    ex = Exercise(_Shrunk(dataset="gtap6_3x3", closure=run.closure),
+                  gtap6_path(steps=2), shock=levels_shock(run.shocks))  # fmt: skip
+    ex.run()
+    tiny = ex.model
+    dead = plain.exogenous()
+    moved = 0
+    for name in ("QXS", "QO", "QPT", "PM", "PS"):
+        for k, v in plain.values(name, "step_2").items():
+            if (name, k) in dead:
+                continue
+            g = v / plain.value(name, k, "check")
+            moved += abs(g - 1) > 1e-6
+            assert tiny.value(name, k, "step_2") / tiny.value(
+                name, k, "check"
+            ) == pytest.approx(g, rel=1e-9), (name, k)
+    assert moved  # the tariff moves something

@@ -11,10 +11,12 @@ from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
 from equilibria.core.steps import freeze_other_periods, seed_from_prior
 from equilibria.templates.gtap6.steps import apply_shock_path, divisia_carry, solved
 
-# a row whose two sides are both below this is a row of nothing at the start
-# point (a log row at 0, ``1 - sum == 0``): it keeps scale 1. The smallest
-# live flow is 2e-12 (VXMD = 2e-6 in gtap6_10x7, times calibration.SCALE).
-ZERO_ROW = 1e-14
+# only a row whose two sides are exactly 0 at the start point (a log row at
+# 0, a row of dead cells) keeps scale 1. Any positive threshold is a guess at
+# the smallest live flow, and the data beat it: gtap6_20x41 has VXMD down to
+# 3e-27 after calibration.SCALE (574 live cells below the former 1e-14, solved
+# only to an absolute 1e-10: qxs(Rice, PER, COL) 8 points off in numeraire).
+ZERO_ROW = 0.0
 
 
 def size(expr: Any) -> float:
