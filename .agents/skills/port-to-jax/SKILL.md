@@ -5,7 +5,7 @@ description: Use when moving an equilibria CGE model (a blocks template, or an o
 
 # Port a model to the JAX (family) backend
 
-Two stretches: (1) original GAMS/GEMPACK code to equilibria blocks, with parity against the original (the `gams-to-blocks` skill); (2) blocks to JAX (this skill). Stretch 2 is generic code that already exists: do not write a new period model, array builder or Newton. The worked example is `simple_open` (`src/equilibria/templates/simple_open/template.py`, `tests/family/test_simple_open_*.py`). Not for GTAP, which has its own route (`family/gtap_periods.py`, `family/run_setup.py`, `solver/newton_gtap.py`).
+Two stretches: (1) original GAMS/GEMPACK code to equilibria blocks, with parity against the original (the `gams-to-blocks` skill for GAMS, `gempack-to-blocks` for GEMPACK); (2) blocks to JAX (this skill). Stretch 2 is generic code that already exists: do not write a new period model, array builder or Newton. The worked example is `simple_open` (`src/equilibria/templates/simple_open/template.py`, `tests/family/test_simple_open_*.py`). Not for GTAP, which has its own route (`family/gtap_periods.py`, `family/run_setup.py`, `solver/newton_gtap.py`).
 
 Reference: [the three generic pieces and the template wiring](references/pieces.md).
 
@@ -15,7 +15,7 @@ Reference: [the three generic pieces and the template wiring](references/pieces.
    ```bash
    uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/simple_open/test_gams_parity.py
    ```
-   (Use the template's own parity test; it reads the reference through `equilibria.sources.reference(...)` and `Mapping.builtin(<model>)`, never by path.) Check: it passes. If the template has no reference data or no Pyomo parity, stop: that is stretch 1 (`gams-to-blocks`, see `## Stretch 1` below), not this skill.
+   (Use the template's own parity test; it reads the reference through `equilibria.sources.reference(...)` and `Mapping.builtin(<model>)`, never by path.) Check: it passes. If the template has no reference data or no Pyomo parity, stop: that is stretch 1 (`gams-to-blocks` or `gempack-to-blocks`, see `## Stretch 1` below), not this skill.
 
 2. Plan the shocks with the model owner before writing any test. One shock is not parity: agree a list of at least three, each on a different instrument (for example a trade tax, a domestic tax, a world price or productivity), and list the reference runs that exist for the dataset.
    ```bash
@@ -111,7 +111,7 @@ Reference: [the three generic pieces and the template wiring](references/pieces.
 
 ## Stretch 1: original code to blocks
 
-Use the `gams-to-blocks` skill (`.agents/skills/gams-to-blocks/SKILL.md`): it builds the template from blocks on Pyomo and reaches cell parity with the original GAMS run, for the baseline and several shocks, with the owner's tolerances. It hands the template back here. Start at step 1 above once its parity tests pass; for a parity gap on a GTAP or other template see `equilibria-parity-debug` and `xmodel-parity`.
+Use the `gams-to-blocks` skill (`.agents/skills/gams-to-blocks/SKILL.md`): it builds the template from blocks on Pyomo and reaches cell parity with the original GAMS run, for the baseline and several shocks, with the owner's tolerances. For a GEMPACK model (a linearised TABLO, HAR data, Command files) use `gempack-to-blocks` (`.agents/skills/gempack-to-blocks/SKILL.md`): the same parity, against the recorded GEMSIM runs in every closure. Each hands the template back here. Start at step 1 above once its parity tests pass; for a parity gap on a GTAP or other template see `equilibria-parity-debug` and `xmodel-parity`.
 
 ## Claude Code tips
 
