@@ -4529,5 +4529,11 @@
  "tests/family/test_aot_cache.py::test_manifest_lists_each_executable_of_the_run_once": 0.6,
  "tests/family/test_aot_cache.py::test_prefetch_loads_the_listed_executables_off_the_main_thread": 0.5,
  "tests/family/test_aot_cache.py::test_a_damaged_listed_entry_is_left_to_the_main_thread": 0.5,
- "tests/family/test_aot_cache.py::test_reset_stops_using_the_manifest": 0.55
+ "tests/family/test_aot_cache.py::test_reset_stops_using_the_manifest": 0.55,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[base-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[base-True]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[check-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[check-True]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[shock-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[shock-True]": 0.3
 }

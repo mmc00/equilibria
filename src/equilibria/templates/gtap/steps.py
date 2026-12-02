@@ -150,17 +150,7 @@ def freeze_inactive(ctx: StepContext) -> None:
     """Only this period is free: its cells unfixed and its rows on; every other
     period's cells fixed at their level and its rows off. Instruments are left
     as they are."""
-    m, period = _gm(ctx), ctx.period.name
-    for name in m.var_names():
-        for t in m.periods:
-            exo = m.exogenous_cells(name, t)
-            if t == period:
-                m.unfix_all(name, t, keep=exo)
-            else:
-                m.fix_all(name, t, keep=exo)
-    for name in m.row_names():
-        for t in m.periods:
-            m.set_all_rows_active(name, t, t == period)
+    _gm(ctx).freeze_inactive(ctx.period.name)
 
 
 def seed_from_settled(ctx: StepContext) -> None:
