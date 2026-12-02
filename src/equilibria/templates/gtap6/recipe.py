@@ -75,15 +75,106 @@ def ipopt_relative(tol: float = 1e-10) -> Callable[[Any], str]:
     return solve
 
 
+def _linsolve() -> str:
+    """MUMPS when PyMUMPS imports (PyNumero's wrapper needs it), else scipy's
+    complete LU (exact, but its fill does not fit 20x41)."""
+    try:
+        import mumps  # noqa: F401  # ty: ignore[unresolved-import]
+    except ImportError:
+        return "direct"
+    return "mumps"
+
+
+def newton_relative(
+    reltol: float = 1e-10, maxit: int = 50, linsolve: str | None = None
+) -> Callable[[Any], str]:
+    """The repo's sparse Newton (``newton_tr``: dogleg trust region, exact
+    Jacobian every step) on the square system the steps left free, built once
+    per period as PyNumero's F and J of the Pyomo model (fixed cells are not
+    columns, inactive rows not rows). It converges on the same relative
+    measure as ``ipopt_relative``: every row divided by
+    ``max(size(lhs), size(rhs))`` at the start point, and the Newton runs on
+    the scaled rows (the step is the same; the trust region's merit
+    ``||F/scale||^2`` then weighs a tiny flow's row like a large one), to
+    ``||F/scale||_inf < reltol``. The linear solve is MUMPS when it imports (``linsolve``
+    overrides). Every NLP is kept on ``solve.nlps``: freeing one built from
+    the same model crashes the next build (MANAGE port, rc 138). Each call
+    appends ``{"nit"`` (Newton steps taken), ``"nfact", "rel", "seconds", "linsolve", "n"}`` to
+    ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
+    import time
+
+    import numpy as np
+    from scipy.sparse import diags
+
+    from equilibria.solver.newton_tr import newton_tr
+
+    nlps: list[Any] = []
+    stats: list[dict[str, Any]] = []
+    method = linsolve or _linsolve()
+
+    def solve(period_model: Any) -> str:
+        from pyomo.contrib.pynumero.interfaces.pyomo_nlp import PyomoNLP
+
+        t0 = time.perf_counter()
+        model = period_model.pyomo
+        if not list(model.component_data_objects(pyo.Objective, active=True)):
+            model.add_component("_obj", pyo.Objective(expr=0.0))
+        nlp = PyomoNLP(model)
+        nlps.append(nlp)
+        n, m = nlp.n_primals(), nlp.n_eq_constraints()
+        if nlp.n_ineq_constraints() or n != m:
+            return f"newton: not square ({m} rows, {n} columns, " \
+                f"{nlp.n_ineq_constraints()} inequalities)"  # fmt: skip
+        rows = nlp.get_pyomo_equality_constraints()
+        scale = np.empty(m)
+        for i, c in enumerate(rows):
+            lhs, rhs = c.expr.args
+            s = max(size(lhs), size(rhs))
+            scale[i] = s if s > ZERO_ROW else 1.0
+        x0 = nlp.get_primals().copy()
+
+        inv = diags(1.0 / scale)
+
+        def F(x: np.ndarray) -> np.ndarray:
+            nlp.set_primals(x)
+            return nlp.evaluate_eq_constraints() / scale
+
+        def J(x: np.ndarray) -> Any:
+            nlp.set_primals(x)
+            return inv @ nlp.evaluate_jacobian_eq()
+
+        res = newton_tr(
+            F, J, x0, nlp.primals_lb(), nlp.primals_ub(),
+            ftol=reltol, linsolve=method, maxit=maxit,
+            row_names=[c.name for c in rows],
+            col_names=[v.name for v in nlp.get_pyomo_variables()],
+        )  # fmt: skip
+        nlp.set_primals(res.x)
+        nlp.load_state_into_pyomo()
+        rel = float(np.abs(F(res.x)).max()) if m else 0.0
+        stats.append({"nit": len(res.trace) - 1, "nfact": res.nfact, "rel": rel,
+                      "seconds": time.perf_counter() - t0,
+                      "linsolve": res.linsolve, "n": n})  # fmt: skip
+        if res.success:
+            return "optimal"
+        return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"
+
+    solve.nlps = nlps  # type: ignore[attr-defined]
+    solve.stats = stats  # type: ignore[attr-defined]
+    return solve
+
+
 def gtap6_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
     """``base`` is the calibrated point, not solved; ``check`` solves with no
     shock (it absorbs the HAR's float32 noise and is the comparison base);
     ``step_1 ... step_K`` each solve the shock at ``k/K`` of its log size
     from the previous period, the Divisia rows chained (design Decision 1).
-    Every solved period must converge."""
+    Every solved period must converge. The default solver is
+    ``newton_relative`` (IPOPT ran 41 min on one 20x41 step without
+    finishing); ``ipopt_relative`` stays for comparison."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
-    solve = solver or ipopt_relative()
+    solve = solver or newton_relative()
     return Recipe(
         periods=(
             Period("base", "calibrate"),
