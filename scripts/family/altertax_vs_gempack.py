@@ -18,6 +18,9 @@ subprocess is the measure. ``results.json`` in ``--out`` keeps every run.
 From the repo root, in PowerShell::
 
     uv run python scripts/family/altertax_vs_gempack.py --rounds 3
+
+``--only equilibria`` (or ``gempack``) is a diagnostic, not a race: that tool alone,
+back to back, to tell the machine's state between runs (heat) from the tool.
 """
 
 from __future__ import annotations
@@ -170,6 +173,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="threads of equilibria's MUMPS/BLAS only (default: the environment's)",
     )
+    ap.add_argument(
+        "--only",
+        choices=("equilibria", "gempack"),
+        default=None,
+        help="diagnostic: run one tool alone, back to back (not a race)",
+    )
     ap.add_argument("--gtapv7", type=Path, default=Path(r"C:\runGTAP375\gtapv7.exe"))
     ap.add_argument(
         "--out",
@@ -184,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         help="family disk cache (default: <out>/cache, kept between invocations)",
     )
     a = ap.parse_args(argv)
-    if not a.gtapv7.exists():
+    if not a.gtapv7.exists() and a.only != "equilibria":
         print(f"gtapv7 not found: {a.gtapv7} (pass --gtapv7)", file=sys.stderr)
         return 2
     out: Path = a.out.resolve()
@@ -223,16 +232,18 @@ def main(argv: list[str] | None = None) -> int:
         (out / "results.json").write_text(json.dumps(payload, indent=1))
 
     print(f"warm-up (not counted); cache {cache}", flush=True)
-    record(run_equilibria(a.dataset, cache, work, a.eq_threads), "warmup")
-    if not runs[-1]["ok"]:
-        return 1
-    record(run_gempack(a.dataset, a.gtapv7, work), "warmup")
-    if not runs[-1]["ok"]:
-        return 1
+    if a.only != "gempack":
+        record(run_equilibria(a.dataset, cache, work, a.eq_threads), "warmup")
+        if not runs[-1]["ok"]:
+            return 1
+    if a.only != "equilibria":
+        record(run_gempack(a.dataset, a.gtapv7, work), "warmup")
+        if not runs[-1]["ok"]:
+            return 1
 
     for i in range(1, a.rounds + 1):
         order = ("gempack", "equilibria") if i % 2 else ("equilibria", "gempack")
-        for tool in order:
+        for tool in (a.only,) if a.only else order:
             if tool == "gempack":
                 record(run_gempack(a.dataset, a.gtapv7, work), f"round {i}")
             else:
