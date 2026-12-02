@@ -1,0 +1,13 @@
+kind: model
+model: gtap6
+source: 'Purdue GTAP 6.2 (September 2003), from the maintainer''s download: gtap.tab,
+  decomp.tab and init.cmf unchanged (CRLF kept); gtap.sti, the compiled gtap.exe and
+  its .axs/.axt are not kept'
+outputs:
+  decomp.tab: c2e42eabc4c96b25b1caf87f0960e1a1fbe441518b164b394a4ce080d58e5f6c
+  gtap.tab: c0f5d0d43fdc37c0b3f596cb1612e25885695a8055a52a6dee012ba69da75f19
+  init.cmf: 6d27892744d65c32d79d3d0ebc56401b9708720267edb168411e492c0a0e3de0
+status: verified
+notes: 'license: to confirm. init.cmf is the package''s standard closure and pfactwld
+  homogeneity test; data/gtap6_shocks/tools/make_cmf.py builds the reference jobs
+  from it'
