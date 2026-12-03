@@ -121,5 +121,9 @@ data = [
   "docs/notes/guides/bolivia_*",
   "data/README.md",
 ]
-solver = ["docs/site/guide/path_capi.md", "docs/notes/guides/model_jacobian_harness.md"]
+solver = [
+  "docs/site/guide/path_capi.md",
+  "docs/notes/guides/model_jacobian_harness.md",
+  "docs/site/guide/jax_backend.md",
+]
 parity = ["docs/site/guide/benchmarks.md"]
