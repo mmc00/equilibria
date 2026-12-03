@@ -7,6 +7,8 @@ from typing import Any
 
 import pyomo.environ as pyo
 
+from equilibria.solver.capped import capped_solve
+
 
 def ipopt(tol: float = 1e-10) -> Callable[[Any], str]:
     """A recipe solver for a Pyomo period model (``model.pyomo``): IPOPT on the
@@ -15,6 +17,7 @@ def ipopt(tol: float = 1e-10) -> Callable[[Any], str]:
     Returns ``"optimal"`` when IPOPT converged, else its termination condition.
     It never raises on non-convergence: the driver reports the code. On failure
     no solution is loaded: the model keeps the point the solve started from.
+    Past the Pyomo time cap it raises ``PyomoTimeCapExceeded`` (ADR-0014).
     """
 
     def solve(period_model: Any) -> str:
@@ -24,7 +27,7 @@ def ipopt(tol: float = 1e-10) -> Callable[[Any], str]:
         opt = pyo.SolverFactory("ipopt")
         opt.options["tol"] = tol
         opt.options["constr_viol_tol"] = tol
-        res = opt.solve(model, load_solutions=False)
+        res = capped_solve(opt, model, what="IPOPT", load_solutions=False)
         status = str(res.solver.termination_condition)
         if status in ("optimal", "locallyOptimal"):
             model.solutions.load_from(res)

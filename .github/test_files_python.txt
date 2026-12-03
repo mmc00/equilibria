@@ -90,6 +90,7 @@ tests/core/test_model.py
 tests/core/test_period_model_contract.py
 tests/core/test_recipe.py
 tests/core/test_steps.py
+tests/core/test_time_cap.py
 tests/data/test_data_tree.py
 tests/data/test_datasets_present.py
 tests/data/test_gams_model_present.py
