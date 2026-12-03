@@ -66,3 +66,34 @@ def test_10x7() -> None:
 
 def test_datasets() -> None:
     assert DATASETS == ("gtap6_3x3", "gtap6_10x7", "gtap6_20x41")
+
+
+@pytest.mark.parametrize(
+    ("dataset", "broken", "worst", "cell"),
+    [
+        ("gtap6_3x3", 0, 2.98e-7, ("Mnfcs", "ROW", "EU_28")),
+        ("gtap6_10x7", 0, -2.98e-6, ("Livestock", "JPN", "EU_28")),
+        ("gtap6_20x41", 61, -9.41e-5, ("Fishing", "AUS", "EU_28")),
+    ],
+)
+def test_viws_identity_in_the_data(
+    dataset: str, broken: int, worst: float, cell: tuple[str, str, str]
+) -> None:
+    """basedata.har's VIWS against the TABLO identity VIWS = VXWD + sum_m VTWR
+    (the levels model enforces it). gtap6_20x41's data break it by more than
+    the values tolerance (1e-5) in 61 cells, which the parity test compares
+    against GEMSIM's updated identity (parity Exception 2). If the data are
+    fixed, this fails: drop the exception with it."""
+    from equilibria.templates.gtap6.parity import TOL_VALUES, value_identity_cells
+
+    d = load_gtap6(dataset)
+    live = d.viws != 0
+    rel = np.where(
+        live, (d.vxwd + d.vtwr.sum(axis=0) - d.viws) / np.where(live, d.viws, 1), 0
+    )
+    k = np.unravel_index(int(np.argmax(np.abs(rel))), rel.shape)
+    assert (d.trad[k[0]], d.reg[k[1]], d.reg[k[2]]) == cell
+    assert rel[k] == pytest.approx(worst, rel=1e-2)
+    assert int((np.abs(rel) > 1e-5).sum()) == broken
+    assert TOL_VALUES == 1e-5
+    assert int(value_identity_cells(d).sum()) == broken
