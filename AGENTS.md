@@ -27,6 +27,12 @@ and CI, and a change that breaks one is rejected.
   period and do not know periods (ADR-0006); a shock lives in the shock block
   (ADR-0003); each name is declared once (ADR-0005); the driver knows no model
   (ADR-0011).
+- **A Pyomo run may take at most 3 minutes** (ADR-0014): past that it stops with
+  `PyomoTimeCapExceeded`. Debug on small datasets on Pyomo; measure a large one
+  (`20x41`, `15x10`) only on JAX, `backend="family"` (the `port-to-jax` skill). A
+  Claude Code hook (`scripts/dev/claude_hooks/block_slow_pyomo_run.py`) blocks a
+  Pyomo command naming a slow dataset before it starts.
+  `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` is for an exception the maintainer approved.
 - **Larger changes start as a spec** under `specs/` ([`specs/readme.md`](specs/readme.md)).
   Fill in the PR template; the `spec-check` workflow checks the PR against the specs.
 
