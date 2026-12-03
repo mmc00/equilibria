@@ -280,7 +280,8 @@ a post-step variable raises.
 - Metrics per run and variable: max percentage-point gap, max relative level gap,
   the excluded cell count; for values, max relative gap. Every max-of-abs
   tracker raises on NaN.
-- **No tolerance here.** Task 10 measures all 30 runs; the maintainer sets it.
+- **No tolerance here.** Task 10 measures all 30 runs; the maintainer sets it
+  (set on 2026-12-03: Decisions 13 to 18).
 
 ## Feasibility check (scratchpad, not committed)
 
@@ -497,7 +498,8 @@ two points were added.
 2. **Divisia report indices and decompositions**: (a), all as post-steps over
    the same path.
 3. **Tolerance**: none chosen here. Task 10 measures every run (3x3 and 10x7
-   first), then stops; the maintainer sets it.
+   first), then stops; the maintainer sets it. Set on 2026-12-03, below
+   ("Decisions, 2026-12-03").
 4. **3-D index domains**: (A), flattened compound sets in the template, no
    shared change; (B) is a follow-up if the 20x41 build is slow.
 5. **Tax wedges**: (a), `AgentPrices` where its index domain fits, a
@@ -513,3 +515,47 @@ two points were added.
     from the 10x7 measurement; the maintainer arranges the homelab.
 11. **cmf reader**: (a), a shared GEMPACK module.
 12. **Datasets without references**: smoke tests only.
+
+## Decisions (maintainer, 2026-12-03): the tolerance, for future reviews
+
+Set after the 30-run measurement at 11388ce2 (`measurement.md`, "Tolerance"),
+written next to the numbers in `src/equilibria/templates/gtap6/parity.py` and
+held by `tests/templates/gtap6/test_gtap6_parity.py`.
+
+13. **Percent and Divisia variables**: every compared cell within **1e-4
+    percentage points** of `sl4dump.har`, the same bound as SIMPLE (measured
+    worst 1.67e-5 on 3x3 and 10x7, 7.3e-6 on 20x41 outside exception 1).
+14. **updated.har values**: every cell within **1e-5 relative**, above the
+    float32 noise of the HAR (measured worst 3.5e-6, 10x7, outside exception 2).
+15. **(change) and (linear,change) variables**: compared and reported, no bound
+    yet. Their relative measure is meaningless where the level is about 0
+    (`del_taxrgc` on 20x41: TGC 1e-21 to 1e-26, relative gaps 1 to 4 that are
+    0/0).
+16. **Richardson stays the default**: one K = 4 pass leaves percents and values
+    unchanged on 10x7 but the Divisia reports 6.7e-3 points off (tariff).
+17. **Exception 1, proven**: gtap6_20x41 tariff_std and tariff_unemp,
+    `qxw(MeatProd,CHN)`, 3.0e-3 points against the recorded run, and
+    `vxwfob(MeatProd,CHN)` with it. Cause: GEMSIM's own accuracy (Gragg
+    2-4-6) on an index whose components nearly cancel. Evidence: ours is
+    step-stable (Richardson K = 2/4 and K = 4/8 give the same gap, 2.9985e-3,
+    run at 230f8792); GEMSIM rerun on Windows (GEMPACK 11.3.004, main
+    6d2e40aa), tariff_unemp, gives qxw 0.006071 at steps 8-16-24 and 0.006072
+    at 20-40-60 against the reference's 0.003073, ours 0.006072, and vxwfob
+    0.000972 at both against the reference's -0.001684; GEMSIM's reference
+    point in our rows satisfies the MeatProd/CHN rows to 1.3e-5 (worst row
+    anywhere 2.4e-4, ppriv SouthAsia), and a second start reconverges to the
+    same point. Encoded cell by cell, not as a looser global bound
+    (`parity.CELL_EXCEPTIONS`): tariff_unemp's two cells are held at 1e-4 to
+    GEMSIM's 20-40-60 values; tariff_std, with no finer GEMSIM run recorded,
+    to 3.0e-3 points against the recorded run until one is.
+18. **Exception 2, proven**: gtap6_20x41 VIWS updated values (worst
+    (Fishing,AUS,EU_28) -9.43e-5 relative; 61 cells past 1e-5). Cause:
+    basedata.har breaks VIWS = VXWD + sum_m VTWR (-9.41e-5 at that cell, 61
+    cells past 1e-5; none in 3x3 or 10x7, worst 3e-6). Our model enforces the
+    identity; GEMSIM carries VIWS as given (its numeraire run scales VIWS
+    uniformly, worst deviation 4.5e-7). In those 61 cells our VIWS is compared
+    against GEMSIM's updated VXWD + sum_m VTWR (`parity.value_identity_cells`,
+    counted in `RunGaps.identity_cells`); every other cell against updated.har
+    as it is. A data test (`test_gtap6_data.py::test_viws_identity_in_the_data`)
+    reads basedata.har only and fails if the imbalance changes, so a data fix
+    removes the exception loudly.
