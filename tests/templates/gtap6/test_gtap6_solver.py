@@ -108,3 +108,11 @@ def test_freeing_nlps_changes_no_bit() -> None:
         assert np.array_equal(np.asarray(raw), np.asarray(b[name][1])), name
     for h, (base, growth) in va.items():
         assert np.array_equal(base, vb[h][0]) and np.array_equal(growth, vb[h][1]), h
+
+
+def test_fisher_variant_solves() -> None:
+    """The Fisher rows at ``check`` are logs of ratios that are 1 up to
+    rounding (2e-16): they are rows of nothing and keep scale 1, or the
+    solve divides rounding noise by itself and never converges."""
+    ex = run_exercise("gtap6_3x3", "tariff_unemp", steps=1, divisia="fisher")
+    assert all(v["code"] == "optimal" for p, v in ex.codes.items() if p != "base")

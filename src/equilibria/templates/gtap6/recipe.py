@@ -17,19 +17,25 @@ from equilibria.templates.gtap6.steps import apply_shock_path, divisia_carry, so
 # 3e-27 after calibration.SCALE (574 live cells below the former 1e-14, solved
 # only to an absolute 1e-10: qxs(Rice, PER, COL) 8 points off in numeraire).
 ZERO_ROW = 0.0
+# a log below this is a ratio of 1 up to rounding (about 50 ulp): size 0. Logs
+# carry no data unit, so this threshold does not depend on the data's scale
+# (the Fisher rows at ``check`` are ``log(sum w x/x0)`` = 2e-16, and scaling
+# that noise by its own size never converges).
+LOG_ZERO = 1e-14
 
 
 def size(expr: Any) -> float:
     """The size of an expression: sums and differences as the sum of their
     terms' sizes, products and quotients through their factors' sizes, any
-    other node its absolute value. A small net of large terms (a tax revenue
-    ``sum (PFOB - PM) QXS`` with no tax) is then not scaled beyond double
-    precision."""
+    other node its absolute value, a log below ``LOG_ZERO`` 0. A small net of
+    large terms (a tax revenue ``sum (PFOB - PM) QXS`` with no tax) is then
+    not scaled beyond double precision."""
     from pyomo.core.expr.numeric_expr import (
         DivisionExpression,
         NegationExpression,
         ProductExpression,
         SumExpression,
+        UnaryFunctionExpression,
     )
 
     if isinstance(expr, SumExpression):
@@ -41,7 +47,10 @@ def size(expr: Any) -> float:
     if isinstance(expr, DivisionExpression):
         den = abs(float(pyo.value(expr.args[1])))
         return size(expr.args[0]) / den if den else abs(float(pyo.value(expr)))
-    return abs(float(pyo.value(expr)))
+    v = abs(float(pyo.value(expr)))
+    if isinstance(expr, UnaryFunctionExpression) and expr.getname() == "log":
+        return v if v >= LOG_ZERO else 0.0
+    return v
 
 
 def ipopt_relative(tol: float = 1e-10) -> Callable[[Any], str]:
