@@ -53,6 +53,19 @@ def size(expr: Any) -> float:
     return v
 
 
+def scaled_rows(jac: Any, scale: Any) -> Any:
+    """``diag(1/scale) jac`` in CSC with every stored entry kept, the ones
+    that are 0 at this point included: scipy's sparse product drops them, the
+    pattern then changes between Newton steps, and MUMPS (which factors on
+    the first pattern) fails and leaves a gradient step."""
+    import scipy.sparse as sp
+
+    coo = jac.tocoo()
+    return sp.csc_matrix(
+        (coo.data / scale[coo.row], (coo.row, coo.col)), shape=coo.shape
+    )
+
+
 def ipopt_relative(tol: float = 1e-10) -> Callable[[Any], str]:
     """IPOPT on the square system the steps left free, every active row
     scaled by ``1/max(size(lhs), size(rhs))`` at the start point
@@ -115,12 +128,11 @@ def newton_relative(
     built (``solve.nlps`` holds the live one): the MANAGE port crashed (rc
     138) when an NLP was freed before the next build of the same model.
     ``keep_nlps=True`` keeps them all (the old behaviour, for tests). Each call
-    appends ``{"nit"`` (Newton steps taken), ``"nfact", "rel", "seconds", "linsolve", "n"}`` to
+    appends ``{"nit"`` (Newton steps taken), ``"nfact", "rel", "seconds", "linsolve", "n", "factor_failures"}`` to
     ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
     import time
 
     import numpy as np
-    from scipy.sparse import diags
 
     from equilibria.solver.newton_tr import newton_tr
 
@@ -151,15 +163,13 @@ def newton_relative(
             scale[i] = s if s > ZERO_ROW else 1.0
         x0 = nlp.get_primals().copy()
 
-        inv = diags(1.0 / scale)
-
         def F(x: np.ndarray) -> np.ndarray:
             nlp.set_primals(x)
             return nlp.evaluate_eq_constraints() / scale
 
         def J(x: np.ndarray) -> Any:
             nlp.set_primals(x)
-            return inv @ nlp.evaluate_jacobian_eq()
+            return scaled_rows(nlp.evaluate_jacobian_eq(), scale)
 
         res = newton_tr(
             F, J, x0, nlp.primals_lb(), nlp.primals_ub(),
@@ -172,7 +182,8 @@ def newton_relative(
         rel = float(np.abs(F(res.x)).max()) if m else 0.0
         stats.append({"nit": len(res.trace) - 1, "nfact": res.nfact, "rel": rel,
                       "seconds": time.perf_counter() - t0,
-                      "linsolve": res.linsolve, "n": n})  # fmt: skip
+                      "linsolve": res.linsolve, "n": n,
+                      "factor_failures": res.factor_failures})  # fmt: skip
         if res.success:
             return "optimal"
         return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"

@@ -116,3 +116,31 @@ def test_fisher_variant_solves() -> None:
     solve divides rounding noise by itself and never converges."""
     ex = run_exercise("gtap6_3x3", "tariff_unemp", steps=1, divisia="fisher")
     assert all(v["code"] == "optimal" for p, v in ex.codes.items() if p != "base")
+
+
+def test_scaled_jacobian_keeps_its_pattern() -> None:
+    """MUMPS factors on the pattern of its first matrix: a Jacobian entry
+    that is 0 at one point must stay stored, or the next factorization fails
+    and the Newton falls back to gradient steps (20x41 prod_unemp stalled)."""
+    import scipy.sparse as sp
+
+    from equilibria.templates.gtap6.recipe import scaled_rows
+
+    jac = sp.coo_matrix(
+        (np.array([1.0, 0.0, 2.0]), (np.array([0, 0, 1]), np.array([0, 1, 1]))),
+        shape=(2, 2),
+    )
+    out = scaled_rows(jac, np.array([2.0, 4.0]))
+    assert out.nnz == 3
+    assert np.allclose(out.toarray(), [[0.5, 0.0], [0.0, 0.5]])
+
+
+def test_no_factorization_fails_3x3() -> None:
+    """With MUMPS (when PyMUMPS imports), no factorization of a 3x3 tariff
+    run fails: before the fix 3 did, each a gradient step."""
+    pytest.importorskip("mumps")
+    from equilibria.templates.gtap6.recipe import newton_relative
+
+    s = newton_relative(linsolve="mumps")
+    run_exercise("gtap6_3x3", "tariff_std", steps=2, solver=s)
+    assert [p["factor_failures"] for p in s.stats] == [0, 0, 0]  # type: ignore[attr-defined]
