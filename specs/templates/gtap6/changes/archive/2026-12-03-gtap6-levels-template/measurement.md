@@ -152,9 +152,10 @@ Notes, measurements only:
   tariff_std has no finer GEMSIM run recorded, so its two cells are held to
   3.0e-3 points against the recorded run (the measured 2.99e-3 rounded up)
   until one is. `parity.CELL_EXCEPTIONS`.
-- **Exception 2**, gtap6_20x41, VIWS: in the 61 cells where basedata.har
-  breaks VIWS = VXWD + sum_m VTWR by more than 1e-5, our VIWS is compared
-  against GEMSIM's updated VXWD + sum_m VTWR instead of its updated VIWS (see
+- **Exception 2**, gtap6_20x41, VIWS: basedata.har breaks VIWS = VXWD +
+  sum_m VTWR (61 cells by more than 1e-5, one more at 9.9e-6), so every VIWS
+  cell is compared against GEMSIM's updated VXWD + sum_m VTWR instead of its
+  updated VIWS; a 1e-5 cut-off missed (FoodProd,EGY,EU_28) by 3e-7 (see
   "gtap6_20x41: VIWS" below). `parity.value_identity_cells`;
   `tests/templates/gtap6/test_gtap6_data.py::test_viws_identity_in_the_data`
   fails if the data are fixed.

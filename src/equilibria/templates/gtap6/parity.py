@@ -96,15 +96,19 @@ def viws_identity_gap(d: Gtap6Data) -> np.ndarray:
 
 
 def value_identity_cells(d: Gtap6Data) -> np.ndarray:
-    """Exception 2 (maintainer, 2026-12-03): the VIWS cells compared against
-    GEMSIM's updated ``VXWD + sum_m VTWR`` instead of its updated VIWS. The
-    gtap6_20x41 basedata.har breaks VIWS = VXWD + sum_m VTWR by more than
+    """Exception 2 (maintainer, 2026-12-03): every VIWS cell is compared
+    against GEMSIM's updated ``VXWD + sum_m VTWR`` instead of its updated VIWS;
+    these are the cells where that matters (counted, and pinned by a data
+    test). The gtap6_20x41 basedata.har breaks VIWS = VXWD + sum_m VTWR by more than
     ``TOL_VALUES`` in 61 cells (worst -9.41e-5 at (Fishing,AUS,EU_28)); none in
     3x3 or 10x7 (worst 3.0e-6). Our model enforces the identity, so our VIWS
     is the identity's; GEMSIM carries VIWS as given (its numeraire run scales
     VIWS uniformly, worst deviation 4.5e-7), so our updated VIWS misses its
-    by the data's imbalance (worst -9.43e-5 relative). Every other cell, and
-    every other header, is compared against updated.har as it is."""
+    by the data's imbalance (worst -9.43e-5 relative). A cut-off on the data
+    gap alone is not enough: (FoodProd,EGY,EU_28) breaks it by 9.9e-6, under
+    the cut, and ours missed GEMSIM's VIWS there by 1.05e-5 in all 8 non-tariff
+    20x41 runs (f6a87c28). Every other header is compared against updated.har
+    as it is."""
     return np.abs(viws_identity_gap(d)) > TOL_VALUES
 
 
@@ -342,12 +346,12 @@ def _compare_values(values: dict[str, tuple[np.ndarray, np.ndarray]], d: Gtap6Da
     for h in VALUE_HEADERS:
         base, growth = values[h]
         new = np.asarray(upd[h].array, dtype=np.float64)
-        if h == "VIWS":  # Exception 2: the updated identity where the data break it
-            cells = value_identity_cells(d)
-            ident = (np.asarray(upd["VXWD"].array, dtype=np.float64)
-                     + np.asarray(upd["VTWR"].array, dtype=np.float64).sum(axis=0))  # fmt: skip
-            new = np.where(cells, ident, new)
-            gaps.identity_cells[h] = int(cells.sum())
+        if h == "VIWS":  # Exception 2: every cell against the updated identity
+            # (a threshold missed (FoodProd,EGY,EU_28): data off by 9.9e-6,
+            # under TOL_VALUES, ours off GEMSIM's VIWS by 1.05e-5)
+            new = (np.asarray(upd["VXWD"].array, dtype=np.float64)
+                   + np.asarray(upd["VTWR"].array, dtype=np.float64).sum(axis=0))  # fmt: skip
+            gaps.identity_cells[h] = int(value_identity_cells(d).sum())
         g = Gap()
         for idx in np.ndindex(new.shape):
             b = float(np.asarray(base)[idx])

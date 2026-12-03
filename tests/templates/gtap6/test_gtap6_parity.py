@@ -12,9 +12,10 @@ Two exceptions, each proven and documented next to its number in
    (``parity.CELL_EXCEPTIONS``): GEMSIM's own Gragg 2-4-6 accuracy; the
    tariff_unemp cells are held at 1e-4 to GEMSIM's 20-40-60 rerun (0.006072
    and 0.000972), the tariff_std cells to 3.0e-3 against the recorded run.
-2. VIWS in the 61 cells where basedata.har breaks VIWS = VXWD + sum_m VTWR
-   by more than 1e-5 (``parity.value_identity_cells``): compared against
-   GEMSIM's updated identity (``test_gtap6_data.test_20x41_viws_identity``
+2. VIWS, every cell, against GEMSIM's updated VXWD + sum_m VTWR: basedata.har
+   breaks that identity (61 cells by more than 1e-5 on 20x41, counted by
+   ``parity.value_identity_cells``, one more just under it), and our model
+   enforces it (``test_gtap6_data.test_20x41_viws_identity``
    pins the data imbalance).
 
 (change) and (linear,change) variables are compared but not judged: the

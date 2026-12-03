@@ -169,8 +169,8 @@ the same path. Each run is compared cell by cell with GEMSIM's `sl4dump.har`
 Two exceptions, both in `gtap6_20x41` and both proven to be GEMSIM's or the
 data's: `qxw(MeatProd,CHN)` in the tariff runs, where GEMSIM's 2-4-6 Gragg
 steps are 3e-3 points off its own finer run (ours matches the finer run), and
-61 VIWS cells where the HAR breaks VIWS = VXWD + margins, compared against the
-identity. `(change)` and `(linear,change)` variables are compared but have no
+VIWS, where the HAR breaks VIWS = VXWD + margins (61 cells by more than 1e-5),
+so every VIWS cell is compared against that identity. `(change)` and `(linear,change)` variables are compared but have no
 bound yet. A 20x41 run takes about 14 minutes and 9 GB: its tests are `slow`.
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.

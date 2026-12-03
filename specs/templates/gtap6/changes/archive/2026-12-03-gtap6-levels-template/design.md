@@ -553,9 +553,11 @@ held by `tests/templates/gtap6/test_gtap6_parity.py`.
     basedata.har breaks VIWS = VXWD + sum_m VTWR (-9.41e-5 at that cell, 61
     cells past 1e-5; none in 3x3 or 10x7, worst 3e-6). Our model enforces the
     identity; GEMSIM carries VIWS as given (its numeraire run scales VIWS
-    uniformly, worst deviation 4.5e-7). In those 61 cells our VIWS is compared
-    against GEMSIM's updated VXWD + sum_m VTWR (`parity.value_identity_cells`,
-    counted in `RunGaps.identity_cells`); every other cell against updated.har
-    as it is. A data test (`test_gtap6_data.py::test_viws_identity_in_the_data`)
+    uniformly, worst deviation 4.5e-7). Every VIWS cell is compared against
+    GEMSIM's updated VXWD + sum_m VTWR; the 61 cells where that matters are
+    counted (`parity.value_identity_cells`, `RunGaps.identity_cells`). A
+    cut-off at 1e-5 on the data gap was tried first and failed: in
+    (FoodProd,EGY,EU_28) the data are off by 9.9e-6, under the cut, and ours
+    missed GEMSIM's VIWS by 1.05e-5 in all 8 non-tariff 20x41 runs (f6a87c28). A data test (`test_gtap6_data.py::test_viws_identity_in_the_data`)
     reads basedata.har only and fails if the imbalance changes, so a data fix
     removes the exception loudly.
