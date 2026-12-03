@@ -19,5 +19,6 @@ ADR supersedes the old one. Create one with
 | [0010](0010-one-data-folder.md) | One `data/` folder, and every reference file says where it came from |
 | [0011](0011-one-driver-fed-by-a-recipe.md) | One driver for every model, fed by a recipe |
 | [0012](0012-one-door-per-model.md) | One door per model, with the same names in every model |
+| [0014](0014-pyomo-runs-stop-at-three-minutes.md) | A Pyomo run stops at three minutes; large datasets run on JAX |
 
 Vocabulary: [`docs/glossary.md`](../glossary.md).
