@@ -1,17 +1,24 @@
-# GTAP 6.2 against GEMSIM: measurement (Task 10, no tolerance)
+# GTAP 6.2 against GEMSIM: measurement and tolerance (Tasks 10 to 12)
 
-Measured at **9e5b2fc5** (clean tree), 2026-12-02, on the maintainer's Mac,
-one run at a time, each under a 5-minute and 4 GB cap. Datasets gtap6_3x3
-and gtap6_10x7, 5 shocks x 2 closures each. gtap6_20x41 is not solved
-here (Decision 10): its size is at the end.
+The tolerance the maintainer set from this measurement (2026-12-03) and its two
+exceptions are at the end of this section, in "Tolerance"; the evidence behind
+the exceptions is in "Cross-injection", "gtap6_20x41". The same text is in
+design.md, Decision 3, and next to the numbers in
+`src/equilibria/templates/gtap6/parity.py`.
+
+Measured at **11388ce2** (clean tree), 2026-12-02 19:29–21:51, on the maintainer's Mac, one run
+at a time, each under a watchdog (11 GB resident over the process tree,
+sampled every 5 s, or 30 minutes). Datasets gtap6_3x3, gtap6_10x7 and
+gtap6_20x41, 5 shocks x 2 closures each. Solver: the recipe's default
+``newton_relative`` (``newton_tr`` with MUMPS, every row scaled by its size;
+the ``eq-mumps`` conda env with ``PYTHONPATH=src``).
 
 Default (in parity): the shock walked in K = 2 and K = 4 step periods,
-Richardson over the two. Every one of the 234 sl4dump.har variables is
-compared (2176 cells on 3x3, 22536 on 10x7); cells whose base data is 0 are
-excluded and counted: 95 on 3x3 (pfe/qfe 24, pmes/qoes 15,
-pva/qva 3, qtmfsd 11), 676 on 10x7 (pfe/qfe 133,
-pmes/qoes 112, qtmfsd 88, and 7 each for the zero-by-zero cells of
-pgd qgd pgm qgm pfd qfd pfm qfm pg qg pva qva pf qf).
+Richardson over the two (``parity.richardson_run``: the K path is freed
+before the 2K path is built). Every one of the 234 sl4dump.har variables is
+compared (2176 cells on 3x3, 22536 on 10x7,
+728483 on 20x41); cells whose base data is 0 are excluded and counted
+(95 on 3x3, 676 on 10x7, 13385 on 20x41).
 
 Columns: worst percentage-point gap and worst relative level gap over the
 percent variables (levels and Divisia reports); worst relative gap of a
@@ -21,63 +28,148 @@ worst relative gap (to the variable's largest reference cell) of a
 Fisher: the end-point variant (one solve, the three in-solve Divisia rows as
 Fisher indices; Decision 1), its worst point gap over the levels variables, and
 over the Divisia reports, which it can only take in one trapezoid step. Time
-and memory are for the whole measurement of a run (K = 2, K = 4 and Fisher).
+(minutes) and memory are for the whole run (K = 2, K = 4 and Fisher) from
+``/usr/bin/time -l``: maximum resident set size and peak memory footprint (GiB).
 
-| run | pct+div pts | rel | chg rel (cell) | lin abs (cell) | lin rel | updated.har | Fisher lvl pts | Fisher 1-step div pts | s | GB |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 3x3/numeraire_std | -9.66e-07 qxs(Mnfcs,USA,EU_28) | -9.7e-09 | -5.0e-08 DTBALi(Svces,EU_28) | 1.5e-02 EV_ALT(EU_28) | 1.0e+00 | 3.9e-07 | -9.7e-07 qxs(Mnfcs,USA,EU_28) | 5.0e-07 | 4 | 0.18 |
-| 3x3/numeraire_unemp | -7.04e-07 qxs(Mnfcs,USA,EU_28) | -7.0e-09 | -8.4e-08 DTBALi(Svces,EU_28) | 1.7e-02 EV_ALT(EU_28) | -1.0e+00 | 3.9e-07 | -7.0e-07 qxs(Mnfcs,USA,EU_28) | 6.5e-07 | 4 | 0.18 |
-| 3x3/tariff_std | 9.60e-06 qxs(Food,EU_28,ROW) | 7.6e-08 | 5.6e-07 DTBALi(Food,ROW) | -3.7e-02 EV_ALT(ROW) | -2.4e-05 | 5.4e-07 | 9.6e-06 qtmfsd(Svces,Food,EU_28,ROW) | 8.6e-02 | 4 | 0.18 |
-| 3x3/tariff_unemp | 9.85e-06 valuewu(Food) | 9.9e-08 | -1.8e-06 del_taxrexp(EU_28) | -2.8e-02 WEV_ALT() | -2.2e-05 | -4.6e-07 | 9.8e-06 valuewu(Food) | 8.6e-02 | 4 | 0.17 |
-| 3x3/prod_std | 1.59e-06 qxs(Food,EU_28,USA) | 1.7e-08 | 3.1e-07 DTBALi(Mnfcs,EU_28) | -2.0e-02 WEV_ALT() | -8.7e-06 | -3.6e-07 | -2.3e-05 ppriv(USA) | -4.2e-04 | 4 | 0.18 |
-| 3x3/prod_unemp | -1.46e-06 qxs(Svces,ROW,USA) | -1.4e-08 | 1.3e-07 DTBALi(Svces,USA) | 2.9e-02 WEV_ALT() | 8.5e-06 | 4.3e-07 | 2.3e-05 pfactreal(SkLab,USA) | -4.2e-04 | 4 | 0.18 |
-| 3x3/endow_std | -1.68e-06 qxs(Mnfcs,USA,EU_28) | -1.7e-08 | 9.3e-07 DTBALi(Mnfcs,ROW) | -7.0e-02 CNTalleffr(EU_28) | 2.3e-05 | -4.7e-07 | 7.7e-05 psave(USA) | -9.8e-05 | 4 | 0.18 |
-| 3x3/endow_unemp | 6.66e-06 qxs(Mnfcs,EU_28,USA) | 6.4e-08 | 1.1e-05 DTBALi(Mnfcs,EU_28) | -7.2e-02 EV_ALT(EU_28) | -2.3e-05 | 3.8e-07 | 5.8e-05 psave(USA) | 8.0e-05 | 4 | 0.17 |
-| 3x3/exptax_std | -2.12e-06 qxs(Mnfcs,USA,EU_28) | -1.9e-08 | 9.6e-08 DTBALi(Mnfcs,USA) | -9.3e-03 CNTqimisr(Mnfcs,USA,EU_28) | -1.5e-05 | 4.8e-07 | -2.1e-06 qxs(Mnfcs,USA,EU_28) | 1.7e-03 | 4 | 0.18 |
-| 3x3/exptax_unemp | 3.98e-07 qtmfsd(Svces,Mnfcs,ROW,EU_28) | 4.0e-09 | -1.0e-07 del_taxrexp(USA) | -7.9e-03 CNTqimisr(Mnfcs,USA,EU_28) | -1.3e-05 | 4.3e-07 | 4.0e-07 qxs(Mnfcs,ROW,EU_28) | 1.7e-03 | 4 | 0.17 |
-| 10x7/numeraire_std | -1.73e-06 qtmfsd(Svces,Energy,IND,JPN) | -1.7e-08 | -3.3e-07 DTBAL(USA) | 1.8e-02 EV_ALT(EU_28) | -1.0e+00 | -4.1e-07 | -1.7e-06 qxs(Energy,IND,JPN) | -8.9e-07 | 28 | 0.75 |
-| 10x7/numeraire_unemp | 1.68e-06 qtmfsd(Svces,Energy,CHN,ROW) | 1.7e-08 | -4.1e-07 DTBAL(ROW) | 2.4e-02 EV_ALT(EU_28) | -1.0e+00 | -4.1e-07 | 1.7e-06 qxs(Energy,CHN,ROW) | 1.3e-06 | 27 | 0.79 |
-| 10x7/tariff_std | 1.07e-05 qtmfsd(Svces,FoodProc,EU_28,JPN) | 6.9e-08 | -2.3e-05 del_taxrexp(ROW) | -3.4e-03 EV_ALT(JPN) | 1.6e-05 | 4.8e-07 | 1.1e-05 qtmfsd(Svces,FoodProc,EU_28,JPN) | 1.1e-01 | 32 | 0.79 |
-| 10x7/tariff_unemp | 1.67e-05 qtmfsd(Svces,FoodProc,EU_28,JPN) | 1.1e-07 | 4.2e-03 del_taxrexp(ROW) | -3.7e-03 EV_ALT(JPN) | -1.4e-05 | -5.4e-07 | 1.7e-05 qxs(FoodProc,EU_28,JPN) | 1.1e-01 | 30 | 0.79 |
-| 10x7/prod_std | 2.87e-06 pfactreal(Land,USA) | 3.0e-08 | -1.3e-05 del_taxrexp(SSA) | -2.9e-02 CNTalleffr(ROW) | -2.1e-05 | -5.0e-07 | 1.1e-05 pfactreal(Land,USA) | -7.8e-04 | 28 | 0.66 |
-| 10x7/prod_unemp | -1.59e-06 qxs(Textiles,USA,IND) | -1.8e-08 | 1.7e-05 del_taxrexp(EU_28) | -3.5e-02 WEV_ALT() | -1.5e-05 | -4.1e-07 | -8.6e-06 ppriv(USA) | -7.8e-04 | 28 | 0.79 |
-| 10x7/endow_std | 1.93e-06 qxs(Energy,EU_28,JPN) | 1.8e-08 | -4.3e-05 del_taxrexp(CHN) | -1.4e-01 WEV_ALT() | -4.9e-05 | 5.9e-07 | 7.7e-05 psave(CHN) | 2.8e-04 | 30 | 0.71 |
-| 10x7/endow_unemp | 1.80e-06 qfm(FoodProc,cgds,EU_28) | 1.8e-08 | -8.3e-05 del_taxrexp(SSA) | -5.5e-02 EV_ALT(EU_28) | -6.1e-05 | -5.1e-07 | 5.8e-05 psave(JPN) | 2.0e-04 | 37 | 0.59 |
-| 10x7/exptax_std | -6.14e-07 qxs(Manuf,USA,EU_28) | -5.4e-09 | -1.4e-07 del_taxrexp(USA) | -4.5e-03 CNTqimisr(Manuf,USA,EU_28) | -1.2e-05 | 4.4e-07 | -6.1e-07 qxs(Manuf,USA,EU_28) | 1.4e-03 | 32 | 0.68 |
-| 10x7/exptax_unemp | 5.32e-07 qxs(Manuf,USA,EU_28) | 4.7e-09 | 3.0e-07 del_taxrout(EU_28) | -8.1e-03 CNTqimisr(Manuf,USA,EU_28) | -2.2e-05 | 4.1e-07 | 5.3e-07 qxs(Manuf,USA,EU_28) | 1.4e-03 | 29 | 0.78 |
+| run | pct+div pts | rel | chg rel (cell) | lin abs (cell) | lin rel | updated.har | Fisher lvl pts | Fisher 1-step div pts | min | max RSS | footprint |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3x3/numeraire_std | -9.66e-07 qtmfsd(Svces,Mnfcs,USA,EU_28) | -9.7e-09 | -5.0e-08 DTBALi(Svces,ROW) | 1.5e-02 EV_ALT(EU_28) | -1.0e+00 | 1.0e-06 | -9.7e-07 qtmfsd(Svces,Mnfcs,USA,EU_28) | 5.0e-07 | 0.07 | 0.24 | 0.18 |
+| 3x3/numeraire_unemp | -7.04e-07 qtmfsd(Svces,Mnfcs,USA,EU_28) | -7.0e-09 | -8.4e-08 DTBALi(Svces,ROW) | 1.7e-02 EV_ALT(EU_28) | 1.0e+00 | 9.9e-07 | -7.0e-07 qxs(Mnfcs,USA,EU_28) | 6.5e-07 | 0.08 | 0.24 | 0.18 |
+| 3x3/tariff_std | 9.60e-06 qtmfsd(Svces,Food,EU_28,ROW) | 7.6e-08 | 5.6e-07 DTBALi(Food,EU_28) | -3.7e-02 EV_ALT(ROW) | -2.4e-05 | 1.0e-06 | 9.6e-06 qtmfsd(Svces,Food,EU_28,ROW) | 8.6e-02 | 0.08 | 0.24 | 0.18 |
+| 3x3/tariff_unemp | 9.85e-06 valuewu(Food) | 9.9e-08 | -1.8e-06 del_taxrexp(EU_28) | -2.8e-02 WEV_ALT() | -2.2e-05 | 1.1e-06 | 9.8e-06 valuewu(Food) | 8.6e-02 | 0.08 | 0.24 | 0.18 |
+| 3x3/prod_std | 1.59e-06 qtmfsd(Svces,Food,EU_28,USA) | 1.7e-08 | 3.1e-07 DTBALi(Mnfcs,EU_28) | -2.1e-02 WEV_ALT() | -8.7e-06 | 1.1e-06 | -2.3e-05 ppriv(USA) | -4.2e-04 | 0.07 | 0.24 | 0.18 |
+| 3x3/prod_unemp | -1.47e-06 qxs(Svces,ROW,USA) | -1.4e-08 | 1.3e-07 DTBALi(Svces,USA) | 2.9e-02 WEV_ALT() | 8.5e-06 | 1.2e-06 | 2.3e-05 pfactreal(SkLab,USA) | -4.2e-04 | 0.07 | 0.24 | 0.18 |
+| 3x3/endow_std | -1.68e-06 qtmfsd(Svces,Mnfcs,USA,EU_28) | -1.7e-08 | 9.3e-07 DTBALi(Mnfcs,EU_28) | -7.0e-02 CNTalleffr(EU_28) | 2.3e-05 | 1.3e-06 | 7.7e-05 psave(USA) | -9.8e-05 | 0.07 | 0.24 | 0.18 |
+| 3x3/endow_unemp | 6.67e-06 qxs(Mnfcs,EU_28,USA) | 6.4e-08 | 1.1e-05 DTBALi(Mnfcs,EU_28) | -7.3e-02 EV_ALT(EU_28) | -2.3e-05 | 1.1e-06 | 5.8e-05 psave(USA) | 8.0e-05 | 0.07 | 0.24 | 0.18 |
+| 3x3/exptax_std | -2.10e-06 qtmfsd(Svces,Mnfcs,USA,EU_28) | -1.8e-08 | 9.5e-08 DTBALi(Food,USA) | -9.3e-03 CNTqimisr(Mnfcs,USA,EU_28) | -1.5e-05 | 1.0e-06 | -2.1e-06 qxs(Mnfcs,USA,EU_28) | 1.7e-03 | 0.07 | 0.24 | 0.18 |
+| 3x3/exptax_unemp | 3.97e-07 qtmfsd(Svces,Mnfcs,ROW,EU_28) | 4.0e-09 | -1.0e-07 del_taxrexp(EU_28) | -7.9e-03 CNTqimisr(Mnfcs,USA,EU_28) | -1.3e-05 | 1.0e-06 | 4.0e-07 qtmfsd(Svces,Mnfcs,ROW,EU_28) | 1.7e-03 | 0.07 | 0.24 | 0.18 |
+| 10x7/numeraire_std | -1.73e-06 qtmfsd(Svces,Energy,IND,JPN) | -1.7e-08 | -3.3e-07 DTBAL(JPN) | 1.8e-02 EV_ALT(EU_28) | -1.0e+00 | -3.5e-06 | -1.7e-06 qxs(Energy,IND,JPN) | -8.9e-07 | 0.35 | 0.73 | 0.52 |
+| 10x7/numeraire_unemp | 1.68e-06 qxs(Energy,CHN,ROW) | 1.7e-08 | -4.1e-07 DTBAL(JPN) | 2.4e-02 EV_ALT(EU_28) | 1.0e+00 | -3.5e-06 | 1.7e-06 qxs(Energy,CHN,ROW) | 1.3e-06 | 0.36 | 0.74 | 0.50 |
+| 10x7/tariff_std | 1.07e-05 qxs(FoodProc,EU_28,JPN) | 6.9e-08 | -2.3e-05 del_taxrexp(JPN) | -3.4e-03 EV_ALT(JPN) | 1.6e-05 | -3.5e-06 | 1.1e-05 qxs(FoodProc,EU_28,JPN) | 1.1e-01 | 0.36 | 0.74 | 0.53 |
+| 10x7/tariff_unemp | 1.67e-05 qxs(FoodProc,EU_28,JPN) | 1.1e-07 | 4.2e-03 del_taxrexp(JPN) | -3.7e-03 EV_ALT(JPN) | -1.4e-05 | -3.4e-06 | 1.7e-05 qxs(FoodProc,EU_28,JPN) | 1.1e-01 | 0.36 | 0.73 | 0.51 |
+| 10x7/prod_std | 2.87e-06 pfactreal(Land,USA) | 3.0e-08 | -1.3e-05 del_taxrexp(JPN) | -2.9e-02 CNTalleffr(ROW) | -2.1e-05 | -3.2e-06 | 1.1e-05 pfactreal(Land,USA) | -7.8e-04 | 0.35 | 0.73 | 0.54 |
+| 10x7/prod_unemp | -1.59e-06 qxs(Textiles,USA,IND) | -1.8e-08 | 1.7e-05 del_taxrexp(JPN) | -3.5e-02 WEV_ALT() | -1.5e-05 | -3.5e-06 | -8.6e-06 ppriv(USA) | -7.8e-04 | 0.35 | 0.73 | 0.51 |
+| 10x7/endow_std | 1.94e-06 qxs(Energy,EU_28,JPN) | 1.8e-08 | -4.3e-05 del_taxrexp(JPN) | -1.4e-01 WEV_ALT() | -4.9e-05 | -3.4e-06 | 7.7e-05 psave(CHN) | 2.8e-04 | 0.35 | 0.74 | 0.51 |
+| 10x7/endow_unemp | 1.79e-06 qfm(FoodProc,cgds,EU_28) | 1.8e-08 | -8.3e-05 del_taxrexp(JPN) | -5.5e-02 EV_ALT(EU_28) | -6.1e-05 | -3.5e-06 | 5.8e-05 psave(JPN) | 2.0e-04 | 0.35 | 0.75 | 0.52 |
+| 10x7/exptax_std | -6.06e-07 qxs(Manuf,USA,EU_28) | -5.3e-09 | -1.4e-07 del_taxrexp(JPN) | -4.5e-03 CNTqimisr(Manuf,USA,EU_28) | -1.2e-05 | -3.2e-06 | -6.1e-07 qxs(Manuf,USA,EU_28) | 1.4e-03 | 0.35 | 0.75 | 0.51 |
+| 10x7/exptax_unemp | 5.40e-07 qxs(Manuf,USA,EU_28) | 4.8e-09 | 3.0e-07 del_taxrout(IND) | -8.1e-03 CNTqimisr(Manuf,USA,EU_28) | -2.2e-05 | -3.5e-06 | 5.3e-07 qxs(Manuf,USA,EU_28) | 1.4e-03 | 0.35 | 0.73 | 0.51 |
+| 20x41/numeraire_std | -4.36e-06 qtmfsd(Services,Compu,COL,MEX) | -4.4e-08 | 1.4e+00 del_taxrgc(CHL) | 1.5e-02 EV_ALT(EU_28) | 1.0e+00 | -9.4e-05 | -4.4e-06 qxs(Compu,COL,MEX) | -3.3e-06 | 13.54 | 8.58 | 13.57 |
+| 20x41/numeraire_unemp | -4.43e-06 qxs(Compu,COL,MEX) | -4.4e-08 | 2.1e+00 del_taxrgc(KOR) | 1.5e-02 EV_ALT(EU_28) | -1.0e+00 | -9.4e-05 | -4.4e-06 qxs(Compu,COL,MEX) | -3.4e-06 | 13.45 | 9.10 | 13.57 |
+| 20x41/tariff_std | 2.99e-03 qxw(MeatProd,CHN) | 3.0e-05 | 4.1e+00 del_taxrgc(MEX) | -3.9e-01 EV_ALT(CHN) | -1.2e-03 | -9.4e-05 | 2.7e-03 vxwfob(MeatProd,CHN) | 4.5e-01 | 13.60 | 8.81 | 13.56 |
+| 20x41/tariff_unemp | 3.00e-03 qxw(MeatProd,CHN) | 3.0e-05 | -1.7e+00 del_taxrgc(AUS) | -4.0e-01 EV_ALT(CHN) | -9.8e-04 | -9.4e-05 | 2.7e-03 vxwfob(MeatProd,CHN) | 4.5e-01 | 13.63 | 9.62 | 13.57 |
+| 20x41/prod_std | 6.27e-06 qiw(ElMaEq,MEX) | 6.2e-08 | 2.5e+00 del_taxrgc(KOR) | -5.3e-03 WEV_ALT() | -4.7e-05 | -9.4e-05 | 5.6e-06 viwcif(ElMaEq,MEX) | 1.9e-03 | 13.55 | 9.24 | 13.56 |
+| 20x41/prod_unemp | 7.30e-06 qiw(ElMaEq,MEX) | 7.3e-08 | 1.4e+00 del_taxrgc(ARG) | -4.6e-03 CNTalleffir(ElMaEq,MEX) | -2.2e-05 | -9.4e-05 | 6.6e-06 viwcif(ElMaEq,MEX) | 1.9e-03 | 13.47 | 8.99 | 13.57 |
+| 20x41/endow_std | 6.20e-06 qxs(Compu,EU_28,CAN) | 5.9e-08 | 1.6e+00 del_taxrgc(KOR) | -6.0e-02 WEV_ALT() | -5.7e-05 | -9.4e-05 | 7.3e-05 psave(BRA) | 9.9e-05 | 13.60 | 8.71 | 13.59 |
+| 20x41/endow_unemp | 5.69e-06 qtmfsd(Services,Compu,EU_28,COL) | -5.4e-08 | 1.9e+00 del_taxrgc(AUS) | -8.1e-02 CNTalleffr(EU_28) | -7.1e-05 | -9.4e-05 | 5.6e-05 psave(BRA) | 1.1e-04 | 14.16 | 7.98 | 13.57 |
+| 20x41/exptax_std | -1.16e-06 qtmfsd(Services,Chem,USA,EU_28) | -1.0e-08 | 1.6e+00 del_taxrgc(AUS) | 2.8e-03 WEV_ALT() | 1.9e-05 | -9.4e-05 | -1.2e-06 qtmfsd(Services,Chem,USA,EU_28) | 8.6e-04 | 13.97 | 8.02 | 13.57 |
+| 20x41/exptax_unemp | 4.42e-07 qtmfsd(Services,Chem,ZAF,EU_28) | 4.5e-09 | 3.2e+00 del_taxrgc(ARG) | 2.9e-03 CNTalleffr(EU_28) | 2.6e-05 | -9.4e-05 | 4.4e-07 qxs(Chem,ZAF,EU_28) | 8.6e-04 | 13.87 | 8.24 | 13.56 |
 
-Notes, measurements only (no cross-injection has been run on the template's
-gaps yet, so nothing here explains a gap):
+gtap6_20x41 (384 195 free cells per period): build time before the first
+solve, and Newton steps per period (check, then the steps), per path:
 
+| run | K = 2 | K = 4 | Fisher |
+|---|---|---|---|
+| numeraire_std | 1.8 min; 1,6,6 | 2.6 min; 1,5,5,5,5 | 1.3 min; 1,7 |
+| numeraire_unemp | 1.7 min; 1,6,6 | 2.6 min; 1,5,5,5,5 | 1.3 min; 1,7 |
+| tariff_std | 1.7 min; 1,14,14 | 2.6 min; 1,6,6,6,6 | 1.3 min; 1,21 |
+| tariff_unemp | 1.7 min; 1,14,14 | 2.6 min; 1,6,6,6,6 | 1.3 min; 1,21 |
+| prod_std | 1.7 min; 1,13,13 | 2.6 min; 1,5,5,5,5 | 1.3 min; 1,17 |
+| prod_unemp | 1.7 min; 1,13,13 | 2.6 min; 1,5,5,5,5 | 1.3 min; 1,17 |
+| endow_std | 1.7 min; 1,7,7 | 2.7 min; 1,5,5,5,5 | 1.3 min; 1,7 |
+| endow_unemp | 1.8 min; 1,7,7 | 2.7 min; 1,5,5,5,5 | 1.3 min; 1,7 |
+| exptax_std | 1.8 min; 1,5,5 | 2.7 min; 1,4,4,4,4 | 1.3 min; 1,5 |
+| exptax_unemp | 1.8 min; 1,5,5 | 2.7 min; 1,4,4,4,4 | 1.3 min; 1,5 |
+
+
+To regenerate the table (each run in its own process under `/usr/bin/time -l`
+and the watchdog above; gtap6_20x41 needs about 9 GB and 14 minutes per run,
+so run it only where that headroom exists, one run at a time):
+
+```bash
+PY=/opt/homebrew/envs/eq-mumps/bin/python   # PyMUMPS, for newton_relative
+PYTHONPATH=src $PY scripts/gempack/measure_gtap6.py all --dir <dir> \
+    --only gtap6_3x3,gtap6_10x7,gtap6_20x41 --max-rss-gb 11 --max-minutes 30
+PYTHONPATH=src $PY scripts/gempack/measure_gtap6.py table --dir <dir> \
+    --sha "$(git rev-parse --short HEAD)" --date "$(date +%F)"
+```
+
+`run <dataset> <experiment> --dir <dir> [--steps 4,8] [--no-fisher]` measures
+one run (the K = 4/8 check of the MeatProd cell below used `--steps 4,8
+--no-fisher`). The `table` output also lists every run past the tolerance with
+the exceptions applied (`RunGaps.over_tolerance`).
+
+Notes, measurements only:
+
+- Every period of every path converged (`newton_relative`, relative residual
+  below 1e-10). On 3x3 and 10x7 the worst percent or Divisia gap is 1.67e-5
+  points (10x7 tariff_unemp, qxs(FoodProc,EU_28,JPN)); on 20x41 it is 7.3e-6
+  outside the tariff runs. The tariff runs' 3.0e-3 on qxw(MeatProd,CHN) is
+  Exception 1 below.
+- updated.har values: worst 1.3e-6 relative on 3x3, 3.5e-6 on 10x7 (VIWS,
+  float32 data), 9.4e-5 on 20x41, always a VIWS cell where the data break
+  their own identity (Exception 2 below).
 - In the numeraire runs every linear change is 0 in ours and about 1e-2
-  million USD in GEMSIM's sl4dump.har (EV_ALT, CNTalleffr): the
-  relative column is then 1.0 by construction.
-- The del_taxrexp relative gaps (up to 8.3e-5) are on levels near 0
-  (regions with no export taxes); their worst absolute gap is 4.6e-10 (2.3e-9
-  over every ``del_*`` ratio).
+  million USD in GEMSIM's sl4dump.har (EV_ALT, CNTalleffr, CNTqimr): the
+  relative column is then 1.0 by construction. The cause is the float32 HAR
+  (cross-injection, "The 10x7 numeraire run").
+- `(change)` variables, worst on 3x3 and 10x7: 4.2e-3 relative to the level
+  on del_taxrexp(JPN) in 10x7 tariff_unemp (a level near 0: regions with no
+  export taxes), 1.1e-5 relative elsewhere (DTBALi); absolute, 0.196 million
+  USD on DTBAL(EU_28) (3x3 endow_unemp, 3.4e-6 of it) and 0.11 on EV(EU_28)
+  (10x7 endow_std). `(linear,change)`: 0.073 million USD absolute on 3x3
+  (EV_ALT(EU_28), endow_unemp) and 0.14 on 10x7 (WEV_ALT, endow_std), 6.1e-5
+  relative to the variable's largest cell outside the numeraire runs. On
+  20x41: 0.35 million USD on EV(CHN) and 0.40 on EV_ALT(CHN) (tariff_unemp);
+  `del_taxrgc` shows relative gaps of 1.4 to 4.1 because its level TGC is
+  1e-21 to 1e-26 (no tax on government purchases): the relative measure is
+  0/0 there, and its absolute gap is at round-off. No bound is set for these
+  two kinds yet.
 - Before 9e5b2fc5 the 10x7 numeraire runs missed by 0.88 and 1.08 points on
   qxs(Rice,CHN,CHN): IPOPT's absolute tolerance left that flow (VXMD = 2e-6)
   2.7 % off in one step. Rows are now scaled by their own size in the solve.
+- gtap6_20x41 is 527 127 variables and 384 195 rows = free cells per period
+  (square), 1 463 219 Jacobian nonzeros. Its runs take 13.4 to 14.2 minutes
+  (K = 2, K = 4 and Fisher) with a peak of 8.0 to 9.6 GB resident.
+- One K = 4 pass with no Richardson on 10x7 leaves the percent variables and
+  the values where they are, but the Divisia reports (qiw, qxw, qxwreg) go to
+  6.7e-3 points off in the tariff runs: Richardson over K = 2 and 4 stays the
+  parity default.
 
-## gtap6_20x41: size, not solved
+## Tolerance (maintainer, 2026-12-03)
 
-Built (single-period model, no solve) under the caps: 527 127 variables,
-**384 195 rows = free cells (square), 1 463 219 Jacobian nonzeros**, 13 s and
-0.82 GB to build. One K = 4 exercise (6 reflected periods) peaked at 0.16 GB on
-3x3 (1 018 rows) and 0.56 GB on 10x7 (12 018 rows), about 37 KB per
-single-period row: on 20x41 that is about **14 GB for the K = 4 exercise, 11 GB
-for K = 2, before MUMPS fill-in**; the solves took about 1.9 s per period on
-10x7, so 20x41 is estimated at 20 to 40 minutes per run (K = 2, K = 4 and
-Fisher) and 3.5 to 7 hours for its 10 runs. Not solved: the homelab is the
-maintainer's to arrange.
+- **Percent and Divisia variables**: every compared cell within **1e-4
+  percentage points** of sl4dump.har (as SIMPLE). Measured worst: 1.67e-5 on
+  3x3 and 10x7, 7.3e-6 on 20x41 outside Exception 1.
+- **updated.har values**: every cell within **1e-5 relative**, above the
+  float32 noise of the data. Measured worst: 3.5e-6 on 10x7, outside
+  Exception 2.
+- **(change) and (linear,change)** variables: compared and reported (notes
+  above), no bound yet.
+- **Exception 1**, gtap6_20x41 tariff_std and tariff_unemp,
+  `qxw(MeatProd,CHN)` and `vxwfob(MeatProd,CHN)`: GEMSIM's own accuracy (see
+  "gtap6_20x41: qxw(MeatProd,CHN)" below). tariff_unemp's two cells are held
+  at 1e-4 points to GEMSIM's 20-40-60 rerun (qxw 0.006072, vxwfob 0.000972);
+  tariff_std has no finer GEMSIM run recorded, so its two cells are held to
+  3.0e-3 points against the recorded run (the measured 2.99e-3 rounded up)
+  until one is. `parity.CELL_EXCEPTIONS`.
+- **Exception 2**, gtap6_20x41, VIWS: in the 61 cells where basedata.har
+  breaks VIWS = VXWD + sum_m VTWR by more than 1e-5, our VIWS is compared
+  against GEMSIM's updated VXWD + sum_m VTWR instead of its updated VIWS (see
+  "gtap6_20x41: VIWS" below). `parity.value_identity_cells`;
+  `tests/templates/gtap6/test_gtap6_data.py::test_viws_identity_in_the_data`
+  fails if the data are fixed.
+- The parity test is `tests/templates/gtap6/test_gtap6_parity.py` (30 runs;
+  20x41 `slow`, local only). At its commit 3x3 takes 2.3 s per run and 10x7
+  16 s per run.
 
-## Cross-injection (gempack-to-blocks step 8, no tolerance)
+## Cross-injection (gempack-to-blocks step 8)
 
 Run at **ea0ab115** (clean tree), 2026-12-02, one process at a time, each
 under 10 minutes and 2.2 GB. Four runs on the four steps the skill asks for
 (the worst run of each dataset, 3x3 and 10x7 tariff_unemp, plus 3x3
 endow_unemp and numeraire_std); the emulator also on every 3x3 run and on
-10x7 numeraire_std. gtap6_20x41 is not solved. The emulator is
+10x7 numeraire_std. gtap6_20x41 was not solved then: its two gaps have their
+own evidence in "gtap6_20x41" at the end. The emulator is
 `scripts/gtap6_tablo/tablo_emulator.py` (test:
 `tests/scripts/test_gtap6_tablo_emulator.py`); the drivers of (a), (b) and (c)
 are scratch scripts that call it and the template, as described below.
@@ -228,3 +320,46 @@ our start.
   is off by 1e-7 of income), not GEMSIM's method and not ours.
 - Not decomposed here: the `del_taxr*` relative gaps of the measurement table
   (ratios near 0, up to 4.2e-3 relative on del_taxrexp(ROW) in 10x7).
+
+### gtap6_20x41: qxw(MeatProd,CHN) in the tariff runs (Exception 1)
+
+The worst percent cell of both tariff runs, and the only worst cell past
+1e-4 points in the 30 runs: 2.99e-3 points in
+tariff_std (reference 0.000264) and 3.00e-3 in tariff_unemp (reference
+0.003073, ours 0.006072); 3.0e-5 relative in level. qxw(MeatProd,CHN) is an
+export index of China's meat whose bilateral components nearly cancel (its
+change is a few thousandths of a percent while qxwreg(CHN) moves 0.66 %).
+
+- **Ours is step-stable.** Richardson over K = 2/4 and over K = 4/8 give the
+  same gap, 2.9985e-3 points (tariff_unemp, K = 4/8 run at 230f8792,
+  `measure_gtap6.py run gtap6_20x41 tariff_unemp --steps 4,8 --no-fisher`).
+- **GEMSIM at finer steps moves to ours.** Rerun on Windows (GEMPACK 11.3.004,
+  the references of main 6d2e40aa), tariff_unemp: Gragg 8-16-24 gives qxw
+  0.006071 and 20-40-60 gives 0.006072, against the recorded 2-4-6's 0.003073;
+  ours is 0.006072. vxwfob(MeatProd,CHN): recorded -0.001684, 8-16-24 and
+  20-40-60 0.000972 (the Fisher variant's gap on it: 2.7e-3). No finer GEMSIM run of tariff_std is recorded.
+- **GEMSIM's point in our rows.** The recorded reference injected into our
+  K = 4 path satisfies the MeatProd/CHN rows to 1.3e-5 (row scale as in (a)
+  above; worst row anywhere 2.4e-4, e_ppriv_con(SouthAsia)), and a second
+  start (every free cell moved) reconverges to the same point.
+
+So the gap is GEMSIM's Gragg 2-4-6 accuracy on a nearly cancelling index, not
+ours; vxwfob of the same cell is off GEMSIM's finer run the same way. The
+table lists the worst cell of a run only, so whether another cell of the two
+tariff runs passes 1e-4 is not measured here: the parity test names every
+variable past it.
+
+### gtap6_20x41: VIWS in updated.har (Exception 2)
+
+The worst updated value in every 20x41 run is a VIWS cell: -9.43e-5 relative
+at (Fishing,AUS,EU_28), 61 cells past 1e-5. basedata.har itself breaks the
+TABLO identity VIWS = VXWD + sum_m VTWR: -9.41e-5 at that cell and 61 cells
+past 1e-5 (`(VXWD + sum VTWR - VIWS) / VIWS`); none in 3x3 or 10x7, where the
+worst is 3.0e-7 and -3.0e-6. Our levels model enforces the identity, so our
+check VIWS equals the data's VXWD + sum VTWR (to 2.0e-6) and not the data's
+VIWS. GEMSIM carries VIWS as it is given: its numeraire run scales every VIWS
+cell by the same factor (worst deviation 4.5e-7), and its updated VXWD + sum
+VTWR still misses its updated VIWS by -9.4e-5 at the same cell. The gap is the
+data's, not either model's. Next below the threshold: (FoodProd,EGY,EU_28),
+data imbalance -9.9e-6, where our check VIWS is -1.03e-5 off the data's VIWS;
+it is compared against GEMSIM's VIWS like every cell under the threshold.
