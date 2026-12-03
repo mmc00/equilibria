@@ -1,6 +1,6 @@
 # templates/gtap6 specification
 
-Last synced: 2026-12-01
+Last synced: 2026-12-03
 
 ## Purpose
 
@@ -15,4 +15,44 @@ templates (`templates/gtap`), the JAX backend (`port-to-jax`).
 
 ## Requirements
 
-None synced yet: the open change `gtap6-levels-template` holds the planned ones.
+### Requirement: GTAP 6.2 from blocks in levels
+Source: change gtap6-levels-template, ADR-0001, ADR-0011
+
+`Gtap6(dataset=..., closure=...)` must build Purdue's GTAP 6.2 (`gtap.tab`) in
+levels from blocks on Pyomo for `gtap6_3x3`, `gtap6_10x7` and `gtap6_20x41`
+with no code change between datasets, with every base market price equal to 1,
+and its recipe must run `base` (calibrate), `check` (replicate) and the shock
+in `step` periods.
+
+### Requirement: Closures std and unemp
+Source: change gtap6-levels-template, `data/gtap6/gempack_purdue62/init.cmf`
+
+The template must fix exactly the levels counterparts of the exogenous cells of
+a run's `run.cmf` (the std list of `init.cmf`), apply its `swap` lines (unemp:
+`pfactreal("UnSkLab","EU_28") = qo("UnSkLab","EU_28")`), reject any other
+closure, and the system must be square in both closures with no Walras slack.
+
+### Requirement: Divisia rows walked along the shock
+Source: change gtap6-levels-template, ADR-0006, ADR-0008
+
+The numeraire `pfactwld`, the real wage `pfactreal` and the saving price
+`psave` must be computed as chained (Tornqvist) increments over the step
+periods of the shock, with a Richardson step over two path lengths; every other
+Divisia variable of the TABLO must be a post-step over the same path.
+
+### Requirement: Shocks read as GEMPACK writes them
+Source: change gtap6-levels-template, ADR-0003
+
+The shock of a run must be read from its `run.cmf` as GEMPACK percentages and
+applied in the shock block to the step periods only, each instrument with its
+kind (`tms`, `txs`, `aoall`, `qo`, `pfactwld` percent; `txs` reciprocal on the
+fob price); a shock on an endogenous cell must raise.
+
+### Requirement: Parity with GEMSIM in every cell
+Source: change gtap6-levels-template, ADR-0008, ADR-0009
+
+Every compared cell with non-zero base data of every reported variable must
+match the reference's `sl4dump.har` (percent changes on the `check` level,
+`(change)` variables as ordinary changes, `(linear,change)` variables as path
+sums) and `updated.har` (values), for every `gemsim` reference of the three
+datasets, at the tolerance the maintainer sets after the measurement.

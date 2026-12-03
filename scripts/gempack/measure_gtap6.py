@@ -1,6 +1,7 @@
 """Measure GTAP 6.2 against every recorded GEMSIM run (design Task 10).
 
-Writes the table of ``specs/templates/gtap6/changes/.../measurement.md``:
+Writes the table of the GTAP 6.2 measurement (``specs/templates/gtap6/changes/
+archive/2026-12-03-gtap6-levels-template/measurement.md``):
 per run, the worst gap of each kind of variable, the Fisher variant's gaps,
 time and memory. Run with the ``eq-mumps`` Python (PyMUMPS, for the default
 solver ``newton_relative``) from the repository root, ``PYTHONPATH=src``.

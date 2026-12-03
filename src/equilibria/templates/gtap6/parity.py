@@ -32,7 +32,8 @@ from equilibria.templates.gtap6.reports import Result, State, percent
 PENDING: dict[str, str] = {}
 
 # The tolerance (maintainer, 2026-12-03, after the 30-run measurement at
-# 11388ce2: specs/templates/gtap6/changes/.../measurement.md). Every compared
+# 11388ce2: specs/templates/gtap6/changes/archive/
+# 2026-12-03-gtap6-levels-template/measurement.md). Every compared
 # cell of a percent or Divisia variable within 1e-4 percentage points of
 # sl4dump.har (as SIMPLE); measured worst 1.67e-5 on 3x3 and 10x7, 7.3e-6 on
 # 20x41 outside the tariff runs. Every updated.har value within 1e-5 relative:
