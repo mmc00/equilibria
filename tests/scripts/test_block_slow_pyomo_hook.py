@@ -42,11 +42,10 @@ BLOCKED = [
     "uv run python scripts/gtap/phase_times.py gtap7_20x41",
     "uv run python scripts/gtap/perf_budget_20x41.py",
     "/opt/homebrew/envs/eq-mumps/bin/python scripts/gtap/perf_budget_20x41.py",
-    "uv run pytest tests/templates/gtap/test_gtap7_gempack_parity.py -m slow -k 15x10",
     "cd /work/x && EQUILIBRIA_GTAP_SOLVE_NLP=1 uv run python run.py --dataset gtap6_20x41",
     "caffeinate -i uv run python scripts/gtap/phase_times.py gtap7_20x41",
     "timeout 900 python -m pytest -k 20x41",
-    "git status; python3 seed_and_solve.py gtap7_15x10",
+    "git status; python3 seed_and_solve.py gtap7_20x41",
     "uv run python - <<'EOF'\nfrom equilibria.gtap import run\nrun('gtap7_20x41')\nEOF",
 ]
 
@@ -62,6 +61,8 @@ ALLOWED = [
     # small datasets
     "uv run python scripts/gtap/phase_times.py gtap7_10x7",
     "uv run pytest tests/templates/gtap -k 3x3",
+    # 15x10 is left to the runtime cap (its MCP runs take under 3 minutes)
+    "uv run pytest tests/templates/gtap/test_gtap7_mcp_parity.py -k 15x10",
     # the name, but no run
     "ls data/gtap7/gtap7_20x41",
     "grep -rn 20x41 tests",
@@ -105,6 +106,6 @@ def test_malformed_input_never_blocks(payload: str) -> None:
 def test_the_list_is_the_runtime_caps() -> None:
     from equilibria.core.time_cap import SLOW_PYOMO_DATASETS
 
-    assert "20x41" in SLOW_PYOMO_DATASETS and "15x10" in SLOW_PYOMO_DATASETS
+    assert SLOW_PYOMO_DATASETS == ("20x41",)
     text = HOOK.read_text(encoding="utf-8")
     assert "SLOW_PYOMO_DATASETS" in text and "20x41" not in text.split('"""', 2)[2]

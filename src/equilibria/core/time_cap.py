@@ -38,11 +38,13 @@ PYOMO_MAX_MINUTES = 3.0
 ALLOW_ENV = "EQUILIBRIA_ALLOW_LARGE_PYOMO"
 # Lowers the cap (minutes); above PYOMO_MAX_MINUTES only with ALLOW_ENV=1.
 MAX_ENV = "EQUILIBRIA_PYOMO_MAX_MINUTES"
-# Datasets known to take more than the cap on Pyomo (GTAP 6 and 7: 20x41 ~8-14
-# min per run, 15x10 ~20 min as an NLP). Matched as a substring of a dataset name
+# Datasets known to take more than the cap on every Pyomo route (GTAP 6 and 7:
+# 20x41 ~8-14 min per run). 15x10 is left to the runtime cap: its MCP gate runs
+# take 1.1-1.7 min, only its NLP took ~20 min (maintainer, 2026-12-03: the rule
+# is by time). Matched as a substring of a dataset name
 # (``gtap7_20x41``, ``gtap6_15x10``). The Claude Code hook blocks a Pyomo command
 # naming one before it starts.
-SLOW_PYOMO_DATASETS: tuple[str, ...] = ("20x41", "15x10")
+SLOW_PYOMO_DATASETS: tuple[str, ...] = ("20x41",)
 
 
 class PyomoTimeCapExceeded(BaseException):

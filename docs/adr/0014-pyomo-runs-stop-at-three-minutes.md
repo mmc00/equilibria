@@ -31,7 +31,8 @@ build) can run past the cap before the next check. `PyomoTimeCapExceeded` is a
 
 A Claude Code PreToolUse hook (`scripts/dev/claude_hooks/block_slow_pyomo_run.py`)
 blocks, before it starts, a command that runs Python on a dataset of
-`SLOW_PYOMO_DATASETS` (`20x41`, `15x10`, next to the cap) without naming the
+`SLOW_PYOMO_DATASETS` (`20x41`, next to the cap; 15x10 is left to the runtime
+cap because its MCP runs take under 3 minutes) without naming the
 family backend or the allow key, so not even the 3 minutes are lost.
 
 ## Considered Options
