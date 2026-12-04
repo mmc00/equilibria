@@ -279,7 +279,9 @@ def test_capped_solve_gives_ipopt_its_wall_time(
     opt = _FakeOpt("ipopt", 0.0)
     opt.options["max_wall_time"] = 9999.0
     capped.capped_solve(opt, None, what="IPOPT")
-    assert 0.0 < opt.options["max_wall_time"] <= PYOMO_MAX_MINUTES * 60.0
+    option = capped._option_for(opt)  # max_cpu_time on IPOPT older than 3.14
+    assert option is not None
+    assert 0.0 < opt.options[option] <= PYOMO_MAX_MINUTES * 60.0
     assert "timelimit" not in opt.kwargs
 
 
@@ -313,7 +315,7 @@ def test_capped_solve_is_free_inside_exempt(monkeypatch: pytest.MonkeyPatch) -> 
 @pytest.mark.needs_ipopt
 def test_a_real_ipopt_gets_killed_past_its_limit() -> None:
     """The executable gets Pyomo's ``timelimit`` (a hard kill) and IPOPT's own
-    ``max_wall_time``; a tiny model just solves."""
+    time option; a tiny model just solves."""
     import pyomo.environ as pyo
 
     m = pyo.ConcreteModel()
@@ -323,7 +325,9 @@ def test_a_real_ipopt_gets_killed_past_its_limit() -> None:
     opt = pyo.SolverFactory("ipopt")
     capped.capped_solve(opt, m, what="IPOPT")
     assert pyo.value(m.x) == pytest.approx(1.0)
-    assert 0.0 < opt.options["max_wall_time"] <= PYOMO_MAX_MINUTES * 60.0
+    option = capped._option_for(opt)  # max_cpu_time on IPOPT older than 3.14
+    assert option is not None
+    assert 0.0 < opt.options[option] <= PYOMO_MAX_MINUTES * 60.0
 
 
 def test_path_gets_a_time_limit() -> None:
