@@ -4699,5 +4699,5 @@
   (Alternatively, search the Information file for '%%W'.)
   (The last was:
    'Update with zero on RHS should be an Update(Chage)')
-  Total elapsed time is:  2 seconds.
+  Total elapsed time is:  5 seconds.
   

@@ -6,7 +6,10 @@ source: 'Tools of this repo (MAR-274) that record Purdue GTAP 6.2 (data/gtap6/ge
   the 30 cmf/<dataset>/<shock>_<closure>.cmf files from init.cmf, gtap6_job.py solves
   one job (tablo -sti gtap.sti condensed by the package''s gtap.sti with pgs for wfp,
   gemsim, sltoht), regenerate.py lists the 30 jobs and records each under write_source.
-  Kept apart from data/gtap7/gempack/tools, which every GEMPACK record hashes.'
+  Kept apart from data/gtap7/gempack/tools, which every GEMPACK record hashes. cmf/gtap6_20x41_steps20-40-60/tariff_{unemp,std}.cmf
+  are copies of the gtap6_20x41 ones with steps = 20 40 60 instead of 2 4 6 (Gragg
+  2-4-6 is not accurate enough for the tariff shock''s smallest cells); they give
+  the gemsim_tariff_*_steps20-40-60 references.'
 outputs:
   cmf/gtap6_10x7/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
   cmf/gtap6_10x7/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
@@ -28,6 +31,8 @@ outputs:
   cmf/gtap6_20x41/prod_unemp.cmf: 5a251db7bc8bca11c583d5050aef8ce96cbf6eda6287b10648cf8e4bece3f45e
   cmf/gtap6_20x41/tariff_std.cmf: d8630c8bf1b05927ffcbfc48bfbc9d704674002435e39cf032b4b4879b5fe67f
   cmf/gtap6_20x41/tariff_unemp.cmf: 1047c4ef74aff7062744e6a5938bd7c9a6c7947394ef7e98109f8ed989d26df9
+  cmf/gtap6_20x41_steps20-40-60/tariff_std.cmf: a48744ea3bdfd168fdacedc3dd68c322d55e861d023c2f2d967593eb0590f47f
+  cmf/gtap6_20x41_steps20-40-60/tariff_unemp.cmf: 0e235404dc6f39ad497a9038a6ab9d31cd1149280e89f194c6a94eccd9cbb9d0
   cmf/gtap6_3x3/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
   cmf/gtap6_3x3/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
   cmf/gtap6_3x3/exptax_std.cmf: 553171c1dfbd45de7feacfb33ace1421845ac54d0609e1736894a53d6a59feb5
