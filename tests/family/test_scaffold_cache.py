@@ -136,3 +136,31 @@ def test_incidence_pattern_is_read_from_the_store(tmp_path, monkeypatch):
     assert np.array_equal(got.indices, want.indices)
     assert got.row_names == want.row_names and got.col_names == want.col_names
     assert got.family_off == want.family_off and got.family_len == want.family_len
+
+
+def _replicated(run, mp, period="check"):
+    from equilibria.family.gtap_periods import GTAPFamilyPeriodModel
+
+    model = GTAPFamilyPeriodModel(run, mp)
+    model.replicate_reference(run.closure, run.params, period, fresh=True)
+    return model.mp
+
+
+def test_reference_positions_are_read_from_disk_on_a_second_run(tmp_path, monkeypatch):
+    from equilibria.family import gtap_periods
+
+    run1, mp1 = _prepare(tmp_path)
+    got1 = _replicated(run1, mp1)
+    assert list(tmp_path.glob("*/table-ref-check.pkl"))
+
+    def boom(*a, **k):
+        raise AssertionError("reference positions rebuilt on a cache hit")
+
+    monkeypatch.setattr(gtap_periods, "positions", boom)
+    run2, mp2 = _prepare(tmp_path)
+    got2 = _replicated(run2, mp2)
+    for name, v in got1.vars.items():
+        w = got2.vars[name]
+        assert np.array_equal(v.fixed, w.fixed), name
+        assert np.array_equal(v.value, w.value, equal_nan=True), name
+        assert np.array_equal(v.lb, w.lb) and np.array_equal(v.ub, w.ub), name

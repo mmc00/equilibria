@@ -119,11 +119,12 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         """``apply_reference`` on the arrays: ``run.ref`` and the period's cells are
         matched once per variable and period (``run.ref_positions``), then fixed
         and bounded by masks."""
+        table = self._ref_table(period)
         for name, sp in self.run.ref.vars.items():
             v = self.mp.vars.get(name)
-            if v is None:
+            if v is None or name not in table:
                 continue
-            src, dst = self._ref_positions(name, sp, v, period)
+            src, dst = table[name]
             new = sp.fixed[src] & ~v.fixed[dst]
             v.value[dst[new]] = sp.value[src[new]]
             v.fixed[dst[new]] = True
@@ -131,18 +132,38 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
             v.lb[dst[lo]] = sp.lb[src[lo]]
             v.ub[dst[hi]] = sp.ub[src[hi]]
 
-    def _ref_positions(
-        self, name: str, sp: Any, v: Any, period: str
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Reference cells this period has (``src``) and their positions (``dst``)."""
+    def _ref_table(self, period: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        """``{variable: (src, dst)}``: the reference cells this period has (``src``)
+        and their positions (``dst``). Built once per run (``run.ref_positions``);
+        with the run's ``CellIndex`` bound to the records' folder, kept there too
+        (``table-ref-<period>.pkl``): the records' key covers the reference and the
+        arrays' keys, so a warm run reads it."""
         cache = self.run.ref_positions
-        if (name, period) not in cache:
+        if period not in cache:
+            index = self.run.cell_index
+            if index is None:
+                cache[period] = self._build_ref_table(period)
+            else:
+                cache[period] = index.table(
+                    self.run.backend,
+                    ("ref_positions", period),
+                    lambda: self._build_ref_table(period),
+                    disk=f"ref-{period}",
+                )
+        return cache[period]
+
+    def _build_ref_table(self, period: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        out = {}
+        for name, sp in self.run.ref.vars.items():
+            v = self.mp.vars.get(name)
+            if v is None:
+                continue
             table = positions(v, period)
             n = len(sp.keys)
             at = np.fromiter(map(table.get, sp.keys, repeat(-1, n)), np.intp, count=n)
             src = np.flatnonzero(at >= 0)
-            cache[name, period] = (src, at[src])
-        return cache[name, period]
+            out[name] = (src, at[src])
+        return out
 
     # ── GTAP operations that are not cell edits ────────────────────────────
 
