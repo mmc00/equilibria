@@ -167,6 +167,8 @@ tests/family/test_gate1_fidelity.py
 tests/family/test_gate1_recorded.py
 tests/family/test_generic_arrays.py
 tests/family/test_generic_periods.py
+tests/family/test_gtap6_family.py
+tests/family/test_gtap6_gemsim_parity.py
 tests/family/test_gtap_family_on_core.py
 tests/family/test_gtap_family_periods.py
 tests/family/test_gtap_family_template.py

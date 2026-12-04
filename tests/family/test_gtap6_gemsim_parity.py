@@ -1,23 +1,26 @@
 """GTAP 6.2 on the family backend (JAX) against every recorded GEMSIM run and
 against the Pyomo route, cell by cell (port-to-jax step 10; change gtap6-jax).
 
-- GEMSIM: the K = 2 and K = 4 paths combined by Richardson and compared by
-  ``parity.compare_run``, unchanged: every percent and Divisia cell within
-  1e-4 points, every updated.har value within 1e-5 relative, VIWS against the
-  updated identity (maintainer, 2026-12-03), the same counts and cell
-  exceptions as the Pyomo parity test.
-- Pyomo: every cell of every period of both paths within 1e-9 of
-  ``|JAX - Pyomo| / max(|Pyomo|, 1)`` (maintainer, 2026-12-04; measured worst
-  8.2e-11 at 16718a10, 10x7 prod, ``PFACTREAL(Land,USA)``).
-- Each shock moves the model: from ``check`` to the last step, in our run and
-  in GEMSIM's, far beyond those bounds (a no-op shock or reference cannot pass).
+- ``test_family_matches_gemsim``: the K = 2 and K = 4 paths combined by
+  Richardson and compared by ``parity.compare_run``, unchanged: every percent
+  and Divisia cell within 1e-4 points, every updated.har value within 1e-5
+  relative, VIWS against the updated identity (maintainer, 2026-12-03), the
+  same counts and cell exceptions as the Pyomo parity test. The same run checks
+  that the shock moves the model: from ``check`` to the last step, in our run
+  and in GEMSIM's, far beyond those bounds (a no-op shock or reference cannot
+  pass).
+- ``test_family_matches_pyomo``: every cell of every period of both paths
+  within 1e-9 of ``|JAX - Pyomo| / max(|Pyomo|, 1)`` (maintainer, 2026-12-04;
+  measured worst 8.2e-11 at 16718a10, 10x7 prod, ``PFACTREAL(Land,USA)``); a
+  failure names every period over the bound.
+
+Each test makes its own runs: CI runs this suite on 4 workers and splits a long
+file by test, so a run shared through a fixture would be rebuilt by every
+worker and split that touches it.
 
 gtap6_20x41 is ``slow`` (local only, about 4 to 8 GiB and minutes per run on
 JAX; MUMPS, as scipy's LU does not fit it) and is compared with GEMSIM only:
 the Pyomo route is past its 3-minute cap there (ADR-0014).
-
-The family run of a case is made once (a module-scoped fixture) and shared by
-its tests; the Pyomo paths likewise.
 """
 
 from __future__ import annotations
@@ -52,16 +55,12 @@ TOL_PYOMO = 1e-9  # |JAX - Pyomo| / max(|Pyomo|, 1), maintainer 2026-12-04
 MOVES_OURS = 1e-3
 MOVES_GEMSIM = 0.1
 
+SMALL = ("gtap6_3x3", "gtap6_10x7")
 SLOW = [pytest.mark.slow, pytest.mark.needs_mumps]
-CASES = [
-    pytest.param((ds, e), id=f"{ds}-{e}", marks=SLOW if ds == "gtap6_20x41" else ())
-    for ds in ("gtap6_3x3", "gtap6_10x7", "gtap6_20x41")
-    for e in experiments(ds)
-]
-PERIODS = [
-    (k, p)
-    for k in STEPS
-    for p in ("base", "check", *(f"step_{i}" for i in range(1, k + 1)))
+CASES = [(ds, e) for ds in SMALL for e in experiments(ds)]
+ALL_CASES = [
+    *CASES,
+    *(pytest.param("gtap6_20x41", e, marks=SLOW) for e in experiments("gtap6_20x41")),
 ]
 
 Cells = dict[tuple[str, tuple], float]
@@ -74,38 +73,18 @@ def _cells(m: Any) -> dict[str, Cells]:
     }
 
 
-@pytest.fixture(scope="module", params=CASES)
-def family(request: pytest.FixtureRequest) -> dict[str, Any]:
-    """One family run of a case: the Richardson result and values, and every
-    cell of both paths."""
-    dataset, experiment = request.param
-    paths: dict[int, dict[str, Cells]] = {}
+@pytest.mark.parametrize(("dataset", "experiment"), ALL_CASES)
+def test_family_matches_gemsim(dataset: str, experiment: str) -> None:
+    last: dict[str, Cells] = {}
 
     def keep(k: int, m: Any) -> None:
-        paths[k] = _cells(m)
+        if k == STEPS[-1]:
+            last.update(_cells(m))
 
     ours, values = richardson_run(
         dataset, experiment, steps=STEPS, backend="family", keep=keep
     )
-    return {"dataset": dataset, "experiment": experiment, "ours": ours,
-            "values": values, "paths": paths}  # fmt: skip
-
-
-@pytest.fixture(scope="module")
-def pyomo(family: dict[str, Any]) -> dict[int, dict[str, Cells]]:
-    """The Pyomo route's two paths of the same case (``newton_relative``)."""
-    out = {}
-    for k in STEPS:
-        ex = run_exercise(family["dataset"], family["experiment"], steps=k)
-        assert {o["code"] for t, o in ex.codes.items() if t != "base"} == {"optimal"}
-        out[k] = _cells(ex.model)
-    return out
-
-
-def test_family_matches_gemsim(family: dict[str, Any]) -> None:
-    dataset, experiment = family["dataset"], family["experiment"]
-    gaps = compare_run(family["ours"], load_gtap6(dataset), dataset, experiment,
-                       values=family["values"])  # fmt: skip
+    gaps = compare_run(ours, load_gtap6(dataset), dataset, experiment, values=values)
     assert gaps.pending == []
     if dataset in COUNTS:
         compared = sum(v.compared for v in gaps.by_var.values())
@@ -120,44 +99,47 @@ def test_family_matches_gemsim(family: dict[str, Any]) -> None:
     over = gaps.over_tolerance()
     assert not over, "\n".join(over)
 
-
-@pytest.mark.needs_mumps
-@pytest.mark.needs_asl
-@pytest.mark.parametrize(
-    ("k", "period"), PERIODS, ids=[f"K{k}-{p}" for k, p in PERIODS]
-)
-def test_family_matches_pyomo(
-    family: dict[str, Any], request: pytest.FixtureRequest, k: int, period: str
-) -> None:
-    if family["dataset"] == "gtap6_20x41":
-        pytest.skip("Pyomo is past its 3-minute cap on gtap6_20x41 (ADR-0014)")
-    theirs = request.getfixturevalue("pyomo")[k][period]
-    ours = family["paths"][k][period]
-    assert ours.keys() == theirs.keys()
-    worst, where = 0.0, None
-    for cell, y in theirs.items():
-        d = abs(ours[cell] - y) / max(abs(y), 1.0)
-        if not d <= worst:  # a NaN fails here too
-            worst, where = d, cell
-    assert worst <= TOL_PYOMO, f"{where}: {worst:.3e} (ours {ours[where]!r}, " \
-        f"Pyomo {theirs[where]!r})"  # fmt: skip
-
-
-def test_each_shock_moves_the_model(family: dict[str, Any]) -> None:
-    dataset, experiment = family["dataset"], family["experiment"]
-    shocked = {(n, key) for n, cells in levels_shock(load_run(dataset, experiment).shocks).items()
-               for key in cells}  # fmt: skip
-    k = STEPS[-1]
-    check, last = family["paths"][k]["check"], family["paths"][k][f"step_{k}"]
+    # the shock moves the model, ours and GEMSIM's
+    shocks = levels_shock(load_run(dataset, experiment).shocks)
+    shocked = {(n, key) for n, cells in shocks.items() for key in cells}
+    check, end = last["check"], last[f"step_{STEPS[-1]}"]
     moved = max(
         abs(v - check[c]) / max(abs(check[c]), 1.0)
-        for c, v in last.items()
+        for c, v in end.items()
         if c not in shocked and c[0] not in CARRY
     )
-    assert moved > MOVES_OURS, moved
-    pct = {n for n, (kind, _) in family["ours"].items() if kind == "pct"}
+    assert moved > MOVES_OURS, f"the shock moved our model by {moved:.2e}"
+    pct = {n for n, (kind, _) in ours.items() if kind == "pct"}
     ref = read_reference(dataset, experiment)
     theirs = max(
         float(np.abs(x).max()) for n, (_, x) in ref.items() if n in pct and x.size
     )
-    assert theirs > MOVES_GEMSIM, theirs
+    assert theirs > MOVES_GEMSIM, f"GEMSIM's largest percent change is {theirs:.2e}"
+
+
+@pytest.mark.needs_mumps
+@pytest.mark.needs_asl
+@pytest.mark.parametrize(("dataset", "experiment"), CASES)
+def test_family_matches_pyomo(dataset: str, experiment: str) -> None:
+    over: list[str] = []
+    for k in STEPS:
+        fam = run_exercise(dataset, experiment, steps=k, backend="family")
+        pyo = run_exercise(dataset, experiment, steps=k)
+        for ex in (fam, pyo):
+            assert {o["code"] for t, o in ex.codes.items() if t != "base"} == {
+                "optimal"
+            }
+        ours, theirs = _cells(fam.model), _cells(pyo.model)
+        assert ours.keys() == theirs.keys()
+        for period, cells in theirs.items():
+            assert ours[period].keys() == cells.keys(), (k, period)
+            worst, where = 0.0, next(iter(cells))
+            for cell, y in cells.items():
+                d = abs(ours[period][cell] - y) / max(abs(y), 1.0)
+                if not d <= worst:  # a NaN lands here too
+                    worst, where = d, cell
+            if not worst <= TOL_PYOMO:
+                over.append(f"K={k} {period}: {where} {worst:.3e} "
+                            f"(ours {ours[period][where]!r}, Pyomo {cells[where]!r})")  # fmt: skip
+        del fam, pyo
+    assert not over, "\n".join(over)
