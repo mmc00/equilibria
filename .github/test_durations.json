@@ -4521,5 +4521,19 @@
  "tests/family/test_row_leaves.py::test_leaf_table_from_the_saved_leaves_gives_the_same_fscale": 0.01,
  "tests/family/test_scaffold_cache.py::test_reference_positions_are_read_from_disk_on_a_second_run": 0.16,
  "tests/family/test_recorder.py::test_pickled_nodes_are_rebuilt_by_their_constructor": 0.02,
- "tests/family/test_recorder.py::test_pickled_residual_keeps_the_tree_and_its_value": 0.02
+ "tests/family/test_recorder.py::test_pickled_residual_keeps_the_tree_and_its_value": 0.02,
+ "tests/family/test_path_mumps_keep.py::test_linear_factors_on_the_kept_analysis": 0.05,
+ "tests/family/test_path_mumps_keep.py::test_linear_analyses_when_the_kept_pattern_differs": 0.05,
+ "tests/family/test_path_mumps_keep.py::test_path_does_no_mumps_analysis_of_its_own": 0.05,
+ "tests/family/test_path_mumps_keep.py::test_the_kept_analysis_is_freed_after_the_path": 0.05,
+ "tests/family/test_aot_cache.py::test_manifest_lists_each_executable_of_the_run_once": 0.6,
+ "tests/family/test_aot_cache.py::test_prefetch_loads_the_listed_executables_off_the_main_thread": 0.5,
+ "tests/family/test_aot_cache.py::test_a_damaged_listed_entry_is_left_to_the_main_thread": 0.5,
+ "tests/family/test_aot_cache.py::test_reset_stops_using_the_manifest": 0.55,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[base-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[base-True]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[check-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[check-True]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[shock-False]": 0.3,
+ "tests/family/test_gtap_family_periods.py::test_freeze_inactive_on_arrays_is_the_cell_by_cell_one[shock-True]": 0.3
 }

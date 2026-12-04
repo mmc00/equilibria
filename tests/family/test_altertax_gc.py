@@ -80,7 +80,9 @@ def test_solve_altertax_keeps_the_gc_setup_through_the_decomp_path(
     from equilibria.templates.gtap.template import GTAP
 
     seen = {}
-    frun = types.SimpleNamespace(regions=["ROW"], residual_region="ROW", solves=[])
+    frun = types.SimpleNamespace(
+        regions=["ROW"], residual_region="ROW", solves=[], mumps={}
+    )
     mp = types.SimpleNamespace(copy=lambda: mp)
     model = types.SimpleNamespace(run=frun, mp=mp)
     monkeypatch.setattr(GTAP, "build", lambda self, names, overwrite: model)

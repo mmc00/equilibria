@@ -183,6 +183,7 @@ tests/family/test_overwrite_pairing.py
 tests/family/test_overwrite_targets.py
 tests/family/test_pairing_cache.py
 tests/family/test_parity_rules.py
+tests/family/test_path_mumps_keep.py
 tests/family/test_period_levels.py
 tests/family/test_phases.py
 tests/family/test_photo_freshness.py
