@@ -89,7 +89,7 @@ def _repr_key(obj) -> str:
     return r
 
 
-def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
+def _feed(h, obj, numeric: bool, depth: int = 0, *, fast: bool = False) -> None:
     """Stream a deterministic encoding of ``obj`` into ``h``.
 
     Dicts are walked in sorted-key order, objects by their sorted attributes,
@@ -98,6 +98,10 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
     loaders store their source path on params, and the key must not change when
     the same data is loaded from another location.  ``numeric`` is set inside
     ``_NUMERIC_GROUPS``, where only numbers (or None) may sit at the leaves.
+
+    ``fast`` (the cache keys): a dict whose values are all plain ints or floats goes in
+    as one array (same rules, another encoding). Off by default: the frozen photos of
+    ``tests/templates/gtap/_period_snapshot.py`` hash params with this encoding.
 
     Raises ``_Uncoverable`` (= do not cache) for anything it cannot encode
     deterministically: a non-number inside a numeric group, an unreadable path,
@@ -109,30 +113,42 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
         h.update(repr(obj).encode())
     elif isinstance(obj, Enum):
         h.update(b"e" + type(obj).__name__.encode() + b".")
-        _feed(h, obj.value, numeric, depth + 1)
+        _feed(h, obj.value, numeric, depth + 1, fast=fast)
     elif isinstance(obj, (int, float)):
         h.update(b"n" + repr(round(float(obj), 10)).encode())
     elif hasattr(obj, "item") and hasattr(obj, "dtype") and not hasattr(obj, "__len__"):
-        _feed(h, obj.item(), numeric, depth + 1)  # numpy scalar
+        _feed(h, obj.item(), numeric, depth + 1, fast=fast)  # numpy scalar
     elif isinstance(obj, str):
         if numeric:
             raise _Uncoverable(f"non-numeric value {obj!r}")
         h.update(b"s" + obj.encode())
+    elif fast and isinstance(obj, dict) and _all_numbers(obj.values()):
+        # the large params tables: one array, not a step per cell (same rules: int
+        # and float alike, rounded to 10 decimals, keys in sorted repr order)
+        import numpy as np
+
+        items = sorted((_repr_key(k), v) for k, v in obj.items())
+        h.update(b"{#")
+        h.update(b"\x00".join(k.encode() for k, _ in items))
+        vals = np.fromiter((v for _, v in items), dtype=np.float64, count=len(items))
+        rounded = np.round(vals, 10)  # x * 1e10 overflows for |x| near the max
+        rounded = np.where(np.isinf(rounded) & np.isfinite(vals), vals, rounded)
+        h.update(b"#" + rounded.tobytes() + b"}")
     elif isinstance(obj, dict):
         h.update(b"{")
         for k, v in sorted(obj.items(), key=lambda kv: _repr_key(kv[0])):
             h.update(_repr_key(k).encode() + b":")
-            _feed(h, v, numeric, depth + 1)
+            _feed(h, v, numeric, depth + 1, fast=fast)
         h.update(b"}")
     elif isinstance(obj, (list, tuple)):
         h.update(b"[")
         for v in obj:
-            _feed(h, v, numeric, depth + 1)
+            _feed(h, v, numeric, depth + 1, fast=fast)
         h.update(b"]")
     elif isinstance(obj, (set, frozenset)):
         h.update(b"<")
         for v in sorted(obj, key=_repr_key):
-            _feed(h, v, numeric, depth + 1)
+            _feed(h, v, numeric, depth + 1, fast=fast)
         h.update(b">")
     elif isinstance(obj, Path):
         digest = file_digest(obj)
@@ -140,9 +156,9 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
             raise _Uncoverable(f"unreadable path {obj}")
         h.update(b"f" + digest.encode())
     elif hasattr(obj, "index") and hasattr(obj, "to_dict"):
-        _feed(h, obj.to_dict(), numeric, depth + 1)  # pandas: keep the index
+        _feed(h, obj.to_dict(), numeric, depth + 1, fast=fast)  # pandas: keep the index
     elif hasattr(obj, "tolist"):
-        _feed(h, obj.tolist(), numeric, depth + 1)  # numpy array
+        _feed(h, obj.tolist(), numeric, depth + 1, fast=fast)  # numpy array
     elif callable(obj) or isinstance(obj, type):
         # vars() of a function is empty, so every callable would hash alike.
         raise _Uncoverable(f"callable {obj!r}")
@@ -150,10 +166,15 @@ def _feed(h, obj, numeric: bool, depth: int = 0) -> None:
         h.update(type(obj).__name__.encode() + b"(")
         for name, val in sorted(vars(obj).items()):
             h.update(name.encode() + b"=")
-            _feed(h, val, numeric, depth + 1)
+            _feed(h, val, numeric, depth + 1, fast=fast)
         h.update(b")")
     else:
         h.update(b"r" + _repr_key(obj).encode())
+
+
+def _all_numbers(values) -> bool:
+    """Every value a plain int or float (a bool is not: it encodes as its repr)."""
+    return all(type(v) is float or type(v) is int for v in values)
 
 
 def _has_benchmark(params) -> bool:
@@ -173,7 +194,7 @@ def _params_digest(params) -> str | None:
     try:
         for name, val in sorted(vars(params).items()):
             h.update(name.encode() + b"=")
-            _feed(h, val, numeric=name in _NUMERIC_GROUPS)
+            _feed(h, val, numeric=name in _NUMERIC_GROUPS, fast=True)
     except _Uncoverable:
         return None
     return h.hexdigest()[:24]

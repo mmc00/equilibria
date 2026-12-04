@@ -143,6 +143,7 @@ tests/family/test_aot_cache.py
 tests/family/test_build_arrays.py
 tests/family/test_calibrate_arrays.py
 tests/family/test_capflex_risk.py
+tests/family/test_change_scan.py
 tests/family/test_ci_env.py
 tests/family/test_cli_fast_exit.py
 tests/family/test_conftest_slow_hook.py
@@ -185,6 +186,7 @@ tests/family/test_overwrite_pairing.py
 tests/family/test_overwrite_targets.py
 tests/family/test_pairing_cache.py
 tests/family/test_parity_rules.py
+tests/family/test_path_mumps_keep.py
 tests/family/test_period_levels.py
 tests/family/test_phases.py
 tests/family/test_photo_freshness.py
@@ -492,6 +494,7 @@ tests/templates/test_templates_deprecations.py
 tests/test_datasets_bundled.py
 tests/test_golden_helper.py
 tests/test_jacobian_mode_default.py
+tests/test_lazy_scipy.py
 tests/test_local_refs_nus333.py
 tests/test_named_paths_exist.py
 tests/test_no_old_driver_names.py

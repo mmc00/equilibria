@@ -52,6 +52,12 @@ class GTAPPeriodModel(PeriodModel, Protocol):
         never freed, re-seeded or re-bounded by a step."""
         ...
 
+    def freeze_inactive(self, period: str) -> None:
+        """Only ``period`` is free: its cells unfixed and its rows on; every other
+        period's cells fixed at their level and its rows off. The exogenous cells
+        (``exogenous_cells``) are left as they are (``freeze_by_cells``)."""
+        ...
+
     @property
     def residual_region(self) -> str: ...
 
@@ -152,3 +158,18 @@ def apply_reference(m: GTAPPeriodModel, ref: Reference, period: str) -> None:
             continue
         here = set(m.var_cells(name, period))
         m.set_bounds(name, period, {k: b for k, b in cells.items() if k in here})
+
+
+def freeze_by_cells(m: GTAPPeriodModel, period: str) -> None:
+    """``GTAPPeriodModel.freeze_inactive`` through the cell operations of any
+    ``PeriodModel``."""
+    for name in m.var_names():
+        for t in m.periods:
+            exo = m.exogenous_cells(name, t)
+            if t == period:
+                m.unfix_all(name, t, keep=exo)
+            else:
+                m.fix_all(name, t, keep=exo)
+    for name in m.row_names():
+        for t in m.periods:
+            m.set_all_rows_active(name, t, t == period)
