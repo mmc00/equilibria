@@ -1,0 +1,42 @@
+kind: model
+model: gtapcour
+source: 'RunGTAP 3.75 (rungtap_v375_202205.zip, rungtap.7z, version IRTSPROF): GTAPCOUR,
+  GTAP 6.1 with Cournot oligopoly, increasing returns to scale and entry/exit (Francois,
+  GTAP Technical Paper 14; Elbehri and Hertel, Morocco-EU free trade area, GTAP Working
+  Paper). gtapcour.tab and its stored input gtapcour.sti, the 12 experiment files
+  (.exp), cmfstart (the xset lines RunGTAP prepends to every run), default.cls, version.txt
+  and the two IRTSPROF notes (pdf), unchanged (CRLF kept); the compiled gtapcour.exe,
+  its .axs/.axt/.inf/.min and the shock files are not kept'
+outputs:
+  cmfstart: 1267efba71a1038d8ef8aa2d69d2ddfdf060f16cb8c67ce8f4ef079e81f593da
+  default.cls: f52dd774be73b0807f02de33a98c7cfc9605b768f26d7f71c37eb863bd7500c5
+  ftenfenr.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+  ftenfetr.exp: 3b50a0c57d4925c8ee4315c03ade1abd7739633a3c7f3fb7d39493ffec9070d4
+  ftnefenr.exp: ba19a86a234ec6a543d0b430c1eca74ee049e3546dd2c0eed19e9ad7449bda49
+  ftnefetr.exp: 90b464c743ec4e41e7831a7d0ffeb0d2e0b7e6f748b18c8a386bd1a8dfd5d55e
+  ftneuntr.exp: a10141c401ff66c1a63fe48bd2a359d0f995b94806be2d6c828fa8e22eb71343
+  gtapcour.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+  gtapcour.sti: 5140e93e8b671a711416d5c90954811f9ab756133155428202513e15c2e62ea7
+  gtapcour.tab: 54a39fe9a02b1681ad7843a2203667d829cff764588a2b38b411c6cf3e37ab13
+  irtsprof1.pdf: c1e1431879e28804bb6315ce7a52992b9e94fb2a46d9115624d94871568f8664
+  irtsprof2.pdf: de2ab960095dadc6c8adc9b82d423d8756f4c1c2c59d2db4d395ed4b935738f4
+  mlenfenr.exp: 9b5fea87bb0f11b325366ae86a906de303d9304b34ce5acd8089ba172cf18d76
+  mlenfetr.exp: ff9913e9214a9d4a1eb8871e07d694b93b9297106c204325592ecf65438767c7
+  mlenuntr.exp: f504424dab4e2b929c6ce596d6e6f22851a631f23bd30712d810a3da1d0d1c94
+  mlnefenr.exp: 0097b4fb8c07a4a03b54b837f1e416ba2b4df8b41494c0726eb46958ccca6bb8
+  mlnefetr.exp: 80cf49e2432b21528e12daf154e41d24a00d261785bafbd70204e3a4ae022146
+  mlneuntr.exp: 8d0bb5084ba83dc7214a1a6958d124b3bf5b01b3d095a287d60904359d376f2c
+  version.txt: b0a9ac4e02174efa781c67f7a9f77e9c49ef395421bb93f2362e71fcd952181f
+status: verified
+notes: 'licence: not stated by the source; to confirm. mlnefetr.exp is mlnefetr.EXP
+  in the package, lowercased here (the layout check rejects capitals; content unchanged).
+  gtapcour.exp is byte for byte ftenfenr.exp. gtapcour.sti is tablo''s stored input
+  (condensation with omitted and backsolved variables); the GEMSIM jobs run it with
+  its wfp answer turned into pgs (data/gtapcour_shocks/tools/gtapcour_job.py). cmfstart
+  holds iz1 = no, nds, the xset/xsubset lines that define MOR_REG, EU_REG, MNFC_COMM,
+  PFOD_COMM and the unskilled labour sets the .exp closures use. Each .exp writes
+  its shocks with RunGTAP sugar (rate% ... from file tms.shk); data/gtapcour_shocks/tools/make_cmf.py
+  computes the same shocks from the data. In the FTA .exp files the comment line ''elimination
+  of protection for nonagr inputs in food mnfcs: tms.shk *'' continues on the next
+  line as a bare ''nagrcostshare'', which is not a comment; the .cmf files keep it
+  as a comment'
