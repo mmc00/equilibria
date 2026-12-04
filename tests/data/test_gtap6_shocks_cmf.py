@@ -81,11 +81,38 @@ def _tab_variables() -> set[str]:
     )
 
 
+# Copies of make_cmf's files with finer Gragg steps, for shocks whose smallest
+# cells 2-4-6 does not solve accurately enough: folder -> (dataset, steps line, cases).
+FINE_STEPS = {
+    "gtap6_20x41_steps20-40-60": (
+        "gtap6_20x41",
+        b"steps = 20 40 60;",
+        (("tariff", "std"), ("tariff", "unemp")),
+    ),
+}
+
+
 def test_the_committed_files_are_what_make_cmf_writes() -> None:
     assert gen.main(["--check"]) == 0
-    written = set((DATA_ROOT / gen.CMF_DIR).rglob("*.cmf"))
+    root = DATA_ROOT / gen.CMF_DIR
+    fine = {
+        root / f / f"{s}_{c}.cmf" for f, (_, _, cs) in FINE_STEPS.items() for s, c in cs
+    }
+    written = set(root.rglob("*.cmf")) - fine
     assert written == {gen.cmf_path(d, s, c) for d, s, c in CASES}
     assert len(written) == 30
+
+
+@pytest.mark.parametrize("folder", sorted(FINE_STEPS))
+def test_fine_steps_copies_change_only_the_steps_line(folder: str) -> None:
+    dataset, steps, cases = FINE_STEPS[folder]
+    root = DATA_ROOT / gen.CMF_DIR
+    for shock, closure in cases:
+        base = gen.cmf_path(dataset, shock, closure).read_bytes()
+        assert base.count(b"steps = 2 4 6;") == 1
+        assert (root / folder / f"{shock}_{closure}.cmf").read_bytes() == base.replace(
+            b"steps = 2 4 6;", steps
+        )
 
 
 def test_the_model_folder_is_the_package_unchanged() -> None:
