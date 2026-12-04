@@ -7,9 +7,10 @@ and its ``updated.har`` (the 25 values after the shock). Ours is ``reports``
 over the solved path, two path lengths combined by Richardson; the base is
 our own solved ``check`` period. A cell whose base **data** is 0 (a dead flow,
 or a price of nothing: ``VFM``, ``VVA``, ``VDFM``... = 0) is not compared and
-is counted. The tolerance (``TOL_POINTS``, ``TOL_VALUES``) and its two
-documented exceptions (``CELL_EXCEPTIONS``, ``value_identity_cells``) are the
-maintainer's, set after the 30-run measurement (design, Decision 3).
+is counted. The tolerance (``TOL_POINTS``, ``TOL_VALUES``), its documented
+exception (``value_identity_cells``) and the finer GEMSIM step path of the
+20x41 tariff runs (``cmf.REFERENCE_STEPS``) are the maintainer's, set after
+the 30-run measurement (design, Decision 3).
 """
 
 from __future__ import annotations
@@ -23,8 +24,8 @@ from typing import Any
 import numpy as np
 
 from equilibria.babel.har.reader import read_har
-from equilibria.sources import reference
 from equilibria.templates.gtap6.calibration import SCALE
+from equilibria.templates.gtap6.cmf import gemsim_run
 from equilibria.templates.gtap6.data import Gtap6Data
 from equilibria.templates.gtap6.reports import Result, State, percent
 
@@ -57,33 +58,11 @@ class CellException:
     why: str
 
 
-# Exception 1 (maintainer, 2026-12-03). qxw(MeatProd,CHN) in gtap6_20x41's
-# tariff runs is off the recorded reference by 3.0e-3 points, and vxwfob of
-# the same cell is off GEMSIM's own finer run the same way. Cause: GEMSIM's own
-# accuracy (Gragg 2-4-6) on an index whose components nearly cancel. Evidence:
-# (a) ours is step-stable: Richardson K=2/4 and K=4/8 give the same gap,
-# 2.9985e-3 (run at 230f8792); (b) GEMSIM rerun on Windows (GEMPACK 11.3.004,
-# main 6d2e40aa) on tariff_unemp gives qxw 0.006071 with steps 8-16-24 and
-# 0.006072 with 20-40-60, against the reference's 0.003073 (2-4-6) and ours
-# 0.006072; vxwfob 0.000972 at both, against the reference's -0.001684;
-# (c) GEMSIM's reference point injected into our rows satisfies the
-# MeatProd/CHN rows to 1.3e-5 (worst row anywhere 2.4e-4, ppriv SouthAsia) and
-# a second start reconverges to the same point. tariff_unemp is held to the
-# 20-40-60 values at TOL_POINTS; tariff_std has no finer GEMSIM run recorded,
-# so its two cells are held to 3.0e-3 points against the recorded reference
-# (the measured qxw gap, 2.99e-3, rounded up; vxwfob's tariff_std gap was not
-# measured on its own), until a finer GEMSIM run of tariff_std replaces them.
-_MEAT = "qxw(MeatProd,CHN) and vxwfob(MeatProd,CHN): GEMSIM's Gragg 2-4-6 accuracy"
-CELL_EXCEPTIONS: dict[tuple[str, str, str, str], CellException] = {
-    ("gtap6_20x41", "tariff_unemp", "qxw", "(MeatProd,CHN)"):
-        CellException(reference=0.006072, bound=TOL_POINTS, why=_MEAT),
-    ("gtap6_20x41", "tariff_unemp", "vxwfob", "(MeatProd,CHN)"):
-        CellException(reference=0.000972, bound=TOL_POINTS, why=_MEAT),
-    ("gtap6_20x41", "tariff_std", "qxw", "(MeatProd,CHN)"):
-        CellException(reference=None, bound=3.0e-3, why=_MEAT),
-    ("gtap6_20x41", "tariff_std", "vxwfob", "(MeatProd,CHN)"):
-        CellException(reference=None, bound=3.0e-3, why=_MEAT),
-}  # fmt: skip
+# Cells held to something other than their run's reference at TOL_POINTS: none.
+# Exception 1 (qxw/vxwfob(MeatProd,CHN) in the gtap6_20x41 tariff runs, GEMSIM's
+# Gragg 2-4-6 accuracy) is gone: those runs are compared against GEMSIM's
+# 20-40-60 runs instead (``cmf.REFERENCE_STEPS``, with the evidence).
+CELL_EXCEPTIONS: dict[tuple[str, str, str, str], CellException] = {}
 
 
 def viws_identity_gap(d: Gtap6Data) -> np.ndarray:
@@ -219,7 +198,7 @@ class RunGaps:
 
 def read_reference(dataset: str, experiment: str) -> dict[str, tuple[list, np.ndarray]]:
     """``{variable (TABLO case): (set elements per axis, array)}``."""
-    path = reference(dataset, "gemsim", experiment=experiment) / "sl4dump.har"
+    path = gemsim_run(dataset, experiment) / "sl4dump.har"
     out = {}
     for key, h in read_har(path).items():
         if not key.isdigit():
@@ -341,7 +320,7 @@ def value_growth(s0: State, sk: State) -> dict[str, np.ndarray]:
 
 def _compare_values(values: dict[str, tuple[np.ndarray, np.ndarray]], d: Gtap6Data,
                     dataset: str, experiment: str, gaps: RunGaps) -> None:  # fmt: skip
-    path = reference(dataset, "gemsim", experiment=experiment) / "updated.har"
+    path = gemsim_run(dataset, experiment) / "updated.har"
     upd = read_har(path, select_headers=list(VALUE_HEADERS))
     for h in VALUE_HEADERS:
         base, growth = values[h]

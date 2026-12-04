@@ -548,6 +548,17 @@ held by `tests/templates/gtap6/test_gtap6_parity.py`.
     (`parity.CELL_EXCEPTIONS`): tariff_unemp's two cells are held at 1e-4 to
     GEMSIM's 20-40-60 values; tariff_std, with no finer GEMSIM run recorded,
     to 3.0e-3 points against the recorded run until one is.
+    **Superseded the same day**: the 20x41 parity tests then showed about 30
+    such cells per tariff run (up to 2.2e-3 points, all tiny changes in CHN),
+    not one. GEMSIM was rerun at 20-40-60 for both tariff runs and recorded
+    (`gemsim_tariff_{unemp,std}_steps20-40-60`): the 27 tariff_unemp cells are
+    within 3.9e-7 of it, and tariff_std's qxw is 0.003254 there and in ours
+    (0.000264 at 2-4-6). The two runs now compare against 20-40-60
+    (`cmf.REFERENCE_STEPS`, the evidence next to it) at the normal bound;
+    `parity.CELL_EXCEPTIONS` is empty.
+19. **gtap6_20x41 leaves the Pyomo parity test** (ADR-0014: a Pyomo run stops
+    at 3 minutes; a 20x41 run takes about 14). It was measured once on Pyomo
+    (the 30-run table) and is tested on JAX, the family backend.
 18. **Exception 2, proven**: gtap6_20x41 VIWS updated values (worst
     (Fishing,AUS,EU_28) -9.43e-5 relative; 61 cells past 1e-5). Cause:
     basedata.har breaks VIWS = VXWD + sum_m VTWR (-9.41e-5 at that cell, 61

@@ -64,16 +64,41 @@ def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:
 
 
 def experiments(dataset: str) -> list[str]:
-    """The experiments recorded with GEMSIM for ``dataset``, sorted."""
+    """The experiments recorded with GEMSIM for ``dataset``, sorted (an
+    experiment recorded at two step paths is listed once)."""
     return sorted(
-        str(r.variant["experiment"])
-        for r in iter_sources()
-        if r.kind == "result" and r.dataset == dataset and r.tool == "gemsim"
+        {
+            str(r.variant["experiment"])
+            for r in iter_sources()
+            if r.kind == "result" and r.dataset == dataset and r.tool == "gemsim"
+        }
     )
 
 
+# The GEMSIM step path the parity reference uses where more than one is
+# recorded (maintainer, 2026-12-03). Gragg 2-4-6 is not accurate enough for the
+# gtap6_20x41 tariff runs' smallest cells: qxw(MeatProd,CHN) is 0.003073 at
+# 2-4-6, 0.006071 at 8-16-24 and 0.006072 at 20-40-60 in tariff_unemp (ours
+# 0.006072), and 0.000264 at 2-4-6 against 0.003254 at 20-40-60 in tariff_std
+# (ours 0.003254); the 27 tariff_unemp cells past 1e-4 against 2-4-6 (up to
+# 2.2e-3 points) are within 3.9e-7 of 20-40-60. Ours is step-stable (Richardson
+# K = 2/4 and K = 4/8 give the same values).
+REFERENCE_STEPS: dict[tuple[str, str], str] = {
+    ("gtap6_20x41", "tariff_unemp"): "20-40-60",
+    ("gtap6_20x41", "tariff_std"): "20-40-60",
+}
+
+
+def gemsim_run(dataset: str, experiment: str) -> Path:
+    """The folder of the GEMSIM run the parity compares against."""
+    steps = REFERENCE_STEPS.get((dataset, experiment))
+    if steps is None:
+        return reference(dataset, "gemsim", experiment=experiment)
+    return reference(dataset, "gemsim", experiment=experiment, steps=steps)
+
+
 def run_cmf(dataset: str, experiment: str) -> Path:
-    return reference(dataset, "gemsim", experiment=experiment) / "run.cmf"
+    return gemsim_run(dataset, experiment) / "run.cmf"
 
 
 def load_run(dataset: str, experiment: str) -> Gtap6Run:

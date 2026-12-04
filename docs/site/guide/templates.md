@@ -166,12 +166,12 @@ The Divisia report indices and the welfare decomposition are post-steps over
 the same path. Each run is compared cell by cell with GEMSIM's `sl4dump.har`
 (all 234 variables) and `updated.har`: every percent and Divisia cell within
 1e-4 points, every updated value within 1e-5 relative (the HAR is float32).
-Two exceptions, both in `gtap6_20x41` and both proven to be GEMSIM's or the
-data's: `qxw(MeatProd,CHN)` in the tariff runs, where GEMSIM's 2-4-6 Gragg
-steps are 3e-3 points off its own finer run (ours matches the finer run), and
-VIWS, where the HAR breaks VIWS = VXWD + margins (61 cells by more than 1e-5),
-so every VIWS cell is compared against that identity. `(change)` and `(linear,change)` variables are compared but have no
-bound yet. A 20x41 run takes about 14 minutes and 9 GB: its tests are `slow`.
+In `gtap6_20x41` the tariff runs compare against GEMSIM at Gragg 20-40-60,
+because 2-4-6 is up to 2e-3 points off its own finer run in tiny cells (ours
+matches the finer run), and VIWS is compared against VXWD + margins, because
+the HAR breaks that identity (61 cells by more than 1e-5). `(change)` and `(linear,change)` variables are compared but have no
+bound yet. A 20x41 run takes about 14 minutes and 9 GB on Pyomo, past the
+3-minute cap (ADR-0014), so 20x41 is tested on JAX only.
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
 GTAP 6.2 has no public door yet (ADR-0012): it has no closure class.

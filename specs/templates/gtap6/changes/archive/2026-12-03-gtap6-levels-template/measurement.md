@@ -151,7 +151,11 @@ Notes, measurements only:
   at 1e-4 points to GEMSIM's 20-40-60 rerun (qxw 0.006072, vxwfob 0.000972);
   tariff_std has no finer GEMSIM run recorded, so its two cells are held to
   3.0e-3 points against the recorded run (the measured 2.99e-3 rounded up)
-  until one is. `parity.CELL_EXCEPTIONS`.
+  until one is. `parity.CELL_EXCEPTIONS`. **Superseded**: the two tariff runs
+  now compare against GEMSIM's recorded 20-40-60 runs (`cmf.REFERENCE_STEPS`;
+  27 tariff_unemp cells past 1e-4 against 2-4-6 are within 3.9e-7 of
+  20-40-60, and tariff_std's qxw is 0.003254 in both), so no cell exception
+  is left (design, Decision 17).
 - **Exception 2**, gtap6_20x41, VIWS: basedata.har breaks VIWS = VXWD +
   sum_m VTWR (61 cells by more than 1e-5, one more at 9.9e-6), so every VIWS
   cell is compared against GEMSIM's updated VXWD + sum_m VTWR instead of its

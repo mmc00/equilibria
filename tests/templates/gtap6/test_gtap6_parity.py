@@ -5,22 +5,17 @@ sl4dump.har and every updated.har value within 1e-5 relative, the shock walked
 in K = 2 and K = 4 steps and combined by Richardson (the default; a single
 K = 4 pass leaves the Divisia reports 6.7e-3 points off on 10x7 tariff).
 
-Two exceptions, each proven and documented next to its number in
-``parity.py``, both in gtap6_20x41 only:
+VIWS is compared, every cell, against GEMSIM's updated VXWD + sum_m VTWR:
+the data break that identity on gtap6_20x41 and our model enforces it
+(``parity.value_identity_cells``, with the evidence). The gtap6_20x41 tariff
+runs compare against GEMSIM's Gragg 20-40-60 runs (``cmf.REFERENCE_STEPS``).
 
-1. ``qxw(MeatProd,CHN)`` and ``vxwfob(MeatProd,CHN)`` in the tariff runs
-   (``parity.CELL_EXCEPTIONS``): GEMSIM's own Gragg 2-4-6 accuracy; the
-   tariff_unemp cells are held at 1e-4 to GEMSIM's 20-40-60 rerun (0.006072
-   and 0.000972), the tariff_std cells to 3.0e-3 against the recorded run.
-2. VIWS, every cell, against GEMSIM's updated VXWD + sum_m VTWR: basedata.har
-   breaks that identity (61 cells by more than 1e-5 on 20x41, counted by
-   ``parity.value_identity_cells``, one more just under it), and our model
-   enforces it (``test_gtap6_data.test_20x41_viws_identity``
-   pins the data imbalance).
+gtap6_20x41 is not run here: it takes about 14 minutes per run on Pyomo, past
+the 3-minute Pyomo cap (ADR-0014). It was measured once on Pyomo (all 30 runs,
+measurement.md) and is tested on JAX, the family backend.
 
 (change) and (linear,change) variables are compared but not judged: the
-maintainer has not set their bound. gtap6_20x41 needs about 9 GB and 14
-minutes per run: ``slow``, local only, one run at a time.
+maintainer has not set their bound.
 """
 
 from __future__ import annotations
@@ -43,16 +38,11 @@ from equilibria.templates.gtap6.recipe import newton_relative
 COUNTS = {
     "gtap6_3x3": (2176, 95),
     "gtap6_10x7": (22536, 676),
-    "gtap6_20x41": (728483, 13385),
 }
 # VIWS cells compared against the updated identity (Exception 2)
-IDENTITY_CELLS = {"gtap6_3x3": 0, "gtap6_10x7": 0, "gtap6_20x41": 61}
+IDENTITY_CELLS = {"gtap6_3x3": 0, "gtap6_10x7": 0}
 
-CASES = [
-    pytest.param(ds, run, marks=[pytest.mark.slow] if ds == "gtap6_20x41" else [])
-    for ds in COUNTS
-    for run in experiments(ds)
-]
+CASES = [(ds, run) for ds in COUNTS for run in experiments(ds)]
 
 
 @pytest.mark.needs_asl

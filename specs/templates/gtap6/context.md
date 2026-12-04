@@ -9,8 +9,9 @@ Vocabulary lives in `docs/glossary.md`, not here.
 - `src/equilibria/templates/gtap6/steps.py`: the Divisia carry
   between step periods; an off-by-one step silently moves every nominal number.
 - `src/equilibria/templates/gtap6/parity.py`: the tolerance (`TOL_POINTS`,
-  `TOL_VALUES`) and its two 20x41 exceptions (`CELL_EXCEPTIONS`,
-  `value_identity_cells`), each with its evidence; never loosen one for a run.
+  `TOL_VALUES`) and its VIWS exception (`value_identity_cells`), with its
+  evidence; never loosen one for a run. `cmf.py`: `REFERENCE_STEPS`, the
+  20x41 tariff runs compared against GEMSIM's 20-40-60 runs.
 
 ## Commands
 
@@ -27,5 +28,5 @@ PYTHONPATH=src /opt/homebrew/envs/eq-mumps/bin/python -m pytest tests/templates/
 - A square dataset (3x3) hides numpy axis bugs: test on 10x7 too.
 - Zero-data cells are excluded from the comparison by their base data; GEMSIM
   reports non-zero percent changes for them (and uses 0/0 = 0 on 10x7).
-- 20x41 is 384 195 rows per period, about 14 minutes and 9 GB per run:
-  local `slow` only, one run at a time.
+- 20x41 is 384 195 rows per period, about 14 minutes and 9 GB per run on
+  Pyomo, past the 3-minute cap (ADR-0014): tested on JAX only.
