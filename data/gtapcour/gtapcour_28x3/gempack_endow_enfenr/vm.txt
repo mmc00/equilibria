@@ -1,0 +1,4 @@
+host: JAX-WIN
+os: Microsoft Windows Server 2022 Standard Evaluation
+program: C:\rungtap375\IRTSPROF\gtapcour.exe sha256 bd4e604c6c212d9c34e395860855862516a8f9d21afc758ede2ded885eb293a9
+sltohta: C:\rungtap375\sltohta.exe sha256 2c423caf084d622dcd0fac75cf300a1d7b49a2cf476ce95092e17203b3d258c7
