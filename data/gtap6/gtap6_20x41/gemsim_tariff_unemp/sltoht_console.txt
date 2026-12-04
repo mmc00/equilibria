@@ -73,7 +73,7 @@
  tariff_unemp
  (Opened, as binary, existing file 'tariff_unemp.sl4'.)
   
-  !  This file was created at 21:43:05 on 01-DEC-2026 by the program
+  !  This file was created at 18:49:04 on 03-DEC-2026 by the program
   !    <GEMSIM v4.3 Apr 2012> [gtap.tab,gtap.sti]
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 11.3.004   January 2015>
@@ -391,5 +391,5 @@
  (New Mapping file is 'har'.)
   
   (The program has completed without error.)
-  Total elapsed time is: less than one second.
+  Total elapsed time is:  1 seconds.
   

@@ -5,6 +5,7 @@ tool: gemsim
 tool_version: 11.3.004
 variant:
   experiment: tariff_std
+  steps: 2-4-6
 phases:
 - shock
 generated_from:
@@ -45,6 +46,8 @@ generated_from:
       cmf/gtap6_20x41/prod_unemp.cmf: 5a251db7bc8bca11c583d5050aef8ce96cbf6eda6287b10648cf8e4bece3f45e
       cmf/gtap6_20x41/tariff_std.cmf: d8630c8bf1b05927ffcbfc48bfbc9d704674002435e39cf032b4b4879b5fe67f
       cmf/gtap6_20x41/tariff_unemp.cmf: 1047c4ef74aff7062744e6a5938bd7c9a6c7947394ef7e98109f8ed989d26df9
+      cmf/gtap6_20x41_steps20-40-60/tariff_std.cmf: a48744ea3bdfd168fdacedc3dd68c322d55e861d023c2f2d967593eb0590f47f
+      cmf/gtap6_20x41_steps20-40-60/tariff_unemp.cmf: 0e235404dc6f39ad497a9038a6ab9d31cd1149280e89f194c6a94eccd9cbb9d0
       cmf/gtap6_3x3/endow_std.cmf: fdcc1ccaa4609314b885138754d2512ede57d555f126ff902986cd6d02eeaf7c
       cmf/gtap6_3x3/endow_unemp.cmf: 1c3b08ea39f17b692bd55030c5633f10017f37fdaa97bf1c6333ee59ac9fe9fd
       cmf/gtap6_3x3/exptax_std.cmf: 553171c1dfbd45de7feacfb33ace1421845ac54d0609e1736894a53d6a59feb5
@@ -73,7 +76,7 @@ external:
     release: 11.3.004
 solver:
   name: gemsim
-command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtap6_shocks\tools\gtap6_job.py''
+command: '''C:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtap6_shocks\tools\gtap6_job.py''
   --experiment tariff_std --model-dir ''C:\Documentos\proyectos\equilibria\data\gtap6\gempack_purdue62''
   --data-dir ''C:\Documentos\proyectos\equilibria\data\gtap6\gtap6_20x41'' --cmf-dir
   ''C:\Documentos\proyectos\equilibria\data\gtap6_shocks\cmf\gtap6_20x41'' --tablo
@@ -81,21 +84,21 @@ command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\D
   --out ''C:\Documentos\proyectos\equilibria\data\gtap6\gtap6_20x41\gemsim_tariff_std''
   --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
   --release tablo.exe=11.3.004 --release gemsim.exe=11.3.004 --release sltoht.exe=11.3.004'
-equilibria_commit: efc9e1ca
+equilibria_commit: 6d2e40aa
 exit:
   code: 0
 outputs:
-  gemsim_console.txt: b594768d9fec558955d4c51f45c1dcfc923abebc2a530ba92a32e9c9919ef89e
+  gemsim_console.txt: 3d89be26b66fa88fd6df806beb652d695524f03de604493eb93a125747bfaef4
   run.cmf: d8630c8bf1b05927ffcbfc48bfbc9d704674002435e39cf032b4b4879b5fe67f
-  sl4dump.har: f712d231043f30d3d5e2baee84364d581221e30a39b0f0f064d282253ee9efb9
-  sltoht_console.txt: 2e92b25ff8ea551a657d8c897baedebcefcca9ed7194d8a574b1441471850f5e
-  solution.sl4: 29678ae8beddd7669c47b6f70e79625741e83f38bb608471b9779ba27fe85da0
+  sl4dump.har: 239f45ed5e000921421c8ffb7eb1962524894632ea38303564cf7ea894b31636
+  sltoht_console.txt: e3a4bc3038210bd68c6f6d772ac65bd824d4bc974a75aa758f4ffa6253cc2fd0
+  solution.sl4: e3aea1e09473bf6f457ebccc2e82125b755aa4bf831b3119980d5711938acfcd
   tablo.sti: 7a65abb638f91afdd70bade00433186a7f298b25f8ab1f3074e74fa02c15d47d
-  tablo_console.txt: 92a70dc925f8cfed6d1126171da9f69ff122ae858c36eacc40d19ded08b9f98a
-  updated.har: 87907803ef6bfd836c47a6df6a4222dfa1bb0a754a513a05c40ba25784022d02
+  tablo_console.txt: 6f8f6000eae02d1748338d8e7580c89b23901348c9756f7d8b75de3d97751af7
+  updated.har: 5a3ae74a1decb6b46f0010737b88f5c744be27b67d2f0ba9e7f4d5c2979ff4da
 run:
-  date: '2026-12-01T21:41:00-06:00'
-  duration_s: 115.01
+  date: '2026-12-03T18:53:35-06:00'
+  duration_s: 278.44
   machine:
     os: Windows 11 (10.0.26200)
     cpu: 13th Gen Intel(R) Core(TM) i7-1365U
