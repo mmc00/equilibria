@@ -18,8 +18,9 @@ Each test makes its own runs: CI runs this suite on 4 workers and splits a long
 file by test, so a run shared through a fixture would be rebuilt by every
 worker and split that touches it.
 
-gtap6_20x41 is ``slow`` (local only, about 4 to 8 GiB and minutes per run on
-JAX; MUMPS, as scipy's LU does not fit it) and is compared with GEMSIM only:
+gtap6_20x41 is ``slow`` (local only; measured at f588873f: 2.4 to 3.0 minutes
+and 2.0 to 2.6 GB per run on JAX with MUMPS, as scipy's LU does not fit it;
+all 10 runs pass) and is compared with GEMSIM only:
 the Pyomo route is past its 3-minute cap there (ADR-0014).
 """
 

@@ -45,3 +45,12 @@ GEMSIM and against Pyomo; 20x41 `slow`, local only).
    hold here.
 3. Against GEMSIM the family backend keeps the Pyomo bounds unchanged
    (design of gtap6-levels-template, Decisions 2026-12-03).
+
+## gtap6_20x41 on JAX (measured, f588873f)
+
+All 10 runs pass `test_family_matches_gemsim` at those bounds (the tariff
+runs against GEMSIM's 20-40-60 runs), one run at a time on the Mac, eq-mumps
+Python with MUMPS: 2.4 to 3.0 minutes and 2.0 to 2.6 GB peak (maximum resident
+set) per run, Richardson K = 2 and K = 4 included. The Pyomo route took about
+14 minutes and 9 GB per run on the same Mac. The cases stay `slow` (local
+only) for now: ten runs would add about 25 minutes to CI.
