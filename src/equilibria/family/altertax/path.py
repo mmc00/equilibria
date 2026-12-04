@@ -281,10 +281,15 @@ class _Linear:
     """Factorizations of the sub-step Jacobians: MUMPS under
     ``EQUILIBRIA_GTAP_TR_LINSOLVE=mumps`` (the run's settings: ICNTL(6)=7, values at
     the analysis), its symbolic analysis kept while the pattern is the same; SuperLU
-    otherwise. Row k is paired with column k (the family order), so no permutation."""
+    otherwise. Row k is paired with column k (the family order), so no permutation.
 
-    def __init__(self) -> None:
+    ``keep``: the run's ``mumps`` (``newton_tr(mumps_keep=)``). A matrix of the kept
+    analysis's pattern and settings factors on it instead of analysing again: the
+    bordered sub-steps on the shock solve's analysis."""
+
+    def __init__(self, keep: dict | None = None) -> None:
         self.kind = os.environ.get("EQUILIBRIA_GTAP_TR_LINSOLVE", "direct").lower()
+        self.keep = keep
         self.lu: Any = None
         self.sig: Any = None
         self.null_pivots = 0  # MUMPS INFOG(28) of the last numeric factorization
@@ -297,14 +302,19 @@ class _Linear:
                 self.lu = sla.splu(J.tocsc())
             self.null_pivots = 0
             return
+        from equilibria.family.period_newton import ICNTL6_FAMILY
+        from equilibria.solver.newton_tr import _mumps_pattern
+
+        J = J.tocsr()
+        J.sum_duplicates()  # canonical: the kept analysis's entries in its order
         coo = J.tocoo()
-        sig = (coo.nnz, hash(coo.row.tobytes()), hash(coo.col.tobytes()))
+        sig = _mumps_pattern(J, ICNTL6_FAMILY, True)
+        if sig != self.sig and self.keep and self.keep.get("sig") == sig:
+            self.lu, self.sig = self.keep["lu"], sig
         if sig != self.sig:
             from pyomo.contrib.pynumero.linalg.mumps_interface import (
                 MumpsCentralizedAssembledLinearSolver,
             )
-
-            from equilibria.family.period_newton import ICNTL6_FAMILY
 
             with phase("mumps_symbolic"):
                 lu = MumpsCentralizedAssembledLinearSolver(sym=0)
@@ -346,9 +356,10 @@ class _NewtonSteps:
     with ``T(W) = savf_check * W / W_check`` the ratio targets of the ``nominal_savf``
     regions (``trade_balance="ratio"``), ``v = dF/dW`` through them (finite difference,
     once per path) and ``g`` the sum of the ``regy`` shock columns (``W = sum(regy)``):
-    a bordered solve, two back-solves on one factorization. The point's savf is
-    ``T(W_j + dW)``, so the ratio closure holds there. Without the ratio closure (the
-    nominal one: savf at the check) the step is the plain Newton step.
+    a bordered solve, one factorization of ``[[J, v], [-g, 1]]`` (the pattern of the
+    shock solve's bordered system, whose MUMPS analysis it reuses: ``_Linear``). The
+    point's savf is ``T(W_j + dW)``, so the ratio closure holds there. Without the ratio
+    closure (the nominal one: savf at the check) the step is the plain Newton step.
 
     The shock system is built once (recipe, square, build at the first step); each step
     writes its shock levels and savf targets into the fixed slots
@@ -367,7 +378,7 @@ class _NewtonSteps:
         self.regions = tuple(srun.nominal_savf) if self.ratio else ()
         self.chk = {r: float(sv.value[sv.pos((r, "check"))]) for r in self.regions}
         self.w_chk = _world_income(mp, "check")
-        self.lin = _Linear()
+        self.lin = _Linear(srun.mumps)
         self.v: np.ndarray | None = None
         self.ss: Any = None
         self.sq: Any = None
@@ -439,21 +450,20 @@ class _NewtonSteps:
             f0 = ss.F(x0)
         with phase("J"):
             J = ss.J(x0)
+        if self.ratio and self.v is None:
+            self.v = self._dF_dW(w0, x0, f0)
         try:
-            self.lin.factor(J)
+            self.lin.factor(self._bordered(J) if self.ratio else J)
         except Exception as e:  # noqa: BLE001 - re-raised, naming the sub-step
             raise RuntimeError(
                 f"path decomposition: sub-step {label}: factorization failed: {e}"
             ) from e
-        a = self.lin.solve(-f0)
         dw = 0.0
         if self.ratio:
-            if self.v is None:
-                self.v = self._dF_dW(w0, x0, f0)
-            g = self.g
-            b = self.lin.solve(self.v)
-            dw = float(a[g].sum()) / (1.0 + float(b[g].sum()))
-            a = a - b * dw
+            z = self.lin.solve(np.append(-f0, 0.0))
+            a, dw = z[:-1], float(z[-1])
+        else:
+            a = self.lin.solve(-f0)
         if not (np.all(np.isfinite(a)) and np.isfinite(dw)):
             raise RuntimeError(
                 f"path decomposition: sub-step {label}: the Newton step is not finite "
@@ -486,6 +496,20 @@ class _NewtonSteps:
         mp = self.session.finish_shock(mp, self.sq, x1)
         self._x[id(mp)] = self._warm_x(x1, J)
         return mp
+
+    def _bordered(self, J: Any) -> Any:
+        """``[[J, v], [-g, 1]]``, built as ``RatioBorder.J`` builds the shock's bordered
+        Jacobian: the same pattern, so the shock solve's MUMPS analysis serves it."""
+        import scipy.sparse as sp
+
+        assert self.v is not None and self.g is not None
+        c = J.tocoo()
+        n = c.shape[0]
+        v_rows, g_ix = np.flatnonzero(self.v), np.flatnonzero(self.g)
+        rows = np.concatenate([c.row, v_rows, np.full(len(g_ix) + 1, n)])
+        cols = np.concatenate([c.col, np.full(len(v_rows), n), g_ix, [n]])
+        data = np.concatenate([c.data, self.v[v_rows], -np.ones(len(g_ix)), [1.0]])
+        return sp.csr_matrix((data, (rows, cols)), shape=(n + 1, n + 1))
 
     def _warm_x(self, x: np.ndarray, J: Any) -> np.ndarray:
         """The start vector a rebuild warm-started from the new point (column vector
@@ -556,6 +580,7 @@ def solve_decomp_path(
         return _solve_decomp_path(run, shock, steps, tol, k_max, substep, timer)
     finally:
         activate(prev_timer)
+        session.run.mumps.clear()  # the shock's analysis, kept for the path
 
 
 def _solve_decomp_path(run, shock, steps, tol, k_max, substep, timer) -> DecompPath:

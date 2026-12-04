@@ -274,6 +274,10 @@ def solve_altertax(
                 results[period] = fly_period(
                     model, recipe, period, template=template, shock=shock
                 )
+            # the shock solve's MUMPS analysis outlives the run scope for the path,
+            # whose bordered sub-steps have its pattern; the path drops it
+            kept = dict(frun.mumps) if decomp_steps is not None else {}
+        frun.mumps.update(kept)
         minutes = (time.perf_counter() - t0) / 60.0
         solves = [dict(r) for r in frun.solves]
         codes = {k: _int_code(results[k]["code"]) for k in ("check", "shock")}

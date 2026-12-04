@@ -231,6 +231,14 @@ def prepare_run(
     # one key for the single- and cross-period records (and the pairings next to them)
     with phase("sp_cache_key"):
         key = cache_key(params, closure, residual_region)
+    from equilibria.family import aot_cache
+
+    aot_dir = aot_cache.get_dir()
+    if key is not None and aot_dir is not None:
+        # the executables this key's last run used, deserialized while the records
+        # load and the model is put together (``aot_cache.prefetch``)
+        with phase("aot_prefetch_start"):
+            aot_cache.prefetch(aot_dir / f"manifest-{key}.txt")
     backend, state = load_or_build(params, closure, residual_region, root, key=key)
     cross = cross_period.load_or_record(
         params,

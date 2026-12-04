@@ -13,7 +13,7 @@ from typing import Any
 
 from equilibria.backends.pyomo_periods import PyomoPeriodModel
 from equilibria.templates.gtap.instruments import exogenous_test
-from equilibria.templates.gtap.period_model import Reference, Staged
+from equilibria.templates.gtap.period_model import Reference, Staged, freeze_by_cells
 from equilibria.templates.gtap.pyomo_ops import (
     mp_index,
     recalibrate_and_ava,
@@ -53,6 +53,9 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
         return frozenset(
             k for k, c in self._var(name, period).items() if test(c.index())
         )
+
+    def freeze_inactive(self, period: str) -> None:
+        freeze_by_cells(self, period)
 
     def exogenous(self) -> frozenset[tuple[str, tuple]]:
         return frozenset(

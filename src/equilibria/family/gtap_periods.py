@@ -45,6 +45,30 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
 
         return frozenset(k for k in cells if not is_free_cell((*k, period), libres))
 
+    def freeze_inactive(self, period: str) -> None:
+        """``freeze_by_cells`` on the arrays: a mask per variable instead of a set of
+        cells per (variable, period), so no ``positions`` table is built (on 20x41 the
+        first call built 651 of them, 3.6 s of 4.4 on a Windows VM)."""
+        mp = self.mp
+        for name, v in mp.vars.items():
+            exo = np.zeros(len(v.keys), dtype=bool)
+            if name in mp.exogenous:
+                exo[:] = True
+                libres = mp.endogenous_instrument_cells.get(name)
+                if libres:
+                    from equilibria.templates.gtap.instruments import is_free_cell
+
+                    exo &= ~np.fromiter(
+                        (is_free_cell(k, libres) for k in v.keys),
+                        dtype=bool,
+                        count=len(v.keys),
+                    )
+            for t in self.periods:
+                v.fixed[(v.period == t) & ~exo] = t != period
+        for r in mp.rows.values():
+            for t in self.periods:
+                r.active[r.period == t] = t == period
+
     def exogenous(self) -> frozenset[tuple[str, tuple]]:
         return frozenset(
             (name, k)

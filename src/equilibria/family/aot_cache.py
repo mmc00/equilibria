@@ -20,6 +20,7 @@ import os
 import pickle
 import platform
 import subprocess
+import threading
 import warnings
 from collections.abc import Callable
 from pathlib import Path
@@ -36,7 +37,14 @@ _verified: set[str] = set()  # executables that ran once in this process
 _env: dict[str, Any] | None = None
 _names: dict[tuple, str] = {}  # (kind, spec, live config) -> entry name, for this _env
 _warned_internals = False  # the "JAX internals changed" warning, once per process
-stats: dict[str, int] = {"hit": 0, "miss": 0, "corrupt": 0, "mem": 0}
+stats: dict[str, int] = {"hit": 0, "miss": 0, "corrupt": 0, "mem": 0, "prefetched": 0}
+# prefetch (``prefetch``): one loader per entry, whichever thread claims it first
+_claims: dict[str, threading.Event] = {}
+_claim_lock = threading.Lock()
+_prefetched: set[str] = set()  # loaded by the prefetch, not yet asked for
+_manifest: Path | None = None  # the run's list of entries, appended as it loads them
+_listed: set[str] = set()
+_generation = 0  # bumped by ``reset``: a running prefetch stops
 
 
 def set_dir(path: Path | str | None) -> None:
@@ -51,13 +59,90 @@ def get_dir() -> Path | None:
 
 def reset() -> None:
     """Forget the executables held in memory and zero the counters (a fresh process)."""
+    global _warned_internals, _manifest, _generation
+    with _claim_lock:
+        _generation += 1
+        _claims.clear()
     _mem.clear()
     _verified.clear()
     _names.clear()
-    global _warned_internals
+    _prefetched.clear()
+    _manifest = None
+    _listed.clear()
     _warned_internals = False
     for k in stats:
         stats[k] = 0
+
+
+def _claim(name: str) -> tuple[bool, threading.Event]:
+    """``(True, event)`` for the first thread to ask for ``name`` (it loads it and sets
+    the event), ``(False, event)`` for the others (they wait on it)."""
+    with _claim_lock:
+        ev = _claims.get(name)
+        if ev is not None:
+            return False, ev
+        ev = _claims[name] = threading.Event()
+        return True, ev
+
+
+def prefetch(manifest: Path | str) -> threading.Thread | None:
+    """Load the entries listed in ``manifest`` in a background thread, in their order,
+    while the caller goes on (deserializing releases the GIL: the 442 executables of a
+    20x41 run take 3 s on the Mac, 6 s on a Windows VM, and overlap the records load).
+    From now on every entry this process loads is appended to ``manifest``, so the next
+    run finds the list. An entry the thread cannot load is left to the main thread
+    (``_obtain`` as without a prefetch). Returns the thread, or None if nothing is
+    listed or the cache is off."""
+    global _manifest
+    _manifest = Path(manifest)
+    try:
+        names = _manifest.read_text().split()
+    except OSError:
+        names = []
+    _listed.clear()
+    _listed.update(names)
+    if _dir is None or not names:
+        return None
+    folder, generation = _dir, _generation
+
+    def load() -> None:
+        for name in names:
+            if generation != _generation:
+                return
+            if name in _mem:
+                continue
+            owner, ev = _claim(name)
+            if not owner:
+                continue
+            try:
+                path = folder / name
+                if path.exists():
+                    loaded = _read(path)
+                    if generation == _generation:
+                        _mem[name] = loaded
+                        _prefetched.add(name)
+                        stats["prefetched"] += 1
+            except Exception:
+                pass  # the main thread loads it again and warns
+            finally:
+                ev.set()
+
+    worker = threading.Thread(target=load, name="aot-prefetch", daemon=True)
+    worker.start()
+    return worker
+
+
+def _note(name: str) -> None:
+    """Append ``name`` to the run's manifest (once)."""
+    if _manifest is None or name in _listed:
+        return
+    _listed.add(name)
+    try:
+        _manifest.parent.mkdir(parents=True, exist_ok=True)
+        with _manifest.open("a", encoding="ascii") as fh:
+            fh.write(name + "\n")
+    except OSError:
+        pass  # no list: the next run loads on demand, as without one
 
 
 _JAX_CONFIG = ("jax_default_matmul_precision", "jax_numpy_dtype_promotion")
@@ -215,13 +300,34 @@ def _build(name: str, lower: Callable[[], Any]) -> Any:
 
 
 def _obtain(name: str, lower: Callable[[], Any]) -> Any:
-    """The executable of entry ``name``: from memory, from disk, or freshly compiled."""
+    """The executable of entry ``name``: from memory (the prefetch's counted as a disk
+    hit), from disk, or freshly compiled. An entry the prefetch is loading is waited
+    for; one it could not load is loaded here."""
     cached = _mem.get(name)
-    if cached is not None:
+    if cached is None:
+        owner, ev = _claim(name)
+        if not owner:
+            ev.wait()
+            cached = _mem.get(name)
+        if cached is None:
+            try:
+                return _load(name, lower)
+            finally:
+                if owner:
+                    ev.set()
+    if name in _prefetched:
+        _prefetched.discard(name)
+        stats["hit"] += 1
+    else:
         stats["mem"] += 1
-        return cached
+    return cached
+
+
+def _load(name: str, lower: Callable[[], Any]) -> Any:
+    """Entry ``name`` from disk, or freshly compiled; noted in the run's manifest."""
     assert _dir is not None
     path = _dir / name
+    _note(name)
     if path.exists():
         try:
             loaded = _read(path)
