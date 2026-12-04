@@ -1,0 +1,88 @@
+! numeraire_gragg.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py
+! the closure of freetrad.exp of RunGTAP 3.75 (TP14), the shock of gtap.exp; gragg 20 40 60
+
+auxiliary files = gtaptp14;
+method = gragg;
+steps = 20 40 60;
+harwell parameter = 0.1;
+nrp = yes;  ! Don't reuse pivots.
+check-on-read all = no;
+
+file gtapsets = sets.har;
+file gtapdata = basedata.har;
+file gtapparm = default.prm;
+
+iz1 = no ;
+NDS = yes; ! no displays
+Extrapolation accuracy file = NO ;
+CPU = yes;
+
+
+ Exogenous
+! Next are from the GTAP book closure
+          pop
+          psaveslack pfactwld
+          profitslack incomeslack endwslack
+          saveslack govslack tradslack
+!
+!  The benefits of additional variety are captured indirectly via the scaling of
+!  sectoral output. The rate of output-augmenting technical change in tradable goods
+! (TRAD_COMM) is endogenized (while OSCALE is exogenized). This links the level
+! of sectoral activity, and hence the number of varieties, with the extent of output 
+! scaling. One is translated into the other according to the love of variety.
+! 
+          ao("cgds",REG)
+          af afe ava atr
+          to txs tms tx tm
+          qo(ENDW_COMM,REG)
+!
+! END OF STANDARD GTAP CLOSURE
+!
+! EXTRA FOR IMPERFECT COMPETITION/IRTS MODEL:
+!
+! mu is the percentage change in markup and is endogenous for tradable
+! goods (TRAD_COMM).  The model equation for mu(.) is invoked only when
+! markup_on = 1. This is not the case for the monopolistic competition experiment,
+! where firms perceive a constant demand elasticity for their product, as  dictated by 
+! consumers' love of variety.
+!
+          mu(ENDW_COMM,REG)
+          mu("cgds",REG)
+!
+! p_scale is the percent change in the SCALE variable. It is exogenous
+! in the case of monopolistic competition, or oligopoly/IRTS when the cost
+! function exhibits a fixed CDR. 
+!
+          p_scale
+!
+! OSCALE is a switch to turn on or off industry level variety-scaling or 
+! economies of scale in production. In either of these cases, OSCALE is EXogenized 
+! (while the output-augmenting technical change in tradable goods ao(TRAD_COMM,REG)
+!  is ENDogenized).
+!
+          oscale(TRAD_COMM,REG)
+!
+! CV_RATIO is the conjectural variation/number of firms ratio. This is held
+! fixed in the current experiment.  In order to do so, the change of CV_RATIO 
+! (c_CV_RATIO) is set exogenous (and not shocked).
+! In the presence of oligopoly, this could be shocked to mimic the impact of
+! "competition policy", as in TP#14.
+!
+          c_CV_RATIO
+!
+! fix the trade balance
+          cgdslack("JAPAN")
+          dtbal("ROW")
+;
+!
+! set all remaining variables as endogenous
+!
+Rest Endogenous ;
+!
+! the numeraire shock of gtap.exp
+!
+Shock pfactwld = uniform 10;
+
+verbal description = Numeraire shock (pfactwld +10 %) in the closure of freetrad.exp;
+
+updated file gtapdata = <cmf>_data.har;

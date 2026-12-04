@@ -1,0 +1,4 @@
+host: JAX-WIN
+os: Microsoft Windows Server 2022 Standard Evaluation
+program: C:\rungtap375\TP14\GTAPTP14.exe sha256 db0bec8de2809b97db8f6e7aeda224d1c5bc434ddb1c6930956f820449dd214d
+sltohta: C:\rungtap375\sltohta.exe sha256 2c423caf084d622dcd0fac75cf300a1d7b49a2cf476ce95092e17203b3d258c7
