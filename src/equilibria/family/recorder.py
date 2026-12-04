@@ -41,6 +41,10 @@ class Node:
         self.args = args
         self._n = n
 
+    def __reduce__(self):
+        # the constructor, not the slots one by one: a warm cache unpickles ~4M nodes
+        return (Node, (self.op, self.args, self._n))
+
     # --- Pyomo duck typing so pyomo.environ.value() evaluates at build-time levels ---
     def is_numeric_type(self) -> bool:
         return True
@@ -143,6 +147,9 @@ class Residual:
 
     def __init__(self, lhs, rhs):
         self.lhs, self.rhs = lhs, rhs
+
+    def __reduce__(self):
+        return (Residual, (self.lhs, self.rhs))
 
     def evaluate(self) -> float:
         return _ev(self.lhs) - _ev(self.rhs)

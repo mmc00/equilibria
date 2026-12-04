@@ -391,17 +391,23 @@ def _grid_map(v: Any, period: str, axes: tuple) -> tuple[np.ndarray, np.ndarray]
         strides = np.cumprod([1, *[len(a) for a in axes[:0:-1]]])[::-1]
         n = len(axes)
         src: list[int] = []
-        dst: list[int] = []
-        for i in np.flatnonzero(v.period == period):
-            cell = v.keys[i][:-1]
+        ixs: list[list[int]] = []
+        keys = v.keys
+        for i in np.flatnonzero(v.period == period).tolist():
+            cell = keys[i][:-1]
             if len(cell) != n:
                 continue
             try:
-                ix = [p[e] for p, e in zip(pos, cell, strict=True)]
+                ixs.append([p[e] for p, e in zip(pos, cell, strict=True)])
             except KeyError:
                 continue
-            src.append(int(i))
-            dst.append(int(np.dot(ix, strides)) if n else 0)
+            src.append(i)
+        # one product for every cell: np.dot per cell cost more than the lookups
+        dst = (
+            np.asarray(ixs, dtype=np.int64).reshape(len(src), n) @ strides
+            if n
+            else np.zeros(len(src), dtype=np.int64)
+        )
         hit = cache[key] = (
             np.asarray(src, dtype=np.int64),
             np.asarray(dst, dtype=np.int64),
