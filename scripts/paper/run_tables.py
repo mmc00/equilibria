@@ -15,6 +15,7 @@ genera el paso table3_refs (scripts/gtap/gen_burfisher_gams.py).
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -76,6 +77,9 @@ class Step:
     what: str
     cmds: list[list[str]]
     files: list[str] = field(default_factory=list)  # archivos del repo que necesita
+    # An approved exception to the 3-minute Pyomo cap (ADR-0014): the step
+    # reproduces a paper figure measured on Pyomo with a large dataset.
+    large_pyomo: bool = False
 
 
 def steps(out: Path) -> list[Step]:
@@ -123,7 +127,9 @@ def steps(out: Path) -> list[Step]:
     return [
         Step("table1", "Tabla 1: paridad con GAMS (MCP y NLP)",
              [[py, "scripts/gtap/run_parity_gates.py"]], ["scripts/gtap/run_parity_gates.py"]),
-        Step("table2", "Tabla 2: niveles contra GEMPACK, 6 datasets, capFlex", t2, t2_files),
+        # 15x10 and 20x41 on Pyomo: the paper's Table 2 was measured there.
+        Step("table2", "Tabla 2: niveles contra GEMPACK, 6 datasets, capFlex", t2, t2_files,
+             large_pyomo=True),
         Step("table3a", "Tabla 3a: ejercicios del libro contra GEMPACK (Gragg)",
              [[py, "scripts/gtap/compare_burfisher_gempack.py",
                "--gempack-dir", "gragg", "--json", str(out / "table3a.json")]],
@@ -153,7 +159,8 @@ def steps(out: Path) -> list[Step]:
         Step("scale_20x41", "Seccion 4.3: tiempo y memoria del 20x41 (maquina limpia, sin swap)",
              [[py, "scripts/gtap/perf_budget_20x41.py"],
               [py, "scripts/gtap/phase_times.py", "gtap7_20x41", "--out", str(out / "phases_20x41.json")]],
-             ["scripts/gtap/perf_budget_20x41.py", "scripts/gtap/phase_times.py"]),
+             ["scripts/gtap/perf_budget_20x41.py", "scripts/gtap/phase_times.py"],
+             large_pyomo=True),
         Step("readers", "Seccion 3: lectores HAR y GDX",
              [[py, "-m", "pytest", "-q", "tests/babel"]], ["tests/babel"]),
     ]  # fmt: skip
@@ -184,8 +191,13 @@ def main(argv: list[str] | None = None) -> int:
             if a.dry_run:
                 continue
             log = a.out / f"{s.name}.log"
+            env = dict(os.environ)
+            if s.large_pyomo:
+                env["EQUILIBRIA_ALLOW_LARGE_PYOMO"] = "1"
             with log.open("a") as fh:
-                rc = subprocess.call(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT)
+                rc = subprocess.call(
+                    cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env
+                )
             if rc != 0:
                 print(f"   FALLO (rc={rc}), ver {log}", flush=True)
                 failed.append(s.name)

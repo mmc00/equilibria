@@ -13,6 +13,8 @@ from typing import Any
 
 import pyomo.environ as pyo
 
+from equilibria.solver.capped import capped_solve
+
 from .closure import apply_closure
 from .equations import build_group
 from .solution import seed_model
@@ -64,7 +66,9 @@ def _ipopt():
 def solve(sol: dict[str, Any], rordelta: int = 1, tee: bool = False) -> dict[str, Any]:
     """Build + solve the base model with IPOPT. Returns {status, ok, model}."""
     m = build_model(sol, rordelta=rordelta)
-    res = _ipopt().solve(m, tee=tee, load_solutions=True)
+    res = capped_solve(
+        _ipopt(), m, what="gtap_julia IPOPT", tee=tee, load_solutions=True
+    )
     tc = str(res.solver.termination_condition)
     return {"status": tc, "ok": tc in ("optimal", "locallyOptimal"), "model": m}
 
@@ -84,12 +88,16 @@ def solve_shock(
     over-shocked the tariff-free ones, biasing the Armington sourcing response.
     """
     m = build_model(sol, rordelta=rordelta)
-    _ipopt().solve(m, tee=False, load_solutions=True)  # base (warm start)
+    capped_solve(
+        _ipopt(), m, what="gtap_julia IPOPT", tee=False, load_solutions=True
+    )  # base (warm start)
     # apply the import-tariff shock: scale each tms power by tariff_power (× base).
     tms = m.component("tms")
     for idx in tms:
         base_power = pyo.value(tms[idx])
         tms[idx].fix(base_power * tariff_power)
-    res = _ipopt().solve(m, tee=tee, load_solutions=True)
+    res = capped_solve(
+        _ipopt(), m, what="gtap_julia IPOPT", tee=tee, load_solutions=True
+    )
     tc = str(res.solver.termination_condition)
     return {"status": tc, "ok": tc in ("optimal", "locallyOptimal"), "model": m}

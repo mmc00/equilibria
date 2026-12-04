@@ -110,6 +110,8 @@ def rebalance_region(bench, sets, region, flagged, config, solver_name="ipopt"):
     )
     from pyomo.opt import SolverFactory
 
+    from equilibria.solver.capped import capped_solve
+
     r = region
     flagged_trade = {k for k in flagged.get("vxsb", set()) if k[0] == r}
 
@@ -151,7 +153,7 @@ def rebalance_region(bench, sets, region, flagged, config, solver_name="ipopt"):
     m.obj = Objective(rule=_obj, sense=minimize)
 
     opt = SolverFactory(solver_name)
-    opt.solve(m, tee=False)
+    capped_solve(opt, m, what="SAM filter solve", tee=False)
 
     out: dict[str, dict[tuple, float]] = {f: {} for f in _TRADE_FIELDS}
     out["vtwr"] = {}

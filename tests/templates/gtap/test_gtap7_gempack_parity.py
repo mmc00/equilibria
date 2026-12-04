@@ -239,7 +239,7 @@ _CAPFLEX_SLOW_DATASETS = {"gtap7_10x7", "gtap7_15x10", "gtap7_20x41"}
 
 # Large datasets whose capFix MCP does not converge in PATH's in-process capi but ARE feasible
 # as an NLP (maximize walras, IPOPT). The gate runs these via solve_nlp=True; within-1pp
-# figures and floors live in coverage_matrix's gempack rows. 15x10 is @slow (_SLOW_DATASETS).
+# figures and floors live in coverage_matrix's gempack rows. 15x10 runs on JAX only (_PYOMO_TOO_SLOW).
 _NLP_MODE_DATASETS = {"gtap7_10x7", "gtap7_15x10"}
 # 20x41: too large for IPOPT (247M-nnz Hessian → OOM >32GB), so it is NOT in _NLP_MODE_DATASETS
 # and this gate skips it. It WAS validated out-of-band with the FREE solver (Newton-TR + MUMPS,
@@ -248,18 +248,20 @@ _NLP_MODE_DATASETS = {"gtap7_10x7", "gtap7_15x10"}
 # base_calibrated=True is REQUIRED: with =False (raw seed → check rebase) the match collapses to
 # 61% (verified: 15x10 too drops 91.9%→54.6% with =False). See
 # docs/archive/findings/gempack_residual_is_linearization_2026-07-24.md (UPDATE 2026-08-19).
-# Datasets whose NLP solve is too slow for the normal sweep (~20min). Marked @slow so they are
-# excluded from run_parity_gates (which runs `-m "not slow"`) but still runnable by hand:
-#   uv run pytest tests/templates/gtap/test_gtap7_gempack_parity.py -m slow -k 15x10
-_SLOW_DATASETS = {"gtap7_15x10", "gtap7_20x41"}
+# Datasets whose Pyomo NLP solve takes ~20 min: past the 3-minute Pyomo cap (ADR-0014), so
+# they have no Pyomo row here. The same GEMPACK parity runs on JAX in
+# tests/family (test_family_gempack_parity); the maintainer chose that over the allow key
+# (2026-12-03).
+_PYOMO_TOO_SLOW = {"gtap7_15x10", "gtap7_20x41"}
 
 
 def _gempack_params():
-    """GEMPACK rows as pytest params, tagging the slow (large-NLP) datasets with @slow."""
+    """GEMPACK rows as pytest params, without the datasets too slow for Pyomo."""
     out = []
     for r in GEMPACK_ROWS:
-        marks = [pytest.mark.slow] if r.dataset in _SLOW_DATASETS else []
-        marks += pyomo_solve(r.dataset, r.mode, r.ifsub, r.reference)
+        if r.dataset in _PYOMO_TOO_SLOW:
+            continue
+        marks = list(pyomo_solve(r.dataset, r.mode, r.ifsub, r.reference))
         out.append(pytest.param(r, marks=marks, id=f"{r.dataset}-ifsub{r.ifsub}"))
     return out
 

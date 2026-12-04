@@ -14,6 +14,7 @@ The function bodies are unchanged — only the module-level names they read
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import logging
 import os
@@ -22,6 +23,8 @@ from pathlib import Path
 from typing import Any
 
 from equilibria._local_refs import path_capi_libs, path_capi_src
+from equilibria.core import time_cap
+from equilibria.solver.capped import capped_solve
 from equilibria.templates.gtap import GTAPParameters, GTAPSolver
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 from equilibria.templates.gtap.gtap_parameters import (
@@ -751,6 +754,49 @@ def _merged_path_options(
     return "\n".join(option_lines)
 
 
+# PATH's termination code when it stopped on its ``time_limit`` option.
+PATH_CODE_TIME_LIMIT = 5
+
+
+def _with_time_limit(options: str) -> str:
+    """``options`` plus a PATH ``time_limit`` of the Pyomo time cap's time left
+    (ADR-0014), lowered to it when the options already set a larger one; no
+    change without an open clock."""
+    left = time_cap.remaining()
+    if left is None:
+        return options
+    left = max(left, 1.0)
+    lines = [line for line in options.splitlines() if line.strip()]
+    kept: list[str] = []
+    for line in lines:
+        words = line.split()
+        if words[0].lower() == "time_limit":
+            try:
+                left = min(left, float(words[1]))
+            except (IndexError, ValueError):
+                pass
+            continue
+        kept.append(line)
+    kept.append(f"time_limit {left:.3f}")
+    return "\n".join(kept)
+
+
+def _capped(fn):
+    """Hold the Pyomo time cap over the whole PATH/NLP solve (ADR-0014): the
+    run's clock when an exercise opened one, else a clock for this solve."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with time_cap.pyomo_run("the PATH C API / NLP solve"):
+            time_cap.check("the start of the PATH C API / NLP solve")
+            out = fn(*args, **kwargs)
+            time_cap.check("the end of the PATH C API / NLP solve")
+            return out
+
+    return wrapper
+
+
+@_capped
 def _run_path_capi_nonlinear_full(
     model,
     params: GTAPParameters,
@@ -2389,6 +2435,7 @@ def _run_path_capi_nonlinear_full(
                 _r0_p = _rprev_p
                 _conv_p = False
                 for _k_p in range(_maxit_sr):
+                    time_cap.check(f"PTC step {_k_p}")  # ADR-0014
                     _rc_p = float(
                         _np_sr.linalg.norm(_np_sr.abs(_F_sr(_x_p)), _np_sr.inf)
                     )
@@ -2785,8 +2832,12 @@ def _run_path_capi_nonlinear_full(
             _tee_nlp = (not _nlp_solve_mode) or os.environ.get(
                 "EQUILIBRIA_GTAP_IPOPT_TEE"
             ) == "1"
+            # Under the Pyomo time cap (ADR-0014): IPOPT gets max_wall_time, and
+            # PyomoTimeCapExceeded (a BaseException) skips the retry below.
             try:
-                res = opt.solve(_solve_target, tee=_tee_nlp)
+                res = capped_solve(
+                    opt, _solve_target, what="IPOPT (NLP-square)", tee=_tee_nlp
+                )
             except Exception as _e_nlp:
                 if not _nlp_solve_mode:
                     raise
@@ -2795,7 +2846,13 @@ def _run_path_capi_nonlinear_full(
                     f"load_solutions=False",
                     file=sys.stderr,
                 )
-                res = opt.solve(_solve_target, tee=False, load_solutions=False)
+                res = capped_solve(
+                    opt,
+                    _solve_target,
+                    what="IPOPT (NLP-square)",
+                    tee=False,
+                    load_solutions=False,
+                )
                 try:
                     if res.solution and len(res.solution) > 0:
                         _solve_target.solutions.load_from(res)
@@ -3037,6 +3094,7 @@ def _run_path_capi_nonlinear_full(
         convergence_tol=path_capi_convergence_tol,
     )
 
+    merged_path_options = _with_time_limit(merged_path_options)
     if merged_path_options:
         os.environ["PATH_CAPI_OPTIONS"] = merged_path_options
     else:
@@ -3125,6 +3183,11 @@ def _run_path_capi_nonlinear_full(
             os.environ.pop("PATH_CAPI_OPTIONS", None)
         else:
             os.environ["PATH_CAPI_OPTIONS"] = path_options_original
+    if (
+        result.termination_code == PATH_CODE_TIME_LIMIT
+        and time_cap.remaining() is not None
+    ):
+        time_cap.stop("PATH (it stopped on its time_limit)")
 
     residual_tol = float(path_capi_convergence_tol)
     success = (

@@ -18,6 +18,7 @@ from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.gtap_logvalue import GTAP_LOGVALUE_BLOCK_ORDER
 from equilibria.core.sets import Set as ESet
 from equilibria.model import Model
+from equilibria.solver.capped import capped_solve
 
 # port set key -> block-model set names built from the calibrated point's sets
 _SETS = {
@@ -164,7 +165,9 @@ def solve(sol: dict[str, Any], rordelta: int = 1, tee: bool = False) -> dict[str
     """Build + solve the base model. Returns {status, ok, model}."""
     pm = build_logvalue_model(sol, rordelta=rordelta)
     _fix_orphans(pm)
-    res = _ipopt().solve(pm, tee=tee, load_solutions=True)
+    res = capped_solve(
+        _ipopt(), pm, what="gtap_logvalue IPOPT", tee=tee, load_solutions=True
+    )
     tc = str(res.solver.termination_condition)
     return {"status": tc, "ok": tc in ("optimal", "locallyOptimal"), "model": pm}
 
@@ -179,11 +182,15 @@ def solve_shock(
     re-solve — the faithful multiplicative import-tariff shock."""
     pm = build_logvalue_model(sol, rordelta=rordelta)
     _fix_orphans(pm)
-    _ipopt().solve(pm, tee=False, load_solutions=True)  # base warm start
+    capped_solve(
+        _ipopt(), pm, what="gtap_logvalue IPOPT", tee=False, load_solutions=True
+    )  # base warm start
     tms = pm.component("tms")
     for idx in tms:
         base_power = pyo.value(tms[idx])
         tms[idx].fix(base_power * tariff_power)
-    res = _ipopt().solve(pm, tee=tee, load_solutions=True)
+    res = capped_solve(
+        _ipopt(), pm, what="gtap_logvalue IPOPT", tee=tee, load_solutions=True
+    )
     tc = str(res.solver.termination_condition)
     return {"status": tc, "ok": tc in ("optimal", "locallyOptimal"), "model": pm}

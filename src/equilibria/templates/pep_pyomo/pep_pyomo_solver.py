@@ -18,6 +18,8 @@ from typing import Any
 
 from pyomo.environ import Constraint, SolverFactory, Var, value
 
+from equilibria.solver.capped import capped_solve
+
 
 def _ensure_path_lib() -> None:
     """Point PATH_CAPI_LIBPATH at the PATH C-API dylib (like GTAP's run_gtap), so the
@@ -139,7 +141,7 @@ def solve_pep(m, tol: float = 1e-7, max_iter: int = 3000) -> PEPSolveResult:
     opt.options["tol"] = tol
     opt.options["max_iter"] = max_iter
     opt.options["print_level"] = 0
-    res = opt.solve(m, tee=False, load_solutions=True)
+    res = capped_solve(opt, m, what="PEP IPOPT", tee=False, load_solutions=True)
     tc = str(res.solver.termination_condition)
     resid = _max_residual(m)
     ok = tc in ("optimal", "locallyOptimal", "feasible") or resid <= max(
@@ -187,7 +189,10 @@ def _solve_mcp(m, tol: float) -> PEPSolveResult:
 
     free_vars = [v for v in m.component_data_objects(Var, active=True) if not v.fixed]
     try:
-        res = opt.solve(m, load_solutions=True, variables=free_vars)
+        # PyomoTimeCapExceeded (ADR-0014) is a BaseException: not caught below.
+        res = capped_solve(
+            opt, m, what="PEP PATH", load_solutions=True, variables=free_vars
+        )
         tc = str(res.solver.termination_condition)
     except Exception as e:  # noqa: BLE001
         return PEPSolveResult(

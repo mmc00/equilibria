@@ -90,6 +90,7 @@ tests/core/test_model.py
 tests/core/test_period_model_contract.py
 tests/core/test_recipe.py
 tests/core/test_steps.py
+tests/core/test_time_cap.py
 tests/data/test_data_tree.py
 tests/data/test_datasets_present.py
 tests/data/test_gams_model_present.py
@@ -247,6 +248,7 @@ tests/sam_tools/test_transforms.py
 tests/scripts/test_altertax_job.py
 tests/scripts/test_bench.py
 tests/scripts/test_block_push_hook.py
+tests/scripts/test_block_slow_pyomo_hook.py
 tests/scripts/test_build_pure_bundle_model.py
 tests/scripts/test_burfisher_job.py
 tests/scripts/test_check_commit_msg.py

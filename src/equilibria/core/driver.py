@@ -13,6 +13,7 @@ import time
 from collections.abc import Mapping
 from typing import Any
 
+from equilibria.core import time_cap
 from equilibria.core.period_model import PeriodModel
 from equilibria.core.recipe import KindPlan, Recipe, StepContext
 
@@ -23,7 +24,9 @@ _log = logging.getLogger(__name__)
 
 def _solve(model: PeriodModel, plan: KindPlan, period: str) -> str:
     """The period's status; an exception from the solver becomes an
-    ``"error: <Type>: <message>"`` status, logged, so later periods still run."""
+    ``"error: <Type>: <message>"`` status, logged, so later periods still run.
+    The Pyomo time cap (``PyomoTimeCapExceeded``, a ``BaseException``) is not
+    caught: it stops the run (ADR-0014)."""
     if not plan.solver:
         return NOT_SOLVED
     try:
@@ -94,11 +97,22 @@ def fly_period(
         prior=recipe.prior(p),
         shock=dict(shock or {}),
     )
+    # The Pyomo time cap is checked between steps and around the solve; the
+    # solvers check it inside (ADR-0014). Without an open clock (the family
+    # backend, or no exercise) each check is a no-op.
     for step in plan.before:
+        time_cap.check(f"period {p.name}, before {_name(step)}")
         step(ctx)
+    time_cap.check(f"period {p.name}, before the solve")
     code = _solve(model, plan, p.name)
+    time_cap.check(f"period {p.name}, after the solve")
     residual = _residual(model, p.name)
     ctx.status = code
     for step in plan.after:
+        time_cap.check(f"period {p.name}, before {_name(step)}")
         step(ctx)
     return {"code": code, "residual": residual}
+
+
+def _name(step: Any) -> str:
+    return getattr(step, "__name__", None) or type(step).__name__

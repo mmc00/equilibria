@@ -5,6 +5,8 @@ description: Use when moving an equilibria CGE model (a blocks template, or an o
 
 # Port a model to the JAX (family) backend
 
+A Pyomo run stops at 3 minutes (ADR-0014): debug on Pyomo with the small datasets, and measure a large dataset only here, on JAX (`backend="family"`, never capped).
+
 Two stretches: (1) original GAMS/GEMPACK code to equilibria blocks, with parity against the original (the `gams-to-blocks` skill for GAMS, `gempack-to-blocks` for GEMPACK); (2) blocks to JAX (this skill). Stretch 2 is generic code that already exists: do not write a new period model, array builder or Newton. The worked example is `simple_open` (`src/equilibria/templates/simple_open/template.py`, `tests/family/test_simple_open_*.py`). Not for GTAP, which has its own route (`family/gtap_periods.py`, `family/run_setup.py`, `solver/newton_gtap.py`).
 
 Reference: [the three generic pieces and the template wiring](references/pieces.md).
@@ -107,6 +109,7 @@ Reference: [the three generic pieces and the template wiring](references/pieces.
 | Family tests all skip and pytest exits 0, or `import jax` fails | jax is the `family` extra, not in `uv sync --dev`. Run `uv sync --dev --extra family` and check the line says `passed`, not `skipped`. |
 | Tests import old code | You ran a Python from another checkout. Run through `uv run` from the worktree root. |
 | `--refresh-files` removes test files from `.github/test_files_python.txt` | It collects the tests and a file that skips drops out: `tests/family/` files without jax (22 files), and those with `pytest.importorskip("mumps")` (`test_altertax_on_core.py`, `test_mar246_headers_golden.py`, `tests/compare/test_gtap7_side_golden.py`: no pymumps in the local venv, CI installs it). It also ignores `--suite` and rewrites both lists. Undo it with `git checkout` and add your lines by hand (step 12). |
+| `PyomoTimeCapExceeded: The Pyomo run passed its time cap` | The large dataset ran on Pyomo (ADR-0014). Run it with `backend="family"`; keep Pyomo for the small datasets (step 9 measures the large ones on the family backend only). `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` only for an exception the owner approved; never raise `EQUILIBRIA_PYOMO_MAX_MINUTES` to make a run pass. |
 | Commit fails once | pre-commit runs `ruff --fix` and `ty`: re-add and commit again after reading what it changed; guard `Optional` attributes in tests. |
 
 ## Stretch 1: original code to blocks

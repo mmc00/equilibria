@@ -124,6 +124,10 @@ What it already does:
 - Gives the same results as Pyomo and as GEMPACK.
 - On 20x41 it takes 1.35 min, against 7.2 min with Pyomo (measured 2026-11-06).
 
+So a large dataset runs on JAX: a run on Pyomo stops after 3 minutes with
+`PyomoTimeCapExceeded` and a message to use `backend="family"` (ADR-0014). Pyomo
+stays the road for debugging on small datasets; a JAX run is never capped.
+
 What it does not do yet:
 
 - Other models, such as PEP: they still go through Pyomo.

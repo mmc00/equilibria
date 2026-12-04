@@ -138,6 +138,8 @@ def _probe_pf(m, period: str, spec: str) -> None:
 def _solve_nlp_report(m, period: str, path: str, var: str) -> None:
     from pyomo.environ import SolverFactory, value
 
+    from equilibria.solver.capped import capped_solve
+
     wvd = _walras_as_objective(m, period, "_nlp_walras_objective")
     opt = SolverFactory("ipopt")
     opt.options["max_iter"] = 1000
@@ -152,7 +154,7 @@ def _solve_nlp_report(m, period: str, path: str, var: str) -> None:
     if override:
         for k, v in json.loads(override).items():
             opt.options[k] = v
-    res = opt.solve(m, tee=True)
+    res = capped_solve(opt, m, what="period_debug IPOPT", tee=True)
     report = {
         "solver_status": str(res.solver.status),
         "termination_condition": str(res.solver.termination_condition),

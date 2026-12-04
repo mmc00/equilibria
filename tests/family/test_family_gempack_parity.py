@@ -4,8 +4,8 @@ One case per ``mcp`` row with ``reference == "gempack"``: the family route solve
 capFix closure with exact sigma = 1 (``unit_sigma="gempack"``), as
 ``test_gtap7_gempack_parity`` does, and the shock/check quantity %-changes must reach
 the row's shock floor as the share of cells within 1 pp of GEMPACK's ``sl4dump.har``.
-The Pyomo test runs 15x10 as a slow NLP; the family route is fast there, so no case is
-slow here.
+15x10 runs here only: its Pyomo NLP took ~20 min, past the 3-minute Pyomo cap
+(ADR-0014), so test_gtap7_gempack_parity has no 15x10 row.
 """
 
 from __future__ import annotations
