@@ -124,10 +124,29 @@ def _drop(pm: Any, row: str, index: tuple) -> None:
         comp[index].deactivate()
 
 
+# a zero-data cell to fix: (variable, index, value; None = at its start)
+ZeroFix = tuple[str, tuple, float | None]
+
+
 def fix_zero_data_cells(pm: Any, cal: Any) -> dict[str, int]:
-    """Fix the cells zero data leaves without economics, and drop their rows
-    (design, "Zero data": GTAP 6.2 has no ID01, its zero cells are dead flows).
-    Returns the count per variable.
+    """Fix the cells zero data leaves without economics on the Pyomo model
+    ``pm`` and drop their rows (``zero_data_cells``). Returns the count per
+    variable."""
+    fixes, drops = zero_data_cells(cal)
+    out: dict[str, int] = {}
+    for name, index, value in fixes:
+        _fix(pm, name, index, value)
+        out[name] = out.get(name, 0) + 1
+    for row, index in drops:
+        _drop(pm, row, index)
+    return out
+
+
+def zero_data_cells(cal: Any) -> tuple[list[ZeroFix], list[tuple[str, tuple]]]:
+    """The cells zero data leaves without economics, to fix, and the rows to
+    drop (design, "Zero data": GTAP 6.2 has no ID01, its zero cells are dead
+    flows), in the order they are fixed. A row is ``(family, index)``; the
+    family is the equation name, without Pyomo's ``_con``.
 
     - a tree child with no edge (zero share) is fixed at 0; a tree parent with
       no child (no row of its own) at its start, unless another block prices
@@ -139,11 +158,11 @@ def fix_zero_data_cells(pm: Any, cal: Any) -> dict[str, int]:
     - an import composite with no source: ``QIMT`` 0 and ``PIMT`` 1, its
       market row dropped."""
     v, sets = cal.values, cal.sets
-    out: dict[str, int] = {}
+    fixes: list[ZeroFix] = []
+    drops: list[tuple[str, tuple]] = []
 
     def fix(name: str, index: tuple, value: float | None = None) -> None:
-        _fix(pm, name, index, value)
-        out[name] = out.get(name, 0) + 1
+        fixes.append((name, index, value))
 
     def tree(q: str, p: str, nodes: str, owners: str, alpha: Any, leaf_alpha: Any,
              leaves: str, lq: str, tops: frozenset[str], first: bool = False,
@@ -185,25 +204,25 @@ def fix_zero_data_cells(pm: Any, cal: Any) -> dict[str, int]:
         strict=True,
     ):
         if a == 0:
-            _drop(pm, "e_qoes", (j, o))
+            drops.append(("e_qoes", (j, o)))
             fix("PMES", (j, o), 1.0)
     # an import composite with no source
     for k, o in enumerate(sets["IMPO"]):
         if not v["leaf_m"][:, 0, k].any():
             fix("QIMT", (IMP, o), 0.0)
             i, r = o.rsplit(".", 1)
-            _drop(pm, "e_qim", (i, r))
+            drops.append(("e_qim", (i, r)))
     tau = v["tau"]
     for idx in zip(*np.nonzero(tau == 0), strict=True):
         key = tuple(sets[s][k] for s, k in zip(("MARG", "TRAD", "REG", "REG"), idx,
                                                strict=True))  # fmt: skip
         fix("QTMFSD", key, 0.0)
-        _drop(pm, "e_qtmfsd", key)
+        drops.append(("e_qtmfsd", key))
     for idx in zip(*np.nonzero(v["theta_t"] == 0), strict=True):
         key = (sets["MARG"][idx[0]], sets["REG"][idx[1]])
         fix("QST", key, 0.0)
-        _drop(pm, "e_qst", key)
-    return out
+        drops.append(("e_qst", key))
+    return fixes, drops
 
 
 def _check_live(cal: Any) -> None:
@@ -230,6 +249,10 @@ class Gtap6(ModelTemplate):
         description="tornqvist: Divisia rows chained over the step periods "
         "(the default, in parity); fisher: one end-point step with Fisher rows "
         "(a reported variant)",
+    )
+    backend: Literal["pyomo", "family"] = Field(
+        default="pyomo",
+        description="pyomo, or family (JAX: the arrays of the blocks, no Pyomo model)",
     )
 
     def calibration(self) -> Any:
@@ -318,10 +341,33 @@ class Gtap6(ModelTemplate):
             raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
         return pm
 
+    def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
+        """A fresh model with ``periods``: Pyomo's (``ModelTemplate.build``) or,
+        on the family backend, the blocks' arrays recorded anew on every call
+        with the single-period model's fixed cells and dropped rows
+        (``family.build_family``)."""
+        if self.backend != "family":
+            return super().build(periods, overwrite)
+        from equilibria.templates.gtap6.family import build_family
+
+        cal = self.calibration()
+        model = self.create_model(calibration=cal, overwrite=overwrite)
+        closure = [
+            (*levels_cell(var, index), None)
+            for var, index in sorted(closure_cells(self.dataset, self.closure))
+        ]
+        fixes, drops = zero_data_cells(cal)
+        return build_family(model, tuple(periods), closure, CARRY, fixes, drops)
+
     def default_recipe(self) -> Recipe:
         from equilibria.templates.gtap6.recipe import gtap6_path
 
-        return gtap6_path(steps=1 if self.divisia == "fisher" else 4)
+        solver = None
+        if self.backend == "family":
+            from equilibria.templates.gtap6.recipe import newton_family_relative
+
+            solver = newton_family_relative()
+        return gtap6_path(steps=1 if self.divisia == "fisher" else 4, solver=solver)
 
 
 def _carry_start(cal: Any) -> dict[str, Any]:
@@ -374,10 +420,12 @@ def run_exercise(
     steps: int = 4,
     divisia: Divisia = "tornqvist",
     solver: Any = None,
+    backend: Literal["pyomo", "family"] = "pyomo",
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
-    its ``run.cmf``), the shock walked in ``steps`` periods. Returns the
-    ``Exercise`` after ``run()``."""
+    its ``run.cmf``), the shock walked in ``steps`` periods, on ``backend``
+    (its default solver unless ``solver`` is given). Returns the ``Exercise``
+    after ``run()``."""
     from equilibria.core.exercise import Exercise
     from equilibria.templates.gtap6.cmf import load_run
     from equilibria.templates.gtap6.recipe import gtap6_path
@@ -385,7 +433,13 @@ def run_exercise(
     run = load_run(dataset, experiment)
     if divisia == "fisher" and steps != 1:
         raise ValueError("the Fisher variant is one end-point step (steps=1)")
-    template = Gtap6(dataset=dataset, closure=run.closure, divisia=divisia)
+    template = Gtap6(
+        dataset=dataset, closure=run.closure, divisia=divisia, backend=backend
+    )
+    if solver is None and backend == "family":
+        from equilibria.templates.gtap6.recipe import newton_family_relative
+
+        solver = newton_family_relative()
     recipe = gtap6_path(steps=steps, solver=solver)
     ex = Exercise(template, recipe, shock=levels_shock(run.shocks))
     ex.run()

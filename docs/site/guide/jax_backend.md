@@ -123,6 +123,8 @@ What it already does:
 - Full GTAP 7, from 3x3 to 20x41, with all its closures.
 - Gives the same results as Pyomo and as GEMPACK.
 - On 20x41 it takes 1.35 min, against 7.2 min with Pyomo (measured 2026-11-06).
+- GTAP 6.2 (`gtap6`): all 10 GEMSIM runs of 20x41 pass, at 2.4-3.0 min each
+  against 14 min with Pyomo (measured 2026-12-04).
 
 So a large dataset runs on JAX: a run on Pyomo stops after 3 minutes with
 `PyomoTimeCapExceeded` and a message to use `backend="family"` (ADR-0014). Pyomo
