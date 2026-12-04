@@ -1,0 +1,102 @@
+kind: result
+model: gtapcour
+dataset: gtapcour_28x3
+tool: gemsim
+tool_version: 11.3.004
+variant:
+  experiment: mlenfetr
+  steps: 20-40-60
+phases:
+- shock
+generated_from:
+  model:
+    path: gtapcour/gempack_rungtap375_irtsprof
+    sha256:
+      cmfstart: 1267efba71a1038d8ef8aa2d69d2ddfdf060f16cb8c67ce8f4ef079e81f593da
+      default.cls: f52dd774be73b0807f02de33a98c7cfc9605b768f26d7f71c37eb863bd7500c5
+      ftenfenr.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+      ftenfetr.exp: 3b50a0c57d4925c8ee4315c03ade1abd7739633a3c7f3fb7d39493ffec9070d4
+      ftnefenr.exp: ba19a86a234ec6a543d0b430c1eca74ee049e3546dd2c0eed19e9ad7449bda49
+      ftnefetr.exp: 90b464c743ec4e41e7831a7d0ffeb0d2e0b7e6f748b18c8a386bd1a8dfd5d55e
+      ftneuntr.exp: a10141c401ff66c1a63fe48bd2a359d0f995b94806be2d6c828fa8e22eb71343
+      gtapcour.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+      gtapcour.sti: 5140e93e8b671a711416d5c90954811f9ab756133155428202513e15c2e62ea7
+      gtapcour.tab: 54a39fe9a02b1681ad7843a2203667d829cff764588a2b38b411c6cf3e37ab13
+      irtsprof1.pdf: c1e1431879e28804bb6315ce7a52992b9e94fb2a46d9115624d94871568f8664
+      irtsprof2.pdf: de2ab960095dadc6c8adc9b82d423d8756f4c1c2c59d2db4d395ed4b935738f4
+      mlenfenr.exp: 9b5fea87bb0f11b325366ae86a906de303d9304b34ce5acd8089ba172cf18d76
+      mlenfetr.exp: ff9913e9214a9d4a1eb8871e07d694b93b9297106c204325592ecf65438767c7
+      mlenuntr.exp: f504424dab4e2b929c6ce596d6e6f22851a631f23bd30712d810a3da1d0d1c94
+      mlnefenr.exp: 0097b4fb8c07a4a03b54b837f1e416ba2b4df8b41494c0726eb46958ccca6bb8
+      mlnefetr.exp: 80cf49e2432b21528e12daf154e41d24a00d261785bafbd70204e3a4ae022146
+      mlneuntr.exp: 8d0bb5084ba83dc7214a1a6958d124b3bf5b01b3d095a287d60904359d376f2c
+      version.txt: b0a9ac4e02174efa781c67f7a9f77e9c49ef395421bb93f2362e71fcd952181f
+  data:
+    path: gtapcour/gtapcour_28x3
+    sha256:
+      basedata.har: 18097474544f51b9d94bf74b02bc4b357fbc5a8e832061dcc3484818f5739f5d
+      baserate.har: 4dcd28c11d98fc1b3d76c3d01f0346e516d69ebf350572efe1a04c462cc9f9b3
+      default.prm: 58c6db8a4b0b9f5647b5df55eee2678669b868856c9dae83100b8677fca5ca13
+      sets.har: 299554baa455376d578ebdfaaf947550e01db720ecc65c522e96d4213bba33b4
+  tools:
+    path: gtapcour_shocks
+    sha256:
+      cmf/gtapcour_28x3/ftenfenr.cmf: 3a074b45f05876f99dc911023183cd53266e10d9f1cff4387722e2416d72820a
+      cmf/gtapcour_28x3/ftenfetr.cmf: 1fb32ec39013a1d5f1e0fbf0c418c943329ab1e29bf6951a6cc7cf2fe7a469f6
+      cmf/gtapcour_28x3/ftnefenr.cmf: c0922889929f306ec9e7d7dd1acd055b4291f4d980d50fcba21aec3a1d66793b
+      cmf/gtapcour_28x3/ftnefetr.cmf: 1eb1da688ef85e4c280afb69c5cc0f1faa658a027f2c3db145b229e8c8e93bb0
+      cmf/gtapcour_28x3/ftneuntr.cmf: a6563cb12184e686484f42645eaa45461b2066041ffcae3cb2ca38155d709fa5
+      cmf/gtapcour_28x3/mlenfenr.cmf: 735110b74b52f5128923e43b62c9619c92c03e993ca4b63c7934de559b755010
+      cmf/gtapcour_28x3/mlenfetr.cmf: 8b28b1a953a97ff6945b94a652a47652778a271dc6b748ced2cdd310b04d0d61
+      cmf/gtapcour_28x3/mlenuntr.cmf: 1637030bc64028006c4ab3801a08cb862d8eb9bbbdace303eb264ce80fb14ded
+      cmf/gtapcour_28x3/mlnefenr.cmf: d1f9968f33c33ed9557e50db8b12d6ef341f459fda4ac89ace84686c2a22a222
+      cmf/gtapcour_28x3/mlnefetr.cmf: fde26d75800c54d010bdd1c28d45b060a595d63f76633c61f573f01899e43401
+      cmf/gtapcour_28x3/mlneuntr.cmf: cd6c748b4cccb6b15669cfafeb89d234d6fc7d9420cd94cb43efa8d4cf538fda
+      tools/gtapcour_job.py: 71a50a715943adfd4a9c72ea287622933263dd32c842e1bfc94713c6e7d5a0d3
+      tools/make_cmf.py: b0e5739116d02970906067d7953d3749f3fc43a840bd0a5f2cfece1684ffda5b
+      tools/regenerate.py: 01a6c2b15ea989c25cedb8cbf2a13b48cc232da4a866c72ccaec35c148e81ba0
+external:
+  tablo.exe:
+    path: C:\GP\tablo.exe
+    sha256: 68d033bdc7d2aeeec18fc4a4321c6d8cf4d94a0b4e5dc2609716c2c81ea7b94e
+    release: 11.3.004
+  gemsim.exe:
+    path: C:\GP\gemsim.exe
+    sha256: 15efc8a74164317e6c8139623fabdb3d45ef105b0bac536649f2bdcd1a821851
+    release: 11.3.004
+  sltoht.exe:
+    path: C:\GP\sltoht.exe
+    sha256: 8f9b37c53d42cae5272fc70576abb0f5bd4c62ea0fa97896c25e8d6f02a91d20
+    release: 11.3.004
+solver:
+  name: gemsim
+command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtapcour_shocks\tools\gtapcour_job.py''
+  --experiment mlenfetr --model-dir ''C:\Documentos\proyectos\equilibria\data\gtapcour\gempack_rungtap375_irtsprof''
+  --data-dir ''C:\Documentos\proyectos\equilibria\data\gtapcour\gtapcour_28x3'' --cmf-dir
+  ''C:\Documentos\proyectos\equilibria\data\gtapcour_shocks\cmf\gtapcour_28x3'' --tablo
+  ''C:\GP\tablo.exe'' --gemsim ''C:\GP\gemsim.exe'' --sltoht ''C:\GP\sltoht.exe''
+  --out ''C:\Documentos\proyectos\equilibria\data\gtapcour\gtapcour_28x3\gemsim_mlenfetr''
+  --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
+  --release tablo.exe=11.3.004 --release gemsim.exe=11.3.004 --release sltoht.exe=11.3.004'
+equilibria_commit: 3cfeca7e
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: a2c3376fef3728a580c18c753f0f2f6deb13fdf1d2ce96d168110a9c33d2d47f
+  run.cmf: 8b28b1a953a97ff6945b94a652a47652778a271dc6b748ced2cdd310b04d0d61
+  sl4dump.har: b5877049d4869487fcaec52d20280afb27906b0049ecd39c09b28a9ff0106547
+  sltoht_console.txt: c7723a6240e58972ca1529d82201d6aedde01e511d566062339926c2d156c0cb
+  solution.sl4: dee7025742d5f4e3cf35bde4dc97453e8aae5f3bd4fba7b1d783eeadd4ac9a0f
+  tablo.sti: 3f29122d1e71203bb088a66f78db2af80ca948374911b857048b3b1316f7e58f
+  tablo_console.txt: 224f754a8e7bde0bded88f77d5bdac66ad13703b46af6f06997897011e0de957
+  updated.har: ef054a73bdc72209c37d8e82387a8e7510a8eadb4a8263c6a6e3694bf7b87138
+run:
+  date: '2026-12-04T13:10:19-06:00'
+  duration_s: 104.481
+  machine:
+    os: Windows 11 (10.0.26200)
+    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
+    cores: 10
+    ram_gb: 31.4
+status: verified
+notes: ''
