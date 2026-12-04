@@ -7,6 +7,10 @@
           {
             "type": "command",
             "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/gtap/claude_hooks/block_push_without_gates.py\" ]; then python3 \"$CLAUDE_PROJECT_DIR/scripts/gtap/claude_hooks/block_push_without_gates.py\"; else exit 0; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/dev/claude_hooks/block_slow_pyomo_run.py\" ]; then python3 \"$CLAUDE_PROJECT_DIR/scripts/dev/claude_hooks/block_slow_pyomo_run.py\"; else exit 0; fi"
           }
         ]
       }
