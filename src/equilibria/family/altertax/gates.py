@@ -533,6 +533,7 @@ def decomp_thresholds(ha, shape: tuple, scale: np.ndarray) -> np.ndarray:
     for i in pos:  # the largest scale of the regions a cell is indexed by
         s = np.reshape(scale, [len(scale) if k == i else 1 for k in range(len(shape))])
         out = s if out is None else np.where(s > out, s, out)
+    assert out is not None  # pos is not empty
     return NOISE * np.broadcast_to(out, shape)
 
 

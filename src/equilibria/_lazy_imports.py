@@ -40,6 +40,8 @@ def _load(module: types.ModuleType) -> None:
     if type(module) is not _Deferred:
         return
     spec = module.__spec__
+    if spec is None or spec.loader is None:  # registered with a spec and a loader
+        raise ImportError(f"deferred module {module.__name__!r} has no loader")
     module.__class__ = types.ModuleType  # from here on, a plain module
     try:
         spec.loader.exec_module(module)
