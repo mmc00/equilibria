@@ -128,7 +128,13 @@ def test_runs_do_not_leak() -> None:
     first = run_exercise("gtap6_3x3", "tariff_std", steps=2, backend="family")
     second = run_exercise("gtap6_3x3", "tariff_std", steps=2, backend="family")
     assert first.model is not second.model
-    assert _cells(first.model, "step_2") == _cells(second.model, "step_2")
+    # 1e-12, not equality: MUMPS sums in OpenMP threads, and on a loaded machine
+    # two identical runs differ in the last bit (1e-16 seen, 2026-12-04; equal with
+    # OMP_NUM_THREADS=1). A leak moves cells far more. Same bound as GTAP 7's
+    # test_other_closures_in_the_same_process_do_not_leak.
+    assert _cells(first.model, "step_2") == pytest.approx(
+        _cells(second.model, "step_2"), rel=1e-12, abs=1e-12
+    )
     other = run_exercise("gtap6_3x3", "numeraire_std", steps=2, backend="family")
     assert _cells(other.model, "base") == _cells(first.model, "base")
     assert _cells(other.model, "check") == pytest.approx(_cells(first.model, "check"))
