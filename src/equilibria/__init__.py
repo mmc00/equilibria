@@ -1,5 +1,9 @@
 """equilibria - A Modern Python Framework for CGE Modeling."""
 
+from equilibria._lazy_imports import defer as _defer
+
+_defer()  # before anything imports Pyomo (see equilibria._lazy_imports)
+
 from equilibria._logging import _install_null_handler, setup_logging
 from equilibria.blocks import Block
 

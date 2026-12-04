@@ -55,6 +55,8 @@ class AltertaxRun:
     _zero_base: dict = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
+    # ``pct.equilibria_side_of``: (digest of the levels it reads, side)
+    _side: Any = field(default=None, init=False, repr=False, compare=False)
 
     def solve_records(self) -> list[dict]:
         """Every Newton solve of the run (``AltertaxResult.solves``: settle, check, shock

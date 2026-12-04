@@ -178,6 +178,7 @@ def gempack_pct(
     *,
     skip: Collection[str] = (),
     linear: bool = False,
+    side: Any = None,
 ) -> tuple[Pct, dict[str, set]]:
     """``(% changes, cells whose pre value is 0)`` of every compared row of
     ``gtap7.yaml``: ``{GEMPACK variable: {cell: 100 * (post / pre - 1)}}`` with cells in
@@ -186,8 +187,11 @@ def gempack_pct(
     reports 0 and is listed in the second dict (only variables that have one). Scales
     cancel in a ratio, so ``divide_by`` is ignored. ``skip``: GEMPACK names left out
     (AlterTax computes its fixed variables itself). ``linear``: the levels are a
-    Johansen solution (see :func:`equilibria_side`)."""
-    side = equilibria_side(levels, xscale, linear=linear)
+    Johansen solution (see :func:`equilibria_side`). ``side``: that
+    ``equilibria_side`` when the caller already has it (``levels`` and ``xscale`` are
+    then not read)."""
+    if side is None:
+        side = equilibria_side(levels, xscale, linear=linear)
     out: Pct = {}
     zero: dict[str, set] = {}
     for name, row in gtap7_rows().items():

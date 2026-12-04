@@ -260,3 +260,21 @@ def test_fisher_gdp_cross_sums_use_live_trade_prices(env):
             assert _at(mp, f"mq_gdp_{slot}", (r,), "shock") == pytest.approx(
                 _mqgdp_from_levels(run, r, tp, tq), rel=1e-10
             ), (r, slot)
+
+
+def test_compare_all_builds_the_equilibria_side_once(env, monkeypatch):
+    """The levels gate, the zero-base cells and the pct gate read the same levels: one
+    ``equilibria_side`` for all three, and the zero cells come with the % changes."""
+    from equilibria.compare import gtap7_side
+
+    run = _ratio_run(env, "nus333")
+    calls = []
+    real = gtap7_side.equilibria_side
+
+    def counted(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+
+    monkeypatch.setattr(gtap7_side, "equilibria_side", counted)
+    gates.compare_all(run, folder("nus333"))
+    assert len(calls) == 1

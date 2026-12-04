@@ -23,6 +23,7 @@ blocks = [
 ]
 templates = [
   "src/equilibria/__init__.py",
+  "src/equilibria/_lazy_imports.py",
   "src/equilibria/_local_refs.py",
   "src/equilibria/_logging.py",
   "src/equilibria/version.py",
