@@ -30,9 +30,28 @@ def solver_name(opt: Any) -> str:
     return str(name).lower()
 
 
+# IPOPT reads max_wall_time from 3.14 on; an older one (3.13.2 on the CI
+# runners) rejects the unknown keyword and does not solve at all, so it gets
+# max_cpu_time instead (at least the wall time of a single-threaded solve).
+IPOPT_WALL_TIME_SINCE = (3, 14)
+
+
+def _option_for(opt: Any) -> str | None:
+    name = solver_name(opt)
+    option = TIME_OPTIONS.get(name)
+    if name == "ipopt" and option is not None:
+        try:
+            version = tuple(opt.version() or ())
+        except Exception:  # no executable or no version: keep the default
+            version = ()
+        if version and version[:2] < IPOPT_WALL_TIME_SINCE:
+            return "max_cpu_time"
+    return option
+
+
 def limit_options(opt: Any, seconds: float) -> None:
-    """Set the solver's own wall-time option to at most ``seconds``."""
-    option = TIME_OPTIONS.get(solver_name(opt))
+    """Set the solver's own time option to at most ``seconds``."""
+    option = _option_for(opt)
     options = getattr(opt, "options", None)
     if option is None or options is None:
         return

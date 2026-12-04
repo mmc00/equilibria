@@ -339,3 +339,30 @@ def test_path_gets_a_time_limit() -> None:
     assert lines[-1].startswith("time_limit ")
     assert 0.0 < float(lines[-1].split()[1]) <= PYOMO_MAX_MINUTES * 60.0
     assert len(lines) == 2
+
+
+class _FakeIpopt:
+    name = "ipopt"
+
+    def __init__(self, version):
+        self._version = version
+        self.options = {}
+
+    def version(self):
+        return self._version
+
+
+@pytest.mark.parametrize(
+    ("version", "option"),
+    [
+        ((3, 14, 19, 0), "max_wall_time"),
+        ((3, 13, 2, 0), "max_cpu_time"),
+        (None, "max_wall_time"),
+    ],
+)
+def test_ipopt_gets_the_time_option_its_version_reads(version, option) -> None:
+    from equilibria.solver.capped import limit_options
+
+    opt = _FakeIpopt(version)
+    limit_options(opt, 42.0)
+    assert opt.options == {option: 42.0}
