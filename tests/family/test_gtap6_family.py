@@ -24,6 +24,13 @@ from equilibria.templates.gtap6.template import Gtap6, run_exercise  # noqa: E40
 from tests.family.test_family_e2e import _spies  # noqa: E402
 
 # |row| at the base on both backends: the HAR's float32 rounding
+# Rung 2 bound, check against base (maintainer, 2026-12-04; design of change
+# gtap6-jax, Decision 2): the base point does not solve the rows exactly because
+# the GTAP 6 HAR data are float32 (base residual 1.78e-6 on 3x3 and 1.40e-6 on
+# 10x7, identical on the Pyomo route), so check solves to within 1.1e-6 of base
+# on both backends; 1e-5 is above that measured gap, and simple_open's 1e-9
+# cannot hold here.
+CHECK_BOUND = 1e-5
 BASE_NOISE = {"gtap6_3x3": 1.7778320327010988e-06, "gtap6_10x7": 1.4045727390055163e-06}
 
 
@@ -69,7 +76,11 @@ def test_base_rows_are_the_pyomo_rows(dataset: str, closure: Any) -> None:
 
 def test_check_returns_the_base() -> None:
     """Rung 2: ``check`` and every step solve to a relative 1e-10; ``check``
-    is the base up to the data's float32 rounding (measured 1.1e-6)."""
+    is ``base`` within ``CHECK_BOUND`` = 1e-5 (maintainer, 2026-12-04): the
+    base does not solve the rows exactly because the GTAP 6 HAR data are
+    float32 (base residual 1.78e-6 on 3x3, 1.40e-6 on 10x7, identical on
+    Pyomo), so check lands within 1.1e-6 of base on both backends; 1e-5 is
+    above that measured gap, and simple_open's 1e-9 cannot hold here."""
     solver = newton_family_relative()
     ex = run_exercise("gtap6_3x3", "numeraire_std", steps=2, solver=solver,
                       backend="family")  # fmt: skip
@@ -81,7 +92,9 @@ def test_check_returns_the_base() -> None:
     assert all(s["rel"] < 1e-10 for s in stats)
     base, check = _cells(ex.model, "base"), _cells(ex.model, "check")
     for cell, value in base.items():
-        assert check[cell] == pytest.approx(value, rel=1e-5, abs=1e-5), cell
+        assert check[cell] == pytest.approx(value, rel=CHECK_BOUND, abs=CHECK_BOUND), (
+            cell
+        )
 
 
 def test_numeraire_moves_every_price_by_one_percent() -> None:

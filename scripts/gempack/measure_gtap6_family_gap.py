@@ -13,9 +13,9 @@ measures; it sets no tolerance.
 
     # Pyomo needs PyMUMPS (newton_relative); the eq-mumps Python has it and jax
     PY="env PYTHONPATH=src /opt/homebrew/envs/eq-mumps/bin/python"
-    $PY scripts/gtap6/measure_family_gap.py run gtap6_3x3 tariff_std pyomo OUT
-    uv run python scripts/gtap6/measure_family_gap.py run gtap6_3x3 tariff_std family OUT
-    uv run python scripts/gtap6/measure_family_gap.py table OUT
+    $PY scripts/gempack/measure_gtap6_family_gap.py run gtap6_3x3 tariff_std pyomo OUT
+    uv run python scripts/gempack/measure_gtap6_family_gap.py run gtap6_3x3 tariff_std family OUT
+    uv run python scripts/gempack/measure_gtap6_family_gap.py table OUT
 """
 
 from __future__ import annotations

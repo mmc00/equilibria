@@ -357,6 +357,7 @@ def richardson_run(
     steps: tuple[int, int] = (2, 4),
     solver: Callable[[], Any] | None = None,
     backend: Literal["pyomo", "family"] = "pyomo",
+    keep: Callable[[int, Any], None] | None = None,
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]]]:
     """Ours for one recorded run, ready for ``compare_run``: the ``K`` and
     ``2K`` paths combined by Richardson, and ``values`` (the check-period
@@ -365,7 +366,8 @@ def richardson_run(
     model is freed before the ``2K`` path is built. ``solver`` makes a fresh
     solver per path (default ``newton_relative``, on the family ``backend``
     ``newton_family_relative``). Richardson's 4/3 needs
-    the second path twice the first."""
+    the second path twice the first. ``keep(k, model)`` is called with each
+    path's solved model before it is freed (to read its cells)."""
     import gc
 
     if steps[1] != 2 * steps[0]:
@@ -386,6 +388,8 @@ def richardson_run(
     base: dict[str, np.ndarray] = {}
     for k in steps:
         ex = run_exercise(dataset, experiment, steps=k, solver=make(), backend=backend)
+        if keep is not None:
+            keep(k, ex.model)
         cal = ex.template.calibration()
         states = path_states(ex.model, cal)
         rs.append(results(states, cal))
