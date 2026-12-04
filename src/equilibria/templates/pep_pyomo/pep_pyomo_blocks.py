@@ -115,22 +115,26 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq11",
         H,
-        lambda m, h: m.YHL[h]
-        == sum(
-            p("lambda_WL", h, l)
-            * m.W[l]
-            * sum(m.LD[l, j] for j in J if (l, j) in LDact)
-            for l in L
+        lambda m, h: (
+            m.YHL[h]
+            == sum(
+                p("lambda_WL", h, l)
+                * m.W[l]
+                * sum(m.LD[l, j] for j in J if (l, j) in LDact)
+                for l in L
+            )
         ),
     )
     add(
         "eq12",
         H,
-        lambda m, h: m.YHK[h]
-        == sum(
-            p("lambda_RK", h, k)
-            * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
-            for k in K
+        lambda m, h: (
+            m.YHK[h]
+            == sum(
+                p("lambda_RK", h, k)
+                * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
+                for k in K
+            )
         ),
     )
     add("eq13", H, lambda m, h: m.YHTR[h] == sum(m.TR[h, ag] for ag in AG))
@@ -143,18 +147,21 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq16",
         H,
-        lambda m, h: m.SH[h]
-        == m.PIXCON ** p("eta") * p("sh0", h) + p("sh1", h) * m.YDH[h],
+        lambda m, h: (
+            m.SH[h] == m.PIXCON ** p("eta") * p("sh0", h) + p("sh1", h) * m.YDH[h]
+        ),
     )
     add("eq17", F, lambda m, f: m.YF[f] == m.YFK[f] + m.YFTR[f])
     add(
         "eq18",
         F,
-        lambda m, f: m.YFK[f]
-        == sum(
-            p("lambda_RK", f, k)
-            * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
-            for k in K
+        lambda m, f: (
+            m.YFK[f]
+            == sum(
+                p("lambda_RK", f, k)
+                * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
+                for k in K
+            )
         ),
     )
     add("eq19", F, lambda m, f: m.YFTR[f] == sum(m.TR[f, ag] for ag in AG))
@@ -170,12 +177,14 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq23",
         None,
-        lambda m: sum(
-            p("lambda_RK", "gvt", k)
-            * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
-            for k in K
-        )
-        == m.YGK,
+        lambda m: (
+            sum(
+                p("lambda_RK", "gvt", k)
+                * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
+                for k in K
+            )
+            == m.YGK
+        ),
     )
     add("eq24", None, lambda m: sum(m.TDH[h] for h in H) == m.TDHT)
     add("eq25", None, lambda m: sum(m.TDF[f] for f in F) == m.TDFT)
@@ -191,14 +200,16 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq35",
         H,
-        lambda m, h: m.TDH[h]
-        == m.PIXCON ** p("eta") * p("ttdh0", h) + p("ttdh1", h) * m.YH[h],
+        lambda m, h: (
+            m.TDH[h] == m.PIXCON ** p("eta") * p("ttdh0", h) + p("ttdh1", h) * m.YH[h]
+        ),
     )
     add(
         "eq36",
         F,
-        lambda m, f: m.TDF[f]
-        == m.PIXCON ** p("eta") * p("ttdf0", f) + p("ttdf1", f) * m.YFK[f],
+        lambda m, f: (
+            m.TDF[f] == m.PIXCON ** p("eta") * p("ttdf0", f) + p("ttdf1", f) * m.YFK[f]
+        ),
     )
     add(
         "eq37",
@@ -227,10 +238,12 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq42",
         EXDact,
-        lambda m, i: m.TIX[i]
-        == p("ttix", i)
-        * (m.PE[i] + sum(m.PC[ij] * p("tmrg_X", ij, i) for ij in I))
-        * m.EXD[i],
+        lambda m, i: (
+            m.TIX[i]
+            == p("ttix", i)
+            * (m.PE[i] + sum(m.PC[ij] * p("tmrg_X", ij, i) for ij in I))
+            * m.EXD[i]
+        ),
     )
     add(
         "eq43", None, lambda m: m.YG - sum(m.TR[ag, "gvt"] for ag in AGNG) - m.G == m.SG
@@ -240,22 +253,26 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq44",
         None,
-        lambda m: sum(m.e * p("PWM", i) * m.IM[i] for i in IMact)
-        + sum(
-            p("lambda_RK", "row", k)
-            * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
-            for k in K
-        )
-        + sum(m.TR["row", ag] for ag in AGD)
-        == m.YROW,
+        lambda m: (
+            sum(m.e * p("PWM", i) * m.IM[i] for i in IMact)
+            + sum(
+                p("lambda_RK", "row", k)
+                * sum(m.R[k, j] * m.KD[k, j] for j in J if (k, j) in KDact)
+                for k in K
+            )
+            + sum(m.TR["row", ag] for ag in AGD)
+            == m.YROW
+        ),
     )
     add(
         "eq45",
         None,
-        lambda m: m.YROW
-        - sum(m.PE_FOB[i] * m.EXD[i] for i in EXDact)
-        - sum(m.TR[ag, "row"] for ag in AGD)
-        == m.SROW,
+        lambda m: (
+            m.YROW
+            - sum(m.PE_FOB[i] * m.EXD[i] for i in EXDact)
+            - sum(m.TR[ag, "row"] for ag in AGD)
+            == m.SROW
+        ),
     )
     add("eq46", None, lambda m: m.SROW == -m.CAB)
 
@@ -268,8 +285,9 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq48",
         H,
-        lambda m, h: m.TR["gvt", h]
-        == m.PIXCON ** p("eta") * p("tr0", h) + p("tr1", h) * m.YH[h],
+        lambda m, h: (
+            m.TR["gvt", h] == m.PIXCON ** p("eta") * p("tr0", h) + p("tr1", h) * m.YH[h]
+        ),
     )
     add(
         "eq49",
@@ -291,9 +309,12 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq52",
         [(i, h) for i in I for h in H],
-        lambda m, i, h: m.PC[i] * m.C[i, h]
-        == m.PC[i] * m.CMIN[i, h]
-        + p("gamma_LES", i, h) * (m.CTH[h] - sum(m.PC[ij] * m.CMIN[ij, h] for ij in I)),
+        lambda m, i, h: (
+            m.PC[i] * m.C[i, h]
+            == m.PC[i] * m.CMIN[i, h]
+            + p("gamma_LES", i, h)
+            * (m.CTH[h] - sum(m.PC[ij] * m.CMIN[ij, h] for ij in I))
+        ),
     )
     add("eq53", None, lambda m: m.IT - sum(m.PC[i] * m.VSTK[i] for i in I) == m.GFCF)
     add("eq54", I, lambda m, i: m.PC[i] * m.INV[i] == p("gamma_INV", i) * m.GFCF)
@@ -302,12 +323,14 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq57",
         I,
-        lambda m, i: m.MRGN[i]
-        == sum(
-            p("tmrg", i, ij) * (m.DD[ij] if ij in DDact else 0.0)
-            + p("tmrg", i, ij) * (m.IM[ij] if ij in IMact else 0.0)
-            + p("tmrg_X", i, ij) * (m.EXD[ij] if ij in EXDact else 0.0)
-            for ij in I
+        lambda m, i: (
+            m.MRGN[i]
+            == sum(
+                p("tmrg", i, ij) * (m.DD[ij] if ij in DDact else 0.0)
+                + p("tmrg", i, ij) * (m.IM[ij] if ij in IMact else 0.0)
+                + p("tmrg_X", i, ij) * (m.EXD[ij] if ij in EXDact else 0.0)
+                for ij in I
+            )
         ),
     )
 
@@ -358,8 +381,10 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq62",
         EXDact,
-        lambda m, i: m.EXD[i]
-        == p("EXDO", i) * (m.e * p("PWX", i) / m.PE_FOB[i]) ** p("sigma_XD"),
+        lambda m, i: (
+            m.EXD[i]
+            == p("EXDO", i) * (m.e * p("PWX", i) / m.PE_FOB[i]) ** p("sigma_XD")
+        ),
     )
 
     def eq63(m, i):
@@ -429,26 +454,32 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq76",
         EXDact,
-        lambda m, i: m.PE[i]
-        == m.PE_FOB[i] / (1 + p("ttix", i))
-        - sum(m.PC[ij] * p("tmrg_X", ij, i) for ij in I),
+        lambda m, i: (
+            m.PE[i]
+            == m.PE_FOB[i] / (1 + p("ttix", i))
+            - sum(m.PC[ij] * p("tmrg_X", ij, i) for ij in I)
+        ),
     )
     add(
         "eq77",
         DDact,
-        lambda m, i: m.PD[i]
-        == (m.PL[i] + sum(m.PC[ij] * p("tmrg", ij, i) for ij in I))
-        * (1 + p("ttic", i)),
+        lambda m, i: (
+            m.PD[i]
+            == (m.PL[i] + sum(m.PC[ij] * p("tmrg", ij, i) for ij in I))
+            * (1 + p("ttic", i))
+        ),
     )
     add(
         "eq78",
         IMact,
-        lambda m, i: m.PM[i]
-        == (
-            (1 + p("ttim", i)) * m.e * p("PWM", i)
-            + sum(m.PC[ij] * p("tmrg", ij, i) for ij in I)
-        )
-        * (1 + p("ttic", i)),
+        lambda m, i: (
+            m.PM[i]
+            == (
+                (1 + p("ttim", i)) * m.e * p("PWM", i)
+                + sum(m.PC[ij] * p("tmrg", ij, i) for ij in I)
+            )
+            * (1 + p("ttic", i))
+        ),
     )
 
     def eq79(m, i):
@@ -483,8 +514,10 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq81",
         None,
-        lambda m: m.PIXCON * sum(p("PCO", i) * sum(p("CO", i, h) for h in H) for i in I)
-        == sum(m.PC[i] * sum(p("CO", i, h) for h in H) for i in I),
+        lambda m: (
+            m.PIXCON * sum(p("PCO", i) * sum(p("CO", i, h) for h in H) for i in I)
+            == sum(m.PC[i] * sum(p("CO", i, h) for h in H) for i in I)
+        ),
     )
 
     from pyomo.environ import exp, log
@@ -492,14 +525,18 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq82",
         None,
-        lambda m: exp(sum(p("gamma_INV", i) * log(m.PC[i] / p("PCO", i)) for i in I))
-        == m.PIXINV,
+        lambda m: (
+            exp(sum(p("gamma_INV", i) * log(m.PC[i] / p("PCO", i)) for i in I))
+            == m.PIXINV
+        ),
     )
     add(
         "eq83",
         None,
-        lambda m: exp(sum(p("gamma_GVT", i) * log(m.PC[i] / p("PCO", i)) for i in I))
-        == m.PIXGVT,
+        lambda m: (
+            exp(sum(p("gamma_GVT", i) * log(m.PC[i] / p("PCO", i)) for i in I))
+            == m.PIXGVT
+        ),
     )
 
     # ---------------- EQUILIBRIUM (EQ84-EQ89, WALRAS) ----------------
@@ -508,19 +545,22 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq87",
         None,
-        lambda m: sum(m.SH[h] for h in H) + sum(m.SF[f] for f in F) + m.SG + m.SROW
-        == m.IT,
+        lambda m: (
+            sum(m.SH[h] for h in H) + sum(m.SF[f] for f in F) + m.SG + m.SROW == m.IT
+        ),
     )
     add(
         "eq84",
         I1,
-        lambda m, i: m.Q[i]
-        == sum(m.C[i, h] for h in H)
-        + m.CG[i]
-        + m.INV[i]
-        + m.VSTK[i]
-        + m.DIT[i]
-        + m.MRGN[i],
+        lambda m, i: (
+            m.Q[i]
+            == sum(m.C[i, h] for h in H)
+            + m.CG[i]
+            + m.INV[i]
+            + m.VSTK[i]
+            + m.DIT[i]
+            + m.MRGN[i]
+        ),
     )
     add(
         "eq88",
@@ -536,14 +576,16 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "walras",
         None,
-        lambda m: m.Q[wi]
-        - sum(m.C[wi, h] for h in H)
-        - m.CG[wi]
-        - m.INV[wi]
-        - m.VSTK[wi]
-        - m.DIT[wi]
-        - m.MRGN[wi]
-        == m.LEON,
+        lambda m: (
+            m.Q[wi]
+            - sum(m.C[wi, h] for h in H)
+            - m.CG[wi]
+            - m.INV[wi]
+            - m.VSTK[wi]
+            - m.DIT[wi]
+            - m.MRGN[wi]
+            == m.LEON
+        ),
     )
 
     # ---------------- GDP DEFINITIONS (EQ90-EQ98) ----------------
@@ -552,22 +594,26 @@ def attach_all_blocks(m, S, P, idx, variant) -> int:
     add(
         "eq92",
         None,
-        lambda m: sum(m.W[l] * m.LD[l, j] for (l, j) in LDact)
-        + sum(m.R[k, j] * m.KD[k, j] for (k, j) in KDact)
-        + m.TPRODN
-        + m.TPRCTS
-        == m.GDP_IB,
+        lambda m: (
+            sum(m.W[l] * m.LD[l, j] for (l, j) in LDact)
+            + sum(m.R[k, j] * m.KD[k, j] for (k, j) in KDact)
+            + m.TPRODN
+            + m.TPRCTS
+            == m.GDP_IB
+        ),
     )
     add(
         "eq93",
         None,
-        lambda m: sum(
-            m.PC[i] * (sum(m.C[i, h] for h in H) + m.CG[i] + m.INV[i] + m.VSTK[i])
-            for i in I
-        )
-        + sum(m.PE_FOB[i] * m.EXD[i] for i in EXDact)
-        - sum(p("PWM", i) * m.e * m.IM[i] for i in IMact)
-        == m.GDP_FD,
+        lambda m: (
+            sum(
+                m.PC[i] * (sum(m.C[i, h] for h in H) + m.CG[i] + m.INV[i] + m.VSTK[i])
+                for i in I
+            )
+            + sum(m.PE_FOB[i] * m.EXD[i] for i in EXDact)
+            - sum(p("PWM", i) * m.e * m.IM[i] for i in IMact)
+            == m.GDP_FD
+        ),
     )
     add("eq94", H, lambda m, h: m.CTH_REAL[h] == m.CTH[h] / m.PIXCON)
     add("eq95", None, lambda m: m.G_REAL == m.G / m.PIXGVT)
