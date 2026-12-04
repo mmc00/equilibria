@@ -12,7 +12,7 @@ References, loaded only when a step points at them:
 [a shock that does not converge](references/shock-nonconvergence.md),
 [traps seen in the MANAGE port](references/traps.md).
 
-Rules that hold in every step: never loosen a tolerance, a floor or an exclusion (the owner sets them after you measure); never run GAMS without the owner's prior OK, and then only in a scratch copy of the model with `scripts/dev/write_source.py` recording the run; reuse shared blocks first (ADR-0001, 0003, 0004, 0005, 0006); no `git push`.
+Rules that hold in every step: never loosen a tolerance, a floor or an exclusion (the owner sets them after you measure); never run GAMS without the owner's prior OK, and then only in a scratch copy of the model with `scripts/dev/write_source.py` recording the run; reuse shared blocks first (ADR-0001, 0003, 0004, 0005, 0006); no `git push`. A Pyomo run stops at 3 minutes (ADR-0014): debug on Pyomo with the small datasets, and measure a large one only on JAX after the handoff to `port-to-jax`.
 
 ## Steps
 
@@ -52,7 +52,7 @@ Rules that hold in every step: never loosen a tolerance, a floor or an exclusion
    ```
    Check: free cells read by rows equal CONVERT's columns, rows equal columns, and every row equals GAMS's own at the start point. Plan the `PENDING` entry in `core/door.py` for the template now (`references/traps.md`).
 
-7. First solve, with a hard stop. Measure build time, memory and size without solving, then stop and give the owner the numbers; solve only with their OK on time and memory, once.
+7. First solve, with a hard stop. Measure build time, memory and size without solving, then stop and give the owner the numbers; solve only with their OK on time and memory, once. A Pyomo run past 3 minutes stops with `PyomoTimeCapExceeded` (ADR-0014): solve the smallest dataset here, never a large one.
    ```bash
    uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/manage/test_manage_gams_parity.py
    ```
@@ -103,6 +103,7 @@ Rules that hold in every step: never loosen a tolerance, a floor or an exclusion
 | `test_data_tree` or a test collection fails on a new file | A scratch script wrote into a recorded result folder, or a test basename already exists under `tests/`. Remove the stray file; prefix the new test with the model name. |
 | `check-doors` rejects the template at commit | A `ModelTemplate` needs a door or a `PENDING` entry in `core/door.py` plus the list in `tests/core/test_door_contract.py`. Add both with the ticket. |
 | `--refresh-files` removes lines from the CI lists | It drops files that skip locally. `git checkout` the lists and add your files by hand, sorted. |
+| `PyomoTimeCapExceeded: The Pyomo run passed its time cap` | A large dataset on Pyomo (ADR-0014). Debug on a small dataset; measure the large one on JAX after the handoff (`port-to-jax`). Set `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` only for an exception the owner approved; never raise `EQUILIBRIA_PYOMO_MAX_MINUTES` to make a run pass. |
 | `spec_tools.py check-pr` prints nothing | It diffs `base...HEAD`; uncommitted work has no diff. Commit, then run it. |
 
 ## Claude Code tips

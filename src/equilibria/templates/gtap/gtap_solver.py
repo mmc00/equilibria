@@ -29,6 +29,7 @@ except ImportError:
     PYOMO_AVAILABLE = False
 
 from equilibria.solver import pyomo_results
+from equilibria.solver.capped import capped_solve
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 from equilibria.templates.gtap.gtap_parameters import GTAPParameters
 
@@ -1155,8 +1156,12 @@ class GTAPSolver:
 
         # Solve
         try:
-            results = solver.solve(
+            # Under the Pyomo time cap (ADR-0014): PyomoTimeCapExceeded is a
+            # BaseException, so the except below does not turn it into a result.
+            results = capped_solve(
+                solver,
                 self.model,
+                what=f"GTAPSolver ({self.solver_name})",
                 tee=tee,
                 keepfiles=keepfiles,
                 symbolic_solver_labels=True,

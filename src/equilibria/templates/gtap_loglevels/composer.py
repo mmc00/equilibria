@@ -21,6 +21,7 @@ from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.gtap_loglevels import GTAP_LOGLEVELS_BLOCK_ORDER
 from equilibria.core.sets import Set as ESet
 from equilibria.model import Model
+from equilibria.solver.capped import capped_solve
 from equilibria.templates.gtap.gtap_block_model import (
     _mk_unit,
     _set_elems,
@@ -79,6 +80,8 @@ def solve(
 ) -> dict[str, Any]:
     """Build + solve the base log-levels model with IPOPT."""
     pm = build_loglevels_model(params, sets, closure, residual_region)
-    res = _ipopt().solve(pm, tee=tee, load_solutions=True)
+    res = capped_solve(
+        _ipopt(), pm, what="gtap_loglevels IPOPT", tee=tee, load_solutions=True
+    )
     tc = str(res.solver.termination_condition)
     return {"status": tc, "ok": tc in ("optimal", "locallyOptimal"), "model": pm}

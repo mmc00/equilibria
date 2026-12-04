@@ -4503,5 +4503,20 @@
  "tests/templates/gtap6/test_gtap6_cmf.py::test_shock_on_endogenous_cell_raises": 0.05,
  "tests/templates/gtap6/test_gtap6_cmf.py::test_swap_backwards_raises": 0.060000000000000005,
  "tests/templates/gtap6/test_gtap6_cmf.py::test_run_cmf[endow-std-gtap6_3x3]": 0.04,
- "tests/templates/gtap6/test_gtap6_cmf.py::test_tablo_domains": 0.02
+ "tests/templates/gtap6/test_gtap6_cmf.py::test_tablo_domains": 0.02,
+ "tests/family/test_flat_index_seed.py::test_seeded_positions_are_the_computed_ones": 2.29,
+ "tests/family/test_writeback_plan.py::test_plan_from_ids_is_the_plan_from_names": 0.42,
+ "tests/family/test_scaffold_cache.py::test_period_tables_of_another_backend_stay_in_memory": 0.29,
+ "tests/family/test_scaffold_cache.py::test_incidence_pattern_is_read_from_the_store": 0.24,
+ "tests/family/test_scaffold_cache.py::test_second_run_reads_masks_and_index_from_disk": 0.24,
+ "tests/family/test_scaffold_cache.py::test_a_scaffold_for_other_keys_is_rebuilt": 0.22,
+ "tests/family/test_scaffold_cache.py::test_period_tables_are_read_from_disk_on_a_second_run": 0.21,
+ "tests/family/test_scaffold_cache.py::test_no_cache_folder_builds_in_memory": 0.08,
+ "tests/family/test_row_leaves.py::test_row_leaves_are_the_leaves_of_each_record[backend]": 0.11,
+ "tests/family/test_row_leaves.py::test_row_leaves_are_the_leaves_of_each_record[cross]": 0.01,
+ "tests/family/test_row_leaves.py::test_shock_reads_the_saved_leaves": 0.03,
+ "tests/family/test_row_leaves.py::test_saved_and_loaded_without_walking_the_trees[backend]": 0.03,
+ "tests/family/test_row_leaves.py::test_saved_and_loaded_without_walking_the_trees[cross]": 0.01,
+ "tests/family/test_row_leaves.py::test_cross_pattern_from_the_saved_leaves": 0.01,
+ "tests/family/test_row_leaves.py::test_leaf_table_from_the_saved_leaves_gives_the_same_fscale": 0.01
 }

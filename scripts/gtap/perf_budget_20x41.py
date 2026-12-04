@@ -47,6 +47,10 @@ NEWTON_MUMPS = {
     "EQUILIBRIA_GTAP_TR_RELTOL": "1e-6",
     "EQUILIBRIA_SEED_CACHE_DISABLE": "1",
     "GTAP_GATES_SKIP": "1",
+    # An approved exception to the 3-minute Pyomo cap (ADR-0014): this benchmark
+    # measures the Pyomo route of the paper figures on 20x41 (8-12 min), so the run
+    # must finish. A run on JAX (backend="family") is never capped.
+    "EQUILIBRIA_ALLOW_LARGE_PYOMO": "1",
 }
 
 _HIJO = """

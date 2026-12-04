@@ -31,6 +31,49 @@ def row_leaves(res: Any) -> set[tuple[str, int]]:
     return out
 
 
+class RowLeaves:
+    """``row_leaves`` of every record of a recording (family order, record order) as
+    arrays: row ``k`` reads the cells ``(vars[code[i]], flat[i])`` for ``i`` in
+    ``indptr[k]:indptr[k + 1]``, each once, sorted. ``fam_off[family]`` is the row of
+    the family's first record. Walking the trees once per recording, it is saved with
+    the records (``FamilyBackend.row_leaves``)."""
+
+    def __init__(self, records: Mapping[str, list]) -> None:
+        self.vars: list[str] = []
+        code_of: dict[str, int] = {}
+        self.fam_off: dict[str, int] = {}
+        counts: list[int] = []
+        codes: list[int] = []
+        flats: list[int] = []
+        for fam, recs in records.items():
+            self.fam_off[fam] = len(counts)
+            for _, res in recs:
+                leaves = sorted(
+                    (code_of.setdefault(v, len(code_of)), flat)
+                    for v, flat in row_leaves(res)
+                )
+                counts.append(len(leaves))
+                for c, f in leaves:
+                    codes.append(c)
+                    flats.append(f)
+        self.vars = list(code_of)
+        self.n_rows = len(counts)
+        self.indptr = np.zeros(self.n_rows + 1, dtype=np.int64)
+        np.cumsum(np.asarray(counts, dtype=np.int64), out=self.indptr[1:])
+        self.code = np.asarray(codes, dtype=np.int64)
+        self.flat = np.asarray(flats, dtype=np.int64)
+
+    def leaves(self, k: int) -> set[tuple[str, int]]:
+        """``row_leaves`` of row ``k``."""
+        lo, hi = int(self.indptr[k]), int(self.indptr[k + 1])
+        return {
+            (self.vars[c], f)
+            for c, f in zip(
+                self.code[lo:hi].tolist(), self.flat[lo:hi].tolist(), strict=True
+            )
+        }
+
+
 def row_name(family: str, idx: tuple) -> str:
     lab = ",".join(str(i) for i in idx)
     return f"{family}[{lab}]" if lab != "" else family
@@ -72,24 +115,21 @@ class LeafTable:
     variables' dense arrays in ``var_order``. Built once per recording; :meth:`fscale`
     is then ``record_fscale`` of every row as array operations."""
 
-    def __init__(self, records: Mapping[str, list], sizes: Mapping[str, int]) -> None:
+    def __init__(
+        self, records: Mapping[str, list] | RowLeaves, sizes: Mapping[str, int]
+    ) -> None:
         self.var_order = list(sizes)
         self.sizes = dict(sizes)
         off, o = {}, 0
         for v in self.var_order:
             off[v] = o
             o += int(sizes[v])
-        pos: list[int] = []
-        counts: list[int] = []
-        for recs in records.values():
-            for _, res in recs:
-                leaves = row_leaves(res)
-                counts.append(len(leaves))
-                pos.extend(off[v] + flat for v, flat in leaves)
-        self.n_rows = len(counts)
-        self.pos = np.asarray(pos, dtype=np.int64)
+        leaves = records if isinstance(records, RowLeaves) else RowLeaves(records)
+        var_off = np.array([off[v] for v in leaves.vars], dtype=np.int64)
+        self.n_rows = leaves.n_rows
+        self.pos = var_off[leaves.code] + leaves.flat
         self.owner = np.repeat(
-            np.arange(self.n_rows, dtype=np.int64), np.asarray(counts, dtype=np.int64)
+            np.arange(self.n_rows, dtype=np.int64), np.diff(leaves.indptr)
         )
 
     def fscale(
@@ -114,15 +154,18 @@ _LEAF_TABLES_KEPT = 4
 
 
 def leaf_table(
-    records: Mapping[str, list], values: Mapping[str, np.ndarray]
+    records: Mapping[str, list],
+    values: Mapping[str, np.ndarray],
+    leaves: RowLeaves | None = None,
 ) -> LeafTable:
     """The :class:`LeafTable` of ``records`` over the variables (and their sizes) of
-    ``values``, kept for the recordings used last (the recordings live for the run)."""
+    ``values``, kept for the recordings used last (the recordings live for the run).
+    ``leaves``: the recording's :class:`RowLeaves` when it has them (no tree walk)."""
     sizes = tuple((v, int(np.asarray(a).size)) for v, a in values.items())
     for rec, sz, table in _LEAF_TABLES:
         if rec is records and sz == sizes:
             return table
-    table = LeafTable(records, dict(sizes))
+    table = LeafTable(records if leaves is None else leaves, dict(sizes))
     _LEAF_TABLES.append((records, sizes, table))
     del _LEAF_TABLES[:-_LEAF_TABLES_KEPT]
     return table

@@ -21,6 +21,8 @@ from typing import Any, cast
 
 import numpy as np
 
+from equilibria.core import time_cap
+
 
 @dataclass
 class NewtonResult:
@@ -238,6 +240,9 @@ def newton_tr(
     _tr_cfg: dict = {}  # GMIN / ICNTL actually used
     _tr_factor_failures = 0  # MUMPS analyses/factorizations that raised
     for _k_tr in range(_maxit_tr):
+        # The Pyomo time cap (ADR-0014), once per step: a no-op on the family
+        # backend, where no clock is open.
+        time_cap.check(f"newton_tr step {_k_tr}")
         _rinf_tr = float(np.linalg.norm(_F_tr, np.inf))
         _tr_trace.append(
             (

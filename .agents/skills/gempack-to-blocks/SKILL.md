@@ -21,6 +21,7 @@ References, loaded only when a step points at them:
 - **No circular tests**: closure cells, shock cells and reader output are typed by hand from the Command file and the HAR, never built by the code under test.
 - **No "done"** without a run at a clean commit with its SHA (`git rev-parse --short HEAD`), over every closure and every shock, not the baseline alone.
 - **Prove a fix with the test that failed**, scoped (`uv run pytest tests/templates/horridge_simple/test_cmf.py`), plus the fast files of its group. The whole template folder takes about 15 minutes (the d050 and d100 parity files are not marked `slow`; d100 alone is about 11): run it once, in step 10, in the foreground, never to check a one-line fix.
+- **Pyomo runs stay under 3 minutes** (ADR-0014): debug on Pyomo with the small datasets; measure a large dataset only on JAX, after the handoff to `port-to-jax`. Past 3 minutes a Pyomo run stops with `PyomoTimeCapExceeded`.
 - Never run GEMPACK (TABLO, GEMSIM, sltoht) without the owner's prior OK; a missing run means stop and ask. Reuse shared blocks first (ADR-0001, 0003 to 0006). No `git push`.
 
 ## Steps
@@ -63,7 +64,7 @@ References, loaded only when a step points at them:
    ```
    Check: `check` starts feasible and takes no Newton step, a shock moves only the shock period, and a shock on an endogenous cell, a no-op shock and a shock on a post-solve variable raise.
 
-7. **Measure, no tolerance.** Run every run on every dataset, one large run at a time, under the owner's caps on time and memory; never two large datasets in parallel on the Mac. Compare against our own solved `check` period, not the raw data. Exclude cells by their base (data) level only, and count them.
+7. **Measure, no tolerance.** Run every run on every dataset, one large run at a time, under the owner's caps on time and memory; never two large datasets in parallel on the Mac. A dataset whose Pyomo run passes 3 minutes is measured on JAX after the handoff (ADR-0014), not on Pyomo. Compare against our own solved `check` period, not the raw data. Exclude cells by their base (data) level only, and count them.
    ```bash
    uv run python scripts/horridge_simple/measure_gemsim_gap.py --all --only horridge_simple --max-seconds 120 --max-rss-gb 2 --out <scratchpad>/measurement.md
    ```
@@ -111,6 +112,7 @@ References, loaded only when a step points at them:
 | CI: `ty` rejects `np.asarray(a).any(axis=1)` indexing | `.any(axis=)` is typed as a union of bool and ndarray | Wrap it: `np.asarray(np.asarray(a).any(axis=1))`. |
 | CI: the planner cannot fit the suite | A large dataset pushed the python groups past `max-groups` | Check with `plan_test_groups.py --explain`; mark the largest runs `slow` or ask the owner to raise `max-groups` in `tests.yml`. |
 | CI: a job dies with `Illegal instruction` inside jax import | A runner CPU lacks an instruction jax's wheel needs; not your change | Confirm the crash is in the import and the same job passes on `main`, then `gh run rerun <run-id> --failed` once; if it repeats on the same test, read the log as a real failure. |
+| `PyomoTimeCapExceeded: The Pyomo run passed its time cap` | A large dataset on Pyomo (ADR-0014) | Debug on a small dataset; measure the large one on JAX after the handoff (`port-to-jax`). `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` only for an exception the owner approved; never raise `EQUILIBRIA_PYOMO_MAX_MINUTES` to make a run pass. |
 | Checking a one-line fix takes over 10 minutes | The whole `tests/templates/<model>` folder was run, d050 and d100 parity included | Stop it; run the file that failed and the fast files of its group. The full folder runs once, at step 10. |
 | A test number typed from memory is wrong (GDP 474 vs 454) | A hand value is a hypothesis | Compute it once from the HAR, then type it into the test. |
 
