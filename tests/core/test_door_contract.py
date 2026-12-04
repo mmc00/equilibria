@@ -119,6 +119,7 @@ def test_find_templates_in_the_package() -> None:
     assert find_templates(package_root()) == {
         "equilibria.templates.gtap.template.GTAP",
         "equilibria.templates.horridge_simple.template.HorridgeSimple",
+        "equilibria.templates.gtap6.template.Gtap6",
         "equilibria.templates.manage.template.ManageTemplate",
         "equilibria.templates.simple_open.template.SimpleOpenEconomy",
     }

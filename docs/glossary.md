@@ -138,6 +138,25 @@ The mode in which the base starts from a point the model itself has settled to,
 rather than from the reference levels; required to match GEMPACK.
 _Avoid_: settled base, self-calibrated
 
+**Step path**:
+A shock walked in K equal step periods (`step_1 ... step_K`) after `check`,
+each solved from the previous one, so a row that needs the previous period (a
+Divisia increment) has it. GTAP 6.2 walks every shock this way.
+_Avoid_: substeps, homotopy
+
+**Richardson extrapolation**:
+Combining a K-step and a 2K-step path as `(4 X_2K - X_K) / 3`, which removes
+the trapezoid error of a Divisia chain (it falls 4x per doubling of K). GTAP
+6.2's default compares GEMSIM with the K = 2 and 4 paths combined this way.
+_Avoid_: extrapolated path, averaging
+
+**Fisher variant**:
+GTAP 6.2's end-point alternative to the step path: one solve of the shock, each
+Divisia row replaced by a Fisher index (the geometric mean of the Laspeyres and
+Paasche forms between `check` and the shock). A template flag, measured but not
+held to the parity tolerance.
+_Avoid_: one-step mode, Fisher closure
+
 ## Data
 
 **SAM**:
@@ -163,6 +182,13 @@ percent change (SIMPLE's `delB`). Its levels counterpart is compared as a
 difference between periods.
 _Avoid_: delta variable, absolute variable
 
+**(linear,change) variable**:
+A TABLO variable declared `(linear,change)` with no levels counterpart (GTAP's
+EV decomposition `CNT*`, `EV_ALT`): its result is the path sum of its
+linearised right-hand side, which a levels template takes as the trapezoid sum
+over a step path.
+_Avoid_: change variable (that is the `(change)` kind), welfare variable
+
 **Divisia index**:
 An index whose log change is the value-weighted mean of its components' log
 changes, with weights that move along the shock (SIMPLE's `xgdp`). It has no
@@ -181,6 +207,14 @@ _Avoid_: ground truth, golden file
 A test that compares a template against its oracle and fails below a fixed
 floor; the GTAP gates must pass before a push that touches GTAP.
 _Avoid_: parity test, regression test
+
+**Gragg's method**:
+The solution method GEMSIM uses here: the linearised system is integrated with
+Gragg's modified midpoint rule in N, 2N and 3N steps (written `2-4-6`,
+`8-16-24`) and the three results are extrapolated. Its
+accuracy on a cell is what a finer run (more steps) moves; a gap that moves to
+ours under a finer Gragg run is GEMSIM's, not ours.
+_Avoid_: Euler, multistep (GEMSIM's other methods)
 
 ## Specs
 

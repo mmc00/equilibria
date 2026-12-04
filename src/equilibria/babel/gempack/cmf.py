@@ -1,0 +1,189 @@
+"""GEMPACK Command files and TABLO declarations, for any levels port.
+
+A closure is the set of exogenous cells. GEMSIM builds it from the cmf in
+order: every cell of each ``exogenous`` entry (a whole variable, or the cells
+its arguments name: ``qo(ENDW_COMM,REG)``), then each ``swap A = B`` makes the
+cells of ``A`` exogenous and those of ``B`` endogenous (``A`` must be
+endogenous and ``B`` exogenous, cell for cell). ``endogenous`` lists are the
+complement and are not read. A variable's cells come from its ``Variable``
+statement in the TABLO file (``tablo_domains``), never from a typed table.
+
+A shock line is ``shock <var>[(<arg>, ...)] = [uniform] <value>;``. An argument
+is an element (any case, quoted or not, as GEMPACK) or a set name (every
+element); no arguments means every cell. As in GEMSIM, a shock on an endogenous
+cell, a cell shocked twice, and one value for several cells without
+``uniform`` are errors. The meaning of a shock (percent, change) is the
+template's.
+
+Comments: ``! ...`` to the end of the line in a cmf; ``! ... !`` (possibly over
+several lines) in a TABLO file.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from functools import cache
+from itertools import product
+from pathlib import Path
+
+Cell = tuple[str, tuple[str, ...]]  # (variable, lower case; index)
+Shocks = dict[str, dict[tuple[str, ...], float]]
+Sets = Mapping[str, tuple[str, ...]]  # TABLO set name (upper case) -> elements
+
+
+def cmf_statements(text: str) -> list[str]:
+    """The statements of a cmf: ``!`` comments to the end of the line removed,
+    split at ``;``, whitespace collapsed."""
+    lines = [ln.split("!", 1)[0] for ln in text.splitlines()]
+    return [" ".join(s.split()) for s in " ".join(lines).split(";") if s.strip()]
+
+
+def tablo_statements(text: str) -> list[str]:
+    """The statements of a TABLO file: ``! ... !`` comments (which may span
+    lines) and ``#...#`` labels removed, split at ``;``, whitespace collapsed."""
+    kept = "".join(part for k, part in enumerate(text.split("!")) if k % 2 == 0)
+    kept = re.sub(r"#[^#]*#", " ", kept)
+    return [" ".join(s.split()) for s in kept.split(";") if s.strip()]
+
+
+_ALL = re.compile(r"\(all,\w+,(\w+)(?::[^)]*)?\)", re.I)
+_QUAL = re.compile(r"^\((?!all,)[^)]*\)\s*", re.I)
+
+
+@cache
+def tablo_domains(tab: Path) -> dict[str, tuple[str, ...]]:
+    """``{variable (lower case): its sets (upper case)}`` from every
+    ``Variable`` statement of a TABLO file, qualifiers such as ``(change)`` or
+    ``(orig_level=VOM)`` skipped."""
+    out: dict[str, tuple[str, ...]] = {}
+    for st in tablo_statements(Path(tab).read_text(errors="replace")):
+        if not re.match(r"variable\b", st, re.I):
+            continue
+        rest = st[len("variable") :].strip()
+        while _QUAL.match(rest):
+            rest = _QUAL.sub("", rest, count=1)
+        sets = tuple(s.upper() for s in _ALL.findall(rest))
+        name = re.sub(r"^(\s*\(all,[^)]*\))*", "", rest, flags=re.I).strip()
+        m = re.match(r"(\w+)", name)
+        if m is None:
+            raise ValueError(f"{tab}: cannot read the variable statement {st!r}")
+        out[m.group(1).lower()] = sets
+    return out
+
+
+def cells(
+    var: str,
+    args: list[str],
+    sets: Sets,
+    domains: Mapping[str, tuple[str, ...]],
+    what: str = "cmf",
+) -> list[tuple[str, ...]]:
+    """The cells ``var(args)`` names: an element (any case), a set name (every
+    element of it, which must lie in the domain) or, with no arguments, every
+    cell of the variable."""
+    if var not in domains:
+        raise ValueError(f"{what}: {var} is not a variable of the TABLO file")
+    domain = domains[var]
+    if not args:
+        return list(product(*(sets[s] for s in domain)))
+    if len(args) != len(domain):
+        raise ValueError(f"{what}: {var} has {len(args)} arguments for {domain}")
+    choices = []
+    for arg, dom in zip(args, domain, strict=True):
+        arg = arg.strip().strip('"')
+        if arg.upper() in sets:
+            if set(sets[arg.upper()]) - set(sets[dom]):
+                raise ValueError(f"{what}: {var}: set {arg} is not in {dom}")
+            choices.append(sets[arg.upper()])
+            continue
+        match = [e for e in sets[dom] if e.lower() == arg.lower()]
+        if not match:
+            raise ValueError(f"{what}: {var}: no element {arg!r} in {dom}")
+        choices.append((match[0],))
+    return list(product(*choices))
+
+
+_REF = re.compile(r"^(\w+)\s*(?:\((.*)\))?$")
+_SHOCK = re.compile(
+    r"^shock\s+(\w+)\s*(?:\((.*?)\))?\s*=\s*(uniform\s+)?([-+]?[\d.eE+-]+)$", re.I
+)
+
+
+def _ref_cells(
+    ref: str, sets: Sets, domains: Mapping[str, tuple[str, ...]], what: str
+) -> list[Cell]:
+    m = _REF.match(ref.strip())
+    if m is None:
+        raise ValueError(f"{what}: cannot read {ref!r}")
+    var, args = m.group(1).lower(), m.group(2)
+    arglist = [a for a in (args or "").split(",") if a.strip()]
+    return [(var, c) for c in cells(var, arglist, sets, domains, what)]
+
+
+def _entries(body: str) -> list[str]:
+    """The entries of an ``exogenous`` list: names, each with its optional
+    ``(...)`` arguments (which may hold spaces)."""
+    return re.findall(r"\w+\s*(?:\([^)]*\))?", body)
+
+
+@dataclass(frozen=True)
+class CmfRun:
+    exogenous: frozenset[Cell]  # every exogenous cell, after the swaps
+    names: frozenset[str]  # the entries of the exogenous list, lower case
+    swaps: tuple[tuple[tuple[Cell, ...], tuple[Cell, ...]], ...]  # (A, B)
+    shocks: Shocks  # {var: {cell: value}}
+
+
+def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> CmfRun:
+    """The closure and the shocks of a GEMSIM Command file."""
+    exogenous: set[Cell] = set()
+    names: set[str] = set()
+    swaps: list[tuple[tuple[Cell, ...], tuple[Cell, ...]]] = []
+    shocks: Shocks = {}
+    for st in cmf_statements(Path(path).read_text(errors="replace")):
+        low = st.lower()
+        what = f"{path}: {st[:80]!r}"
+        if low.startswith("exogenous "):
+            for ref in _entries(st[len("exogenous ") :]):
+                names.add(ref.replace(" ", "").lower())
+                exogenous.update(_ref_cells(ref, sets, domains, what))
+        elif low.startswith("swap "):
+            left, right = st[5:].split("=")
+            new_exo = _ref_cells(left, sets, domains, what)
+            new_endo = _ref_cells(right, sets, domains, what)
+            if len(new_exo) != len(new_endo):
+                raise ValueError(f"{what}: {len(new_exo)} cells for {len(new_endo)}")
+            clash = [c for c in new_exo if c in exogenous]
+            if clash:
+                raise ValueError(f"{what}: {clash[0]} is already exogenous")
+            stray = [c for c in new_endo if c not in exogenous]
+            if stray:
+                raise ValueError(f"{what}: {stray[0]} is not exogenous")
+            exogenous.difference_update(new_endo)
+            exogenous.update(new_exo)
+            swaps.append((tuple(new_exo), tuple(new_endo)))
+        elif low.startswith("shock "):
+            m = _SHOCK.match(st)
+            if m is None:
+                raise ValueError(f"{what}: cannot read the shock")
+            var, args, uniform, value = m.groups()
+            ref = f"{var}({args})" if args else var
+            targets = _ref_cells(ref, sets, domains, what)
+            if len(targets) > 1 and not uniform:
+                raise ValueError(
+                    f"{what}: one value for {len(targets)} cells needs `uniform`"
+                )
+            for cell in targets:
+                if cell not in exogenous:
+                    raise ValueError(f"{what}: {cell} is endogenous")
+                if cell[1] in shocks.get(cell[0], {}):
+                    raise ValueError(f"{what}: {cell} is shocked twice")
+                shocks.setdefault(cell[0], {})[cell[1]] = float(value)
+    return CmfRun(
+        exogenous=frozenset(exogenous),
+        names=frozenset(names),
+        swaps=tuple(swaps),
+        shocks=shocks,
+    )

@@ -63,6 +63,10 @@ component_management:
     name: templates/horridge_simple
     paths:
     - ^src/equilibria/templates/horridge_simple/
+  - component_id: templates_gtap6
+    name: templates/gtap6
+    paths:
+    - ^src/equilibria/templates/gtap6/
   - component_id: templates_simple_open
     name: templates/simple_open
     paths:

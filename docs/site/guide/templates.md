@@ -12,6 +12,7 @@ implementation.
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
+| `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -134,3 +135,43 @@ TABLO solution in three runs (the emulator's evidence), where the template's are
 within 6.8e-8. The measured gaps are in
 `specs/templates/horridge_simple/changes/archive/2026-12-01-simple-levels-template/measurement.md`.
 SIMPLE has no public door yet (ADR-0012): it has no closure class.
+
+## GTAP 6.2 (`gtap6`)
+
+Purdue's GTAP 6.2 (`data/gtap6/gempack_purdue62/gtap.tab`, 210 linearised TABLO
+equations), ported to levels: every base price is 1, the trees (production,
+Armington, bilateral imports, government, margins) are `CESTree`s over
+flattened compound sets, the household is `CDEDemand`, and the regional
+household, the global bank, the trade margins and the price wedges are
+model-specific blocks. The closure (std, or unemp with a fixed real wage in
+EU_28) and the shock come from each run's GEMSIM command file. The datasets
+with GEMSIM runs are `gtap6_3x3`, `gtap6_10x7` and `gtap6_20x41` (5 shocks x 2
+closures each).
+
+<!-- fragmento -->
+```python
+from equilibria.templates.gtap6.data import load_gtap6
+from equilibria.templates.gtap6.parity import compare_run, richardson_run
+
+ours, values = richardson_run("gtap6_3x3", "tariff_std")  # K = 2 and 4 steps
+gaps = compare_run(ours, load_gtap6("gtap6_3x3"), "gtap6_3x3", "tariff_std", values=values)
+gaps.over_tolerance()  # [] when every cell is within the tolerance
+```
+
+Three of GTAP's rows are Divisia indices with no levels form (the numeraire
+`pfactwld`, `ppriv` inside the unemp real wage, `psave`): the shock is walked
+in K step periods, each of those rows a Tornqvist increment from the previous
+period, and two paths (K = 2 and 4) are combined by Richardson extrapolation.
+The Divisia report indices and the welfare decomposition are post-steps over
+the same path. Each run is compared cell by cell with GEMSIM's `sl4dump.har`
+(all 234 variables) and `updated.har`: every percent and Divisia cell within
+1e-4 points, every updated value within 1e-5 relative (the HAR is float32).
+In `gtap6_20x41` the tariff runs compare against GEMSIM at Gragg 20-40-60,
+because 2-4-6 is up to 2e-3 points off its own finer run in tiny cells (ours
+matches the finer run), and VIWS is compared against VXWD + margins, because
+the HAR breaks that identity (61 cells by more than 1e-5). `(change)` and `(linear,change)` variables are compared but have no
+bound yet. A 20x41 run takes about 14 minutes and 9 GB on Pyomo, past the
+3-minute cap (ADR-0014), so 20x41 is tested on JAX only.
+The measurement and the evidence are in
+`specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
+GTAP 6.2 has no public door yet (ADR-0012): it has no closure class.
