@@ -120,6 +120,7 @@ class GTAP:
 
         from equilibria.family import run_setup as fd
         from equilibria.family.gtap_periods import GTAPFamilyPeriodModel
+        from equilibria.family.phases import phase
         from equilibria.solver.gc_tuning import (
             _gc_family_scope,
             _gc_freeze_from_env,
@@ -141,20 +142,23 @@ class GTAP:
         rr = self.residual_region or list(self.params.sets.r)[-1]
         # as the old family driver: the load and the settle under one GC setup; the
         # loaded records frozen as soon as they are in
+        # the phases keep what their inner phases leave untimed (``family.phases``)
         with _gc_family_scope():
-            run, mp = fd.prepare_run(
-                self.params,
-                self.closure,
-                rr,
-                cache_root=self.cache_root,
-                jax_cache=self.jax_cache,
-                freeze=_gc_freeze_from_env(),
-                ref_gdx=self.ref_gdx,
-                newton_tol=self.newton_tol,
-            )
-            _gc_freeze_now(_gc_freeze_from_env())
+            with phase("prepare_run"):
+                run, mp = fd.prepare_run(
+                    self.params,
+                    self.closure,
+                    rr,
+                    cache_root=self.cache_root,
+                    jax_cache=self.jax_cache,
+                    freeze=_gc_freeze_from_env(),
+                    ref_gdx=self.ref_gdx,
+                    newton_tol=self.newton_tol,
+                )
+                _gc_freeze_now(_gc_freeze_from_env())
             if self.base_calibrated:
-                settled = self._settle_family(run, mp)
+                with phase("settle"):
+                    settled = self._settle_family(run, mp)
                 mp = dataclasses.replace(mp, settled_seed=settled, base_calibrated=True)
         self._family_run = run
         return GTAPFamilyPeriodModel(run, mp)
