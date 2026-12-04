@@ -14,7 +14,7 @@ in the HAR's units, ``calibration.SCALE`` undone). Every TABLO variable of
 - ``chg``: a ``(change)`` variable with an exact end-point form
   (``del_taxr*``, ``DTBAL*``, ``EV``): ``L_K - L_0``;
 - ``lin``: a ``(linear,change)`` variable: the trapezoid sum of its right-hand
-  side (not written yet: listed in ``PENDING``).
+  side.
 
 ``pct`` and ``div`` results are log changes (x100); ``percent`` turns them into
 GEMPACK percentages. Two paths (K and 2K) combine by Richardson in these units.

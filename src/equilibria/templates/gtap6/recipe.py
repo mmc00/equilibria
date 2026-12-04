@@ -9,6 +9,7 @@ import pyomo.environ as pyo
 
 from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
 from equilibria.core.steps import freeze_other_periods, seed_from_prior
+from equilibria.solver.capped import capped_solve
 from equilibria.templates.gtap6.steps import apply_shock_path, divisia_carry, solved
 
 # only a row whose two sides are exactly 0 at the start point (a log row at
@@ -89,7 +90,7 @@ def ipopt_relative(tol: float = 1e-10) -> Callable[[Any], str]:
         opt.options["tol"] = tol
         opt.options["constr_viol_tol"] = tol
         opt.options["nlp_scaling_method"] = "user-scaling"
-        res = opt.solve(model, load_solutions=False)
+        res = capped_solve(opt, model, what="IPOPT (gtap6)", load_solutions=False)
         status = str(res.solver.termination_condition)
         if status in ("optimal", "locallyOptimal"):
             model.solutions.load_from(res)

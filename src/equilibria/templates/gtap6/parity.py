@@ -362,8 +362,12 @@ def richardson_run(
     value coefficients with their Richardson growth). The paths run one
     after the other and only their reports are kept, so the ``K`` path's
     model is freed before the ``2K`` path is built. ``solver`` makes a fresh
-    solver per path (default ``newton_relative``)."""
+    solver per path (default ``newton_relative``). Richardson's 4/3 needs
+    the second path twice the first."""
     import gc
+
+    if steps[1] != 2 * steps[0]:
+        raise ValueError(f"Richardson needs (K, 2K) steps, got {steps}")
 
     from equilibria.templates.gtap6.recipe import newton_relative
     from equilibria.templates.gtap6.reports import results, richardson
@@ -385,6 +389,3 @@ def richardson_run(
     values = {h: (base[h], (4.0 * growth[1][h] - growth[0][h]) / 3.0)
               for h in VALUE_HEADERS}  # fmt: skip
     return richardson(rs[0], rs[1]), values
-
-
-_ = (SCALE, Path)

@@ -12,7 +12,9 @@ runs compare against GEMSIM's Gragg 20-40-60 runs (``cmf.REFERENCE_STEPS``).
 
 gtap6_20x41 is not run here: it takes about 14 minutes per run on Pyomo, past
 the 3-minute Pyomo cap (ADR-0014). It was measured once on Pyomo (all 30 runs,
-measurement.md) and is tested on JAX, the family backend.
+measurement.md) and is to be tested on JAX, the family backend (MAR-274, the
+next stage). ``test_gtap6_cmf`` pins which GEMSIM run each 20x41 tariff run
+compares against.
 
 (change) and (linear,change) variables are compared but not judged: the
 maintainer has not set their bound.

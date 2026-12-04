@@ -142,3 +142,20 @@ def test_shock_on_endogenous_cell_raises(tmp_path) -> None:  # noqa: ANN001
     )
     with pytest.raises(ValueError, match="endogenous"):
         read_cmf(p, data.sets(), tablo_domains(tablo()))
+
+
+@pytest.mark.parametrize(
+    ("dataset", "experiment", "folder"),
+    [
+        ("gtap6_20x41", "tariff_unemp", "gemsim_tariff_unemp_steps20-40-60"),
+        ("gtap6_20x41", "tariff_std", "gemsim_tariff_std_steps20-40-60"),
+        ("gtap6_20x41", "prod_std", "gemsim_prod_std"),
+        ("gtap6_10x7", "tariff_std", "gemsim_tariff_std"),
+    ],
+)
+def test_gemsim_run_picks_the_parity_reference(dataset, experiment, folder) -> None:
+    """The 20x41 tariff runs compare against GEMSIM's 20-40-60 runs
+    (``cmf.REFERENCE_STEPS``); every other run against its only recording."""
+    from equilibria.templates.gtap6.cmf import gemsim_run
+
+    assert gemsim_run(dataset, experiment).name == folder
