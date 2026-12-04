@@ -1,6 +1,6 @@
-"""Record GTAPCOUR (IRTSPROF) with 11 experiments on gtapcour_28x3 (MAR-274).
+"""Record GTAPCOUR (IRTSPROF) with 17 experiments on gtapcour_28x3 (MAR-274).
 
-Runs on the Windows machine with GEMPACK (tablo, gemsim, sltoht in C:\\GP): 11
+Runs on the Windows machine with GEMPACK (tablo, gemsim, sltoht in C:\\GP): 17
 GEMSIM jobs, each recorded by ``write_source.py`` into
 ``data/gtapcour/gtapcour_28x3/gemsim_<experiment>/`` with the variants
 ``experiment: <name>`` and ``steps: 20-40-60``. The model is gtapcour.tab of
@@ -33,11 +33,11 @@ release tablo/gemsim/sltoht print):
     # model has IRTS and Cournot blocks; look at this one before the rest)
     uv run python data/gtapcour_shocks/tools/regenerate.py --gp-release 11.3.004 `
         --only gemsim_ftenfenr
-    # then all 11 (a recorded folder is skipped)
+    # then all 17 (a recorded folder is skipped)
     uv run python data/gtapcour_shocks/tools/regenerate.py --gp-release 11.3.004
     uv run pytest tests/data/test_data_tree.py
     git add data/gtapcour
-    git commit -m "data(gtapcour): GEMSIM references, 11 experiments at Gragg 20-40-60 (MAR-274)"
+    git commit -m "data(gtapcour): GEMSIM references, 17 experiments at Gragg 20-40-60 (MAR-274)"
     git push
 
 A recorded folder is skipped, so a stopped run resumes; a failed job leaves no
@@ -86,7 +86,7 @@ def jobs(
     work: Path | None = None,
     gp: PurePath = PureWindowsPath(r"C:\GP"),
 ) -> list[rp.Job]:
-    """The 11 jobs, in make_cmf.EXPERIMENTS order."""
+    """The 17 jobs, in make_cmf.EXPERIMENTS order."""
     p = rp.Paths(
         root, (work or rp._default_work()).resolve(), PureWindowsPath("C:/"), gp
     )

@@ -1,7 +1,8 @@
 """Write the .cmf files of the GTAPCOUR GEMSIM references (MAR-274).
 
-11 experiments (the 12 .exp files of RunGTAP 3.75's IRTSPROF version, whose
-gtapcour.exp is byte for byte ftenfenr.exp) in
+17 experiments: the 11 of the 12 .exp files of RunGTAP 3.75's IRTSPROF version
+(gtapcour.exp is byte for byte ftenfenr.exp), and SHOCKS (prod, endow, exptax) in
+the closures of ftnefenr and ftenfenr, written ``<shock>_<closure>``; all in
 ``data/gtapcour_shocks/cmf/gtapcour_28x3/<experiment>.cmf``. The experiment name is
 the package's: ``ft`` (free trade area, Morocco-EU) or ``ml`` (multilateral, all
 tariffs -30 %), ``en``/``ne`` (entry/exit or no entry), ``fe``/``un`` (full
@@ -62,7 +63,20 @@ SETTINGS = ("harwell parameter = 0.1;", "nrp = yes;  ! Don't reuse pivots.",
             "check-on-read all = no;")  # fmt: skip
 FTA = ("ftenfenr", "ftenfetr", "ftnefenr", "ftnefetr", "ftneuntr")
 MULTI = ("mlenfenr", "mlenfetr", "mlenuntr", "mlnefenr", "mlnefetr", "mlneuntr")
-EXPERIMENTS = FTA + MULTI  # gtapcour.exp is ftenfenr.exp
+# three shocks on other instruments (maintainer, 2026-12-04), each in the closures
+# of ftnefenr and ftenfenr (no entry or entry/exit; full employment, no tax
+# replacement): <shock>_<closure>
+SHOCKS = {
+    "prod": ("Productivity of the non-oligopoly sectors in MOR +2 %",
+             ('shock aoall(NOLI_SECT,"MOR") = uniform 2;',)),
+    "endow": ("Capital endowment of MOR +5 %",
+              ('shock qo("Capital","MOR") = 5;',)),
+    "exptax": ("Export tax power on manufactures from MOR into EU +2 %",
+               ('shock txs(MNFC_COMM,"MOR","EU") = uniform 2;',)),
+}  # fmt: skip
+CLOSURES = ("nefenr", "enfenr")  # the closure of ft<closure>.exp
+OTHER = tuple(f"{k}_{c}" for k in SHOCKS for c in CLOSURES)
+EXPERIMENTS = FTA + MULTI + OTHER  # gtapcour.exp is ftenfenr.exp
 RATE = {"ft": -1.00, "ml": -0.30}  # change of the tariff RATE, as RunGTAP's rate%
 FTA_CELLS = ("EU", "MOR")  # tms(MNFC_COMM, source, destination)
 
@@ -114,6 +128,8 @@ def _cells(root: Path, exp: str) -> list[str]:
 
 def cmf_text(exp: str, *, root: Path = DATA_ROOT) -> str:
     """One .cmf, with the package's CRLF line ends."""
+    if exp in OTHER:
+        return _other_text(exp, root=root)
     src = _lines(root, f"{exp}.exp")
     low = [ln.strip().lower() for ln in src]
     start = next(i for i, ln in enumerate(low) if ln == "exogenous")
@@ -150,6 +166,25 @@ def cmf_text(exp: str, *, root: Path = DATA_ROOT) -> str:
         "updated file gtapdata = <cmf>_data.har;",
         "",
     ]
+    return EOL.join(out)
+
+
+def _other_text(exp: str, *, root: Path = DATA_ROOT) -> str:
+    """A shock of SHOCKS in the closure of ft<closure>.exp, no tariff shock."""
+    shock, closure = exp.split("_")
+    desc, lines = SHOCKS[shock]
+    src = _lines(root, f"ft{closure}.exp")
+    low = [ln.strip().lower() for ln in src]
+    start = next(i for i, ln in enumerate(low) if ln == "exogenous")
+    end = next(i for i, ln in enumerate(low) if ln.startswith("rest endogenous"))
+    out = [f"! {exp}.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py",
+           f"! the closure of ft{closure}.exp of RunGTAP 3.75, shock {shock}; Gragg 20-40-60", "",
+           "auxiliary files = gtapcour;", *METHOD, *SETTINGS, ""]  # fmt: skip
+    out += [f"file {k} = {v};" for k, v in FILES.items()]
+    out += ["", *_lines(root, "cmfstart"), ""]
+    out += src[start : end + 1]
+    out += ["", *lines, "", f"verbal description = {desc};", "",
+            "updated file gtapdata = <cmf>_data.har;", ""]  # fmt: skip
     return EOL.join(out)
 
 

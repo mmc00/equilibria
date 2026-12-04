@@ -1,5 +1,5 @@
-! ftnefenr.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py
-! from ftnefenr.exp of RunGTAP 3.75; Gragg 20-40-60 for every run
+! exptax_enfenr.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py
+! the closure of ftenfenr.exp of RunGTAP 3.75, shock exptax; Gragg 20-40-60
 
 auxiliary files = gtapcour;
 method = gragg;
@@ -62,8 +62,8 @@ Exogenous
 !
 ! ENTRY AND EXIT ASSUMPTIONS OF IC FIRMS:
 ! With entry and exit we endogenize the number of firms and exogenize entryslack
-           firms
-!          entryslack
+!          firms
+           entryslack
 !
 ! For CALIBRATION purposes, swap mkupslack with c_CV_RATIO to fix the latter
           mkupslack
@@ -76,30 +76,9 @@ Exogenous
 !
 ;
 Rest Endogenous ;
-! Shocks for FTA
-!
-! elimination of all tariffs on non-food mnfcs
-! Shock tms(MNFC_COMM,"EU","MOR") = rate% -100 from file tms.shk;
-shock tms("txt","EU","MOR") = -23.200605221914138;
-shock tms("wal","EU","MOR") = -24.877810423847734;
-shock tms("wdp","EU","MOR") = -32.83184295613203;
-shock tms("pap","EU","MOR") = -28.550930096504768;
-shock tms("chm","EU","MOR") = -23.277583629534615;
-shock tms("mmp","EU","MOR") = -23.541597266888804;
-shock tms("mvt","EU","MOR") = -21.222612416332808;
-shock tms("lmn","EU","MOR") = -10.618527299165049;
-shock tms("omn","EU","MOR") = -29.676458249633452;
-!
-! elimination of protection for nonagr inputs in food mnfcs: tms.shk *
-! nagrcostshare   (a bare line in the .exp, continuing the comment above)
-!
-Shock tms("mtp","EU","MOR") = -38.79 ;
-Shock tms("vof","EU","MOR") = -8.35 ;
-Shock tms("drp","EU","MOR") = -32.83 ;
-Shock tms("sgp","EU","MOR") = -57.45 ;
-Shock tms("ofp","EU","MOR") = -20.37 ;
-Shock tms("btp","EU","MOR") = -23.85 ;
 
-verbal description = FTA with IC-IRTS and full employment, no entry/exit, no tax replacement;
+shock txs(MNFC_COMM,"MOR","EU") = uniform 2;
+
+verbal description = Export tax power on manufactures from MOR into EU +2 %;
 
 updated file gtapdata = <cmf>_data.har;

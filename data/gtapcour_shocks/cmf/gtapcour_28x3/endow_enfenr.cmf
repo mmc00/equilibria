@@ -1,5 +1,5 @@
-! ftenfetr.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py
-! from ftenfetr.exp of RunGTAP 3.75; Gragg 20-40-60 for every run
+! endow_enfenr.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py
+! the closure of ftenfenr.exp of RunGTAP 3.75, shock endow; Gragg 20-40-60
 
 auxiliary files = gtapcour;
 method = gragg;
@@ -71,35 +71,14 @@ Exogenous
 !
 ! FISCAL NEUTRALITY ASSUMPTIONS: endogenize consumption tax and fix the ratio 
 ! of tax revenue to net national income 
-!         tp
-          del_ttaxr
+          tp
+!         del_ttaxr
 !
 ;
 Rest Endogenous ;
-! Shocks for FTA
-!
-! elimination of all tariffs on non-food mnfcs
-! Shock tms(MNFC_COMM,"EU","MOR") = rate% -100 from file tms.shk;
-shock tms("txt","EU","MOR") = -23.200605221914138;
-shock tms("wal","EU","MOR") = -24.877810423847734;
-shock tms("wdp","EU","MOR") = -32.83184295613203;
-shock tms("pap","EU","MOR") = -28.550930096504768;
-shock tms("chm","EU","MOR") = -23.277583629534615;
-shock tms("mmp","EU","MOR") = -23.541597266888804;
-shock tms("mvt","EU","MOR") = -21.222612416332808;
-shock tms("lmn","EU","MOR") = -10.618527299165049;
-shock tms("omn","EU","MOR") = -29.676458249633452;
-!
-! elimination of protection for nonagr inputs in food mnfcs: tms.shk *
-! nagrcostshare   (a bare line in the .exp, continuing the comment above)
-!
-Shock tms("mtp","EU","MOR") = -38.79 ;
-Shock tms("vof","EU","MOR") = -8.35 ;
-Shock tms("drp","EU","MOR") = -32.83 ;
-Shock tms("sgp","EU","MOR") = -57.45 ;
-Shock tms("ofp","EU","MOR") = -20.37 ;
-Shock tms("btp","EU","MOR") = -23.85 ;
 
-verbal description = FTA with IC-IRTS, entry, full employment with tax replacement;
+shock qo("Capital","MOR") = 5;
+
+verbal description = Capital endowment of MOR +5 %;
 
 updated file gtapdata = <cmf>_data.har;
