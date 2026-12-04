@@ -1,0 +1,174 @@
+"""GTAP 6.2's data: the sets, value headers and parameters of a dataset.
+
+``gtap.tab`` reads its sets from ``sets.har`` (H1 regions, H2 traded goods,
+MARG margins, H9 capital goods, H6 endowments), 25 value coefficients from
+``basedata.har`` and 11 parameters from ``default.prm``. The derived sets are
+the TABLO's: NMRG = TRAD - MARG, PROD = TRAD + CGDS, DEMD = ENDW + TRAD, NSAV =
+DEMD + CGDS, ENDWS = endowments with SLUG > 0, ENDWM the others, ENDWC the
+TABLO's literal ``(capital)`` (matched without case). Every array is read as
+float64 at once (the HAR files are float32).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+import numpy as np
+
+from equilibria.babel.har.reader import read_har
+from equilibria.sources import dataset_dir, iter_sources
+
+DATASETS: tuple[str, ...] = ("gtap6_3x3", "gtap6_10x7", "gtap6_20x41")
+# the value coefficients of gtap.tab: attribute -> basedata.har header
+VALUES: dict[str, str] = {
+    "save": "SAVE", "vdga": "VDGA", "vdgm": "VDGM", "viga": "VIGA",
+    "vigm": "VIGM", "vdpa": "VDPA", "vdpm": "VDPM", "vipa": "VIPA",
+    "vipm": "VIPM", "evoa": "EVOA", "evfa": "EVFA", "vdfa": "VDFA",
+    "vifa": "VIFA", "vfm": "VFM", "vifm": "VIFM", "vdfm": "VDFM",
+    "vdep": "VDEP", "vims": "VIMS", "viws": "VIWS", "vxwd": "VXWD",
+    "vxmd": "VXMD", "vst": "VST", "vkb": "VKB", "vtwr": "VTWR",
+    "dparsum": "DPSM",
+}  # fmt: skip
+PARAMS: dict[str, str] = {
+    "esubd": "ESBD", "incpar": "INCP", "subpar": "SUBP", "esubt": "ESBT",
+    "esubva": "ESBV", "etrae": "ETRE", "rorflex": "RFLX", "esubm": "ESBM",
+}  # fmt: skip
+CAPITAL = "capital"  # gtap.tab: Set ENDWC_COMM (capital)
+
+
+@dataclass(frozen=True)
+class Gtap6Data:
+    """One dataset: sets (tuples of names) and arrays (float64), indexed as in
+    the TABLO (``vdfm(i,j,r)`` is ``(TRAD, PROD, REG)``)."""
+
+    dataset: str
+    reg: tuple[str, ...]
+    trad: tuple[str, ...]
+    marg: tuple[str, ...]
+    cgds: tuple[str, ...]
+    endw: tuple[str, ...]
+    slug: np.ndarray
+    save: np.ndarray
+    vdga: np.ndarray
+    vdgm: np.ndarray
+    viga: np.ndarray
+    vigm: np.ndarray
+    vdpa: np.ndarray
+    vdpm: np.ndarray
+    vipa: np.ndarray
+    vipm: np.ndarray
+    evoa: np.ndarray
+    evfa: np.ndarray
+    vdfa: np.ndarray
+    vifa: np.ndarray
+    vfm: np.ndarray
+    vifm: np.ndarray
+    vdfm: np.ndarray
+    vdep: np.ndarray
+    vims: np.ndarray
+    viws: np.ndarray
+    vxwd: np.ndarray
+    vxmd: np.ndarray
+    vst: np.ndarray
+    vkb: np.ndarray
+    vtwr: np.ndarray
+    dparsum: np.ndarray
+    esubd: np.ndarray
+    incpar: np.ndarray
+    subpar: np.ndarray
+    esubt: np.ndarray
+    esubva: np.ndarray
+    etrae: np.ndarray
+    rorflex: np.ndarray
+    esubm: np.ndarray
+    rordelta: int
+
+    @property
+    def nmrg(self) -> tuple[str, ...]:
+        return tuple(i for i in self.trad if i not in self.marg)
+
+    @property
+    def prod(self) -> tuple[str, ...]:
+        return (*self.trad, *self.cgds)
+
+    @property
+    def demd(self) -> tuple[str, ...]:
+        return (*self.endw, *self.trad)
+
+    @property
+    def nsav(self) -> tuple[str, ...]:
+        return (*self.demd, *self.cgds)
+
+    @property
+    def endws(self) -> tuple[str, ...]:
+        return tuple(e for e, s in zip(self.endw, self.slug, strict=True) if s > 0)
+
+    @property
+    def endwm(self) -> tuple[str, ...]:
+        return tuple(e for e in self.endw if e not in self.endws)
+
+    @property
+    def endwc(self) -> tuple[str, ...]:
+        return tuple(e for e in self.endw if e.lower() == CAPITAL)
+
+    def sets(self) -> dict[str, tuple[str, ...]]:
+        """Every set of gtap.tab by its TABLO name."""
+        return {
+            "REG": self.reg, "TRAD_COMM": self.trad, "MARG_COMM": self.marg,
+            "NMRG_COMM": self.nmrg, "CGDS_COMM": self.cgds,
+            "ENDW_COMM": self.endw, "PROD_COMM": self.prod,
+            "DEMD_COMM": self.demd, "NSAV_COMM": self.nsav,
+            "ENDWS_COMM": self.endws, "ENDWM_COMM": self.endwm,
+            "ENDWC_COMM": self.endwc,
+        }  # fmt: skip
+
+
+def model_folder() -> Path:
+    """The GEMPACK model folder (``kind: model``, ``model: gtap6``)."""
+    found = [r.path for r in iter_sources() if r.kind == "model" and r.model == "gtap6"]
+    if len(found) != 1:
+        raise FileNotFoundError(f"gtap6: expected one kind-model folder, {found}")
+    return found[0]
+
+
+def tablo() -> Path:
+    return model_folder() / "gtap.tab"
+
+
+def _names(header: object) -> tuple[str, ...]:
+    return tuple(str(x).strip() for x in np.asarray(header.array).ravel())  # type: ignore[attr-defined]
+
+
+@cache
+def load_gtap6(dataset: str) -> Gtap6Data:
+    folder = dataset_dir(dataset)
+    sets = read_har(
+        folder / "sets.har", select_headers=["H1", "H2", "MARG", "H9", "H6"]
+    )
+    base = read_har(folder / "basedata.har", select_headers=list(VALUES.values()))
+    prm = read_har(
+        folder / "default.prm", select_headers=[*PARAMS.values(), "SLUG", "RDLT"]
+    )
+    reg, trad = _names(sets["H1"]), _names(sets["H2"])
+    marg, cgds, endw = _names(sets["MARG"]), _names(sets["H9"]), _names(sets["H6"])
+    if set(marg) - set(trad) or len(cgds) != 1:
+        raise ValueError(f"{dataset}: MARG not in TRAD or CGDS not one element")
+
+    def arr(h: object) -> np.ndarray:
+        return np.asarray(h.array, dtype=np.float64)  # type: ignore[attr-defined]
+
+    values = {k: arr(base[h]) for k, h in VALUES.items()}
+    params = {k: arr(prm[h]) for k, h in PARAMS.items()}
+    if values["vdfm"].shape != (len(trad), len(trad) + 1, len(reg)):
+        raise ValueError(f"{dataset}: VDFM is {values['vdfm'].shape}")
+    rordelta = int(np.asarray(prm["RDLT"].array).ravel()[0])
+    slug = np.asarray(prm["SLUG"].array).ravel().astype(int)
+    out = Gtap6Data(
+        dataset=dataset, reg=reg, trad=trad, marg=marg, cgds=cgds, endw=endw,
+        slug=slug, rordelta=rordelta, **values, **params,
+    )  # fmt: skip
+    if len(out.endwc) != 1:
+        raise ValueError(f"{dataset}: no endowment named {CAPITAL!r} in {endw}")
+    return out

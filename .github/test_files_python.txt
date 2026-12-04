@@ -267,6 +267,7 @@ tests/scripts/test_force_rdlt.py
 tests/scripts/test_gemsim_job.py
 tests/scripts/test_gen_burfisher_gams.py
 tests/scripts/test_generate_pep_gams_nlp_reference_cli.py
+tests/scripts/test_gtap6_tablo_emulator.py
 tests/scripts/test_har_to_consolidated.py
 tests/scripts/test_horridge_gams_job.py
 tests/scripts/test_horridge_shocks.py
@@ -411,6 +412,13 @@ tests/templates/gtap/test_uniform_shock.py
 tests/templates/gtap/test_welfare_decomp.py
 tests/templates/gtap/test_welfare_shadow.py
 tests/templates/gtap/test_wheel_smoke.py
+tests/templates/gtap6/test_gtap6_calibration.py
+tests/templates/gtap6/test_gtap6_cmf.py
+tests/templates/gtap6/test_gtap6_data.py
+tests/templates/gtap6/test_gtap6_parity.py
+tests/templates/gtap6/test_gtap6_parity_harness.py
+tests/templates/gtap6/test_gtap6_solver.py
+tests/templates/gtap6/test_gtap6_template.py
 tests/templates/gtap_julia/test_calibration.py
 tests/templates/gtap_julia/test_data_mapping.py
 tests/templates/gtap_julia/test_functions.py
