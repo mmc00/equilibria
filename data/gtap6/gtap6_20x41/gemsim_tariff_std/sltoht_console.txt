@@ -73,7 +73,7 @@
  tariff_std
  (Opened, as binary, existing file 'tariff_std.sl4'.)
   
-  !  This file was created at 21:41:06 on 01-DEC-2026 by the program
+  !  This file was created at 18:53:45 on 03-DEC-2026 by the program
   !    <GEMSIM v4.3 Apr 2012> [gtap.tab,gtap.sti]
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 11.3.004   January 2015>

@@ -398,13 +398,13 @@
   -----------------
  (Opened, as binary, existing file 'gtap.gst'.)
   
-  !  This file was created at 21:41:05 on 01-DEC-2026 by the program
+  !  This file was created at 18:53:43 on 03-DEC-2026 by the program
   !    <TABLO  Version 6.4   April 2012>
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 11.3.004   January 2015>
   !  [The program which created this file was compiled with GF64.]
   
- [GEMSIM Table File was created by TABLO at 21:41:05 on 01-DEC-2026.]
+ [GEMSIM Table File was created by TABLO at 18:53:43 on 03-DEC-2026.]
  [TABLO file used here is "gtap.tab".]
  [TABLO STI file used here is "gtap.sti".]
   
@@ -1563,8 +1563,8 @@
   Formula for 'C00376'
   Formula for 'C00377'
   Formula for 'C00378'
- [CPU for reads, formulas etc is 1.0156250 seconds.]
- Elapsed time for reads, formulas etc is:  1 seconds.
+ [CPU for reads, formulas etc is 1.4062500 seconds.]
+ Elapsed time for reads, formulas etc is:  2 seconds.
   
   (Writing the Solution Coefficients (SLC) file.)
  (ALLMNZ2 - ACTION="p", N1=50000, N2=50000, N3=50000, MNZNOX is FALSE)
@@ -2858,10 +2858,10 @@
      (Number of nonzeros is 41, all on the LHS.)
      Submatrix for variable 'tot2'
      (Number of nonzeros is 41, all on the LHS.)
- [CPU for equations is 0.54687500 seconds.]
- Elapsed time for equations is:  1 seconds.
- [CPU for formulas and equations is 1.5937500 seconds.]
- Elapsed time for formulas and equations is:  2 seconds.
+ [CPU for equations is 1.5937500 seconds.]
+ Elapsed time for equations is:  2 seconds.
+ [CPU for formulas and equations is 3.0781250 seconds.]
+ Elapsed time for formulas and equations is:  4 seconds.
   
   CUMULATIVELY-RETAINED ENDOGENOUS
   --------------------------------
@@ -2929,8 +2929,8 @@
   [This includes memory relating to current values:
     MMNZ=6636705, MMNZ1=6636705 and MMNZ2=6636705.]
   [Add about 5-10 megabytes for the memory used by the code.]
-   [CPU time for MA48A is 2.9843750 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 7.9218750 seconds.]
+   Elapsed time for MA48A is:  9 seconds.
   [Calling MA48BG.]
  [Exit from MA50BG since must increase MMNZ and MMNZ1
     from 6636705 to at least 9425382.]
@@ -2943,23 +2943,23 @@
   [This includes memory relating to current values:
     MMNZ=11781728, MMNZ1=11781728 and MMNZ2=6636705.]
   [Add about 5-10 megabytes for the memory used by the code.]
-   [CPU time for MA48B is 5.7500000 seconds.]
-   Elapsed time for MA48B is:  6 seconds.
+   [CPU time for MA48B is 12.140625 seconds.]
+   Elapsed time for MA48B is: 12 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9853054.)
-  [CPU time for LU decomposition is 8.7500000 seconds.]
-  Elapsed time for LU decomposition is:  9 seconds.
-  [CPU time for MA48C/MA28I is 0.10937500 seconds.]
+  [CPU time for LU decomposition is 20.062500 seconds.]
+  Elapsed time for LU decomposition is: 21 seconds.
+  [CPU time for MA48C/MA28I is 0.25000000 seconds.]
   [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
-  [CPU time for MA48C/MA28I is 0.10937500 seconds.]
-  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
+  [CPU time for MA48C/MA28I is 0.39062500 seconds.]
+  [CPU time for solution accuracy check is 3.12500000E-02 seconds.]
   (Second cumulative solution obtained.)
-  [CPU time for MA48C/MA28I is 7.81250000E-02 seconds.]
+  [CPU time for MA48C/MA28I is 0.21875000 seconds.]
   [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Third cumulative solution obtained.)
- [CPU for simulation is 9.3750000 seconds.]
- Elapsed time for simulation is:  9 seconds.
- Elapsed time to do up to first solve (this subinterval) is 11 seconds.
+ [CPU for simulation is 21.796875 seconds.]
+ Elapsed time for simulation is: 22 seconds.
+ Elapsed time to do up to first solve (this subinterval) is 26 seconds.
   
   (Beginning the backsolve after pass 1 of this 3-pass calculation.)
   Backsolving for variable 'CNTtech_amsirs' using equation 'CONT_EV_tech_amsirs'
@@ -3023,7 +3023,7 @@
   Backsolving for variable 'pgd' using equation 'GHHDPRICE'
   Backsolving for variable 'qg' using equation 'GOVDMNDS'
   Backsolving for variable 'pgov' using equation 'GPRICEINDEX'
-  [CPU for backsolve is 0.42187500 seconds.]
+  [CPU for backsolve is 1.0312500 seconds.]
   Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 1 of this 3-pass calculation.)
@@ -3067,18 +3067,18 @@
   Update of 'UTILELASEV'
   
   (Writing the Data Work file.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 1 is 11.437500 seconds.]
+  [CPU for update is 7.81250000E-02 seconds.]
+  [CPU for step 1 is 25.984375 seconds.]
   Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is: 12 seconds.
+  Elapsed time for step 1 is: 27 seconds.
   
   --->  Beginning pass number 2 of 3-pass calculation.
- [CPU for reads, formulas etc is 0.75000000 seconds.]
+ [CPU for reads, formulas etc is 1.1718750 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.37500000 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 1.1250000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.45312500 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 1.6250000 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501647 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3098,37 +3098,37 @@
   [Calling MA48AG with LHSNZ=1501647.]
   [MA48AG. Minimum value of MMNZ to analyse is 6628599.
      Estimate of minimum value to factorise is 9215092.]
-   [CPU time for MA48A is 2.7187500 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 4.7968750 seconds.]
+   Elapsed time for MA48A is:  5 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 4.6093750 seconds.]
-   Elapsed time for MA48B is:  5 seconds.
+   [CPU time for MA48B is 9.0625000 seconds.]
+   Elapsed time for MA48B is:  9 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9152016.)
-  [CPU time for LU decomposition is 7.3281250 seconds.]
-  Elapsed time for LU decomposition is:  8 seconds.
-  [CPU time for MA48C/MA28I is 7.81250000E-02 seconds.]
+  [CPU time for LU decomposition is 13.859375 seconds.]
+  Elapsed time for LU decomposition is: 14 seconds.
+  [CPU time for MA48C/MA28I is 0.10937500 seconds.]
   [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 7.5468750 seconds.]
- Elapsed time for simulation is:  8 seconds.
+ [CPU for simulation is 14.171875 seconds.]
+ Elapsed time for simulation is: 14 seconds.
   
   (Beginning the backsolve after pass 2 of this 3-pass calculation.)
-  [CPU for backsolve is 0.51562500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.3437500 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 2 of this 3-pass calculation.)
-  [CPU for update is 3.12500000E-02 seconds.]
-  [CPU for step 2 is 9.2187500 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 2 is:  9 seconds.
+  [CPU for update is 0.12500000 seconds.]
+  [CPU for step 2 is 17.281250 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 2 is: 18 seconds.
   
   --->  Beginning pass number 3 of 3-pass calculation.
- [CPU for reads, formulas etc is 0.43750000 seconds.]
+ [CPU for reads, formulas etc is 1.4375000 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.20312500 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.64062500 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.67187500 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 2.1093750 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501641 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3148,33 +3148,33 @@
   [Calling MA48AG with LHSNZ=1501641.]
   [MA48AG. Minimum value of MMNZ to analyse is 6284669.
      Estimate of minimum value to factorise is 8945033.]
-   [CPU time for MA48A is 2.5781250 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 6.7812500 seconds.]
+   Elapsed time for MA48A is:  7 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.5625000 seconds.]
-   Elapsed time for MA48B is:  3 seconds.
+   [CPU time for MA48B is 7.1093750 seconds.]
+   Elapsed time for MA48B is:  7 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 8881954.)
-  [CPU time for LU decomposition is 6.1406250 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 0.12500000 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 13.890625 seconds.]
+  Elapsed time for LU decomposition is: 14 seconds.
+  [CPU time for MA48C/MA28I is 0.28125000 seconds.]
+  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 6.3593750 seconds.]
- Elapsed time for simulation is:  6 seconds.
+ [CPU for simulation is 14.437500 seconds.]
+ Elapsed time for simulation is: 15 seconds.
   
   (Beginning the backsolve after pass 3 of this 3-pass calculation.)
-  [CPU for backsolve is 0.50000000 seconds.]
+  [CPU for backsolve is 1.3125000 seconds.]
   Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 3 of this 3-pass calculation.)
-  [CPU for update is 6.25000000E-02 seconds.]
-  [CPU for step 3 is 7.5625000 seconds.]
+  [CPU for update is 9.37500000E-02 seconds.]
+  [CPU for step 3 is 17.968750 seconds.]
   Elapsed time for update is:  1 seconds.
-  Elapsed time for step 3 is:  8 seconds.
+  Elapsed time for step 3 is: 18 seconds.
  Elapsed time to do after-first-LU-decomp part
-  of this 3-pass calculation is: 18 seconds.
- [CPU for all of this 2-step calculation is 28.281250 seconds.]
- Elapsed time for all this 2-step calculation is: 29 seconds.
+  of this 3-pass calculation is: 37 seconds.
+ [CPU for all of this 2-step calculation is 61.312500 seconds.]
+ Elapsed time for all this 2-step calculation is:  1 minutes,  3 seconds.
   
   --->  Beginning pass number 1 of 5-pass calculation.
  [CPU for simulation is 0.0000000 seconds.]
@@ -3183,22 +3183,22 @@
   (Beginning the backsolve after pass 1 of this 5-pass calculation.)
   
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.45312500 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 1.2500000 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 1 of this 5-pass calculation.)
-  [CPU for update is 3.12500000E-02 seconds.]
-  [CPU for step 1 is 0.48437500 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is:  1 seconds.
+  [CPU for update is 0.14062500 seconds.]
+  [CPU for step 1 is 1.3906250 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 1 is:  2 seconds.
   
   --->  Beginning pass number 2 of 5-pass calculation.
- [CPU for reads, formulas etc is 0.51562500 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- [CPU for equations is 0.35937500 seconds.]
+ [CPU for reads, formulas etc is 1.6093750 seconds.]
+ Elapsed time for reads, formulas etc is:  1 seconds.
+ [CPU for equations is 0.71875000 seconds.]
  Elapsed time for equations is:  1 seconds.
- [CPU for formulas and equations is 0.87500000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for formulas and equations is 2.3281250 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501644 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3218,36 +3218,36 @@
   [Calling MA48AG with LHSNZ=1501644.]
   [MA48AG. Minimum value of MMNZ to analyse is 6562556.
      Estimate of minimum value to factorise is 9154333.]
-   [CPU time for MA48A is 2.9843750 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 6.1406250 seconds.]
+   Elapsed time for MA48A is:  7 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.6875000 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 9.6250000 seconds.]
+   Elapsed time for MA48B is: 10 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9091328.)
-  [CPU time for LU decomposition is 6.6718750 seconds.]
-  Elapsed time for LU decomposition is:  7 seconds.
-  [CPU time for MA48C/MA28I is 0.10937500 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 15.765625 seconds.]
+  Elapsed time for LU decomposition is: 17 seconds.
+  [CPU time for MA48C/MA28I is 0.31250000 seconds.]
+  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 7.0468750 seconds.]
- Elapsed time for simulation is:  7 seconds.
+ [CPU for simulation is 16.437500 seconds.]
+ Elapsed time for simulation is: 17 seconds.
   
   (Beginning the backsolve after pass 2 of this 5-pass calculation.)
-  [CPU for backsolve is 0.48437500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.1093750 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 2 of this 5-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 2 is 8.4531250 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 2 is:  8 seconds.
+  [CPU for update is 0.12500000 seconds.]
+  [CPU for step 2 is 20.015625 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 2 is: 21 seconds.
   
   --->  Beginning pass number 3 of 5-pass calculation.
- [CPU for reads, formulas etc is 0.48437500 seconds.]
+ [CPU for reads, formulas etc is 1.0312500 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.21875000 seconds.]
+ [CPU for equations is 0.48437500 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.70312500 seconds.]
+ [CPU for formulas and equations is 1.5312500 seconds.]
  Elapsed time for formulas and equations is:  1 seconds.
   (There are now 1501637 nonzeros in those parts of
     the equations calculated for this step.)
@@ -3268,37 +3268,37 @@
   [Calling MA48AG with LHSNZ=1501637.]
   [MA48AG. Minimum value of MMNZ to analyse is 5826590.
      Estimate of minimum value to factorise is 8529300.]
-   [CPU time for MA48A is 2.0468750 seconds.]
-   Elapsed time for MA48A is:  2 seconds.
+   [CPU time for MA48A is 4.6406250 seconds.]
+   Elapsed time for MA48A is:  5 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.1875000 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 7.7031250 seconds.]
+   Elapsed time for MA48B is:  8 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 8466092.)
-  [CPU time for LU decomposition is 5.2343750 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 9.37500000E-02 seconds.]
-  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
+  [CPU time for LU decomposition is 12.343750 seconds.]
+  Elapsed time for LU decomposition is: 13 seconds.
+  [CPU time for MA48C/MA28I is 0.35937500 seconds.]
+  [CPU time for solution accuracy check is 3.12500000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 5.4218750 seconds.]
- Elapsed time for simulation is:  6 seconds.
+ [CPU for simulation is 12.953125 seconds.]
+ Elapsed time for simulation is: 13 seconds.
   
   (Beginning the backsolve after pass 3 of this 5-pass calculation.)
-  [CPU for backsolve is 0.51562500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.3906250 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 3 of this 5-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 3 is 6.6875000 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 3 is:  7 seconds.
+  [CPU for update is 0.12500000 seconds.]
+  [CPU for step 3 is 16.015625 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 3 is: 16 seconds.
   
   --->  Beginning pass number 4 of 5-pass calculation.
- [CPU for reads, formulas etc is 0.40625000 seconds.]
+ [CPU for reads, formulas etc is 1.2031250 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.21875000 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.62500000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.51562500 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 1.7187500 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501644 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3318,37 +3318,37 @@
   [Calling MA48AG with LHSNZ=1501644.]
   [MA48AG. Minimum value of MMNZ to analyse is 5856346.
      Estimate of minimum value to factorise is 9186925.]
-   [CPU time for MA48A is 1.7031250 seconds.]
-   Elapsed time for MA48A is:  2 seconds.
+   [CPU time for MA48A is 5.1093750 seconds.]
+   Elapsed time for MA48A is:  5 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.9843750 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 9.1406250 seconds.]
+   Elapsed time for MA48B is: 10 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9123944.)
-  [CPU time for LU decomposition is 5.6875000 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 0.12500000 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 14.250000 seconds.]
+  Elapsed time for LU decomposition is: 15 seconds.
+  [CPU time for MA48C/MA28I is 0.20312500 seconds.]
+  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 5.9218750 seconds.]
- Elapsed time for simulation is:  6 seconds.
+ [CPU for simulation is 14.734375 seconds.]
+ Elapsed time for simulation is: 15 seconds.
   
   (Beginning the backsolve after pass 4 of this 5-pass calculation.)
-  [CPU for backsolve is 0.45312500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.1562500 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 4 of this 5-pass calculation.)
-  [CPU for update is 3.12500000E-02 seconds.]
-  [CPU for step 4 is 7.0468750 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 4 is:  7 seconds.
+  [CPU for update is 0.10937500 seconds.]
+  [CPU for step 4 is 17.718750 seconds.]
+  Elapsed time for update is:  1 seconds.
+  Elapsed time for step 4 is: 18 seconds.
   
   --->  Beginning pass number 5 of 5-pass calculation.
- [CPU for reads, formulas etc is 0.50000000 seconds.]
+ [CPU for reads, formulas etc is 1.0625000 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.20312500 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.71875000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.60937500 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 1.6718750 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501635 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3368,33 +3368,33 @@
   [Calling MA48AG with LHSNZ=1501635.]
   [MA48AG. Minimum value of MMNZ to analyse is 5928986.
      Estimate of minimum value to factorise is 8282189.]
-   [CPU time for MA48A is 2.3125000 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 7.1406250 seconds.]
+   Elapsed time for MA48A is:  8 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 2.9687500 seconds.]
-   Elapsed time for MA48B is:  3 seconds.
+   [CPU time for MA48B is 7.4531250 seconds.]
+   Elapsed time for MA48B is:  7 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 8219130.)
-  [CPU time for LU decomposition is 5.2812500 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 0.12500000 seconds.]
-  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
+  [CPU time for LU decomposition is 14.593750 seconds.]
+  Elapsed time for LU decomposition is: 15 seconds.
+  [CPU time for MA48C/MA28I is 0.42187500 seconds.]
+  [CPU time for solution accuracy check is 3.12500000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 5.5156250 seconds.]
- Elapsed time for simulation is:  6 seconds.
+ [CPU for simulation is 15.359375 seconds.]
+ Elapsed time for simulation is: 16 seconds.
   
   (Beginning the backsolve after pass 5 of this 5-pass calculation.)
-  [CPU for backsolve is 0.51562500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.4843750 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 5 of this 5-pass calculation.)
-  [CPU for update is 6.25000000E-02 seconds.]
-  [CPU for step 5 is 6.8125000 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 5 is:  7 seconds.
+  [CPU for update is 0.12500000 seconds.]
+  [CPU for step 5 is 18.656250 seconds.]
+  Elapsed time for update is:  1 seconds.
+  Elapsed time for step 5 is: 19 seconds.
  Elapsed time to do after-first-LU-decomp part
-  of this 5-pass calculation is: 30 seconds.
- [CPU for all of this 4-step calculation is 29.484375 seconds.]
- Elapsed time for all this 4-step calculation is: 30 seconds.
+  of this 5-pass calculation is:  1 minutes, 16 seconds.
+ [CPU for all of this 4-step calculation is 73.812500 seconds.]
+ Elapsed time for all this 4-step calculation is:  1 minutes, 16 seconds.
   
   --->  Beginning pass number 1 of 7-pass calculation.
  [CPU for simulation is 0.0000000 seconds.]
@@ -3403,22 +3403,22 @@
   (Beginning the backsolve after pass 1 of this 7-pass calculation.)
   
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.45312500 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 1.5468750 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 1 of this 7-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 1 is 0.50000000 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is:  1 seconds.
+  [CPU for update is 0.14062500 seconds.]
+  [CPU for step 1 is 1.6875000 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 1 is:  2 seconds.
   
   --->  Beginning pass number 2 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.43750000 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- [CPU for equations is 0.21875000 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.65625000 seconds.]
- Elapsed time for formulas and equations is: less than one second.
+ [CPU for reads, formulas etc is 1.7187500 seconds.]
+ Elapsed time for reads, formulas etc is:  2 seconds.
+ [CPU for equations is 0.46875000 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 2.1875000 seconds.]
+ Elapsed time for formulas and equations is:  3 seconds.
   (There are now 1501644 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3438,37 +3438,37 @@
   [Calling MA48AG with LHSNZ=1501644.]
   [MA48AG. Minimum value of MMNZ to analyse is 6092355.
      Estimate of minimum value to factorise is 8315367.]
-   [CPU time for MA48A is 3.5625000 seconds.]
-   Elapsed time for MA48A is:  4 seconds.
+   [CPU time for MA48A is 7.1406250 seconds.]
+   Elapsed time for MA48A is:  7 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 2.9843750 seconds.]
-   Elapsed time for MA48B is:  3 seconds.
+   [CPU time for MA48B is 7.5312500 seconds.]
+   Elapsed time for MA48B is:  8 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 8252285.)
-  [CPU time for LU decomposition is 6.5468750 seconds.]
-  Elapsed time for LU decomposition is:  7 seconds.
-  [CPU time for MA48C/MA28I is 0.10937500 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 14.671875 seconds.]
+  Elapsed time for LU decomposition is: 15 seconds.
+  [CPU time for MA48C/MA28I is 0.31250000 seconds.]
+  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 6.9218750 seconds.]
- Elapsed time for simulation is:  8 seconds.
+ [CPU for simulation is 15.203125 seconds.]
+ Elapsed time for simulation is: 15 seconds.
   
   (Beginning the backsolve after pass 2 of this 7-pass calculation.)
-  [CPU for backsolve is 0.56250000 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.6718750 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 2 of this 7-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 2 is 8.1875000 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 2 is:  8 seconds.
+  [CPU for update is 0.10937500 seconds.]
+  [CPU for step 2 is 19.187500 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 2 is: 20 seconds.
   
   --->  Beginning pass number 3 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.51562500 seconds.]
+ [CPU for reads, formulas etc is 1.2812500 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.23437500 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.75000000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.62500000 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 1.9218750 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501646 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3488,37 +3488,37 @@
   [Calling MA48AG with LHSNZ=1501646.]
   [MA48AG. Minimum value of MMNZ to analyse is 6265606.
      Estimate of minimum value to factorise is 8569038.]
-   [CPU time for MA48A is 2.8281250 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 7.7656250 seconds.]
+   Elapsed time for MA48A is:  8 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.2500000 seconds.]
-   Elapsed time for MA48B is:  3 seconds.
+   [CPU time for MA48B is 6.9375000 seconds.]
+   Elapsed time for MA48B is:  7 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 8505915.)
-  [CPU time for LU decomposition is 6.0781250 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 7.81250000E-02 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 14.703125 seconds.]
+  Elapsed time for LU decomposition is: 15 seconds.
+  [CPU time for MA48C/MA28I is 0.21875000 seconds.]
+  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 6.2656250 seconds.]
- Elapsed time for simulation is:  6 seconds.
+ [CPU for simulation is 15.093750 seconds.]
+ Elapsed time for simulation is: 15 seconds.
   
   (Beginning the backsolve after pass 3 of this 7-pass calculation.)
-  [CPU for backsolve is 0.50000000 seconds.]
+  [CPU for backsolve is 1.0156250 seconds.]
   Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 3 of this 7-pass calculation.)
-  [CPU for update is 3.12500000E-02 seconds.]
-  [CPU for step 3 is 7.5625000 seconds.]
+  [CPU for update is 6.25000000E-02 seconds.]
+  [CPU for step 3 is 18.109375 seconds.]
   Elapsed time for update is:  1 seconds.
-  Elapsed time for step 3 is:  8 seconds.
+  Elapsed time for step 3 is: 18 seconds.
   
   --->  Beginning pass number 4 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.45312500 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- [CPU for equations is 0.23437500 seconds.]
- Elapsed time for equations is:  1 seconds.
- [CPU for formulas and equations is 0.68750000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for reads, formulas etc is 1.2656250 seconds.]
+ Elapsed time for reads, formulas etc is:  2 seconds.
+ [CPU for equations is 0.45312500 seconds.]
+ Elapsed time for equations is: less than one second.
+ [CPU for formulas and equations is 1.7187500 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501642 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3546,38 +3546,38 @@
       continuing with the same MMNZ etc values.
   [MA48AG. Minimum value of MMNZ to analyse is 6639308.
      Estimate of minimum value to factorise is 10239554.]
-   [CPU time for MA48A is 2.1718750 seconds.]
-   Elapsed time for MA48A is:  2 seconds.
+   [CPU time for MA48A is 4.9062500 seconds.]
+   Elapsed time for MA48A is:  5 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 5.1093750 seconds.]
-   Elapsed time for MA48B is:  5 seconds.
+   [CPU time for MA48B is 13.437500 seconds.]
+   Elapsed time for MA48B is: 14 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 10176538
  .)
-  [CPU time for LU decomposition is 7.2812500 seconds.]
-  Elapsed time for LU decomposition is:  7 seconds.
-  [CPU time for MA48C/MA28I is 9.37500000E-02 seconds.]
+  [CPU time for LU decomposition is 18.343750 seconds.]
+  Elapsed time for LU decomposition is: 19 seconds.
+  [CPU time for MA48C/MA28I is 0.23437500 seconds.]
   [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 7.5156250 seconds.]
- Elapsed time for simulation is:  7 seconds.
+ [CPU for simulation is 18.796875 seconds.]
+ Elapsed time for simulation is: 19 seconds.
   
   (Beginning the backsolve after pass 4 of this 7-pass calculation.)
-  [CPU for backsolve is 0.54687500 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 1.4062500 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 4 of this 7-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 4 is 8.7968750 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 4 is:  9 seconds.
+  [CPU for update is 0.10937500 seconds.]
+  [CPU for step 4 is 22.046875 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 4 is: 23 seconds.
   
   --->  Beginning pass number 5 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.43750000 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- [CPU for equations is 0.20312500 seconds.]
- Elapsed time for equations is:  1 seconds.
- [CPU for formulas and equations is 0.64062500 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for reads, formulas etc is 1.5312500 seconds.]
+ Elapsed time for reads, formulas etc is:  2 seconds.
+ [CPU for equations is 0.70312500 seconds.]
+ Elapsed time for equations is: less than one second.
+ [CPU for formulas and equations is 2.2343750 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501643 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3597,37 +3597,37 @@
   [Calling MA48AG with LHSNZ=1501643.]
   [MA48AG. Minimum value of MMNZ to analyse is 4141593.
      Estimate of minimum value to factorise is 9310864.]
-   [CPU time for MA48A is 1.6562500 seconds.]
-   Elapsed time for MA48A is:  1 seconds.
+   [CPU time for MA48A is 4.8125000 seconds.]
+   Elapsed time for MA48A is:  5 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 3.8593750 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 9.6250000 seconds.]
+   Elapsed time for MA48B is: 10 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9247916.)
-  [CPU time for LU decomposition is 5.5156250 seconds.]
-  Elapsed time for LU decomposition is:  5 seconds.
-  [CPU time for MA48C/MA28I is 0.12500000 seconds.]
-  [CPU time for solution accuracy check is 1.56250000E-02 seconds.]
+  [CPU time for LU decomposition is 14.437500 seconds.]
+  Elapsed time for LU decomposition is: 15 seconds.
+  [CPU time for MA48C/MA28I is 0.32812500 seconds.]
+  [CPU time for solution accuracy check is 3.12500000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 5.7656250 seconds.]
- Elapsed time for simulation is:  5 seconds.
+ [CPU for simulation is 15.062500 seconds.]
+ Elapsed time for simulation is: 16 seconds.
   
   (Beginning the backsolve after pass 5 of this 7-pass calculation.)
-  [CPU for backsolve is 0.51562500 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 1.7500000 seconds.]
+  Elapsed time for backsolve is:  2 seconds.
   
   (Beginning the update after pass 5 of this 7-pass calculation.)
-  [CPU for update is 4.68750000E-02 seconds.]
-  [CPU for step 5 is 6.9687500 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 5 is:  7 seconds.
+  [CPU for update is 0.15625000 seconds.]
+  [CPU for step 5 is 19.218750 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 5 is: 20 seconds.
   
   --->  Beginning pass number 6 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.45312500 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- [CPU for equations is 0.23437500 seconds.]
- Elapsed time for equations is:  1 seconds.
- [CPU for formulas and equations is 0.68750000 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for reads, formulas etc is 1.6093750 seconds.]
+ Elapsed time for reads, formulas etc is:  2 seconds.
+ [CPU for equations is 0.67187500 seconds.]
+ Elapsed time for equations is: less than one second.
+ [CPU for formulas and equations is 2.2812500 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501635 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3647,37 +3647,37 @@
   [Calling MA48AG with LHSNZ=1501635.]
   [MA48AG. Minimum value of MMNZ to analyse is 4129244.
      Estimate of minimum value to factorise is 9498616.]
-   [CPU time for MA48A is 2.7187500 seconds.]
-   Elapsed time for MA48A is:  3 seconds.
+   [CPU time for MA48A is 8.3750000 seconds.]
+   Elapsed time for MA48A is:  8 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 4.0625000 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 9.0000000 seconds.]
+   Elapsed time for MA48B is:  9 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9435492.)
-  [CPU time for LU decomposition is 6.7812500 seconds.]
-  Elapsed time for LU decomposition is:  7 seconds.
-  [CPU time for MA48C/MA28I is 9.37500000E-02 seconds.]
-  [CPU time for solution accuracy check is 0.0000000 seconds.]
+  [CPU time for LU decomposition is 17.375000 seconds.]
+  Elapsed time for LU decomposition is: 17 seconds.
+  [CPU time for MA48C/MA28I is 0.20312500 seconds.]
+  [CPU time for solution accuracy check is 3.12500000E-02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 7.0000000 seconds.]
- Elapsed time for simulation is:  7 seconds.
+ [CPU for simulation is 17.890625 seconds.]
+ Elapsed time for simulation is: 19 seconds.
   
   (Beginning the backsolve after pass 6 of this 7-pass calculation.)
-  [CPU for backsolve is 0.45312500 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.1562500 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 6 of this 7-pass calculation.)
-  [CPU for update is 3.12500000E-02 seconds.]
-  [CPU for step 6 is 8.1718750 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 6 is:  8 seconds.
+  [CPU for update is 7.81250000E-02 seconds.]
+  [CPU for step 6 is 21.421875 seconds.]
+  Elapsed time for update is:  1 seconds.
+  Elapsed time for step 6 is: 22 seconds.
   
   --->  Beginning pass number 7 of 7-pass calculation.
- [CPU for reads, formulas etc is 0.46875000 seconds.]
+ [CPU for reads, formulas etc is 1.1406250 seconds.]
  Elapsed time for reads, formulas etc is:  1 seconds.
- [CPU for equations is 0.23437500 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.70312500 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for equations is 0.51562500 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 1.6562500 seconds.]
+ Elapsed time for formulas and equations is:  2 seconds.
   (There are now 1501641 nonzeros in those parts of
     the equations calculated for this step.)
   
@@ -3697,33 +3697,33 @@
   [Calling MA48AG with LHSNZ=1501641.]
   [MA48AG. Minimum value of MMNZ to analyse is 4434518.
      Estimate of minimum value to factorise is 9996434.]
-   [CPU time for MA48A is 1.8125000 seconds.]
-   Elapsed time for MA48A is:  2 seconds.
+   [CPU time for MA48A is 5.9531250 seconds.]
+   Elapsed time for MA48A is:  6 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 4.5156250 seconds.]
-   Elapsed time for MA48B is:  4 seconds.
+   [CPU time for MA48B is 12.203125 seconds.]
+   Elapsed time for MA48B is: 13 seconds.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 9933485.)
-  [CPU time for LU decomposition is 6.3281250 seconds.]
-  Elapsed time for LU decomposition is:  6 seconds.
-  [CPU time for MA48C/MA28I is 0.12500000 seconds.]
+  [CPU time for LU decomposition is 18.156250 seconds.]
+  Elapsed time for LU decomposition is: 19 seconds.
+  [CPU time for MA48C/MA28I is 0.23437500 seconds.]
   [CPU time for solution accuracy check is 0.0000000 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 6.5156250 seconds.]
- Elapsed time for simulation is:  7 seconds.
+ [CPU for simulation is 18.593750 seconds.]
+ Elapsed time for simulation is: 19 seconds.
   
   (Beginning the backsolve after pass 7 of this 7-pass calculation.)
-  [CPU for backsolve is 0.56250000 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 1.3906250 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
   
   (Beginning the update after pass 7 of this 7-pass calculation.)
-  [CPU for update is 6.25000000E-02 seconds.]
-  [CPU for step 7 is 7.8593750 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 7 is:  8 seconds.
+  [CPU for update is 0.18750000 seconds.]
+  [CPU for step 7 is 21.859375 seconds.]
+  Elapsed time for update is:  2 seconds.
+  Elapsed time for step 7 is: 23 seconds.
  Elapsed time to do after-first-LU-decomp part
-  of this 7-pass calculation is: 49 seconds.
- [CPU for all of this 6-step calculation is 48.046875 seconds.]
- Elapsed time for all this 6-step calculation is: 49 seconds.
+  of this 7-pass calculation is:  2 minutes,  8 seconds.
+ [CPU for all of this 6-step calculation is 123.53125 seconds.]
+ Elapsed time for all this 6-step calculation is:  2 minutes,  8 seconds.
   
   ---> Beginning the extrapolation.
   
@@ -3779,7 +3779,7 @@
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
   
   (Final solution written to Solution file.)
- [CPU for extrapolation is 0.17187500 seconds.]
+ [CPU for extrapolation is 0.39062500 seconds.]
  Elapsed time for extrapolation is: less than one second.
   
   (Beginning the update after the extrapolation.)
@@ -3834,7 +3834,7 @@
   Variable accuracy "face" number is 8 (out of 10).
   Data accuracy "face" number is 8 (out of 10).
   
-  [Total CPU is 106.26562 seconds.]
+  [Total CPU is 259.50000 seconds.]
   
   (Minimum values for successful completion seem to be:
     MMNZ=10176538, MMNZ1=10176538, MMNZ2=6639308.)
@@ -3870,5 +3870,5 @@
  ariff_std\tariff_std.cmf')
   
   (The program has completed without error.)
-  Total elapsed time is:  1 minutes, 49 seconds.
+  Total elapsed time is:  4 minutes, 27 seconds.
   
