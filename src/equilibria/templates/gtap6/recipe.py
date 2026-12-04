@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+import numpy as np
 import pyomo.environ as pyo
 
 from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
@@ -190,6 +191,128 @@ def newton_relative(
         return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"
 
     solve.nlps = nlps  # type: ignore[attr-defined]
+    solve.stats = stats  # type: ignore[attr-defined]
+    return solve
+
+
+def _leaf_values(model: Any, period: str) -> dict[str, np.ndarray]:
+    """Every variable's and mutable parameter's cells in ``period``, flat in
+    the recorder's index order."""
+    out: dict[str, np.ndarray] = {}
+    for name in model.backend.var_domains:
+        v = model.mp.vars[name]
+        out[name] = v.value[v.period == period]
+    for p in model.backend.param_domains:
+        out[p] = np.asarray(model.state.find_component(p).data, dtype=float).ravel()
+    return out
+
+
+def record_size(res: Any, leaves: dict[str, np.ndarray]) -> float:
+    """``max(size(lhs), size(rhs))`` of a recorded row (``family.recorder``
+    tree) at the levels ``leaves``: ``size`` on the family's records, the
+    same measure ``newton_relative`` takes of a Pyomo row."""
+    from equilibria.family.recorder import _FUNCS, Node
+
+    def val(x: Any) -> float:
+        if not isinstance(x, Node):
+            return float(x)
+        op, a = x.op, x.args
+        if op == "v":
+            return float(leaves[a[0]][a[1]])
+        if op == "add":
+            return float(sum(val(c) for c in a[: x._n]))
+        if op == "mul":
+            return val(a[0]) * val(a[1])
+        if op == "div":
+            return val(a[0]) / val(a[1])
+        if op == "pow":
+            return val(a[0]) ** val(a[1])
+        if op == "neg":
+            return -val(a[0])
+        return _FUNCS[op](val(a[0]))
+
+    def sz(x: Any) -> float:
+        if not isinstance(x, Node):
+            return abs(float(x))
+        op, a = x.op, x.args
+        if op == "add":
+            return sum(sz(c) for c in a[: x._n])
+        if op == "neg":
+            return sz(a[0])
+        if op == "mul":
+            return sz(a[0]) * sz(a[1])
+        if op == "div":
+            den = abs(val(a[1]))
+            return sz(a[0]) / den if den else abs(val(x))
+        v = abs(val(x))
+        if op == "log":
+            return v if v >= LOG_ZERO else 0.0
+        return v
+
+    return max(sz(res.lhs), sz(res.rhs))
+
+
+def newton_family_relative(
+    reltol: float = 1e-10, maxit: int = 50, linsolve: str | None = None
+) -> Callable[[Any], str]:
+    """``newton_relative`` on the family backend: ``newton_tr`` on the active
+    period's rows of a ``GenericFamilyPeriodModel`` (``newton_family``'s
+    system: free cells are the columns, active rows the equations), every row
+    divided by its size at the start point (``record_size``, rows of size
+    ``ZERO_ROW`` by 1), to ``||F/scale||_inf < reltol``. MUMPS when it imports
+    (``linsolve`` overrides), else scipy's direct LU. Each call appends
+    ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n"}``
+    to ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
+    import time
+
+    stats: list[dict[str, Any]] = []
+    method = linsolve or _linsolve()
+
+    def solve(model: Any) -> str:
+        from equilibria.solver.newton_family import _active_period
+        from equilibria.solver.newton_tr import newton_tr
+
+        t0 = time.perf_counter()
+        period = _active_period(model)
+        ps = model.period_system(period)
+        rows = np.flatnonzero(ps.active)
+        n = ps.layout.n_cols
+        if rows.size != n:
+            return f"newton: not square ({rows.size} rows, {n} columns)"
+        lb, ub = np.full(n, -np.inf), np.full(n, np.inf)
+        for name, (slots, at) in ps.cols.items():
+            lb[slots] = model.mp.vars[name].lb[at]
+            ub[slots] = model.mp.vars[name].ub[at]
+        leaves = _leaf_values(model, period)
+        sizes = np.array([record_size(res, leaves)
+                          for recs in model.backend.records.values()
+                          for _, res in recs])  # fmt: skip
+        scale = sizes[rows]
+        scale[~(scale > ZERO_ROW)] = 1.0
+
+        def F(x: np.ndarray) -> np.ndarray:
+            return ps.system.F(x)[rows] / scale
+
+        def J(x: np.ndarray) -> Any:
+            return scaled_rows(ps.system.jac(x).tocsr()[rows], scale)
+
+        res = newton_tr(F, J, ps.x0(), lb, ub, ftol=reltol, linsolve=method,
+                        maxit=maxit)  # fmt: skip
+        model.write_back(ps, res.x)
+        f = F(res.x)
+        rel = float(np.abs(f).max()) if rows.size else 0.0
+        absr = float(np.abs(f * scale).max()) if rows.size else 0.0
+        stats.append({"period": period, "nit": len(res.trace) - 1,
+                      "nfact": res.nfact, "rel": rel, "abs": absr,
+                      "seconds": time.perf_counter() - t0,
+                      "linsolve": res.linsolve, "n": n})  # fmt: skip
+        ok = res.success and rel < reltol
+        model.last_solve = {"code": "optimal" if ok else "failed",
+                            "residual": absr, "iterations": res.nit}  # fmt: skip
+        if ok:
+            return "optimal"
+        return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"
+
     solve.stats = stats  # type: ignore[attr-defined]
     return solve
 

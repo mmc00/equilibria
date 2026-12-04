@@ -19,7 +19,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -356,29 +356,36 @@ def richardson_run(
     experiment: str,
     steps: tuple[int, int] = (2, 4),
     solver: Callable[[], Any] | None = None,
+    backend: Literal["pyomo", "family"] = "pyomo",
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]]]:
     """Ours for one recorded run, ready for ``compare_run``: the ``K`` and
     ``2K`` paths combined by Richardson, and ``values`` (the check-period
     value coefficients with their Richardson growth). The paths run one
     after the other and only their reports are kept, so the ``K`` path's
     model is freed before the ``2K`` path is built. ``solver`` makes a fresh
-    solver per path (default ``newton_relative``). Richardson's 4/3 needs
+    solver per path (default ``newton_relative``, on the family ``backend``
+    ``newton_family_relative``). Richardson's 4/3 needs
     the second path twice the first."""
     import gc
 
     if steps[1] != 2 * steps[0]:
         raise ValueError(f"Richardson needs (K, 2K) steps, got {steps}")
 
-    from equilibria.templates.gtap6.recipe import newton_relative
+    from equilibria.templates.gtap6.recipe import (
+        newton_family_relative,
+        newton_relative,
+    )
     from equilibria.templates.gtap6.reports import results, richardson
     from equilibria.templates.gtap6.template import run_exercise
 
-    make = solver or newton_relative
+    make = solver or (
+        newton_family_relative if backend == "family" else newton_relative
+    )
     rs: list[Result] = []
     growth: list[dict[str, np.ndarray]] = []
     base: dict[str, np.ndarray] = {}
     for k in steps:
-        ex = run_exercise(dataset, experiment, steps=k, solver=make())
+        ex = run_exercise(dataset, experiment, steps=k, solver=make(), backend=backend)
         cal = ex.template.calibration()
         states = path_states(ex.model, cal)
         rs.append(results(states, cal))

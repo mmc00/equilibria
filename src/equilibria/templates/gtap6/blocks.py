@@ -694,7 +694,10 @@ class DivisiaRows(_Gtap6Block):
         ):  # fmt: skip
             self.decl(variables, sm, name, dom, lower=low)
         fisher = self.mode == "fisher"
-        log = pyo.log
+
+        def log(x: Any) -> Any:
+            # looked up at call time: the family recorder swaps pyo.log
+            return pyo.log(x)
 
         def vom(m: Any, e: str, r: str) -> Any:
             return m.PM[e, r] * m.QO[e, r]
