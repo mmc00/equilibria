@@ -58,6 +58,10 @@ def measure(dataset: str, trade_balance: str, decomp_steps: int | str = "auto") 
 
     import time
 
+    from equilibria.family.phases import PhaseTimer, activate
+
+    timer = PhaseTimer()  # the exercise's phases (the path keeps its own timer)
+    prev_timer = activate(timer)
     t_start = time.perf_counter()
     d = ROOT / "data" / "gtap7" / dataset
     ref = d / REF
@@ -67,15 +71,18 @@ def measure(dataset: str, trade_balance: str, decomp_steps: int | str = "auto") 
     steps = None if decomp_steps == 1 else decomp_steps
     cmf = ref / "run.cmf"  # RunGTAP's closure names the residual region (cgdslack)
     rres = residual_region_from_exp(cmf) if cmf.exists() else ALTAX_RESIDUAL_REGION
-    run = solve_altertax(
-        d,
-        prm=prm,
-        shock=shock,
-        trade_balance=trade_balance,
-        params=params,
-        decomp_steps=steps,
-        residual_region=rres,
-    )
+    try:
+        run = solve_altertax(
+            d,
+            prm=prm,
+            shock=shock,
+            trade_balance=trade_balance,
+            params=params,
+            decomp_steps=steps,
+            residual_region=rres,
+        )
+    finally:
+        activate(prev_timer)
     t_solved = time.perf_counter()
     res = run.result.results["shock"]
     out: dict = {
@@ -97,6 +104,13 @@ def measure(dataset: str, trade_balance: str, decomp_steps: int | str = "auto") 
         "exercise": t_solved - t_start,
         "compare_all": time.perf_counter() - t_solved,
     }
+    dp = run.decomp_path
+    out["phases"] = exercise_phases(
+        timer.seconds,
+        dp.phases if dp else {},
+        dp.minutes * 60.0 if dp else 0.0,
+        t_solved - t_start,
+    )
     out["outputs"] = cmp["outputs"]
     out["waivers"] = cmp["waivers"]
     # every Newton solve and path step; one failed solve fails the run
@@ -163,6 +177,8 @@ def _main() -> int:
         "compare_all",
         round(sec["compare_all"], 1),
     )
+    for name, secs in list(res["phases"].items())[:15]:
+        print(f"phase {name} {secs:.2f}")
     if res["decomp_path"]:
         dp = res["decomp_path"]
         print(
@@ -186,6 +202,20 @@ def _main() -> int:
     print_solves(res["solves"])
     print("overall", "PASS" if res["pass"] else "FAIL")
     return 0 if res["pass"] else 1
+
+
+def exercise_phases(
+    run: dict, path: dict, path_seconds: float, exercise: float
+) -> dict[str, float]:
+    """The exercise's seconds by phase, largest first: the run's phases, the path's
+    as ``path.<phase>`` (its own timer) with ``path.untimed`` (the path's wall outside
+    its phases), and ``untimed`` (the rest of the exercise outside every phase)."""
+    out = {k: float(v) for k, v in run.items()}
+    out.update({f"path.{k}": float(v) for k, v in path.items()})
+    if path:
+        out["path.untimed"] = path_seconds - sum(path.values())
+    out["untimed"] = exercise - sum(out.values())
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
 
 def print_solves(solves: list[dict]) -> None:
