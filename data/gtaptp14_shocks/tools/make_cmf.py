@@ -1,6 +1,6 @@
 """Write the .cmf files of the GTAPTP14 GEMSIM references (MAR-274).
 
-Two experiments, in ``data/gtaptp14_shocks/cmf/gtaptp14_3x2/<experiment>.cmf``:
+Two shocks, each with two methods, in ``data/gtaptp14_shocks/cmf/gtaptp14_3x2/<shock>_<method>.cmf``:
 
 - ``freetrad``: FREETRAD.EXP of RunGTAP 3.75's TP14 version (Francois, free trade
   with monopolistic competition and IRTS): its closure, and the shocks of
@@ -19,9 +19,10 @@ Each .cmf is built from the package's files in data/gtaptp14/gempack_rungtap375_
 - the file statements for the three files gtaptp14.tab reads (GTAPSETS, GTAPDATA,
   GTAPPARM; its IRTS_DATA and MARKUP_ON text files sit inside block comments of the
   TAB and are not read), then ``cmfstart`` as it is;
-- ``method = gragg; steps = 20 40 60;`` instead of the .exp's Euler 3-5-7 with
-  automatic accuracy and subintervals (maintainer, 2026-12-04: Gragg 20-40-60 for
-  every run; the TAB and version.txt recommend Euler for this model);
+- the method, twice per shock (``<shock>_gragg``: Gragg 20-40-60; ``<shock>_euler``:
+  Euler 100-200-300, both extrapolated) instead of the .exp's Euler 3-5-7 with
+  automatic accuracy and subintervals (maintainer, 2026-12-04: Gragg 20-40-60 as for
+  every run, plus Euler because the TAB and version.txt recommend it for this model);
 - the closure, from ``Exogenous`` to ``Rest Endogenous ;``, line for line from the .exp;
 - the shocks. freetrad keeps the .exp's two native statements,
   ``Shock tms(TRAD_COMM,REG,REG) = select from file tms.shk;`` (and txs), and the
@@ -55,13 +56,18 @@ EOL = "\r\n"  # the package's line ends
 
 # logical file of gtaptp14.tab -> its file in the dataset folder
 FILES = {"gtapsets": "sets.har", "gtapdata": "basedata.har", "gtapparm": "default.prm"}
-METHOD = ("method = gragg;", "steps = 20 40 60;")
+# every experiment twice (maintainer, 2026-12-04): Gragg 20-40-60 as every other
+# reference, and Euler, which version.txt and the TAB recommend for this model
+# ("Gragg is not recommended"; extrapolation may give nonsense with IRTS). Euler
+# 100-200-300, extrapolated, instead of the .exp's 3-5-7, too coarse for a reference.
+METHODS = {"gragg": ("20 40 60", "20-40-60"), "euler": ("100 200 300", "100-200-300")}
 SETTINGS = ("harwell parameter = 0.1;", "nrp = yes;  ! Don't reuse pivots.",
             "check-on-read all = no;")  # fmt: skip
 # the native shock statements of freetrad.exp (FRTRADE.SHF) read these two files
 SHOCK_FILES = ("tms.shk", "txs.shk")
 NUMERAIRE = "Shock pfactwld = uniform 10;"  # gtap.exp's shock
-EXPERIMENTS = ("freetrad", "numeraire")
+SHOCKS = ("freetrad", "numeraire")
+EXPERIMENTS = tuple(f"{e}_{m}" for e in SHOCKS for m in METHODS)  # <shock>_<method>
 
 
 def _lines(root: Path, name: str) -> list[str]:
@@ -78,9 +84,11 @@ def _closure(src: list[str]) -> tuple[list[str], list[str]]:
 
 def cmf_text(exp: str, *, root: Path = DATA_ROOT) -> str:
     """One .cmf, with the package's CRLF line ends."""
+    shock, method = exp.rsplit("_", 1)
+    steps = METHODS[method][0]
     src = _lines(root, "freetrad.exp")
     closure, after = _closure(src)
-    if exp == "freetrad":
+    if shock == "freetrad":
         desc = src[
             next(
                 i
@@ -89,19 +97,30 @@ def cmf_text(exp: str, *, root: Path = DATA_ROOT) -> str:
             )
             + 1
         ]
-        head = "! freetrad.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py\r\n! from freetrad.exp of RunGTAP 3.75 (TP14); Gragg 20-40-60 for every run"
+        head = (
+            f"! {exp}.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py\r\n! from freetrad.exp of RunGTAP 3.75 (TP14); "
+            + f"{method} {steps}"
+        )
         tail = after  # the .exp's two shock statements, with their comments
         while tail and tail[-1].strip() == "":
             tail = tail[:-1]
         desc = desc.strip().rstrip(";")
-    elif exp == "numeraire":
+    elif shock == "numeraire":
         desc = "Numeraire shock (pfactwld +10 %) in the closure of freetrad.exp"
-        head = ("! numeraire.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py\r\n"
-                "! the closure of freetrad.exp of RunGTAP 3.75 (TP14), the shock of gtap.exp; Gragg 20-40-60")  # fmt: skip
+        head = (f"! {exp}.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py\r\n"
+                "! the closure of freetrad.exp of RunGTAP 3.75 (TP14), the shock of gtap.exp; " + f"{method} {steps}")  # fmt: skip
         tail = ["!", "! the numeraire shock of gtap.exp", "!", NUMERAIRE]
     else:
         raise KeyError(exp)
-    out = [*head.split(EOL), "", "auxiliary files = gtaptp14;", *METHOD, *SETTINGS, ""]
+    out = [
+        *head.split(EOL),
+        "",
+        "auxiliary files = gtaptp14;",
+        f"method = {method};",
+        f"steps = {steps};",
+        *SETTINGS,
+        "",
+    ]
     out += [f"file {k} = {v};" for k, v in FILES.items()]
     out += ["", *_lines(root, "cmfstart"), ""]
     out += [*closure, *tail]

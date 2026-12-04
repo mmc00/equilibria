@@ -1,9 +1,9 @@
-! freetrad.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py
-! from freetrad.exp of RunGTAP 3.75 (TP14); Gragg 20-40-60 for every run
+! freetrad_euler.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py
+! from freetrad.exp of RunGTAP 3.75 (TP14); euler 100 200 300
 
 auxiliary files = gtaptp14;
-method = gragg;
-steps = 20 40 60;
+method = euler;
+steps = 100 200 300;
 harwell parameter = 0.1;
 nrp = yes;  ! Don't reuse pivots.
 check-on-read all = no;

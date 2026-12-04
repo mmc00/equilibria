@@ -1,15 +1,18 @@
-"""Record GTAPTP14 (RunGTAP 3.75, TP14 version) with 2 experiments on gtaptp14_3x2 (MAR-274).
+"""Record GTAPTP14 (RunGTAP 3.75, TP14 version) with 2 shocks x 2 methods on gtaptp14_3x2 (MAR-274).
 
-Runs on the Windows machine with GEMPACK (tablo, gemsim, sltoht in C:\\GP): 2
+Runs on the Windows machine with GEMPACK (tablo, gemsim, sltoht in C:\\GP): 4
 GEMSIM jobs, each recorded by ``write_source.py`` into
-``data/gtaptp14/gtaptp14_3x2/gemsim_<experiment>/`` with the variants
-``experiment: <name>`` and ``steps: 20-40-60``. The model is gtaptp14.tab of
+``data/gtaptp14/gtaptp14_3x2/gemsim_<shock>_<method>/`` with the variants
+``experiment: <shock>``, ``method: gragg|euler`` and ``steps: 20-40-60|100-200-300``. The model is gtaptp14.tab of
 data/gtaptp14/gempack_rungtap375_tp14 (RunGTAP 3.75, TP14: Francois's GTAP 2.2a with
 imperfect competition and scale economies), compiled in every job with the package's
 gtaptp14.sti (condensed; ``tablo -sti gtaptp14.sti``, its Fortran answer ``wfp``
 turned into ``pgs``); make_cmf.py wrote the .cmf files under
-data/gtaptp14_shocks/cmf/; gtaptp14_job.py solves one job (Gragg 20-40-60, no
-automatic accuracy or subintervals).
+data/gtaptp14_shocks/cmf/; gtaptp14_job.py solves one job (no automatic accuracy or
+subintervals).
+
+- methods: Gragg 20-40-60 as every reference, and Euler 100-200-300, which the
+  package recommends for this model (maintainer, 2026-12-04)
 
 - experiments: freetrad (global free trade with monopolistic competition: the closure
   of FREETRAD.EXP, the shocks of FRTRADE.SHF read from tms.shk and txs.shk) and
@@ -32,12 +35,12 @@ release tablo/gemsim/sltoht print):
     # other: this model has IRTS and monopolistic competition, and Gragg is not what
     # its authors recommend)
     uv run python data/gtaptp14_shocks/tools/regenerate.py --gp-release 11.3.004 `
-        --only gemsim_freetrad
-    # then both (a recorded folder is skipped)
+        --only gemsim_freetrad_euler
+    # then all 4 (a recorded folder is skipped)
     uv run python data/gtaptp14_shocks/tools/regenerate.py --gp-release 11.3.004
     uv run pytest tests/data/test_data_tree.py
     git add data/gtaptp14
-    git commit -m "data(gtaptp14): GEMSIM references, 2 experiments at Gragg 20-40-60 (MAR-274)"
+    git commit -m "data(gtaptp14): GEMSIM references, 2 shocks at Gragg 20-40-60 and Euler 100-200-300 (MAR-274)"
     git push
 
 If tablo stops at a question of the stored input (read tablo_console.txt in --work),
@@ -79,7 +82,6 @@ make_cmf = _sibling("make_cmf")
 TOOLS_FOLDER = "gtaptp14_shocks"  # hashed as the input "tools" of every record
 MODEL_FOLDER = make_cmf.MODEL  # gtaptp14.tab: hashed as the record's model
 DATASET = "gtaptp14_3x2"
-STEPS = "20-40-60"
 EXES = {"tablo.exe": "gp", "gemsim.exe": "gp", "sltoht.exe": "gp"}
 
 
@@ -104,7 +106,8 @@ def jobs(
             args=("--experiment", exp, "--model-dir", str(model), "--data-dir", str(data),
                   "--cmf-dir", str(cmf_dir), *(("--keep-cdm",) if keep_cdm else ()),
                   *(a for e in EXES for a in (f"--{e.removesuffix('.exe')}", str(p.exe(e))))),
-            data_dir=data, variant={"experiment": exp, "steps": STEPS},
+            data_dir=data, variant={"experiment": exp.rsplit("_", 1)[0], "method": exp.rsplit("_", 1)[1],
+                     "steps": make_cmf.METHODS[exp.rsplit("_", 1)[1]][1]},
             inputs={"tools": root / TOOLS_FOLDER},
             externals={e: p.exe(e) for e in EXES}, external_release=EXES,
             solver="gemsim", needs=(data, model, root / TOOLS_FOLDER), work=p.work,

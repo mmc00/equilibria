@@ -1,5 +1,5 @@
-! numeraire.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py
-! the closure of freetrad.exp of RunGTAP 3.75 (TP14), the shock of gtap.exp; Gragg 20-40-60
+! numeraire_gragg.cmf: GTAPTP14, written by data/gtaptp14_shocks/tools/make_cmf.py
+! the closure of freetrad.exp of RunGTAP 3.75 (TP14), the shock of gtap.exp; gragg 20 40 60
 
 auxiliary files = gtaptp14;
 method = gragg;

@@ -1,22 +1,27 @@
 kind: model
 model: gtaptp14_shocks
 source: 'Tools of this repo (MAR-274) that record GTAPTP14 (RunGTAP 3.75, TP14 version;
-  data/gtaptp14/gempack_rungtap375_tp14) with GEMSIM on gtaptp14_3x2: 2 experiments,
-  each at Gragg 20-40-60. freetrad comes from the package''s freetrad.exp (global
-  free trade with monopolistic competition; closure line for line, shocks of FRTRADE.SHF
-  kept as the native statements ''select from file tms.shk / txs.shk''); numeraire
-  is the shock of the package''s gtap.exp (pfactwld uniform 10) in the closure of
-  freetrad.exp. make_cmf.py writes the 2 cmf/gtaptp14_3x2/<experiment>.cmf from the
-  package''s .exp and cmfstart; gtaptp14_job.py solves one job (tablo -sti gtaptp14.sti
-  with pgs for wfp, gemsim, sltoht); regenerate.py lists the 2 jobs and records each
+  data/gtaptp14/gempack_rungtap375_tp14) with GEMSIM on gtaptp14_3x2: 2 shocks, each
+  with 2 methods (4 jobs, <shock>_<method>). freetrad comes from the package''s freetrad.exp
+  (global free trade with monopolistic competition; closure line for line, shocks
+  of FRTRADE.SHF kept as the native statements ''select from file tms.shk / txs.shk'');
+  numeraire is the shock of the package''s gtap.exp (pfactwld uniform 10) in the closure
+  of freetrad.exp. Methods: Gragg 20-40-60, as every other reference, and Euler 100-200-300
+  (both extrapolated), because version.txt and the TAB recommend Euler for this model
+  (''Gragg is not recommended''; extrapolation may give nonsense with IRTS); maintainer,
+  2026-12-04. make_cmf.py writes the 4 cmf/gtaptp14_3x2/<shock>_<method>.cmf from
+  the package''s .exp and cmfstart; gtaptp14_job.py solves one job (tablo -sti gtaptp14.sti
+  with pgs for wfp, gemsim, sltoht); regenerate.py lists the 4 jobs and records each
   under write_source. Kept apart from data/gtap7/gempack/tools, which every GEMPACK
   record hashes.'
 outputs:
-  cmf/gtaptp14_3x2/freetrad.cmf: b4b63825bba60c8305ae3933d0f7e9a3949ca99eb1d5f061cce5d6b2377e2740
-  cmf/gtaptp14_3x2/numeraire.cmf: 87a05da2c9f00f9d1f397f4c68baecc57bd6e2a4921f6d3f2e00906d0f163ac1
+  cmf/gtaptp14_3x2/freetrad_euler.cmf: 8266a3830c110fa68c91eb830029e8d12b0ef7982c5d705ecba623ab9c9464da
+  cmf/gtaptp14_3x2/freetrad_gragg.cmf: 2b5c728cb0b6ee1133cd2a0ffab39cfdfca09463cad3bf183e345822b548621f
+  cmf/gtaptp14_3x2/numeraire_euler.cmf: 7221481aa213cf41833f57c0e6dda752d9f721d6ca07732359419c1bb868e4b7
+  cmf/gtaptp14_3x2/numeraire_gragg.cmf: 96b9a9f19045d9b72a346f89202dddb9ffb2120598c3e1b25f575afd5caa65ab
   tools/gtaptp14_job.py: 5371981beb61f95b9498b1a4c2e2f0ed415df48a120202e7f9e780dac0c87613
-  tools/make_cmf.py: d10ed220564529b33140f5b73f1cd23012f46d0ec7194762fbb5cbdf171646e8
-  tools/regenerate.py: 9b7a6c448e8d227e2e58ffd99365584cc01622756f57ba47eb574cb6ca4e8671
+  tools/make_cmf.py: 55df55ee2831cb985de19873dcffed2038518ae577d65cdcd35d64905caaeb37
+  tools/regenerate.py: c6b7b4c4f58b0d07a9b9510ae92375182cb4cb54cdd6329e50ef785649f1c10e
 status: verified
 notes: 'gtaptp14.exp (same closure and shocks as freetrad.exp) has no .cmf of its
   own. gtap.exp is not run as it is: its closure names variables this TAB does not
@@ -25,6 +30,6 @@ notes: 'gtaptp14.exp (same closure and shocks as freetrad.exp) has no .cmf of it
   drops the cdm block after it (--keep-cdm keeps it). tms.shk and txs.shk are RunGTAP''s
   single-precision files, copied into the work folder by the job. Settings: cmfstart''s
   iz1 = no is kept (GTAP 6.2 uses yes); harwell parameter, nrp and check-on-read come
-  from the GTAP 6.2 .cmf files. Gragg 20-40-60 is the maintainer''s decision; the
-  TAB and version.txt recommend Euler for this model. Nothing here has been run with
-  GEMPACK yet.'
+  from the GTAP 6.2 .cmf files. The .exp''s Euler 3-5-7 with automatic accuracy is
+  replaced by Euler 100-200-300, too coarse for a reference otherwise. Nothing here
+  has been run with GEMPACK yet.'
