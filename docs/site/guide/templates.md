@@ -172,6 +172,10 @@ matches the finer run), and VIWS is compared against VXWD + margins, because
 the HAR breaks that identity (61 cells by more than 1e-5). `(change)` and `(linear,change)` variables are compared but have no
 bound yet. A 20x41 run takes about 14 minutes and 9 GB on Pyomo, past the
 3-minute cap (ADR-0014), so 20x41 is tested on JAX only.
+`Gtap6(backend="family")` runs the same recipes as JAX arrays with no Pyomo
+model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell, and all 10
+20x41 runs pass the GEMSIM bounds at 2.4-3.0 minutes and 2.6 GB each (local,
+`slow`; `specs/templates/gtap6/changes/archive/2026-12-04-gtap6-jax/`).
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
 GTAP 6.2 has no public door yet (ADR-0012): it has no closure class.
