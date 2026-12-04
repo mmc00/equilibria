@@ -1,0 +1,64 @@
+Monopolistic competition
+
+Excerpted from TP#14: "Introducing Imperfect Competition and Scale Economies into GTAP"
+authored by Joseph Francois.
+
+Experiment #3 and corresponding files:
+DEFAULT.EXP ==> DEFAULT.CLS; DEFAULT.PRM; FRTRADE.SHF
+
+See the technical paper #14 for more information about these experiments and how to use them to learn about RunGTAP and GEMPACK.
+****************************************************************************
+This version uses the GTAPTP14 model, which has some different equations (TAB file) and variables from the standard GTAP model. Use the Version..Modules command to verify that the GTAPTP14 module is indeed used. 
+****************************************************************************
+
+I.	SUMMARY
+
+        This version of GTAP uses a 3-good (manufactures, food, and services),
+        2-region aggregation (Japan and Rest-of-World).
+        One closure is provided corresponding to default experiment
+        (large group monopolistic competition in manufacturing sector).
+
+
+II.	REGIONS AND COMMODITIES
+
+
+The regions are:
+        JAPAN   	Japan
+        ROW     	Rest of the World
+
+The 3 goods are:
+        PRIMARY                   	food, agriculture, and resources
+        MANUFACTURES     	manufactures
+        SERVICES                 	all services
+
+III.	EXPERIMENT FILES: SHOCKS, CLOSURES AND SOLUTION METHOD- :
+
+        Use the "Hands-on Document to Introduce GEMPACK, GTAP and RunGTAP"
+        on GTAP's web site. It contains a step by step guide to the use of
+        RunGTAP: generating shocks, running experiments, looking at the
+        results, saving experiments and results. This aggregation includes
+        two shock files that can be loaded to simulate the experiments as
+        explained below.
+
+	SHOCKS
+
+One set of shocks is provided in FRTrade.shf. These shock statements are read from two shock
+files:
+
+    TMS.SHK: this file includes all the shocks necessary to full removal of import tariffs between JAP and ROW
+
+    TXS.SHK: this file includes all the shocks necessary to eliminate the ad valorem export tax rate between JAPAN and ROW
+
+Use the "Load File of Shocks" button on the shocks page to access the SHF
+file: FRTrade.SHF.
+
+	CLOSURE
+
+        Standard Multiregional GE closure with IRTS and monopolistic competition
+        Closure file :          default.cls
+
+        SOLUTION METHOD: 
+             
+        MULTI-STEP EULER METHOD. Gragg is not recommended for this particular model.                    
+
+Note: ALTERTAX is not available.

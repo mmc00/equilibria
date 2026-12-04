@@ -1,0 +1,61 @@
+kind: model
+model: gtaptp14
+source: 'RunGTAP 3.75 (rungtap_v375_202205.zip, rungtap.7z, version TP14): GTAPTP14,
+  Francois''s GTAP 2.2a model (GTAP 3.0 welfare decomposition, February 1998 add-on)
+  with imperfect competition and scale economies: average-cost pricing, Cournot, small-
+  and large-group monopolistic competition (GTAP Technical Paper 14, ''Introducing
+  Imperfect Competition and Scale Economies into GTAP''); 3 goods (primary, manufactures,
+  services) and 2 regions (Japan, ROW). gtaptp14.tab and its stored input gtaptp14.sti,
+  the experiment files (.exp), the shock files (.shf, .shk), cmfstart (the settings
+  RunGTAP prepends to every run), default.cls and version.txt, unchanged (CRLF kept);
+  the compiled gtaptp14.exe and the other programs of the version (decomp14, geelas14,
+  gtpvew14, gtpvol14, shocks14: .tab, .exe, .axs/.axt/.inf/.min), the closure copies
+  .clg/.clp/altertax.cls, version.ini and the batch files are not kept'
+outputs:
+  cmfstart: d37b77c023e895ee518ca6c28571eec7b8d2ddbcc80831f2bf4139aecc63acc3
+  default.cls: 2e9d28177028467e36b9ae68e51b4ab5af7137081549e8bc4a1ec1bd5cf3db65
+  freetrad.exp: 186e17e444a80ea56538c115781cebeb48ee6e94437e7a8b6b7ffff7332a1d77
+  frtrade.shf: 28e27c722bb430262e625d4311ea708460619a4ab2c0de118e1fd497fa8d7193
+  gtap.exp: 093498d60cc693d642d53768c95998c863a44ed40f587ac2e901e330c39ea651
+  gtaptp14.exp: 3cae6208cdc72335723adaf520093c8c673995d0b70ddf33a715dbc245da7c4a
+  gtaptp14.sti: 713c0bd557d51ed97bdfba062d6d98f769d284f2443539e5e2db3e42edd578e1
+  gtaptp14.tab: 708ab6f5379dde59236503be26b665da29150f1d84a451081a9c0cd850d8a05c
+  num.shf: 43a51c34fdf23d7ca88acfd054b749a12cf3d156065e04937428dd48fcaeea88
+  parlib.shf: 60dffb5e68542de96e364cfd06fabd2d6d2b50691dffb32485d45ad47dafb489
+  tf.shk: 00056972df06b8605444e63559663703423305a7317a03eef7ee60850f93b2bd
+  tfd.shk: f871a35faf657d0266a1026f13dc5ce75e2fbaea6c54e99134187503564d60b3
+  tfi.shk: fac827bfb99cd1b54d4712ca2fcb5e04e1f9f3ca8655644b0a21b36e98751136
+  tfm.shk: 850656fd10f0c267e0f907f47b033a859ebd544dc83024e235415c567a23b47a
+  tgd.shk: 241feb1d111decc6690f0a77b8de41274ef60a64d89b95765f13ef13cc551807
+  tgi.shk: f229c42148c31cb7051a7a6cd93bf8af39b12eec7a1d4ff03d7856c30ab03805
+  tgm.shk: e9e24ae5aae5d69701ae398fb31196f50885b96ecdb1c45acbbc44a5d49f1613
+  tms.shk: 04b12fe1b6517f441f593bdfd34514449f09d43cb63a2110c3e7f52210c75b58
+  to.shk: fa560864badc258b7ca6e3d06bc46492b83e099a6dedafff167a924a27b36255
+  tpd.shk: 3c45e2a56d075e8c5205592beafd0098ff4ca6ee06f5e4ef9099a700568fdf10
+  tpi.shk: b5304619a447ba9e6ac50ac7d2da9b3fa27753a4af3088957e2229fe466579c9
+  tpm.shk: 211ba85214a991f2b0d6e89e92547499814bb5e2208615ce5b33407c3f81ffc8
+  txs.shk: a2f3fff44e881640036068cc73db6c89c579ef3671f8417a91d9736d126a6a81
+  version.txt: 3c65d79e0ce72736028a5147856e5d7c8e7c70dd8fde9950d6b8ca2a5d81ed45
+status: verified
+notes: 'licence: not stated by the source; to confirm. Names are lowercased here (the
+  layout check rejects capitals; content unchanged): GTAPTP14.TAB, GTAPTP14.STI, CMFSTART,
+  DEFAULT.CLS, FREETRAD.EXP, FRTRADE.SHF, PARLIB.SHF, NUM.SHF, VERSION.TXT, TFI.SHK,
+  TGI.SHK, TPI.SHK. gtaptp14.exp is freetrad.exp with another verbal description (''test
+  exp file'') and a record of cmfstart in comments: same closure, same shocks. gtap.exp
+  is the numeraire experiment of the generic GTAP package: its closure names variables
+  this TAB does not have (ams, atm, atf, aosec, aoall, au, dppriv, tp and others),
+  so GEMSIM would stop on it. The TAB holds the model text twice: part 1 is the standard
+  GTAP model with the imperfect-competition declarations merged in, part 2 is the
+  stand-alone add-on, and the lines that would duplicate or replace part-1 text sit
+  between the block-comment markers ![[! and !]]! (SCALE, CV_RATIO, IRTS_DATA, MARKUP_ON,
+  MRKUP_ON, the old SUPPLYPRICES, ESUBD, rorgross). What compiles reads three logical
+  files: GTAPSETS (sets), GTAPDATA (base data, including SCAL, CVRT and ESBD) and
+  GTAPPARM (default.prm, including MKUP); the text files IRTS_DATA and MARKUP_ON are
+  inside the block comments and are not read. gtaptp14.sti is tablo''s
+  stored input (condensation, then ''wfp'' and a ''cdm'' block that sets MMNZ); the GEMSIM
+  jobs run it with ''wfp'' turned into pgs and the cdm block dropped (data/gtaptp14_shocks/tools/gtaptp14_job.py,
+  option --keep-cdm keeps it). version.txt
+  and the TAB header recommend Euler, not Gragg, for this model; the references here
+  use Gragg 20-40-60 by the maintainer''s decision. DEFAULT.CLS differs from the closure
+  of freetrad.exp only in psave pcgdswld (DEFAULT.CLS) against psaveslack pfactwld
+  (freetrad.exp).'

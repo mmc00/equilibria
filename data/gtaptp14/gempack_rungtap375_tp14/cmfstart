@@ -1,0 +1,4 @@
+iz1 = no ;
+NDS = yes; ! no displays
+Extrapolation accuracy file = NO ;
+CPU = yes;
