@@ -1,0 +1,33 @@
+ 
+ ! This file was created at 14:41:31 on 24-JUN-00 by the program
+ !  <shocks14.for 24-JUN-00 (a TABLO-generated program)>
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK  Release 6.0    October 1998>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Source Code Licence for the GEMPACK Software System  !               
+ !    !                 Licence No.  GFM-0048                 !               
+ !    !          Licence for Release 6.0 of GEMPACK           !               
+ !    !         Department of Agricultural Economics          !               
+ !    !                   Purdue University                   !               
+ !     -------------------------------------------------------                
+    
+ 
+ !
+ ! Values of TGI_HAT(TRAD_COMM,REG) - an array of size 3x2
+ !---------------------------------
+ !
+ 
+ ! (Entries are written one "row" at a time - maximum of 4 per line.)
+ 
+ 
+ 3 2  real row_order;
+ 
+ ! The matrix TGI_HAT(%1,%2) with %1 in TRAD_COMM and %2 in REG. +++++++++++++
+ 
+ !%2= Japan          ROW
+    0.000000       -7.033299E-04 !%1=primary
+    0.000000        -3.55938     !%1=manufactures
+    0.000000       -0.953414     !%1=services
+ 

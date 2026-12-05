@@ -1,0 +1,37 @@
+ 
+ ! This file was created at 00:46:18 on 08-MAR-2021 by the program
+ !  <shocks14.for 10-JUL-2013> [shocks14.tab,SHOCKS14.STI]
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK Release 11.2.003   June 2013>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Source Code Licence for the GEMPACK Software System  !               
+ !    !                 Licence No.  GFM-0094                 !               
+ !    !          Licence for Release 12.1 of GEMPACK          !               
+ !    !               Centre of Policy Studies                !               
+ !    !            Victoria University, Melbourne             !               
+ !     -------------------------------------------------------                
+    
+ 
+ !
+ ! Values of TO_HAT(NSAV_COMM,REG) - an array of size 7x2
+ !--------------------------------
+ !
+ 
+ ! (Entries are written one "row" at a time - maximum of 4 per line.)
+ 
+ 
+ 7 2  real row_order;
+ 
+ ! The matrix TO_HAT(%1,%2) with %1 in NSAV_COMM and %2 in REG. ++++++++++++++
+ 
+ !%2= Japan          ROW
+   0.0000000       0.0000000     !%1=Land
+   0.0000000      1.78813971E-05 !%1=Labor
+  1.19209308E-05   0.0000000     !%1=Capital
+  -9.5685749     -0.52086383     !%1=primary
+   4.9604678       1.8526230     !%1=manufactures
+   3.2722991       1.5388349     !%1=services
+   0.0000000       0.0000000     !%1=CGDS
+ 

@@ -1,0 +1,3 @@
+! Shocks for numeraire 
+!
+shock pcgdswld = 1 ;

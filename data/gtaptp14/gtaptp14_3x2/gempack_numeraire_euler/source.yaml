@@ -1,0 +1,99 @@
+kind: result
+model: gtaptp14
+dataset: gtaptp14_3x2
+tool: gempack
+tool_version: rungtap-3.75
+variant:
+  experiment: numeraire
+  method: euler
+  steps: 100-200-300
+phases:
+- shock
+generated_from:
+  model:
+    path: gtaptp14/gempack_rungtap375_tp14
+    sha256:
+      cmfstart: d37b77c023e895ee518ca6c28571eec7b8d2ddbcc80831f2bf4139aecc63acc3
+      default.cls: 2e9d28177028467e36b9ae68e51b4ab5af7137081549e8bc4a1ec1bd5cf3db65
+      freetrad.exp: 186e17e444a80ea56538c115781cebeb48ee6e94437e7a8b6b7ffff7332a1d77
+      frtrade.shf: 28e27c722bb430262e625d4311ea708460619a4ab2c0de118e1fd497fa8d7193
+      gtap.exp: 093498d60cc693d642d53768c95998c863a44ed40f587ac2e901e330c39ea651
+      gtaptp14.exp: 3cae6208cdc72335723adaf520093c8c673995d0b70ddf33a715dbc245da7c4a
+      gtaptp14.sti: 713c0bd557d51ed97bdfba062d6d98f769d284f2443539e5e2db3e42edd578e1
+      gtaptp14.tab: 708ab6f5379dde59236503be26b665da29150f1d84a451081a9c0cd850d8a05c
+      num.shf: 43a51c34fdf23d7ca88acfd054b749a12cf3d156065e04937428dd48fcaeea88
+      parlib.shf: 60dffb5e68542de96e364cfd06fabd2d6d2b50691dffb32485d45ad47dafb489
+      tf.shk: 00056972df06b8605444e63559663703423305a7317a03eef7ee60850f93b2bd
+      tfd.shk: f871a35faf657d0266a1026f13dc5ce75e2fbaea6c54e99134187503564d60b3
+      tfi.shk: fac827bfb99cd1b54d4712ca2fcb5e04e1f9f3ca8655644b0a21b36e98751136
+      tfm.shk: 850656fd10f0c267e0f907f47b033a859ebd544dc83024e235415c567a23b47a
+      tgd.shk: 241feb1d111decc6690f0a77b8de41274ef60a64d89b95765f13ef13cc551807
+      tgi.shk: f229c42148c31cb7051a7a6cd93bf8af39b12eec7a1d4ff03d7856c30ab03805
+      tgm.shk: e9e24ae5aae5d69701ae398fb31196f50885b96ecdb1c45acbbc44a5d49f1613
+      tms.shk: 04b12fe1b6517f441f593bdfd34514449f09d43cb63a2110c3e7f52210c75b58
+      to.shk: fa560864badc258b7ca6e3d06bc46492b83e099a6dedafff167a924a27b36255
+      tpd.shk: 3c45e2a56d075e8c5205592beafd0098ff4ca6ee06f5e4ef9099a700568fdf10
+      tpi.shk: b5304619a447ba9e6ac50ac7d2da9b3fa27753a4af3088957e2229fe466579c9
+      tpm.shk: 211ba85214a991f2b0d6e89e92547499814bb5e2208615ce5b33407c3f81ffc8
+      txs.shk: a2f3fff44e881640036068cc73db6c89c579ef3671f8417a91d9736d126a6a81
+      version.txt: 3c65d79e0ce72736028a5147856e5d7c8e7c70dd8fde9950d6b8ca2a5d81ed45
+  data:
+    path: gtaptp14/gtaptp14_3x2
+    sha256:
+      basedata.har: a01c7ae6e27b645ff0e251c50b66576958a655b8b2c18e4201449152c2adcd9e
+      baserate.har: 736c5b8d7cddd89d8466d144c2c4e83a4c66c5435f1adc88deb31865946a7601
+      default.prm: 216beacfa2006582686a1c6b09eb76d75fb3ae1e5b4ba1c4d89788a2aa85f976
+      sets.har: 324f229abdbe3320104fbade07a7f8da64d72291ce7a9535a7a86f6fd8292d11
+  tools:
+    path: gtaptp14_rungtap
+    sha256:
+      tools/record_vm.py: 8caab281ccea83f39a4531d2f53229586517eadecd61e6f6b88d8bea552b1a26
+      tools/rungtap_vm_job.py: 973591222f65307679cd41dbf30810631697bdd615c6a1dbc7d526c7c955aaae
+  cmf:
+    path: gtaptp14_shocks
+    sha256:
+      cmf/gtaptp14_3x2/freetrad_euler.cmf: 8266a3830c110fa68c91eb830029e8d12b0ef7982c5d705ecba623ab9c9464da
+      cmf/gtaptp14_3x2/freetrad_gragg.cmf: 2b5c728cb0b6ee1133cd2a0ffab39cfdfca09463cad3bf183e345822b548621f
+      cmf/gtaptp14_3x2/numeraire_euler.cmf: 7221481aa213cf41833f57c0e6dda752d9f721d6ca07732359419c1bb868e4b7
+      cmf/gtaptp14_3x2/numeraire_gragg.cmf: 96b9a9f19045d9b72a346f89202dddb9ffb2120598c3e1b25f575afd5caa65ab
+      tools/gtaptp14_job.py: 5371981beb61f95b9498b1a4c2e2f0ed415df48a120202e7f9e780dac0c87613
+      tools/make_cmf.py: 55df55ee2831cb985de19873dcffed2038518ae577d65cdcd35d64905caaeb37
+      tools/regenerate.py: c6b7b4c4f58b0d07a9b9510ae92375182cb4cb54cdd6329e50ef785649f1c10e
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+solver:
+  name: GTAPTP14
+command: /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/.venv/bin/python
+  /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/data/gtaptp14_rungtap/tools/rungtap_vm_job.py
+  --experiment numeraire_euler --host Administrator@192.168.88.59 --rungtap 'C:\rungtap375'
+  --version TP14 --program GTAPTP14 --model-dir /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/data/gtaptp14/gempack_rungtap375_tp14
+  --data-dir /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/data/gtaptp14/gtaptp14_3x2
+  --cmf-dir /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/data/gtaptp14_shocks/cmf/gtaptp14_3x2
+  --data-files sets.har default.prm basedata.har --extra-files tms.shk txs.shk --out
+  /Users/marmol/proyectos/equilibria.worktrees/gtaptp14-refs/data/gtaptp14/gtaptp14_3x2/gempack_numeraire_euler
+equilibria_commit: 674536e5
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: fdcf4f009ceb7adb7a151035dbe25e6e74200d1e0e80e1d6141ef8c3be1b32d7
+  run.cmf: 7221481aa213cf41833f57c0e6dda752d9f721d6ca07732359419c1bb868e4b7
+  sl4dump.har: d038c24cae0034765f4bf91988b4fe30400efa12c2d3b0061d11e0d4d475817f
+  sltoht_console.txt: 297e413fa0a81e01d9b02bb641573f5b703d58b44d6f4c403a8b7cdf613dfca4
+  solution.sl4: 1a6c56935a4dbdee9074d45c79b320883dd266d3973e907b9bbe8f68ae73a347
+  updated.har: 85dbc6b2f9b37dd023b49c42aa09745334451a9c30f7e0257c58ba13bf920f50
+  vm.txt: 30c1ad2f71069ddde7f8259d45aaf8e085b63f4a81c0d2cd51bdf252ea051933
+run:
+  date: '2026-12-04T15:54:32-06:00'
+  duration_s: 11.581
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: Solved on a Windows VM over ssh by RunGTAP 3.75's TP14\GTAPTP14.exe (no GEMPACK
+  licence); the machine block is the Mac that ran write_source; vm.txt names the VM
+  and the sha256 of the program and of sltohta.exe.

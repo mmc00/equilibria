@@ -1,0 +1,3 @@
+! Shocks for partial liberalization 
+!
+Shock tms("manufactures", "japan", "row") = -100;
