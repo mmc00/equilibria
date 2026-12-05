@@ -1,6 +1,6 @@
 # templates/gtapcour specification
 
-Last synced: 2026-12-04
+Last synced: 2026-12-05
 
 ## Purpose
 
@@ -18,6 +18,37 @@ templates (`templates/gtap`), the JAX backend (`port-to-jax`), GTAPTP14
 (`data/gtaptp14`, not ported).
 
 ## Requirements
+
+### Requirement: GTAPCOUR from blocks in levels
+Source: change gtapcour-levels-template, ADR-0001, ADR-0004, ADR-0011
+
+`Gtapcour(dataset="gtapcour_28x3", closure=...)` must build RunGTAP's GTAPCOUR
+(`gtapcour.tab`) in levels from gtap6's blocks on Pyomo, with every base market
+price equal to 1, the supply price of each oligopoly cell replaced by
+`@overwrite` (`PS AC_MARKUP = TO PM`), and Morocco's oligopoly output tax
+calibrated as `TO0 = AC_MARKUP0 VOA/VOM`, every GTAPCOUR row exact at the
+base point (only gtap6's rows carry the HAR's float32 noise); its recipe must
+run `base` (calibrate), `check` (replicate) and the shock in `step` periods.
+
+### Requirement: A shared Cournot block
+Source: change gtapcour-levels-template, ADR-0001, ADR-0005
+
+`equilibria.blocks` must provide a `Cournot` block over an owner set of sector
+and region cells, with firms, output per firm, scale economies, the markups
+over average and marginal cost, the entry rule and the conjectural variation in
+levels, that takes the output quantity, the perceived demand elasticity and the
+productivity shifter as variables named by the template, holds at base on
+GTAPCOUR and on a non-GTAP owner set, and raises on a shock to `OSCALE` or
+`MKUPSLACK`.
+
+### Requirement: The six recorded closures
+Source: change gtapcour-levels-template, `data/gtapcour/gtapcour_shocks/`
+
+The template must fix exactly the levels counterparts of the exogenous cells of
+a run's `run.cmf` for the closures enfenr, enfetr, enuntr, nefenr, nefetr and
+neuntr (entry or no entry, full employment or unemployment, no tax replacement
+or tax replacement through `del_ttaxr`), reject any other closure, and the
+system must be square in every closure with no Walras slack.
 
 ### Requirement: Command files with xset and xsubset
 Source: change gtapcour-levels-template

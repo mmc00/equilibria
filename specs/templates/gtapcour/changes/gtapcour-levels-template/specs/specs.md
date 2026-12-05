@@ -7,9 +7,9 @@ Source: change gtapcour-levels-template, ADR-0001, ADR-0004, ADR-0011
 (`gtapcour.tab`) in levels from gtap6's blocks on Pyomo, with every base market
 price equal to 1, the supply price of each oligopoly cell replaced by
 `@overwrite` (`PS AC_MARKUP = TO PM`), and Morocco's oligopoly output tax
-calibrated as `TO0 = AC_MARKUP0 VOA/VOM`; its recipe must run `base`
-(calibrate), `check` (replicate, no Newton step) and the shock in `step`
-periods.
+calibrated as `TO0 = AC_MARKUP0 VOA/VOM`, every GTAPCOUR row exact at the
+base point (only gtap6's rows carry the HAR's float32 noise); its recipe must
+run `base` (calibrate), `check` (replicate) and the shock in `step` periods.
 
 ### Requirement: A shared Cournot block
 Source: change gtapcour-levels-template, ADR-0001, ADR-0005
