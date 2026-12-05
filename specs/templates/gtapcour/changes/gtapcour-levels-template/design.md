@@ -209,7 +209,8 @@ data are excluded and counted.
   (written before the blocks), and the shared block on a second, non-GTAP toy
   owner set.
 - The closure test with the six cell sets typed by hand; free = rows in every
-  closure; `check` takes no Newton step.
+  closure; every GTAPCOUR row exact at base (gtap6's float32 rows keep their
+  base residual, 1.2e-6 on income, and `check` absorbs it as in gtap6).
 - The shock tests: a shock on an endogenous cell, a no-op shock and a shock on
   OSCALE or MKUPSLACK raise.
 - The measurement of all 17 runs at a clean SHA (time and memory per run,
@@ -225,7 +226,7 @@ data are excluded and counted.
    (area `data`).
 3. The `Cournot` block with its rows-at-base tests (TDD).
 4. The template: loader, calibration, `@overwrite TaxWedges`,
-   `PerceivedElasticity`, `TaxRatio`, closures, shocks, `check` with no step.
+   `PerceivedElasticity`, `TaxRatio`, closures, shocks.
 5. Reports (gtap6's post-steps, the 6.1 copies, the Cournot reports), the
    parity map and the measurement of the 17 runs; the maintainer sets the
    tolerance.

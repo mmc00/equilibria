@@ -1,0 +1,119 @@
+"""GTAPCOUR's GEMSIM command files: the closure and the shock of a run.
+
+Every recorded run (``data/gtapcour/<dataset>/gemsim_<experiment>/run.cmf``)
+is ``Exogenous ... ; Rest Endogenous;`` with no swap, over sets its ``xset``
+lines define. The closures differ in three switches (design, "Closures"):
+
+- entry (``en``: ``entryslack`` fixed) or none (``ne``: ``firms`` fixed);
+- full employment (``fe``: ``qo(ENDW_COMM,REG)``) or unemployment (``un``:
+  the real wage ``pfactreal`` of unskilled labour in Morocco fixed, its
+  employment free);
+- no tax replacement (``nr``: ``tp`` fixed) or tax replacement (``tr``:
+  ``del_ttaxr`` fixed, ``tp`` free).
+
+Six are recorded: enfenr, enfetr, enuntr, nefenr, nefetr, neuntr. Anything
+else is an error. The reader is the shared ``equilibria.babel.gempack.cmf``;
+domains come from ``gtapcour.tab``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import product
+from pathlib import Path
+from typing import Literal
+
+from equilibria.babel.gempack.cmf import Cell, Shocks, read_cmf, tablo_domains
+from equilibria.sources import iter_sources, reference
+from equilibria.templates.gtapcour.data import GtapcourData, load_gtapcour
+
+Closure = Literal["enfenr", "enfetr", "enuntr", "nefenr", "nefetr", "neuntr"]
+CLOSURES: tuple[Closure, ...] = ("enfenr", "enfetr", "enuntr", "nefenr", "nefetr",
+                                 "neuntr")  # fmt: skip
+
+# every run: these whole variables
+WHOLE: tuple[str, ...] = (
+    "pop", "psaveslack", "pfactwld", "profitslack", "incomeslack", "endwslack",
+    "cgdslack", "tradslack", "ams", "atm", "atf", "ats", "atd", "aosec", "aoreg",
+    "avasec", "avareg", "afcom", "afsec", "afreg", "afecom", "afesec", "afereg",
+    "afall", "afeall", "au", "dppriv", "dpgov", "dpsave", "to", "tm", "tms", "tx",
+    "txs",
+)  # fmt: skip
+# the region and endowment of the unemployment closures
+UNEMP_REGION, UNEMP_ENDOWMENT = "MOR", "UnSkLab"
+
+
+@dataclass(frozen=True)
+class GtapcourRun:
+    closure: Closure
+    shocks: Shocks  # {GEMPACK variable: {cell: value}}
+    exogenous: frozenset[Cell]
+
+
+def model_folder() -> Path:
+    """The GEMPACK model folder (``kind: model``, ``model: gtapcour``)."""
+    found = [
+        r.path for r in iter_sources() if r.kind == "model" and r.model == "gtapcour"
+    ]
+    if len(found) != 1:
+        raise FileNotFoundError(f"gtapcour: expected one kind-model folder, {found}")
+    return found[0]
+
+
+def domains() -> dict[str, tuple[str, ...]]:
+    return tablo_domains(model_folder() / "gtapcour.tab")
+
+
+def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
+    """The exogenous cells of ``closure`` on ``data``, from the switches."""
+    if closure not in CLOSURES:
+        raise ValueError(f"gtapcour: no closure {closure!r}; known {CLOSURES}")
+    sets, dom = data.sets(), domains()
+    cells: set[Cell] = set()
+    for v in WHOLE:
+        cells.update((v, idx) for idx in product(*(sets[s] for s in dom[v])))
+    reg, endw, olig = sets["REG"], sets["ENDW_COMM"], data.olig
+    cells.update(("aoall", (j, r)) for j in data.noli_sect for r in reg)
+    for v in ("oscale", "mkupslack", "entryslack" if closure[:2] == "en" else "firms"):
+        cells.update((v, (i, r)) for i in olig for r in reg)
+    if closure[2:4] == "fe":
+        cells.update(("qo", (e, r)) for e in endw for r in reg)
+    else:
+        cells.update(("qo", (e, r)) for e in endw for r in reg
+                     if (e, r) != (UNEMP_ENDOWMENT, UNEMP_REGION))  # fmt: skip
+        cells.add(("pfactreal", (UNEMP_ENDOWMENT, UNEMP_REGION)))
+    tax = "tp" if closure[4:] == "nr" else "del_ttaxr"
+    cells.update((tax, (r,)) for r in reg)
+    return frozenset(cells)
+
+
+def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
+    run = read_cmf(path, data.sets(), domains())
+    for closure in CLOSURES:
+        if run.exogenous == expected_cells(closure, data):
+            break
+    else:
+        raise ValueError(f"{path}: the exogenous cells are none of the six closures")
+    if run.swaps:
+        raise ValueError(f"{path}: swaps {run.swaps}: the six closures have none")
+    return GtapcourRun(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
+
+
+def experiments(dataset: str) -> list[str]:
+    """The experiments recorded with GEMSIM for ``dataset``, sorted."""
+    return sorted(
+        {
+            str(r.variant["experiment"])
+            for r in iter_sources()
+            if r.kind == "result" and r.dataset == dataset and r.tool == "gemsim"
+        }
+    )
+
+
+def gemsim_run(dataset: str, experiment: str) -> Path:
+    """The folder of the GEMSIM run the parity compares against."""
+    return reference(dataset, "gemsim", experiment=experiment)
+
+
+def load_run(dataset: str, experiment: str) -> GtapcourRun:
+    return read_run(gemsim_run(dataset, experiment) / "run.cmf", load_gtapcour(dataset))

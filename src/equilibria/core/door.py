@@ -75,6 +75,11 @@ PENDING: dict[str, str] = {
         "with GEMSIM at the maintainer's tolerance since 2026-12-03); its door "
         "equilibria.gtap6 comes after the port-to-jax handoff (MAR-274)"
     ),
+    "equilibria.templates.gtapcour.template.Gtapcour": (
+        "no closure class of its own (no ModelClosureConfig subclass; the closure "
+        "comes from a GEMSIM run.cmf) and no load/results functions yet; its door "
+        "equilibria.gtapcour comes after the port-to-jax handoff (MAR-274)"
+    ),
 }
 
 
