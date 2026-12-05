@@ -1,8 +1,10 @@
 """GTAPCOUR against GEMSIM, cell by cell: gtap6's comparison
 (``gtap6.parity.compare_run``) over GTAPCOUR's reports.
 
-The reference of a run is its ``sl4dump.har`` (252 variables, named by their
-long name: the order of the headers is not gtap6's) and its ``updated.har``
+The reference of a run (``cmf.reference_run``: GEMSIM 20-40-60, or RunGTAP's
+gtapcour.exe at 40-80-120 for the five FTA runs) is its ``sl4dump.har`` (252
+variables, named by their long name: the order of the headers is not gtap6's)
+and its ``updated.har``
 (gtap6's 24 value headers, plus ``CVR`` and ``SCAL``). Ours is two paths (K
 and 2K steps, the shock in equal amounts of its level per step, as GEMSIM)
 combined by Richardson. K is 4 (Richardson 4/8, about 0.85 min a run on
@@ -16,15 +18,17 @@ the measurement.
 from __future__ import annotations
 
 import gc
+import math
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6 import parity as p6
-from equilibria.templates.gtap6.reports import Result, richardson
-from equilibria.templates.gtapcour.cmf import gemsim_run
+from equilibria.templates.gtap6.reports import Result, percent, richardson
+from equilibria.templates.gtapcour.cmf import reference_run
 
 # runs walked in more steps (K, 2K); every other run is (4, 8)
 STEPS: dict[tuple[str, str], tuple[int, int]] = {
@@ -76,16 +80,87 @@ def richardson_run(
     return richardson(rs[0], rs[1]), values, ends
 
 
+def read_reference(folder: Path) -> dict[str, tuple[list, np.ndarray]]:
+    """``{variable: (set elements per axis, array)}`` of ``folder/sl4dump.har``,
+    by the header's long name (gtap6's ``read_reference`` on any folder)."""
+    out = {}
+    for key, h in read_har(folder / "sl4dump.har").items():
+        if not key.isdigit():
+            continue
+        sets = [tuple(str(e).strip() for e in s) for s in (h.set_elements or [])]
+        out[str(h.long_name).split()[0]] = (sets, np.asarray(h.array, dtype=np.float64))
+    return out
+
+
 def compare_run(ours: Result, data: Any, dataset: str, experiment: str,
                 values: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
                 ends: dict[str, np.ndarray] | None = None) -> p6.RunGaps:  # fmt: skip
-    """gtap6's ``compare_run`` on GTAPCOUR's data (``GtapcourData``: its sets
-    include OLIG_COMM), plus ``CVR`` and ``SCAL`` against ``updated.har``
-    (relative gaps, in ``RunGaps.values``)."""
-    gaps = p6.compare_run(ours, data, dataset, experiment, values)
+    """Every cell of every variable against the run's reference
+    (``cmf.reference_run``: GEMSIM 20-40-60, or the 40-80-120 records of the
+    FTA runs), as gtap6's ``compare_run`` does it: zero-data cells excluded
+    and counted, a NaN gap raises, every reference variable must be ours.
+    ``values`` (gtap6's 24 headers) and ``ends`` (``CVR``, ``SCAL``) are
+    compared against ``updated.har`` as relative gaps."""
+    folder = reference_run(dataset, experiment)
+    ref = read_reference(folder)
+    gaps = p6.RunGaps(dataset, experiment)
+    missing = set(ref) - set(ours)
+    if missing:
+        raise ValueError(f"{dataset}/{experiment}: not mapped {sorted(missing)}")
+    dead = p6.dead_cells(data)
+    for name, (sets, x) in ref.items():
+        p6._check_order(name, sets, data)
+        kind, raw = ours[name]
+        mine = percent(kind, np.asarray(raw, dtype=float))
+        if mine.shape != x.shape and mine.size == 1:
+            mine = np.broadcast_to(mine.reshape(()), x.shape)
+        if mine.shape != x.shape:
+            raise ValueError(f"{name}: ours {mine.shape}, reference {x.shape}")
+        mask = dead.get(name, np.zeros(x.shape, dtype=bool))
+        vg = p6.VarGap(kind=kind)
+        lvl = ours.levels.get(name)
+        scale = float(np.abs(x).max()) if x.size else 0.0
+        for idx in np.ndindex(x.shape):
+            if mask[idx]:
+                vg.excluded += 1
+                continue
+            label = "(" + ",".join(sets[k][i] for k, i in enumerate(idx)
+                                   if k < len(sets)) + ")"  # fmt: skip
+            o, r = float(mine[idx]), float(x[idx])
+            vg.points.offer(o - r, label, o, r)
+            if kind == "chg":
+                base = (
+                    float(np.broadcast_to(lvl, x.shape)[idx])
+                    if lvl is not None
+                    else 0.0
+                )
+                level = base + r
+                rel = (o - r) / abs(level) if level else 0.0
+            elif kind == "lin":
+                rel = (o - r) / scale if scale else 0.0
+            else:
+                rel = (1 + o / 100) / (1 + r / 100) - 1
+            vg.rel.offer(rel, label, o, r)
+            vg.compared += 1
+        gaps.by_var[name] = vg
+    upd = read_har(folder / "updated.har")
+    if values is not None:
+        for h in p6.VALUE_HEADERS:
+            base, growth = values[h]
+            new = np.asarray(upd[h].array, dtype=np.float64)
+            if h == "VIWS":  # gtap6's Exception 2: the updated identity
+                new = (np.asarray(upd["VXWD"].array, dtype=np.float64)
+                       + np.asarray(upd["VTWR"].array, dtype=np.float64).sum(axis=0))  # fmt: skip
+            g = p6.Gap()
+            for idx in np.ndindex(new.shape):
+                b = float(np.asarray(base)[idx])
+                if b == 0.0:
+                    continue
+                o = b * math.exp(float(growth[idx]) / 100.0)
+                g.offer((o - float(new[idx])) / float(new[idx]), str(idx), o,
+                        float(new[idx]))  # fmt: skip
+            gaps.values[h] = g
     if ends is not None:
-        upd = read_har(gemsim_run(dataset, experiment) / "updated.har",
-                       select_headers=list(COURNOT_VALUES))  # fmt: skip
         for h in COURNOT_VALUES:
             new = np.asarray(upd[h].array, dtype=np.float64)
             g = p6.Gap()
