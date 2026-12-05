@@ -54,6 +54,7 @@ tests/blocks/test_block_equations.py
 tests/blocks/test_cde.py
 tests/blocks/test_ces_tree.py
 tests/blocks/test_cet_dual.py
+tests/blocks/test_cournot.py
 tests/blocks/test_no_block_registry.py
 tests/blocks/test_pep_commodity_balance_init.py
 tests/blocks/test_pep_macro_closure_init.py
