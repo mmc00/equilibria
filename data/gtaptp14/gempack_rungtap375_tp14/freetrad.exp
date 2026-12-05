@@ -1,0 +1,76 @@
+file gtapPARM = default.prm;
+Verbal Description =
+Free trade with monopolistic competition and IRTS (non-nested Armington);
+Method = Euler;
+Steps = 3 5 7;
+automatic accuracy = yes;
+accuracy figures = 4;
+accuracy percent = 90;
+minimum subinterval length =  1.0E-0003;
+minimum subinterval fails = stop;
+accuracy criterion = Both;
+subintervals = 5;
+ Exogenous
+! Next are from the GTAP book closure
+          pop
+          psaveslack pfactwld
+          profitslack incomeslack endwslack
+          saveslack govslack tradslack
+!
+!  The benefits of additional variety are captured indirectly via the scaling of
+!  sectoral output. The rate of output-augmenting technical change in tradable goods
+! (TRAD_COMM) is endogenized (while OSCALE is exogenized). This links the level
+! of sectoral activity, and hence the number of varieties, with the extent of output 
+! scaling. One is translated into the other according to the love of variety.
+! 
+          ao("cgds",REG)
+          af afe ava atr
+          to txs tms tx tm
+          qo(ENDW_COMM,REG)
+!
+! END OF STANDARD GTAP CLOSURE
+!
+! EXTRA FOR IMPERFECT COMPETITION/IRTS MODEL:
+!
+! mu is the percentage change in markup and is endogenous for tradable
+! goods (TRAD_COMM).  The model equation for mu(.) is invoked only when
+! markup_on = 1. This is not the case for the monopolistic competition experiment,
+! where firms perceive a constant demand elasticity for their product, as  dictated by 
+! consumers' love of variety.
+!
+          mu(ENDW_COMM,REG)
+          mu("cgds",REG)
+!
+! p_scale is the percent change in the SCALE variable. It is exogenous
+! in the case of monopolistic competition, or oligopoly/IRTS when the cost
+! function exhibits a fixed CDR. 
+!
+          p_scale
+!
+! OSCALE is a switch to turn on or off industry level variety-scaling or 
+! economies of scale in production. In either of these cases, OSCALE is EXogenized 
+! (while the output-augmenting technical change in tradable goods ao(TRAD_COMM,REG)
+!  is ENDogenized).
+!
+          oscale(TRAD_COMM,REG)
+!
+! CV_RATIO is the conjectural variation/number of firms ratio. This is held
+! fixed in the current experiment.  In order to do so, the change of CV_RATIO 
+! (c_CV_RATIO) is set exogenous (and not shocked).
+! In the presence of oligopoly, this could be shocked to mimic the impact of
+! "competition policy", as in TP#14.
+!
+          c_CV_RATIO
+!
+! fix the trade balance
+          cgdslack("JAPAN")
+          dtbal("ROW")
+;
+!
+! set all remaining variables as endogenous
+!
+Rest Endogenous ;
+! Shocks for global free trade
+!
+Shock tms(TRAD_COMM,REG,REG) = select from file tms.shk;
+Shock txs(TRAD_COMM,REG,REG) = select from file txs.shk;

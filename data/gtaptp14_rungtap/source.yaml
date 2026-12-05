@@ -1,0 +1,16 @@
+kind: model
+model: gtaptp14_rungtap
+source: 'Tools of this repo (MAR-274) that solve the 4 GTAPTP14 jobs of data/gtaptp14_shocks
+  (its .cmf files and make_cmf.py) with RunGTAP 3.75''s own TP14/GTAPTP14.exe on a
+  Windows VM over ssh (no GEMPACK licence needed): rungtap_vm_job.py runs one job
+  (the program, then sltohta into sl4dump.har), record_vm.py records each under write_source
+  as tool gempack in data/gtaptp14/gtaptp14_3x2/gempack_<shock>_<method>/. Kept apart
+  from gtaptp14_shocks so that GEMSIM records made later stay fresh.'
+outputs:
+  tools/record_vm.py: 8caab281ccea83f39a4531d2f53229586517eadecd61e6f6b88d8bea552b1a26
+  tools/rungtap_vm_job.py: 973591222f65307679cd41dbf30810631697bdd615c6a1dbc7d526c7c955aaae
+status: verified
+notes: RunGTAP's sltohta asks, after the header-mapping question, for the name of
+  a new mapping file (headers.map); GEMPACK 11's sltoht asks for the output format
+  there. PowerShell writes the program's console as UTF-16. The freetrad jobs copy
+  tms.shk and txs.shk from the model folder.

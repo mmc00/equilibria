@@ -1,0 +1,42 @@
+ 
+ ! This file was created at 00:46:18 on 08-MAR-2021 by the program
+ !  <shocks14.for 10-JUL-2013> [shocks14.tab,SHOCKS14.STI]
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK Release 11.2.003   June 2013>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Source Code Licence for the GEMPACK Software System  !               
+ !    !                 Licence No.  GFM-0094                 !               
+ !    !          Licence for Release 12.1 of GEMPACK          !               
+ !    !               Centre of Policy Studies                !               
+ !    !            Victoria University, Melbourne             !               
+ !     -------------------------------------------------------                
+    
+ 
+ !
+ ! Values of TMS_HAT(TRAD_COMM,REG,REG) - an array of size 3x2x2
+ !-------------------------------------
+ !
+ 
+ ! (Entries are written one "row" at a time - maximum of 4 per line.)
+ 
+ 
+ 3 2 2  real row_order;
+ 
+ ! (This array is shown as 2 matrices - each of size 3x2.)
+ 
+ ! The matrix TMS_HAT(%1,%2,"Japan") with %1 in TRAD_COMM and %2 in REG. +++++
+ 
+ !%2= Japan          ROW
+   0.0000000      -16.625820     !%1=primary
+   0.0000000      -16.296061     !%1=manufactures
+  2.38418634E-05  1.19209308E-05 !%1=services
+ 
+ ! The matrix TMS_HAT(%1,%2,"ROW") with %1 in TRAD_COMM and %2 in REG. +++++++
+ 
+ !%2= Japan          ROW
+  -10.853008      -11.223207     !%1=primary
+  -16.131523      -10.146776     !%1=manufactures
+ -3.57627760E-05 -3.14702629E-03 !%1=services
+ 

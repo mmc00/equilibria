@@ -1,0 +1,44 @@
+ 
+ ! This file was created at 14:41:31 on 24-JUN-00 by the program
+ !  <shocks14.for 24-JUN-00 (a TABLO-generated program)>
+ ! which accesses some of the routines in the GEMPACK software release
+ !  <GEMPACK  Release 6.0    October 1998>
+ 
+ !     -------------------------------------------------------                
+ !    !            GEMPACK Software System Licence            !               
+ !    !  Source Code Licence for the GEMPACK Software System  !               
+ !    !                 Licence No.  GFM-0048                 !               
+ !    !          Licence for Release 6.0 of GEMPACK           !               
+ !    !         Department of Agricultural Economics          !               
+ !    !                   Purdue University                   !               
+ !     -------------------------------------------------------                
+    
+ 
+ !
+ ! Values of TFI_HAT(TRAD_COMM,PROD_COMM,REG) - an array of size 3x4x2
+ !-------------------------------------------
+ !
+ 
+ ! (Entries are written one "row" at a time - maximum of 4 per line.)
+ 
+ 
+ 3 4 2  real row_order;
+ 
+ ! (This array is shown as 2 matrices - each of size 3x4.)
+ 
+ ! The matrix TFI_HAT(%1,%2,"Japan")
+ !  with %1 in TRAD_COMM and %2 in PROD_COMM. ++++++++++++++++++++++++++++++++
+ 
+ !%2= primary        manufactures    services        CGDS
+    0.000000        0.000000        0.000000        0.000000     !%1=primary
+    0.000000        0.000000        0.000000        0.000000     !%1=manufactu..
+    0.000000        0.000000        0.000000        0.000000     !%1=services
+ 
+ ! The matrix TFI_HAT(%1,%2,"ROW")
+ !  with %1 in TRAD_COMM and %2 in PROD_COMM. ++++++++++++++++++++++++++++++++
+ 
+ !%2= primary        manufactures    services        CGDS
+   -0.381688        -2.62865       -0.867617        -2.62005     !%1=primary
+   -0.881779        -1.24575        -1.93947        -1.60299     !%1=manufactu..
+   -0.827630       -0.703736        -1.50894       -0.648909     !%1=services
+ 

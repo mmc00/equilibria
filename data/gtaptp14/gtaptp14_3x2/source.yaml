@@ -1,0 +1,21 @@
+kind: data
+model: gtaptp14
+dataset: gtaptp14_3x2
+source: 'RunGTAP 3.75 version TP14 (rungtap_v375_202205.zip): 3 goods (primary, manufactures,
+  services) and 2 regions (Japan, ROW), 3 endowments (land, labor, capital); sets.har,
+  basedata.har, baserate.har and default.prm unchanged (SETS.HAR and DEFAULT.PRM lowercased).
+  basedata.har carries SCAL, CVRT (SCALE and CV_RATIO of the imperfect-competition
+  add-on) and ESBD (ESUBD); default.prm carries MKUP (MRKUP_ON, the markup switch)
+  and the other behavioural parameters'
+license: not stated by the source; to confirm
+outputs:
+  basedata.har: a01c7ae6e27b645ff0e251c50b66576958a655b8b2c18e4201449152c2adcd9e
+  baserate.har: 736c5b8d7cddd89d8466d144c2c4e83a4c66c5435f1adc88deb31865946a7601
+  default.prm: 216beacfa2006582686a1c6b09eb76d75fb3ae1e5b4ba1c4d89788a2aa85f976
+  sets.har: 324f229abdbe3320104fbade07a7f8da64d72291ce7a9535a7a86f6fd8292d11
+status: verified
+notes: The HAR files of this version use the old header type RLFULL (sets.har, basedata.har)
+  and default.prm an older header again, so equilibria's HAR reader (equilibria.babel.har.reader)
+  cannot parse them (sets.har fails at record 12, basedata.har at 9, default.prm at
+  record 3); baserate.har reads. GEMPACK reads all four, which is all the recording
+  needs, so make_cmf.py of data/gtaptp14_shocks reads no data.

@@ -1,0 +1,206 @@
+!___________________________start of SIMPLE2.STI file_____________________
+!
+bat       ! This runs in batch mode
+
+GTAPTP14      ! SIMPLE2.TAB with GTAPTP14.TAB plus Imperfect competition
+GTAPTP14      ! implementation
+c         ! choose condensation
+o         ! begin with ommitting the unnecessary policy variables
+tf
+tpm
+tpd
+tgm
+tgd
+tfm
+tfd
+
+b        ! now indicate which are to be condensed
+pfd
+DMNDDPRICE
+b
+ppm
+PHHIPRICES
+b
+pfm
+DMNDIPRICES
+b
+pms
+MKTPRICES
+b
+pfob
+EXPRICES
+b
+pcif
+FOBCIF
+b
+pf
+ICOMPRICE
+b
+ppd
+PHHDPRICE
+b
+pgm
+GHHIPRICES
+b
+pgd
+GHHDPRICE
+b
+qfm
+INDIMP
+!b
+!qfd
+!INDDOM
+b
+pva
+VAPRICE
+b
+qfe
+ENDWDEMAND
+b
+qva
+VADEMAND
+b
+qf
+INTDEMAND
+b
+pgov
+GPRICEINDEX
+b
+qg
+GOVDMNDS
+b
+pg
+GCOMPRICE
+b
+qgm
+GHHLDAGRIMP
+!b
+!qgd
+!GHHLDDOM
+b
+qp
+PRIVDMNDS
+!b
+!qpd
+!PHHLDDOM
+b
+qpm
+PHHLDAGRIMP
+! Now backsolves and substitutions associated with welfare decomposition
+b
+CNTqor
+CONT_WEV_qor
+b
+CNTqoir
+CONT_WEV_qoir
+b
+CNTqfer
+CONT_WEV_qfer
+s
+CNTqfeir
+CONT_WEV_qfeir
+s
+CNTqfejr
+CONT_WEV_qfejr
+s
+CNTqfeijr
+CONT_WEV_qfeijr
+b
+CNTqfmr
+CONT_WEV_qfmr
+b
+CNTqfmir
+CONT_WEV_qfmir
+s
+CNTqfmjr
+CONT_WEV_qfmjr
+b
+CNTqfmijr
+CONT_WEV_qfmijr
+b
+CNTqfdr
+CONT_WEV_qfdr
+b
+CNTqfdir
+CONT_WEV_qfdir
+s
+CNTqfdjr
+CONT_WEV_qfdjr
+b
+CNTqfdijr
+CONT_WEV_qfdijr
+b
+CNTqpmr
+CONT_WEV_qpmr
+b
+CNTqpmir
+CONT_WEV_qpmir
+b
+CNTqpdr
+CONT_WEV_qpdr
+b
+CNTqpdir
+CONT_WEV_qpdir
+b
+CNTqgmr
+CONT_WEV_qgmr
+b
+CNTqgmir
+CONT_WEV_qgmir
+b
+CNTqgdr
+CONT_WEV_qgdr
+b
+CNTqgdir
+CONT_WEV_qgdir
+b
+CNTqxsr
+CONT_WEV_qxsr
+b
+CNTqxsir
+CONT_WEV_qxsir
+s
+CNTqxsrs
+CONT_WEV_qxsrs
+b
+CNTqxsirs
+CONT_WEV_qxsirs
+b
+CNTqimr
+CONT_WEV_qimr
+b
+CNTqimir
+CONT_WEV_qimir
+s
+CNTqimsr
+CONT_WEV_qimsr
+b
+CNTqimisr
+CONT_WEV_qimisr
+b
+CNTalleffr
+CONT_EV_alleffr
+!b
+!CNTalleffectir
+!CONT_EV_alleffectir
+b
+CNTtotr
+CONT_EV_totr
+! End of backsolves and substitutions associated with welfare decomposition
+e           ! exit condensation
+a            ! Automatic code generation
+!pgs       !prepare for GEMSIM
+wfp      ! write TABLO-generated program
+cdm    ! Change some default values
+! Next 2 responses are for Release 5.2
+e    ! MMNZ and MMNZ1 equal
+500000
+! Next 3 responses are for Release 5.1
+!s    ! specify MMNZ,MMNZ1
+!110000  ! MMNZ
+!130000  ! MMNZ1
+n   ! leave DEFMSH
+n    ! leave MMLIST
+
+GTAPTP14       ! Name of program
+!________________________________end of file_____________________
