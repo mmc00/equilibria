@@ -8,6 +8,12 @@ endogenous and ``B`` exogenous, cell for cell). ``endogenous`` lists are the
 complement and are not read. A variable's cells come from its ``Variable``
 statement in the TABLO file (``tablo_domains``), never from a typed table.
 
+Sets the cmf defines are read in order before they are used:
+``xset NAME # label # (e1, e2, ...);`` (elements of known sets, any case),
+``xset NAME # label # = A - B;`` (A's elements not in B, in A's order) and
+``xsubset NAME is subset of SET;`` (checked). Sets the TABLO defines from data
+(``OLIG(i) > 0``) are the caller's, in ``sets``.
+
 A shock line is ``shock <var>[(<arg>, ...)] = [uniform] <value>;``. An argument
 is an element (any case, quoted or not, as GEMPACK) or a set name (every
 element); no arguments means every cell. As in GEMSIM, a shock on an endogenous
@@ -23,7 +29,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from itertools import product
 from pathlib import Path
@@ -128,12 +134,60 @@ def _entries(body: str) -> list[str]:
     return re.findall(r"\w+\s*(?:\([^)]*\))?", body)
 
 
+_XSET = re.compile(r"^xset\s+(\w+)\s*(?:#[^#]*#)?\s*(.*)$", re.I)
+_XSUBSET = re.compile(r"^xsubset\s+(\w+)\s+is\s+subset\s+of\s+(\w+)$", re.I)
+
+
+def _xset(st: str, known: dict[str, tuple[str, ...]], what: str) -> None:
+    """Add the set an ``xset`` statement defines to ``known``."""
+    m = _XSET.match(st)
+    if m is None:
+        raise ValueError(f"{what}: cannot read the xset")
+    name, body = m.group(1).upper(), m.group(2).strip()
+    if body.startswith("("):
+        if not body.endswith(")"):
+            raise ValueError(f"{what}: cannot read the elements")
+        everyone = {e.lower(): e for els in known.values() for e in els}
+        elements = []
+        for raw in body[1:-1].split(","):
+            low = raw.strip().strip('"').lower()
+            if low not in everyone:
+                raise ValueError(f"{what}: no element {raw.strip()!r} in any set")
+            elements.append(everyone[low])
+        new = tuple(elements)
+    else:
+        d = re.match(r"^=\s*(\w+)\s*-\s*(\w+)$", body)
+        if d is None:
+            raise ValueError(f"{what}: cannot read the set expression {body!r}")
+        a, b = d.group(1).upper(), d.group(2).upper()
+        for s in (a, b):
+            if s not in known:
+                raise ValueError(f"{what}: unknown set {s}")
+        new = tuple(e for e in known[a] if e not in set(known[b]))
+    if name in known and known[name] != new:
+        raise ValueError(f"{what}: {name} is already a set, with other elements")
+    known[name] = new
+
+
+def _xsubset(st: str, known: Mapping[str, tuple[str, ...]], what: str) -> None:
+    m = _XSUBSET.match(st)
+    if m is None:
+        raise ValueError(f"{what}: cannot read the xsubset")
+    sub, sup = m.group(1).upper(), m.group(2).upper()
+    for s in (sub, sup):
+        if s not in known:
+            raise ValueError(f"{what}: unknown set {s}")
+    if set(known[sub]) - set(known[sup]):
+        raise ValueError(f"{what}: {sub} is not a subset of {sup}")
+
+
 @dataclass(frozen=True)
 class CmfRun:
     exogenous: frozenset[Cell]  # every exogenous cell, after the swaps
     names: frozenset[str]  # the entries of the exogenous list, lower case
     swaps: tuple[tuple[tuple[Cell, ...], tuple[Cell, ...]], ...]  # (A, B)
     shocks: Shocks  # {var: {cell: value}}
+    sets: dict[str, tuple[str, ...]] = field(default_factory=dict)  # xset
 
 
 def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> CmfRun:
@@ -142,17 +196,23 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
     names: set[str] = set()
     swaps: list[tuple[tuple[Cell, ...], tuple[Cell, ...]]] = []
     shocks: Shocks = {}
+    known = {k.upper(): tuple(v) for k, v in sets.items()}
+    given = set(known)
     for st in cmf_statements(Path(path).read_text(errors="replace")):
         low = st.lower()
         what = f"{path}: {st[:80]!r}"
-        if low.startswith("exogenous "):
+        if low.startswith("xset "):
+            _xset(st, known, what)
+        elif low.startswith("xsubset "):
+            _xsubset(st, known, what)
+        elif low.startswith("exogenous "):
             for ref in _entries(st[len("exogenous ") :]):
                 names.add(ref.replace(" ", "").lower())
-                exogenous.update(_ref_cells(ref, sets, domains, what))
+                exogenous.update(_ref_cells(ref, known, domains, what))
         elif low.startswith("swap "):
             left, right = st[5:].split("=")
-            new_exo = _ref_cells(left, sets, domains, what)
-            new_endo = _ref_cells(right, sets, domains, what)
+            new_exo = _ref_cells(left, known, domains, what)
+            new_endo = _ref_cells(right, known, domains, what)
             if len(new_exo) != len(new_endo):
                 raise ValueError(f"{what}: {len(new_exo)} cells for {len(new_endo)}")
             clash = [c for c in new_exo if c in exogenous]
@@ -170,7 +230,7 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
                 raise ValueError(f"{what}: cannot read the shock")
             var, args, uniform, value = m.groups()
             ref = f"{var}({args})" if args else var
-            targets = _ref_cells(ref, sets, domains, what)
+            targets = _ref_cells(ref, known, domains, what)
             if len(targets) > 1 and not uniform:
                 raise ValueError(
                     f"{what}: one value for {len(targets)} cells needs `uniform`"
@@ -186,4 +246,5 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
         names=frozenset(names),
         swaps=tuple(swaps),
         shocks=shocks,
+        sets={k: v for k, v in known.items() if k not in given},
     )

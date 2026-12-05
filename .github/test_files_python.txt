@@ -26,6 +26,7 @@ tests/babel/har/test_roundtrip.py
 tests/babel/har/test_sl4_2rfull.py
 tests/babel/har/test_wire.py
 tests/babel/har/test_writer.py
+tests/babel/test_gempack_cmf_xset.py
 tests/babel/test_sam.py
 tests/backends/test_pyomo_backend.py
 tests/backends/test_pyomo_backend_domain.py
