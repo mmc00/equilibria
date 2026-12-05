@@ -120,6 +120,7 @@ def test_find_templates_in_the_package() -> None:
         "equilibria.templates.gtap.template.GTAP",
         "equilibria.templates.horridge_simple.template.HorridgeSimple",
         "equilibria.templates.gtap6.template.Gtap6",
+        "equilibria.templates.gtapcour.template.Gtapcour",
         "equilibria.templates.manage.template.ManageTemplate",
         "equilibria.templates.simple_open.template.SimpleOpenEconomy",
     }

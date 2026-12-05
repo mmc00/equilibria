@@ -1,0 +1,208 @@
+"""RunGTAP's GTAPCOUR (GEMPACK TABLO ``gtapcour.tab``) as a levels template.
+
+GTAP 6.1 with a Cournot oligopoly, increasing returns to scale and entry, on
+gtap6's blocks (design, "Template on gtap6's blocks"): gtap6's stack, its
+``TaxWedges`` replaced by ``SupplyPrices`` (``@overwrite``, SUPPLYPRICES on
+oligopoly cells), and three more blocks: the shared ``Cournot``,
+``PerceivedElasticity`` and ``TaxRatio``. Base, check and the shock walked in
+K step periods with gtap6's three Divisia rows, as gtap6 (``gtapcour_path``).
+
+Closures: the six recorded ones (``cmf.CLOSURES``), read with the shock from a
+GEMSIM ``run.cmf``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any, Literal, cast
+
+from pydantic import Field, PrivateAttr
+
+from equilibria.backends.pyomo_backend import PyomoBackend
+from equilibria.blocks.base import Block
+from equilibria.blocks.competition import Cournot
+from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
+from equilibria.core.steps import freeze_other_periods, seed_from_prior
+from equilibria.model import Model
+from equilibria.templates.gtap6 import template as gtap6
+from equilibria.templates.gtap6.recipe import newton_relative
+from equilibria.templates.gtap6.steps import apply_shock_path, divisia_carry, solved
+from equilibria.templates.gtapcour.blocks import (
+    PerceivedElasticity,
+    SupplyPrices,
+    TaxRatio,
+)
+from equilibria.templates.gtapcour.calibration import calibrate
+from equilibria.templates.gtapcour.cmf import Closure, expected_cells, load_run
+from equilibria.templates.gtapcour.data import load_gtapcour
+
+# GEMPACK exogenous variable -> levels variable, beyond gtap6's
+COURNOT_LEVELS: dict[str, str] = {
+    "oscale": "OSCALE", "mkupslack": "MKUPSLACK", "entryslack": "ENTRYSLACK",
+    "firms": "FIRMS", "del_ttaxr": "DEL_TTAXR",
+}  # fmt: skip
+
+
+def cournot_block(**own: Any) -> Cournot:
+    """The shared Cournot block on GTAPCOUR's oligopoly cells: it reads gtap6's
+    output ``QO``, the ``DELAST`` of ``PerceivedElasticity`` and frees the
+    output shifter ``AOALL`` (O_SCALE)."""
+    return Cournot(sector_set="OLIG", region_set="REG", output="QO",
+                   elasticity="DELAST", productivity="AOALL", **own)  # fmt: skip
+
+
+def levels_cell(var: str, index: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
+    """The levels cell of an exogenous TABLO cell."""
+    if var in COURNOT_LEVELS:
+        return COURNOT_LEVELS[var], index
+    return gtap6.levels_cell(var, index)
+
+
+def levels_shock(shocks: Mapping[str, Mapping[tuple[str, ...], float]]) -> dict:
+    """A cmf's shocks (``{GEMPACK var: {cell: pct}}``) as levels cells; cells
+    shocked by 0 are left out (the multilateral runs list 64 of them)."""
+    out: dict[str, dict[tuple, float]] = {}
+    for var, cells in shocks.items():
+        for index, pct in cells.items():
+            if pct == 0:
+                continue
+            name, key = levels_cell(var, index)
+            out.setdefault(name, {})[key] = pct
+    return out
+
+
+# shifters whose shock on an oligopoly cell breaks O_SCALE's levels row (it
+# assumes AO = AOALL and value added per unit of output moved only by AO)
+OLIG_SHIFTERS: tuple[str, ...] = ("AOSEC", "AOREG", "AVASEC", "AVAREG")
+
+
+def refuse_shock(shock: Mapping[str, Any], olig: Sequence[str]) -> None:
+    """Raise on a shock GTAPCOUR's levels rows do not hold for: OSCALE or
+    MKUPSLACK (``Cournot.refuse_shocks``), and an output or value-added
+    shifter on an oligopoly sector (every region has one)."""
+    cournot_block().refuse_shocks(shock)
+    olig_set = frozenset(olig)
+    for name in OLIG_SHIFTERS:
+        for key in shock.get(name) or {}:
+            k = key if isinstance(key, tuple) else (key,)
+            if name.endswith("REG") or k[0] in olig_set:
+                raise ValueError(
+                    f"gtapcour: a shock on {name}{k} reaches an oligopoly cell; "
+                    "O_SCALE's levels row assumes it stays at 1"
+                )
+
+
+def apply_shock(ctx: Any) -> None:
+    """gtap6's shock step after GTAPCOUR's guard (``refuse_shock``)."""
+    refuse_shock(ctx.shock, ctx.template.calibration().sets["OLIG"])
+    apply_shock_path(ctx)
+
+
+def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
+    """gtap6's path recipe (``gtap6_path``) with GTAPCOUR's shock guard."""
+    if steps < 1:
+        raise ValueError("steps must be at least 1")
+    solve = solver or newton_relative()
+    return Recipe(
+        periods=(
+            Period("base", "calibrate"),
+            Period("check", "replicate"),
+            *(Period(f"step_{k}", "shock") for k in range(1, steps + 1)),
+        ),
+        plans={
+            "calibrate": KindPlan(before=(freeze_other_periods,)),
+            "replicate": KindPlan(
+                before=(freeze_other_periods, seed_from_prior, divisia_carry),
+                after=(solved,),
+                solver=solve,
+            ),
+            "shock": KindPlan(
+                before=(
+                    freeze_other_periods,
+                    seed_from_prior,
+                    divisia_carry,
+                    apply_shock,
+                ),  # fmt: skip
+                after=(solved,),
+                solver=solve,
+            ),
+        },
+    )
+
+
+class Gtapcour(gtap6.Gtap6):
+    """RunGTAP's GTAPCOUR as a levels blocks template (``gtapcour_28x3``; the
+    six recorded closures)."""
+
+    name: str = Field(default="Gtapcour")
+    description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")
+    dataset: str = Field(default="gtapcour_28x3")
+    closure: Closure = Field(default="enfenr")
+    backend: Literal["pyomo", "family"] = Field(
+        default="pyomo", description="pyomo (the family backend comes with port-to-jax)"
+    )
+    _cal: Any = PrivateAttr(default=None)
+
+    def calibration(self) -> Any:
+        if self._cal is None:
+            self._cal = calibrate(load_gtapcour(self.dataset))
+        return self._cal
+
+    def create_model(
+        self, calibration: Any = None, overwrite: Sequence[Block] = ()
+    ) -> Model:
+        cal = calibration or self.calibration()
+        own: dict[str, Any] = {"values": cal.values, "start": dict(cal.base)}
+        prices = SupplyPrices(olig=tuple(cal.sets["OLIG"]), **own)
+        model = super().create_model(calibration=cal, overwrite=(prices, *overwrite))
+        for blk in (PerceivedElasticity(**own), cournot_block(**own), TaxRatio(**own)):
+            model.add_block(blk)
+        return model
+
+    def period_model(self, overwrite: Sequence[Block] = ()) -> Any:
+        """The single-period model at the calibrated base: the closure's
+        exogenous cells fixed, the Divisia carry cells fixed, then the
+        zero-data cells. Raises unless the free cells and the rows are as
+        many."""
+        cal = self.calibration()
+        backend = PyomoBackend()
+        backend.build(self.create_model(calibration=cal, overwrite=overwrite))
+        pm = cast("Any", backend.pyomo_model)
+        for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"])):
+            name, key = levels_cell(var, index)
+            gtap6._fix(pm, name, key)
+        for name in gtap6.CARRY:
+            comp = pm.find_component(name)
+            for k in comp:
+                comp[k].fix()
+        gtap6.fix_zero_data_cells(pm, cal)
+        free, rows = gtap6.count_free_and_rows(pm)
+        if free != rows:
+            raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
+        return pm
+
+    def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
+        if self.backend != "pyomo":
+            raise NotImplementedError(
+                "gtapcour: the family backend comes with port-to-jax"
+            )
+        return super().build(periods, overwrite)
+
+    def default_recipe(self) -> Recipe:
+        return gtapcour_path(steps=4)
+
+
+def run_exercise(
+    dataset: str, experiment: str, steps: int = 4, solver: Any = None
+) -> Any:
+    """The recorded run ``experiment`` of ``dataset`` (closure and shock from
+    its ``run.cmf``), the shock walked in ``steps`` periods. Returns the
+    ``Exercise`` after ``run()``."""
+    from equilibria.core.exercise import Exercise
+
+    run = load_run(dataset, experiment)
+    template = Gtapcour(dataset=dataset, closure=run.closure)
+    ex = Exercise(template, gtapcour_path(steps=steps, solver=solver),
+                  shock=levels_shock(run.shocks))  # fmt: skip
+    ex.run()
+    return ex
