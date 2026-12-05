@@ -19,4 +19,10 @@ templates (`templates/gtap`), the JAX backend (`port-to-jax`), GTAPTP14
 
 ## Requirements
 
-None yet: the change `gtapcour-levels-template` adds them as its tasks land.
+### Requirement: Command files with xset and xsubset
+Source: change gtapcour-levels-template
+
+The shared GEMPACK Command-file reader must expand the sets a run defines with
+`xset` and `xsubset` lines, set differences and the TABLO's data-defined sets
+when it reads exogenous lists and shocks, and SIMPLE's and gtap6's Command
+files must read as before.
