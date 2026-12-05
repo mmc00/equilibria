@@ -1,0 +1,16 @@
+kind: data
+model: gtapcour
+dataset: gtapcour_28x3
+source: 'RunGTAP 3.75 version IRTSPROF (rungtap_v375_202205.zip): 28 commodities and
+  3 regions (MOR, EU, ROW), built from a GTAPagg aggregation (version.txt: MorV53)
+  modified for the Morocco-EU agreements, with CV_RATIO and SCALE added (Elbehri and
+  Hertel); sets.har, basedata.har, baserate.har and default.prm unchanged. default.prm
+  carries OLIG, the oligopoly indicator that defines OLIG_COMM'
+license: not stated by the source; to confirm
+outputs:
+  basedata.har: 18097474544f51b9d94bf74b02bc4b357fbc5a8e832061dcc3484818f5739f5d
+  baserate.har: 4dcd28c11d98fc1b3d76c3d01f0346e516d69ebf350572efe1a04c462cc9f9b3
+  default.prm: 58c6db8a4b0b9f5647b5df55eee2678669b868856c9dae83100b8677fca5ca13
+  sets.har: 299554baa455376d578ebdfaaf947550e01db720ecc65c522e96d4213bba33b4
+status: verified
+notes: ''

@@ -1,0 +1,413 @@
+  
+  (Processing command line options.)
+  
+  
+  (Opening Stored-input file 'sl4dump.sti')
+ (Opened, as text, existing file 'sl4dump.sti'.)
+ Taking inputs from a Stored-input file
+  
+  
+ <SLTOHT   Version 5.53  July 2013>
+   This program accesses some of the routines in the GEMPACK software release
+ <GEMPACK Release 11.3.004   January 2015>
+  
+     -------------------------------------------------------
+    !            GEMPACK Software System Licence            !
+    !  Source Code Licence for the GEMPACK Software System  !
+    !                 Licence No.  GFM-1415                 !
+    !          Licence for Release 11.0 of GEMPACK          !
+    !               Ministry of Foreign Trade               !
+    !             PO Box 297-1007 Centro Colon,             !
+    !                      Costa Rica                       !
+     -------------------------------------------------------
+  
+  
+     << COPYRIGHT 1985-2013: CoPS/Impact and KPSOFT >>
+  
+  Current directory is:
+ C:\Documentos\proyectos\equilibria\runs\gempack_work\gtapcour_shocks\gtapcour_2
+ 8x3\prod_nefenr
+  
+  
+  Full path name of running EXE is: C:\GP\sltoht.exe
+  Fortran compiler = GF64  4.8.1 (rev3, built by mingw-builds project):
+  Operating system is Windows 8
+  
+  
+  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  
+  
+                    SLTOHT OPTIONS
+               ( --> indicates those in effect )
+  
+       BAT Run in batch          --> STI Take inputs from a Stored-input file
+       BPR Brief prompts             SIF Store inputs on a file
+       LOG Output to log file        ASI Add to incomplete Stored-input file
+                                     DES Write description file
+       LV  Which levels results      VAI Variable arguments ignored (har output)
+       SHL Show levels results       SIR Solutions in rows (text output)
+                                     SIC Solutions in columns (text output)
+       SSS Short SS output           SS  Spreadsheet (Sols in cols - text)
+       SHK Shock CMF output          SSE Spreadsheet with element labels
+       SES Short SSE output          NEL No element labels for SIR,SIC,SS,SSS
+                                     SEP Show solutions separately
+                                     HSS HA and SSS output in one run
+                                     PCL %-change for change var in lev results
+  
+  Select an option   :  <opt>      Deselect an option      : -<opt>
+  Help for an option : ?<opt>      Help on all options     : ??
+  Redisplay options  : /           Finish option selection : Carriage return
+  
+ Your selection >
+  
+  
+  
+  
+  SOLUTION FILE TO CONVERT
+  ------------------------
+  
+  Input the full name (excluding suffix) of this file.
+   (The suffix '.sl4' will be appended automatically to your input.)
+  
+  
+ prod_nefenr
+ (Opened, as binary, existing file 'prod_nefenr.sl4'.)
+  
+  !  This file was created at 14:48:31 on 04-DEC-2026 by the program
+  !    <GEMSIM v4.3 Apr 2012> [gtapcour.tab,gtapcour.sti]
+  !  which accesses some of the routines in the GEMPACK software release
+  !    <GEMPACK Release 11.3.004   January 2015>
+  !  [The program which created this file was compiled with GF64.]
+  
+  
+  THE UNDERLYING MODEL IS ' '.
+   VERSION NUMBER IS 1
+    IDENTIFIER IS ' '
+  
+  What follows is a verbal description of the old experiment.
+  
+  
+  Productivity of the non-oligopoly sectors in MOR +2 %
+ [Solution method is gragg. Steps = 20,40,60.]
+ [CMF file: prod_nefenr.cmf]
+  
+  
+  
+  The value of U used in MA28A was 0.10000000.
+  
+  
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Contents of Solution File :
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  
+  Only cumulative solutions (i.e. TOTALS and SUBTOTALS) are available.
+  
+  
+  There are also Levels results on this Solution file.
+  Select option SHL at the start of SLTOHT to see them.
+  
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  Which solutions from this Solution file do you want :
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  The single column consisting of the Cumulative totals . . . .[C] (the default)
+  EXIT program now  . . . . . . . . . . . . . . . . . . . . . .[e]
+  
+  
+  
+ c
+  
+  Only cumulative solutions (i.e. TOTALS and SUBTOTALS) are available
+    in this SOLUTION file.
+  
+  
+  All cumulatively-retained endogenous variables kept.
+   (Real matrix with 35487 rows and 1 columns read. Header 'CUMS')
+  
+  Do you want to use an existing HEADER MAPPING file
+  for mapping variables to headers ? [Y/n]
+  
+  
+ n
+  
+  NEW HEADER MAPPING TO BE CREATED
+ --------------------------------
+  
+  Input the full name (INCLUDING suffix) of this file.
+  
+  
+ har
+ (Opened new text file 'har'.)
+  
+  Header Array File to Hold Solutions
+  -----------------------------------
+  
+  Input the full name (INCLUDING suffix) of this file.
+    Enter a CARRIAGE-RETURN to use the name    'prod_nefenr.sol'.
+  
+  
+ sl4dump.har
+ (Opened new header file 'sl4dump.har'.)
+ (Writing ONLY CUMULATIVE TOTALS solution to file 'sl4dump.har'.)
+  
+  ------------------------------------------------------------
+     Variable      ! Header !     Array  Size      ! Undefined
+       Name        !        !                      !  values
+  ------------------------------------------------------------
+   psave           !  0001  ! 3                    !      0
+   qsave           !  0002  ! 3                    !      0
+   pgd             !  0003  ! 28x3                 !      0
+   qgd             !  0004  ! 28x3                 !      0
+   pm              !  0005  ! 34x3                 !      0
+   pgm             !  0006  ! 28x3                 !      0
+   qgm             !  0007  ! 28x3                 !      0
+   pim             !  0008  ! 28x3                 !      0
+   ppd             !  0009  ! 28x3                 !      0
+   qpd             !  0010  ! 28x3                 !      0
+   ppm             !  0011  ! 28x3                 !      0
+   qpm             !  0012  ! 28x3                 !      0
+   ps              !  0013  ! 34x3                 !      0
+   qo              !  0014  ! 34x3                 !      0
+   pfe             !  0015  ! 5x29x3               !      0
+   qfe             !  0016  ! 5x29x3               !      0
+   pfd             !  0017  ! 28x29x3              !      0
+   qfd             !  0018  ! 28x29x3              !      0
+   pfm             !  0019  ! 28x29x3              !      0
+   qfm             !  0020  ! 28x29x3              !      0
+   pmes            !  0021  ! 2x29x3               !      0
+   kb              !  0022  ! 3                    !      0
+   pcgds           !  0023  ! 3                    !      0
+   pms             !  0024  ! 28x3x3               !      0
+   qxs             !  0025  ! 28x3x3               !      0
+   pcif            !  0026  ! 28x3x3               !      0
+   pfob            !  0027  ! 28x3x3               !      0
+   qst             !  0028  ! 1x3                  !      0
+   y               !  0029  ! 3                    !      0
+   pop             !  0030  ! 3                    !      0
+   qoes            !  0031  ! 2x29x3               !      0
+   endwslack       !  0032  ! 5x3                  !      0
+   pgov            !  0033  ! 3                    !      0
+   yg              !  0034  ! 3                    !      0
+   ppriv           !  0035  ! 3                    !      0
+   uepriv          !  0036  ! 3                    !      0
+   yp              !  0037  ! 3                    !      0
+   to              !  0038  ! 34x3                 !      0
+   qim             !  0039  ! 28x3                 !      0
+   globalcgds      !  0040  ! 1                    !      0
+   pcgdswld        !  0041  ! 1                    !      0
+   del_taxrgc      !  0042  ! 3                    !      0
+   del_taxrpc      !  0043  ! 3                    !      0
+   del_taxriu      !  0044  ! 3                    !      0
+   del_taxrfu      !  0045  ! 3                    !      0
+   del_taxrout     !  0046  ! 3                    !      0
+   del_taxrexp     !  0047  ! 3                    !      0
+   del_taxrimp     !  0048  ! 3                    !      0
+   del_taxrinc     !  0049  ! 3                    !      0
+   ug              !  0050  ! 3                    !      0
+   up              !  0051  ! 3                    !      0
+   pg              !  0052  ! 28x3                 !      0
+   qg              !  0053  ! 28x3                 !      0
+   pp              !  0054  ! 28x3                 !      0
+   qp              !  0055  ! 28x3                 !      0
+   atpd            !  0056  ! 28x3                 !      0
+   tp              !  0057  ! 3                    !      0
+   atpm            !  0058  ! 28x3                 !      0
+   pva             !  0059  ! 29x3                 !      0
+   qva             !  0060  ! 29x3                 !      0
+   pf              !  0061  ! 28x29x3              !      0
+   qf              !  0062  ! 28x29x3              !      0
+   ao              !  0063  ! 29x3                 !      0
+   ava             !  0064  ! 29x3                 !      0
+   af              !  0065  ! 28x29x3              !      0
+   afe             !  0066  ! 5x29x3               !      0
+   ams             !  0067  ! 28x3x3               !      0
+   aosec           !  0068  ! 29                   !      0
+   aoreg           !  0069  ! 3                    !      0
+   aoall           !  0070  ! 29x3                 !      0
+   avasec          !  0071  ! 29                   !      0
+   avareg          !  0072  ! 3                    !      0
+   afcom           !  0073  ! 28                   !      0
+   afsec           !  0074  ! 29                   !      0
+   afreg           !  0075  ! 3                    !      0
+   afall           !  0076  ! 28x29x3              !      0
+   afecom          !  0077  ! 5                    !      0
+   afesec          !  0078  ! 29                   !      0
+   afereg          !  0079  ! 3                    !      0
+   afeall          !  0080  ! 5x29x3               !      0
+   profitslack     !  0081  ! 29x3                 !      0
+   rental          !  0082  ! 3                    !      0
+   ke              !  0083  ! 3                    !      0
+   rore            !  0084  ! 3                    !      0
+   rorc            !  0085  ! 3                    !      0
+   qcgds           !  0086  ! 3                    !      0
+   ksvces          !  0087  ! 3                    !      0
+   EXPAND          !  0088  ! 1x3                  !      0
+   rorg            !  0089  ! 1                    !      0
+   cgdslack        !  0090  ! 3                    !      0
+   psaveslack      !  0091  ! 3                    !      0
+   tx              !  0092  ! 28x3                 !      0
+   txs             !  0093  ! 28x3x3               !      0
+   tm              !  0094  ! 28x3                 !      0
+   tms             !  0095  ! 28x3x3               !      0
+   pr              !  0096  ! 28x3                 !      0
+   qtmfsd          !  0097  ! 1x28x3x3             !      0
+   atmfsd          !  0098  ! 1x28x3x3             !      0
+   atm             !  0099  ! 28                   !      0
+   atf             !  0100  ! 28                   !      0
+   ats             !  0101  ! 3                    !      0
+   atd             !  0102  ! 3                    !      0
+   ptrans          !  0103  ! 28x3x3               !      0
+   qtm             !  0104  ! 1                    !      0
+   pt              !  0105  ! 1                    !      0
+   uelas           !  0106  ! 3                    !      0
+   dppriv          !  0107  ! 3                    !      0
+   dpgov           !  0108  ! 3                    !      0
+   dpsave          !  0109  ! 3                    !      0
+   fincome         !  0110  ! 3                    !      0
+   del_indtaxr     !  0111  ! 3                    !      0
+   del_ttaxr       !  0112  ! 3                    !      0
+   incomeslack     !  0113  ! 3                    !      0
+   dpav            !  0114  ! 3                    !      0
+   u               !  0115  ! 3                    !      0
+   au              !  0116  ! 3                    !      0
+   dpsum           !  0117  ! 3                    !      0
+   p               !  0118  ! 3                    !      0
+   qds             !  0119  ! 28x3                 !      0
+   tradslack       !  0120  ! 28x3                 !      0
+   walras_sup      !  0121  ! 1                    !      0
+   walras_dem      !  0122  ! 1                    !      0
+   walraslack      !  0123  ! 1                    !      0
+   vxwfob          !  0124  ! 28x3                 !      0
+   viwcif          !  0125  ! 28x3                 !      0
+   vxwreg          !  0126  ! 3                    !      0
+   viwreg          !  0127  ! 3                    !      0
+   pfactreal       !  0128  ! 5x3                  !      0
+   pfactor         !  0129  ! 3                    !      0
+   pfactwld        !  0130  ! 1                    !      0
+   psw             !  0131  ! 3                    !      0
+   pdw             !  0132  ! 3                    !      0
+   tot             !  0133  ! 3                    !      0
+   EV              !  0134  ! 3                    !      0
+   WEV             !  0135  ! 1                    !      0
+   uelasev         !  0136  ! 3                    !      0
+   ueprivev        !  0137  ! 3                    !      0
+   ugev            !  0138  ! 3                    !      0
+   upev            !  0139  ! 3                    !      0
+   qsaveev         !  0140  ! 3                    !      0
+   ypev            !  0141  ! 3                    !      0
+   ygev            !  0142  ! 3                    !      0
+   qpev            !  0143  ! 28x3                 !      0
+   yev             !  0144  ! 3                    !      0
+   ysaveev         !  0145  ! 3                    !      0
+   dpavev          !  0146  ! 3                    !      0
+   vgdp            !  0147  ! 3                    !      0
+   pgdp            !  0148  ! 3                    !      0
+   qgdp            !  0149  ! 3                    !      0
+   compvalad       !  0150  ! 29x3                 !      0
+   vxwcom          !  0151  ! 28                   !      0
+   viwcom          !  0152  ! 28                   !      0
+   vxwwld          !  0153  ! 1                    !      0
+   valuew          !  0154  ! 28                   !      0
+   pxw             !  0155  ! 28x3                 !      0
+   valuewu         !  0156  ! 28                   !      0
+   piw             !  0157  ! 28x3                 !      0
+   pxwreg          !  0158  ! 3                    !      0
+   piwreg          !  0159  ! 3                    !      0
+   pxwcom          !  0160  ! 28                   !      0
+   piwcom          !  0161  ! 28                   !      0
+   pxwwld          !  0162  ! 1                    !      0
+   pw              !  0163  ! 28                   !      0
+   pwu             !  0164  ! 28                   !      0
+   qxw             !  0165  ! 28x3                 !      0
+   qiw             !  0166  ! 28x3                 !      0
+   qxwreg          !  0167  ! 3                    !      0
+   qiwreg          !  0168  ! 3                    !      0
+   qxwcom          !  0169  ! 28                   !      0
+   qiwcom          !  0170  ! 28                   !      0
+   qxwwld          !  0171  ! 1                    !      0
+   qow             !  0172  ! 28                   !      0
+   qowu            !  0173  ! 28                   !      0
+   DTBALi          !  0174  ! 28x3                 !      0
+   DTBAL           !  0175  ! 3                    !      0
+   DTBALR          !  0176  ! 3                    !      0
+   EV_ALT          !  0177  ! 3                    !      0
+   WEV_ALT         !  0178  ! 1                    !      0
+   CNTdpar         !  0179  ! 3                    !      0
+   CNTpopr         !  0180  ! 3                    !      0
+   CNTqor          !  0181  ! 3                    !      0
+   CNTqoir         !  0182  ! 34x3                 !      0
+   CNTqfer         !  0183  ! 3                    !      0
+   CNTqfeir        !  0184  ! 5x3                  !      0
+   CNTqfeijr       !  0185  ! 5x29x3               !      0
+   CNTqfmr         !  0186  ! 3                    !      0
+   CNTqfmir        !  0187  ! 28x3                 !      0
+   CNTqfmijr       !  0188  ! 28x29x3              !      0
+   CNTqfdr         !  0189  ! 3                    !      0
+   CNTqfdir        !  0190  ! 28x3                 !      0
+   CNTqfdijr       !  0191  ! 28x29x3              !      0
+   CNTqpmr         !  0192  ! 3                    !      0
+   CNTqpmir        !  0193  ! 28x3                 !      0
+   CNTqpdr         !  0194  ! 3                    !      0
+   CNTqpdir        !  0195  ! 28x3                 !      0
+   CNTqgmr         !  0196  ! 3                    !      0
+   CNTqgmir        !  0197  ! 28x3                 !      0
+   CNTqgdr         !  0198  ! 3                    !      0
+   CNTqgdir        !  0199  ! 28x3                 !      0
+   CNTqxsr         !  0200  ! 3                    !      0
+   CNTqxsirs       !  0201  ! 28x3x3               !      0
+   CNTqimr         !  0202  ! 3                    !      0
+   CNTqimisr       !  0203  ! 28x3x3               !      0
+   CNTalleffr      !  0204  ! 3                    !      0
+   CNTalleffir     !  0205  ! 28x3                 !      0
+   CNTtotr         !  0206  ! 3                    !      0
+   CNTcgdsr        !  0207  ! 3                    !      0
+   CNTendwr        !  0208  ! 3                    !      0
+   CNTendwir       !  0209  ! 5x3                  !      0
+   CNTtechr        !  0210  ! 3                    !      0
+   CNTtech_aor     !  0211  ! 3                    !      0
+   CNTtech_aoir    !  0212  ! 29x3                 !      0
+   CNTtech_afer    !  0213  ! 3                    !      0
+   CNTtech_afeijr  !  0214  ! 5x29x3               !      0
+   CNTtech_avar    !  0215  ! 3                    !      0
+   CNTtech_avajr   !  0216  ! 29x3                 !      0
+   CNTtech_afr     !  0217  ! 3                    !      0
+   CNTtech_afijr   !  0218  ! 28x29x3              !      0
+   CNTtech_atrr    !  0219  ! 3                    !      0
+   CNTtech_afmfdsd !  0220  ! 1x28x3x3             !      0
+   CNTtech_amsr    !  0221  ! 3                    !      0
+   CNTtech_amsirs  !  0222  ! 28x3x3               !      0
+   CNTkbr          !  0223  ! 3                    !      0
+   px_ir           !  0224  ! 28x3                 !      0
+   px_i            !  0225  ! 28                   !      0
+   px_             !  0226  ! 1                    !      0
+   pm_ir           !  0227  ! 28x3                 !      0
+   c1_ir           !  0228  ! 28x3                 !      0
+   c2_ir           !  0229  ! 28x3                 !      0
+   c3_ir           !  0230  ! 28x3                 !      0
+   c1_r            !  0231  ! 3                    !      0
+   c2_r            !  0232  ! 3                    !      0
+   c3_r            !  0233  ! 3                    !      0
+   tot2            !  0234  ! 3                    !      0
+   c_CV_RATIO      !  0235  ! 15x3                 !      0
+   p_SCALE         !  0236  ! 15x3                 !      0
+   p_CDR           !  0237  ! 15x3                 !      0
+   p_VXMD_L        !  0238  ! 15x3x3               !      0
+   p_VIMS_L        !  0239  ! 15x3x3               !      0
+   p_VOM_L         !  0240  ! 15x3                 !      0
+   p_VDM_L         !  0241  ! 15x3                 !      0
+   p_VIM_L         !  0242  ! 15x3                 !      0
+   p_ZETA          !  0243  ! 15x3                 !      0
+   p_DELAST        !  0244  ! 15x3                 !      0
+   p_AC_MARKUP     !  0245  ! 15x3                 !      0
+   p_MC_MARKUP     !  0246  ! 15x3                 !      0
+   voutput         !  0247  ! 29x3                 !      0
+   qof             !  0248  ! 15x3                 !      0
+   firms           !  0249  ! 15x3                 !      0
+   entryslack      !  0250  ! 15x3                 !      0
+   mkupslack       !  0251  ! 15x3                 !      0
+   OSCALE          !  0252  ! 15x3                 !      0
+ (New Header Array file is 'sl4dump.har'.)
+ (New Mapping file is 'har'.)
+  
+  (The program has completed without error.)
+  Total elapsed time is: less than one second.
+  

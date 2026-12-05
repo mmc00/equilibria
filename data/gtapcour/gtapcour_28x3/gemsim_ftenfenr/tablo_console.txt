@@ -1,0 +1,4924 @@
+  
+  (Processing command line options.)
+  
+  
+  (Opening Stored-input file 'gtapcour.sti')
+ (Opened, as text, existing file 'gtapcour.sti'.)
+ Taking inputs from a Stored-input file
+  
+  
+ <TABLO  Version 6.4   April 2012>
+   This program accesses some of the routines in the GEMPACK software release
+ <GEMPACK Release 11.3.004   January 2015>
+  
+     -------------------------------------------------------
+    !            GEMPACK Software System Licence            !
+    !  Source Code Licence for the GEMPACK Software System  !
+    !                 Licence No.  GFM-1415                 !
+    !          Licence for Release 11.0 of GEMPACK          !
+    !               Ministry of Foreign Trade               !
+    !             PO Box 297-1007 Centro Colon,             !
+    !                      Costa Rica                       !
+     -------------------------------------------------------
+  
+  
+     << COPYRIGHT 1987-2010: CoPS/Impact and KPSOFT >>
+  
+  Current directory is:
+ C:\Documentos\proyectos\equilibria\runs\gempack_work\gtapcour_shocks\gtapcour_2
+ 8x3\ftenfenr
+  
+  
+  Full path name of running EXE is: C:\GP\tablo.exe
+  Fortran compiler = GF64  4.8.1 (rev3, built by mingw-builds project):
+  Operating system is Windows 8
+  
+  
+  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  
+  
+                    TABLO OPTIONS
+               ( --> indicates those in effect )
+  
+       BAT Run in batch          --> STI Take inputs from a Stored-input file
+       BPR Brief prompts             SIF Store inputs on a file
+       LOG Output to log file        ASI Add to incomplete Stored-input file
+  
+       First stage                   Last Stage
+   --> F1 CHECK                      L1 CHECK
+       F2 CONDENSATION               L2 CONDENSATION
+       F3 CODE GENERATION        --> L3 CODE GENERATION
+  
+       RMS Require maximum set sizes to be specified
+       NTX Dont store TAB file on Auxiliary file
+       ICT Ignore Condensation statements on TAB file
+       ASB All Substitutions treated as Backsolves
+       NWT Add Newton-correction terms to levels equations
+       ACD Always use Change Differentiation of levels equations
+       SCO Specialized Check Options menu
+  
+   Select an option   :  <opt>      Deselect an option      : -<opt>
+   Help for an option : ?<opt>      Help on all options     : ??
+   Redisplay options  : /           Finish option selection : Carriage return
+ Your selection >
+  
+  
+ !___________________________start of GTAPCOUR.STI file_____________________
+  
+  
+ !
+  
+  
+ bat       ! This runs in batch mode
+ Running in batch
+ Your selection >
+  
+  
+  
+  
+ Name of TABLO input file :
+ ------------------------
+   (Suffix '.tab' will be automatically appended.)
+  
+  
+ gtapcour  ! file output .tab
+ (Opened, as text, existing file 'gtapcour.tab'.)
+  
+ Name of Information file :
+ ------------------------
+  
+  Input the full name (excluding suffix) of this file.
+   (The suffix '.inf' will be appended automatically to your input.)
+    Enter a CARRIAGE-RETURN to use the name    'gtapcour'.
+  
+  
+ gtapcour  ! file output .inf
+ (Opened new print file 'gtapcour.inf'.)
+  
+ Note that this implementation will be known by the name 'gtapcour'.
+  
+ --> Starting CHECK stage
+  (Beginning preliminary pass of your TABLO Input file.)
+  
+  NUMIG = 3762, NUMZD = 2.
+  NUMST = 15, NUMSS = 20.
+  NUMFL = 3, NUMDS = 0.
+  NUMRD = 809, NUMWR = 0.
+  NUMCS = 792, NUMVC = 487.
+  TCSIND = 2991, TVCIND = 3086.
+  NUMEQ = 226, NUMFM = 774.
+  NUMUD = 634, NUMTR = 0.
+  NUMOMT = 0, NUMBST = 0.
+  NUMCP = 0, NUMMF = 0.
+  (Beginning the check of your TABLO Input file.)
+  
+  %%WARNING.Update for "VERNUM" defined at line number 164.
+   This really should be an Update(Change).
+   [Since RHS equals zero, the Update will not change value.]
+   [Strictly speaking, only Linear Variables (and *) are
+     allowed on RHS of a Product UPDATE.]
+  
+  (After 50 statements, total number of errors is 0.)
+  (After 100 statements, total number of errors is 0.)
+  (After 150 statements, total number of errors is 0.)
+  (After 200 statements, total number of errors is 0.)
+  (After 250 statements, total number of errors is 0.)
+  (After 300 statements, total number of errors is 0.)
+  (After 350 statements, total number of errors is 0.)
+  (After 400 statements, total number of errors is 0.)
+  (After 450 statements, total number of errors is 0.)
+  (After 500 statements, total number of errors is 0.)
+  (After 550 statements, total number of errors is 0.)
+  (After 600 statements, total number of errors is 0.)
+  (After 650 statements, total number of errors is 0.)
+  (After 700 statements, total number of errors is 0.)
+  (After 750 statements, total number of errors is 0.)
+  (After 800 statements, total number of errors is 0.)
+  (After 850 statements, total number of errors is 0.)
+  
+  (After 973 statements, total number of errors is 0.)
+  
+  NUMIG = 985, NUMZD = 2.
+  NUMST = 15, NUMSS = 17.
+  NUMFL = 3, NUMDS = 0.
+  NUMRD = 61, NUMWR = 0.
+  NUMCS = 184, NUMVC = 261.
+  TCSIND = 2991, TVCIND = 3086.
+  NUMEQ = 225, NUMFM = 166.
+  NUMUD = 51, NUMTR = 0.
+  NUMOMT = 0, NUMBST = 0.
+  NUMCP = 0, NUMMF = 0.
+  (Checking for duplicate name use.)
+  (Checking coefficient initialization.)
+  
+  
+ INPUT CHECK SUMMARY
+ -------------------
+  
+  Total number of statements is 985.
+  There are NO syntax errors or semantic problems.
+  
+  Do you want to see a SUMMARY of the model        [s], or
+              perform CONDENSATION                 [c], or
+              proceed to AUTOMATIC CODE GENERATION [a], or
+              EXIT from TABLO                      [e] :
+  
+   (Enter a carriage return to proceed directly
+    to AUTOMATIC CODE GENERATION)
+  
+  
+ c         ! choose condensation
+  
+ --> Starting CONDENSATION
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ o         ! begin with ommitting the unnecessary policy variables
+  
+  Enter the name(s) of the variables to omit
+   typing ONE variable per line and
+   ending the list with a blank line :
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ tf
+  
+  
+ tpm
+  
+  
+ tpd
+  
+  
+ tgm
+  
+  
+ tgd
+  
+  
+ tfm
+  
+  
+ tfd
+  
+  
+ atall     ! omit the four-dimensional shock to margins tech change
+  
+  
+ ! aoall   leave in for gtaptech version for chp11 and chp13
+  
+  
+ avaall    ! omit the three-dimensional shock to value added tech change
+  
+  
+ ! afall   leave in for gtaptech version for chp11 and chp13
+  
+  
+ ! afeall  leave in for gtaptech version for chp11 and chp13
+  
+  
+  
+  
+  List of variables to omit :
+    1  tf
+    2  tpm
+    3  tpd
+    4  tgm
+    5  tgd
+    6  tfm
+    7  tfd
+    8  atall
+    9  avaall
+  
+  This omission was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 1.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pfd
+  
+  List of equations containing 'pfd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     27      |  DMNDDPRICE
+     30      |  ICOMPRICE
+     32      |  INDDOM
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ DMNDDPRICE
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 2.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ compvalad
+  
+  List of equations containing 'compvalad' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    114      |  compvaladeq
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ compvaladeq
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 3.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ af
+  
+  List of equations containing 'af' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     25      |  AFWORLD
+     26      |  INTDEMAND
+     39      |  ZEROPROFITS
+    147      |  EV_DECOMPOSITION
+    180      |  CONT_EV_techr
+    187      |  CONT_EV_tech_afr
+    188      |  CONT_EV_tech_afijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ AFWORLD   ! added JMH june 7 2000 to evade need for GEMPACK licence on CHP10
+  
+  To simplify the 'ava' part of equation 'ZEROPROFITS', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00185(j,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,-STC(i,j,r))
+  
+  
+  To simplify the 'afsec' part of equation 'ZEROPROFITS', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00186(j,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,-STC(i,j,r))
+  
+  
+  To simplify the 'pop' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00187(r)
+  
+   equal to the following expression:
+  
+       -{0.01   * EVSCALFACT(r) * [SUM(i,NSAV_COMM,-PTAX(i,r)) +
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r))) + SUM(j,PROD_COMM,
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r))) + SUM(j,PROD_COMM,SUM(i,TRAD_COMM,-
+  
+       DFTAX(i,j,r))) + SUM(i,TRAD_COMM,-IPTAX(i,r)) + SUM(i,TRAD_COMM,-
+  
+       DPTAX(i,r)) + SUM(i,TRAD_COMM,-IGTAX(i,r)) + SUM(i,TRAD_COMM,-
+  
+       DGTAX(i,r)) + SUM(i,TRAD_COMM,SUM(s,REG,-XTAXD(i,r,s))) +
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,-MTAX(i,s,r))) + SUM(i,ENDW_COMM,-VOA(i,r))
+  
+        + VDEP(r)] + 0.01   * INCOMEEV(r)}
+  
+  
+  To simplify the 'afcom' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00188(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,VFA(i,j,r))
+  
+  
+  To simplify the 'afsec' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00189(j,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,TRAD_COMM,VFA(i,j,r))
+  
+  
+  To simplify the 'afreg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00190(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,SUM(i,TRAD_COMM,VFA(i,j,r))
+  
+       )
+  
+  
+  To simplify the 'afcom' part of equation 'CONT_EV_techr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00191(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,VIFA(i,j,r) + VDFA(i,j,r))
+  
+  
+  To simplify the 'afsec' part of equation 'CONT_EV_techr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00192(j,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,TRAD_COMM,VIFA(i,j,r) + VDFA(i,j,r))
+  
+  
+  To simplify the 'afreg' part of equation 'CONT_EV_techr', we will set
+  
+       (ALL,r,REG) C00193(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,SUM(i,TRAD_COMM,VIFA(i,j,r)
+  
+        + VDFA(i,j,r)))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 4.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ ao
+  
+  List of equations containing 'ao' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     22      |  AOWORLD
+     24      |  VADEMAND
+     26      |  INTDEMAND
+     39      |  ZEROPROFITS
+    147      |  EV_DECOMPOSITION
+    180      |  CONT_EV_techr
+    181      |  CONT_EV_tech_aor
+    182      |  CONT_EV_tech_aoir
+    224      |  O_SCALE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ AOWORLD   ! added JMH june 7 2000 to evade need for GEMPACK licence on CHP10
+  
+  To simplify the 'aoreg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00194(r)
+  
+   equal to the following expression:
+  
+       SUM(i,PROD_COMM,-0.01   * EVSCALFACT(r) * VOA(i,r))
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_tech_aor', we will set
+  
+       (ALL,r,REG) C00195(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,PROD_COMM,VOA(i,r))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 5.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ ava
+  
+  List of equations containing 'ava' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     23      |  AVAWORLD
+     24      |  VADEMAND
+     39      |  ZEROPROFITS
+    147      |  EV_DECOMPOSITION
+    180      |  CONT_EV_techr
+    185      |  CONT_EV_tech_avar
+    186      |  CONT_EV_tech_avajr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ AVAWORLD   ! added JMH june 7 2000 to evade need for GEMPACK licence on CHP10
+  
+  To simplify the 'avareg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00196(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * VVA(j,r))
+  
+  
+  To simplify the 'avareg' part of equation 'CONT_EV_tech_avar', we will set
+  
+       (ALL,r,REG) C00197(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,VVA(j,r))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 6.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ afe
+  
+  List of equations containing 'afe' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     35      |  AFEWORLD
+     36      |  VAPRICE
+     38      |  ENDWDEMAND
+     39      |  ZEROPROFITS
+    147      |  EV_DECOMPOSITION
+    180      |  CONT_EV_techr
+    183      |  CONT_EV_tech_afer
+    184      |  CONT_EV_tech_afeijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ AFEWORLD   ! added JMH june 7 2000 to evade need for GEMPACK licence on CHP10
+  
+  To simplify the 'afesec' part of equation 'VAPRICE', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00198(j,r)
+  
+   equal to the following expression:
+  
+       -SUM(k,ENDW_COMM,-SVA(k,j,r))
+  
+  
+  To simplify the 'afesec' part of equation 'ZEROPROFITS', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00199(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,STC(i,j,r))
+  
+  
+  To simplify the 'afecom' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00200(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * VFA(i,j,r))
+  
+  
+  To simplify the 'afesec' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00201(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,-0.01   * EVSCALFACT(r) * VFA(i,j,r))
+  
+  
+  To simplify the 'afereg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00202(r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * VFA(i,j,r))
+  
+       )
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_tech_afer', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00203(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,VFA(i,j,r))
+  
+  
+  To simplify the 'afesec' part of equation 'CONT_EV_tech_afer', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00204(j,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,ENDW_COMM,VFA(i,j,r))
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_tech_afer', we will set
+  
+       (ALL,r,REG) C00205(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,ENDW_COMM,SUM(j,PROD_COMM,VFA(i,j,r))
+  
+       )
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 7.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ ppm
+  
+  List of equations containing 'ppm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     16      |  PHHIPRICES
+     19      |  PCOMPRICE
+     21      |  PHHLDAGRIMP
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ PHHIPRICES
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 8.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pfm
+  
+  List of equations containing 'pfm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     28      |  DMNDIPRICES
+     30      |  ICOMPRICE
+     31      |  INDIMP
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ DMNDIPRICES
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 9.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pms
+  
+  List of equations containing 'pms' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     54      |  MKTPRICES
+     56      |  DPRICEIMP
+     57      |  IMPORTDEMAND
+    209      |  E_p_VIMS_L
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ MKTPRICES
+  
+  To simplify the 'tm' part of equation 'DPRICEIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00206(i,s)
+  
+   equal to the following expression:
+  
+       -SUM(k,REG,MSHRS(i,k,s))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 10.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pfob
+  
+  List of equations containing 'pfob' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     53      |  EXPRICES
+     59      |  TEXPRATIO
+     66      |  FOBCIF
+     95      |  REGSUPRICE
+    111      |  VGDP_r
+    112      |  PGDP_r
+    115      |  VREGEX_ir_MARG
+    116      |  VREGEX_ir_NMRG
+    125      |  PREGEX_ir_MARG
+    126      |  PREGEX_ir_NMRG
+    147      |  EV_DECOMPOSITION
+    176      |  CONT_EV_totr
+    194      |  EXPPRICE_MARG
+    195      |  EXPPRICE_NMRG
+    196      |  IMPPRICE1_MARG
+    197      |  IMPPRICE1_NMRG
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ EXPRICES
+  
+  To simplify the 'pm' part of equation 'TEXPRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00207(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,XTAXD(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'TEXPRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00208(i,r)
+  
+   equal to the following expression:
+  
+       -{SUM(s,REG,-VXMD(i,r,s)) + SUM(s,REG,-XTAXD(i,r,s))}
+  
+  
+  To simplify the 'pm' part of equation 'REGSUPRICE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00209(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,VXWD(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'REGSUPRICE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00210(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,-VXWD(i,r,s))
+  
+  
+  To simplify the 'pm' part of equation 'VREGEX_ir_MARG', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00211(m,r)
+  
+   equal to the following expression:
+  
+       -{SUM(s,REG,VXWD(m,r,s)) + VST(m,r)}
+  
+  
+  To simplify the 'tx' part of equation 'VREGEX_ir_MARG', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00212(m,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,-VXWD(m,r,s))
+  
+  
+  To simplify the 'pm' part of equation 'VREGEX_ir_NMRG', we will set
+  
+       (ALL,i,NMRG_COMM) (ALL,r,REG) C00213(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,VXWD(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'VREGEX_ir_NMRG', we will set
+  
+       (ALL,i,NMRG_COMM) (ALL,r,REG) C00214(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,-VXWD(i,r,s))
+  
+  
+  To simplify the 'pm' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00215(i,r)
+  
+   equal to the following expression:
+  
+       SUM(s,REG,-0.01   * EVSCALFACT(r) * VXWD(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00216(i,r)
+  
+   equal to the following expression:
+  
+       SUM(s,REG,0.01   * EVSCALFACT(r) * VXWD(i,r,s))
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_totr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00217(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(s,REG,VXWD(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'CONT_EV_totr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00218(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(s,REG,-VXWD(i,r,s))
+  
+  
+  To simplify the 'pxwwld' part of equation 'CONT_EV_totr', we will set
+  
+       (ALL,r,REG) C00219(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * {SUM(i,TRAD_COMM,SUM(s,REG,-VXWD(i,r,s)))
+  
+        + SUM(m,MARG_COMM,-VST(m,r)) - SUM(i,TRAD_COMM,SUM(s,REG,-VXWD(i,s,
+  
+       r))) - SUM(m,MARG_COMM,-VTMD(m,r))}
+  
+  
+  To simplify the 'pm' part of equation 'EXPPRICE_MARG', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00220(m,r)
+  
+   equal to the following expression:
+  
+       -{SUM(s,REG,SX_IRS(m,r,s)) + SXT_IR(m,r)}
+  
+  
+  To simplify the 'tx' part of equation 'EXPPRICE_MARG', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00221(m,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,-SX_IRS(m,r,s))
+  
+  
+  To simplify the 'pm' part of equation 'EXPPRICE_NMRG', we will set
+  
+       (ALL,i,NMRG_COMM) (ALL,r,REG) C00222(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,SX_IRS(i,r,s))
+  
+  
+  To simplify the 'tx' part of equation 'EXPPRICE_NMRG', we will set
+  
+       (ALL,i,NMRG_COMM) (ALL,r,REG) C00223(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,-SX_IRS(i,r,s))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 11.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pcif
+  
+  List of equations containing 'pcif' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     56      |  DPRICEIMP
+     57      |  IMPORTDEMAND
+     58      |  TIMPRATIO
+     66      |  FOBCIF
+     96      |  REGDEMPRICE
+    111      |  VGDP_r
+    112      |  PGDP_r
+    117      |  VREGIM_is
+    127      |  PREGIM_is
+    209      |  E_p_VIMS_L
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ FOBCIF
+  
+  To simplify the 'tm' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00224(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(s,REG,VIMS(i,s,r))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 12.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pf
+  
+  List of equations containing 'pf' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     26      |  INTDEMAND
+     30      |  ICOMPRICE
+     31      |  INDIMP
+     32      |  INDDOM
+     39      |  ZEROPROFITS
+    124      |  VWLDOUTUSE
+    134      |  PWLDUSE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ ICOMPRICE
+  
+  To simplify the 'pm' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00225(i,s)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,VFA(i,j,s) * {1   - FMSHR(i,j,s)})
+  
+  
+  To simplify the 'pim' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00226(i,s)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,VFA(i,j,s) * FMSHR(i,j,s))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 13.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ ppd
+  
+  List of equations containing 'ppd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     14      |  PHHDPRICE
+     19      |  PCOMPRICE
+     20      |  PHHLDDOM
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ PHHDPRICE
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 14.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pgm
+  
+  List of equations containing 'pgm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      5      |  GHHIPRICES
+      6      |  GCOMPRICE
+      7      |  GHHLDAGRIMP
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GHHIPRICES
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 15.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pgd
+  
+  List of equations containing 'pgd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      4      |  GHHDPRICE
+      6      |  GCOMPRICE
+      8      |  GHHLDDOM
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GHHDPRICE
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 16.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qfm
+  
+  List of equations containing 'qfm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     29      |  TIURATIO
+     31      |  INDIMP
+     85      |  MKTCLIMP
+    147      |  EV_DECOMPOSITION
+    156      |  CONT_EV_qfmr
+    157      |  CONT_EV_qfmir
+    158      |  CONT_EV_qfmijr
+    174      |  CONT_EV_alleffr
+    175      |  CONT_EV_alleffir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ INDIMP
+  
+  To simplify the 'pm' part of equation 'TIURATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00227(i,r)
+  
+   equal to the following expression:
+  
+       -{SUM(j,PROD_COMM,DFTAX(i,j,r)) + SUM(j,PROD_COMM,IFTAX(i,j,r) *
+  
+       ESUBD(i) * [1   - FMSHR(i,j,r)])}
+  
+  
+  To simplify the 'pim' part of equation 'TIURATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00228(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,IFTAX(i,j,r) * {1.0 - [ESUBD(i) - ESUBD(i) *
+  
+       FMSHR(i,j,r)]})
+  
+  
+  To simplify the 'pm' part of equation 'MKTCLIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00229(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,SHRIFM(i,j,r) * ESUBD(i) * {1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'MKTCLIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00230(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-SHRIFM(i,j,r) * {ESUBD(i) - ESUBD(i) * FMSHR(i,j,r)
+  
+       })
+  
+  
+  To simplify the 'pm' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00231(i,r)
+  
+   equal to the following expression:
+  
+       C00215(i,r) + SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r)
+  
+        * ESUBD(i) * {1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00232(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {ESUBD(i) -
+  
+       ESUBD(i) * FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00233(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,IFTAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBD(i) * {
+  
+       1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00234(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r) * {ESUBD(i)
+  
+        - ESUBD(i) * FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,r,REG) C00235(r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,SUM(i,TRAD_COMM,-IFTAX(i,j,r) * 0.01   *
+  
+       EVSCALFACT(r)))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qfmir', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00236(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r))
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00237(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,IFTAX(i,j,r) * ESUBD(i) * {
+  
+       1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00238(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(j,PROD_COMM,-IFTAX(i,j,r) * {ESUBD(i)
+  
+        - ESUBD(i) * FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00239(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * {SUM(i,NSAV_COMM,-PTAX(i,r)) +
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r))) + SUM(j,PROD_COMM,
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r))) + SUM(j,PROD_COMM,SUM(i,TRAD_COMM,-
+  
+       DFTAX(i,j,r))) + SUM(i,TRAD_COMM,-IPTAX(i,r)) + SUM(i,TRAD_COMM,-
+  
+       DPTAX(i,r)) + SUM(i,TRAD_COMM,-IGTAX(i,r)) + SUM(i,TRAD_COMM,-
+  
+       DGTAX(i,r)) + SUM(i,TRAD_COMM,SUM(s,REG,-XTAXD(i,r,s))) +
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,-MTAX(i,s,r)))}
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_alleffir', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00240(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * {-PTAX(i,r) + SUM(j,PROD_COMM,-IFTAX(i,j,r)
+  
+       ) + SUM(j,PROD_COMM,-DFTAX(i,j,r)) - IPTAX(i,r) - DPTAX(i,r) -
+  
+       IGTAX(i,r) - DGTAX(i,r) + SUM(s,REG,-XTAXD(i,r,s)) + SUM(s,REG,-
+  
+       MTAX(i,s,r))}
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 17.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !b     needed for geelas
+  
+  
+ !qfd
+  
+  
+ !INDDOM
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pva
+  
+  List of equations containing 'pva' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     24      |  VADEMAND
+     36      |  VAPRICE
+     38      |  ENDWDEMAND
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ VAPRICE
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 18.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qfe
+  
+  List of equations containing 'qfe' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     37      |  TFURATIO
+     38      |  ENDWDEMAND
+     87      |  MKTCLENDWM
+     88      |  MKTCLENDWS
+    147      |  EV_DECOMPOSITION
+    153      |  CONT_EV_qfer
+    154      |  CONT_EV_qfeir
+    155      |  CONT_EV_qfeijr
+    174      |  CONT_EV_alleffr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ ENDWDEMAND
+  
+  To simplify the 'pm' part of equation 'TFURATIO', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00241(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,ETAX(i,j,r))
+  
+  
+  To simplify the 'pfe' part of equation 'TFURATIO', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00242(k,j,r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,ETAX(i,j,r) * ESUBVA(j) * SVA(k,j,r)) +
+  
+       SUM(i,ENDWS_COMM,ETAX(i,j,r) * ESUBVA(j) * SVA(k,j,r))}
+  
+  
+  To simplify the 'qva' part of equation 'TFURATIO', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00243(j,r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,ETAX(i,j,r)) + SUM(i,ENDWS_COMM,ETAX(i,j,r))}
+  
+  
+  To simplify the 'afecom' part of equation 'TFURATIO', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00244(k,r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * ESUBVA(j) * SVA(k,
+  
+       j,r))) + SUM(i,ENDWS_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * ESUBVA(j) *
+  
+       SVA(k,j,r)))}
+  
+  
+  To simplify the 'afecom' part of equation 'TFURATIO', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00245(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,ETAX(i,j,r) * {-1.0 + ESUBVA(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'TFURATIO', we will set
+  
+       (ALL,i,ENDWS_COMM) (ALL,r,REG) C00246(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,ETAX(i,j,r) * {-1.0 + ESUBVA(j)})
+  
+  
+  To simplify the 'afesec' part of equation 'TFURATIO', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00247(j,r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,-ETAX(i,j,r) * [ESUBVA(j) * C00198(j,r) - (-1.0 +
+  
+       ESUBVA(j))]) + SUM(i,ENDWS_COMM,-ETAX(i,j,r) * [ESUBVA(j) * C00198(j,
+  
+       r) - (-1.0 + ESUBVA(j))])}
+  
+  
+  To simplify the 'afereg' part of equation 'TFURATIO', we will set
+  
+       (ALL,r,REG) C00248(r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * [ESUBVA(j) *
+  
+       C00198(j,r) - (-1.0 + ESUBVA(j))])) + SUM(i,ENDWS_COMM,
+  
+       SUM(j,PROD_COMM,-ETAX(i,j,r) * [ESUBVA(j) * C00198(j,r) - (-1.0 +
+  
+       ESUBVA(j))]))}
+  
+  
+  To simplify the 'afeall' part of equation 'TFURATIO', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00249(k,j,r)
+  
+   equal to the following expression:
+  
+       -{SUM(i,ENDWM_COMM,-ETAX(i,j,r) * ESUBVA(j) * SVA(k,j,r)) +
+  
+       SUM(i,ENDWS_COMM,-ETAX(i,j,r) * ESUBVA(j) * SVA(k,j,r))}
+  
+  
+  To simplify the 'afecom' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,k,ENDW_COMM) (ALL,r,REG) C00250(i,k,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-SHREM(i,j,r) * ESUBVA(j) * SVA(k,j,r))
+  
+  
+  To simplify the 'afecom' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00251(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,SHREM(i,j,r) * {-1.0 + ESUBVA(j)})
+  
+  
+  To simplify the 'afereg' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00252(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-SHREM(i,j,r) * {ESUBVA(j) * C00198(j,r) - [-1.0 +
+  
+       ESUBVA(j)]})
+  
+  
+  To simplify the 'pfe' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00253(i,j,r)
+  
+   equal to the following expression:
+  
+       0.01   * EVSCALFACT(r) * ETAX(i,j,r) * ESUBVA(j) +
+  
+       SUM(XX01,ENDW_COMM,-0.01   * EVSCALFACT(r) * ETAX(XX01,j,r) *
+  
+       ESUBVA(j) * SVA(i,j,r))
+  
+  
+  To simplify the 'qva' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00254(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,-0.01   * EVSCALFACT(r) * ETAX(i,j,r))
+  
+  
+  To simplify the 'afecom' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00255(k,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r)
+  
+        * ESUBVA(j) * SVA(k,j,r))) + SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r)
+  
+        * ETAX(k,j,r) * {-1.0 + ESUBVA(j)}) + C00200(k,r)
+  
+  
+  To simplify the 'afesec' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00256(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r) * {ESUBVA(j) *
+  
+       C00198(j,r) - [-1.0 + ESUBVA(j)]}) + C00201(j,r)
+  
+  
+  To simplify the 'afereg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00257(r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r)
+  
+        * {ESUBVA(j) * C00198(j,r) - [-1.0 + ESUBVA(j)]})) + C00202(r)
+  
+  
+  To simplify the 'afeall' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00258(k,j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r) * ESUBVA(j) *
+  
+       SVA(k,j,r)) + -0.01   * EVSCALFACT(r) * ETAX(k,j,r) * {-1.0 +
+  
+       ESUBVA(j)} - 0.01   * EVSCALFACT(r) * VFA(k,j,r)
+  
+  
+  To simplify the 'pfe' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00259(i,j,r)
+  
+   equal to the following expression:
+  
+       ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBVA(j) + -
+  
+       SUM(XX01,ENDW_COMM,ETAX(XX01,j,r) * 0.01   * EVSCALFACT(r) *
+  
+       ESUBVA(j) * SVA(i,j,r))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,r,REG) C00260(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   *
+  
+       EVSCALFACT(r)))
+  
+  
+  To simplify the 'qva' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00261(j,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,ETAX(i,j,r) * 0.01   * EVSCALFACT(r))
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00262(k,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   *
+  
+       EVSCALFACT(r) * ESUBVA(j) * SVA(k,j,r))) + -SUM(j,PROD_COMM,ETAX(k,j,
+  
+       r) * 0.01   * EVSCALFACT(r) * {-1.0 + ESUBVA(j)})
+  
+  
+  To simplify the 'afesec' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00263(j,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * {ESUBVA(j)
+  
+        * C00198(j,r) - [-1.0 + ESUBVA(j)]})
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,r,REG) C00264(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   *
+  
+       EVSCALFACT(r) * {ESUBVA(j) * C00198(j,r) - [-1.0 + ESUBVA(j)]}))
+  
+  
+  To simplify the 'afeall' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00265(k,j,r)
+  
+   equal to the following expression:
+  
+       -SUM(i,ENDW_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBVA(j) *
+  
+       SVA(k,j,r)) + -ETAX(k,j,r) * 0.01   * EVSCALFACT(r) * {-1.0 +
+  
+       ESUBVA(j)}
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00266(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r))
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,k,ENDW_COMM) (ALL,r,REG) C00267(i,k,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBVA(j) *
+  
+       SVA(k,j,r))
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00268(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * {-1.0 +
+  
+       ESUBVA(j)})
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00269(i,r)
+  
+   equal to the following expression:
+  
+       -SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * {ESUBVA(j)
+  
+        * C00198(j,r) - [-1.0 + ESUBVA(j)]})
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00270(k,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r)
+  
+        * ESUBVA(j) * SVA(k,j,r))) + SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r)
+  
+        * ETAX(k,j,r) * {-1.0 + ESUBVA(j)})
+  
+  
+  To simplify the 'afesec' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00271(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r) * {ESUBVA(j) *
+  
+       C00198(j,r) - [-1.0 + ESUBVA(j)]})
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00272(r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r)
+  
+        * {ESUBVA(j) * C00198(j,r) - [-1.0 + ESUBVA(j)]}))
+  
+  
+  To simplify the 'afeall' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,j,PROD_COMM) (ALL,r,REG) C00273(k,j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,ENDW_COMM,0.01   * EVSCALFACT(r) * ETAX(i,j,r) * ESUBVA(j) *
+  
+       SVA(k,j,r)) + -0.01   * EVSCALFACT(r) * ETAX(k,j,r) * {-1.0 +
+  
+       ESUBVA(j)}
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 19.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qva
+  
+  List of equations containing 'qva' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     24      |  VADEMAND
+     37      |  TFURATIO
+     87      |  MKTCLENDWM
+     88      |  MKTCLENDWS
+    147      |  EV_DECOMPOSITION
+    153      |  CONT_EV_qfer
+    154      |  CONT_EV_qfeir
+    155      |  CONT_EV_qfeijr
+    174      |  CONT_EV_alleffr
+    224      |  O_SCALE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ VADEMAND
+  
+  To simplify the 'aoreg' part of equation 'TFURATIO', we will set
+  
+       (ALL,r,REG) C00274(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00243(j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'TFURATIO', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00275(k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00243(j,r) * ESUBT(j) * SVA(k,j,r)) + C00244(k,r)
+  
+  
+  To simplify the 'afereg' part of equation 'TFURATIO', we will set
+  
+       (ALL,r,REG) C00276(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00243(j,r) * ESUBT(j) * C00198(j,r)) + C00248(r)
+  
+  
+  To simplify the 'aoreg' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00277(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-SHREM(i,j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,k,ENDW_COMM) (ALL,r,REG) C00278(i,k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-SHREM(i,j,r) * ESUBT(j) * SVA(k,j,r)) + C00250(i,k,
+  
+       r)
+  
+  
+  To simplify the 'afereg' part of equation 'MKTCLENDWM', we will set
+  
+       (ALL,i,ENDWM_COMM) (ALL,r,REG) C00279(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-SHREM(i,j,r) * ESUBT(j) * C00198(j,r)) + C00252(i,r)
+  
+  
+  To simplify the 'aoreg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00280(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * {-1.0 + ESUBT(j)}) + C00194(r)
+  
+  
+  To simplify the 'avareg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00281(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * {-1.0 + ESUBT(j)}) + C00196(r)
+  
+  
+  To simplify the 'afecom' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00282(k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * ESUBT(j) * SVA(k,j,r)) + C00255(k,r)
+  
+  
+  To simplify the 'afereg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00283(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * ESUBT(j) * C00198(j,r)) + C00257(r)
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,r,REG) C00284(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00261(j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00285(k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00261(j,r) * ESUBT(j) * SVA(k,j,r)) + C00262(k,r)
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_qfer', we will set
+  
+       (ALL,r,REG) C00286(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00261(j,r) * ESUBT(j) * C00198(j,r)) + C00264(r)
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00287(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * {-1.0 +
+  
+       ESUBT(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,k,ENDW_COMM) (ALL,r,REG) C00288(i,k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBT(j) *
+  
+       SVA(k,j,r)) + C00267(i,k,r)
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_qfeir', we will set
+  
+       (ALL,i,ENDW_COMM) (ALL,r,REG) C00289(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-ETAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBT(j) *
+  
+       C00198(j,r)) + C00269(i,r)
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00290(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'afecom' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,k,ENDW_COMM) (ALL,r,REG) C00291(k,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * ESUBT(j) * SVA(k,j,r)) + C00270(k,r)
+  
+  
+  To simplify the 'afereg' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00292(r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,C00254(j,r) * ESUBT(j) * C00198(j,r)) + C00272(r)
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 20.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qf
+  
+  List of equations containing 'qf' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     26      |  INTDEMAND
+     29      |  TIURATIO
+     32      |  INDDOM
+     85      |  MKTCLIMP
+    124      |  VWLDOUTUSE
+    147      |  EV_DECOMPOSITION
+    156      |  CONT_EV_qfmr
+    157      |  CONT_EV_qfmir
+    158      |  CONT_EV_qfmijr
+    174      |  CONT_EV_alleffr
+    175      |  CONT_EV_alleffir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ INTDEMAND
+  
+  To simplify the 'pm' part of equation 'TIURATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00293(i,r)
+  
+   equal to the following expression:
+  
+       C00227(i,r) + SUM(j,PROD_COMM,IFTAX(i,j,r) * ESUBT(j) * {1   -
+  
+       FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'TIURATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00294(i,r)
+  
+   equal to the following expression:
+  
+       C00228(i,r) + SUM(j,PROD_COMM,IFTAX(i,j,r) * ESUBT(j) * FMSHR(i,j,r))
+  
+  
+  To simplify the 'ps' part of equation 'TIURATIO', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00295(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r) * ESUBT(j))
+  
+  
+  To simplify the 'qo' part of equation 'TIURATIO', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00296(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r))
+  
+  
+  To simplify the 'aosec' part of equation 'TIURATIO', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00297(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'aoreg' part of equation 'TIURATIO', we will set
+  
+       (ALL,r,REG) C00298(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-IFTAX(i,j,r) * {-1.0 + ESUBT(j)}))
+  
+  
+  To simplify the 'afcom' part of equation 'TIURATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00299(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-IFTAX(i,j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'pm' part of equation 'MKTCLIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00300(i,r)
+  
+   equal to the following expression:
+  
+       C00229(i,r) + SUM(j,PROD_COMM,SHRIFM(i,j,r) * ESUBT(j) * {1   -
+  
+       FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'MKTCLIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00301(i,r)
+  
+   equal to the following expression:
+  
+       C00230(i,r) + SUM(j,PROD_COMM,SHRIFM(i,j,r) * ESUBT(j) * FMSHR(i,j,r)
+  
+       )
+  
+  
+  To simplify the 'aoreg' part of equation 'MKTCLIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00302(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-SHRIFM(i,j,r) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'pm' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00303(i,s)
+  
+   equal to the following expression:
+  
+       C00225(i,s) + SUM(j,PROD_COMM,VFA(i,j,s) * ESUBT(j) * {1   - FMSHR(i,
+  
+       j,s)})
+  
+  
+  To simplify the 'pim' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00304(i,s)
+  
+   equal to the following expression:
+  
+       C00226(i,s) + SUM(j,PROD_COMM,VFA(i,j,s) * ESUBT(j) * FMSHR(i,j,s))
+  
+  
+  To simplify the 'aosec' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,j,PROD_COMM) C00305(i,j)
+  
+   equal to the following expression:
+  
+       SUM(s,REG,-VFA(i,j,s) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'aoreg' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00306(i,s)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-VFA(i,j,s) * {-1.0 + ESUBT(j)})
+  
+  
+  To simplify the 'afcom' part of equation 'VWLDOUTUSE', we will set
+  
+       (ALL,i,TRAD_COMM) C00307(i)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,SUM(s,REG,-VFA(i,j,s) * {-1.0 + ESUBT(j)}))
+  
+  
+  To simplify the 'pm' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00308(i,r)
+  
+   equal to the following expression:
+  
+       C00231(i,r) + SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * IFTAX(i,j,r)
+  
+        * ESUBT(j) * {1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00309(i,r)
+  
+   equal to the following expression:
+  
+       C00232(i,r) + SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * IFTAX(i,j,r)
+  
+        * ESUBT(j) * FMSHR(i,j,r))
+  
+  
+  To simplify the 'ps' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00310(j,r)
+  
+   equal to the following expression:
+  
+       C00254(j,r) * ESUBT(j) + SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) *
+  
+       IFTAX(i,j,r) * ESUBT(j))
+  
+  
+  To simplify the 'qo' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00311(j,r)
+  
+   equal to the following expression:
+  
+       C00254(j,r) + SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r))
+  
+  
+  To simplify the 'aosec' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00312(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)}) + C00254(j,r) * {-1.0 + ESUBT(j)} - 0.01   * EVSCALFACT(r)
+  
+        * VOA(j,r)
+  
+  
+  To simplify the 'aoreg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00313(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,
+  
+       r) * {-1.0 + ESUBT(j)})) + C00280(r)
+  
+  
+  To simplify the 'afcom' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00314(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)}) + C00188(i,r)
+  
+  
+  To simplify the 'afsec' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00315(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)}) + C00189(j,r)
+  
+  
+  To simplify the 'afreg' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00316(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,
+  
+       r) * {-1.0 + ESUBT(j)})) + C00190(r)
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00317(i,r)
+  
+   equal to the following expression:
+  
+       C00233(i,r) + SUM(j,PROD_COMM,IFTAX(i,j,r) * 0.01   * EVSCALFACT(r)
+  
+        * ESUBT(j) * {1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00318(i,r)
+  
+   equal to the following expression:
+  
+       C00234(i,r) + SUM(j,PROD_COMM,IFTAX(i,j,r) * 0.01   * EVSCALFACT(r)
+  
+        * ESUBT(j) * FMSHR(i,j,r))
+  
+  
+  To simplify the 'ps' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00319(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r) * ESUBT(j))
+  
+  
+  To simplify the 'qo' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00320(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r))
+  
+  
+  To simplify the 'aosec' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00321(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r) * {-1.0 +
+  
+       ESUBT(j)})
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,r,REG) C00322(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-IFTAX(i,j,r) * 0.01   *
+  
+       EVSCALFACT(r) * {-1.0 + ESUBT(j)}))
+  
+  
+  To simplify the 'afcom' part of equation 'CONT_EV_qfmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00323(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-IFTAX(i,j,r) * 0.01   * EVSCALFACT(r) * {-1.0 +
+  
+       ESUBT(j)})
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00324(i,r)
+  
+   equal to the following expression:
+  
+       C00237(i,r) + SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * IFTAX(i,j,r)
+  
+        * ESUBT(j) * {1   - FMSHR(i,j,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00325(i,r)
+  
+   equal to the following expression:
+  
+       C00238(i,r) + SUM(j,PROD_COMM,0.01   * EVSCALFACT(r) * IFTAX(i,j,r)
+  
+        * ESUBT(j) * FMSHR(i,j,r))
+  
+  
+  To simplify the 'aosec' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00326(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)}) + C00254(j,r) * {-1.0 + ESUBT(j)}
+  
+  
+  To simplify the 'aoreg' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00327(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,
+  
+       r) * {-1.0 + ESUBT(j)})) + C00290(r)
+  
+  
+  To simplify the 'afcom' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00328(i,r)
+  
+   equal to the following expression:
+  
+       SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)})
+  
+  
+  To simplify the 'afsec' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,j,PROD_COMM) (ALL,r,REG) C00329(j,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,r) * {-1.0 +
+  
+       ESUBT(j)})
+  
+  
+  To simplify the 'afreg' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00330(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(j,PROD_COMM,-0.01   * EVSCALFACT(r) * IFTAX(i,j,
+  
+       r) * {-1.0 + ESUBT(j)}))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 21.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pgov
+  
+  List of equations containing 'pgov' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      1      |  GPRICEINDEX
+      2      |  GOVDMNDS
+      3      |  GOVU
+     80      |  PRICEINDEXREG
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GPRICEINDEX
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 22.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qg
+  
+  List of equations containing 'qg' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      2      |  GOVDMNDS
+      7      |  GHHLDAGRIMP
+      8      |  GHHLDDOM
+    111      |  VGDP_r
+    124      |  VWLDOUTUSE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GOVDMNDS
+  
+  To simplify the 'pop' part of equation 'VGDP_r', we will set
+  
+       (ALL,r,REG) C00331(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-VGA(i,r))
+  
+  
+  To simplify the 'pg' part of equation 'VGDP_r', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00332(i,r)
+  
+   equal to the following expression:
+  
+       -VGA(i,r) + VGA(i,r) + SUM(XX01,TRAD_COMM,-VGA(XX01,r) * VGA(i,r) /
+  
+       GOVEXP(r))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 23.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ pg
+  
+  List of equations containing 'pg' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      3      |  GOVU
+      6      |  GCOMPRICE
+      7      |  GHHLDAGRIMP
+      8      |  GHHLDDOM
+     80      |  PRICEINDEXREG
+    111      |  VGDP_r
+    112      |  PGDP_r
+    124      |  VWLDOUTUSE
+    134      |  PWLDUSE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GCOMPRICE
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 24.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qgm
+  
+  List of equations containing 'qgm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+      7      |  GHHLDAGRIMP
+      9      |  TGCRATIO
+     85      |  MKTCLIMP
+    147      |  EV_DECOMPOSITION
+    166      |  CONT_EV_qgmr
+    167      |  CONT_EV_qgmir
+    174      |  CONT_EV_alleffr
+    175      |  CONT_EV_alleffir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ GHHLDAGRIMP
+  
+  To simplify the 'pm' part of equation 'TGCRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00333(i,r)
+  
+   equal to the following expression:
+  
+       -{DGTAX(i,r) - IGTAX(i,r) * [-ESUBD(i) + 1.0] * [1   - GMSHR(i,r)]}
+  
+        + -SUM(XX01,TRAD_COMM,IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * {1   -
+  
+       GMSHR(i,r)})
+  
+  
+  To simplify the 'pim' part of equation 'TGCRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00334(i,r)
+  
+   equal to the following expression:
+  
+       -IGTAX(i,r) * {1.0 - [ESUBD(i) + (-ESUBD(i) + 1.0) * GMSHR(i,r)]} + -
+  
+       SUM(XX01,TRAD_COMM,IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * GMSHR(i,r))
+  
+  
+  To simplify the 'pop' part of equation 'TGCRATIO', we will set
+  
+       (ALL,r,REG) C00335(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IGTAX(i,r))
+  
+  
+  To simplify the 'pm' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00336(i,r)
+  
+   equal to the following expression:
+  
+       C00308(i,r) + 0.01   * EVSCALFACT(r) * IGTAX(i,r) * {-ESUBD(i) + 1.0}
+  
+        * {1   - GMSHR(i,r)} + SUM(XX01,TRAD_COMM,-0.01   * EVSCALFACT(r) *
+  
+       IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * {1   - GMSHR(i,r)})
+  
+  
+  To simplify the 'pim' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00337(i,r)
+  
+   equal to the following expression:
+  
+       0.01   * EVSCALFACT(r) * IGTAX(i,r) * {ESUBD(i) + [-ESUBD(i) + 1.0]
+  
+        * GMSHR(i,r)} + C00309(i,r) + SUM(XX01,TRAD_COMM,-0.01   *
+  
+       EVSCALFACT(r) * IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * GMSHR(i,r))
+  
+  
+  To simplify the 'pop' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00338(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IGTAX(i,r)) + C00187(r)
+  
+  
+  To simplify the 'ug' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00339(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IGTAX(i,r))
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_qgmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00340(i,r)
+  
+   equal to the following expression:
+  
+       IGTAX(i,r) * 0.01   * EVSCALFACT(r) * {-ESUBD(i) + 1.0} * {1   -
+  
+       GMSHR(i,r)} + -SUM(XX01,TRAD_COMM,IGTAX(XX01,r) * 0.01   *
+  
+       EVSCALFACT(r) * VGA(i,r) / GOVEXP(r) * {1   - GMSHR(i,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_qgmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00341(i,r)
+  
+   equal to the following expression:
+  
+       IGTAX(i,r) * 0.01   * EVSCALFACT(r) * {ESUBD(i) + [-ESUBD(i) + 1.0]
+  
+        * GMSHR(i,r)} + -SUM(XX01,TRAD_COMM,IGTAX(XX01,r) * 0.01   *
+  
+       EVSCALFACT(r) * VGA(i,r) / GOVEXP(r) * GMSHR(i,r))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qgmr', we will set
+  
+       (ALL,r,REG) C00342(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IGTAX(i,r) * 0.01   * EVSCALFACT(r) * {1.0 - 1.0})
+  
+  
+  To simplify the 'ug' part of equation 'CONT_EV_qgmr', we will set
+  
+       (ALL,r,REG) C00343(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IGTAX(i,r) * 0.01   * EVSCALFACT(r))
+  
+  
+  To simplify the 'pm' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00344(i,r)
+  
+   equal to the following expression:
+  
+       C00324(i,r) + 0.01   * EVSCALFACT(r) * IGTAX(i,r) * {-ESUBD(i) + 1.0}
+  
+        * {1   - GMSHR(i,r)} + SUM(XX01,TRAD_COMM,-0.01   * EVSCALFACT(r) *
+  
+       IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * {1   - GMSHR(i,r)})
+  
+  
+  To simplify the 'pim' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00345(i,r)
+  
+   equal to the following expression:
+  
+       0.01   * EVSCALFACT(r) * IGTAX(i,r) * {ESUBD(i) + [-ESUBD(i) + 1.0]
+  
+        * GMSHR(i,r)} + C00325(i,r) + SUM(XX01,TRAD_COMM,-0.01   *
+  
+       EVSCALFACT(r) * IGTAX(XX01,r) * VGA(i,r) / GOVEXP(r) * GMSHR(i,r))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00346(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IGTAX(i,r)) + C00239(r)
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 25.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !b    needed for GEELAS
+  
+  
+ !qgd
+  
+  
+ !GHHLDDOM
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qp
+  
+  List of equations containing 'qp' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     12      |  UTILELASPRIV
+     13      |  PRIVDMNDS
+     20      |  PHHLDDOM
+     21      |  PHHLDAGRIMP
+    111      |  VGDP_r
+    124      |  VWLDOUTUSE
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ PRIVDMNDS
+  
+  To simplify the 'pop' part of equation 'UTILELASPRIV', we will set
+  
+       (ALL,r,REG) C00347(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,-XWCONSHR(i,r) * {-1.0 + EY(i,r)})
+  
+  
+  To simplify the 'yp' part of equation 'UTILELASPRIV', we will set
+  
+       (ALL,r,REG) C00348(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,XWCONSHR(i,r) * {EY(i,r) - 1.0})
+  
+  
+  To simplify the 'pp' part of equation 'UTILELASPRIV', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00349(i,r)
+  
+   equal to the following expression:
+  
+       -XWCONSHR(i,r) + -SUM(XX01,TRAD_COMM,XWCONSHR(XX01,r) * EP(XX01,i,r))
+  
+  
+  To simplify the 'pop' part of equation 'VGDP_r', we will set
+  
+       (ALL,r,REG) C00350(r)
+  
+   equal to the following expression:
+  
+       C00331(r) + SUM(i,TRAD_COMM,VPA(i,r) * {-1.0 + EY(i,r)})
+  
+  
+  To simplify the 'yp' part of equation 'VGDP_r', we will set
+  
+       (ALL,r,REG) C00351(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-VPA(i,r) * EY(i,r))
+  
+  
+  To simplify the 'pp' part of equation 'VGDP_r', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00352(i,r)
+  
+   equal to the following expression:
+  
+       -VPA(i,r) + SUM(XX01,TRAD_COMM,-VPA(XX01,r) * EP(XX01,i,r))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 26.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !b   needed for geelas
+  
+  
+ !qpd
+  
+  
+ !PHHLDDOM
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qpm
+  
+  List of equations containing 'qpm' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     18      |  TPCRATIO
+     21      |  PHHLDAGRIMP
+     85      |  MKTCLIMP
+    147      |  EV_DECOMPOSITION
+    162      |  CONT_EV_qpmr
+    163      |  CONT_EV_qpmir
+    174      |  CONT_EV_alleffr
+    175      |  CONT_EV_alleffir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ PHHLDAGRIMP
+  
+  To simplify the 'pop' part of equation 'TPCRATIO', we will set
+  
+       (ALL,r,REG) C00353(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,-IPTAX(i,r) * {-1.0 + EY(i,r)})
+  
+  
+  To simplify the 'yp' part of equation 'TPCRATIO', we will set
+  
+       (ALL,r,REG) C00354(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IPTAX(i,r) * EY(i,r))
+  
+  
+  To simplify the 'pp' part of equation 'TPCRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00355(i,r)
+  
+   equal to the following expression:
+  
+       -IPTAX(i,r) * ESUBD(i) + -SUM(XX01,TRAD_COMM,IPTAX(XX01,r) * EP(XX01,
+  
+       i,r))
+  
+  
+  To simplify the 'pop' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00356(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,0.01   * EVSCALFACT(r) * IPTAX(i,r) * {-1.0 + EY(i,r)
+  
+       }) + C00338(r)
+  
+  
+  To simplify the 'yp' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00357(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * IPTAX(i,r) * EY(i,r))
+  
+  
+  To simplify the 'pp' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00358(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * IPTAX(i,r) * ESUBD(i) + SUM(XX01,TRAD_COMM,
+  
+       -0.01   * EVSCALFACT(r) * IPTAX(XX01,r) * EP(XX01,i,r))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_qpmr', we will set
+  
+       (ALL,r,REG) C00359(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IPTAX(i,r) * 0.01   * EVSCALFACT(r) * {-[-1.0 +
+  
+       EY(i,r)] - 1.0})
+  
+  
+  To simplify the 'yp' part of equation 'CONT_EV_qpmr', we will set
+  
+       (ALL,r,REG) C00360(r)
+  
+   equal to the following expression:
+  
+       -SUM(i,TRAD_COMM,IPTAX(i,r) * 0.01   * EVSCALFACT(r) * EY(i,r))
+  
+  
+  To simplify the 'pp' part of equation 'CONT_EV_qpmr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00361(i,r)
+  
+   equal to the following expression:
+  
+       -IPTAX(i,r) * 0.01   * EVSCALFACT(r) * ESUBD(i) + -
+  
+       SUM(XX01,TRAD_COMM,IPTAX(XX01,r) * 0.01   * EVSCALFACT(r) * EP(XX01,
+  
+       i,r))
+  
+  
+  To simplify the 'pop' part of equation 'CONT_EV_alleffr', we will set
+  
+       (ALL,r,REG) C00362(r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,0.01   * EVSCALFACT(r) * IPTAX(i,r) * {-1.0 + EY(i,r)
+  
+       }) + C00346(r)
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 27.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b           ! These are new backsolves associated with trade and transport
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ qtmfsd
+  
+  List of equations containing 'qtmfsd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     60      |  QTRANS_MFSD
+     61      |  TRANS_DEMAND
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ QTRANS_MFSD
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 28.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ ptrans
+  
+  List of equations containing 'ptrans' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     56      |  DPRICEIMP
+     57      |  IMPORTDEMAND
+     58      |  TIMPRATIO
+     63      |  TRANSCOSTINDEX
+     96      |  REGDEMPRICE
+    111      |  VGDP_r
+    112      |  PGDP_r
+    117      |  VREGIM_is
+    127      |  PREGIM_is
+    209      |  E_p_VIMS_L
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ TRANSCOSTINDEX
+  
+  To simplify the 'pt' part of equation 'DPRICEIMP', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,i,TRAD_COMM) (ALL,s,REG) C00363(m,i,s)
+  
+   equal to the following expression:
+  
+       SUM(k,REG,-MSHRS(i,k,s) * TRNSHR(i,k,s) * VTFSD_MSH(m,i,k,s))
+  
+  
+  To simplify the 'pt' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00364(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,-MTAX(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'pt' part of equation 'REGDEMPRICE', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00365(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(k,REG,-VIWS(i,k,r) * TRNSHR(i,k,r) * VTFSD_MSH(m,
+  
+       i,k,r)))
+  
+  
+  To simplify the 'pt' part of equation 'VGDP_r', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00366(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,VIWS(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'pt' part of equation 'VREGIM_is', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,i,TRAD_COMM) (ALL,s,REG) C00367(m,i,s)
+  
+   equal to the following expression:
+  
+       SUM(r,REG,-VIWS(i,r,s) * TRNSHR(i,r,s) * VTFSD_MSH(m,i,r,s))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 29.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ atmfsd
+  
+  List of equations containing 'atmfsd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+     56      |  DPRICEIMP
+     57      |  IMPORTDEMAND
+     58      |  TIMPRATIO
+     61      |  TRANS_DEMAND
+     64      |  TRANSTECHANGE
+     96      |  REGDEMPRICE
+    111      |  VGDP_r
+    112      |  PGDP_r
+    117      |  VREGIM_is
+    127      |  PREGIM_is
+    147      |  EV_DECOMPOSITION
+    180      |  CONT_EV_techr
+    189      |  CONT_EV_tech_atrr
+    190      |  CONT_EV_tech_afmfdsd
+    209      |  E_p_VIMS_L
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ TRANSTECHANGE
+  
+  To simplify the 'atm' part of equation 'DPRICEIMP', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,i,TRAD_COMM) (ALL,s,REG) C00368(m,i,s)
+  
+   equal to the following expression:
+  
+       SUM(k,REG,MSHRS(i,k,s) * TRNSHR(i,k,s) * VTFSD_MSH(m,i,k,s))
+  
+  
+  To simplify the 'atf' part of equation 'DPRICEIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00369(i,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(k,REG,MSHRS(i,k,s) * TRNSHR(i,k,s) * VTFSD_MSH(m,
+  
+       i,k,s)))
+  
+  
+  To simplify the 'ats' part of equation 'DPRICEIMP', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,k,REG) (ALL,s,REG) C00370(i,k,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,MSHRS(i,k,s) * TRNSHR(i,k,s) * VTFSD_MSH(m,i,k,s))
+  
+  
+  To simplify the 'atf' part of equation 'IMPORTDEMAND', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) (ALL,s,REG) C00371(i,r,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,-ESUBM(i) * TRNSHR(i,r,s) * VTFSD_MSH(m,i,r,s))
+  
+  
+  To simplify the 'atm' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00372(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,MTAX(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'atf' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00373(i,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(s,REG,MTAX(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'ats' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,s,REG) (ALL,r,REG) C00374(s,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,MTAX(i,s,r) * TRNSHR(i,s,r) *
+  
+       VTFSD_MSH(m,i,s,r)))
+  
+  
+  To simplify the 'atd' part of equation 'TIMPRATIO', we will set
+  
+       (ALL,r,REG) C00375(r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,SUM(s,REG,MTAX(i,s,r) * TRNSHR(i,s,r)
+  
+        * VTFSD_MSH(m,i,s,r))))
+  
+  
+  To simplify the 'atm' part of equation 'TRANS_DEMAND', we will set
+  
+       (ALL,m,MARG_COMM) C00376(m)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(r,REG,SUM(s,REG,VTMUSESHR(m,i,r,s))))
+  
+  
+  To simplify the 'atf' part of equation 'TRANS_DEMAND', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,i,TRAD_COMM) C00377(m,i)
+  
+   equal to the following expression:
+  
+       SUM(r,REG,SUM(s,REG,VTMUSESHR(m,i,r,s)))
+  
+  
+  To simplify the 'ats' part of equation 'TRANS_DEMAND', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00378(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,VTMUSESHR(m,i,r,s)))
+  
+  
+  To simplify the 'atd' part of equation 'TRANS_DEMAND', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,s,REG) C00379(m,s)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(r,REG,VTMUSESHR(m,i,r,s)))
+  
+  
+  To simplify the 'atm' part of equation 'REGDEMPRICE', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00380(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(k,REG,VIWS(i,k,r) * TRNSHR(i,k,r) * VTFSD_MSH(m,
+  
+       i,k,r)))
+  
+  
+  To simplify the 'atf' part of equation 'REGDEMPRICE', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00381(i,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(k,REG,VIWS(i,k,r) * TRNSHR(i,k,r) * VTFSD_MSH(m,
+  
+       i,k,r)))
+  
+  
+  To simplify the 'ats' part of equation 'REGDEMPRICE', we will set
+  
+       (ALL,k,REG) (ALL,r,REG) C00382(k,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,VIWS(i,k,r) * TRNSHR(i,k,r) *
+  
+       VTFSD_MSH(m,i,k,r)))
+  
+  
+  To simplify the 'atd' part of equation 'REGDEMPRICE', we will set
+  
+       (ALL,r,REG) C00383(r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,SUM(k,REG,VIWS(i,k,r) * TRNSHR(i,k,r)
+  
+        * VTFSD_MSH(m,i,k,r))))
+  
+  
+  To simplify the 'atm' part of equation 'VGDP_r', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00384(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,-VIWS(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'atf' part of equation 'VGDP_r', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00385(i,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(s,REG,-VIWS(i,s,r) * TRNSHR(i,s,r) * VTFSD_MSH(m,
+  
+       i,s,r)))
+  
+  
+  To simplify the 'ats' part of equation 'VGDP_r', we will set
+  
+       (ALL,s,REG) (ALL,r,REG) C00386(s,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,-VIWS(i,s,r) * TRNSHR(i,s,r) *
+  
+       VTFSD_MSH(m,i,s,r)))
+  
+  
+  To simplify the 'atd' part of equation 'VGDP_r', we will set
+  
+       (ALL,r,REG) C00387(r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,SUM(s,REG,-VIWS(i,s,r) * TRNSHR(i,s,
+  
+       r) * VTFSD_MSH(m,i,s,r))))
+  
+  
+  To simplify the 'atm' part of equation 'VREGIM_is', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,i,TRAD_COMM) (ALL,s,REG) C00388(m,i,s)
+  
+   equal to the following expression:
+  
+       SUM(r,REG,VIWS(i,r,s) * TRNSHR(i,r,s) * VTFSD_MSH(m,i,r,s))
+  
+  
+  To simplify the 'atf' part of equation 'VREGIM_is', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,s,REG) C00389(i,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(r,REG,VIWS(i,r,s) * TRNSHR(i,r,s) * VTFSD_MSH(m,
+  
+       i,r,s)))
+  
+  
+  To simplify the 'ats' part of equation 'VREGIM_is', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) (ALL,s,REG) C00390(i,r,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,VIWS(i,r,s) * TRNSHR(i,r,s) * VTFSD_MSH(m,i,r,s))
+  
+  
+  To simplify the 'atm' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00391(m,r)
+  
+   equal to the following expression:
+  
+       SUM(i,TRAD_COMM,SUM(s,REG,-0.01   * EVSCALFACT(r) * VTMFSD(m,i,s,r)))
+  
+  
+  To simplify the 'atf' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00392(i,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(s,REG,-0.01   * EVSCALFACT(r) * VTMFSD(m,i,s,r)))
+  
+  
+  To simplify the 'ats' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,s,REG) (ALL,r,REG) C00393(s,r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,-0.01   * EVSCALFACT(r) * VTMFSD(m,i,
+  
+       s,r)))
+  
+  
+  To simplify the 'atd' part of equation 'EV_DECOMPOSITION', we will set
+  
+       (ALL,r,REG) C00394(r)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,SUM(i,TRAD_COMM,SUM(s,REG,-0.01   * EVSCALFACT(r) *
+  
+       VTMFSD(m,i,s,r))))
+  
+  
+  To simplify the 'atm' part of equation 'CONT_EV_tech_atrr', we will set
+  
+       (ALL,m,MARG_COMM) (ALL,r,REG) C00395(m,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(i,TRAD_COMM,SUM(s,REG,VTMFSD(m,i,s,r)))
+  
+  
+  To simplify the 'atf' part of equation 'CONT_EV_tech_atrr', we will set
+  
+       (ALL,i,TRAD_COMM) (ALL,r,REG) C00396(i,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(m,MARG_COMM,SUM(s,REG,VTMFSD(m,i,s,r)))
+  
+  
+  To simplify the 'ats' part of equation 'CONT_EV_tech_atrr', we will set
+  
+       (ALL,s,REG) (ALL,r,REG) C00397(s,r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(m,MARG_COMM,SUM(i,TRAD_COMM,VTMFSD(m,i,
+  
+       s,r)))
+  
+  
+  To simplify the 'atd' part of equation 'CONT_EV_tech_atrr', we will set
+  
+       (ALL,r,REG) C00398(r)
+  
+   equal to the following expression:
+  
+       -0.01   * EVSCALFACT(r) * SUM(m,MARG_COMM,SUM(i,TRAD_COMM,SUM(s,REG,
+  
+       VTMFSD(m,i,s,r))))
+  
+  
+  To simplify the 'atf' part of equation 'E_p_VIMS_L', we will set
+  
+       (ALL,i,OLIG_COMM) (ALL,r,REG) (ALL,s,REG) C00399(i,r,s)
+  
+   equal to the following expression:
+  
+       SUM(m,MARG_COMM,TRNSHR(i,r,s) * VTFSD_MSH(m,i,r,s))
+  
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 30.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b           ! Backsolves and substitutions associated with welfare
+ decomposition
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqor
+  
+  List of equations containing 'CNTqor' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    151      |  CONT_EV_qor
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qor
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 31.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqoir
+  
+  List of equations containing 'CNTqoir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    152      |  CONT_EV_qoir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qoir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 32.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfer
+  
+  List of equations containing 'CNTqfer' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    153      |  CONT_EV_qfer
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfer
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 33.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfeir
+  
+  List of equations containing 'CNTqfeir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    154      |  CONT_EV_qfeir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfeir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 34.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ ! Summary variables not used in DECOMP have been commented out of GTAP.TAB
+  
+  
+ !s
+  
+  
+ !CNTqfejr
+  
+  
+ !CONT_EV_qfejr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfeijr
+  
+  List of equations containing 'CNTqfeijr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    155      |  CONT_EV_qfeijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfeijr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 35.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfmr
+  
+  List of equations containing 'CNTqfmr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    156      |  CONT_EV_qfmr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfmr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 36.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfmir
+  
+  List of equations containing 'CNTqfmir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    157      |  CONT_EV_qfmir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfmir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 37.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTqfmjr
+  
+  
+ !CONT_EV_qfmjr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfmijr
+  
+  List of equations containing 'CNTqfmijr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    158      |  CONT_EV_qfmijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfmijr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 38.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfdr
+  
+  List of equations containing 'CNTqfdr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    159      |  CONT_EV_qfdr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfdr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 39.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfdir
+  
+  List of equations containing 'CNTqfdir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    160      |  CONT_EV_qfdir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfdir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 40.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTqfdjr
+  
+  
+ !CONT_EV_qfdjr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqfdijr
+  
+  List of equations containing 'CNTqfdijr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    161      |  CONT_EV_qfdijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qfdijr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 41.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqpmr
+  
+  List of equations containing 'CNTqpmr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    162      |  CONT_EV_qpmr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qpmr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 42.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqpmir
+  
+  List of equations containing 'CNTqpmir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    163      |  CONT_EV_qpmir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qpmir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 43.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqpdr
+  
+  List of equations containing 'CNTqpdr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    164      |  CONT_EV_qpdr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qpdr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 44.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqpdir
+  
+  List of equations containing 'CNTqpdir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    165      |  CONT_EV_qpdir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qpdir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 45.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqgmr
+  
+  List of equations containing 'CNTqgmr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    166      |  CONT_EV_qgmr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qgmr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 46.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqgmir
+  
+  List of equations containing 'CNTqgmir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    167      |  CONT_EV_qgmir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qgmir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 47.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqgdr
+  
+  List of equations containing 'CNTqgdr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    168      |  CONT_EV_qgdr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qgdr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 48.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqgdir
+  
+  List of equations containing 'CNTqgdir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    169      |  CONT_EV_qgdir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qgdir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 49.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqxsr
+  
+  List of equations containing 'CNTqxsr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    170      |  CONT_EV_qxsr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qxsr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 50.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTqxsir
+  
+  
+ !CONT_EV_qxsir
+  
+  
+ !s
+  
+  
+ !CNTqxsrs
+  
+  
+ !CONT_EV_qxsrs
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqxsirs
+  
+  List of equations containing 'CNTqxsirs' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    171      |  CONT_EV_qxsirs
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qxsirs
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 51.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqimr
+  
+  List of equations containing 'CNTqimr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    172      |  CONT_EV_qimr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qimr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 52.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTqimir
+  
+  
+ !CONT_EV_qimir
+  
+  
+ !s
+  
+  
+ !CNTqimsr
+  
+  
+ !CONT_EV_qimsr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTqimisr
+  
+  List of equations containing 'CNTqimisr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    173      |  CONT_EV_qimisr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_qimisr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 53.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTalleffr
+  
+  List of equations containing 'CNTalleffr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    174      |  CONT_EV_alleffr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_alleffr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 54.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTtech_atrisr
+  
+  
+ !CONT_EV_tech_atrisr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtotr
+  
+  List of equations containing 'CNTtotr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    176      |  CONT_EV_totr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_totr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 55.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_avajr
+  
+  List of equations containing 'CNTtech_avajr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    186      |  CONT_EV_tech_avajr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_avajr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 56.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTtech_afjr
+  
+  
+ !CONT_EV_tech_afjr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_aoir
+  
+  List of equations containing 'CNTtech_aoir' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    182      |  CONT_EV_tech_aoir
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_aoir
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 57.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTtech_afejr
+  
+  
+ !CONT_EV_tech_afejr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_afeijr
+  
+  List of equations containing 'CNTtech_afeijr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    184      |  CONT_EV_tech_afeijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_afeijr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 58.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTtech_atrir
+  
+  
+ !CONT_EV_tech_atrir
+  
+  
+ !s
+  
+  
+ !CNTtech_atrsr
+  
+  
+ !CONT_EV_tech_atrsr
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_afmfdsd
+  
+  List of equations containing 'CNTtech_afmfdsd' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    190      |  CONT_EV_tech_afmfdsd
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_afmfdsd
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 59.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_afijr
+  
+  List of equations containing 'CNTtech_afijr' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    188      |  CONT_EV_tech_afijr
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_afijr
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 60.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ !s
+  
+  
+ !CNTtech_afir
+  
+  
+ !CONT_EV_tech_afir
+  
+  
+ b
+  
+  Enter the name of the variable to substitute out:
+  (Case does not matter. Levels names are allowed.)
+  
+  
+  
+ CNTtech_amsirs
+  
+  List of equations containing 'CNTtech_amsirs' :
+  
+  Equation   |  Equation
+   number    |    name
+ ------------|-------------------------
+             |
+      0      | Abort this Substitution
+             |
+    192      |  CONT_EV_tech_amsirs
+  
+  Enter the NUMBER or NAME of the required equation :
+  
+  
+ CONT_EV_tech_amsirs
+  
+  This substitution was SUCCESSFUL
+   and constitutes CONDENSATION ACTION number 61.
+  
+  Do you want to SUBSTITUTE a variable             [s], or
+      substitute a variable and BACKSOLVE for it   [b], or
+                 OMIT one or more variables        [o], or
+                 DISPLAY the model's status        [d], or
+                 EXIT from CONDENSATION            [e] :
+  
+  
+ ! End of backsolves and substitutions associated with welfare decomposition
+  
+  
+ e           ! exit condensation
+  
+  --> Summary of CONDENSATION
+  
+  There are 165 equations left in the CONDENSED model.
+  0 equations have been used to SUBSTITUTE out variables.
+  60 equations have been used to BACKSOLVE for variables.
+  The entire model contains 225 equations.
+  
+  There are 192 variables left in the CONDENSED model.
+  0 variables have been SUBSTITUTED out.
+  9 variables have been OMITTED.
+  You can BACKSOLVE for 60 variables.
+  The entire model contains 261 variables.
+  
+  Do you want to see a summary of the model        [s], or
+                 perform AUTOMATIC CODE GENERATION [a], or
+                 exit from TABLO                   [e] :
+   (Enter a carriage return to proceed directly
+    to AUTOMATIC CODE GENERATION )
+  
+  
+ a           ! automatic code generation
+  
+ --> Starting CODE GENERATION
+  
+  
+                          TABLO PORTABLE
+                CODE OPTIONS   ( --> indicates those in effect )
+  
+       NEQ Do no equations           PGS Prepare output for GEMSIM
+       NDS Do no displays        --> WFP Write a Fortran Program
+       NWR Do no writes                    (i.e. a TABLO-generated program)
+                                 --> FC5 Fast Compile TG-prog under LF95
+       ACC All comment lines in      NMS Don't allow simulations
+              code
+                                     CIN Code file name same as
+                                           Information file name
+                                     CDM Old option. Has no effect.
+                                     NRZ No run-time reports re use of
+                                            ZERODIVIDE default values
+                                     NXS No "extra" statements allowed
+  
+   Select an option   :  <opt>      Deselect an option      : -<opt>
+   Help for an option : ?<opt>      Help on all options     : ??
+   Redisplay options  : /           Finish option selection : Carriage return
+  Your selection >
+  
+  
+ ! pgs       ! prepare for GEMSIM
+  
+  
+ pgs ! Prepare output for GEMSIM
+ Preparing output for GEMSIM
+  Your selection >
+  
+  
+  
+  
+  NAME OF GEMSIM STATEMENT FILE
+  -----------------------------
+  
+  Input the full name (excluding suffix) of this file.
+   (The suffix '.gss' will be appended automatically to your input.)
+    Enter a CARRIAGE-RETURN to use the name    'gtapcour'.
+  
+  
+ GTAPCOUR    ! Name of program
+ (Opened new binary file 'GTAPCOUR.gss'.)
+ (Opened new binary file 'GTAPCOUR.gst'.)
+  
+  (Processing reads, formulas, writes, displays etc.)
+  
+  (Processing the equations.)
+  
+  (Processing the backsolves.)
+  
+  (Processing the updates.)
+ (Opened new text file 'GTAPCOUR.min'.)
+ (Model Information file is 'GTAPCOUR.min'.)
+  
+  *******************************************************************
+  Successful completion of TABLO.
+  
+  When used with GEMSIM, the GEMSIM Statement
+   and Table files produced in this run of TABLO
+      o can create the Equations file (for the condensed system)
+      o can check 2 ASSERTIONs
+      o can carry out multi-step simulations
+  
+  *******************************************************************
+ (Information file is 'gtapcour.inf'.)
+  
+  (The program has completed without error.)
+  (There were         1 warnings.)
+  (If you have a LOG file, search for '%%W' to see them.)
+  (Alternatively, search the Information file for '%%W'.)
+  (The last was:
+   'Update with zero on RHS should be an Update(Chage)')
+  Total elapsed time is: 11 seconds.
+  
