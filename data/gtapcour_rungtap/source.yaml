@@ -1,0 +1,16 @@
+kind: model
+model: gtapcour_rungtap
+source: 'Tools of this repo (MAR-274) that solve the 17 GTAPCOUR jobs of data/gtapcour_shocks
+  (its .cmf files and make_cmf.py) with RunGTAP 3.75''s own IRTSPROF/gtapcour.exe
+  on a Windows VM over ssh (no GEMPACK licence needed): rungtap_vm_job.py runs one
+  job (the program, then sltohta into sl4dump.har), record_vm.py records each under
+  write_source as tool gempack in data/gtapcour/gtapcour_28x3/gempack_<experiment>/,
+  next to the GEMSIM references. Kept apart from gtapcour_shocks so that the GEMSIM
+  records stay fresh.'
+outputs:
+  tools/record_vm.py: 3593caeae185d92062f0e83127ae99791cc7b7d37087befba21e642acbc596d3
+  tools/rungtap_vm_job.py: 973591222f65307679cd41dbf30810631697bdd615c6a1dbc7d526c7c955aaae
+status: verified
+notes: RunGTAP's sltohta asks, after the header-mapping question, for the name of
+  a new mapping file (headers.map); GEMPACK 11's sltoht asks for the output format
+  there. PowerShell writes the program's console as UTF-16.
