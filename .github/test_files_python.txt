@@ -21,6 +21,7 @@ tests/babel/har/test_integration.py
 tests/babel/har/test_oracle_golden.py
 tests/babel/har/test_reader.py
 tests/babel/har/test_refull_summary.py
+tests/babel/har/test_rlfull.py
 tests/babel/har/test_roundtrip.py
 tests/babel/har/test_sl4_2rfull.py
 tests/babel/har/test_wire.py
