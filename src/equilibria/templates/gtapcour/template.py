@@ -5,7 +5,9 @@ gtap6's blocks (design, "Template on gtap6's blocks"): gtap6's stack, its
 ``TaxWedges`` replaced by ``SupplyPrices`` (``@overwrite``, SUPPLYPRICES on
 oligopoly cells), and three more blocks: the shared ``Cournot``,
 ``PerceivedElasticity`` and ``TaxRatio``. Base, check and the shock walked in
-K step periods with gtap6's three Divisia rows, as gtap6 (``gtapcour_path``).
+K step periods with gtap6's three Divisia rows (``gtapcour_path``); the
+shock moves by equal amounts of its level per step, as GEMSIM moves it
+(``steps.apply_shock_levels``), not gtap6's equal ratios.
 
 Closures: the six recorded ones (``cmf.CLOSURES``), read with the shock from a
 GEMSIM ``run.cmf``.
@@ -26,7 +28,7 @@ from equilibria.core.steps import freeze_other_periods, seed_from_prior
 from equilibria.model import Model
 from equilibria.templates.gtap6 import template as gtap6
 from equilibria.templates.gtap6.recipe import newton_relative
-from equilibria.templates.gtap6.steps import apply_shock_path, divisia_carry, solved
+from equilibria.templates.gtap6.steps import divisia_carry, solved
 from equilibria.templates.gtapcour.blocks import (
     PerceivedElasticity,
     SupplyPrices,
@@ -35,6 +37,7 @@ from equilibria.templates.gtapcour.blocks import (
 from equilibria.templates.gtapcour.calibration import calibrate
 from equilibria.templates.gtapcour.cmf import Closure, expected_cells, load_run
 from equilibria.templates.gtapcour.data import load_gtapcour
+from equilibria.templates.gtapcour.steps import apply_shock_levels
 
 # GEMPACK exogenous variable -> levels variable, beyond gtap6's
 COURNOT_LEVELS: dict[str, str] = {
@@ -93,13 +96,15 @@ def refuse_shock(shock: Mapping[str, Any], olig: Sequence[str]) -> None:
 
 
 def apply_shock(ctx: Any) -> None:
-    """gtap6's shock step after GTAPCOUR's guard (``refuse_shock``)."""
+    """GTAPCOUR's guard (``refuse_shock``), then the shock on GEMSIM's path:
+    equal amounts of the level per step (``steps.apply_shock_levels``)."""
     refuse_shock(ctx.shock, ctx.template.calibration().sets["OLIG"])
-    apply_shock_path(ctx)
+    apply_shock_levels(ctx)
 
 
 def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
-    """gtap6's path recipe (``gtap6_path``) with GTAPCOUR's shock guard."""
+    """gtap6's path recipe (``gtap6_path``) with GTAPCOUR's shock step:
+    the guard, then the shock in equal amounts of its level per step."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
     solve = solver or newton_relative()
