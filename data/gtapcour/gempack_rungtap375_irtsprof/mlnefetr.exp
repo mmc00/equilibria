@@ -1,0 +1,53 @@
+file gtapPARM = default.prm;
+Verbal Description =
+Multi Lib with IC-IRTS and full employment, no entry/exit, and tax replacement;
+Method = Gragg;
+Steps = 2 4 6;
+automatic accuracy = yes;
+accuracy figures = 4;
+accuracy percent = 80;
+minimum subinterval length =  1.0E-0003;
+minimum subinterval fails = stop;
+accuracy criterion = Both;
+subintervals = 2;
+Exogenous
+! Start with the standard closure items
+          pop
+          psaveslack pfactwld
+          profitslack incomeslack endwslack
+          cgdslack tradslack
+          ams atm atf ats atd
+          aosec aoreg avasec avareg
+          afcom afsec afreg afecom afesec afereg
+          afall afeall
+          au dppriv dpgov dpsave
+          to tm tms tx txs
+! Given IRTS, the output augmenting technical change for OLIG_COMM is
+! endogenized (and oscale exogenized)
+          oscale(OLIG_COMM,REG)
+          aoall(NOLI_SECT,REG)
+!
+          qo(ENDW_COMM,REG)
+! for FIXED WAGE CLOSURE: endogenize unskilled labor endowment and fix real wage
+!         qo(NULEND_COMM,REG)
+!         qo(ULEND_COMM,NMOR_REG)
+!         qo(ULEND_COMM,MOR_REG)
+!         pfactreal(ULEND_COMM,MOR_REG)
+!
+! ENTRY AND EXIT ASSUMPTIONS OF IC FIRMS:
+! With entry and exit we endogenize the number of firms and exogenize entryslack
+           firms
+!          entryslack
+!
+! For CALIBRATION purposes, swap mkupslack with c_CV_RATIO to fix the latter
+          mkupslack
+!         c_CV_RATIO
+!
+! FISCAL NEUTRALITY ASSUMPTIONS: endogenize consumption tax and fix the ratio 
+! of tax revenue to net national income 
+!         tp
+          del_ttaxr
+!
+;
+Rest Endogenous ;
+ Shock tms(TRAD_COMM,REG,REG) = rate% -30 from file tms.shk;

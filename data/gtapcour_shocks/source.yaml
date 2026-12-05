@@ -1,0 +1,46 @@
+kind: model
+model: gtapcour_shocks
+source: 'Tools of this repo (MAR-274) that record GTAPCOUR (RunGTAP 3.75, IRTSPROF;
+  data/gtapcour/gempack_rungtap375_irtsprof) with GEMSIM on gtapcour_28x3: 17 experiments,
+  each at Gragg 20-40-60. 11 come from the package''s .exp files (ftenfenr ftenfetr
+  ftnefenr ftnefetr ftneuntr, mlenfenr mlenfetr mlenuntr mlnefenr mlnefetr mlneuntr;
+  gtapcour.exp is byte for byte ftenfenr.exp): two tariff shocks (FTA Morocco-EU,
+  multilateral -30 %). 6 add shocks on other instruments (maintainer, 2026-12-04),
+  each in the closures of ftnefenr and ftenfenr: prod (aoall(NOLI_SECT,MOR) +2), endow
+  (qo(Capital,MOR) +5), exptax (txs(MNFC_COMM,MOR,EU) +2), named <shock>_<closure>.
+  make_cmf.py writes the 17 cmf/gtapcour_28x3/<experiment>.cmf from the package''s
+  .exp and cmfstart, with the tms shocks as explicit cells computed from basedata.har;
+  gtapcour_job.py solves one job (tablo -sti gtapcour.sti with pgs for wfp, gemsim,
+  sltoht); regenerate.py lists the 17 jobs and records each under write_source. Kept
+  apart from data/gtap7/gempack/tools, which every GEMPACK record hashes.'
+outputs:
+  cmf/gtapcour_28x3/endow_enfenr.cmf: 3ca5461e1bbf9dad4a7c0811f7638bd55158e49840e6334b66158a59aec0f539
+  cmf/gtapcour_28x3/endow_nefenr.cmf: f989a879a2c08e587948493939122b9cb531d3d0ce57828d45f61155f48c6b67
+  cmf/gtapcour_28x3/exptax_enfenr.cmf: 483a5fb90d59c229c012ff806c0df5480c420f3bf0e7541398d119dcc1c5b095
+  cmf/gtapcour_28x3/exptax_nefenr.cmf: 4c9ec0e67c5c219f09e01714bd948a666a0385c4919bd7f14fcce0dbc6d08702
+  cmf/gtapcour_28x3/ftenfenr.cmf: 3a074b45f05876f99dc911023183cd53266e10d9f1cff4387722e2416d72820a
+  cmf/gtapcour_28x3/ftenfetr.cmf: 1fb32ec39013a1d5f1e0fbf0c418c943329ab1e29bf6951a6cc7cf2fe7a469f6
+  cmf/gtapcour_28x3/ftnefenr.cmf: c0922889929f306ec9e7d7dd1acd055b4291f4d980d50fcba21aec3a1d66793b
+  cmf/gtapcour_28x3/ftnefetr.cmf: 1eb1da688ef85e4c280afb69c5cc0f1faa658a027f2c3db145b229e8c8e93bb0
+  cmf/gtapcour_28x3/ftneuntr.cmf: a6563cb12184e686484f42645eaa45461b2066041ffcae3cb2ca38155d709fa5
+  cmf/gtapcour_28x3/mlenfenr.cmf: 735110b74b52f5128923e43b62c9619c92c03e993ca4b63c7934de559b755010
+  cmf/gtapcour_28x3/mlenfetr.cmf: 8b28b1a953a97ff6945b94a652a47652778a271dc6b748ced2cdd310b04d0d61
+  cmf/gtapcour_28x3/mlenuntr.cmf: 1637030bc64028006c4ab3801a08cb862d8eb9bbbdace303eb264ce80fb14ded
+  cmf/gtapcour_28x3/mlnefenr.cmf: d1f9968f33c33ed9557e50db8b12d6ef341f459fda4ac89ace84686c2a22a222
+  cmf/gtapcour_28x3/mlnefetr.cmf: fde26d75800c54d010bdd1c28d45b060a595d63f76633c61f573f01899e43401
+  cmf/gtapcour_28x3/mlneuntr.cmf: cd6c748b4cccb6b15669cfafeb89d234d6fc7d9420cd94cb43efa8d4cf538fda
+  cmf/gtapcour_28x3/prod_enfenr.cmf: 9c92d20633150dca2c96be9406a3cbd747d9e9674206eb688f20adcff169f084
+  cmf/gtapcour_28x3/prod_nefenr.cmf: 392c52921592a2a92f197d701c68927e4f40c6ffd8b5cf973257d0e7bdf21f53
+  tools/gtapcour_job.py: 71a50a715943adfd4a9c72ea287622933263dd32c842e1bfc94713c6e7d5a0d3
+  tools/make_cmf.py: 369c3c25761edf58e09eb278fbf4cf4bbd0ef2cee588aa0293e7e1819f7b3755
+  tools/regenerate.py: a93af7604d8cdd1a04a397b5ca2b3fde9441b970cd77c994f5d912a51bb5863c
+status: verified
+notes: 'make_levels_tab.patch_sti does not fit gtapcour.sti (it finds its lines by
+  GTAP 7''s comments), so gtapcour_job.py turns the one wfp line into pgs. RunGTAP''s
+  tms.shk (rate% -100, all cells) agrees with the computed power change to 5.7e-06
+  (single-precision file); make_cmf.py --compare-shk repeats the check. The bare line
+  ''nagrcostshare'' of the FTA .exp files, which continues a comment, is kept as a
+  comment. Settings: cmfstart''s iz1 = no is kept (GTAP 6.2 uses yes); harwell parameter,
+  nrp and check-on-read come from the GTAP 6.2 .cmf files. The first 11 jobs ran on
+  2026-12-04 (f9049cbe); adding the 6 shocks changed this folder, so all 17 are recorded
+  again.'
