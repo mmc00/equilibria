@@ -58,6 +58,7 @@ data/
     gtapcour_28x3/            Morocco-EU 28x3 data (HAR + default.prm) + gemsim_<experiment>/ results
   gtapcour_shocks/            tools and .cmf files that record GTAPCOUR with GEMSIM, 17 experiments (kind: model)
   gtapcour_rungtap/           tools that record the same jobs with RunGTAP's gtapcour.exe on a Windows VM (kind: model)
+  gtapcour_steps/             tools that record the five FTA jobs at Gragg 40-80-120 with the same program, into gempack_<experiment>_gragg40/ (kind: model)
   gtaptp14/
     gempack_rungtap375_tp14/  RunGTAP 3.75's GTAPTP14 (Francois, imperfect competition and scale economies): gtaptp14.tab, .sti, .exp, .shf, .shk, unchanged (kind: model)
     gtaptp14_3x2/             Japan-ROW 3x2 data (HAR + default.prm) + gemsim_<experiment>/ results
