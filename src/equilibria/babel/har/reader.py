@@ -89,6 +89,8 @@ def _read_header(records: list[bytes], i: int) -> tuple[HeaderArray | None, int]
         return _read_1cfull(name, long_name, records, i + 1)
     if type_token == "REFULL":
         return _read_refull(name, long_name, records, i + 1)
+    if type_token == "RLFULL":
+        return _read_rlfull(name, long_name, records, i + 1)
     if type_token == "RESPSE":
         return _read_respse(name, long_name, records, i + 1)
     if type_token == _TOKEN_2IFULL:
@@ -203,16 +205,7 @@ def _read_refull(
     # Skipping those headers is what keeps the blocks aligned; folding them into
     # the payload injects 14 junk float32 per block and shifts the rest of the
     # array (+14, +28, +42, ... cumulative).
-    data_start = i + 4 + n_unique
-    raw = b""
-    extra = 0
-    while len(raw) < 8 + n * 4:
-        rec = records[data_start + extra]
-        extra += 1
-        if raw and len(rec) == _BLOCK_HEADER_LEN:
-            continue
-        raw += rec[8:] if raw else rec
-    floats = struct.unpack_from(f"<{n}f", raw, 8)
+    floats, next_i = _read_real_data(records, i + 4 + n_unique, n)
     arr = (
         np.array(floats, dtype=np.float32).reshape(shape, order="F")
         if shape
@@ -227,7 +220,55 @@ def _read_refull(
             set_names=set_names,
             set_elements=set_elements,
         ),
-        data_start + extra,
+        next_i,
+    )
+
+
+def _read_real_data(
+    records: list[bytes], data_start: int, n: int
+) -> tuple[tuple[float, ...], int]:
+    """The ``n`` float32 of a FULL real array's data records, and the next index."""
+    raw = b""
+    extra = 0
+    while len(raw) < 8 + n * 4:
+        rec = records[data_start + extra]
+        extra += 1
+        if raw and len(rec) == _BLOCK_HEADER_LEN:
+            continue
+        raw += rec[8:] if raw else rec
+    return struct.unpack_from(f"<{n}f", raw, 8), data_start + extra
+
+
+def _read_rlfull(
+    name: str, long_name: str, records: list[bytes], i: int
+) -> tuple[HeaderArray, int]:
+    """RLFULL: a real dense array with no set information (old GEMPACK files).
+
+    REFULL's block without the set descriptor and the set element records:
+      i:   meta, whose tail holds 7 and the 7 dims padded with 1s
+      i+1: dim-summary record
+      i+2: dim-metadata record
+      i+3: data record(s), as REFULL's
+    The rank is where the padding starts, so trailing 1s are dropped, as for a
+    set-less REFULL; a single value keeps the shape (1,).
+    """
+    dims7 = struct.unpack_from("<7i", records[i], 84)
+    rank = 7
+    while rank > 0 and dims7[rank - 1] == 1:
+        rank -= 1
+    shape = tuple(int(d) for d in dims7[:rank]) or (1,)
+    floats, next_i = _read_real_data(records, i + 3, int(np.prod(shape)))
+    arr = np.array(floats, dtype=np.float32).reshape(shape, order="F")
+    return (
+        HeaderArray(
+            name=name,
+            coeff_name=name,
+            long_name=long_name,
+            array=arr,
+            set_names=[],
+            set_elements=[],
+        ),
+        next_i,
     )
 
 
