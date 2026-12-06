@@ -13,7 +13,7 @@ implementation.
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions |
-| `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3 (2 in CI, 15 local): every percent cell within 1e-5 of its level, updated values within 1e-5, one documented exception |
+| `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception) |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -213,10 +213,15 @@ where 1e-4 points is below the float32 figures of the reference). Updated
 values must be within 1e-5 relative. The five FTA runs compare against
 RunGTAP's own program at Gragg 40-80-120, because at 20-40-60 GEMPACK's own step error is
 5.4e-3 points on qxs(sgp,EU,MOR). One cell, qiw(sgp,MOR) in those five
-runs, is held to 1.5e-3 points: it is our step error at 8/16 steps, and the
-JAX port is to walk those runs in 16/32 steps and drop the exception.
+runs, is held to 1.5e-3 points on Pyomo: it is our step error at 8/16 steps.
 `(change)` and `(linear,change)` variables are compared with no bound. A run
 takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
 evidence are in
 `specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
+`Gtapcour(backend="family")` runs the same recipes as JAX arrays with no
+Pyomo model (`richardson_run(..., backend="family")`): it matches Pyomo
+within 1e-9 in every cell, and there the five FTA runs walk 16/32 steps and
+pass with no exception. All 17 runs take 0.13 to 0.15 minutes each on JAX,
+0.54 for the FTA runs at 16/32 (three in CI, the rest `slow`;
+`specs/templates/gtapcour/changes/archive/2026-12-06-gtapcour-jax/`).
 GTAPCOUR has no public door yet (ADR-0012).

@@ -1,0 +1,149 @@
+"""GTAPCOUR on the family backend (JAX, no Pyomo model) through the core
+driver: the ladder of the port-to-jax skill (change gtapcour-jax).
+
+As gtap6's, GTAPCOUR's base is the calibrated point of a float32 HAR, never
+solved: rung 1 proves the recording against the Pyomo rows at the base, row by
+row (the base residual is the Pyomo one), and rung 2 bounds ``check`` against
+``base`` by gtap6's 1e-5, not by 1e-9.
+"""
+
+from __future__ import annotations
+
+from typing import Any, cast
+
+import pytest
+
+pytest.importorskip("jax")
+
+import numpy as np  # noqa: E402
+import pyomo.environ as pyo  # noqa: E402
+
+from equilibria.core.exercise import Exercise  # noqa: E402
+from equilibria.templates.gtap6.recipe import newton_family_relative  # noqa: E402
+from equilibria.templates.gtapcour.template import (  # noqa: E402
+    Gtapcour,
+    gtapcour_path,
+    run_exercise,
+)
+from tests.family.test_family_e2e import _spies  # noqa: E402
+from tests.family.test_gtap6_family import CHECK_BOUND  # noqa: E402
+
+DS = "gtapcour_28x3"
+
+
+def _cells(m: Any, period: str) -> dict[tuple[str, tuple], float]:
+    return {(n, i): m.value(n, i, period) for n, i in m.cells(period)}
+
+
+def _index(i: Any) -> tuple:
+    return i if isinstance(i, tuple) else (() if i is None else (i,))
+
+
+@pytest.mark.parametrize("closure", ["enfenr", "nefetr", "neuntr"])
+def test_base_rows_are_the_pyomo_rows(closure: Any) -> None:
+    """Rung 1: the same active rows and fixed cells as the Pyomo single-period
+    model, every row equal at the base."""
+    fam = Gtapcour(closure=closure, backend="family").build(("base",))
+    ps = fam.period_system("base")
+    f = ps.system.F(ps.x0())
+    keys = [(n, idx) for n, recs in fam.backend.records.items() for idx, _ in recs]
+    ours = {k: float(v) for k, v, a in zip(keys, f, ps.active, strict=True) if a}
+    pm: Any = Gtapcour(closure=closure).period_model()
+    theirs = {
+        (c.parent_component().name.removesuffix("_con"), _index(c.index())):
+        float(pyo.value(c.body) - pyo.value(c.upper))
+        for c in pm.component_data_objects(pyo.Constraint, active=True)
+    }  # fmt: skip
+    assert ours.keys() == theirs.keys()
+    assert max(abs(ours[k] - theirs[k]) for k in ours) < 1e-12
+    fixed = {
+        (v.parent_component().name, _index(v.index()))
+        for v in pm.component_data_objects(pyo.Var)
+        if v.fixed
+    }
+    assert fam.exogenous() == fixed
+    assert {
+        (n, k) for n in fam.var_names() for k in fam.fixed_cells(n, "base")
+    } == fixed
+    assert fam.residual("base") == pytest.approx(
+        max(abs(v) for v in theirs.values()), rel=1e-9
+    )
+
+
+def test_check_returns_the_base() -> None:
+    """Rung 2: ``check`` and every step solve to a relative 1e-10; ``check``
+    is ``base`` within gtap6's ``CHECK_BOUND`` (the float32 HAR, as gtap6)."""
+    solver = newton_family_relative()
+    ex = run_exercise(DS, "endow_enfenr", steps=2, solver=solver, backend="family")
+    assert ex.codes["base"]["code"] == "not solved"
+    for period in ("check", "step_1", "step_2"):
+        assert ex.codes[period]["code"] == "optimal", period
+    stats = cast("Any", solver).stats
+    assert [s["period"] for s in stats] == ["check", "step_1", "step_2"]
+    assert all(s["rel"] < 1e-10 for s in stats)
+    base, check = _cells(ex.model, "base"), _cells(ex.model, "check")
+    for cell, value in base.items():
+        assert check[cell] == pytest.approx(value, rel=CHECK_BOUND, abs=CHECK_BOUND), (
+            cell
+        )
+
+
+def test_homogeneity() -> None:
+    """The numeraire up 1 % on the family backend: every price up 1 %, no
+    quantity and no Cournot variable moves
+    (``test_gtapcour_template.test_homogeneity``)."""
+    template = Gtapcour(closure="nefetr", backend="family")
+    ex = Exercise(template, gtapcour_path(steps=1, solver=newton_family_relative()),
+                  shock={"PFACTWLD": {(): 1.0}})  # fmt: skip
+    ex.run()
+    m = ex.model
+    for period, out in ex.codes.items():
+        assert period == "base" or out["code"] == "optimal"
+    dead = m.exogenous()
+    for name in ("PM", "PS", "PFOB", "PMS"):
+        for k, v in m.values(name, "step_1").items():
+            if (name, k) not in dead:
+                c = m.value(name, k, "check")
+                assert v == pytest.approx(1.01 * c, rel=1e-9, abs=1e-14), (name, k)
+    for name in ("QO", "QXS", "FIRMS", "QOF", "SCALE", "ZETA", "DELAST",
+                 "AC_MARKUP", "MC_MARKUP", "ENTRYSLACK", "AOALL", "DEL_TTAXR"):  # fmt: skip
+        for k, v in m.values(name, "step_1").items():
+            if (name, k) not in dead:
+                c = m.value(name, k, "check")
+                assert v == pytest.approx(c, rel=1e-9, abs=1e-12), (name, k)
+
+
+def test_no_pyomo_model_built_in_a_run() -> None:
+    """Rung 3."""
+    with _spies() as calls:
+        run_exercise(DS, "mlnefetr", steps=1, backend="family")
+    assert calls == {"ConcreteModel": 0, "PyomoNLP": 0, "identify_variables": 0}
+
+
+def test_runs_do_not_leak() -> None:
+    """Rung 4: two runs, two models, the same numbers (1e-12: MUMPS sums in
+    OpenMP threads, as gtap6's); a later run starts from the calibration."""
+    first = run_exercise(DS, "prod_enfenr", steps=1, backend="family")
+    second = run_exercise(DS, "prod_enfenr", steps=1, backend="family")
+    assert first.model is not second.model
+    assert _cells(first.model, "step_1") == pytest.approx(
+        _cells(second.model, "step_1"), rel=1e-12, abs=1e-12
+    )
+    other = run_exercise(DS, "exptax_enfenr", steps=1, backend="family")
+    assert _cells(other.model, "base") == _cells(first.model, "base")
+    assert _cells(other.model, "check") == pytest.approx(_cells(first.model, "check"))
+    t = Gtapcour(backend="family")
+    a, b = t.build(("base", "check")), t.build(("base", "check"))
+    assert a is not b and a.mp is not b.mp
+    assert np.array_equal(a.mp.vars["QO"].value, b.mp.vars["QO"].value)
+
+
+def test_pyomo_default_unchanged() -> None:
+    """Rung 4: Pyomo stays the default backend and solver."""
+    from equilibria.templates.gtap6.recipe import newton_family_relative as fam
+
+    assert Gtapcour().backend == "pyomo"
+    solve = Gtapcour().default_recipe().plans["shock"].solver
+    assert getattr(solve, "__qualname__", "").startswith("newton_relative")
+    solve = Gtapcour(backend="family").default_recipe().plans["shock"].solver
+    assert getattr(solve, "__qualname__", "").startswith(fam.__name__)

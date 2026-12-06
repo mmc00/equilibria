@@ -1,6 +1,6 @@
 # templates/gtapcour specification
 
-Last synced: 2026-12-05
+Last synced: 2026-12-06
 
 ## Purpose
 
@@ -71,3 +71,14 @@ and (linear,change) variables reported with no bound. The one exception,
 qiw(sgp,MOR) in the five FTA runs at 1.5e-3 points, holds on Pyomo only: the
 JAX port must walk those runs in 16/32 steps and drop it. The parity map must
 go by header name and map the truncated `CNTtech_*` headers by shape.
+
+### Requirement: GTAPCOUR on the family backend
+Source: change gtapcour-jax, ADR-0011, ADR-0014
+
+`Gtapcour(backend="family")` must run every recipe of the template with no
+Pyomo model, with the same fixed cells and active rows as the Pyomo
+single-period model, and must match the Pyomo route within 1e-9 of
+`|JAX - Pyomo| / max(|Pyomo|, 1)` in every cell of every period. Every
+recorded run of `gtapcour_28x3` must pass the parity tolerance on the family
+backend with no cell exception, the five FTA runs walked in 16/32 steps.
+Pyomo must stay the default backend.

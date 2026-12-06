@@ -144,7 +144,8 @@ class Gtapcour(gtap6.Gtap6):
     dataset: str = Field(default="gtapcour_28x3")
     closure: Closure = Field(default="enfenr")
     backend: Literal["pyomo", "family"] = Field(
-        default="pyomo", description="pyomo (the family backend comes with port-to-jax)"
+        default="pyomo",
+        description="pyomo, or family (JAX: the arrays of the blocks, no Pyomo model)",
     )
     _cal: Any = PrivateAttr(default=None)
 
@@ -187,26 +188,55 @@ class Gtapcour(gtap6.Gtap6):
         return pm
 
     def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
-        if self.backend != "pyomo":
-            raise NotImplementedError(
-                "gtapcour: the family backend comes with port-to-jax"
-            )
-        return super().build(periods, overwrite)
+        """A fresh model with ``periods``: Pyomo's or, on the family backend,
+        the blocks' arrays recorded anew on every call with the cells
+        ``period_model`` fixes, in its order (gtap6's ``build_family``). A
+        closure cell with an empty index on a variable with a domain
+        (``cgdslack``) is the whole variable, as Pyomo's ``fix()``."""
+        if self.backend != "family":
+            return super().build(periods, overwrite)
+        from equilibria.templates.gtap6.family import build_family
+
+        cal = self.calibration()
+        model = self.create_model(calibration=cal, overwrite=overwrite)
+        cells = [levels_cell(var, index)
+                 for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"]))]  # fmt: skip
+        whole = [name for name, key in cells
+                 if not key and model.get_variable(name).domains]  # fmt: skip
+        closure = [(name, key, None) for name, key in cells
+                   if key or not model.get_variable(name).domains]  # fmt: skip
+        fixes, drops = gtap6.zero_data_cells(cal)
+        return build_family(model, tuple(periods), closure, (*whole, *gtap6.CARRY),
+                            fixes, drops)  # fmt: skip
 
     def default_recipe(self) -> Recipe:
-        return gtapcour_path(steps=4)
+        solver = None
+        if self.backend == "family":
+            from equilibria.templates.gtap6.recipe import newton_family_relative
+
+            solver = newton_family_relative()
+        return gtapcour_path(steps=4, solver=solver)
 
 
 def run_exercise(
-    dataset: str, experiment: str, steps: int = 4, solver: Any = None
+    dataset: str,
+    experiment: str,
+    steps: int = 4,
+    solver: Any = None,
+    backend: Literal["pyomo", "family"] = "pyomo",
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
-    its ``run.cmf``), the shock walked in ``steps`` periods. Returns the
-    ``Exercise`` after ``run()``."""
+    its ``run.cmf``), the shock walked in ``steps`` periods, on ``backend``
+    (its default solver unless ``solver`` is given). Returns the ``Exercise``
+    after ``run()``."""
     from equilibria.core.exercise import Exercise
 
     run = load_run(dataset, experiment)
-    template = Gtapcour(dataset=dataset, closure=run.closure)
+    template = Gtapcour(dataset=dataset, closure=run.closure, backend=backend)
+    if solver is None and backend == "family":
+        from equilibria.templates.gtap6.recipe import newton_family_relative
+
+        solver = newton_family_relative()
     ex = Exercise(template, gtapcour_path(steps=steps, solver=solver),
                   shock=levels_shock(run.shocks))  # fmt: skip
     ex.run()

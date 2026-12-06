@@ -4614,5 +4614,17 @@
  "tests/templates/gtapcour/test_gtapcour_parity_harness.py::test_a_percent_cell_is_judged_as_a_level": 0.13,
  "tests/templates/gtapcour/test_gtapcour_parity_harness.py::test_a_large_move_passes_on_its_level": 0.07,
  "tests/templates/gtapcour/test_gtapcour_parity_harness.py::test_the_exception_past_its_bound": 0.07,
- "tests/templates/gtapcour/test_gtapcour_parity_harness.py::test_an_exception_on_no_cell_raises": 0.07
+ "tests/templates/gtapcour/test_gtapcour_parity_harness.py::test_an_exception_on_no_cell_raises": 0.07,
+ "tests/family/test_gtapcour_gempack_parity.py::test_family_matches_gempack[ftenfenr]": 32.55,
+ "tests/family/test_gtapcour_gempack_parity.py::test_family_matches_pyomo[endow_enfenr]": 19.33,
+ "tests/family/test_gtapcour_gempack_parity.py::test_family_matches_gempack[endow_enfenr]": 15.61,
+ "tests/family/test_gtapcour_gempack_parity.py::test_family_matches_gempack[mlnefetr]": 8.71,
+ "tests/family/test_gtapcour_family.py::test_check_returns_the_base": 6.61,
+ "tests/family/test_gtapcour_family.py::test_base_rows_are_the_pyomo_rows[enfenr]": 6.42,
+ "tests/family/test_gtapcour_family.py::test_runs_do_not_leak": 5.92,
+ "tests/family/test_gtapcour_family.py::test_no_pyomo_model_built_in_a_run": 2.36,
+ "tests/family/test_gtapcour_family.py::test_base_rows_are_the_pyomo_rows[neuntr]": 1.93,
+ "tests/family/test_gtapcour_family.py::test_base_rows_are_the_pyomo_rows[nefetr]": 1.93,
+ "tests/family/test_gtapcour_family.py::test_homogeneity": 1.33,
+ "tests/family/test_gtapcour_family.py::test_pyomo_default_unchanged": 0.05
 }
