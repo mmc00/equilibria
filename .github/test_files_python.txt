@@ -173,6 +173,8 @@ tests/family/test_generic_arrays.py
 tests/family/test_generic_periods.py
 tests/family/test_gtap6_family.py
 tests/family/test_gtap6_gemsim_parity.py
+tests/family/test_gtapcour_family.py
+tests/family/test_gtapcour_gempack_parity.py
 tests/family/test_gtap_family_on_core.py
 tests/family/test_gtap_family_periods.py
 tests/family/test_gtap_family_template.py
