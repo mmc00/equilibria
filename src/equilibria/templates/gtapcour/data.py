@@ -32,6 +32,13 @@ class GtapcourData:
     esubm: np.ndarray  # (TRAD,)
     esubt: np.ndarray  # (PROD,)
 
+    def __getattr__(self, name: str) -> object:
+        """gtap6's data fields (``vfm``, ``trad``...) read through ``base``, so
+        gtap6's parity helpers take a ``GtapcourData``."""
+        if name == "base":
+            raise AttributeError(name)
+        return getattr(self.base, name)
+
     @property
     def noli_sect(self) -> tuple[str, ...]:
         """NOLI_SECT: the sectors that are not oligopolies, CGDS included."""

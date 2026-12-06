@@ -20,4 +20,7 @@ Generic CGE building blocks composed by the templates.
 
 .. automodule:: equilibria.blocks.equilibrium
    :members:
+
+.. automodule:: equilibria.blocks.competition
+   :members:
 ```
