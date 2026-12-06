@@ -60,6 +60,31 @@ a utility level that solves one implicit equation. MANAGE splits it into rows
 (`e_cdeInt`, `e_uh`).
 _Avoid_: LES, AIDS (other demand systems)
 
+**Cournot oligopoly**:
+Firms of a (sector, region) cell that each choose output, taking the others'
+response as given (the conjectural variation). With a fixed cost per firm they
+price over average cost by a markup; with free entry the number of firms
+adjusts. GTAPCOUR's block is `Cournot` (`equilibria.blocks.competition`).
+_Avoid_: monopolistic competition (a different market form)
+
+**Conjectural variation**:
+How much a Cournot firm believes total output of its cell moves when its own
+output moves. In GTAPCOUR it is `CV`, with `CV FIRMS = CV0`: it falls as
+firms enter.
+_Avoid_: reaction coefficient
+
+**Markup**:
+Price over cost in a Cournot cell: over marginal cost (`MC_MARKUP`, the
+Lerner markup `1/(1 - CV/ε)`, with `ε` the perceived demand elasticity) or
+over average cost (`AC_MARKUP`, held at its base under free entry).
+_Avoid_: margin (a trade margin is something else)
+
+**CDR**:
+Cost disadvantage ratio: the fixed cost's share of average cost,
+`1 - MC/AC = SCALE/(1 + SCALE)` with `SCALE` the fixed cost over the variable
+cost. It falls as output per firm grows (increasing returns).
+_Avoid_: scale elasticity
+
 **Nest table**:
 The data that gives a CES tree: for each child, its parent, its share and the
 elasticity of each parent. A block reads the tree from it, so a wrong row moves

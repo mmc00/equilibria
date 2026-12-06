@@ -13,6 +13,7 @@ implementation.
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions |
+| `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3 (2 in CI, 15 local): every percent cell within 1e-5 of its level, updated values within 1e-5, one documented exception |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -179,3 +180,43 @@ model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell, and all 10
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
 GTAP 6.2 has no public door yet (ADR-0012): it has no closure class.
+
+## GTAPCOUR (`gtapcour`)
+
+RunGTAP 3.75's GTAPCOUR (`data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab`):
+GTAP 6.1 with a Cournot oligopoly, increasing returns to scale and free or
+fixed entry, used on a 28x3 Morocco-EU dataset (`gtapcour_28x3`). It runs on
+gtap6's blocks: gtap6's stack with its price wedges replaced (`@overwrite`) on
+the oligopoly cells, plus the shared `Cournot` block
+(`equilibria.blocks.competition`), the perceived demand elasticity and the
+tax ratio. The six closures and the shocks of the 17 recorded runs come from
+each run's Command file.
+
+<!-- fragmento -->
+```python
+from equilibria.templates.gtapcour.data import load_gtapcour
+from equilibria.templates.gtapcour.parity import compare_run, richardson_run
+
+ours, values, ends = richardson_run("gtapcour_28x3", "endow_enfenr")  # K = 4 and 8
+gaps = compare_run(ours, load_gtapcour("gtapcour_28x3"), "gtapcour_28x3",
+                   "endow_enfenr", values, ends)
+gaps.over_tolerance()  # [] when every cell is within the tolerance
+```
+
+The shock is walked as in gtap6, with one difference: it moves by equal
+amounts of its level per step, as GEMSIM moves it, so the sums along the path
+(the Divisia reports, the welfare decomposition) match GEMSIM's. Each run is
+compared with all 252 variables of the reference `sl4dump.har` and with
+`updated.har`. A percent or Divisia cell is judged as a level: within 1e-5 of
+`1 + x/100`, or within 1e-4 points below -90 % (cells move by up to +3714 %,
+where 1e-4 points is below the float32 figures of the reference). Updated
+values must be within 1e-5 relative. The five FTA runs compare against
+RunGTAP's own program at Gragg 40-80-120, because at 20-40-60 GEMPACK's own step error is
+5.4e-3 points on qxs(sgp,EU,MOR). One cell, qiw(sgp,MOR) in those five
+runs, is held to 1.5e-3 points: it is our step error at 8/16 steps, and the
+JAX port is to walk those runs in 16/32 steps and drop the exception.
+`(change)` and `(linear,change)` variables are compared with no bound. A run
+takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
+evidence are in
+`specs/templates/gtapcour/changes/gtapcour-levels-template/measurement.md`.
+GTAPCOUR has no public door yet (ADR-0012).
