@@ -166,3 +166,15 @@ def test_gtapcour_rows_are_exact_at_base() -> None:
     assert len(res["e_acm"]) == 45 and len(res["e_del_ttaxr"]) == 3
     worst = max(abs(r) for rows in res.values() for r in rows.values())
     assert worst < 1e-12
+
+
+def test_the_shock_moves_by_equal_amounts_per_step() -> None:
+    """GEMSIM's path: step k of K puts a shocked cell at start (1 + (k/K) pct),
+    -50 % in two steps is 0.75 then 0.5 of the start, not 0.7071 then 0.5."""
+    cell = ("txt", "EU", "MOR")
+    ex = Exercise(Gtapcour(), gtapcour_path(steps=2), shock={"TMS": {cell: -50.0}})
+    ex.run()
+    m = ex.model
+    start = m.value("TMS", cell, "check")
+    assert m.value("TMS", cell, "step_1") == pytest.approx(0.75 * start, rel=1e-15)
+    assert m.value("TMS", cell, "step_2") == pytest.approx(0.5 * start, rel=1e-15)

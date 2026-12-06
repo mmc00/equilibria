@@ -552,6 +552,27 @@ def test_flow_archive_still_checks_sync_text(
     assert "'MUMPS' does not match" in capsys.readouterr().out
 
 
+def test_flow_edit_sync_and_archive_same_pr(
+    toy: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The last PR may also edit the open change's delta before it syncs and
+    archives it: the archived delta (at HEAD) is the one the sync follows."""
+    m = _load_module()
+    _proposed(toy, m)
+    _branch(toy, "last")
+    r_mumps2 = R_MUMPS.replace("MUMPS.", "MUMPS in parallel.")
+    _write(toy, CHANGE, FULL_DELTA.replace(R_MUMPS, r_mumps2))
+    _write(toy, SPEC, _baseline([R_DAMPED, R_TOL, r_mumps2], "2026-10-20"))
+    assert _run(m, "archive", "solver", "mumps") == 0
+    _commit(toy, "edit, sync and archive")
+    assert _run(m, "check-pr", "--base", "main") == 0, capsys.readouterr().out
+    # the base's delta text no longer covers the sync
+    _write(toy, SPEC, _baseline(SYNCED, "2026-10-20"))
+    _commit(toy, "sync the old text")
+    assert _run(m, "check-pr", "--base", "main") == 1
+    assert "'MUMPS' does not match" in capsys.readouterr().out
+
+
 def _born_and_archived(toy: Path, m: Any, synced: list[str]) -> None:
     """One PR proposes, syncs and archives `mumps` (the change was never open at
     main): the first PR of the change is also its last."""

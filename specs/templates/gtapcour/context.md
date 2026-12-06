@@ -14,6 +14,9 @@ Vocabulary lives in `docs/glossary.md`, not here.
 
 ```bash
 uv run pytest tests/templates/gtapcour -q -m "not slow"
+# the 17 parity runs (about 21 minutes, 2.3 GiB); they need MUMPS
+PYTHONPATH=src EQUILIBRIA_REQUIRE_SOLVERS=1 /opt/homebrew/envs/eq-mumps/bin/python \
+    -m pytest tests/templates/gtapcour/test_gtapcour_parity.py -q
 ```
 
 ## Risks
@@ -27,3 +30,9 @@ uv run pytest tests/templates/gtapcour -q -m "not slow"
 - GEMSIM and the RunGTAP executable differ by up to 3.9e-5 (qfm, DTBAL) and
   5.4e-4 (welfare decomposition): GEMSIM is the reference.
 - The sl4dump header order differs from gtap6's: map by name, never by position.
+- GEMPACK against itself moves big cells by up to 2.3e-4 points (GEMSIM and
+  the RunGTAP executable, 20-40-60 and 40-80-120): that is why percent cells
+  are judged as levels (1e-5), not by gtap6's 1e-4 points.
+- Sums along the shock path (qxw, qiw, the CNT decomposition) carry our step
+  error; qiw(sgp,MOR) in the FTA runs is the one exception, to be dropped on
+  JAX at 16/32 steps.

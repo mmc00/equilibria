@@ -111,8 +111,28 @@ def experiments(dataset: str) -> list[str]:
 
 
 def gemsim_run(dataset: str, experiment: str) -> Path:
-    """The folder of the GEMSIM run the parity compares against."""
+    """The folder of the GEMSIM run of ``experiment`` (its ``run.cmf`` is the
+    closure and the shock)."""
     return reference(dataset, "gemsim", experiment=experiment)
+
+
+# The reference a run is compared against where it is not GEMSIM's 20-40-60
+# (maintainer, 2026-12-05): the FTA runs move qxs(sgp,EU,MOR) by +3714 %, where
+# GEMPACK's own step error at 20-40-60 is 5.4e-3 points (RunGTAP's gtapcour.exe
+# at 40-80-120 moves that cell by that much, toward the levels template), so
+# they are compared against the 40-80-120 records of data/gtapcour_steps.
+REFERENCE_RUNS: dict[tuple[str, str], str] = {
+    ("gtapcour_28x3", e): "40-80-120"
+    for e in ("ftenfenr", "ftenfetr", "ftnefenr", "ftnefetr", "ftneuntr")
+}
+
+
+def reference_run(dataset: str, experiment: str) -> Path:
+    """The folder of the run the parity compares ``experiment`` against."""
+    steps = REFERENCE_RUNS.get((dataset, experiment))
+    if steps is None:
+        return gemsim_run(dataset, experiment)
+    return reference(dataset, "gempack", experiment=experiment, steps=steps)
 
 
 def load_run(dataset: str, experiment: str) -> GtapcourRun:

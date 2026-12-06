@@ -2,10 +2,11 @@
 
 The levels forms of the Cournot module of RunGTAP's GTAPCOUR
 (``data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab``, 3938-4195; design:
-``specs/templates/gtapcour/changes/gtapcour-levels-template/design.md``), for
-the (sector, region) cells of ``sector_set`` x ``region_set``. The firms of a
-cell produce with a fixed cost and a constant marginal cost; ``SCALE`` is the
-fixed cost over the variable cost at the current output per firm.
+``specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/
+design.md``), for the (sector, region) cells of ``sector_set`` x
+``region_set``. The firms of a cell produce with a fixed cost and a constant
+marginal cost; ``SCALE`` is the fixed cost over the variable cost at the
+current output per firm.
 
 - ``e_cdr`` (E_SCALE): ``CDR (1 + SCALE) = SCALE``, the cost disadvantage ratio;
 - ``e_scale`` (CDR_SCALE, ``p_SCALE = -qof``): ``SCALE QOF = S0``;
