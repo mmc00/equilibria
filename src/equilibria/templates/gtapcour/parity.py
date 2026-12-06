@@ -26,7 +26,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -40,6 +40,12 @@ STEPS_FTA: tuple[str, ...] = ("ftenfenr", "ftenfetr", "ftnefenr", "ftnefetr",
                               "ftneuntr")  # fmt: skip
 STEPS: dict[tuple[str, str], tuple[int, int]] = {
     ("gtapcour_28x3", e): (8, 16) for e in STEPS_FTA
+}
+# on the family backend (JAX) the FTA runs walk 16/32 steps, where
+# qiw(sgp,MOR) is inside the tolerance with no exception (0.78 minutes a run;
+# maintainer, 2026-12-06, change gtapcour-jax)
+STEPS_FAMILY: dict[tuple[str, str], tuple[int, int]] = {
+    ("gtapcour_28x3", e): (16, 32) for e in STEPS_FTA
 }
 DEFAULT_STEPS: tuple[int, int] = (4, 8)
 COURNOT_VALUES: tuple[str, ...] = ("CVR", "SCAL")
@@ -114,8 +120,11 @@ class RunGaps(p6.RunGaps):
         return out
 
 
-def steps_for(dataset: str, experiment: str) -> tuple[int, int]:
-    return STEPS.get((dataset, experiment), DEFAULT_STEPS)
+def steps_for(
+    dataset: str, experiment: str, backend: Literal["pyomo", "family"] = "pyomo"
+) -> tuple[int, int]:
+    table = STEPS_FAMILY if backend == "family" else STEPS
+    return table.get((dataset, experiment), DEFAULT_STEPS)
 
 
 def richardson_run(
@@ -123,24 +132,36 @@ def richardson_run(
     experiment: str,
     steps: tuple[int, int] | None = None,
     solver: Callable[[], Any] | None = None,
+    backend: Literal["pyomo", "family"] = "pyomo",
+    keep: Callable[[int, Any], None] | None = None,
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray]]:
-    """Ours for one recorded run: the K and 2K paths combined by Richardson,
-    gtap6's ``values`` (check-period values and their Richardson growth), and
-    the updated ``CVR`` and ``SCAL`` (end-point levels of CV and SCALE)."""
-    from equilibria.templates.gtap6.recipe import newton_relative
+    """Ours for one recorded run on ``backend``: the K and 2K paths combined
+    by Richardson (``steps_for`` unless ``steps`` is given), gtap6's
+    ``values`` (check-period values and their Richardson growth), and the
+    updated ``CVR`` and ``SCAL`` (end-point levels of CV and SCALE).
+    ``solver`` makes a fresh solver per path (the backend's default when
+    None); ``keep(K, model)`` sees each path's model before it is freed."""
+    from equilibria.templates.gtap6.recipe import (
+        newton_family_relative,
+        newton_relative,
+    )
     from equilibria.templates.gtapcour.reports import path_states, results
     from equilibria.templates.gtapcour.template import run_exercise
 
-    k, k2 = steps or steps_for(dataset, experiment)
+    k, k2 = steps or steps_for(dataset, experiment, backend)
     if k2 != 2 * k:
         raise ValueError(f"Richardson needs (K, 2K) steps, got {(k, k2)}")
-    make = solver or newton_relative
+    make = solver or (
+        newton_family_relative if backend == "family" else newton_relative
+    )
     rs: list[Result] = []
     growth: list[dict[str, np.ndarray]] = []
     base: dict[str, np.ndarray] = {}
     cour: list[dict[str, np.ndarray]] = []
     for n in (k, k2):
-        ex = run_exercise(dataset, experiment, steps=n, solver=make())
+        ex = run_exercise(dataset, experiment, steps=n, solver=make(), backend=backend)
+        if keep is not None:
+            keep(n, ex.model)
         cal = ex.template.calibration()
         states = path_states(ex.model, cal)
         rs.append(results(states, cal))
