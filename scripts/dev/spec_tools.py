@@ -347,9 +347,10 @@ def _archived_changes(
     base: str, changed: list[str], areas: Areas
 ) -> list[tuple[str, str, str, Deltas]]:
     """Changes this PR archived: open at ``base`` and moved into
-    ``changes/archive/`` (deltas read at base), or born and archived here,
-    i.e. archive files absent at base (deltas read at HEAD). An archive already
-    at base is closed and covers nothing."""
+    ``changes/archive/`` (deltas read from the archived copy at HEAD, so a delta
+    the PR edited before archiving counts; from base if the copy is gone), or
+    born and archived here, i.e. archive files absent at base (deltas read at
+    HEAD). An archive already at base is closed and covers nothing."""
     listing = _git("ls-tree", "-r", "--name-only", base, "specs/").stdout
     found: list[tuple[str, str, str, Deltas]] = []
     for rel in listing.splitlines():
@@ -363,8 +364,11 @@ def _archived_changes(
             rf"^specs/{re.escape(area)}/changes/archive/"
             rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(slug)}/"
         )
+        tail = rel.split(f"/changes/{slug}/", 1)[1]
+        copies = [p for p in changed if moved.match(p) and p.endswith("/" + tail)]
         if any(moved.match(p) for p in changed):
-            found.append((area, slug, rel, parse_deltas(_show(base, rel))))
+            text = _show("HEAD", copies[0]) if copies else ""
+            found.append((area, slug, rel, parse_deltas(text or _show(base, rel))))
     seen = {(area, slug) for area, slug, _, _ in found}
     for rel in changed:
         m = ARCHIVED_CHANGE.match(rel)
