@@ -29,7 +29,8 @@ class GTAPResults:
     one column ``pct`` (``100 * (post / pre - 1)``), indexed by GEMPACK's sets in
     GEMPACK's order (``qxs``: ``COMM, REG, REG``, exporter then importer); a scalar
     (``pfactwld``) has one row. ``ev``: the EV of each regional household
-    (``regional_ev``, in units of ``regy``); empty on the family backend.
+    (``regional_ev``, or ``family_regional_ev`` on the family backend, in units of
+    ``regy``).
     ``summary``: one row per region with ``EV``, ``qgdp`` (real GDP, % change) and
     ``exports``/``imports``, the % change of the sum of the region's ``xw`` out and in.
     In a terminal or a notebook the object shows its ``summary``.
@@ -95,8 +96,9 @@ def results(
     (:func:`equilibria.compare.gtap7_side.gempack_pct`, the rule the AlterTax gates hold
     against GEMPACK): a cell whose ``pre`` is 0 reports 0. Levels come from the Pyomo
     model, or from the family arrays when ``ex.template.backend == "family"``. The EV
-    is :func:`~equilibria.templates.gtap.welfare_regional.regional_ev` on Pyomo; the
-    family backend has no EV yet (MAR-251): ``ev`` is empty and a WARNING says so.
+    is :func:`~equilibria.templates.gtap.welfare_regional.regional_ev` on Pyomo and
+    :func:`~equilibria.family.welfare_regional.family_regional_ev` (the same shadow
+    system, on the family arrays) on family.
 
     ``linear``: the levels are a Johansen solution, translated as the GEMPACK gates
     translate one (``equilibria_side(..., linear=True)``); ``None`` reads it from the
@@ -125,10 +127,10 @@ def results(
     regions = list(p.sets.r)
     if ex.template.backend == "family":
         from equilibria.family.altertax.levels import family_levels
+        from equilibria.family.welfare_regional import family_regional_ev
 
         levels = family_levels(ex.model.mp, EQ_VARS)
-        ev = pd.Series(dtype=float, name="EV")
-        _log.warning("results: the family backend has no EV yet (MAR-251); ev is empty")
+        ev = pd.Series(family_regional_ev(ex.model, post, pre), name="EV", dtype=float)
     else:
         from equilibria.templates.gtap.welfare_regional import regional_ev
 
