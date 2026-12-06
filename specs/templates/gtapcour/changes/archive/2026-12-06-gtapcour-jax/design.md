@@ -45,3 +45,11 @@ cell over the tolerance, qiw(sgp,MOR) inside it.
    Pyomo).
 3. Three family runs in PR CI (one endow, one ml, one FTA); the other 14 are
    `slow` and run locally.
+
+## Measured at 22a246f4
+
+All 42 family tests pass (`EQUILIBRIA_RUN_SLOW=1`, the `eq-mumps` env with
+MUMPS, 2026-12-06): 11.3 minutes in all, at most 1.74 GiB resident. Against
+GEMPACK, 7.5 to 8.8 seconds a run at 4/8 and 32.1 to 32.7 at 16/32 (the
+FTA runs), no cell exception; against Pyomo (4-step path) every cell within
+1e-9, 24 seconds a run at most, both backends included.
