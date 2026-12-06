@@ -427,6 +427,7 @@ tests/templates/gtap6/test_gtap6_parity_harness.py
 tests/templates/gtap6/test_gtap6_solver.py
 tests/templates/gtap6/test_gtap6_template.py
 tests/templates/gtapcour/test_gtapcour_calibration.py
+tests/templates/gtapcour/test_gtapcour_parity.py
 tests/templates/gtapcour/test_gtapcour_parity_harness.py
 tests/templates/gtapcour/test_gtapcour_template.py
 tests/templates/gtap_julia/test_calibration.py
