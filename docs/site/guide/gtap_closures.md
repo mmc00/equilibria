@@ -31,7 +31,8 @@ ME3C, TBL94, ME9A) give the same numbers on both backends. Under `@overwrite`
 the family backend writes no cache files (records, pairings, compiled programs):
 the hooks change the equations. A hook rule that needs `exp`, `log` or `sqrt`
 takes them from `equilibria.blocks.gtap.overwrite`, which work on both backends. The
-family backend has no EV yet (MAR-251).
+regional EV of `results()` is the same on both backends (family solves the household
+block on its own arrays, without the Pyomo model).
 ```
 
 ## Default: RunGTAP's standard closure
