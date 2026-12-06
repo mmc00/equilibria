@@ -44,8 +44,8 @@ STEPS: dict[tuple[str, str], tuple[int, int]] = {
 DEFAULT_STEPS: tuple[int, int] = (4, 8)
 COURNOT_VALUES: tuple[str, ...] = ("CVR", "SCAL")
 
-# The maintainer's tolerance (2026-12-05; measurement.md of
-# specs/templates/gtapcour/changes/gtapcour-levels-template). A percent or
+# The maintainer's tolerance (2026-12-05; measurement.md of specs/templates/
+# gtapcour/changes/archive/2026-12-05-gtapcour-levels-template). A percent or
 # Divisia cell is judged as a level, by the rule of the values: within
 # TOL_REL of its level (1 + x/100), or within TOL_POINTS points where the
 # level falls near zero (below -90 %, where TOL_REL is under the float32

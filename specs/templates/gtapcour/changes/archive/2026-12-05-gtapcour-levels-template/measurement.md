@@ -104,4 +104,8 @@ minutes a run on Pyomo, past the 3-minute cap.
   2026-12-05).
 
 The worst Divisia level gap of the FTA runs outside qiw(sgp,MOR) is not in
-this table; the parity tests (Task 6) judge every cell.
+this table; the parity tests judge every cell. All 17 runs of
+`tests/templates/gtapcour/test_gtapcour_parity.py` pass at **0191b194**
+(clean tree, 2026-12-05, the `eq-mumps` env with MUMPS): 20.5 minutes for
+the 17, at most 2.25 GiB resident; 0.85 to 1.0 minutes a run at K = 4, 1.9
+to 2.05 at K = 8.

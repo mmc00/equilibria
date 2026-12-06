@@ -218,5 +218,5 @@ JAX port is to walk those runs in 16/32 steps and drop the exception.
 `(change)` and `(linear,change)` variables are compared with no bound. A run
 takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
 evidence are in
-`specs/templates/gtapcour/changes/gtapcour-levels-template/measurement.md`.
+`specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
 GTAPCOUR has no public door yet (ADR-0012).
