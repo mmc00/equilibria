@@ -4,6 +4,7 @@
 :maxdepth: 2
 
 gtap
+gtap6
 core
 blocks
 sam_tools

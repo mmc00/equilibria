@@ -47,7 +47,7 @@ class _Shrunk(Gtap6):
     ``SCALE``, as VXMD(Rice, PER, COL) is in gtap6_20x41."""
 
     def calibration(self) -> Any:
-        d = load_gtap6(self.dataset)
+        d = self.data()
         f = 1e-24 / (d.vxmd[d.vxmd > 0].min() * SCALE)
         values = {k: getattr(d, k) * f for k in VALUES if k != "dparsum"}
         return calibrate(replace(d, **values))

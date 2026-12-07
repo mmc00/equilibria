@@ -159,3 +159,34 @@ def test_gemsim_run_picks_the_parity_reference(dataset, experiment, folder) -> N
     from equilibria.templates.gtap6.cmf import gemsim_run
 
     assert gemsim_run(dataset, experiment).name == folder
+
+
+@pytest.mark.parametrize("dataset", ["gtap6_3x3", "gtap6_10x7"])
+@pytest.mark.parametrize("closure", ["std", "unemp"])
+def test_expected_cells_equal_the_recorded_closure(dataset, closure) -> None:  # noqa: ANN001
+    """The closure built from its definition is the one every recorded run uses,
+    so a base with no recorded runs gets the same closure."""
+    from equilibria.templates.gtap6.cmf import closure_cells, expected_cells
+
+    assert expected_cells(closure, load_gtap6(dataset)) == closure_cells(
+        dataset, closure
+    )
+
+
+def test_unemp_without_eu28_names_what_is_missing() -> None:
+    import dataclasses
+
+    from equilibria.templates.gtap6.cmf import expected_cells
+
+    d = load_gtap6("gtap6_3x3")
+    d = dataclasses.replace(d, reg=tuple("XYZ" if r == "EU_28" else r for r in d.reg))
+    with pytest.raises(ValueError, match="EU_28"):
+        expected_cells("unemp", d)
+    assert expected_cells("std", d)  # std needs no particular region
+
+
+def test_unknown_closure_raises() -> None:
+    from equilibria.templates.gtap6.cmf import expected_cells
+
+    with pytest.raises(ValueError, match="free"):
+        expected_cells("free", load_gtap6("gtap6_3x3"))  # type: ignore[arg-type]

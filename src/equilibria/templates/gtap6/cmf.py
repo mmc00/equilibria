@@ -11,6 +11,7 @@ shared ``equilibria.babel.gempack.cmf``; domains come from ``gtap.tab``.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 from typing import Literal
 
@@ -33,6 +34,7 @@ UNEMP_SWAP: tuple[Cell, Cell] = (
     ("qo", ("UnSkLab", "EU_28")),
 )
 Closure = Literal["std", "unemp"]
+CLOSURES: tuple[Closure, ...] = ("std", "unemp")
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,31 @@ class Gtap6Run:
 
 def domains() -> dict[str, tuple[str, ...]]:
     return tablo_domains(tablo())
+
+
+def expected_cells(closure: Closure, data: Gtap6Data) -> frozenset[Cell]:
+    """The exogenous cells of ``closure`` on ``data``, from its definition:
+    ``EXOGENOUS`` over the TABLO domains, and for ``unemp`` the ``UNEMP_SWAP``.
+    A base with no recorded runs gets the closure every recorded run uses."""
+    if closure not in CLOSURES:
+        raise ValueError(f"gtap6: no closure {closure!r}; known {CLOSURES}")
+    sets, dom = data.sets(), domains()
+    cells: set[Cell] = set()
+    for v in EXOGENOUS - {"qo(endw_comm,reg)"}:
+        cells.update((v, idx) for idx in product(*(sets[s] for s in dom[v])))
+    cells.update(("qo", (e, r)) for e in sets["ENDW_COMM"] for r in sets["REG"])
+    if closure == "unemp":
+        (wage, cell), (qo, _) = UNEMP_SWAP
+        endw, reg = cell
+        if endw not in sets["ENDW_COMM"] or reg not in sets["REG"]:
+            raise ValueError(
+                f"gtap6: the unemp closure fixes the real wage of {endw} in {reg}; "
+                f"{data.dataset} has endowments {sets['ENDW_COMM']} and regions "
+                f"{sets['REG']}"
+            )
+        cells.discard((qo, cell))
+        cells.add((wage, cell))
+    return frozenset(cells)
 
 
 def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:

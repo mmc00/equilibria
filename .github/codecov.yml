@@ -68,6 +68,7 @@ component_management:
     name: templates/gtap6
     paths:
     - ^src/equilibria/templates/gtap6/
+    - ^src/equilibria/gtap6/
   - component_id: templates_gtapcour
     name: templates/gtapcour
     paths:
