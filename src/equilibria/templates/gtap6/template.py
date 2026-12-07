@@ -48,7 +48,7 @@ from equilibria.templates.gtap6.blocks import (
     carry_values,
 )
 from equilibria.templates.gtap6.calibration import GOV, IMP, OUT, TOT, calibrate, pair
-from equilibria.templates.gtap6.cmf import Closure, closure_cells
+from equilibria.templates.gtap6.cmf import Closure, expected_cells
 from equilibria.templates.gtap6.data import load_gtap6
 
 # GEMPACK exogenous variable -> levels variable (same index, but ``ams``)
@@ -328,7 +328,7 @@ class Gtap6(ModelTemplate):
         backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = backend.pyomo_model
         assert pm is not None
-        for var, index in closure_cells(self.dataset, self.closure):
+        for var, index in expected_cells(self.closure, load_gtap6(self.dataset)):
             name, key = levels_cell(var, index)
             _fix(pm, name, key)
         for name in CARRY:
@@ -354,7 +354,9 @@ class Gtap6(ModelTemplate):
         model = self.create_model(calibration=cal, overwrite=overwrite)
         closure = [
             (*levels_cell(var, index), None)
-            for var, index in sorted(closure_cells(self.dataset, self.closure))
+            for var, index in sorted(
+                expected_cells(self.closure, load_gtap6(self.dataset))
+            )
         ]
         fixes, drops = zero_data_cells(cal)
         return build_family(model, tuple(periods), closure, CARRY, fixes, drops)
