@@ -44,7 +44,10 @@ def test_default_equals_the_parity_harness(solved: Exercise) -> None:
         kind, raw = ref[name]
         want = np.asarray(percent(kind, np.asarray(raw))).ravel()
         got = r.tables[name].iloc[:, 0].to_numpy()
-        np.testing.assert_allclose(got, want, rtol=1e-9, atol=1e-9, err_msg=name)
+        # EV is a level (US$ million, up to ~450): two solves of the same run
+        # differ by up to 3e-8 (about 1e-9 relative); the percent tables by 1e-12.
+        rtol = 1e-8 if name == "EV" else 1e-9
+        np.testing.assert_allclose(got, want, rtol=rtol, atol=1e-9, err_msg=name)
     assert list(r.summary.index) == ["MOR", "EU", "ROW"]
     assert list(r.tables["firms"].index.names) == ["OLIG_COMM", "REG"]
 
