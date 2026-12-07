@@ -147,3 +147,24 @@ def test_pyomo_default_unchanged() -> None:
     assert getattr(solve, "__qualname__", "").startswith("newton_relative")
     solve = Gtapcour(backend="family").default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
+
+
+def test_cmf_closure_same_as_named() -> None:
+    """A closure given as its exogenous cells runs as the named closure."""
+    from equilibria.templates.gtapcour.cmf import expected_cells, load_run
+    from equilibria.templates.gtapcour.data import load_gtapcour
+    from equilibria.templates.gtapcour.template import levels_shock
+
+    run = load_run(DS, "endow_enfenr")
+    cells = expected_cells("enfenr", load_gtapcour(DS))
+    models = []
+    for closure in ("enfenr", cells):
+        ex = Exercise(Gtapcour(closure=closure, backend="family"),
+                      gtapcour_path(steps=1, solver=newton_family_relative()),
+                      shock=levels_shock(run.shocks))  # fmt: skip
+        ex.run()
+        models.append(_cells(ex.model, "step_1"))
+    named, by_cells = models
+    assert named.keys() == by_cells.keys()
+    for cell, value in named.items():
+        assert by_cells[cell] == pytest.approx(value, rel=1e-12, abs=1e-12), cell

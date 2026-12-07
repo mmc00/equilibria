@@ -271,9 +271,12 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
             new_endo = _ref_cells(right, known, domains, what)
             if len(new_exo) != len(new_endo):
                 raise ValueError(f"{what}: {len(new_exo)} cells for {len(new_endo)}")
+            # GEMPACK takes either order: one side exogenous, the other not
+            if new_exo and all(c in exogenous for c in new_exo):
+                new_exo, new_endo = new_endo, new_exo
             clash = [c for c in new_exo if c in exogenous]
             if clash:
-                raise ValueError(f"{what}: {clash[0]} is already exogenous")
+                raise ValueError(f"{what}: {clash[0]}: both sides exogenous")
             stray = [c for c in new_endo if c not in exogenous]
             if stray:
                 raise ValueError(f"{what}: {stray[0]} is not exogenous")

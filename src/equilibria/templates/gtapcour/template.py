@@ -16,6 +16,7 @@ GEMSIM ``run.cmf``.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any, Literal, cast
 
 from pydantic import Field, PrivateAttr
@@ -35,7 +36,12 @@ from equilibria.templates.gtapcour.blocks import (
     TaxRatio,
 )
 from equilibria.templates.gtapcour.calibration import calibrate
-from equilibria.templates.gtapcour.cmf import Closure, expected_cells, load_run
+from equilibria.templates.gtapcour.cmf import (
+    Cell,
+    Closure,
+    closure_cells,
+    load_run,
+)
 from equilibria.templates.gtapcour.data import load_gtapcour
 from equilibria.templates.gtapcour.steps import apply_shock_levels
 
@@ -141,8 +147,11 @@ class Gtapcour(gtap6.Gtap6):
 
     name: str = Field(default="Gtapcour")
     description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")
-    dataset: str = Field(default="gtapcour_28x3")
-    closure: Closure = Field(default="enfenr")
+    dataset: str | Path = Field(default="gtapcour_28x3")
+    closure: Closure | frozenset[Cell] = Field(
+        default="enfenr",
+        description="one of the six named closures, or a Command file's exogenous cells",
+    )
     backend: Literal["pyomo", "family"] = Field(
         default="pyomo",
         description="pyomo, or family (JAX: the arrays of the blocks, no Pyomo model)",
@@ -174,7 +183,7 @@ class Gtapcour(gtap6.Gtap6):
         backend = PyomoBackend()
         backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = cast("Any", backend.pyomo_model)
-        for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"])):
+        for var, index in sorted(closure_cells(self.closure, cal.raw["cournot"])):
             name, key = levels_cell(var, index)
             gtap6._fix(pm, name, key)
         for name in gtap6.CARRY:
@@ -184,7 +193,9 @@ class Gtapcour(gtap6.Gtap6):
         gtap6.fix_zero_data_cells(pm, cal)
         free, rows = gtap6.count_free_and_rows(pm)
         if free != rows:
-            raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
+            raise ValueError(
+                f"{self.dataset} {self._closure_label()}: {free} free, {rows} rows"
+            )
         return pm
 
     def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
@@ -200,7 +211,7 @@ class Gtapcour(gtap6.Gtap6):
         cal = self.calibration()
         model = self.create_model(calibration=cal, overwrite=overwrite)
         cells = [levels_cell(var, index)
-                 for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"]))]  # fmt: skip
+                 for var, index in sorted(closure_cells(self.closure, cal.raw["cournot"]))]  # fmt: skip
         whole = [name for name, key in cells
                  if not key and model.get_variable(name).domains]  # fmt: skip
         closure = [(name, key, None) for name, key in cells
@@ -208,6 +219,11 @@ class Gtapcour(gtap6.Gtap6):
         fixes, drops = gtap6.zero_data_cells(cal)
         return build_family(model, tuple(periods), closure, (*whole, *gtap6.CARRY),
                             fixes, drops)  # fmt: skip
+
+    def _closure_label(self) -> str:
+        if isinstance(self.closure, str):
+            return self.closure
+        return f"command-file closure ({len(self.closure)} cells)"
 
     def default_recipe(self) -> Recipe:
         solver = None
@@ -232,7 +248,9 @@ def run_exercise(
     from equilibria.core.exercise import Exercise
 
     run = load_run(dataset, experiment)
-    template = Gtapcour(dataset=dataset, closure=run.closure, backend=backend)
+    template = Gtapcour(
+        dataset=dataset, closure=run.closure or run.exogenous, backend=backend
+    )
     if solver is None and backend == "family":
         from equilibria.templates.gtap6.recipe import newton_family_relative
 
