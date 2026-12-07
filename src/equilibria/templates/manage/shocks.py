@@ -48,7 +48,7 @@ from equilibria.core.recipe import KindPlan, Period, Recipe, Solver, StepContext
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.solver.ipopt import ipopt
-from equilibria.templates.manage.blocks.macro import ManageMacro
+from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.data import ManageData
 from equilibria.templates.manage.steps import (
     advance_year,
@@ -153,21 +153,6 @@ def hold_cells(shock: Shock, data: ManageData) -> tuple[tuple[str, Key], ...]:
 def _strip(key: Key) -> Key:
     """A GDX key without the vintage ``""`` Python drops."""
     return tuple(k for k in key if k != "")
-
-
-class ManageMacroNoGovShare(ManageMacro):
-    """``ManageMacro`` without ``e_rshrGDPGov``, for a closure that fixes every
-    share it would define (gov_spending holds rshrGDP(gov): ``.range = 0``, so
-    GAMS drops the row, model.inc:3328). An ``@overwrite`` of ``ManageMacro``
-    (ADR-0004): the backend refuses a row family with no row."""
-
-    name: str = Field(default="ManageMacro")
-
-    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
-        if np.any(self.value("rshrGDPGov_rows")):
-            raise ValueError("e_rshrGDPGov has rows: use ManageMacro")
-        rows = super().setup(set_manager, parameters, variables)
-        return [r for r in rows if r.name != "e_rshrGDPGov"]
 
 
 # ── steps ────────────────────────────────────────────────────────────────────
@@ -343,17 +328,10 @@ def shock_exercise(name: str, template: Any = None) -> Any:
         include_reporting=base.include_reporting,
         hold=hold_cells(shock, data),
     )
-    inputs = held.calibration().block_inputs()
-    overwrite = (
-        ()
-        if np.any(inputs["values"]["rshrGDPGov_rows"])
-        else (ManageMacroNoGovShare(values=inputs["values"], start=inputs["start"]),)
-    )
     return Exercise(
         held,
         manage_shock_year(steps=shock.steps),
         shock=shock.levels(data),
-        overwrite=overwrite,
     )
 
 

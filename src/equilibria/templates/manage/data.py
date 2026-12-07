@@ -20,9 +20,11 @@ undoes rescale.inc record by record.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 from equilibria.babel.gdx.reader import (
     get_parameters,
@@ -36,6 +38,14 @@ from equilibria.babel.gdx.reader import (
 from equilibria.templates.manage.rescale import to_solve_units
 
 YEARS: tuple[str, ...] = ("2014", "2015")
+GDX = "GHA_BaU.gdx"
+BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "manage"
+#: Bases shipped in the wheel: name -> the GAMS baseline run it is.
+BUNDLED: dict[str, dict[str, Any]] = {
+    "gha_gtap9": {
+        "form": "mcp", "task": "baseline", "year": 2015, "mcp_solver": "nlpec-ipopt",
+    },
+}  # fmt: skip
 BASE_YEAR = "2014"
 _SCALE_NAMES = ("reScale", "reEscale", "usd", "inScale")
 
@@ -90,6 +100,7 @@ class ManageData:
     base: dict[str, Cells]  # 2014 level, the year dropped from the key
     fixed: dict[str, Cells]  # fixed cells of both years, the year kept
     scale: dict[str, float]
+    path: Path | None = field(default=None, compare=False)  # the GDX it came from
 
     def fixed_in(self, year: str) -> dict[str, Cells]:
         """The cells GAMS holds fixed in ``year``, the year dropped from the key
@@ -167,7 +178,9 @@ def load_bau(path: Path) -> ManageData:
                 fixed.setdefault(name, {})[key] = level
             if _yearly(key) and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
-    return ManageData(dict(gdx.sets), params, base, fixed, dict(gdx.scale))
+    return ManageData(
+        dict(gdx.sets), params, base, fixed, dict(gdx.scale), path=Path(path)
+    )
 
 
 def gams_levels(path: Path, year: str) -> dict[str, Cells]:
@@ -181,3 +194,41 @@ def gams_levels(path: Path, year: str) -> dict[str, Cells]:
             if _yearly(key) and key[-1] == year:
                 out.setdefault(name, {})[key[:-1]] = gdx.solve(name, key, rec["level"])
     return out
+
+
+def bundled_gdx(name: str) -> Path:
+    """The baseline GDX of bundled base ``name``: the wheel's copy, else the
+    recorded GAMS run of the repository ``data/`` folder."""
+    if name not in BUNDLED:
+        raise FileNotFoundError(
+            f"MANAGE base {name!r} not found: the bundled bases are "
+            f"{', '.join(BUNDLED)}; or pass a {GDX} file or a folder holding one"
+        )
+    wheel = BUNDLED_DIR / name / GDX
+    if wheel.is_file():
+        return wheel
+    from equilibria.sources import reference
+
+    return reference(name, "gams", **BUNDLED[name]) / GDX
+
+
+def load_manage(source: str | os.PathLike = "gha_gtap9") -> ManageData:
+    """MANAGE's calibration from a GAMS baseline run: a bundled base
+    (``"gha_gtap9"``), a ``GHA_BaU.gdx`` file, or a folder holding one. A
+    missing file is a ``FileNotFoundError`` that names the folder and the file."""
+    name = os.fspath(source)
+    path = Path(name)
+    if path.is_dir():
+        path = path / GDX
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"{path.parent} has no {GDX} (needed to load MANAGE)"
+            )
+    elif not path.is_file():
+        path = bundled_gdx(name)
+    return _load(path.resolve())
+
+
+@cache
+def _load(path: Path) -> ManageData:
+    return load_bau(path)

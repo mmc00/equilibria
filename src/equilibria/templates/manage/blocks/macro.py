@@ -182,3 +182,18 @@ class ManageMacro(LevelBlock):
             eq("e_BOTGdp", (), botgdp),
             eq("e_cpi", (), cpi),
         ]
+
+
+class ManageMacroNoGovShare(ManageMacro):
+    """``ManageMacro`` without ``e_rshrGDPGov``, for a closure that fixes every
+    share it would define (gov_spending holds rshrGDP(gov): ``.range = 0``, so
+    GAMS drops the row, model.inc:3328). An ``@overwrite`` of ``ManageMacro``
+    (ADR-0004): the backend refuses a row family with no row."""
+
+    name: str = Field(default="ManageMacro")
+
+    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
+        if np.any(self.value("rshrGDPGov_rows")):
+            raise ValueError("e_rshrGDPGov has rows: use ManageMacro")
+        rows = super().setup(set_manager, parameters, variables)
+        return [r for r in rows if r.name != "e_rshrGDPGov"]
