@@ -18,6 +18,12 @@ def test_every_door_keeps_the_contract(spec: DoorSpec) -> None:
     assert check_door(spec) == []
 
 
+def test_gtapcour_is_a_door() -> None:
+    assert (
+        DoorSpec("equilibria.gtapcour", "Gtapcour", "gtapcour_path", "enfenr") in DOORS
+    )
+
+
 def test_gtap6_is_a_door() -> None:
     assert DoorSpec("equilibria.gtap6", "Gtap6", "gtap6_path", "std") in DOORS
 

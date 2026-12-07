@@ -515,3 +515,8 @@ tests/gtap6/test_door.py
 tests/gtap6/test_replicate.py
 tests/gtap6/test_results.py
 tests/templates/gtap6/test_gtap6_closure.py
+tests/gtapcour/test_door.py
+tests/gtapcour/test_replicate.py
+tests/gtapcour/test_results.py
+tests/templates/gtapcour/test_gtapcour_closure.py
+tests/templates/gtapcour/test_gtapcour_data.py

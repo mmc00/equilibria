@@ -143,6 +143,11 @@ packages = ["src/equilibria"]
 "data/gtap6/gtap6_3x3/sets.har" = "equilibria/_bundled/gtap6/gtap6_3x3/sets.har"
 "data/gtap6/gtap6_3x3/default.prm" = "equilibria/_bundled/gtap6/gtap6_3x3/default.prm"
 "data/gtap6/gempack_purdue62/gtap.tab" = "equilibria/_bundled/gtap6/gtap.tab"
+"data/gtapcour/gtapcour_28x3/basedata.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/basedata.har"
+"data/gtapcour/gtapcour_28x3/baserate.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/baserate.har"
+"data/gtapcour/gtapcour_28x3/sets.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/sets.har"
+"data/gtapcour/gtapcour_28x3/default.prm" = "equilibria/_bundled/gtapcour/gtapcour_28x3/default.prm"
+"data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab" = "equilibria/_bundled/gtapcour/gtapcour.tab"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -163,6 +168,11 @@ include = [
     "/data/gtap6/gtap6_3x3/sets.har",
     "/data/gtap6/gtap6_3x3/default.prm",
     "/data/gtap6/gempack_purdue62/gtap.tab",
+    "/data/gtapcour/gtapcour_28x3/basedata.har",
+    "/data/gtapcour/gtapcour_28x3/baserate.har",
+    "/data/gtapcour/gtapcour_28x3/sets.har",
+    "/data/gtapcour/gtapcour_28x3/default.prm",
+    "/data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab",
 ]
 
 # ============================================================================
