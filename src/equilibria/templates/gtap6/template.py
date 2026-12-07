@@ -272,7 +272,12 @@ class Gtap6(ModelTemplate):
     @classmethod
     def _data_by_folder(cls, value: Any) -> Any:
         if isinstance(value, Gtap6Data):
-            source = value.folder if value.folder is not None else value.dataset
+            if value.folder is None:
+                raise ValueError(
+                    "gtap6: a Gtap6Data built by hand has no folder to read; "
+                    "write the base to a folder and pass that folder"
+                )
+            source = value.folder
             if value is not load_gtap6(source):
                 raise ValueError(
                     "gtap6: this Gtap6Data was edited after load(); the template "

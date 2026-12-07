@@ -151,11 +151,10 @@ def resolve_source(source: str | os.PathLike) -> Path:
     the package (``BUNDLED``), a dataset of the repository ``data/`` folder,
     and an existing folder."""
     name = os.fspath(source)
-    bundled = BUNDLED_DIR / name
-    if name in BUNDLED and bundled.is_dir():
-        return bundled
-    if os.sep not in name and has_dataset(name):
-        return dataset_dir(name)
+    if os.sep not in name:
+        named = _named_source(name)
+        if named is not None:
+            return named
     if Path(name).is_dir():
         return Path(name)
     raise FileNotFoundError(
@@ -167,6 +166,16 @@ def resolve_source(source: str | os.PathLike) -> Path:
 
 def _names(header: object) -> tuple[str, ...]:
     return tuple(str(x).strip() for x in np.asarray(header.array).ravel())  # type: ignore[attr-defined]
+
+
+@cache
+def _named_source(name: str) -> Path | None:
+    """The folder of a bundled base or a ``data/`` dataset (cached: looking a
+    dataset up reads every ``source.yaml``)."""
+    bundled = BUNDLED_DIR / name
+    if name in BUNDLED and bundled.is_dir():
+        return bundled
+    return dataset_dir(name) if has_dataset(name) else None
 
 
 def load_gtap6(source: str | os.PathLike) -> Gtap6Data:

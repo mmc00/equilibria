@@ -20,8 +20,8 @@ It only gathers the existing pieces (ADR-0012), so you still build each one and 
 ``results(ex, richardson=False)`` reads the one path, faster, with its step
 error. Every name is the same object as in its own module (``ClosureConfig`` is
 ``templates.gtap6.closure.Gtap6ClosureConfig``, ``load`` is
-``templates.gtap6.data.load_gtap6``), except ``results``, ``shock`` and
-``replicate``, which are new. The old import paths keep working.
+``templates.gtap6.data.load_gtap6``), except ``results``, ``Gtap6Results``,
+``shock`` and ``replicate``, which are new. The old import paths keep working.
 """
 
 from __future__ import annotations

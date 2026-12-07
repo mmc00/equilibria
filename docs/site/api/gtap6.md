@@ -25,6 +25,7 @@ The guide: {doc}`../guide/gtap6_quickstart`; the evidence:
 
 ```{eval-rst}
 .. automodule:: equilibria.gtap6
+   :exclude-members: Exercise
 
 .. autoclass:: equilibria.templates.gtap6.closure.Gtap6ClosureConfig
    :members: std, unemp

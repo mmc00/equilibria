@@ -2,7 +2,8 @@
 
 The `gtap6` template is Purdue's GTAP 6.2 (`gtap.tab`, the GEMPACK version)
 written in levels from equilibria's blocks. Its results match GEMSIM's in every
-cell of the 30 recorded runs ({doc}`gtap6_parity_matrix`).
+percent cell and updated value of the 30 recorded runs
+({doc}`gtap6_parity_matrix`).
 
 This guide covers:
 
