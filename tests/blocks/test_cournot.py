@@ -192,3 +192,14 @@ def test_wrong_parameter_shape_raises() -> None:
             )  # fmt: skip
         )
         PyomoBackend().build(model)
+
+
+def test_scale_cdr_and_cv_have_no_floor() -> None:
+    """GTAPCOUR databases near competition (comex_gtap: SCAL about 1e-6, CVR
+    about 0 and below) start under ``LEVEL_FLOOR``; no row divides by SCALE,
+    CDR or CV and GEMPACK bounds nothing, so the block bounds them not."""
+    pm = _model()
+    for name in ("SCALE", "CDR", "CV"):
+        assert all(v.lb is None for v in getattr(pm, name).values()), name
+    for name in ("FIRMS", "QOF", "AC_MARKUP", "MC_MARKUP"):
+        assert all(v.lb is not None for v in getattr(pm, name).values()), name

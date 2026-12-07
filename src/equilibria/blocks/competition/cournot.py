@@ -110,11 +110,13 @@ class Cournot(LevelBlock):
                     f"Cournot {self.name}: {name} is {got}, the sets give {shape}"
                 )
             self.param(parameters, name, dom)
-        for name in (self.firms, self.per_firm, self.scale, self.cdr, self.cv,
-                     self.ac_markup, self.mc_markup, self.entry_slack,
-                     self.output_scale):  # fmt: skip
+        for name in (self.firms, self.per_firm, self.ac_markup, self.mc_markup,
+                     self.entry_slack, self.output_scale):  # fmt: skip
             self.var(variables, name, dom, shape, lower=self.lower)
-        self.var(variables, self.markup_slack, dom, shape, lower=-float("inf"))
+        # no row divides by these, GEMPACK bounds nothing, and a database near
+        # competition starts them at about 0 (comex_gtap: SCAL 1e-6, CVR < 0)
+        for name in (self.scale, self.cdr, self.cv, self.markup_slack):
+            self.var(variables, name, dom, shape, lower=-float("inf"))
 
         def g(m: Any, name: str) -> Any:
             return getattr(m, name)
