@@ -73,6 +73,7 @@ component_management:
     name: templates/gtapcour
     paths:
     - ^src/equilibria/templates/gtapcour/
+    - ^src/equilibria/gtapcour/
     - ^src/equilibria/blocks/competition/
   - component_id: templates_simple_open
     name: templates/simple_open

@@ -8,6 +8,7 @@ import pytest
 
 from equilibria.core.exercise import Exercise
 from equilibria.gtapcour._results import GtapcourResults, results, shock
+from equilibria.templates.gtap6.recipe import newton_family_relative
 from equilibria.templates.gtap6.reports import percent
 from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
 from equilibria.templates.gtapcour.cmf import load_run
@@ -20,10 +21,12 @@ DS, RUN = "gtapcour_28x3", "endow_enfenr"
 
 @pytest.fixture(scope="module")
 def solved() -> Exercise:
+    """On JAX (the family backend), to keep CI time down; Pyomo and JAX agree
+    within 1e-9 (tests/family/test_gtapcour_family.py)."""
     run = load_run(DS, RUN)
     ex = Exercise(
-        Gtapcour(dataset=DS, closure=run.closure),
-        gtapcour_path(steps=4),
+        Gtapcour(dataset=DS, closure=run.closure, backend="family"),
+        gtapcour_path(steps=4, solver=newton_family_relative()),
         shock=levels_shock(run.shocks),
     )
     ex.run()
@@ -35,7 +38,7 @@ def solved() -> Exercise:
 def test_default_equals_the_parity_harness(solved: Exercise) -> None:
     r = results(solved)
     assert isinstance(r, GtapcourResults)
-    ref, _, _ = richardson_run(DS, RUN, steps=(4, 8))
+    ref, _, _ = richardson_run(DS, RUN, steps=(4, 8), backend="family")
     for name in ("qo", "pm", "qxs", "EV", "firms"):
         kind, raw = ref[name]
         want = np.asarray(percent(kind, np.asarray(raw))).ravel()

@@ -59,6 +59,7 @@ templates = [
 "templates/gtapcour" = [
   "src/equilibria/templates/gtapcour/",
   "src/equilibria/blocks/competition/",
+  "src/equilibria/gtapcour/",
 ]
 "templates/simple_open" = [
   "src/equilibria/templates/simple_open",
@@ -119,7 +120,12 @@ parity = [
   "docs/site/guide/gtap6_parity_matrix.md",
   "docs/site/api/gtap6.md",
 ]
-"templates/gtapcour" = ["docs/site/guide/templates.md"]
+"templates/gtapcour" = [
+  "docs/site/guide/templates.md",
+  "docs/site/guide/gtapcour_quickstart.md",
+  "docs/site/guide/gtapcour_parity_matrix.md",
+  "docs/site/api/gtapcour.md",
+]
 templates = ["docs/site/guide/templates.md", "docs/notes/guides/simulations_api.md"]
 blocks = [
   "docs/site/api/blocks.md",
