@@ -41,7 +41,9 @@ checked against them cell by cell.
 | 🌐 **Native data I/O** | A pure-Python reader and writer for GEMPACK HAR files, a GDX reader, and SAM tools (audit, balancing, MIP → SAM). |
 
 Templates today: **GTAP Standard 7** (multi-period, both `ifSUB` modes),
-**PEP-1-1 v2.1** (`pep_pyomo`) and a didactic **simple open economy**.
+**GTAP 6.2**, **GTAPCOUR** (GTAP 6.1 with Cournot oligopoly), **MANAGE-WB**
+(the World Bank's model, Ghana), **PEP-1-1 v2.1** (`pep_pyomo`) and a didactic
+**simple open economy**.
 
 ---
 

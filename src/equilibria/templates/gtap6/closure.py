@@ -20,15 +20,17 @@ UNUSED_FIELDS: tuple[str, ...] = (
 )  # fmt: skip
 
 
-def reject_unused_fields(config: ModelClosureConfig, model: str) -> None:
+def reject_unused_fields(
+    config: ModelClosureConfig, model: str, defined_in: str = "cmf.expected_cells"
+) -> None:
     """The template reads ``closure`` only: a change to another closure field
-    would be dropped in silence, so it is an error (gtap6 and gtapcour)."""
+    would be dropped in silence, so it is an error (gtap6, gtapcour, manage)."""
     base = ModelClosureConfig()
     changed = [f for f in UNUSED_FIELDS if getattr(config, f) != getattr(base, f)]
     if changed:
         raise ValueError(
             f"{model}: {changed} cannot be changed: the closure is one of the "
-            "validated ones (cmf.expected_cells); other closures go through "
+            f"validated ones ({defined_in}); other closures go through "
             "@overwrite (ADR-0004)"
         )
 
