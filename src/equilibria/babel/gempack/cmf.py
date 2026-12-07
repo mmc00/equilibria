@@ -56,8 +56,8 @@ def tablo_statements(text: str) -> list[str]:
     return [" ".join(s.split()) for s in kept.split(";") if s.strip()]
 
 
-_ALL = re.compile(r"\(all,\w+,(\w+)(?::[^)]*)?\)", re.I)
-_QUAL = re.compile(r"^\((?!all,)[^)]*\)\s*", re.I)
+_ALL = re.compile(r"\(\s*all\s*,\s*\w+\s*,\s*(\w+)\s*(?::[^)]*)?\)", re.I)
+_QUAL = re.compile(r"^\((?!\s*all\s*,)[^)]*\)\s*", re.I)
 
 
 @cache
@@ -73,7 +73,7 @@ def tablo_domains(tab: Path) -> dict[str, tuple[str, ...]]:
         while _QUAL.match(rest):
             rest = _QUAL.sub("", rest, count=1)
         sets = tuple(s.upper() for s in _ALL.findall(rest))
-        name = re.sub(r"^(\s*\(all,[^)]*\))*", "", rest, flags=re.I).strip()
+        name = re.sub(r"^(\s*\(\s*all\s*,[^)]*\))*", "", rest, flags=re.I).strip()
         m = re.match(r"(\w+)", name)
         if m is None:
             raise ValueError(f"{tab}: cannot read the variable statement {st!r}")
