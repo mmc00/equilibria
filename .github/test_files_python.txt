@@ -511,3 +511,7 @@ tests/test_old_route_golden.py
 tests/test_packaging_sdist.py
 tests/test_path_capi_lib_resolution.py
 tests/test_printed.py
+tests/gtap6/test_door.py
+tests/gtap6/test_replicate.py
+tests/gtap6/test_results.py
+tests/templates/gtap6/test_gtap6_closure.py

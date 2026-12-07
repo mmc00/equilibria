@@ -55,7 +55,7 @@ templates = [
   "src/equilibria/manage.py",
 ]
 "templates/horridge_simple" = ["src/equilibria/templates/horridge_simple/"]
-"templates/gtap6" = ["src/equilibria/templates/gtap6/"]
+"templates/gtap6" = ["src/equilibria/templates/gtap6/", "src/equilibria/gtap6/"]
 "templates/gtapcour" = [
   "src/equilibria/templates/gtapcour/",
   "src/equilibria/blocks/competition/",
