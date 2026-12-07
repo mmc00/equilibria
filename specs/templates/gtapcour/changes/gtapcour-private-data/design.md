@@ -64,8 +64,16 @@ only numeric shocks.
 
 - comex's `gtapcour.tab` must equal the repo's (`cmf.model_folder()`); if it
   differs, stop and bring the difference to the maintainer before any code.
-- `default.prm` must have ESBD = ESBM and ESBT = 0 on the oligopoly goods
-  (the calibration refuses otherwise); if not, stop and ask the maintainer.
+- `default.prm`: ESBT = 0 on the oligopoly goods (the calibration refuses
+  otherwise). ESBD may differ from ESBM: the TABLO's E_DELAST reads ESBD only
+  and GEMPACK does not check them, so the calibration's guard is dropped and we
+  replicate GEMPACK (maintainer, 2026-12-06; tur_bal has ESBD != ESBM). With
+  ESBD != ESBM the perceived elasticity is GTAPCOUR's own approximation, not
+  ours.
+- `OLIG` may be stored with a size-1 second axis (comex: `TRAD_COMM x OLIG`);
+  GEMPACK drops it, and so does the loader.
+- The Command file has six swaps, not four: also `dtbalr(r) = cgdslack(r)` for
+  CRI and the partner; GEMPACK takes a swap in either order.
 - `sltohta`'s dump of this case must read with `parity.read_reference` (long
   names and set elements per header), as the 28x3 dumps do.
 - The case's sizes (from `sets.har`) decide whether the solve needs MUMPS
@@ -103,3 +111,4 @@ gap) goes in this change as sizes only, never values of the database.
 - The data never enters the repo, CI, `data/`, a PR or a spec.
 - The closure is read from the Command file (option A).
 - A fine GEMSIM-method run of `tur_bal` on the VM is the reference.
+- ESBD != ESBM is accepted: DELAST from ESBD only, as GEMPACK (option A).

@@ -11,7 +11,9 @@ ROW are calibrated at zero profits, so their ``TO0`` stays ``VOA/VOM``.
 The Cournot base point (``ZETA``, ``DELAST``, the markups) is computed from
 the base values, the scale ``SCAL`` and the conjectural variation ``CVR``:
 ``ZETA`` is the TABLO's E_ZETA at base prices 1, and ``DELAST = ESUBD + (1 -
-ESUBD) ZETA``.
+ESUBD) ZETA``. The TABLO derives E_DELAST for ESUBD = ESUBM but neither checks
+it nor reads ESUBM there; with ESUBD != ESUBM (comex_gtap's databases) we read
+ESUBD only, as GEMPACK does (maintainer, 2026-12-06).
 """
 
 from __future__ import annotations
@@ -53,8 +55,6 @@ def calibrate(data: GtapcourData) -> Calibration:
     cal = calibrate_gtap6(data.base)
     olig, reg, trad = data.olig, cal.sets["REG"], cal.sets["TRAD"]
     oi = [trad.index(g) for g in olig]
-    if not np.allclose(data.esubd[oi], data.esubm[oi]):
-        raise ValueError("GTAPCOUR: E_DELAST needs ESUBD = ESUBM on oligopoly goods")
     prod = cal.sets["PROD"]
     if (data.esubt[[prod.index(g) for g in olig]] != 0).any():
         raise ValueError(
