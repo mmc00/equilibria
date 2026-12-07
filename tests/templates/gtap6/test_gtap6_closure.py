@@ -25,3 +25,20 @@ def test_unknown_closure_is_rejected() -> None:
 def test_template_takes_the_config_or_the_name() -> None:
     assert Gtap6(closure=Gtap6ClosureConfig.unemp()).closure == "unemp"
     assert Gtap6(closure="std").closure == "std"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"capital_mobility": "sluggish"},
+        {"numeraire": "pgdp"},
+        {"fixed": ("qo",)},
+        {"endogenous": ("pfactwld",)},
+        {"numeraire_mode": "free"},
+    ],
+)
+def test_a_field_the_template_would_ignore_is_rejected(change) -> None:  # noqa: ANN001
+    """Only ``closure`` reaches the model: a change to any other closure field
+    would be dropped in silence, so it is an error that says where to go."""
+    with pytest.raises(ValidationError, match="overwrite"):
+        Gtap6ClosureConfig.std(**change)

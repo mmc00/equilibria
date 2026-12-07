@@ -178,8 +178,9 @@ def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
     for name in BASE_FILES:
         if not (folder / name).is_file():
             raise FileNotFoundError(f"{folder} has no {name} (needed to load GTAP 6)")
-    name = os.fspath(source)
-    return _load(folder, name if folder.name == name else folder.name)
+    # cached by the resolved folder: a relative path read after a chdir is
+    # another base; the object is shared, so edit a copy (dataclasses.replace)
+    return _load(folder.resolve(), folder.name)
 
 
 @cache

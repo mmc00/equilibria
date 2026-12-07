@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import model_validator
+
 from equilibria.contracts import ModelClosureConfig
 from equilibria.templates.gtap6.cmf import Closure
 
@@ -18,6 +20,29 @@ class Gtap6ClosureConfig(ModelClosureConfig):
     """A GTAP 6.2 closure: ``std`` or ``unemp`` (``cmf.expected_cells``)."""
 
     closure: Closure = "std"
+
+    @model_validator(mode="after")
+    def _only_the_closure_reaches_the_model(self) -> Gtap6ClosureConfig:
+        """The template reads ``closure`` only: a change to another closure field
+        would be dropped in silence, so it is an error."""
+        base = ModelClosureConfig()
+        changed = [
+            f
+            for f in (
+                "numeraire",
+                "numeraire_mode",
+                "capital_mobility",
+                "fixed",
+                "endogenous",
+            )
+            if getattr(self, f) != getattr(base, f)
+        ]
+        if changed:
+            raise ValueError(
+                f"gtap6: {changed} cannot be changed: the closure is std or unemp "
+                "(cmf.expected_cells); other closures go through @overwrite (ADR-0004)"
+            )
+        return self
 
     @classmethod
     def std(cls, **changes: Any) -> Gtap6ClosureConfig:

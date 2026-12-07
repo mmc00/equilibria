@@ -25,7 +25,7 @@ def test_a_users_shock_through_the_door() -> None:
     ex = Exercise(
         Gtap6(dataset=data, closure=closure),
         gtap6_path(steps=2),
-        shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure.closure),
+        shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
     )
     ex.run()
     r = results(ex)

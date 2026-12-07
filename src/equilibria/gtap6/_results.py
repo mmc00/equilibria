@@ -18,6 +18,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
 from equilibria.templates.gtap6.cmf import Closure, domains, expected_cells
 from equilibria.templates.gtap6.data import Gtap6Data
 from equilibria.templates.gtap6.parity import path_states
@@ -129,24 +130,43 @@ def _tables(ours: Result, data: Gtap6Data) -> Gtap6Results:
 
 
 def shock(
-    gempack: Mapping[str, Mapping[tuple[str, ...], float]],
+    gempack: Mapping[str, Mapping[Any, float]],
     data: Gtap6Data,
-    closure: Closure,
+    closure: Closure | Gtap6ClosureConfig,
 ) -> dict:
     """``gempack`` (``{GEMPACK variable: {cell: % change}}``) as the exercise's
-    shock, after checking it: every variable is one of GTAP 6.2's and every
-    cell is exogenous in ``closure`` on ``data``. An unknown variable or an
-    endogenous cell is a ``ValueError`` that names it."""
-    dom = domains()
+    shock, after checking it: every variable is one of GTAP 6.2's, every label
+    is a member of its set and every cell is exogenous in ``closure`` (a name
+    or a ``ClosureConfig``) on ``data``. A one-index cell can be a plain string
+    (``{"pop": {"USA": 1.0}}``); variable names take any case. An unknown
+    variable, a wrong label or an endogenous cell is a ``ValueError`` that
+    names it."""
+    name = closure.closure if isinstance(closure, Gtap6ClosureConfig) else closure
+    dom, sets = domains(), data.sets()
     unknown = sorted(v for v in gempack if v.lower() not in dom)
     if unknown:
         raise ValueError(f"gtap6: no variable {unknown} in GTAP 6.2 (gtap.tab)")
-    exogenous = expected_cells(closure, data)
+    exogenous = expected_cells(name, data)
+    out: dict[str, dict[tuple[str, ...], float]] = {}
     for var, cells in gempack.items():
-        for cell in cells:
-            if (var.lower(), tuple(cell)) not in exogenous:
+        v = var.lower()
+        for cell, pct in cells.items():
+            key = tuple(cell) if isinstance(cell, tuple) else (cell,)
+            for label, set_name in zip(key, dom[v], strict=False):
+                if label not in sets[set_name]:
+                    raise ValueError(
+                        f"gtap6: {var}({','.join(key)}): {label!r} is not in "
+                        f"{set_name} {sets[set_name]}"
+                    )
+            if len(key) != len(dom[v]):
                 raise ValueError(
-                    f"gtap6: {var}({','.join(cell)}) is not exogenous in the "
-                    f"{closure} closure: only exogenous cells can be shocked"
+                    f"gtap6: {var}({','.join(key)}) has {len(key)} indices; "
+                    f"{var} is over {dom[v]}"
                 )
-    return levels_shock(gempack)
+            if (v, key) not in exogenous:
+                raise ValueError(
+                    f"gtap6: {var}({','.join(key)}) is not exogenous in the "
+                    f"{name} closure: only exogenous cells can be shocked"
+                )
+            out.setdefault(v, {})[key] = pct
+    return levels_shock(out)

@@ -8,7 +8,7 @@ It only gathers the existing pieces (ADR-0012), so you still build each one and 
     ex = Exercise(
         Gtap6(dataset=data, closure=closure),
         gtap6_path(),
-        shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure.closure),
+        shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
     )
     ex.run()
     results(ex)  # summary by region; .tables["qo"] and every GEMPACK variable

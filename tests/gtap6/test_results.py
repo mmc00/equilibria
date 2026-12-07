@@ -98,3 +98,25 @@ def test_shock_checks_names_and_cells() -> None:
         shock({"tmz": {("Food", "EU_28", "ROW"): -10.0}}, d, "std")
     with pytest.raises(ValueError, match=r"qo\(Food,USA\).*std"):
         shock({"qo": {("Food", "USA"): 1.0}}, d, "std")
+
+
+def test_shock_accepts_what_the_template_accepts() -> None:
+    """A one-index cell as a plain string, the ClosureConfig itself and any case
+    in the variable name, as Gtap6 and levels_shock take them."""
+    from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
+
+    d = load_gtap6(DATASET)
+    assert shock({"pop": {"USA": 1.0}}, d, "std") == levels_shock(
+        {"pop": {("USA",): 1.0}}
+    )
+    tms = {("Food", "EU_28", "ROW"): -10.0}
+    assert shock({"tms": tms}, d, Gtap6ClosureConfig.std()) == levels_shock(
+        {"tms": tms}
+    )
+    assert shock({"TMS": tms}, d, "std") == levels_shock({"tms": tms})
+
+
+def test_a_wrong_label_is_named_as_a_label() -> None:
+    d = load_gtap6(DATASET)
+    with pytest.raises(ValueError, match="'food'.*TRAD_COMM"):
+        shock({"tms": {("food", "EU_28", "ROW"): -10.0}}, d, "std")
