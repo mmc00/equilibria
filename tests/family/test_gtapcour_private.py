@@ -59,19 +59,22 @@ def case() -> Path:
 @pytest.mark.private
 @pytest.mark.slow
 def test_private_check_returns_the_base(case: Path) -> None:
-    """Rung 2 on the private database: ``check`` solves and is ``base``
-    within gtap6's ``CHECK_BOUND``."""
+    """Rung 2 on the private database: ``check`` (no shock) solves and is
+    ``base`` within gtap6's ``CHECK_BOUND``."""
+    from equilibria.core.driver import fly_period
     from equilibria.templates.gtap6.recipe import newton_family_relative
     from equilibria.templates.gtapcour.cmf import read_cmf_run
     from equilibria.templates.gtapcour.data import load_gtapcour
-    from equilibria.templates.gtapcour.template import run_exercise
+    from equilibria.templates.gtapcour.template import Gtapcour, gtapcour_path
     from tests.family.test_gtap6_family import CHECK_BOUND
 
     run = read_cmf_run(case / CMF, load_gtapcour(case))
-    ex = run_exercise(case, CASE, steps=1, solver=newton_family_relative(),
-                      backend="family", run=run)  # fmt: skip
-    assert ex.codes["check"]["code"] == "optimal"
-    m = ex.model
+    template = Gtapcour(dataset=case, closure=run.exogenous, backend="family")
+    recipe = gtapcour_path(steps=1, solver=newton_family_relative())
+    m = template.build(("base", "check"))
+    for period in ("base", "check"):
+        out = fly_period(m, recipe, period, template=template)
+    assert out["code"] == "optimal"
     worst = max(
         abs(m.value(n, i, "check") - m.value(n, i, "base"))
         / max(abs(m.value(n, i, "base")), 1.0)
