@@ -103,7 +103,11 @@ def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
 
 def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
     run = read_cmf(path, data.sets(), domains())
+    sets = data.sets()
+    has_unemp = UNEMP_REGION in sets["REG"] and UNEMP_ENDOWMENT in sets["ENDW_COMM"]
     for closure in CLOSURES:
+        if closure[2:4] == "un" and not has_unemp:
+            continue  # its cell is not in this base (expected_cells raises)
         if run.exogenous == expected_cells(closure, data):
             break
     else:

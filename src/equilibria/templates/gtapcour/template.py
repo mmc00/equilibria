@@ -139,7 +139,9 @@ def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
 
 class Gtapcour(gtap6.Gtap6):
     """RunGTAP's GTAPCOUR as a levels blocks template (``gtapcour_28x3``; the
-    six recorded closures)."""
+    six recorded closures). ``cournot_data()`` is the base with the Cournot
+    headers (what ``load_gtapcour`` returns); the inherited ``data()`` is
+    gtap6's part of it."""
 
     name: str = Field(default="Gtapcour")
     description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")

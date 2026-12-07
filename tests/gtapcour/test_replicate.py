@@ -12,6 +12,7 @@ from equilibria.gtapcour._replicate import replicate
 @pytest.mark.needs_mumps
 def test_replicates_gempack_endow_enfenr() -> None:
     """On JAX, as the CI's own parity test of this run (Pyomo: the slow suite)."""
+    pytest.importorskip("jax")
     gaps = replicate("gtapcour_28x3", "endow_enfenr", backend="family")
     assert gaps.over_tolerance() == []
     assert gaps.by_var

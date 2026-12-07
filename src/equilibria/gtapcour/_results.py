@@ -17,7 +17,11 @@ from equilibria.templates.gtapcour.cmf import Closure, domains, expected_cells
 from equilibria.templates.gtapcour.data import GtapcourData
 from equilibria.templates.gtapcour.reports import path_states
 from equilibria.templates.gtapcour.reports import results as path_results
-from equilibria.templates.gtapcour.template import gtapcour_path, levels_shock
+from equilibria.templates.gtapcour.template import (
+    gtapcour_path,
+    levels_shock,
+    refuse_shock,
+)
 
 
 class GtapcourResults(Gtap6Results):
@@ -58,5 +62,10 @@ def shock(
     shock, after checking it as gtap6's ``shock`` does: every variable is one
     of GTAPCOUR's, every label is in its set and every cell is exogenous in
     ``closure`` (which ``firms`` and ``entryslack`` cells are depends on it).
-    A one-index cell can be a plain string; variable names take any case."""
-    return check_shock(gempack, data, closure, _gtapcour())
+    A one-index cell can be a plain string; variable names take any case.
+    A shock GTAPCOUR's levels rows do not hold for (``oscale``, ``mkupslack``,
+    or an output or value-added shifter that reaches an oligopoly cell) is
+    refused here too (``template.refuse_shock``), before any build or solve."""
+    out = check_shock(gempack, data, closure, _gtapcour())
+    refuse_shock(out, data.olig)
+    return out

@@ -70,8 +70,9 @@ print(r.summary.round(4))
 ```
 
 `shock` checks the shock before it runs: an unknown variable, a label that is
-not in its set, or a cell the closure leaves endogenous is a `ValueError` that
-names it. The summary has one row per region: `EV` (US$ million), `u` (per
+not in its set, a cell the closure leaves endogenous, or a shock GTAPCOUR's
+levels rows do not hold for (`oscale`, `mkupslack`, an output shifter on an
+oligopoly sector) is a `ValueError` that names it. The summary has one row per region: `EV` (US$ million), `u` (per
 capita utility), `qgdp` (real GDP), `qxwreg`/`qiwreg` (merchandise export and
 import volume), % changes except `EV`. Every GEMPACK variable is in `r.tables`,
 the Cournot ones over the oligopoly goods:
@@ -125,8 +126,9 @@ does. By default `results` runs a second path of twice the steps and combines
 the two (Richardson extrapolation): these are the numbers that match GEMPACK.
 `results(ex, richardson=False)` reads the one path without running the
 second (on the Step-2 shock, on Pyomo: 22 s for the run, plus 46 s for the
-second path); there it moves `EV` by 0.004 US$ million and the percent changes
-by less than 1e-10. Large shocks need more steps for the same precision: the parity
+second path). On that shock the one path moves `EV` by only 0.004 US$ million,
+but the indices summed along the path move more: `qiw(txt,MOR)` by 0.49 points
+and the welfare decomposition (`EV_ALT`, `CNT*`) by about 5 US$ million. Large shocks need more steps for the same precision: the parity
 tests walk the free-trade-area runs (`ft...`) in 8 and 16 steps on Pyomo and 16
 and 32 on JAX (`gtapcour_path(steps=8)`).
 
