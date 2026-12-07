@@ -32,7 +32,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import cache
 from itertools import product
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+
+import numpy as np
 
 Cell = tuple[str, tuple[str, ...]]  # (variable, lower case; index)
 Shocks = dict[str, dict[tuple[str, ...], float]]
@@ -115,6 +117,23 @@ _REF = re.compile(r"^(\w+)\s*(?:\((.*)\))?$")
 _SHOCK = re.compile(
     r"^shock\s+(\w+)\s*(?:\((.*?)\))?\s*=\s*(uniform\s+)?([-+]?[\d.eE+-]+)$", re.I
 )
+_SHOCK_FILE = re.compile(
+    r"^shock\s+(\w+)\s*(?:\((.*?)\))?\s*=\s*file\s+(.+?)\s+header\s+\"?(\w+)\"?$",
+    re.I,
+)
+
+
+def _shock_file(cmf: Path, name: str) -> Path:
+    """The HAR file a shock reads: relative to the Command file, or, for an
+    absolute path that is not here (a Windows path written on the VM), the
+    file of that name next to the Command file."""
+    raw = name.strip().strip('"')
+    path = Path(raw)
+    if not path.is_absolute() and PureWindowsPath(raw).anchor == "":
+        return cmf.parent / path
+    if path.is_absolute() and path.exists():
+        return path
+    return cmf.parent / PureWindowsPath(raw).name
 
 
 def _ref_cells(
@@ -190,6 +209,43 @@ class CmfRun:
     sets: dict[str, tuple[str, ...]] = field(default_factory=dict)  # xset
 
 
+def _file_values(
+    cmf: Path,
+    name: str,
+    header: str,
+    ref: str,
+    sets: Sets,
+    domains: Mapping[str, tuple[str, ...]],
+    what: str,
+) -> list[float]:
+    """The values of a ``shock ... = file f header "h"`` line, one per cell of
+    ``ref`` in cell order: the header must have the shape of those cells."""
+    from equilibria.babel.har.reader import read_har
+
+    file = _shock_file(cmf, name)
+    found = read_har(file, select_headers=[header.upper()])
+    if header.upper() not in found:
+        raise ValueError(f"{what}: no header {header!r} in {file}")
+    arr = np.asarray(found[header.upper()].array, dtype=float)
+    m = _REF.match(ref.strip())
+    var, args = m.group(1).lower(), m.group(2)  # type: ignore[union-attr]
+    arglist = [a for a in (args or "").split(",") if a.strip()]
+    if arglist:
+        shape = tuple(
+            len(sets[a.strip().strip('"').upper()])
+            if a.strip().strip('"').upper() in sets
+            else 1
+            for a in arglist
+        )
+    else:
+        shape = tuple(len(sets[d]) for d in domains[var])
+    if arr.shape != shape:
+        raise ValueError(
+            f"{what}: header {header.upper()} is {arr.shape}, the shocked cells {shape}"
+        )
+    return [float(x) for x in arr.reshape(-1)]
+
+
 def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> CmfRun:
     """The closure and the shocks of a GEMSIM Command file."""
     exogenous: set[Cell] = set()
@@ -225,22 +281,29 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
             exogenous.update(new_exo)
             swaps.append((tuple(new_exo), tuple(new_endo)))
         elif low.startswith("shock "):
-            m = _SHOCK.match(st)
-            if m is None:
+            mf = _SHOCK_FILE.match(st)
+            m = _SHOCK.match(st) if mf is None else None
+            if mf is None and m is None:
                 raise ValueError(f"{what}: cannot read the shock")
-            var, args, uniform, value = m.groups()
+            var, args = (mf or m).groups()[:2]  # type: ignore[union-attr]
             ref = f"{var}({args})" if args else var
             targets = _ref_cells(ref, known, domains, what)
-            if len(targets) > 1 and not uniform:
-                raise ValueError(
-                    f"{what}: one value for {len(targets)} cells needs `uniform`"
-                )
-            for cell in targets:
+            if mf is not None:
+                values = _file_values(Path(path), mf.group(3), mf.group(4), ref,
+                                      known, domains, what)  # fmt: skip
+            else:
+                uniform, value = m.groups()[2:]  # type: ignore[union-attr]
+                if len(targets) > 1 and not uniform:
+                    raise ValueError(
+                        f"{what}: one value for {len(targets)} cells needs `uniform`"
+                    )
+                values = [float(value)] * len(targets)
+            for cell, v in zip(targets, values, strict=True):
                 if cell not in exogenous:
                     raise ValueError(f"{what}: {cell} is endogenous")
                 if cell[1] in shocks.get(cell[0], {}):
                     raise ValueError(f"{what}: {cell} is shocked twice")
-                shocks.setdefault(cell[0], {})[cell[1]] = float(value)
+                shocks.setdefault(cell[0], {})[cell[1]] = v
     return CmfRun(
         exogenous=frozenset(exogenous),
         names=frozenset(names),
