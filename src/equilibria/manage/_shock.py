@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from equilibria.templates.manage.closure import ManageClosureConfig
 from equilibria.templates.manage.data import ManageData
-from equilibria.templates.manage.shocks import Key, Shock
+from equilibria.templates.manage.shocks import Key, Shock, _not_cells, unknown_cells
 
 
 def shock(
@@ -17,10 +17,20 @@ def shock(
     ``ClosureConfig.baseline().holding(shock, data)``."""
     if s.steps < 1:
         raise ValueError(f"shock {s.name!r}: steps must be at least 1, got {s.steps}")
-    known = {n.lower(): n for n in (*data.base, *data.fixed)}
-    unknown = sorted({c.var for c in s.changes if c.var.lower() not in known})
+    names = {*data.base, *data.fixed}
+    known = {n.lower(): n for n in names}
+    unknown = sorted({c.var for c in s.changes if c.var not in names})
     if unknown:
-        raise ValueError(f"shock {s.name!r}: {unknown} are not variables of this run")
+        spelt = [
+            f"{u} (did you mean {known[u.lower()]}?)"
+            for u in unknown
+            if u.lower() in known
+        ]
+        missing = [u for u in unknown if u.lower() not in known]
+        raise ValueError(
+            f"shock {s.name!r}: not variables of this run: "
+            f"{', '.join(spelt + missing)}; names are case-sensitive"
+        )
     for c in s.changes:
         try:
             cells = c.cells(data)
@@ -31,6 +41,8 @@ def shock(
                 f"shock {s.name!r}: the change on {c.var} reaches no cell "
                 "(a set with no members in this run?)"
             )
+    if bad := unknown_cells(s, data):
+        raise ValueError(_not_cells(s.name, bad))
     fixed = {k.lower(): {_strip(key) for key in v} for k, v in data.fixed_2015.items()}
     held = set(closure.hold)
     free = [

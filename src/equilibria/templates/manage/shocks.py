@@ -152,15 +152,47 @@ SHOCKS: dict[str, Shock] = {
 }
 
 
+def _arity(var: str, data: ManageData) -> int | None:
+    """The number of indices of ``var`` (no year, no vintage ``""``), from any
+    record of the run; ``None`` when it has none (the GDX leaves out zeros)."""
+    for k in data.base.get(var, {}):
+        return len(_strip(k))
+    for k in data.fixed.get(var, {}):
+        return len(_strip(k[:-1] if k and k[-1] in ("2014", "2015") else k))
+    return None
+
+
+def unknown_cells(shock: Shock, data: ManageData) -> list[tuple[str, Key]]:
+    """The ``(var, cell)`` of ``shock`` that cannot be cells of ``var``: a label
+    no set of the run has (a typo), or another number of indices. (A cell the
+    GDX has no record of can still be one: the GDX leaves out zero levels.)"""
+    labels = {m for members in data.sets.values() for t in members for m in t}
+    return [
+        (var, key)
+        for var, key in shock.cells(data)
+        if any(m not in labels for m in key)
+        or (n := _arity(var, data)) is not None
+        and len(key) != n
+    ]
+
+
 def hold_cells(shock: Shock, data: ManageData) -> tuple[tuple[str, Key], ...]:
     """The cells ``shock`` fixes that GAMS's baseline leaves free in the solve
-    year: ``ManageTemplate(hold=...)`` takes them out of the free masks."""
+    year: ``ManageTemplate(hold=...)`` takes them out of the free masks. A cell
+    the variable does not have is an error (it would be held at 0)."""
+    if bad := unknown_cells(shock, data):
+        raise ValueError(_not_cells(shock.name, bad))
     fixed = {k.lower(): v for k, v in data.fixed_2015.items()}
     return tuple(
         (var, key)
         for var, key in shock.cells(data)
         if not any(_strip(k) == key for k in fixed.get(var.lower(), {}))
     )
+
+
+def _not_cells(name: str, bad: list[tuple[str, Key]]) -> str:
+    shown = ", ".join(f"{k} is not a cell of {v}" for v, k in bad[:5])
+    return f"shock {name!r}: {shown}"
 
 
 def _strip(key: Key) -> Key:
