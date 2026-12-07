@@ -33,7 +33,7 @@ import numpy as np
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6 import parity as p6
 from equilibria.templates.gtap6.reports import Result, percent, richardson
-from equilibria.templates.gtapcour.cmf import reference_run
+from equilibria.templates.gtapcour.cmf import GtapcourRun, reference_run
 
 # runs walked in more steps (K, 2K); every other run is (4, 8)
 STEPS_FTA: tuple[str, ...] = ("ftenfenr", "ftenfetr", "ftnefenr", "ftnefetr",
@@ -121,26 +121,31 @@ class RunGaps(p6.RunGaps):
 
 
 def steps_for(
-    dataset: str, experiment: str, backend: Literal["pyomo", "family"] = "pyomo"
+    dataset: str | Path, experiment: str, backend: Literal["pyomo", "family"] = "pyomo"
 ) -> tuple[int, int]:
+    if not isinstance(dataset, str):  # a private folder: no recorded steps
+        return DEFAULT_STEPS
     table = STEPS_FAMILY if backend == "family" else STEPS
     return table.get((dataset, experiment), DEFAULT_STEPS)
 
 
 def richardson_run(
-    dataset: str,
+    dataset: str | Path,
     experiment: str,
     steps: tuple[int, int] | None = None,
     solver: Callable[[], Any] | None = None,
     backend: Literal["pyomo", "family"] = "pyomo",
     keep: Callable[[int, Any], None] | None = None,
+    run: GtapcourRun | None = None,
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray]]:
     """Ours for one recorded run on ``backend``: the K and 2K paths combined
     by Richardson (``steps_for`` unless ``steps`` is given), gtap6's
     ``values`` (check-period values and their Richardson growth), and the
     updated ``CVR`` and ``SCAL`` (end-point levels of CV and SCALE).
     ``solver`` makes a fresh solver per path (the backend's default when
-    None); ``keep(K, model)`` sees each path's model before it is freed."""
+    None); ``keep(K, model)`` sees each path's model before it is freed.
+    ``run`` (``cmf.read_cmf_run``) is the closure and shock of a dataset
+    given as a folder."""
     from equilibria.templates.gtap6.recipe import (
         newton_family_relative,
         newton_relative,
@@ -159,7 +164,8 @@ def richardson_run(
     base: dict[str, np.ndarray] = {}
     cour: list[dict[str, np.ndarray]] = []
     for n in (k, k2):
-        ex = run_exercise(dataset, experiment, steps=n, solver=make(), backend=backend)
+        ex = run_exercise(dataset, experiment, steps=n, solver=make(),
+                          backend=backend, run=run)  # fmt: skip
         if keep is not None:
             keep(n, ex.model)
         cal = ex.template.calibration()
@@ -188,10 +194,11 @@ def read_reference(folder: Path) -> dict[str, tuple[list, np.ndarray]]:
     return out
 
 
-def compare_run(ours: Result, data: Any, dataset: str, experiment: str,
+def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 values: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
                 ends: dict[str, np.ndarray] | None = None,
                 exceptions: dict[tuple[str, str, str, str], p6.CellException] | None = None,
+                reference: Path | None = None,
                 ) -> RunGaps:  # fmt: skip
     """Every cell of every variable against the run's reference
     (``cmf.reference_run``: GEMSIM 20-40-60, or the 40-80-120 records of the
@@ -200,10 +207,14 @@ def compare_run(ours: Result, data: Any, dataset: str, experiment: str,
     ``values`` (gtap6's 24 headers) and ``ends`` (``CVR``, ``SCAL``) are
     compared against ``updated.har`` as relative gaps. The cells of
     ``exceptions`` (default ``CELL_EXCEPTIONS``) of this run go to
-    ``RunGaps.exceptions``; an exception that names no compared cell raises."""
-    folder = reference_run(dataset, experiment)
+    ``RunGaps.exceptions``; an exception that names no compared cell raises.
+    ``reference`` is the folder of ``sl4dump.har`` and ``updated.har`` of a
+    dataset given as a folder (private data: no exception names it)."""
+    if reference is None and not isinstance(dataset, str):
+        raise ValueError(f"{dataset}: a dataset folder needs its reference folder")
+    folder = reference_run(str(dataset), experiment) if reference is None else reference
     ref = read_reference(folder)
-    gaps = RunGaps(dataset, experiment)
+    gaps = RunGaps(str(dataset), experiment)
     table = CELL_EXCEPTIONS if exceptions is None else exceptions
     mine_exc = {(v, c): e for (ds, ex, v, c), e in table.items()
                 if ds == dataset and ex == experiment}  # fmt: skip

@@ -168,3 +168,56 @@ def test_cmf_closure_same_as_named() -> None:
     assert named.keys() == by_cells.keys()
     for cell, value in named.items():
         assert by_cells[cell] == pytest.approx(value, rel=1e-12, abs=1e-12), cell
+
+
+def _max_gaps(gaps: Any) -> dict[str, tuple[int, float]]:
+    return {n: (v.compared, v.points.value) for n, v in gaps.by_var.items()}
+
+
+def test_case_by_folder_equals_by_name(tmp_path: Any) -> None:
+    """A case given by folder (private data) runs and compares as the same
+    case given by name."""
+    import shutil
+    from pathlib import Path
+
+    from equilibria.sources import dataset_dir
+    from equilibria.templates.gtapcour.cmf import gemsim_run, load_run, read_cmf_run
+    from equilibria.templates.gtapcour.data import load_gtapcour
+    from equilibria.templates.gtapcour.parity import compare_run, richardson_run
+
+    case = Path(tmp_path) / "case"
+    shutil.copytree(dataset_dir(DS), case)
+    ref = case / "ref"
+    shutil.copytree(gemsim_run(DS, "endow_enfenr"), ref)
+    data = load_gtapcour(case)
+    run = read_cmf_run(ref / "run.cmf", data)
+    named = load_run(DS, "endow_enfenr")
+    assert (run.closure, run.exogenous, run.shocks) == (
+        named.closure,
+        named.exogenous,
+        named.shocks,
+    )
+    ours, values, ends = richardson_run(case, "endow_enfenr", backend="family", run=run)
+    by_folder = compare_run(
+        ours, data, case, "endow_enfenr", values, ends, reference=ref
+    )
+    ours, values, ends = richardson_run(DS, "endow_enfenr", backend="family")
+    by_name = compare_run(ours, load_gtapcour(DS), DS, "endow_enfenr", values, ends)
+    mine, theirs = _max_gaps(by_folder), _max_gaps(by_name)
+    assert mine.keys() == theirs.keys()
+    for name, (n, gap) in theirs.items():
+        assert mine[name][0] == n, name
+        # two runs of the named route differ by up to 2.3e-8 in a gap (the
+        # family solve is not bit-reproducible; measured at bf14ccb5)
+        assert mine[name][1] == pytest.approx(gap, abs=1e-7), name
+
+
+def test_path_dataset_without_run_raises(tmp_path: Any) -> None:
+    with pytest.raises(ValueError, match="needs its run"):
+        run_exercise(tmp_path, "x", backend="family")
+
+
+def test_path_dataset_default_steps(tmp_path: Any) -> None:
+    from equilibria.templates.gtapcour.parity import DEFAULT_STEPS, steps_for
+
+    assert steps_for(tmp_path, "ftenfenr", "family") == DEFAULT_STEPS

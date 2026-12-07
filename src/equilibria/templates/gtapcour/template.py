@@ -39,6 +39,7 @@ from equilibria.templates.gtapcour.calibration import calibrate
 from equilibria.templates.gtapcour.cmf import (
     Cell,
     Closure,
+    GtapcourRun,
     closure_cells,
     load_run,
 )
@@ -235,19 +236,26 @@ class Gtapcour(gtap6.Gtap6):
 
 
 def run_exercise(
-    dataset: str,
+    dataset: str | Path,
     experiment: str,
     steps: int = 4,
     solver: Any = None,
     backend: Literal["pyomo", "family"] = "pyomo",
+    run: GtapcourRun | None = None,
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
     its ``run.cmf``), the shock walked in ``steps`` periods, on ``backend``
     (its default solver unless ``solver`` is given). Returns the ``Exercise``
-    after ``run()``."""
+    after ``run()``. A dataset given as a folder (private data) needs its
+    ``run`` (``cmf.read_cmf_run``)."""
     from equilibria.core.exercise import Exercise
 
-    run = load_run(dataset, experiment)
+    if run is None:
+        if not isinstance(dataset, str):
+            raise ValueError(
+                f"{dataset}: a dataset folder needs its run (read_cmf_run)"
+            )
+        run = load_run(dataset, experiment)
     template = Gtapcour(
         dataset=dataset, closure=run.closure or run.exogenous, backend=backend
     )
