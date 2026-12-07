@@ -107,6 +107,19 @@ def _over(set_name: str, *, before: Key = (), after: Key = ()):  # noqa: ANN202
     return cells
 
 
+def cell(*key: str) -> Callable[[ManageData], tuple[Key, ...]]:
+    """The one cell ``key`` (none for a scalar): a ``Change``'s ``cells``."""
+    return _all(*key)
+
+
+def cells_over(
+    set_name: str, *, before: Key = (), after: Key = ()
+) -> Callable[[ManageData], tuple[Key, ...]]:
+    """One cell per member of ``set_name`` of the run, between ``before`` and
+    ``after``: a ``Change``'s ``cells`` (``cells_over("iImp")``: every import)."""
+    return _over(set_name, before=before, after=after)
+
+
 SHOCKS: dict[str, Shock] = {
     s.name: s
     for s in (
@@ -342,6 +355,8 @@ __all__ = [
     "ManageMacroNoGovShare",
     "Shock",
     "apply_shock",
+    "cell",
+    "cells_over",
     "fix_taxes_from_shifters",
     "hold_cells",
     "manage_shock_year",
