@@ -16,7 +16,7 @@ from equilibria.sources import SourceError, reference
 from equilibria.templates.manage.closure import ManageClosureConfig
 from equilibria.templates.manage.data import GDX, load_manage
 from equilibria.templates.manage.parity import families, gdx_solution, model_solution
-from equilibria.templates.manage.shocks import SHOCKS, manage_shock_year
+from equilibria.templates.manage.shocks import SHOCKS, manage_shock_year, sign_flips
 from equilibria.templates.manage.template import ManageTemplate
 
 YEARS = ("2014", "2015")
@@ -30,10 +30,12 @@ def experiments() -> tuple[str, ...]:
 
 @dataclass
 class ManageReplication:
-    """One recorded run against GAMS: a ``compare`` report per year."""
+    """One recorded run against GAMS: a ``compare`` report per year, and the
+    free quantities and prices of the run that change sign (``sign_flips``)."""
 
     experiment: str
     reports: dict[str, Report]
+    flips: int = 0
 
     def over_tolerance(self) -> list[tuple[Any, ...]]:
         """``(year, variable, *max_cell, max, cells_over)`` of every variable with
@@ -100,4 +102,5 @@ def replicate(experiment: str) -> ManageReplication:
         )
         for year in YEARS
     }
-    return ManageReplication(experiment, reports)
+    flips = len(sign_flips(ex.model, *YEARS))
+    return ManageReplication(experiment, reports, flips)

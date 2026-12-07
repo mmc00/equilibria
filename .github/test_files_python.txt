@@ -520,3 +520,7 @@ tests/gtapcour/test_replicate.py
 tests/gtapcour/test_results.py
 tests/templates/gtapcour/test_gtapcour_closure.py
 tests/templates/gtapcour/test_gtapcour_data.py
+tests/templates/manage/test_manage_door_data.py
+tests/manage/test_shock.py
+tests/manage/test_results.py
+tests/manage/test_replicate.py

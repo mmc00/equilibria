@@ -6,6 +6,7 @@
 gtap
 gtap6
 gtapcour
+manage
 core
 blocks
 sam_tools
