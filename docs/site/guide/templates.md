@@ -40,25 +40,25 @@ later change.
 
 <!-- fragmento -->
 ```python
-from equilibria.core.exercise import Exercise
-from equilibria.templates.manage.recipe import manage_one_year
-from equilibria.templates.manage.shocks import shock_exercise
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.manage import Exercise, ManageTemplate, load, manage_one_year, replicate, results
 
-ex = Exercise(ManageTemplate(), manage_one_year())
-ex.run()                       # 2014 calibrated, 2015 solved
-ex.model.var_names()           # the variables; .values(name, "2015") reads one
+data = load("gha_gtap9")
+ex = Exercise(ManageTemplate(dataset=data), manage_one_year())
+ex.run()                                # 2014 calibrated, 2015 solved
+results(ex)                             # macro summary; .tables[var] for every variable
 
-ex = shock_exercise("vat_up")  # a shock file of data/manage/gha_gtap9_shocks
-ex.run()
+replicate("vat_up").over_tolerance()    # [] = replicates GAMS
 ```
+
+Your own shock, the closure that holds what it fixes, and the steps: the
+{doc}`MANAGE quickstart <manage_quickstart>`. Every recorded run against GAMS:
+{doc}`manage_parity_matrix`.
 
 MANAGE runs on Pyomo and IPOPT today; there is no JAX backend yet (the port is
 step 4 of MAR-258). Two shocks, `tariff_half` and `oil_price`, need three IPOPT
 steps (the shock applied in thirds) because one solve from the baseline does not
 converge or reaches a negative root; GAMS reaches the same point in one solve
 because it divides each row by its lagged level (its row scaling).
-It has no public door yet: ADR-0012 asks for a closure class, and MANAGE's door comes with MAR-269.
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 

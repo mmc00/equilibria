@@ -48,7 +48,7 @@ from equilibria.core.recipe import KindPlan, Period, Recipe, Solver, StepContext
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.solver.ipopt import ipopt
-from equilibria.templates.manage.blocks.macro import ManageMacro
+from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.data import ManageData
 from equilibria.templates.manage.steps import (
     advance_year,
@@ -107,6 +107,19 @@ def _over(set_name: str, *, before: Key = (), after: Key = ()):  # noqa: ANN202
     return cells
 
 
+def cell(*key: str) -> Callable[[ManageData], tuple[Key, ...]]:
+    """The one cell ``key`` (none for a scalar): a ``Change``'s ``cells``."""
+    return _all(*key)
+
+
+def cells_over(
+    set_name: str, *, before: Key = (), after: Key = ()
+) -> Callable[[ManageData], tuple[Key, ...]]:
+    """One cell per member of ``set_name`` of the run, between ``before`` and
+    ``after``: a ``Change``'s ``cells`` (``cells_over("iImp")``: every import)."""
+    return _over(set_name, before=before, after=after)
+
+
 SHOCKS: dict[str, Shock] = {
     s.name: s
     for s in (
@@ -139,9 +152,36 @@ SHOCKS: dict[str, Shock] = {
 }
 
 
+def _arity(var: str, data: ManageData) -> int | None:
+    """The number of indices of ``var`` (no year, no vintage ``""``), from any
+    record of the run; ``None`` when it has none (the GDX leaves out zeros)."""
+    for k in data.base.get(var, {}):
+        return len(_strip(k))
+    for k in data.fixed.get(var, {}):
+        return len(_strip(k[:-1] if k and k[-1] in ("2014", "2015") else k))
+    return None
+
+
+def unknown_cells(shock: Shock, data: ManageData) -> list[tuple[str, Key]]:
+    """The ``(var, cell)`` of ``shock`` that cannot be cells of ``var``: a label
+    no set of the run has (a typo), or another number of indices. (A cell the
+    GDX has no record of can still be one: the GDX leaves out zero levels.)"""
+    labels = {m for members in data.sets.values() for t in members for m in t}
+    return [
+        (var, key)
+        for var, key in shock.cells(data)
+        if any(m not in labels for m in key)
+        or (n := _arity(var, data)) is not None
+        and len(key) != n
+    ]
+
+
 def hold_cells(shock: Shock, data: ManageData) -> tuple[tuple[str, Key], ...]:
     """The cells ``shock`` fixes that GAMS's baseline leaves free in the solve
-    year: ``ManageTemplate(hold=...)`` takes them out of the free masks."""
+    year: ``ManageTemplate(hold=...)`` takes them out of the free masks. A cell
+    the variable does not have is an error (it would be held at 0)."""
+    if bad := unknown_cells(shock, data):
+        raise ValueError(_not_cells(shock.name, bad))
     fixed = {k.lower(): v for k, v in data.fixed_2015.items()}
     return tuple(
         (var, key)
@@ -150,24 +190,14 @@ def hold_cells(shock: Shock, data: ManageData) -> tuple[tuple[str, Key], ...]:
     )
 
 
+def _not_cells(name: str, bad: list[tuple[str, Key]]) -> str:
+    shown = ", ".join(f"{k} is not a cell of {v}" for v, k in bad[:5])
+    return f"shock {name!r}: {shown}"
+
+
 def _strip(key: Key) -> Key:
     """A GDX key without the vintage ``""`` Python drops."""
     return tuple(k for k in key if k != "")
-
-
-class ManageMacroNoGovShare(ManageMacro):
-    """``ManageMacro`` without ``e_rshrGDPGov``, for a closure that fixes every
-    share it would define (gov_spending holds rshrGDP(gov): ``.range = 0``, so
-    GAMS drops the row, model.inc:3328). An ``@overwrite`` of ``ManageMacro``
-    (ADR-0004): the backend refuses a row family with no row."""
-
-    name: str = Field(default="ManageMacro")
-
-    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
-        if np.any(self.value("rshrGDPGov_rows")):
-            raise ValueError("e_rshrGDPGov has rows: use ManageMacro")
-        rows = super().setup(set_manager, parameters, variables)
-        return [r for r in rows if r.name != "e_rshrGDPGov"]
 
 
 # ── steps ────────────────────────────────────────────────────────────────────
@@ -343,17 +373,10 @@ def shock_exercise(name: str, template: Any = None) -> Any:
         include_reporting=base.include_reporting,
         hold=hold_cells(shock, data),
     )
-    inputs = held.calibration().block_inputs()
-    overwrite = (
-        ()
-        if np.any(inputs["values"]["rshrGDPGov_rows"])
-        else (ManageMacroNoGovShare(values=inputs["values"], start=inputs["start"]),)
-    )
     return Exercise(
         held,
         manage_shock_year(steps=shock.steps),
         shock=shock.levels(data),
-        overwrite=overwrite,
     )
 
 
@@ -364,6 +387,8 @@ __all__ = [
     "ManageMacroNoGovShare",
     "Shock",
     "apply_shock",
+    "cell",
+    "cells_over",
     "fix_taxes_from_shifters",
     "hold_cells",
     "manage_shock_year",

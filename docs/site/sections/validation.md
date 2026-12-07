@@ -13,4 +13,5 @@ and GEMPACK, cell by cell, and how fast it solves.
 /guide/pep_coverage_matrix
 /guide/gtap6_parity_matrix
 /guide/gtapcour_parity_matrix
+/guide/manage_parity_matrix
 ```

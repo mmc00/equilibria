@@ -14,6 +14,7 @@ together.
 template and its parity status; then per-template guides:
 [GTAP quickstart](gtap_quickstart.md), [GTAP 6.2 quickstart](gtap6_quickstart.md),
 [GTAPCOUR quickstart](gtapcour_quickstart.md),
+[MANAGE-WB quickstart](manage_quickstart.md),
 [PEP quickstart](pep_quickstart.md),
 [welfare decomposition](welfare_decomposition.md).
 
@@ -27,7 +28,8 @@ matrices, one page per (model × reference): GTAP 7 —
 [linearization study](gtap7_gempack_linearization_study.md); PEP-1-1
 [coverage](pep_coverage_matrix.md); GTAP 6.2
 [against GEMSIM](gtap6_parity_matrix.md); GTAPCOUR
-[against GEMPACK](gtapcour_parity_matrix.md).
+[against GEMPACK](gtapcour_parity_matrix.md); MANAGE-WB
+[against GAMS](manage_parity_matrix.md).
 
 **Reference** — the [API reference](../api/index.md) and the
 [changelog](../changelog.md).

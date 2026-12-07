@@ -30,8 +30,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal, cast
 
+import numpy as np
 import pyomo.environ as pyo
-from pydantic import Field, PrivateAttr
+from pydantic import Field, PrivateAttr, model_validator
 from pyomo.core.expr.visitor import identify_variables
 
 from equilibria.backends.pyomo_backend import PyomoBackend
@@ -57,13 +58,15 @@ from equilibria.templates.manage.blocks import (
     trade_group,
 )
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
+from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import (
     SOLVE_YEAR,
     Calibration,
     calibrate,
     gams_cell,
 )
-from equilibria.templates.manage.data import ManageData, load_bau
+from equilibria.templates.manage.closure import ManageClosureConfig
+from equilibria.templates.manage.data import ManageData, bundled_gdx, load_bau
 from equilibria.templates.manage.recipe import manage_one_year
 
 Cell = tuple[str, tuple]
@@ -94,13 +97,8 @@ REPORTING_COLUMNS: frozenset[str] = frozenset(
 
 
 def _default_bau() -> Path:
-    from equilibria.sources import reference
-
-    run = reference(
-        "gha_gtap9", "gams", form="mcp", task="baseline", year=2015,
-        mcp_solver="nlpec-ipopt",
-    )  # fmt: skip
-    return run / "GHA_BaU.gdx"
+    """The bundled base's baseline GDX (the wheel's copy, else ``data/``)."""
+    return bundled_gdx("gha_gtap9")
 
 
 Hold = tuple[tuple[str, tuple[str, ...]], ...]
@@ -180,15 +178,42 @@ class ManageTemplate(ModelTemplate):
         "free, (var, key): a shock's closure (shocks.hold_cells)",
     )
     backend: Literal["pyomo"] = Field(default="pyomo")
+    dataset: ManageData | None = Field(
+        default=None, description="loaded data (load_manage): its GDX is bau_path"
+    )
+    closure: ManageClosureConfig | None = Field(
+        default=None, description="the baseline, holding a shock's cells (its hold)"
+    )
 
     _unread: frozenset[Cell] | None = PrivateAttr(default=None)
 
+    @model_validator(mode="after")
+    def _one_source_each(self) -> ManageTemplate:
+        if self.dataset is not None:
+            if self.dataset.path is None:
+                raise ValueError(
+                    "ManageTemplate(dataset=...): data without its GDX path (use load_manage)"
+                )
+            self.bau_path = self.dataset.path
+        if self.closure is not None and self.closure.hold and self.hold:
+            raise ValueError(
+                "ManageTemplate: hold= and a closure that holds cells were both given; "
+                "pass the closure only (ClosureConfig.baseline().holding(shock, data))"
+            )
+        return self
+
+    def held(self) -> Hold:
+        """The cells held in the solve year: the closure's, else ``hold``."""
+        if self.closure is not None and self.closure.hold:
+            return tuple(self.closure.hold)
+        return tuple(self.hold)
+
     def data(self) -> ManageData:
         """GAMS's run, read once per file (solve units)."""
-        return _data(Path(self.bau_path), tuple(self.hold))
+        return _data(Path(self.bau_path), self.held())
 
     def calibration(self) -> Calibration:
-        return _calibration(Path(self.bau_path), tuple(self.hold))
+        return _calibration(Path(self.bau_path), self.held())
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""
@@ -213,7 +238,15 @@ class ManageTemplate(ModelTemplate):
             *(reporting_group(cal) if self.include_reporting else ()),
             ManageInstruments(values=inputs["values"], start=inputs["start"]),
         )
-        for block in _overwritten(blocks, overwrite):
+        # a closure that fixes every government share drops e_rshrGDPGov, as
+        # GAMS drops a row whose .range is 0 (model.inc:3328); a user's
+        # overwrite of ManageMacro still wins
+        auto: tuple[Block, ...] = ()
+        if not np.any(inputs["values"]["rshrGDPGov_rows"]):
+            auto = (
+                ManageMacroNoGovShare(values=inputs["values"], start=inputs["start"]),
+            )
+        for block in _overwritten(blocks, (*auto, *overwrite)):
             model.add_block(block)
         model.check_uses()
         return model

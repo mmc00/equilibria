@@ -148,6 +148,7 @@ packages = ["src/equilibria"]
 "data/gtapcour/gtapcour_28x3/sets.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/sets.har"
 "data/gtapcour/gtapcour_28x3/default.prm" = "equilibria/_bundled/gtapcour/gtapcour_28x3/default.prm"
 "data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab" = "equilibria/_bundled/gtapcour/gtapcour.tab"
+"data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9/GHA_BaU.gdx"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -173,6 +174,7 @@ include = [
     "/data/gtapcour/gtapcour_28x3/sets.har",
     "/data/gtapcour/gtapcour_28x3/default.prm",
     "/data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab",
+    "/data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx",
 ]
 
 # ============================================================================

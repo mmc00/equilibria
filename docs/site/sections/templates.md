@@ -13,5 +13,6 @@ overview, then the guide for your model.
 /guide/pep_quickstart
 /guide/gtap6_quickstart
 /guide/gtapcour_quickstart
+/guide/manage_quickstart
 /guide/welfare_decomposition
 ```
