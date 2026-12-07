@@ -49,6 +49,7 @@ from equilibria.templates.gtap6.blocks import (
     carry_values,
 )
 from equilibria.templates.gtap6.calibration import GOV, IMP, OUT, TOT, calibrate, pair
+from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
 from equilibria.templates.gtap6.cmf import Closure, expected_cells
 from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6
 
@@ -248,7 +249,9 @@ class Gtap6(ModelTemplate):
         description="a bundled base, a data/ dataset or a folder (load_gtap6); "
         "a loaded Gtap6Data is taken by its folder",
     )
-    closure: Literal["std", "unemp"] = Field(default="std")
+    closure: Closure | Gtap6ClosureConfig = Field(
+        default="std", description="std or unemp, by name or as a Gtap6ClosureConfig"
+    )
     divisia: Divisia = Field(
         default="tornqvist",
         description="tornqvist: Divisia rows chained over the step periods "
@@ -260,12 +263,23 @@ class Gtap6(ModelTemplate):
         description="pyomo, or family (JAX: the arrays of the blocks, no Pyomo model)",
     )
 
+    @field_validator("closure", mode="before")
+    @classmethod
+    def _closure_by_name(cls, value: Any) -> Any:
+        return value.closure if isinstance(value, Gtap6ClosureConfig) else value
+
     @field_validator("dataset", mode="before")
     @classmethod
     def _data_by_folder(cls, value: Any) -> Any:
         if isinstance(value, Gtap6Data):
             return value.folder if value.folder is not None else value.dataset
         return value
+
+    @property
+    def closure_name(self) -> Closure:
+        """``std`` or ``unemp`` (the validator stores a config by its name)."""
+        assert not isinstance(self.closure, Gtap6ClosureConfig)
+        return self.closure
 
     def data(self) -> Gtap6Data:
         """The base of ``dataset`` (``load_gtap6``)."""
@@ -345,7 +359,7 @@ class Gtap6(ModelTemplate):
         backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = backend.pyomo_model
         assert pm is not None
-        for var, index in expected_cells(self.closure, self.data()):
+        for var, index in expected_cells(self.closure_name, self.data()):
             name, key = levels_cell(var, index)
             _fix(pm, name, key)
         for name in CARRY:
@@ -355,7 +369,9 @@ class Gtap6(ModelTemplate):
         fix_zero_data_cells(pm, cal)
         free, rows = count_free_and_rows(pm)
         if free != rows:
-            raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
+            raise ValueError(
+                f"{self.dataset} {self.closure_name}: {free} free, {rows} rows"
+            )
         return pm
 
     def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
@@ -371,7 +387,7 @@ class Gtap6(ModelTemplate):
         model = self.create_model(calibration=cal, overwrite=overwrite)
         closure = [
             (*levels_cell(var, index), None)
-            for var, index in sorted(expected_cells(self.closure, self.data()))
+            for var, index in sorted(expected_cells(self.closure_name, self.data()))
         ]
         fixes, drops = zero_data_cells(cal)
         return build_family(model, tuple(periods), closure, CARRY, fixes, drops)
