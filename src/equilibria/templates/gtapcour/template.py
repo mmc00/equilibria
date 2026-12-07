@@ -16,9 +16,10 @@ GEMSIM ``run.cmf``.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any, Literal, cast
 
-from pydantic import Field, PrivateAttr
+from pydantic import Field, PrivateAttr, field_validator
 
 from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.base import Block
@@ -35,8 +36,9 @@ from equilibria.templates.gtapcour.blocks import (
     TaxRatio,
 )
 from equilibria.templates.gtapcour.calibration import calibrate
+from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
 from equilibria.templates.gtapcour.cmf import Closure, expected_cells, load_run
-from equilibria.templates.gtapcour.data import load_gtapcour
+from equilibria.templates.gtapcour.data import GtapcourData, load_gtapcour
 from equilibria.templates.gtapcour.steps import apply_shock_levels
 
 # GEMPACK exogenous variable -> levels variable, beyond gtap6's
@@ -137,21 +139,61 @@ def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
 
 class Gtapcour(gtap6.Gtap6):
     """RunGTAP's GTAPCOUR as a levels blocks template (``gtapcour_28x3``; the
-    six recorded closures)."""
+    six recorded closures). ``cournot_data()`` is the base with the Cournot
+    headers (what ``load_gtapcour`` returns); the inherited ``data()`` is
+    gtap6's part of it."""
 
     name: str = Field(default="Gtapcour")
     description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")
-    dataset: str = Field(default="gtapcour_28x3")
-    closure: Closure = Field(default="enfenr")
+    dataset: str | Path | GtapcourData = Field(  # type: ignore[assignment]
+        default="gtapcour_28x3",
+        description="a bundled base, a data/ dataset or a folder (load_gtapcour); "
+        "a loaded GtapcourData is taken by its folder",
+    )
+    closure: Closure | GtapcourClosureConfig = Field(  # type: ignore[assignment]
+        default="enfenr", description="one of cmf.CLOSURES, by name or as a config"
+    )
     backend: Literal["pyomo", "family"] = Field(
         default="pyomo",
         description="pyomo, or family (JAX: the arrays of the blocks, no Pyomo model)",
     )
     _cal: Any = PrivateAttr(default=None)
 
+    @field_validator("closure", mode="before")
+    @classmethod
+    def _closure_by_name(cls, value: Any) -> Any:
+        return value.closure if isinstance(value, GtapcourClosureConfig) else value
+
+    @property
+    def closure_name(self) -> Closure:  # type: ignore[override]
+        """One of ``cmf.CLOSURES`` (the validator stores a config by its name)."""
+        assert not isinstance(self.closure, GtapcourClosureConfig)
+        return self.closure
+
+    @field_validator("dataset", mode="before")
+    @classmethod
+    def _data_by_folder(cls, value: Any) -> Any:
+        if isinstance(value, GtapcourData):
+            folder = value.base.folder
+            if folder is None or value is not load_gtapcour(folder):
+                raise ValueError(
+                    "gtapcour: this GtapcourData was built or edited after load(); "
+                    "the template reads its base from the folder, so write the "
+                    "base to a folder and pass that folder"
+                )
+            return folder
+        return value
+
+    def cournot_data(self) -> GtapcourData:
+        """The base of ``dataset`` (``load_gtapcour``)."""
+        assert not isinstance(
+            self.dataset, GtapcourData
+        )  # the validator took its folder
+        return load_gtapcour(self.dataset)
+
     def calibration(self) -> Any:
         if self._cal is None:
-            self._cal = calibrate(load_gtapcour(self.dataset))
+            self._cal = calibrate(self.cournot_data())
         return self._cal
 
     def create_model(
@@ -174,7 +216,7 @@ class Gtapcour(gtap6.Gtap6):
         backend = PyomoBackend()
         backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = cast("Any", backend.pyomo_model)
-        for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"])):
+        for var, index in sorted(expected_cells(self.closure_name, cal.raw["cournot"])):
             name, key = levels_cell(var, index)
             gtap6._fix(pm, name, key)
         for name in gtap6.CARRY:
@@ -184,7 +226,9 @@ class Gtapcour(gtap6.Gtap6):
         gtap6.fix_zero_data_cells(pm, cal)
         free, rows = gtap6.count_free_and_rows(pm)
         if free != rows:
-            raise ValueError(f"{self.dataset} {self.closure}: {free} free, {rows} rows")
+            raise ValueError(
+                f"{self.dataset} {self.closure_name}: {free} free, {rows} rows"
+            )
         return pm
 
     def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
@@ -200,7 +244,7 @@ class Gtapcour(gtap6.Gtap6):
         cal = self.calibration()
         model = self.create_model(calibration=cal, overwrite=overwrite)
         cells = [levels_cell(var, index)
-                 for var, index in sorted(expected_cells(self.closure, cal.raw["cournot"]))]  # fmt: skip
+                 for var, index in sorted(expected_cells(self.closure_name, cal.raw["cournot"]))]  # fmt: skip
         whole = [name for name, key in cells
                  if not key and model.get_variable(name).domains]  # fmt: skip
         closure = [(name, key, None) for name, key in cells

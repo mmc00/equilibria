@@ -37,6 +37,7 @@ REQUIERE: dict[str, tuple[str, ...]] = {
     "gtap_closures.md": ("needs_path", "needs_asl"),
     "gtap_quickstart.md": ("needs_path", "needs_asl"),
     "gtap6_quickstart.md": ("needs_asl", "needs_mumps"),
+    "gtapcour_quickstart.md": ("needs_asl", "needs_mumps"),
     "welfare_decomposition.md": ("needs_path", "needs_asl"),
     "pep_quickstart.md": ("needs_path", "needs_asl", "needs_ipopt"),
     "README.md": ("needs_path", "needs_asl", "needs_ipopt"),
