@@ -261,12 +261,16 @@ def newton_family_relative(
     divided by its size at the start point (``record_size``, rows of size
     ``ZERO_ROW`` by 1), to ``||F/scale||_inf < reltol``. MUMPS when it imports
     (``linsolve`` overrides), else scipy's direct LU. Each call appends
-    ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n"}``
-    to ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
+    ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n",
+    "analysed"}`` to ``solve.stats`` (``analysed``: MUMPS analysed the pattern in
+    this call; it keeps that analysis for the later periods of the solver). Returns ``"optimal"`` or ``"newton: ..."``."""
     import time
 
     stats: list[dict[str, Any]] = []
     method = linsolve or _linsolve()
+    # MUMPS's analysis of the first period, reused by every later period of the
+    # same pattern (``newton_tr(mumps_keep=)``, as the GTAP 7 family route)
+    keep: dict[str, Any] = {}
 
     def solve(model: Any) -> str:
         from equilibria.solver.newton_family import _active_period
@@ -296,8 +300,10 @@ def newton_family_relative(
         def J(x: np.ndarray) -> Any:
             return scaled_rows(ps.system.jac(x).tocsr()[rows], scale)
 
+        analysed: list[bool] = []
         res = newton_tr(F, J, ps.x0(), lb, ub, ftol=reltol, linsolve=method,
-                        maxit=maxit)  # fmt: skip
+                        maxit=maxit, mumps_keep=keep,
+                        on_symbolic_factorization=lambda: analysed.append(True))  # fmt: skip
         model.write_back(ps, res.x)
         f = F(res.x)
         rel = float(np.abs(f).max()) if rows.size else 0.0
@@ -305,7 +311,8 @@ def newton_family_relative(
         stats.append({"period": period, "nit": len(res.trace) - 1,
                       "nfact": res.nfact, "rel": rel, "abs": absr,
                       "seconds": time.perf_counter() - t0,
-                      "linsolve": res.linsolve, "n": n})  # fmt: skip
+                      "linsolve": res.linsolve, "n": n,
+                      "analysed": bool(analysed)})  # fmt: skip
         ok = res.success and rel < reltol
         model.last_solve = {"code": "optimal" if ok else "failed",
                             "residual": absr, "iterations": res.nit}  # fmt: skip

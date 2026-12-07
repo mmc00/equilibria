@@ -221,3 +221,16 @@ def test_path_dataset_default_steps(tmp_path: Any) -> None:
     from equilibria.templates.gtapcour.parity import DEFAULT_STEPS, steps_for
 
     assert steps_for(tmp_path, "ftenfenr", "family") == DEFAULT_STEPS
+
+
+def test_mumps_analysis_once_per_path() -> None:
+    """MUMPS analyses the pattern once per solver: every later period of the
+    path factors on that analysis (the pattern does not change between
+    periods), as the GTAP 7 family route keeps it."""
+    pytest.importorskip("mumps")
+    solver = newton_family_relative(linsolve="mumps")
+    run_exercise(DS, "endow_enfenr", steps=3, solver=solver, backend="family")
+    stats = cast("Any", solver).stats
+    assert [s["period"] for s in stats] == ["check", "step_1", "step_2", "step_3"]
+    assert [s["analysed"] for s in stats] == [True, False, False, False]
+    assert all(s["rel"] < 1e-10 for s in stats)
