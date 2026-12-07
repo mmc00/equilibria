@@ -22,6 +22,10 @@ from typing import Any
 import pytest
 
 CASE, CMF = "pond_a", "tur_pond_a.cmf"
+# the FTA moves a few nearly empty CRI-TUR routes by up to about x400 (GEMPACK's
+# qxs); at 4/8 steps Newton stalls, as the 28x3 FTA runs did at x38 before 16/32
+# (maintainer, 2026-12-07: more steps, no predictor)
+STEPS = (32, 64)
 NEEDED = (CMF, "tmsk.har", "sl4dump.har", "updated.har", "fine/sl4dump.har",
           "fine/updated.har")  # fmt: skip
 
@@ -94,7 +98,8 @@ def test_private_matches_the_fine_run(case: Path) -> None:
 
     data = load_gtapcour(case)
     run = read_cmf_run(case / CMF, data)
-    ours, values, ends = richardson_run(case, CASE, backend="family", run=run)
+    ours, values, ends = richardson_run(case, CASE, steps=STEPS, backend="family",
+                                        run=run)  # fmt: skip
     gaps: Any = compare_run(ours, data, case, CASE, values, ends,
                             exceptions={}, reference=case / "fine")  # fmt: skip
     over = gaps.over_tolerance()
