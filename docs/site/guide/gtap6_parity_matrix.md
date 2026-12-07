@@ -1,0 +1,63 @@
+# GTAP 6.2 parity matrix
+
+<!-- The table between the markers is generated: do not edit it by hand.
+     Regenerate: PYTHONPATH=src:. python scripts/gtap6/parity_matrix.py -->
+
+Every recorded GEMSIM run of Purdue's GTAP 6.2 (5 shocks x 2 closures x 3
+datasets), run through {py:func}`equilibria.gtap6.replicate` and compared with
+GEMSIM cell by cell: every percent and Divisia cell of all 234 variables of
+`sl4dump.har` within 1e-4 points, and every value of `updated.har` within 1e-5
+relative (the HAR is float32). `(change)` and `(linear,change)` variables are
+compared but have no bound yet. The shocks: `numeraire` (`pfactwld` +10 %),
+`tariff` (`tms`), `prod` (`aoall`), `endow` (`qo` of an endowment) and `exptax`
+(`txs`); the closures: `std` and `unemp` ({doc}`gtap6_quickstart`, Step 4).
+
+How to read a row: the worst cell is the largest gap between our result and
+GEMSIM's over the whole run; *within* means no cell of the run is past its
+bound.
+
+<!-- matrix:begin -->
+| Dataset | Shock | Closure | GEMSIM | Backend | Worst percent cell (points, bound 0.0001) | Worst updated value (relative, bound 1e-05) | Status | Minutes | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| gtap6_3x3 | endow | std | Gragg 2-4-6 | pyomo | 1.7e-06 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 1.3e-06 `VST(0, 1)` | within | 0.1 |  |
+| gtap6_3x3 | endow | unemp | Gragg 2-4-6 | pyomo | 6.7e-06 `qtmfsd(Svces,Mnfcs,EU_28,USA)` | 1.1e-06 `VST(0, 2)` | within | 0.1 |  |
+| gtap6_3x3 | exptax | std | Gragg 2-4-6 | pyomo | 2.1e-06 `qxs(Mnfcs,USA,EU_28)` | 1.0e-06 `VST(0, 0)` | within | 0.1 |  |
+| gtap6_3x3 | exptax | unemp | Gragg 2-4-6 | pyomo | 4.0e-07 `qtmfsd(Svces,Mnfcs,ROW,EU_28)` | 1.0e-06 `VST(0, 1)` | within | 0.1 |  |
+| gtap6_3x3 | numeraire | std | Gragg 2-4-6 | pyomo | 9.7e-07 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 1.0e-06 `VST(0, 2)` | within | 0.1 |  |
+| gtap6_3x3 | numeraire | unemp | Gragg 2-4-6 | pyomo | 7.0e-07 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 9.9e-07 `VST(0, 2)` | within | 0.1 |  |
+| gtap6_3x3 | prod | std | Gragg 2-4-6 | pyomo | 1.6e-06 `qtmfsd(Svces,Food,EU_28,USA)` | 1.1e-06 `VST(0, 1)` | within | 0.1 |  |
+| gtap6_3x3 | prod | unemp | Gragg 2-4-6 | pyomo | 1.5e-06 `qxs(Svces,ROW,USA)` | 1.2e-06 `VST(0, 1)` | within | 0.1 |  |
+| gtap6_3x3 | tariff | std | Gragg 2-4-6 | pyomo | 9.6e-06 `qtmfsd(Svces,Food,EU_28,ROW)` | 1.0e-06 `VST(0, 1)` | within | 0.1 |  |
+| gtap6_3x3 | tariff | unemp | Gragg 2-4-6 | pyomo | 9.9e-06 `valuewu(Food)` | 1.1e-06 `VST(0, 2)` | within | 0.1 |  |
+| gtap6_10x7 | endow | std | Gragg 2-4-6 | pyomo | 1.9e-06 `qxs(Energy,EU_28,JPN)` | 1.3e-06 `VST(0, 3)` | within | 0.3 |  |
+| gtap6_10x7 | endow | unemp | Gragg 2-4-6 | pyomo | 1.8e-06 `qfm(FoodProc,cgds,EU_28)` | 1.2e-06 `VST(0, 1)` | within | 0.3 |  |
+| gtap6_10x7 | exptax | std | Gragg 2-4-6 | pyomo | 6.1e-07 `qtmfsd(Svces,Manuf,USA,EU_28)` | 1.5e-06 `VST(0, 1)` | within | 0.3 |  |
+| gtap6_10x7 | exptax | unemp | Gragg 2-4-6 | pyomo | 5.4e-07 `qxs(Manuf,USA,EU_28)` | 1.2e-06 `VST(0, 6)` | within | 0.3 |  |
+| gtap6_10x7 | numeraire | std | Gragg 2-4-6 | pyomo | 1.7e-06 `qtmfsd(Svces,Energy,IND,JPN)` | 1.3e-06 `VST(0, 5)` | within | 0.3 |  |
+| gtap6_10x7 | numeraire | unemp | Gragg 2-4-6 | pyomo | 1.7e-06 `qtmfsd(Svces,Energy,CHN,ROW)` | 1.3e-06 `VST(0, 5)` | within | 0.3 |  |
+| gtap6_10x7 | prod | std | Gragg 2-4-6 | pyomo | 2.9e-06 `pfactreal(Land,USA)` | 1.2e-06 `VST(0, 6)` | within | 0.3 |  |
+| gtap6_10x7 | prod | unemp | Gragg 2-4-6 | pyomo | 1.6e-06 `qxs(Textiles,USA,IND)` | 1.1e-06 `VST(0, 0)` | within | 0.3 |  |
+| gtap6_10x7 | tariff | std | Gragg 2-4-6 | pyomo | 1.1e-05 `qtmfsd(Svces,FoodProc,EU_28,JPN)` | 1.5e-06 `VST(0, 1)` | within | 0.3 |  |
+| gtap6_10x7 | tariff | unemp | Gragg 2-4-6 | pyomo | 1.7e-05 `qtmfsd(Svces,FoodProc,EU_28,JPN)` | 1.2e-06 `VST(0, 4)` | within | 0.3 |  |
+| gtap6_20x41 | endow | std | Gragg 2-4-6 | family | 6.2e-06 `qxs(Compu,EU_28,CAN)` | 2.2e-06 `VIMS(8, 2, 19)` | within | 2.3 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | endow | unemp | Gragg 2-4-6 | family | 5.7e-06 `qtmfsd(Services,Compu,EU_28,COL)` | 2.3e-06 `VTWR(0, 4, 2, 19)` | within | 2.1 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | exptax | std | Gragg 2-4-6 | family | 1.2e-06 `qtmfsd(Services,Chem,USA,EU_28)` | 2.0e-06 `VIMS(4, 2, 19)` | within | 2.0 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | exptax | unemp | Gragg 2-4-6 | family | 4.4e-07 `qtmfsd(Services,Chem,ZAF,EU_28)` | 2.1e-06 `VTWR(0, 4, 2, 19)` | within | 2.1 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | numeraire | std | Gragg 2-4-6 | family | 4.4e-06 `qtmfsd(Services,Compu,COL,MEX)` | 2.1e-06 `VTWR(0, 4, 2, 19)` | within | 2.1 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | numeraire | unemp | Gragg 2-4-6 | family | 4.4e-06 `qtmfsd(Services,Compu,COL,MEX)` | 2.1e-06 `VTWR(0, 4, 2, 19)` | within | 1.9 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | prod | std | Gragg 2-4-6 | family | 6.3e-06 `qiw(ElMaEq,MEX)` | 2.1e-06 `VIMS(8, 2, 19)` | within | 1.9 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | prod | unemp | Gragg 2-4-6 | family | 7.3e-06 `qiw(ElMaEq,MEX)` | 2.0e-06 `VTWR(0, 4, 2, 19)` | within | 2.1 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | tariff | std | Gragg 20-40-60 | family | 5.8e-05 `qiw(Otherm,CHN)` | 2.7e-06 `VXWD(7, 3, 25)` | within | 2.0 | 61 VIWS cells vs VXWD + margins |
+| gtap6_20x41 | tariff | unemp | Gragg 20-40-60 | family | 6.0e-05 `qiw(Otherm,CHN)` | 2.3e-06 `VTWR(0, 4, 2, 19)` | within | 2.0 | 61 VIWS cells vs VXWD + margins |
+<!-- matrix:end -->
+
+## Two documented choices
+
+- **The 20x41 tariff runs compare with GEMSIM at Gragg 20-40-60**, not 2-4-6:
+  at 2-4-6 GEMSIM's own step error reaches 2e-3 points in the smallest cells
+  (our result matches its finer run).
+- **VIWS is compared against VXWD + margins** in 20x41, where the HAR breaks
+  that identity of the TABLO (the levels model enforces it).
+
+The tests that enforce this table: `tests/templates/gtap6/test_gtap6_parity.py`
+(3x3 and 10x7 in CI on Pyomo, 20x41 locally on JAX, marked `slow`).

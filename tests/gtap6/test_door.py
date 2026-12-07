@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from equilibria.gtap6 import (
     ClosureConfig,
     Exercise,
@@ -12,6 +14,9 @@ from equilibria.gtap6 import (
     results,
     shock,
 )
+
+# every test solves the model: Newton with MUMPS on the ASL evaluator
+pytestmark = [pytest.mark.needs_asl, pytest.mark.needs_mumps]
 
 
 def test_a_users_shock_through_the_door() -> None:

@@ -7,6 +7,9 @@ import pytest
 from equilibria.gtap6 import _replicate
 from equilibria.gtap6._replicate import replicate
 
+# every test solves the model: Newton with MUMPS on the ASL evaluator
+pytestmark = [pytest.mark.needs_asl, pytest.mark.needs_mumps]
+
 
 def test_replicates_gemsim_tariff_std() -> None:
     gaps = replicate("gtap6_3x3", "tariff_std")

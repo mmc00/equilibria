@@ -28,16 +28,4 @@ The guide: {doc}`../guide/gtap6_quickstart`; the evidence:
 
 .. autoclass:: equilibria.templates.gtap6.closure.Gtap6ClosureConfig
    :members: std, unemp
-
-.. autofunction:: equilibria.gtap6.load
-
-.. autofunction:: equilibria.gtap6.results
-
-.. autoclass:: equilibria.gtap6.Gtap6Results
-
-.. autofunction:: equilibria.gtap6.shock
-
-.. autofunction:: equilibria.gtap6.replicate
-
-.. autofunction:: equilibria.gtap6.experiments
 ```

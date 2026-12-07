@@ -17,6 +17,9 @@ from equilibria.templates.gtap6.recipe import gtap6_path
 from equilibria.templates.gtap6.reports import percent
 from equilibria.templates.gtap6.template import Gtap6, levels_shock
 
+# every test solves the model: Newton with MUMPS on the ASL evaluator
+pytestmark = [pytest.mark.needs_asl, pytest.mark.needs_mumps]
+
 DATASET, RUN = "gtap6_3x3", "tariff_std"
 
 
