@@ -146,20 +146,26 @@ def tablo() -> Path:
     return bundled if bundled.is_file() else model_folder() / "gtap.tab"
 
 
-def resolve_source(source: str | os.PathLike) -> Path:
-    """The folder of a GTAP 6 base, looked up in this order: a base shipped in
-    the package (``BUNDLED``), a dataset of the repository ``data/`` folder,
-    and an existing folder."""
+def resolve_source(
+    source: str | os.PathLike,
+    *,
+    bundled: tuple[str, ...] = BUNDLED,
+    bundled_dir: Path = BUNDLED_DIR,
+    model: str = "GTAP 6",
+) -> Path:
+    """The folder of a base, looked up in this order: a base shipped in the
+    package (``bundled`` under ``bundled_dir``), a dataset of the repository
+    ``data/`` folder, and an existing folder (gtapcour passes its own)."""
     name = os.fspath(source)
     if os.sep not in name:
-        named = _named_source(name)
+        named = _named_source(name, bundled, bundled_dir)
         if named is not None:
             return named
     if Path(name).is_dir():
         return Path(name)
     raise FileNotFoundError(
-        f"GTAP 6 source {name!r} not found: it is not a bundled base "
-        f"({', '.join(BUNDLED)}), not a dataset of the repository data/ folder, "
+        f"{model} source {name!r} not found: it is not a bundled base "
+        f"({', '.join(bundled)}), not a dataset of the repository data/ folder, "
         f"and not an existing folder"
     )
 
@@ -169,12 +175,14 @@ def _names(header: object) -> tuple[str, ...]:
 
 
 @cache
-def _named_source(name: str) -> Path | None:
+def _named_source(
+    name: str, bundled: tuple[str, ...], bundled_dir: Path
+) -> Path | None:
     """The folder of a bundled base or a ``data/`` dataset (cached: looking a
     dataset up reads every ``source.yaml``)."""
-    bundled = BUNDLED_DIR / name
-    if name in BUNDLED and bundled.is_dir():
-        return bundled
+    folder = bundled_dir / name
+    if name in bundled and folder.is_dir():
+        return folder
     return dataset_dir(name) if has_dataset(name) else None
 
 
