@@ -10,12 +10,12 @@ GTAPCOUR (RunGTAP 3.75 IRTSPROF) reads gtap6's headers and three more:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
 from equilibria.babel.har.reader import read_har
-from equilibria.sources import dataset_dir
-from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6
+from equilibria.templates.gtap6.data import Gtap6Data, data_folder, load_gtap6
 
 DATASETS: tuple[str, ...] = ("gtapcour_28x3",)
 
@@ -49,8 +49,8 @@ class GtapcourData:
         return {**self.base.sets(), "OLIG_COMM": self.olig, "NOLI_SECT": self.noli_sect}
 
 
-def load_gtapcour(dataset: str = "gtapcour_28x3") -> GtapcourData:
-    folder = dataset_dir(dataset)
+def load_gtapcour(dataset: str | Path = "gtapcour_28x3") -> GtapcourData:
+    folder = data_folder(dataset)
     base = load_gtap6(dataset)
     prm = read_har(
         folder / "default.prm", select_headers=["OLIG", "ESBD", "ESBM", "ESBT"]

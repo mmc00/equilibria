@@ -142,8 +142,19 @@ def _names(header: object) -> tuple[str, ...]:
 
 
 @cache
-def load_gtap6(dataset: str) -> Gtap6Data:
-    folder = dataset_dir(dataset)
+def data_folder(dataset: str | Path) -> Path:
+    """A dataset's folder: a name goes through ``equilibria.sources``, a
+    ``Path`` is the folder itself (private data outside ``data/``)."""
+    if isinstance(dataset, str):
+        return dataset_dir(dataset)
+    if not dataset.is_dir():
+        raise FileNotFoundError(f"no data folder {dataset}")
+    return dataset
+
+
+def load_gtap6(dataset: str | Path) -> Gtap6Data:
+    folder = data_folder(dataset)
+    dataset = str(dataset)
     sets = read_har(
         folder / "sets.har", select_headers=["H1", "H2", "MARG", "H9", "H6"]
     )
