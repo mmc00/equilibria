@@ -138,6 +138,11 @@ packages = ["src/equilibria"]
 "data/gtap7/nus333/sets.har" = "equilibria/_bundled/gtap/nus333/sets.har"
 "data/gtap7/nus333/default.prm" = "equilibria/_bundled/gtap/nus333/default.prm"
 "data/gtap7/nus333/baserate.har" = "equilibria/_bundled/gtap/nus333/baserate.har"
+"data/gtap6/gtap6_3x3/basedata.har" = "equilibria/_bundled/gtap6/gtap6_3x3/basedata.har"
+"data/gtap6/gtap6_3x3/baserate.har" = "equilibria/_bundled/gtap6/gtap6_3x3/baserate.har"
+"data/gtap6/gtap6_3x3/sets.har" = "equilibria/_bundled/gtap6/gtap6_3x3/sets.har"
+"data/gtap6/gtap6_3x3/default.prm" = "equilibria/_bundled/gtap6/gtap6_3x3/default.prm"
+"data/gtap6/gempack_purdue62/gtap.tab" = "equilibria/_bundled/gtap6/gtap.tab"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -153,6 +158,11 @@ include = [
     "/data/gtap7/nus333/sets.har",
     "/data/gtap7/nus333/default.prm",
     "/data/gtap7/nus333/baserate.har",
+    "/data/gtap6/gtap6_3x3/basedata.har",
+    "/data/gtap6/gtap6_3x3/baserate.har",
+    "/data/gtap6/gtap6_3x3/sets.har",
+    "/data/gtap6/gtap6_3x3/default.prm",
+    "/data/gtap6/gempack_purdue62/gtap.tab",
 ]
 
 # ============================================================================

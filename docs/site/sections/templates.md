@@ -11,5 +11,6 @@ overview, then the guide for your model.
 /guide/gtap_quickstart
 /guide/gtap_closures
 /guide/pep_quickstart
+/guide/gtap6_quickstart
 /guide/welfare_decomposition
 ```
