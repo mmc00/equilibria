@@ -263,6 +263,7 @@ markers = [
     "slow: marks tests as slow",
     "integration: marks integration tests",
     "gams: marks tests that require local GAMS installation and external solver tools",
+    "private: needs EQUILIBRIA_COMEX_DATA (GTAP-licensed data); never run in CI",
     "pyomo_solve: Pyomo solve case with a family (JAX) twin; out of PR CI, run locally with pytest -m pyomo_solve (its photos are frozen, MAR-218)",
 ]
 
