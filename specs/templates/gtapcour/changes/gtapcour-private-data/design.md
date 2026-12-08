@@ -21,7 +21,7 @@ only numeric shocks.
 
 1. **Private folder layout.** `EQUILIBRIA_COMEX_DATA` points to a root
    (`~/datos_privados/comex_gtap/` on the maintainer's Mac) with one folder per
-   case: `<root>/tur_bal/` holding the files above, plus `sl4dump.har` of the
+   case: `<root>/pond_a/` holding the files above, plus `sl4dump.har` of the
    comex run and `fine/sl4dump.har` (and `updated.har`) of the fine run. The
    zip is unzipped there, never inside a repo.
 2. **Loader.** `load_gtapcour` and `load_gtap6` take `str | Path`: a name goes
@@ -38,11 +38,12 @@ only numeric shocks.
    header "h";`, reads the header with `read_har`, checks that its shape
    matches the shocked cells, and stores one value per cell as for a numeric
    shock. Every Command file that reads today reads the same.
-5. **Reference.** On the Windows VM (`jax-win`, RunGTAP 3.75): `sltohta` on
-   comex's `tur_bal.sl4`, and a second run of the same Command file at Gragg
-   20-40-60 with its `sltohta` dump and updated data, as
-   `data/gtapcour_rungtap/tools/rungtap_vm_job.py` does. Output goes only to
-   the private folder.
+5. **Reference.** comex ran `pond_a`'s Command file twice, at Gragg 2-4-6
+   with 8 and with 12 subintervals (maintainer, 2026-12-06); the
+   12-subinterval run (`fine/`) is the reference. `sltohta` on the VM
+   (`jax-win`, RunGTAP 3.75) dumps both solutions. Output goes only to the
+   private folder. The VM cannot make a finer run licence-free (`tur_bal`'s
+   failed, 2026-12-07).
 6. **Ladder and comparison** (port-to-jax, stretch 2, on the family backend
    only): the base reproduces with zero residuals; the shocked run is walked by
    the parity harness (`parity.richardson_run`, K = 4 first, more if the
@@ -107,8 +108,10 @@ gap) goes in this change as sizes only, never values of the database.
 
 ## Decisions (maintainer, 2026-12-06)
 
-- Start with one case, Turkey `tur_bal`; the others only if it closes.
+- Start with one case, Turkey `pond_a` (first `tur_bal`, 2026-12-07); the
+  others only if it closes.
 - The data never enters the repo, CI, `data/`, a PR or a spec.
 - The closure is read from the Command file (option A).
-- A fine GEMSIM-method run of `tur_bal` on the VM is the reference.
+- comex's 12-subinterval run of `pond_a` is the reference (2026-12-07; a fine
+  VM run of `tur_bal` was planned and could not run licence-free).
 - ESBD != ESBM is accepted: DELAST from ESBD only, as GEMPACK (option A).

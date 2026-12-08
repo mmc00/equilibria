@@ -6,8 +6,10 @@ GTAPCOUR matches GEMPACK on one database only, `gtapcour_28x3`. A second
 database with other sizes, other zero-data patterns and another closure is the
 real test of the port (MAR-290, task 2). The comex_gtap project holds about 35
 complete GTAPCOUR runs on GTAP-licensed aggregations. They can verify the port
-but can never enter the repo. The first case is Turkey's `policy_run_bal`
-(solution `tur_bal`); the others follow only if it closes.
+but can never enter the repo. The first case is Turkey's `policy_run_pond_a`
+(solution `tur_pond_a`); the others follow only if it closes. It was planned
+as `tur_bal`, whose fine run the licence-free VM cannot make (maintainer,
+2026-12-07).
 
 ## What changes
 
@@ -17,8 +19,8 @@ but can never enter the repo. The first case is Turkey's `policy_run_bal`
   well as one of the six named closures.
 - The shared Command-file reader reads a shock from a HAR file
   (`shock v = file f header "h";`).
-- A private parity test runs `tur_bal` on the family (JAX) backend against a
-  fine GEMSIM run of the same case. It reads its folder from
+- A private parity test runs `pond_a` on the family (JAX) backend against
+  comex's finer run of the same case (Gragg 2-4-6, 12 subintervals). It reads its folder from
   `EQUILIBRIA_COMEX_DATA` and skips when the variable or the folder is missing.
 - The coarse comex run (Gragg 2-4-6, 8 subintervals) is compared with the fine
   one to measure GEMPACK's own error before any gap is called ours.

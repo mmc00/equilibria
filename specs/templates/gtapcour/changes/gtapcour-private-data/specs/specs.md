@@ -18,14 +18,14 @@ Command file: its exogenous cells after its swaps, as the shared reader
 returns them. The system must be square with no Walras slack, and a closure
 that is not square must raise with its count of free variables and rows.
 
-### Requirement: Private parity on Turkey tur_bal
+### Requirement: Private parity on Turkey pond_a
 Source: change gtapcour-private-data, ADR-0008
 
-When `EQUILIBRIA_COMEX_DATA` holds the case, `tur_bal` on the family backend
-must reproduce its base and match a GEMSIM run of its own Command file at
-Gragg 20-40-60 (or finer) in every compared cell, at the levels rule of the
-parity requirement (a percent cell within 1e-5 of its level). The gap between
-comex's own 2-4-6 run and the fine run must be measured and recorded as
+When `EQUILIBRIA_COMEX_DATA` holds the case, `pond_a` on the family backend
+must reproduce its base and match comex's run of its own Command file at
+Gragg 2-4-6 with 12 subintervals in every compared cell, at the levels rule of
+the parity requirement (a percent cell within 1e-5 of its level). The gap
+between comex's 8- and 12-subinterval runs must be measured and recorded as
 GEMPACK's error. The test must be marked so CI never selects it.
 
 ## MODIFIED Requirements
