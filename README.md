@@ -83,7 +83,8 @@ equilibria doctor
 It lists PATH, its license and the solver packages, each with how to get it,
 and exits with 1 when something an MCP solve needs is missing.
 
-Other extras: `excel`, `viz` (matplotlib, plotly), `poi` (PyOptInterface),
+Other extras: `family` (JAX, for `backend="family"`: the same models as JAX arrays,
+with no Pyomo model), `excel`, `viz` (matplotlib, plotly), `poi` (PyOptInterface),
 `modelcache` (cloudpickle), `docs`, `all`.
 
 To work on equilibria itself, install from source:
@@ -231,9 +232,21 @@ archived releases are on Zenodo:
 
 ---
 
+## Getting help and reporting problems
+
+Questions, bugs and wrong numbers go to
+[GitHub Issues](https://github.com/mmc00/equilibria/issues). For a bug, include the
+equilibria version (`python -c "import equilibria; print(equilibria.__version__)"`),
+the output of `equilibria doctor`, and the smallest code that reproduces it. For a
+number that differs from GAMS or GEMPACK, say which model, dataset, closure and
+shock, and which cell.
+
+---
+
 ## Contributing
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### Dev quickstart
 
