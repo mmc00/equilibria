@@ -98,10 +98,12 @@ on either side of it. Its bound is the order-4 limit's distance from the
 12-subinterval run: 1.1 points, 2.8e-5 relative on the values. `compare_run`
 takes an exception on a value cell for it (header and index, relative bound).
 
-A CVR or SCAL cell below 1e-10 in the base data is a zero with rounding on it
-and is not compared, as a zero-data cell (maintainer, 2026-12-08): pond_a has
-792 of 880 CVR cells below 1e-10 (largest 0.636), and GEMPACK moves CVR(15,40)
-from 2.5e-14 to 2.0e-7 at 8 subintervals and 2.4e-14 at 12.
+A CVR cell below 1e-4 in the base data is a zero with rounding on it and is
+not compared, as a zero-data cell (maintainer, 2026-12-08): pond_a has 20 CVR
+cells from 0.01 to 0.64 and 860 of 1e-8 or less (582 negative), none between,
+and GEMPACK moves the small ones by up to 6 % (CVR(15,40): 2.5e-14, 2.0e-7 at
+8 subintervals, 2.4e-14 at 12). SCAL is compared whole: its small cells (about
+1e-7, none negative) pass.
 
 ## Alternatives considered
 
