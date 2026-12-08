@@ -274,9 +274,6 @@ large models need.
 The software is free; the data are not always: GTAP models need a GTAP Data Base
 license from the [Center for Global Trade Analysis](https://www.gtap.agecon.purdue.edu/).
 
-If your team needs a CGE model built, adapted or validated, consulting is also
-available: write through the [Sponsors profile](https://github.com/sponsors/mmc00).
-
 ---
 
 ## License
