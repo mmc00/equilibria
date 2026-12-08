@@ -114,9 +114,15 @@ def read_cmf_run(path: Path, data: GtapcourData) -> GtapcourRun:
     """Any Command file's closure (its swaps applied) and shocks; ``closure``
     names one of the six when the cells are one of them."""
     run = read_cmf(path, data.sets(), domains())
-    named: Closure | None = next(
-        (c for c in CLOSURES if run.exogenous == expected_cells(c, data)), None
-    )
+    named: Closure | None = None
+    for c in CLOSURES:
+        try:
+            cells = expected_cells(c, data)
+        except ValueError:  # a named closure this database cannot take
+            continue
+        if run.exogenous == cells:
+            named = c
+            break
     return GtapcourRun(closure=named, shocks=run.shocks,
                        exogenous=run.exogenous)  # fmt: skip
 
