@@ -51,6 +51,11 @@ STEPS_FAMILY: dict[tuple[str, str], tuple[int, int]] = {
 }
 DEFAULT_STEPS: tuple[int, int] = (4, 8)
 COURNOT_VALUES: tuple[str, ...] = ("CVR", "SCAL")
+# A CVR or SCAL cell below this in the base data is a zero with rounding on
+# it and is not compared, as a zero-data cell (maintainer, 2026-12-08). comex's
+# pond_a has 792 of 880 CVR cells below 1e-10 (largest 0.636); GEMPACK moves
+# CVR(15,40) from 2.5e-14 to 2.0e-7 at 8 subintervals and 2.4e-14 at 12.
+COURNOT_ZERO = 1e-10
 
 # The maintainer's tolerance (2026-12-05; measurement.md of specs/templates/
 # gtapcour/changes/archive/2026-12-05-gtapcour-levels-template). A percent or
@@ -252,7 +257,8 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
     FTA runs), as gtap6's ``compare_run`` does it: zero-data cells excluded
     and counted, a NaN gap raises, every reference variable must be ours.
     ``values`` (gtap6's 24 headers) and ``ends`` (``CVR``, ``SCAL``) are
-    compared against ``updated.har`` as relative gaps. The cells of
+    compared against ``updated.har`` as relative gaps, a Cournot cell below
+    ``COURNOT_ZERO`` in the base data skipped. The cells of
     ``exceptions`` (default ``CELL_EXCEPTIONS``) of this run go to
     ``RunGaps.exceptions``, a value cell named by header and index tuple
     (its bound relative); an exception that names no compared cell raises.
@@ -345,8 +351,11 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
     if ends is not None:
         for h in COURNOT_VALUES:
             new = np.asarray(upd[h].array, dtype=np.float64)
+            start = data.cvr if h == "CVR" else data.scal
             g = p6.Gap()
             for idx in np.ndindex(new.shape):
+                if abs(float(start[idx])) < COURNOT_ZERO:
+                    continue
                 o, r = float(ends[h][idx]), float(new[idx])
                 g.offer((o - r) / r if r else o - r, str(idx), o, r)
             gaps.values[h] = g
