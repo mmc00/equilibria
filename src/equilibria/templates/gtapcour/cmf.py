@@ -45,7 +45,7 @@ UNEMP_REGION, UNEMP_ENDOWMENT = "MOR", "UnSkLab"
 
 @dataclass(frozen=True)
 class GtapcourRun:
-    closure: Closure
+    closure: Closure | None  # None: a Command-file closure, none of the six
     shocks: Shocks  # {GEMPACK variable: {cell: value}}
     exogenous: frozenset[Cell]
 
@@ -99,6 +99,26 @@ def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
     tax = "tp" if closure[4:] == "nr" else "del_ttaxr"
     cells.update((tax, (r,)) for r in reg)
     return frozenset(cells)
+
+
+def closure_cells(
+    closure: Closure | frozenset[Cell], data: GtapcourData
+) -> frozenset[Cell]:
+    """The exogenous cells of a named closure, or the cells themselves."""
+    if isinstance(closure, str):
+        return expected_cells(closure, data)
+    return frozenset(closure)
+
+
+def read_cmf_run(path: Path, data: GtapcourData) -> GtapcourRun:
+    """Any Command file's closure (its swaps applied) and shocks; ``closure``
+    names one of the six when the cells are one of them."""
+    run = read_cmf(path, data.sets(), domains())
+    named: Closure | None = next(
+        (c for c in CLOSURES if run.exogenous == expected_cells(c, data)), None
+    )
+    return GtapcourRun(closure=named, shocks=run.shocks,
+                       exogenous=run.exogenous)  # fmt: skip
 
 
 def read_run(path: Path, data: GtapcourData) -> GtapcourRun:

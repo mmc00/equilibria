@@ -120,17 +120,24 @@ def test_every_run_is_found() -> None:
         )
 
 
-def test_swap_backwards_raises(tmp_path) -> None:  # noqa: ANN001
+def test_swap_backwards_reads_the_same(tmp_path) -> None:  # noqa: ANN001
+    """GEMPACK takes ``swap A = B`` in either order (``swap qo(...) =
+    pfactreal(...)`` with ``qo`` exogenous reads as the other order)."""
     data = load_gtap6("gtap6_3x3")
-    text = run_cmf("gtap6_3x3", "endow_unemp").read_text()
-    bad = text.replace(
+    path = run_cmf("gtap6_3x3", "endow_unemp")
+    text = path.read_text()
+    backwards = text.replace(
         'swap pfactreal("UnSkLab","EU_28") = qo("UnSkLab","EU_28")',
         'swap qo("UnSkLab","EU_28") = pfactreal("UnSkLab","EU_28")',
     )
-    p = tmp_path / "bad.cmf"
-    p.write_text(bad)
-    with pytest.raises(ValueError, match="already exogenous"):
-        read_cmf(p, data.sets(), tablo_domains(tablo()))
+    assert backwards != text
+    p = tmp_path / "backwards.cmf"
+    p.write_text(backwards)
+    domains = tablo_domains(tablo())
+    assert (
+        read_cmf(p, data.sets(), domains).exogenous
+        == read_cmf(path, data.sets(), domains).exogenous
+    )
 
 
 def test_shock_on_endogenous_cell_raises(tmp_path) -> None:  # noqa: ANN001

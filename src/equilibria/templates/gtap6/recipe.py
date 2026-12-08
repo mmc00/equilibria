@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pyomo.environ as pyo
@@ -271,7 +271,10 @@ def record_size(res: Any, leaves: dict[str, np.ndarray]) -> float:
 
 
 def newton_family_relative(
-    reltol: float = 1e-10, maxit: int = 50, linsolve: str | None = None
+    reltol: float = 1e-10,
+    maxit: int = 50,
+    linsolve: str | None = None,
+    sizes: Literal["start", "first"] = "start",
 ) -> Callable[[Any], str]:
     """``newton_relative`` on the family backend: ``newton_tr`` on the active
     period's rows of a ``GenericFamilyPeriodModel`` (``newton_family``'s
@@ -279,12 +282,24 @@ def newton_family_relative(
     divided by its size at the start point (``record_size``, rows of size
     ``ZERO_ROW`` by 1), to ``||F/scale||_inf < reltol``. MUMPS when it imports
     (``linsolve`` overrides), else scipy's direct LU. Each call appends
-    ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n"}``
-    to ``solve.stats``. Returns ``"optimal"`` or ``"newton: ..."``."""
+    ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n",
+    "analysed"}`` to ``solve.stats`` (``analysed``: MUMPS analysed the pattern in
+    this call; it keeps that analysis for the later periods of the solver).
+    ``sizes="first"`` keeps the row sizes of the first call for every later
+    call: a start extrapolated along a path moves a row whose terms are 0 at
+    the seed (a Divisia row's logs) to sizes near 1e-9, which would turn
+    rounding noise into a relative residual over ``reltol`` (change
+    gtapcour-hermite-path). Returns ``"optimal"`` or ``"newton: ..."``."""
     import time
 
     stats: list[dict[str, Any]] = []
     method = linsolve or _linsolve()
+    # MUMPS's analysis of the first period, reused by every later period of the
+    # same pattern (``newton_tr(mumps_keep=)``, as the GTAP 7 family route)
+    keep: dict[str, Any] = {}
+    if sizes not in ("start", "first"):
+        raise ValueError(f"sizes={sizes!r}: expected 'start' or 'first'")
+    kept: list[np.ndarray] = []
 
     def solve(model: Any) -> str:
         from equilibria.solver.newton_family import _active_period
@@ -301,11 +316,12 @@ def newton_family_relative(
         for name, (slots, at) in ps.cols.items():
             lb[slots] = model.mp.vars[name].lb[at]
             ub[slots] = model.mp.vars[name].ub[at]
-        leaves = _leaf_values(model, period)
-        sizes = np.array([record_size(res, leaves)
-                          for recs in model.backend.records.values()
-                          for _, res in recs])  # fmt: skip
-        scale = sizes[rows]
+        if sizes == "start" or not kept:
+            leaves = _leaf_values(model, period)
+            kept[:] = [np.array([record_size(res, leaves)
+                                 for recs in model.backend.records.values()
+                                 for _, res in recs])]  # fmt: skip
+        scale = kept[0][rows].copy()
         scale[~(scale > ZERO_ROW)] = 1.0
 
         def F(x: np.ndarray) -> np.ndarray:
@@ -314,8 +330,10 @@ def newton_family_relative(
         def J(x: np.ndarray) -> Any:
             return scaled_rows(ps.system.jac(x).tocsr()[rows], scale)
 
+        analysed: list[bool] = []
         res = newton_tr(F, J, ps.x0(), lb, ub, ftol=reltol, linsolve=method,
-                        maxit=maxit)  # fmt: skip
+                        maxit=maxit, mumps_keep=keep,
+                        on_symbolic_factorization=lambda: analysed.append(True))  # fmt: skip
         model.write_back(ps, res.x)
         f = F(res.x)
         rel = float(np.abs(f).max()) if rows.size else 0.0
@@ -323,7 +341,8 @@ def newton_family_relative(
         stats.append({"period": period, "nit": len(res.trace) - 1,
                       "nfact": res.nfact, "rel": rel, "abs": absr,
                       "seconds": time.perf_counter() - t0,
-                      "linsolve": res.linsolve, "n": n})  # fmt: skip
+                      "linsolve": res.linsolve, "n": n,
+                      "analysed": bool(analysed)})  # fmt: skip
         ok = res.success and rel < reltol
         model.last_solve = {"code": "optimal" if ok else "failed",
                             "residual": absr, "iterations": res.nit}  # fmt: skip

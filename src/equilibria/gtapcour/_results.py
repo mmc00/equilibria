@@ -48,7 +48,8 @@ def results(ex: Any, *, richardson: bool = True) -> GtapcourResults:
     """The results of the solved GTAPCOUR exercise ``ex`` (see the module
     docstring). Raises ``RuntimeError`` before ``ex.run()``. The large FTA
     shocks need more steps for the same precision: the parity tests walk
-    them in 8/16 steps on Pyomo and 16/32 on JAX (``gtapcour_path(steps=8)``)."""
+    them in 8/16 steps on Pyomo (``gtapcour_path(steps=8)``) and as a Hermite
+    path of 8 nodes on JAX (``replicate``)."""
     out = read_results(ex, _gtapcour(), richardson=richardson)
     return GtapcourResults(tables=out.tables, summary=out.summary)
 
