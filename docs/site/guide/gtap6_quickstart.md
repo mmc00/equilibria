@@ -20,7 +20,7 @@ piece and see it.
 ## Prerequisites
 
 ```bash
-pip install equilibria
+pip install "equilibria[family]"   # JAX for backend="family"; plain `equilibria` for Pyomo only
 conda install -c conda-forge pymumps   # the sparse solver GTAP 6.2 uses
 ```
 
