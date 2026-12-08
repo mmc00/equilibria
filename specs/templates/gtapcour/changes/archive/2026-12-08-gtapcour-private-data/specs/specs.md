@@ -26,7 +26,10 @@ must reproduce its base and match comex's run of its own Command file at
 Gragg 2-4-6 with 12 subintervals in every compared cell, at the levels rule of
 the parity requirement (a percent cell within 1e-5 of its level). The gap
 between comex's 8- and 12-subinterval runs must be measured and recorded as
-GEMPACK's error. The test must be marked so CI never selects it.
+GEMPACK's error. Two rules hold for this case only (maintainer, 2026-12-08): the
+Milk route CRI->TUR is held to the distance of GEMPACK's order-4 limit from its
+12-subinterval run (1.1 points, 2.8e-5 relative on the values), and a CVR cell
+below 1e-4 in the base data is a zero and is not compared. The test must be marked so CI never selects it.
 
 ## MODIFIED Requirements
 

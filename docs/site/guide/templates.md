@@ -229,5 +229,5 @@ with no exception, `qiw(sgp,MOR)` included (three in CI, the rest `slow`).
 A 28x3 run takes 0.09 to 0.30 minutes. On a larger private database the run
 takes 3.0 minutes and 2.6 GB, where the earlier 32/64 walk took 29.9 minutes
 and GEMPACK's reference run 139 minutes
-(`specs/templates/gtapcour/changes/gtapcour-hermite-path/`).
+(`specs/templates/gtapcour/changes/archive/2026-12-08-gtapcour-hermite-path/`).
 GTAPCOUR has no public door yet (ADR-0012).
