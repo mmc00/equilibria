@@ -1,8 +1,10 @@
-"""The array form of ``_apply_ifsub_closure`` equals the cell-by-cell closure bitwise.
+"""The array form of ``_apply_ifsub_closure`` equals the cell-by-cell closure.
 
 ``tests/family/golden/ifsub_closure_*.npz`` snapshot the nine report variables (levels
 and fixed flags) that the cell-by-cell code left in the family state, and the count the
-closure returned. The array path must reproduce them with ``np.array_equal``.
+closure returned. The array path must reproduce the flags and the count exactly, and
+the levels within ``REL_TOL`` relative: the golden was recorded on one machine, and
+another CPU or BLAS moves the last bits.
 """
 
 from pathlib import Path
@@ -12,7 +14,8 @@ import pytest
 
 pytest.importorskip("pyomo")
 
-from tests.family._data import load_params, skip_unless_golden_env  # noqa: E402
+from tests._golden import REL_TOL  # noqa: E402
+from tests.family._data import load_params  # noqa: E402
 
 VARS = ("pfa", "pfy", "pp_rai", "pwmg", "pefob", "pmcif", "pm", "xwmg", "xmgm")
 GOLDEN = Path(__file__).parent / "golden"
@@ -55,14 +58,31 @@ def _compose(monkeypatch, dataset, impl=None):
     return state, calls
 
 
+def _off_golden(got: np.ndarray, want: np.ndarray) -> str | None:
+    """Why ``got`` leaves the golden: another shape, a NaN in another cell, or a level
+    off by more than ``REL_TOL`` relative (with the largest gap); None when it does not."""
+    if got.shape != want.shape:
+        return f"shape {got.shape} != {want.shape}"
+    nan = np.isnan(want)
+    if not np.array_equal(np.isnan(got), nan):
+        return "NaN in other cells"
+    g, w = got[~nan], want[~nan]
+    gap = np.abs(g - w)
+    bad = gap > REL_TOL * np.maximum(np.abs(g), np.abs(w))
+    if bad.any():
+        rel = gap / np.maximum(np.maximum(np.abs(g), np.abs(w)), np.finfo(float).tiny)
+        return f"{int(bad.sum())} of {g.size} cells off; largest relative gap {rel.max():.3e}"
+    return None
+
+
 @pytest.mark.parametrize("dataset", ["gtap7_3x3", "gtap7_10x7"])
 def test_matches_golden(dataset, monkeypatch):
-    skip_unless_golden_env()
     gold = np.load(GOLDEN / f"ifsub_closure_{dataset}.npz")
     state, calls = _compose(monkeypatch, dataset)
     assert calls == gold["count"].tolist()
     for v in VARS:
-        assert np.array_equal(state.values[v], gold["val_" + v], equal_nan=True), v
+        off = _off_golden(np.asarray(state.values[v], float), gold["val_" + v])
+        assert off is None, f"{v}: {off}"
         assert np.array_equal(state.fixed[v], gold["fx_" + v]), v
 
 
