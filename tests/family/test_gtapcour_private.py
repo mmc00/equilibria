@@ -29,6 +29,32 @@ NEEDED = (CMF, "tmsk.har", "sl4dump.har", "updated.har", "fine/sl4dump.har",
           "fine/updated.har")  # fmt: skip
 
 
+# The Milk route CRI->TUR, the one cell over the tolerance (maintainer,
+# 2026-12-08). Ours is 2.2915591 (VXMD), the same to every printed digit at
+# 32/64, Hermite 16 and Hermite 8. GEMPACK's 8- and 12-subinterval runs give
+# 2.2912676 and 2.2915249: it moves toward ours, and extrapolated at order 4
+# or 6 its limit is 2.291588 or 2.291550, around ours. The bound is the
+# order-4 limit's distance from the 12-subinterval run: 1.1 points of qxs,
+# 2.8e-5 relative on the value headers.
+_MILK_PCT = ("qxs", "p_VXMD_L")
+_MILK_VALUES = ("VIWS", "VXWD", "VXMD")
+_MILK_WHY = "GEMPACK's subinterval error: 8 -> 12 moves toward ours"
+
+
+def private_exceptions(case: Path) -> dict[tuple[str | Path, str, str, str], Any]:
+    """The pond_a cells held to a bound of their own, keyed as
+    ``compare_run`` reads them."""
+    from equilibria.templates.gtap6.parity import CellException
+
+    pct = CellException(reference=None, bound=1.1, why=_MILK_WHY)
+    rel = CellException(reference=None, bound=2.8e-5, why=_MILK_WHY)
+    out: dict[tuple[str | Path, str, str, str], Any] = {
+        (case, CASE, v, "(Milk,CRI,TUR)"): pct for v in _MILK_PCT
+    }
+    out.update({(case, CASE, h, "(4, 8, 34)"): rel for h in _MILK_VALUES})
+    return out
+
+
 def missing(root: str | None, case: str = CASE) -> str | None:
     """Why the private case cannot run, or None when it can."""
     if not root:
@@ -89,8 +115,8 @@ def test_private_check_returns_the_base(case: Path) -> None:
 @pytest.mark.private
 @pytest.mark.slow
 def test_private_matches_the_fine_run(case: Path) -> None:
-    """Every compared cell against the fine run at the parity tolerance, with
-    no cell exception."""
+    """Every compared cell against the fine run at the parity tolerance, the
+    Milk route at its own bound (``private_exceptions``)."""
     from equilibria.templates.gtapcour.cmf import read_cmf_run
     from equilibria.templates.gtapcour.data import load_gtapcour
     from equilibria.templates.gtapcour.parity import compare_run, hermite_run
@@ -99,6 +125,7 @@ def test_private_matches_the_fine_run(case: Path) -> None:
     run = read_cmf_run(case / CMF, data)
     ours, values, ends = hermite_run(case, CASE, run=run)
     gaps: Any = compare_run(ours, data, case, CASE, values, ends,
-                            exceptions={}, reference=case / "fine")  # fmt: skip
+                            exceptions=private_exceptions(case),
+                            reference=case / "fine")  # fmt: skip
     over = gaps.over_tolerance()
     assert not over, "\n".join(over)

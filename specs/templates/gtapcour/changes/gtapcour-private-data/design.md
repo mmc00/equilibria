@@ -89,6 +89,15 @@ percent and Divisia cells within 1e-5 of their level (1e-4 points below
 a private case; only the maintainer can approve one, after cross-injection
 proves the gap is GEMPACK's.
 
+pond_a has one, approved by the maintainer on 2026-12-08 on extrapolation
+evidence instead of cross-injection: the Milk route CRI->TUR (qxs and
+p_VXMD_L, and the cell of VIWS, VXWD and VXMD). Ours is the same to every
+printed digit at 32/64, Hermite 16 and Hermite 8; GEMPACK's 8- and
+12-subinterval runs move toward ours, and their order-4 and order-6 limits lie
+on either side of it. Its bound is the order-4 limit's distance from the
+12-subinterval run: 1.1 points, 2.8e-5 relative on the values. `compare_run`
+takes an exception on a value cell for it (header and index, relative bound).
+
 ## Alternatives considered
 
 - **A hand-typed seventh closure** ("standard plus four swaps"): faster for

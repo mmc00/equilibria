@@ -114,7 +114,7 @@ class RunGaps(p6.RunGaps):
             if abs(g.value) > TOL_VALUES
         ]
         out += [
-            f"{c} (exception): {g.value:+.3e} points past its {bound:.1e} "
+            f"{c} (exception): {g.value:+.3e} past its {bound:.1e} "
             f"(ours {g.ours:.7g}, reference {g.ref:.7g})"
             for c, (g, bound) in self.exceptions.items()
             if abs(g.value) > bound
@@ -244,7 +244,7 @@ def read_reference(folder: Path) -> dict[str, tuple[list, np.ndarray]]:
 def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 values: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
                 ends: dict[str, np.ndarray] | None = None,
-                exceptions: dict[tuple[str, str, str, str], p6.CellException] | None = None,
+                exceptions: dict[tuple[str | Path, str, str, str], p6.CellException] | None = None,
                 reference: Path | None = None,
                 ) -> RunGaps:  # fmt: skip
     """Every cell of every variable against the run's reference
@@ -254,7 +254,8 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
     ``values`` (gtap6's 24 headers) and ``ends`` (``CVR``, ``SCAL``) are
     compared against ``updated.har`` as relative gaps. The cells of
     ``exceptions`` (default ``CELL_EXCEPTIONS``) of this run go to
-    ``RunGaps.exceptions``; an exception that names no compared cell raises.
+    ``RunGaps.exceptions``, a value cell named by header and index tuple
+    (its bound relative); an exception that names no compared cell raises.
     ``reference`` is the folder of ``sl4dump.har`` and ``updated.har`` of a
     dataset given as a folder (private data: no exception names it)."""
     if reference is None and not isinstance(dataset, str):
@@ -318,10 +319,6 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
             ):
                 gaps.over.setdefault(name, p6.Gap()).offer(o - r, label, o, r)
         gaps.by_var[name] = vg
-    if mine_exc:
-        raise ValueError(
-            f"{dataset}/{experiment}: exceptions on no cell {sorted(mine_exc)}"
-        )
     upd = read_har(folder / "updated.har")
     if values is not None:
         for h in p6.VALUE_HEADERS:
@@ -336,8 +333,14 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 if b == 0.0:
                     continue
                 o = b * math.exp(float(growth[idx]) / 100.0)
-                g.offer((o - float(new[idx])) / float(new[idx]), str(idx), o,
-                        float(new[idx]))  # fmt: skip
+                rel = (o - float(new[idx])) / float(new[idx])
+                exc = mine_exc.pop((h, str(idx)), None)
+                if exc is not None:  # its bound is relative, as TOL_VALUES
+                    eg = p6.Gap()
+                    eg.offer(rel, str(idx), o, float(new[idx]))
+                    gaps.exceptions[f"{h}{idx}"] = (eg, exc.bound)
+                    continue
+                g.offer(rel, str(idx), o, float(new[idx]))
             gaps.values[h] = g
     if ends is not None:
         for h in COURNOT_VALUES:
@@ -347,4 +350,8 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 o, r = float(ends[h][idx]), float(new[idx])
                 g.offer((o - r) / r if r else o - r, str(idx), o, r)
             gaps.values[h] = g
+    if mine_exc:
+        raise ValueError(
+            f"{dataset}/{experiment}: exceptions on no cell {sorted(mine_exc)}"
+        )
     return gaps
