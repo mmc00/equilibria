@@ -31,7 +31,8 @@ Measured in a scratch prototype (2026-12-07/08, family backend):
   tangent solves did, at no cost, and a quadratic extrapolation from the three
   prior nodes starts each node 2 or 3 Newton iterations from its solution.
 
-On the private case: 32/64 Richardson 29.9 minutes; Hermite 8 nodes 3.2 minutes,
+On the private case: 32/64 Richardson 29.9 minutes; Hermite 8 nodes 3.0 minutes
+and 2.6 GB at 2e2035e2 (prototype 3.2),
 every compared cell the same to the printed digits; a single jump did not converge
 in 100 iterations (3.1 minutes); comex's GEMPACK reference run took 139 minutes.
 
