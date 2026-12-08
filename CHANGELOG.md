@@ -9,6 +9,44 @@ commit log.
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-08
+
+New models, a front door for each, and a JAX backend that runs them without a Pyomo
+model.
+
+### Added
+- Front doors: `equilibria.gtap`, `equilibria.gtap6`, `equilibria.gtapcour` and
+  `equilibria.manage`, each with `load`, its closures, `Exercise`, `results()`, a
+  quickstart and a parity matrix in the guide (#277, #328, #329, #330).
+- **GTAP 6.2** in levels from blocks, in parity with GEMSIM on 3x3 and 10x7 (5 shocks
+  × 2 closures), with GEMSIM references for the 20x41 tariff runs (#310, #312, #313).
+- **GTAPCOUR** (GTAP 6.1 with Cournot oligopoly) on GTAP 6.2's blocks and a shared
+  Cournot block: parity with GEMPACK in all 17 recorded runs (#320–#327).
+- **MANAGE-WB** (the World Bank's model, Ghana 2015): parity with GAMS in every cell
+  of the one-year run and of five shocks (#283–#304).
+- Horridge's **SIMPLE** from blocks in levels, in parity with GEMSIM over 27 runs
+  (#306, #308), and Hosoe's **stdcge** in the simple open economy (#247).
+- **JAX (family) backend**: the same models as JAX arrays, solved by a Newton
+  trust-region method with MUMPS, with no Pyomo model. GTAP 7 (AlterTax, Burfisher's
+  exercises with `@overwrite`, regional EV), GTAP 6.2, GTAPCOUR and the simple open
+  economy match the Pyomo route (#237, #264, #284, #289, #298, #318, #327). The warm
+  20x41 AlterTax run is faster than GEMPACK on the same Windows laptop (median ratio
+  0.90 over nine rounds; #286, #302, #305, #314–#317).
+- New blocks: `CESTree` (a CES tree read from a nest table), dual-form Armington and
+  CET, CDE demand, and Cournot (#290–#292, #323).
+- The HAR reader reads the RLFULL headers of old GEMPACK files, and the `.cmf` reader
+  reads `xset` and `xsubset` (#319, #322).
+- A uniform shock, and the linearization study at every shock size (#271).
+- A Pyomo run stops at 3 minutes and says to run it on JAX (#311).
+- Recorded references: GEMPACK AlterTax runs for the 8 GTAP v7 datasets (#228), GAMS
+  runs of MANAGE (#283), and GEMSIM runs of SIMPLE, GTAP 6.2 and GTAPCOUR (#306,
+  #310, #312, #320, #321, #325).
+
+### Changed
+- One driver for every model: `Exercise(template, recipe).run()`, where the recipe
+  lists the periods and what each one does (#244, #251, #258, #262–#266, #269).
+- AlterTax no longer recalibrates per period what GAMS does not (#243).
+
 ### Removed
 - The old GTAP drivers: the old Pyomo multiperiod driver and its period recipe, and the
   old family (JAX) driver and its period recipe. Every GTAP run, on both backends, goes
@@ -18,6 +56,14 @@ commit log.
   `ImportError`; the options of the old entry points are arguments of `gtap_static`
   (`solve_base`, `solve_check`, `mute_welfare`, `seed_from_prior`, `shock_steps`,
   `shock_method`, `trade_balance`). No number changes (gtap-on-core PR 4).
+
+### Fixed
+- `gtap6_path()` and `gtapcour_path()` pick the JAX Newton for a JAX model: the
+  quickstarts' `backend="family"` failed with `no attribute 'pyomo'` (#332).
+- A warning on `@overwrite` hooks left from a previous build (#240); Johansen's linear
+  step for period-only cells (#259); a seed GDX must exist (#273); the MUMPS instance
+  ends before Pyomo restarts it (#274); the parity cascade's layers read the gate case
+  and start at the GAMS point (#268, #275, #278, #279).
 
 ## [0.6.4] — 2026-11-10
 
