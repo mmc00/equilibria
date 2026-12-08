@@ -12,7 +12,9 @@ Pyomo), and 8 for the five FTA runs (``STEPS``), whose shock moves
 ``tms`` by up to -57 %: at 4/8 their EV_ALT(MOR) is 0.027 off GEMSIM and
 WEV_ALT 0.040, at 8/16 0.0035 and 0.0057 (maintainer, 2026-12-05). The model
 variables do not move with K. The tolerance is the maintainer's, set after
-the measurement.
+the measurement. On the family backend ours is one path of ``NODES`` steps
+and the reports on the Hermite path through them (``hermite_run``, change
+gtapcour-hermite-path); ``richardson_run`` still runs there.
 
 The tolerance (``TOL_POINTS``, ``TOL_REL``, ``TOL_VALUES``) is the
 maintainer's (2026-12-05), with its evidence below and in the change's
@@ -180,6 +182,51 @@ def richardson_run(
               for h in p6.VALUE_HEADERS}  # fmt: skip
     ends = {h: (4.0 * cour[1][h] - cour[0][h]) / 3.0 for h in COURNOT_VALUES}
     return richardson(rs[0], rs[1]), values, ends
+
+
+# the Hermite path of the family backend (change gtapcour-hermite-path): every
+# run of gtapcour_28x3 passes GEMSIM at 8 nodes, and the private case gives the
+# gaps of its 32/64 Richardson run
+NODES = 8
+
+
+def hermite_run(
+    dataset: str | Path,
+    experiment: str,
+    nodes: int = NODES,
+    solver: Callable[[], Any] | None = None,
+    keep: Callable[[Any], None] | None = None,
+    run: GtapcourRun | None = None,
+) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray]]:
+    """Ours for one recorded run on the family backend, as ``richardson_run``
+    returns it, from one path of ``nodes`` steps: each step started from the
+    steps before it (``extrapolate_from_priors``), the row sizes of the first
+    solve kept (``newton_family_relative(sizes="first")``), the reports on the
+    Hermite path through the nodes (``gtap6.hermite.hermite_results``).
+    ``solver`` makes the solver (that one by default); ``keep(model)`` sees
+    the path's model before it is freed."""
+    from equilibria.templates.gtap6.hermite import MIN_INTERVALS, hermite_results
+    from equilibria.templates.gtap6.recipe import newton_family_relative
+    from equilibria.templates.gtapcour.reports import path_states, results
+    from equilibria.templates.gtapcour.template import run_exercise
+
+    if nodes < MIN_INTERVALS:
+        raise ValueError(f"a Hermite path needs {MIN_INTERVALS} nodes, got {nodes}")
+    make = solver or (lambda: newton_family_relative(sizes="first"))
+    ex = run_exercise(dataset, experiment, steps=nodes, solver=make(),
+                      backend="family", run=run, extrapolate=True)  # fmt: skip
+    if keep is not None:
+        keep(ex.model)
+    cal = ex.template.calibration()
+    states = path_states(ex.model, cal)
+    del ex
+    gc.collect()
+    ours, fixed = hermite_results(states, cal, results)
+    first, last = fixed[0], fixed[-1]
+    values = {h: (np.array(p6._STATE_OF[h](first)), p6.value_growth(first, last)[h])
+              for h in p6.VALUE_HEADERS}  # fmt: skip
+    ends = {"CVR": last.CV, "SCAL": last.SCALE}
+    return ours, values, ends
 
 
 def read_reference(folder: Path) -> dict[str, tuple[list, np.ndarray]]:

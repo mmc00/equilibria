@@ -29,7 +29,11 @@ from equilibria.core.steps import freeze_other_periods, seed_from_prior
 from equilibria.model import Model
 from equilibria.templates.gtap6 import template as gtap6
 from equilibria.templates.gtap6.recipe import newton_relative
-from equilibria.templates.gtap6.steps import divisia_carry, solved
+from equilibria.templates.gtap6.steps import (
+    divisia_carry,
+    extrapolate_from_priors,
+    solved,
+)
 from equilibria.templates.gtapcour.blocks import (
     PerceivedElasticity,
     SupplyPrices,
@@ -109,9 +113,13 @@ def apply_shock(ctx: Any) -> None:
     apply_shock_levels(ctx)
 
 
-def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
+def gtapcour_path(
+    steps: int = 4, solver: Solver | None = None, extrapolate: bool = False
+) -> Recipe:
     """gtap6's path recipe (``gtap6_path``) with GTAPCOUR's shock step:
-    the guard, then the shock in equal amounts of its level per step."""
+    the guard, then the shock in equal amounts of its level per step.
+    ``extrapolate`` starts each step from the steps before it
+    (``extrapolate_from_priors``; the Hermite path)."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
     solve = solver or newton_relative()
@@ -132,6 +140,7 @@ def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
                 before=(
                     freeze_other_periods,
                     seed_from_prior,
+                    *((extrapolate_from_priors,) if extrapolate else ()),
                     divisia_carry,
                     apply_shock,
                 ),  # fmt: skip
@@ -242,12 +251,13 @@ def run_exercise(
     solver: Any = None,
     backend: Literal["pyomo", "family"] = "pyomo",
     run: GtapcourRun | None = None,
+    extrapolate: bool = False,
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
     its ``run.cmf``), the shock walked in ``steps`` periods, on ``backend``
     (its default solver unless ``solver`` is given). Returns the ``Exercise``
     after ``run()``. A dataset given as a folder (private data) needs its
-    ``run`` (``cmf.read_cmf_run``)."""
+    ``run`` (``cmf.read_cmf_run``). ``extrapolate`` as ``gtapcour_path``."""
     from equilibria.core.exercise import Exercise
 
     if run is None:
@@ -263,7 +273,8 @@ def run_exercise(
         from equilibria.templates.gtap6.recipe import newton_family_relative
 
         solver = newton_family_relative()
-    ex = Exercise(template, gtapcour_path(steps=steps, solver=solver),
+    ex = Exercise(template, gtapcour_path(steps=steps, solver=solver,
+                                          extrapolate=extrapolate),
                   shock=levels_shock(run.shocks))  # fmt: skip
     ex.run()
     return ex

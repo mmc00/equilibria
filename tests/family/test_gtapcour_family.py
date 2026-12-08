@@ -183,7 +183,7 @@ def test_case_by_folder_equals_by_name(tmp_path: Any) -> None:
     from equilibria.sources import dataset_dir
     from equilibria.templates.gtapcour.cmf import gemsim_run, load_run, read_cmf_run
     from equilibria.templates.gtapcour.data import load_gtapcour
-    from equilibria.templates.gtapcour.parity import compare_run, richardson_run
+    from equilibria.templates.gtapcour.parity import compare_run, hermite_run
 
     case = Path(tmp_path) / "case"
     shutil.copytree(dataset_dir(DS), case)
@@ -197,19 +197,22 @@ def test_case_by_folder_equals_by_name(tmp_path: Any) -> None:
         named.exogenous,
         named.shocks,
     )
-    ours, values, ends = richardson_run(case, "endow_enfenr", backend="family", run=run)
+    ours, values, ends = hermite_run(case, "endow_enfenr", run=run)
     by_folder = compare_run(
         ours, data, case, "endow_enfenr", values, ends, reference=ref
     )
-    ours, values, ends = richardson_run(DS, "endow_enfenr", backend="family")
+    ours, values, ends = hermite_run(DS, "endow_enfenr")
     by_name = compare_run(ours, load_gtapcour(DS), DS, "endow_enfenr", values, ends)
     mine, theirs = _max_gaps(by_folder), _max_gaps(by_name)
     assert mine.keys() == theirs.keys()
     for name, (n, gap) in theirs.items():
         assert mine[name][0] == n, name
-        # two runs of the named route differ by up to 2.3e-8 in a gap (the
-        # family solve is not bit-reproducible; measured at bf14ccb5)
-        assert mine[name][1] == pytest.approx(gap, abs=1e-7), name
+        # two runs of the named route differ in a gap: the family solve is not
+        # bit-reproducible (2.3e-8 on Richardson, bf14ccb5); on the Hermite
+        # path the node derivatives carry that noise into EV and WEV, which
+        # spread by up to 4e-7 over three runs (EV of 450: 5e-10 relative;
+        # change gtapcour-hermite-path)
+        assert mine[name][1] == pytest.approx(gap, abs=1e-6), name
 
 
 def test_path_dataset_without_run_raises(tmp_path: Any) -> None:

@@ -219,9 +219,13 @@ takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
 evidence are in
 `specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
 `Gtapcour(backend="family")` runs the same recipes as JAX arrays with no
-Pyomo model (`richardson_run(..., backend="family")`): it matches Pyomo
-within 1e-9 in every cell, and there the five FTA runs walk 16/32 steps and
-pass with no exception. All 17 runs take 0.13 to 0.15 minutes each on JAX,
-0.54 for the FTA runs at 16/32 (three in CI, the rest `slow`;
-`specs/templates/gtapcour/changes/archive/2026-12-06-gtapcour-jax/`).
+Pyomo model: it matches Pyomo within 1e-9 in every cell
+(`specs/templates/gtapcour/changes/archive/2026-12-06-gtapcour-jax/`). There a
+run walks its shock once, as a Hermite path of 8 nodes
+(`parity.hermite_run`): each node starts from the nodes before it, the
+derivatives along the path come from the nodes, and the Divisia levels and
+the reports are integrated on the path filled between them. Every run passes
+with no exception, `qiw(sgp,MOR)` included (three in CI, the rest `slow`).
+HERMITE_TIMES
+(`specs/templates/gtapcour/changes/gtapcour-hermite-path/`).
 GTAPCOUR has no public door yet (ADR-0012).
