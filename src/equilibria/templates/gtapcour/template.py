@@ -28,7 +28,7 @@ from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
 from equilibria.core.steps import freeze_other_periods, seed_from_prior
 from equilibria.model import Model
 from equilibria.templates.gtap6 import template as gtap6
-from equilibria.templates.gtap6.recipe import newton_relative
+from equilibria.templates.gtap6.recipe import newton_by_backend
 from equilibria.templates.gtap6.steps import divisia_carry, solved
 from equilibria.templates.gtapcour.blocks import (
     PerceivedElasticity,
@@ -109,7 +109,7 @@ def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
     the guard, then the shock in equal amounts of its level per step."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
-    solve = solver or newton_relative()
+    solve = solver or newton_by_backend()
     return Recipe(
         periods=(
             Period("base", "calibrate"),
@@ -254,11 +254,13 @@ class Gtapcour(gtap6.Gtap6):
                             fixes, drops)  # fmt: skip
 
     def default_recipe(self) -> Recipe:
-        solver = None
-        if self.backend == "family":
-            from equilibria.templates.gtap6.recipe import newton_family_relative
+        from equilibria.templates.gtap6.recipe import (
+            newton_family_relative,
+            newton_relative,
+        )
 
-            solver = newton_family_relative()
+        family = self.backend == "family"
+        solver = newton_family_relative() if family else newton_relative()
         return gtapcour_path(steps=4, solver=solver)
 
 

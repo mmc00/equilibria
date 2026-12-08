@@ -153,3 +153,28 @@ def test_pyomo_default_unchanged() -> None:
     assert getattr(solve, "__qualname__", "").startswith("newton_relative")
     solve = Gtap6(backend="family").default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
+
+
+def test_default_recipe_solves_the_family_model() -> None:
+    """The quickstart's call: ``gtap6_path()`` with no solver picks the family
+    Newton for a family model (it used to hand it the Pyomo Newton, which
+    failed on ``.pyomo``), and lands on the Pyomo route's welfare."""
+    from equilibria.gtap6 import (
+        ClosureConfig,
+        Exercise,
+        gtap6_path,
+        load,
+        results,
+        shock,
+    )
+
+    data = load("gtap6_3x3")
+    closure = ClosureConfig.std()
+    ex = Exercise(
+        Gtap6(dataset=data, closure=closure, backend="family"),
+        gtap6_path(),
+        shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
+    )
+    ex.run()
+    ev = results(ex).summary["EV"]
+    assert ev["EU_28"] == pytest.approx(7352.3957, abs=1e-3)  # the quickstart's
