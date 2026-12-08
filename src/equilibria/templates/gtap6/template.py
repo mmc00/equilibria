@@ -405,13 +405,14 @@ class Gtap6(ModelTemplate):
         return build_family(model, tuple(periods), closure, CARRY, fixes, drops)
 
     def default_recipe(self) -> Recipe:
-        from equilibria.templates.gtap6.recipe import gtap6_path
+        from equilibria.templates.gtap6.recipe import (
+            gtap6_path,
+            newton_family_relative,
+            newton_relative,
+        )
 
-        solver = None
-        if self.backend == "family":
-            from equilibria.templates.gtap6.recipe import newton_family_relative
-
-            solver = newton_family_relative()
+        family = self.backend == "family"
+        solver = newton_family_relative() if family else newton_relative()
         return gtap6_path(steps=1 if self.divisia == "fisher" else 4, solver=solver)
 
 
