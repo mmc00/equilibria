@@ -1,0 +1,143 @@
+# MANAGE-WB: your own shock on Ghana
+
+The `manage` template is the World Bank's MANAGE-WB for Ghana on the GTAP 9 Data
+Base: 2014 calibrated, 2015 solved, one year at a time. Its baseline and five
+recorded shocks match GAMS in every cell ({doc}`manage_parity_matrix`).
+
+This guide covers:
+
+1. Loading the base.
+2. The baseline year and its results.
+3. Your own shock.
+4. Steps, and the sign check.
+5. Checking that the model replicates GAMS.
+
+Everything comes from one place, the door `equilibria.manage`
+({doc}`../api/manage`).
+
+## Prerequisites
+
+```bash
+pip install equilibria
+conda install -c conda-forge ipopt   # the solver MANAGE uses (the ipopt executable)
+```
+
+The base `gha_gtap9` ships inside the package: it is the baseline GDX of GAMS's
+run, and the calibration is read from it. The five recorded shock runs (Step 5)
+live in the repository's `data/manage/gha_gtap9_shocks/` folder, so Step 5's
+`replicate` needs a checkout of the repository.
+
+## Step 1: Load the base
+
+```python
+from equilibria.manage import load
+
+data = load("gha_gtap9")
+print("Activities:", len(data.sets["a"]))
+print("Commodities:", len(data.sets["i"]))
+# Activities: 61
+# Commodities: 60
+```
+
+`load` also takes a `GHA_BaU.gdx` file of a MANAGE baseline run, or a folder
+that holds one.
+
+## Step 2: The baseline year
+
+```python
+from equilibria.manage import Exercise, ManageTemplate, manage_one_year, results
+
+ex = Exercise(ManageTemplate(dataset=data), manage_one_year())
+ex.run()                       # 2014 calibrated, 2015 solved (about 12 s)
+print(results(ex).summary.round(4))
+#                         2014         2015   pct
+# variable cell
+# rgdpmp   rgdpmp   100000.0000  102178.2100  2.1782
+# pgdpmp   pgdpmp        1.0000       1.0116  1.1623
+# cpi      cpi           1.0000       1.0099  0.9915
+# rTotExp  rTotExp   27028.8842   29129.6878  7.7724
+# rtotimp  rtotimp   44165.5393   47089.6457  6.6208
+```
+
+The summary is real GDP (`rgdpmp`), the GDP deflator (`pgdpmp`), the consumer
+price index (`cpi`) and real total exports and imports (`rTotExp`, `rtotimp`),
+in GAMS's names and units (GDP = 1e5 in 2014). `results(ex).tables` has one
+table per variable, every cell, with the same three columns.
+
+The baseline closure is GAMS's task Baseline: real GDP is **fixed** in 2015 at
+its growth target (+2.18%). A shock does not move real GDP under this closure;
+it moves prices, the mix of output and trade.
+
+## Step 3: Your own shock
+
+A shock is a GAMS shock file written as data: each `Change` fixes its cells at
+`scale` times last year's level plus `add`. Ghana cuts every import tariff by
+20%:
+
+```python
+from equilibria.manage import Change, ClosureConfig, Shock, cells_over, manage_shock_year, shock
+
+cut = Shock("tariff_cut", (Change("tImp", cells_over("iImp"), scale=0.8),), steps=3)
+closure = ClosureConfig.baseline().holding(cut, data)
+ex = Exercise(
+    ManageTemplate(dataset=data, closure=closure),
+    manage_shock_year(steps=cut.steps),
+    shock=shock(cut, data, closure),
+)
+ex.run()
+print(results(ex).summary.round(4))
+#                         2014         2015     pct
+# variable cell
+# rgdpmp   rgdpmp   100000.0000  102178.2100    2.1782
+# pgdpmp   pgdpmp        1.0000       1.0446    4.4635
+# cpi      cpi           1.0000       1.0255    2.5469
+# rTotExp  rTotExp   27028.8842   62783.0311  132.2813
+# rtotimp  rtotimp   44165.5393   81323.0087   84.1323
+```
+
+`cells_over("iImp")` is one cell per member of the run's set `iImp` (every
+imported good); `cell(...)` names a single cell. `shock` checks the shock before
+anything is built: an unknown variable, a set with no members, or a cell the
+baseline leaves free is an error that names it.
+
+`holding` is the closure for this shock: a cell the shock fixes that the
+baseline leaves free must be held, as GAMS's `.fx` does. Tariffs are fixed in
+the baseline, so `holding` adds nothing here; `gov_spending`, which fixes the
+government's share of GDP, needs it.
+
+Trade responds strongly under this closure, in GAMS as well: with real GDP held
+at its target, GAMS's recorded `tariff_half` (tariffs halved) takes real exports
+from 29,130 to 105,425.
+
+## Step 4: Steps and the sign check
+
+`steps` applies the shock in equal steps, each solved from the last. Some shocks
+need more than one: from the baseline, IPOPT can reach a second root of the
+system where an output turns negative, a root GAMS's model does not exclude
+either. `results` checks every free quantity and price: if one changes sign from
+2014 to 2015, it logs a WARNING that names the cells and says to raise
+`Shock.steps`.
+
+The tariff cut above gives the same point in 1 step and in 3 (measured). In 2
+steps it reaches the other root, and `results` warns (83 cells change sign,
+`x('a-omf', 'c-omf')` 173.6 → -9295 first).
+
+## Step 5: Check that the model replicates GAMS
+
+```python
+from equilibria.manage import experiments, replicate
+
+print(experiments())
+# ('baseline', 'tariff_half', 'vat_up', 'oil_price', 'agri_labour', 'gov_spending')
+r = replicate("vat_up")
+print(r)
+print(r.over_tolerance())
+# ManageReplication('vat_up'; 2014: 162973/162973 cells; 2015: 165978/165978 cells)
+# []
+```
+
+`replicate` runs a recorded GAMS run through the door and compares every cell of
+both years with GAMS (`equilibria.compare` with the `manage` map: 1e-6 relative,
+1e-8 absolute floor). `over_tolerance()` lists the variables with a cell off the
+tolerance, and is empty when the run replicates. {doc}`manage_parity_matrix`
+has every recorded run.

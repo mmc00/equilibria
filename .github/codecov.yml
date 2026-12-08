@@ -59,7 +59,7 @@ component_management:
     name: templates/manage
     paths:
     - ^src/equilibria/templates/manage/
-    - ^src/equilibria/manage\.py
+    - ^src/equilibria/manage/
   - component_id: templates_horridge_simple
     name: templates/horridge_simple
     paths:
@@ -68,11 +68,13 @@ component_management:
     name: templates/gtap6
     paths:
     - ^src/equilibria/templates/gtap6/
+    - ^src/equilibria/gtap6/
   - component_id: templates_gtapcour
     name: templates/gtapcour
     paths:
     - ^src/equilibria/templates/gtapcour/
     - ^src/equilibria/blocks/competition/
+    - ^src/equilibria/gtapcour/
   - component_id: templates_simple_open
     name: templates/simple_open
     paths:

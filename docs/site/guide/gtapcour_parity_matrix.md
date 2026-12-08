@@ -1,0 +1,54 @@
+# GTAPCOUR parity matrix
+
+<!-- The table between the markers is generated: do not edit it by hand.
+     Regenerate: PYTHONPATH=src:. python scripts/gtapcour/parity_matrix.py -->
+
+Every recorded GEMPACK run of RunGTAP's GTAPCOUR on `gtapcour_28x3`, run through
+{py:func}`equilibria.gtapcour.replicate` on JAX and compared with GEMPACK cell by
+cell: all 252 variables of `sl4dump.har`, and every value of `updated.har`
+within 1e-5 relative. `(change)` and `(linear,change)` variables are compared
+but have no bound yet. The shocks: `endow`, `exptax` and `prod` (as in
+{doc}`gtap6_parity_matrix`), `ft` (the Morocco-EU free-trade area) and `ml`
+(multilateral liberalisation); the closures: the six of
+{doc}`gtapcour_quickstart`, Step 3.
+
+How to read a row: the worst cell is the largest gap between our result and
+GEMPACK's over the whole run; *within* means no cell of the run is past its
+bound.
+
+<!-- matrix:begin -->
+| Shock | Closure | Hermite nodes | Worst percent cell (points) | Worst updated value (relative, bound 1e-05) | Status | Minutes |
+|---|---|---|---|---|---|---|
+| endow | enfenr | 8 | 1.9e-05 `p_VIMS_L(mvt,MOR,ROW)` | 4.1e-06 `VTWR(0, 8, 2, 2)` | within | 0.23 |
+| endow | nefenr | 8 | 5.3e-06 `pfe(NatRes,for,MOR)` | 3.7e-06 `VIFM(21, 26, 1)` | within | 0.08 |
+| exptax | enfenr | 8 | 7.9e-06 `p_VXMD_L(wal,MOR,EU)` | 3.9e-06 `VIFM(21, 26, 1)` | within | 0.08 |
+| exptax | nefenr | 8 | 6.9e-06 `qfm(wal,wdp,MOR)` | 4.1e-06 `VIFM(8, 26, 2)` | within | 0.08 |
+| ft | enfenr | 8 | 3.0e-04 `qxs(sgp,EU,MOR)` | 4.3e-06 `VDFA(18, 23, 0)` | within | 0.08 |
+| ft | enfetr | 8 | 2.2e-03 `qxs(sgp,EU,MOR)` | 3.2e-06 `VDFA(18, 23, 0)` | within | 0.09 |
+| ft | nefenr | 8 | 1.1e-03 `qtmfsd(srv,sgp,EU,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
+| ft | nefetr | 8 | 1.6e-03 `p_VXMD_L(sgp,EU,MOR)` | 3.3e-06 `VTWR(0, 8, 2, 2)` | within | 0.09 |
+| ft | neuntr | 8 | 1.3e-03 `qxs(sgp,EU,MOR)` | 4.4e-06 `VIFM(17, 6, 2)` | within | 0.09 |
+| ml | enfenr | 8 | 1.3e-04 `p_VXMD_L(btp,MOR,ROW)` | 2.4e-06 `VST(0, 0)` | within | 0.09 |
+| ml | enfetr | 8 | 9.9e-05 `qxs(btp,MOR,ROW)` | 2.5e-06 `VST(0, 2)` | within | 0.08 |
+| ml | enuntr | 8 | 1.1e-04 `p_VXMD_L(mtp,MOR,ROW)` | 2.6e-06 `VST(0, 2)` | within | 0.09 |
+| ml | nefenr | 8 | 1.5e-04 `qtmfsd(srv,btp,MOR,ROW)` | 2.8e-06 `VST(0, 1)` | within | 0.09 |
+| ml | nefetr | 8 | 2.0e-04 `qtmfsd(srv,btp,MOR,ROW)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
+| ml | neuntr | 8 | 1.9e-04 `qxs(btp,MOR,ROW)` | 2.8e-06 `VXMD(4, 2, 0)` | within | 0.09 |
+| prod | enfenr | 8 | 8.9e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(22, 13, 1)` | within | 0.08 |
+| prod | nefenr | 8 | 8.0e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(9, 20, 1)` | within | 0.08 |
+
+A percent cell is judged as a level: within 1e-05 of `1 + x/100`, or within 0.0001 points below -90 %.
+<!-- matrix:end -->
+
+## Documented choices
+
+- **The five FTA runs compare with RunGTAP's own program at Gragg 40-80-120**:
+  at 20-40-60 GEMPACK's own step error is 5.4e-3 points on
+  `qxs(sgp,EU,MOR)`.
+- **On Pyomo** (the default backend) the FTA runs walk 8 and 16 steps, and one
+  cell, `qiw(sgp,MOR)`, is held to 1.5e-3 points: our step error there. On JAX
+  (this table) they walk 16 and 32 steps and pass with no exception.
+
+The tests that enforce this table: `tests/templates/gtapcour/test_gtapcour_parity.py`
+and `tests/family/test_gtapcour_gempack_parity.py` (three runs in CI, the rest
+marked `slow`).

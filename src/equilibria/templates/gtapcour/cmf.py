@@ -25,7 +25,7 @@ from typing import Literal
 
 from equilibria.babel.gempack.cmf import Cell, Shocks, read_cmf, tablo_domains
 from equilibria.sources import iter_sources, reference
-from equilibria.templates.gtapcour.data import GtapcourData, load_gtapcour
+from equilibria.templates.gtapcour.data import BUNDLED_DIR, GtapcourData, load_gtapcour
 
 Closure = Literal["enfenr", "enfetr", "enuntr", "nefenr", "nefetr", "neuntr"]
 CLOSURES: tuple[Closure, ...] = ("enfenr", "enfetr", "enuntr", "nefenr", "nefetr",
@@ -60,8 +60,14 @@ def model_folder() -> Path:
     return found[0]
 
 
+def tablo() -> Path:
+    """``gtapcour.tab``: the wheel's copy, else the repository's model folder."""
+    bundled = BUNDLED_DIR / "gtapcour.tab"
+    return bundled if bundled.is_file() else model_folder() / "gtapcour.tab"
+
+
 def domains() -> dict[str, tuple[str, ...]]:
-    return tablo_domains(model_folder() / "gtapcour.tab")
+    return tablo_domains(tablo())
 
 
 def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
@@ -76,6 +82,14 @@ def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
     cells.update(("aoall", (j, r)) for j in data.noli_sect for r in reg)
     for v in ("oscale", "mkupslack", "entryslack" if closure[:2] == "en" else "firms"):
         cells.update((v, (i, r)) for i in olig for r in reg)
+    if closure[2:4] != "fe" and (
+        UNEMP_REGION not in reg or UNEMP_ENDOWMENT not in endw
+    ):
+        raise ValueError(
+            f"gtapcour: the {closure} closure fixes the real wage of "
+            f"{UNEMP_ENDOWMENT} in {UNEMP_REGION}; {data.base.dataset} has "
+            f"endowments {endw} and regions {reg}"
+        )
     if closure[2:4] == "fe":
         cells.update(("qo", (e, r)) for e in endw for r in reg)
     else:
@@ -109,7 +123,11 @@ def read_cmf_run(path: Path, data: GtapcourData) -> GtapcourRun:
 
 def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
     run = read_cmf(path, data.sets(), domains())
+    sets = data.sets()
+    has_unemp = UNEMP_REGION in sets["REG"] and UNEMP_ENDOWMENT in sets["ENDW_COMM"]
     for closure in CLOSURES:
+        if closure[2:4] == "un" and not has_unemp:
+            continue  # its cell is not in this base (expected_cells raises)
         if run.exogenous == expected_cells(closure, data):
             break
     else:

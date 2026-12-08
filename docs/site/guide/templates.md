@@ -12,8 +12,8 @@ implementation.
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
-| `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions |
-| `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception) |
+| `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions; see the [GTAP 6.2 parity matrix](gtap6_parity_matrix.md) |
+| `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception); see the [GTAPCOUR parity matrix](gtapcour_parity_matrix.md) |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
 ## GTAP Standard 7 (`gtap`)
@@ -40,25 +40,25 @@ later change.
 
 <!-- fragmento -->
 ```python
-from equilibria.core.exercise import Exercise
-from equilibria.templates.manage.recipe import manage_one_year
-from equilibria.templates.manage.shocks import shock_exercise
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.manage import Exercise, ManageTemplate, load, manage_one_year, replicate, results
 
-ex = Exercise(ManageTemplate(), manage_one_year())
-ex.run()                       # 2014 calibrated, 2015 solved
-ex.model.var_names()           # the variables; .values(name, "2015") reads one
+data = load("gha_gtap9")
+ex = Exercise(ManageTemplate(dataset=data), manage_one_year())
+ex.run()                                # 2014 calibrated, 2015 solved
+results(ex)                             # macro summary; .tables[var] for every variable
 
-ex = shock_exercise("vat_up")  # a shock file of data/manage/gha_gtap9_shocks
-ex.run()
+replicate("vat_up").over_tolerance()    # [] = replicates GAMS
 ```
+
+Your own shock, the closure that holds what it fixes, and the steps: the
+{doc}`MANAGE quickstart <manage_quickstart>`. Every recorded run against GAMS:
+{doc}`manage_parity_matrix`.
 
 MANAGE runs on Pyomo and IPOPT today; there is no JAX backend yet (the port is
 step 4 of MAR-258). Two shocks, `tariff_half` and `oil_price`, need three IPOPT
 steps (the shock applied in thirds) because one solve from the baseline does not
 converge or reaches a negative root; GAMS reaches the same point in one solve
 because it divides each row by its lagged level (its row scaling).
-It has no public door yet: ADR-0012 asks for a closure class, and MANAGE's door comes with MAR-269.
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 
@@ -149,14 +149,22 @@ EU_28) and the shock come from each run's GEMSIM command file. The datasets
 with GEMSIM runs are `gtap6_3x3`, `gtap6_10x7` and `gtap6_20x41` (5 shocks x 2
 closures each).
 
+Use it through its door, `equilibria.gtap6` (step by step in the
+{doc}`GTAP 6.2 quickstart <gtap6_quickstart>`):
+
 <!-- fragmento -->
 ```python
-from equilibria.templates.gtap6.data import load_gtap6
-from equilibria.templates.gtap6.parity import compare_run, richardson_run
+from equilibria.gtap6 import ClosureConfig, Exercise, Gtap6, gtap6_path, load, replicate, results, shock
 
-ours, values = richardson_run("gtap6_3x3", "tariff_std")  # K = 2 and 4 steps
-gaps = compare_run(ours, load_gtap6("gtap6_3x3"), "gtap6_3x3", "tariff_std", values=values)
-gaps.over_tolerance()  # [] when every cell is within the tolerance
+data, closure = load("gtap6_3x3"), ClosureConfig.std()
+ex = Exercise(
+    Gtap6(dataset=data, closure=closure),
+    gtap6_path(),
+    shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
+)
+ex.run()
+results(ex)                                          # GEMSIM's names; Richardson by default
+replicate("gtap6_3x3", "tariff_std").over_tolerance()  # [] when every cell matches GEMSIM
 ```
 
 Three of GTAP's rows are Divisia indices with no levels form (the numeraire
@@ -179,7 +187,7 @@ model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell, and all 10
 `slow`; `specs/templates/gtap6/changes/archive/2026-12-04-gtap6-jax/`).
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
-GTAP 6.2 has no public door yet (ADR-0012): it has no closure class.
+The run-by-run evidence is the {doc}`GTAP 6.2 parity matrix <gtap6_parity_matrix>`.
 
 ## GTAPCOUR (`gtapcour`)
 
@@ -192,15 +200,22 @@ the oligopoly cells, plus the shared `Cournot` block
 tax ratio. The six closures and the shocks of the 17 recorded runs come from
 each run's Command file.
 
+Use it through its door, `equilibria.gtapcour` (step by step in the
+{doc}`GTAPCOUR quickstart <gtapcour_quickstart>`):
+
 <!-- fragmento -->
 ```python
-from equilibria.templates.gtapcour.data import load_gtapcour
-from equilibria.templates.gtapcour.parity import compare_run, richardson_run
+from equilibria.gtapcour import ClosureConfig, Exercise, Gtapcour, gtapcour_path, load, replicate, results, shock
 
-ours, values, ends = richardson_run("gtapcour_28x3", "endow_enfenr")  # K = 4 and 8
-gaps = compare_run(ours, load_gtapcour("gtapcour_28x3"), "gtapcour_28x3",
-                   "endow_enfenr", values, ends)
-gaps.over_tolerance()  # [] when every cell is within the tolerance
+data, closure = load("gtapcour_28x3"), ClosureConfig.enfenr()
+ex = Exercise(
+    Gtapcour(dataset=data, closure=closure),
+    gtapcour_path(),
+    shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
+)
+ex.run()
+results(ex)                                                # GEMPACK's names; Richardson by default
+replicate("gtapcour_28x3", "endow_enfenr").over_tolerance()  # [] when every cell matches GEMPACK
 ```
 
 The shock is walked as in gtap6, with one difference: it moves by equal
@@ -230,4 +245,4 @@ A 28x3 run takes 0.09 to 0.30 minutes. On a larger private database the run
 takes 3.0 minutes and 2.6 GB, where the earlier 32/64 walk took 29.9 minutes
 and GEMPACK's reference run 139 minutes
 (`specs/templates/gtapcour/changes/archive/2026-12-08-gtapcour-hermite-path/`).
-GTAPCOUR has no public door yet (ADR-0012).
+The run-by-run evidence is the {doc}`GTAPCOUR parity matrix <gtapcour_parity_matrix>`.
