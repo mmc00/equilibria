@@ -147,3 +147,28 @@ def test_pyomo_default_unchanged() -> None:
     assert getattr(solve, "__qualname__", "").startswith("newton_relative")
     solve = Gtapcour(backend="family").default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
+
+
+def test_default_recipe_solves_the_family_model() -> None:
+    """The quickstart's call: ``gtapcour_path()`` with no solver picks the
+    family Newton for a family model (it used to hand it the Pyomo Newton,
+    which failed on ``.pyomo``), and lands on the quickstart's welfare."""
+    from equilibria.gtapcour import (
+        ClosureConfig,
+        Gtapcour,
+        gtapcour_path,
+        load,
+        results,
+        shock,
+    )
+
+    data = load("gtapcour_28x3")
+    closure = ClosureConfig.enfenr()
+    ex = Exercise(
+        Gtapcour(dataset=data, closure=closure, backend="family"),
+        gtapcour_path(),
+        shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
+    )
+    ex.run()
+    ev = results(ex).summary["EV"]
+    assert ev["MOR"] == pytest.approx(30.0277, abs=1e-3)  # the quickstart's
