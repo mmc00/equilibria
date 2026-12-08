@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from equilibria.core.recipe import StepContext
-from equilibria.templates.gtap6.blocks import carry_values
+from equilibria.templates.gtap6.blocks import CARRY, carry_values
 
 
 def path_periods(ctx: StepContext) -> tuple[str, list[str]]:
@@ -51,6 +51,40 @@ def apply_shock_path(ctx: StepContext) -> None:
         m.fix(name, key, period, level)
 
 
+# extrapolation weights from the 1, 2 or 3 path periods before a step
+_EXTRAPOLATE: dict[int, tuple[float, ...]] = {1: (1.0,), 2: (2.0, -1.0),
+                                              3: (3.0, -3.0, 1.0)}  # fmt: skip
+
+
+def extrapolate_from_priors(ctx: StepContext) -> None:
+    """Start ``ctx.period`` from the polynomial through the path periods before
+    it (the start period, then the steps): ``2 x1 - x2`` from two,
+    ``3 x1 - 3 x2 + x3`` from three or more (``x1`` the prior). Exogenous cells
+    and the Divisia carry (``CARRY``, written by ``divisia_carry``) keep theirs;
+    the first step keeps the prior's levels (``seed_from_prior``). Run it after
+    ``seed_from_prior`` (change gtapcour-hermite-path: a node starts 2 or 3
+    Newton iterations from its solution)."""
+    m, period = ctx.model, ctx.period.name
+    start, names = path_periods(ctx)
+    path = [start, *names]
+    priors = path[: path.index(period)][::-1][:3]
+    if len(priors) < 2:
+        return
+    weights = _EXTRAPOLATE[len(priors)]
+    exo: dict[str, set] = {}
+    for name, index in m.exogenous():
+        exo.setdefault(name, set()).add(index)
+    for name in m.var_names():
+        if name in CARRY:
+            continue
+        rows = [m.values(name, p) for p in priors]
+        fixed = exo.get(name, set())
+        m.set_values(name, period, {
+            k: sum(w * r[k] for w, r in zip(weights, rows, strict=True))
+            for k in rows[0] if k not in fixed
+        })  # fmt: skip
+
+
 def divisia_carry(ctx: StepContext) -> None:
     """Write the prior period's levels and Divisia weights into the carry
     cells of ``ctx.period`` (``DivisiaRows``). In a Fisher recipe (one shock
@@ -77,5 +111,5 @@ def solved(ctx: StepContext) -> None:
         raise RuntimeError(f"period {ctx.period.name}: the solve gave {ctx.status!r}")
 
 
-__all__ = ["apply_shock_path", "divisia_carry", "solved"]
+__all__ = ["apply_shock_path", "divisia_carry", "extrapolate_from_priors", "solved"]
 _ = Any

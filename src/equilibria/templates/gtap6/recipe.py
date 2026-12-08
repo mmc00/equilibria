@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pyomo.environ as pyo
@@ -253,7 +253,10 @@ def record_size(res: Any, leaves: dict[str, np.ndarray]) -> float:
 
 
 def newton_family_relative(
-    reltol: float = 1e-10, maxit: int = 50, linsolve: str | None = None
+    reltol: float = 1e-10,
+    maxit: int = 50,
+    linsolve: str | None = None,
+    sizes: Literal["start", "first"] = "start",
 ) -> Callable[[Any], str]:
     """``newton_relative`` on the family backend: ``newton_tr`` on the active
     period's rows of a ``GenericFamilyPeriodModel`` (``newton_family``'s
@@ -263,7 +266,12 @@ def newton_family_relative(
     (``linsolve`` overrides), else scipy's direct LU. Each call appends
     ``{"period", "nit", "nfact", "rel", "abs", "seconds", "linsolve", "n",
     "analysed"}`` to ``solve.stats`` (``analysed``: MUMPS analysed the pattern in
-    this call; it keeps that analysis for the later periods of the solver). Returns ``"optimal"`` or ``"newton: ..."``."""
+    this call; it keeps that analysis for the later periods of the solver).
+    ``sizes="first"`` keeps the row sizes of the first call for every later
+    call: a start extrapolated along a path moves a row whose terms are 0 at
+    the seed (a Divisia row's logs) to sizes near 1e-9, which would turn
+    rounding noise into a relative residual over ``reltol`` (change
+    gtapcour-hermite-path). Returns ``"optimal"`` or ``"newton: ..."``."""
     import time
 
     stats: list[dict[str, Any]] = []
@@ -271,6 +279,9 @@ def newton_family_relative(
     # MUMPS's analysis of the first period, reused by every later period of the
     # same pattern (``newton_tr(mumps_keep=)``, as the GTAP 7 family route)
     keep: dict[str, Any] = {}
+    if sizes not in ("start", "first"):
+        raise ValueError(f"sizes={sizes!r}: expected 'start' or 'first'")
+    kept: list[np.ndarray] = []
 
     def solve(model: Any) -> str:
         from equilibria.solver.newton_family import _active_period
@@ -287,11 +298,12 @@ def newton_family_relative(
         for name, (slots, at) in ps.cols.items():
             lb[slots] = model.mp.vars[name].lb[at]
             ub[slots] = model.mp.vars[name].ub[at]
-        leaves = _leaf_values(model, period)
-        sizes = np.array([record_size(res, leaves)
-                          for recs in model.backend.records.values()
-                          for _, res in recs])  # fmt: skip
-        scale = sizes[rows]
+        if sizes == "start" or not kept:
+            leaves = _leaf_values(model, period)
+            kept[:] = [np.array([record_size(res, leaves)
+                                 for recs in model.backend.records.values()
+                                 for _, res in recs])]  # fmt: skip
+        scale = kept[0][rows].copy()
         scale[~(scale > ZERO_ROW)] = 1.0
 
         def F(x: np.ndarray) -> np.ndarray:
