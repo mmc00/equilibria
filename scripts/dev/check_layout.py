@@ -29,6 +29,7 @@ ROOT_FILES = frozenset(
         "README.md",
         "CHANGELOG.md",
         "CONTRIBUTING.md",
+        "CODE_OF_CONDUCT.md",
         # The guide for coding agents; CLAUDE.md only points Claude Code to it.
         "AGENTS.md",
         "CLAUDE.md",
@@ -147,6 +148,7 @@ ALLOWED_EXACT: set[str] = {
     "CLAUDE.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
     "Makefile",
     "NOTICE",
     "README.md",
