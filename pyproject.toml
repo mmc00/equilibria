@@ -1,7 +1,7 @@
 # pyproject.toml - equilibria: CGE modeling framework
 [project]
 name = "equilibria"
-version = "0.6.4"
+version = "0.7.0"
 description = "A modern Python framework for Computable General Equilibrium (CGE) modeling with modular equation blocks, universal data I/O, and auto-calibration."
 authors = [
     { name = "Marlon Molina", email = "dracomarmol@gmail.com" }
@@ -138,6 +138,17 @@ packages = ["src/equilibria"]
 "data/gtap7/nus333/sets.har" = "equilibria/_bundled/gtap/nus333/sets.har"
 "data/gtap7/nus333/default.prm" = "equilibria/_bundled/gtap/nus333/default.prm"
 "data/gtap7/nus333/baserate.har" = "equilibria/_bundled/gtap/nus333/baserate.har"
+"data/gtap6/gtap6_3x3/basedata.har" = "equilibria/_bundled/gtap6/gtap6_3x3/basedata.har"
+"data/gtap6/gtap6_3x3/baserate.har" = "equilibria/_bundled/gtap6/gtap6_3x3/baserate.har"
+"data/gtap6/gtap6_3x3/sets.har" = "equilibria/_bundled/gtap6/gtap6_3x3/sets.har"
+"data/gtap6/gtap6_3x3/default.prm" = "equilibria/_bundled/gtap6/gtap6_3x3/default.prm"
+"data/gtap6/gempack_purdue62/gtap.tab" = "equilibria/_bundled/gtap6/gtap.tab"
+"data/gtapcour/gtapcour_28x3/basedata.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/basedata.har"
+"data/gtapcour/gtapcour_28x3/baserate.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/baserate.har"
+"data/gtapcour/gtapcour_28x3/sets.har" = "equilibria/_bundled/gtapcour/gtapcour_28x3/sets.har"
+"data/gtapcour/gtapcour_28x3/default.prm" = "equilibria/_bundled/gtapcour/gtapcour_28x3/default.prm"
+"data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab" = "equilibria/_bundled/gtapcour/gtapcour.tab"
+"data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9/GHA_BaU.gdx"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -153,6 +164,17 @@ include = [
     "/data/gtap7/nus333/sets.har",
     "/data/gtap7/nus333/default.prm",
     "/data/gtap7/nus333/baserate.har",
+    "/data/gtap6/gtap6_3x3/basedata.har",
+    "/data/gtap6/gtap6_3x3/baserate.har",
+    "/data/gtap6/gtap6_3x3/sets.har",
+    "/data/gtap6/gtap6_3x3/default.prm",
+    "/data/gtap6/gempack_purdue62/gtap.tab",
+    "/data/gtapcour/gtapcour_28x3/basedata.har",
+    "/data/gtapcour/gtapcour_28x3/baserate.har",
+    "/data/gtapcour/gtapcour_28x3/sets.har",
+    "/data/gtapcour/gtapcour_28x3/default.prm",
+    "/data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab",
+    "/data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx",
 ]
 
 # ============================================================================

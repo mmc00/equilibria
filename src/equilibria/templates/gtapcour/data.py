@@ -9,15 +9,21 @@ GTAPCOUR (RunGTAP 3.75 IRTSPROF) reads gtap6's headers and three more:
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 
 from equilibria.babel.har.reader import read_har
-from equilibria.templates.gtap6.data import Gtap6Data, data_folder, load_gtap6
+from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, resolve_source
 
 DATASETS: tuple[str, ...] = ("gtapcour_28x3",)
+# Shipped in the wheel under _bundled/gtapcour (pyproject force-include): the
+# base files of these datasets and gtapcour.tab. In a checkout, data/ holds them.
+BUNDLED: tuple[str, ...] = ("gtapcour_28x3",)
+BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "gtapcour"
 
 
 @dataclass(frozen=True)
@@ -49,9 +55,21 @@ class GtapcourData:
         return {**self.base.sets(), "OLIG_COMM": self.olig, "NOLI_SECT": self.noli_sect}
 
 
-def load_gtapcour(dataset: str | Path = "gtapcour_28x3") -> GtapcourData:
-    folder = data_folder(dataset)
-    base = load_gtap6(dataset)
+def load_gtapcour(source: str | os.PathLike = "gtapcour_28x3") -> GtapcourData:
+    """A GTAPCOUR base: gtap6's files plus the Cournot headers of ``source`` (a
+    bundled base, a ``data/`` dataset or a folder, ``resolve_source``). A
+    missing file is a ``FileNotFoundError`` that names the folder and the file.
+    Cached by the resolved folder: edit a copy (``dataclasses.replace``)."""
+    folder = resolve_source(
+        source, bundled=BUNDLED, bundled_dir=BUNDLED_DIR, model="GTAPCOUR"
+    )
+    return _load(folder.resolve())
+
+
+@cache
+def _load(folder: Path) -> GtapcourData:
+    dataset = folder.name
+    base = load_gtap6(folder)
     prm = read_har(
         folder / "default.prm", select_headers=["OLIG", "ESBD", "ESBM", "ESBT"]
     )

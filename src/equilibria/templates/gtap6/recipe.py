@@ -195,6 +195,24 @@ def newton_relative(
     return solve
 
 
+def newton_by_backend() -> Callable[[Any], str]:
+    """The recipes' default solver: ``newton_family_relative`` for a family
+    period model, ``newton_relative`` for a Pyomo one, each built on first
+    use. A family model's ``backend`` is its recording, not the string
+    ``"family"``, so the class decides."""
+    from equilibria.family.periods import FamilyPeriodModel
+
+    solvers: dict[bool, Callable[[Any], str]] = {}
+
+    def solve(period_model: Any) -> str:
+        family = isinstance(period_model, FamilyPeriodModel)
+        if family not in solvers:
+            solvers[family] = newton_family_relative() if family else newton_relative()
+        return solvers[family](period_model)
+
+    return solve
+
+
 def _leaf_values(model: Any, period: str) -> dict[str, np.ndarray]:
     """Every variable's and mutable parameter's cells in ``period``, flat in
     the recorder's index order."""
@@ -330,11 +348,12 @@ def gtap6_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
     ``step_1 ... step_K`` each solve the shock at ``k/K`` of its log size
     from the previous period, the Divisia rows chained (design Decision 1).
     Every solved period must converge. The default solver is
-    ``newton_relative`` (IPOPT ran 41 min on one 20x41 step without
-    finishing); ``ipopt_relative`` stays for comparison."""
+    ``newton_by_backend``: ``newton_relative`` on Pyomo (IPOPT ran 41 min on
+    one 20x41 step without finishing), ``newton_family_relative`` on the
+    family backend; ``ipopt_relative`` stays for comparison."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
-    solve = solver or newton_relative()
+    solve = solver or newton_by_backend()
     return Recipe(
         periods=(
             Period("base", "calibrate"),

@@ -52,13 +52,14 @@ templates = [
 ]
 "templates/manage" = [
   "src/equilibria/templates/manage/",
-  "src/equilibria/manage.py",
+  "src/equilibria/manage/",
 ]
 "templates/horridge_simple" = ["src/equilibria/templates/horridge_simple/"]
-"templates/gtap6" = ["src/equilibria/templates/gtap6/"]
+"templates/gtap6" = ["src/equilibria/templates/gtap6/", "src/equilibria/gtap6/"]
 "templates/gtapcour" = [
   "src/equilibria/templates/gtapcour/",
   "src/equilibria/blocks/competition/",
+  "src/equilibria/gtapcour/",
 ]
 "templates/simple_open" = [
   "src/equilibria/templates/simple_open",
@@ -110,11 +111,26 @@ parity = [
   "docs/site/api/templates_pep_pyomo.md",
   "docs/notes/pep/pep_*.md",
 ]
-"templates/manage" = ["docs/site/guide/templates.md"]
+"templates/manage" = [
+  "docs/site/guide/templates.md",
+  "docs/site/guide/manage_quickstart.md",
+  "docs/site/guide/manage_parity_matrix.md",
+  "docs/site/api/manage.md",
+]
 "templates/simple_open" = ["docs/site/guide/templates.md"]
 "templates/horridge_simple" = ["docs/site/guide/templates.md"]
-"templates/gtap6" = ["docs/site/guide/templates.md"]
-"templates/gtapcour" = ["docs/site/guide/templates.md"]
+"templates/gtap6" = [
+  "docs/site/guide/templates.md",
+  "docs/site/guide/gtap6_quickstart.md",
+  "docs/site/guide/gtap6_parity_matrix.md",
+  "docs/site/api/gtap6.md",
+]
+"templates/gtapcour" = [
+  "docs/site/guide/templates.md",
+  "docs/site/guide/gtapcour_quickstart.md",
+  "docs/site/guide/gtapcour_parity_matrix.md",
+  "docs/site/api/gtapcour.md",
+]
 templates = ["docs/site/guide/templates.md", "docs/notes/guides/simulations_api.md"]
 blocks = [
   "docs/site/api/blocks.md",

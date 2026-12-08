@@ -97,3 +97,70 @@ def test_viws_identity_in_the_data(
     assert int((np.abs(rel) > 1e-5).sum()) == broken
     assert TOL_VALUES == 1e-5
     assert int(value_identity_cells(d).sum()) == broken
+
+
+_BASE_FILES = ("basedata.har", "baserate.har", "sets.har", "default.prm")
+
+
+def _copy_base(dataset: str, folder):  # noqa: ANN001, ANN202
+    import shutil
+
+    from equilibria.sources import dataset_dir
+
+    for f in _BASE_FILES:
+        shutil.copy(dataset_dir(dataset) / f, folder / f)
+    return folder
+
+
+def test_load_from_a_folder_equals_load_by_name(tmp_path) -> None:  # noqa: ANN001
+    a, b = load_gtap6("gtap6_3x3"), load_gtap6(_copy_base("gtap6_3x3", tmp_path))
+    assert a.reg == b.reg and a.trad == b.trad and a.endw == b.endw
+    assert np.array_equal(a.vdfm, b.vdfm) and np.array_equal(a.esubm, b.esubm)
+    assert b.folder == tmp_path and b.dataset == tmp_path.name
+
+
+def test_missing_file_names_folder_and_file(tmp_path) -> None:  # noqa: ANN001
+    with pytest.raises(FileNotFoundError, match=r"has no basedata\.har"):
+        load_gtap6(tmp_path)
+
+
+def test_unknown_source_names_the_three_places() -> None:
+    with pytest.raises(FileNotFoundError, match="not a bundled base"):
+        load_gtap6("no_such_gtap6_base")
+
+
+def test_template_from_a_folder_builds_the_same_model(tmp_path) -> None:  # noqa: ANN001
+    from equilibria.templates.gtap6.template import Gtap6, count_free_and_rows
+
+    folder = _copy_base("gtap6_3x3", tmp_path)
+    by_name = count_free_and_rows(Gtap6(dataset="gtap6_3x3").period_model())
+    assert count_free_and_rows(Gtap6(dataset=folder).period_model()) == by_name
+    assert (
+        count_free_and_rows(Gtap6(dataset=load_gtap6(folder)).period_model()) == by_name
+    )
+
+
+def test_edited_data_is_an_error_not_a_silent_reload() -> None:
+    """The template reads its base from the folder: a Gtap6Data edited in memory
+    would be replaced by the files, so it is an error."""
+    import dataclasses
+
+    from equilibria.templates.gtap6.template import Gtap6
+
+    d = load_gtap6("gtap6_3x3")
+    assert Gtap6(dataset=d).data() is d  # the loaded object itself is fine
+    with pytest.raises(ValueError, match="folder"):
+        Gtap6(dataset=dataclasses.replace(d, esubm=d.esubm * 2))
+
+
+def test_a_relative_folder_is_cached_by_its_resolved_path(
+    tmp_path, monkeypatch
+) -> None:  # noqa: ANN001
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir(), b.mkdir()
+    _copy_base("gtap6_3x3", a / "base" if (a / "base").mkdir() is None else a)
+    _copy_base("gtap6_10x7", b / "base" if (b / "base").mkdir() is None else b)
+    monkeypatch.chdir(a)
+    first = load_gtap6("base")
+    monkeypatch.chdir(b)
+    assert load_gtap6("base").reg != first.reg  # not the other folder's cache

@@ -11,6 +11,7 @@ float64 at once (the HAR files are float32).
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -18,9 +19,14 @@ from pathlib import Path
 import numpy as np
 
 from equilibria.babel.har.reader import read_har
-from equilibria.sources import dataset_dir, iter_sources
+from equilibria.sources import dataset_dir, has_dataset, iter_sources
 
 DATASETS: tuple[str, ...] = ("gtap6_3x3", "gtap6_10x7", "gtap6_20x41")
+# Shipped in the wheel under _bundled/gtap6 (pyproject force-include): the
+# base files of these datasets and gtap.tab. In a checkout, data/ holds them.
+BUNDLED: tuple[str, ...] = ("gtap6_3x3",)
+BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "gtap6"
+BASE_FILES: tuple[str, ...] = ("basedata.har", "sets.har", "default.prm")
 # the value coefficients of gtap.tab: attribute -> basedata.har header
 VALUES: dict[str, str] = {
     "save": "SAVE", "vdga": "VDGA", "vdgm": "VDGM", "viga": "VIGA",
@@ -84,6 +90,7 @@ class Gtap6Data:
     rorflex: np.ndarray
     esubm: np.ndarray
     rordelta: int
+    folder: Path | None = None  # where the base was read
 
     @property
     def nmrg(self) -> tuple[str, ...]:
@@ -134,7 +141,33 @@ def model_folder() -> Path:
 
 
 def tablo() -> Path:
-    return model_folder() / "gtap.tab"
+    """``gtap.tab``: the wheel's copy, else the repository's model folder."""
+    bundled = BUNDLED_DIR / "gtap.tab"
+    return bundled if bundled.is_file() else model_folder() / "gtap.tab"
+
+
+def resolve_source(
+    source: str | os.PathLike,
+    *,
+    bundled: tuple[str, ...] = BUNDLED,
+    bundled_dir: Path = BUNDLED_DIR,
+    model: str = "GTAP 6",
+) -> Path:
+    """The folder of a base, looked up in this order: a base shipped in the
+    package (``bundled`` under ``bundled_dir``), a dataset of the repository
+    ``data/`` folder, and an existing folder (gtapcour passes its own)."""
+    name = os.fspath(source)
+    if os.sep not in name:
+        named = _named_source(name, bundled, bundled_dir)
+        if named is not None:
+            return named
+    if Path(name).is_dir():
+        return Path(name)
+    raise FileNotFoundError(
+        f"{model} source {name!r} not found: it is not a bundled base "
+        f"({', '.join(bundled)}), not a dataset of the repository data/ folder, "
+        f"and not an existing folder"
+    )
 
 
 def _names(header: object) -> tuple[str, ...]:
@@ -142,19 +175,33 @@ def _names(header: object) -> tuple[str, ...]:
 
 
 @cache
-def data_folder(dataset: str | Path) -> Path:
-    """A dataset's folder: a name goes through ``equilibria.sources``, a
-    ``Path`` is the folder itself (private data outside ``data/``)."""
-    if isinstance(dataset, str):
-        return dataset_dir(dataset)
-    if not dataset.is_dir():
-        raise FileNotFoundError(f"no data folder {dataset}")
-    return dataset
+def _named_source(
+    name: str, bundled: tuple[str, ...], bundled_dir: Path
+) -> Path | None:
+    """The folder of a bundled base or a ``data/`` dataset (cached: looking a
+    dataset up reads every ``source.yaml``)."""
+    folder = bundled_dir / name
+    if name in bundled and folder.is_dir():
+        return folder
+    return dataset_dir(name) if has_dataset(name) else None
 
 
-def load_gtap6(dataset: str | Path) -> Gtap6Data:
-    folder = data_folder(dataset)
-    dataset = str(dataset)
+def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
+    """A GTAP 6 base: ``basedata.har``, ``sets.har`` and ``default.prm`` of
+    ``source`` (a bundled base, a ``data/`` dataset or a folder,
+    ``resolve_source``). A missing file is a ``FileNotFoundError`` that names
+    the folder and the file."""
+    folder = resolve_source(source)
+    for name in BASE_FILES:
+        if not (folder / name).is_file():
+            raise FileNotFoundError(f"{folder} has no {name} (needed to load GTAP 6)")
+    # cached by the resolved folder: a relative path read after a chdir is
+    # another base; the object is shared, so edit a copy (dataclasses.replace)
+    return _load(folder.resolve(), folder.name)
+
+
+@cache
+def _load(folder: Path, dataset: str) -> Gtap6Data:
     sets = read_har(
         folder / "sets.har", select_headers=["H1", "H2", "MARG", "H9", "H6"]
     )
@@ -178,7 +225,7 @@ def load_gtap6(dataset: str | Path) -> Gtap6Data:
     slug = np.asarray(prm["SLUG"].array).ravel().astype(int)
     out = Gtap6Data(
         dataset=dataset, reg=reg, trad=trad, marg=marg, cgds=cgds, endw=endw,
-        slug=slug, rordelta=rordelta, **values, **params,
+        slug=slug, rordelta=rordelta, folder=folder, **values, **params,
     )  # fmt: skip
     if len(out.endwc) != 1:
         raise ValueError(f"{dataset}: no endowment named {CAPITAL!r} in {endw}")
