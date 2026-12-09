@@ -29,7 +29,11 @@ from equilibria.core.steps import freeze_other_periods, seed_from_prior
 from equilibria.model import Model
 from equilibria.templates.gtap6 import template as gtap6
 from equilibria.templates.gtap6.recipe import newton_by_backend
-from equilibria.templates.gtap6.steps import divisia_carry, solved
+from equilibria.templates.gtap6.steps import (
+    divisia_carry,
+    extrapolate_from_priors,
+    solved,
+)
 from equilibria.templates.gtapcour.blocks import (
     PerceivedElasticity,
     SupplyPrices,
@@ -37,7 +41,13 @@ from equilibria.templates.gtapcour.blocks import (
 )
 from equilibria.templates.gtapcour.calibration import calibrate
 from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
-from equilibria.templates.gtapcour.cmf import Closure, expected_cells, load_run
+from equilibria.templates.gtapcour.cmf import (
+    Cell,
+    Closure,
+    GtapcourRun,
+    closure_cells,
+    load_run,
+)
 from equilibria.templates.gtapcour.data import GtapcourData, load_gtapcour
 from equilibria.templates.gtapcour.steps import apply_shock_levels
 
@@ -104,9 +114,13 @@ def apply_shock(ctx: Any) -> None:
     apply_shock_levels(ctx)
 
 
-def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
+def gtapcour_path(
+    steps: int = 4, solver: Solver | None = None, extrapolate: bool = False
+) -> Recipe:
     """gtap6's path recipe (``gtap6_path``) with GTAPCOUR's shock step:
-    the guard, then the shock in equal amounts of its level per step."""
+    the guard, then the shock in equal amounts of its level per step.
+    ``extrapolate`` starts each step from the steps before it
+    (``extrapolate_from_priors``; the Hermite path)."""
     if steps < 1:
         raise ValueError("steps must be at least 1")
     solve = solver or newton_by_backend()
@@ -127,6 +141,7 @@ def gtapcour_path(steps: int = 4, solver: Solver | None = None) -> Recipe:
                 before=(
                     freeze_other_periods,
                     seed_from_prior,
+                    *((extrapolate_from_priors,) if extrapolate else ()),
                     divisia_carry,
                     apply_shock,
                 ),  # fmt: skip
@@ -150,8 +165,10 @@ class Gtapcour(gtap6.Gtap6):
         description="a bundled base, a data/ dataset or a folder (load_gtapcour); "
         "a loaded GtapcourData is taken by its folder",
     )
-    closure: Closure | GtapcourClosureConfig = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
-        default="enfenr", description="one of cmf.CLOSURES, by name or as a config"
+    closure: Closure | GtapcourClosureConfig | frozenset[Cell] = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
+        default="enfenr",
+        description="one of cmf.CLOSURES, by name or as a config, or a Command "
+        "file's exogenous cells",
     )
     backend: Literal["pyomo", "family"] = Field(
         default="pyomo",
@@ -166,8 +183,10 @@ class Gtapcour(gtap6.Gtap6):
 
     @property
     def closure_name(self) -> Closure:  # ty: ignore[incompatible-property-override]  # gtapcour closure names differ from gtap6
-        """One of ``cmf.CLOSURES`` (the validator stores a config by its name)."""
-        assert not isinstance(self.closure, GtapcourClosureConfig)
+        """One of ``cmf.CLOSURES`` (the validator stores a config by its name);
+        a closure given as cells has no name."""
+        if not isinstance(self.closure, str):
+            raise ValueError(f"gtapcour: {self._closure_label()} has no name")
         return self.closure
 
     @field_validator("dataset", mode="before")
@@ -216,7 +235,7 @@ class Gtapcour(gtap6.Gtap6):
         backend = PyomoBackend()
         backend.build(self.create_model(calibration=cal, overwrite=overwrite))
         pm = cast("Any", backend.pyomo_model)
-        for var, index in sorted(expected_cells(self.closure_name, cal.raw["cournot"])):
+        for var, index in sorted(closure_cells(self._closure(), cal.raw["cournot"])):
             name, key = levels_cell(var, index)
             gtap6._fix(pm, name, key)
         for name in gtap6.CARRY:
@@ -227,7 +246,7 @@ class Gtapcour(gtap6.Gtap6):
         free, rows = gtap6.count_free_and_rows(pm)
         if free != rows:
             raise ValueError(
-                f"{self.dataset} {self.closure_name}: {free} free, {rows} rows"
+                f"{self.dataset} {self._closure_label()}: {free} free, {rows} rows"
             )
         return pm
 
@@ -244,7 +263,7 @@ class Gtapcour(gtap6.Gtap6):
         cal = self.calibration()
         model = self.create_model(calibration=cal, overwrite=overwrite)
         cells = [levels_cell(var, index)
-                 for var, index in sorted(expected_cells(self.closure_name, cal.raw["cournot"]))]  # fmt: skip
+                 for var, index in sorted(closure_cells(self._closure(), cal.raw["cournot"]))]  # fmt: skip
         whole = [name for name, key in cells
                  if not key and model.get_variable(name).domains]  # fmt: skip
         closure = [(name, key, None) for name, key in cells
@@ -252,6 +271,17 @@ class Gtapcour(gtap6.Gtap6):
         fixes, drops = gtap6.zero_data_cells(cal)
         return build_family(model, tuple(periods), closure, (*whole, *gtap6.CARRY),
                             fixes, drops)  # fmt: skip
+
+    def _closure(self) -> Closure | frozenset[Cell]:
+        """A name or a Command file's cells (the validator took a config's name)."""
+        assert not isinstance(self.closure, GtapcourClosureConfig)
+        return self.closure
+
+    def _closure_label(self) -> str:
+        closure = self._closure()
+        if isinstance(closure, str):
+            return closure
+        return f"command-file closure ({len(closure)} cells)"
 
     def default_recipe(self) -> Recipe:
         from equilibria.templates.gtap6.recipe import (
@@ -265,25 +295,36 @@ class Gtapcour(gtap6.Gtap6):
 
 
 def run_exercise(
-    dataset: str,
+    dataset: str | Path,
     experiment: str,
     steps: int = 4,
     solver: Any = None,
     backend: Literal["pyomo", "family"] = "pyomo",
+    run: GtapcourRun | None = None,
+    extrapolate: bool = False,
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
     its ``run.cmf``), the shock walked in ``steps`` periods, on ``backend``
     (its default solver unless ``solver`` is given). Returns the ``Exercise``
-    after ``run()``."""
+    after ``run()``. A dataset given as a folder needs its
+    ``run`` (``cmf.read_cmf_run``). ``extrapolate`` as ``gtapcour_path``."""
     from equilibria.core.exercise import Exercise
 
-    run = load_run(dataset, experiment)
-    template = Gtapcour(dataset=dataset, closure=run.closure, backend=backend)
+    if run is None:
+        if not isinstance(dataset, str):
+            raise ValueError(
+                f"{dataset}: a dataset folder needs its run (read_cmf_run)"
+            )
+        run = load_run(dataset, experiment)
+    template = Gtapcour(
+        dataset=dataset, closure=run.closure or run.exogenous, backend=backend
+    )
     if solver is None and backend == "family":
         from equilibria.templates.gtap6.recipe import newton_family_relative
 
         solver = newton_family_relative()
-    ex = Exercise(template, gtapcour_path(steps=steps, solver=solver),
+    ex = Exercise(template, gtapcour_path(steps=steps, solver=solver,
+                                          extrapolate=extrapolate),
                   shock=levels_shock(run.shocks))  # fmt: skip
     ex.run()
     return ex

@@ -1,8 +1,8 @@
 """Write the GTAPCOUR parity matrix (docs/site/guide/gtapcour_parity_matrix.md).
 
 Runs ``equilibria.gtapcour.replicate`` on every recorded GEMPACK run on JAX
-(``family``: matches Pyomo within 1e-9, about 0.15 minutes a run, and the
-FTA runs pass with no exception there) and writes one row per run between the
+(``family``: matches Pyomo within 1e-9, each run one Hermite path of 8 nodes,
+0.09 to 0.30 minutes a run, every run with no exception) and writes one row per run between the
 page's markers: the worst percent cell, the worst updated value and whether
 the run is within the parity tests' tolerance. About 5 minutes in all.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from equilibria.gtapcour import experiments, replicate
 from equilibria.templates.gtapcour.cmf import CLOSURES
-from equilibria.templates.gtapcour.parity import TOL_POINTS, TOL_REL, TOL_VALUES, steps_for
+from equilibria.templates.gtapcour.parity import NODES, TOL_POINTS, TOL_REL, TOL_VALUES
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs" / "site" / "guide" / "gtapcour_parity_matrix.md"
@@ -40,10 +40,9 @@ def row(experiment: str) -> str:
     pct = gaps.worst(("pct", "div"))
     val = gaps.worst_value()
     over = gaps.over_tolerance()
-    k, k2 = steps_for(DATASET, experiment, BACKEND)
     status = "within" if not over else f"{len(over)} over"
     return (
-        f"| {shock} | {closure} | {k}/{k2} | {abs(pct.value):.1e} `{pct.cell}` "
+        f"| {shock} | {closure} | {NODES} | {abs(pct.value):.1e} `{pct.cell}` "
         f"| {abs(val.value):.1e} `{val.cell}` | {status} | {minutes:.2f} |"
     )
 
@@ -58,7 +57,7 @@ def main() -> None:
         print(line, flush=True)
         lines.append(line)
     header = (
-        "| Shock | Closure | Steps (K/2K) | Worst percent cell (points) "
+        "| Shock | Closure | Hermite nodes | Worst percent cell (points) "
         f"| Worst updated value (relative, bound {TOL_VALUES:g}) | Status "
         "| Minutes |\n|---|---|---|---|---|---|---|\n"
     )

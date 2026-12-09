@@ -151,6 +151,96 @@ def test_pyomo_default_unchanged() -> None:
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
 
 
+def test_cmf_closure_same_as_named() -> None:
+    """A closure given as its exogenous cells runs as the named closure."""
+    from equilibria.templates.gtapcour.cmf import expected_cells, load_run
+    from equilibria.templates.gtapcour.data import load_gtapcour
+    from equilibria.templates.gtapcour.template import levels_shock
+
+    run = load_run(DS, "endow_enfenr")
+    cells = expected_cells("enfenr", load_gtapcour(DS))
+    models = []
+    for closure in ("enfenr", cells):
+        ex = Exercise(Gtapcour(closure=closure, backend="family"),
+                      gtapcour_path(steps=1, solver=newton_family_relative()),
+                      shock=levels_shock(run.shocks))  # fmt: skip
+        ex.run()
+        models.append(_cells(ex.model, "step_1"))
+    named, by_cells = models
+    assert named.keys() == by_cells.keys()
+    for cell, value in named.items():
+        assert by_cells[cell] == pytest.approx(value, rel=1e-12, abs=1e-12), cell
+
+
+def _max_gaps(gaps: Any) -> dict[str, tuple[int, float]]:
+    return {n: (v.compared, v.points.value) for n, v in gaps.by_var.items()}
+
+
+def test_case_by_folder_equals_by_name(tmp_path: Any) -> None:
+    """A case given by folder runs and compares as the same
+    case given by name."""
+    import shutil
+    from pathlib import Path
+
+    from equilibria.sources import dataset_dir
+    from equilibria.templates.gtapcour.cmf import gemsim_run, load_run, read_cmf_run
+    from equilibria.templates.gtapcour.data import load_gtapcour
+    from equilibria.templates.gtapcour.parity import compare_run, hermite_run
+
+    case = Path(tmp_path) / "case"
+    shutil.copytree(dataset_dir(DS), case)
+    ref = case / "ref"
+    shutil.copytree(gemsim_run(DS, "endow_enfenr"), ref)
+    data = load_gtapcour(case)
+    run = read_cmf_run(ref / "run.cmf", data)
+    named = load_run(DS, "endow_enfenr")
+    assert (run.closure, run.exogenous, run.shocks) == (
+        named.closure,
+        named.exogenous,
+        named.shocks,
+    )
+    ours, values, ends = hermite_run(case, "endow_enfenr", run=run)
+    by_folder = compare_run(
+        ours, data, case, "endow_enfenr", values, ends, reference=ref
+    )
+    ours, values, ends = hermite_run(DS, "endow_enfenr")
+    by_name = compare_run(ours, load_gtapcour(DS), DS, "endow_enfenr", values, ends)
+    mine, theirs = _max_gaps(by_folder), _max_gaps(by_name)
+    assert mine.keys() == theirs.keys()
+    for name, (n, gap) in theirs.items():
+        assert mine[name][0] == n, name
+        # two runs of the named route differ in a gap: the family solve is not
+        # bit-reproducible (2.3e-8 on Richardson, bf14ccb5); on the Hermite
+        # path the node derivatives carry that noise into EV and WEV, which
+        # spread by up to 4e-7 over three runs (EV of 450: 5e-10 relative;
+        # change gtapcour-hermite-path)
+        assert mine[name][1] == pytest.approx(gap, abs=1e-6), name
+
+
+def test_path_dataset_without_run_raises(tmp_path: Any) -> None:
+    with pytest.raises(ValueError, match="needs its run"):
+        run_exercise(tmp_path, "x", backend="family")
+
+
+def test_path_dataset_default_steps(tmp_path: Any) -> None:
+    from equilibria.templates.gtapcour.parity import DEFAULT_STEPS, steps_for
+
+    assert steps_for(tmp_path, "ftenfenr", "family") == DEFAULT_STEPS
+
+
+def test_mumps_analysis_once_per_path() -> None:
+    """MUMPS analyses the pattern once per solver: every later period of the
+    path factors on that analysis (the pattern does not change between
+    periods), as the GTAP 7 family route keeps it."""
+    pytest.importorskip("mumps")
+    solver = newton_family_relative(linsolve="mumps")
+    run_exercise(DS, "endow_enfenr", steps=3, solver=solver, backend="family")
+    stats = cast("Any", solver).stats
+    assert [s["period"] for s in stats] == ["check", "step_1", "step_2", "step_3"]
+    assert [s["analysed"] for s in stats] == [True, False, False, False]
+    assert all(s["rel"] < 1e-10 for s in stats)
+
+
 def test_default_recipe_solves_the_family_model() -> None:
     """The quickstart's call: ``gtapcour_path()`` with no solver picks the
     family Newton for a family model (it used to hand it the Pyomo Newton,
