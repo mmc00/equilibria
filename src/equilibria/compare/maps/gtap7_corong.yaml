@@ -1,0 +1,1055 @@
+# GTAP v7: Corong et al. (2017) <-> GEMPACK (TABLO) <-> GAMS <-> equilibria, one row per
+# TABLO equation of data/gtap7/gempack_rungtap375/gtapv7.tab (model 7.0 as shipped with
+# RunGTAP 3.75). MAR-294, answering point 4(i) of the JGEA referee report.
+#
+# DRAFT 2026-12-08: generated, NOT reviewed. Every row with status "todo" must be read in
+# both definitions (the TABLO equation and the block's build_expression) before it is
+# given a status. Do not cite this file until no "todo" is left.
+#
+#   corong_eq:  equation number in Corong et al. (2017), JGEA 2(1):1-119, DOI 10.21642/JGEA.020101AF.
+#   gams:       GAMS equation of van der Mensbrugghe (2018), JGEA 3(1):1-83, from its
+#               Appendix A, Table A.1 (agent rows "E_q.d" etc. expanded to f/p/g/i).
+#   equilibria: from gtap7_names.yaml (GAMS <-> equilibria, tested).
+#   status:     same | levels (same content, written in levels) | inline (substituted into
+#               another equation) | post_solve (reporting, computed after the solve) |
+#               deviation (different on purpose; why is required) | todo.
+#   jgea_2017:  how the row differs from the TABLO file archived with Corong et al. (2017).
+model: gtap7
+equations:
+  - tablo: E_qint
+    corong_eq: null
+    gams: ndeq
+    equilibria: eq_nd
+    status: todo
+    desc: sector demands for composite intermediate commodity inputs by act. a in r
+  - tablo: E_qva
+    corong_eq: null
+    gams: vaeq
+    equilibria: eq_va
+    status: todo
+    desc: sector demands for primary factor composite
+  - tablo: E_qo
+    corong_eq: null
+    gams: pxeq
+    equilibria: eq_pxeq
+    status: todo
+    desc: industry zero pure profits condition
+  - tablo: E_qfa
+    corong_eq: null
+    gams: xapeq
+    equilibria: eq_xaa_activity
+    status: todo
+    desc: industry demands for intermediate inputs c by act. a in region r
+  - tablo: E_pint
+    corong_eq: null
+    gams: pndeq
+    equilibria: eq_pndeq
+    status: todo
+    desc: price of composite intermediate commodity inputs by act. a in r
+  - tablo: E_qfe
+    corong_eq: null
+    gams: xfeq
+    equilibria: eq_xfeq
+    status: todo
+    desc: demands for endowment commodities
+  - tablo: E_pva
+    corong_eq: null
+    gams: pvaeq
+    equilibria: eq_pvaeq
+    status: todo
+    desc: effective price of primary factor composite in each sector/region
+  - tablo: E_qfd
+    corong_eq: null
+    gams: xdeq
+    equilibria: eq_xda
+    status: todo
+    desc: act. a demands for domestic good c
+  - tablo: E_qfm
+    corong_eq: null
+    gams: xmeq
+    equilibria: eq_xma
+    status: todo
+    desc: act. a demands for composite import c
+  - tablo: E_pfa
+    corong_eq: null
+    gams: paeq
+    equilibria: eq_paa
+    status: todo
+    desc: industry price for composite commodities
+  - tablo: E_ao
+    corong_eq: null
+    status: todo
+    desc: sector/region specific average rate of output augmenting tech change
+  - tablo: E_afa
+    corong_eq: null
+    status: todo
+    desc: sector/region specific average rate of intermediates augmenting tech change
+  - tablo: E_ava
+    corong_eq: null
+    status: todo
+    desc: sector/region specific average rate of value added augmenting tech change
+  - tablo: E_afe
+    corong_eq: null
+    status: todo
+    desc: sector/region specific average rate of prim. factor e augmenting tech change
+  - tablo: E_aint
+    corong_eq: null
+    status: todo
+    desc: sector/region specific Composite intermediate input augmenting tech change
+  - tablo: E_qca
+    corong_eq: null
+    gams: xeq
+    equilibria: eq_x
+    status: todo
+    desc: supply of commodities by act. a
+  - tablo: E_po
+    corong_eq: null
+    gams: xpeq
+    equilibria: eq_po
+    status: todo
+    desc: average unit (tax-exclusive) cost of output of act. a
+  - tablo: E_ps
+    corong_eq: null
+    gams: ppeq
+    equilibria: eq_pp_rai
+    status: todo
+    desc: links basic and supply price of commodity c produced by activity a in r
+  - tablo: E_pb
+    corong_eq: null
+    status: todo
+    desc: 'price index: basic (tax-inclusive) price of output of act. a'
+  - tablo: E_pca
+    corong_eq: null
+    gams: peq
+    equilibria: eq_peq
+    status: todo
+    desc: CES allocation of commodity output by activity (ESUBQ(c,r) is 1/CES elast.)
+  - tablo: E_qc
+    corong_eq: null
+    gams: pseq
+    equilibria: eq_xs
+    status: todo
+    desc: market clearing condition for total commodity supply
+  - tablo: E_fincome
+    corong_eq: null
+    gams: factyeq
+    equilibria: eq_facty
+    status: todo
+    desc: factor income at basic prices net of depreciation
+  - tablo: E_y
+    corong_eq: null
+    gams: regyeq
+    equilibria: eq_regy
+    status: todo
+    desc: regional income = sum of primary factor income and indirect tax receipts
+  - tablo: E_qsave
+    corong_eq: null
+    gams: rsaveq
+    equilibria: eq_rsav
+    status: todo
+    desc: saving
+  - tablo: E_yg
+    corong_eq: null
+    gams: ygeq
+    equilibria: eq_yg
+    status: todo
+    desc: government consumption expenditure
+  - tablo: E_yp
+    corong_eq: null
+    gams: yceq
+    equilibria: eq_yc
+    status: todo
+    desc: private consumption expenditure
+  - tablo: E_uelas
+    corong_eq: null
+    gams: phieq
+    equilibria: eq_phi
+    status: todo
+    desc: elasticity of cost of utility wrt utility
+  - tablo: E_dpav
+    corong_eq: null
+    status: todo
+    desc: average distribution parameter shift
+  - tablo: E_p
+    corong_eq: null
+    status: todo
+    desc: price index for disposition of income by regional household
+  - tablo: E_u
+    corong_eq: null
+    gams: ueq
+    equilibria: eq_u
+    status: todo
+    desc: regional household utility
+  - tablo: E_dpsum
+    corong_eq: null
+    status: todo
+    desc: sum of the distribution parameters
+  - tablo: E_qpa
+    corong_eq: null
+    gams: xaceq
+    equilibria: eq_xc
+    status: todo
+    desc: private consumption demands for composite commodities
+  - tablo: E_uepriv
+    corong_eq: null
+    gams: phipeq
+    equilibria: eq_phip
+    status: todo
+    desc: elasticity of expenditure wrt utility from private consumption
+  - tablo: E_ppriv
+    corong_eq: null
+    gams: pconseq
+    equilibria: eq_pcons
+    status: todo
+    desc: price index for private consumption expenditure
+  - tablo: E_up
+    corong_eq: null
+    gams: uheq
+    equilibria: eq_uh
+    status: todo
+    desc: computation of utility from private consumption in r
+  - tablo: E_qpd
+    corong_eq: null
+    gams: xdeq
+    equilibria: eq_xda
+    status: todo
+    desc: private consumption demand for domestic goods
+  - tablo: E_qpm
+    corong_eq: null
+    gams: xmeq
+    equilibria: eq_xma
+    status: todo
+    desc: private consumption demand for aggregate imports
+  - tablo: E_ppa
+    corong_eq: null
+    gams: paeq
+    equilibria: eq_paa
+    status: todo
+    desc: private consumption price for composite commodities
+  - tablo: E_qga
+    corong_eq: null
+    gams: xageq
+    equilibria: eq_xg
+    status: todo
+    desc: government consumption demands for composite commodities
+  - tablo: E_pgov
+    corong_eq: null
+    gams: pgeq
+    equilibria: eq_pg
+    status: todo
+    desc: price index for aggregate gov't purchases
+  - tablo: E_ug
+    corong_eq: null
+    gams: ugeq
+    equilibria: eq_ug
+    status: todo
+    desc: utility from government consumption in r
+  - tablo: E_qgd
+    corong_eq: null
+    gams: xdeq
+    equilibria: eq_xda
+    status: todo
+    desc: government consumption demand for domestic goods
+  - tablo: E_qgm
+    corong_eq: null
+    gams: xmeq
+    equilibria: eq_xma
+    status: todo
+    desc: government consumption demand for aggregate imports
+  - tablo: E_pga
+    corong_eq: null
+    gams: paeq
+    equilibria: eq_paa
+    status: todo
+    desc: government consumption price for composite commodities
+  - tablo: E_qia
+    corong_eq: null
+    gams: xaieq
+    equilibria: eq_xi
+    status: todo
+    desc: Top level (Leontief) demand for investment goods
+  - tablo: E_pinv
+    corong_eq: null
+    gams: pieq
+    equilibria: eq_pi
+    status: todo
+    desc: defines the price of investment
+  - tablo: E_qid
+    corong_eq: null
+    gams: xdeq
+    equilibria: eq_xda
+    status: todo
+    desc: demand for domestic investment commodity c
+  - tablo: E_qim
+    corong_eq: null
+    gams: xmeq
+    equilibria: eq_xma
+    status: todo
+    desc: demand for imported investment commodity c
+  - tablo: E_pia
+    corong_eq: null
+    gams: paeq
+    equilibria: eq_paa
+    status: todo
+    desc: invesment price for composite commodities
+  - tablo: E_qms
+    corong_eq: null
+    gams: xmteq
+    equilibria: eq_xmt_agg
+    status: todo
+    desc: assures mkt clearing for imported goods entering each region
+  - tablo: E_qxs
+    corong_eq: null
+    gams: xweq
+    equilibria: eq_xweq
+    status: todo
+    desc: regional demand for disaggregated imported commodities by source
+  - tablo: E_pms
+    corong_eq: null
+    gams: pmteq
+    equilibria: eq_pmteq
+    status: todo
+    desc: price for aggregate imports
+  - tablo: E_qtmfsd
+    corong_eq: null
+    gams: xmgmeq
+    equilibria: eq_xmgm
+    status: todo
+    desc: bilateral demand for transport services
+  - tablo: E_ptrans
+    corong_eq: null
+    gams: pwmgeq
+    equilibria: eq_pwmg
+    status: todo
+    desc: generates flow-specific modal average cost of transport index (cf. HT7)
+  - tablo: E_qtm
+    corong_eq: null
+    gams: xtmgeq
+    equilibria: eq_xtmg
+    status: todo
+    desc: global demand for margin m
+  - tablo: E_qst
+    corong_eq: null
+    gams: xatmgeq
+    equilibria: eq_xaa_tmg
+    status: todo
+    desc: generate demand for regional supply of global transportation service
+  - tablo: E_pt
+    corong_eq: null
+    gams: ptmgeq
+    equilibria: eq_ptmg
+    status: todo
+    desc: generate price index for composite transportation services
+  - tablo: E_atmfsd
+    corong_eq: null
+    status: todo
+    desc: generates flow-specific average rate of technical change
+  - tablo: E_pfob
+    corong_eq: null
+    gams: pefobeq
+    equilibria: eq_pefobeq
+    status: todo
+    desc: links basic and FOB exports prices
+  - tablo: E_pcif
+    corong_eq: null
+    gams: pmcifeq
+    equilibria: eq_pmcifeq
+    status: todo
+    desc: links FOB and CIF prices for good c shipped from region s to d
+  - tablo: E_pmds
+    corong_eq: null
+    gams: pmeq
+    equilibria: eq_pmeq
+    status: todo
+    desc: links basic domestic import prices and CIF import prices
+  - tablo: E_pr
+    corong_eq: null
+    status: todo
+    desc: defines target price ratio to be attained via the variable levy
+  - tablo: E_qds
+    corong_eq: null
+    gams: xseq
+    equilibria: eq_xseq
+    status: todo
+    desc: assures market clearing for domestic sales
+  - tablo: E_pds
+    corong_eq: null
+    status: todo
+    desc: assures market clearing for commodities
+  - tablo: E_pfd
+    corong_eq: null
+    gams: pdpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links domestic basic and firm prices
+  - tablo: E_pfm
+    corong_eq: null
+    gams: pmpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links domestic basic and firm prices
+  - tablo: E_ppd
+    corong_eq: null
+    gams: pdpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and private household consumption prices for domestic com. c
+  - tablo: E_ppm
+    corong_eq: null
+    gams: pmpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and private household consumption prices for imported com. c
+  - tablo: E_pgd
+    corong_eq: null
+    gams: pdpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and government consumption prices for domestic com. c
+  - tablo: E_pgm
+    corong_eq: null
+    gams: pmpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and government consumption prices for imported com. c
+  - tablo: E_pid
+    corong_eq: null
+    gams: pdpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and investment consumption prices for domestic com. c
+  - tablo: E_pim
+    corong_eq: null
+    gams: pmpeq
+    status: inline
+    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
+      de GAMS con ifSUB=1) en las dos formulaciones.'
+    desc: links basic and investment consumption prices for imported com. c
+  - tablo: E_tpd
+    corong_eq: null
+    status: todo
+    jgea_2017: renamed from E_atpd after the JGEA 2017 archive
+    desc: permits uniform consumption tax change
+  - tablo: E_tpm
+    corong_eq: null
+    status: todo
+    jgea_2017: renamed from E_atpm after the JGEA 2017 archive
+    desc: permits uniform consumption tax change
+  - tablo: E_pe1
+    corong_eq: null
+    gams: pfteq
+    equilibria:
+    - eq_pfteq
+    - eq_xft
+    status: todo
+    desc: mkt clearing for perfectly mobile endowments in each r
+  - tablo: E_qes1
+    corong_eq: null
+    gams: pfeq
+    equilibria: eq_pfeq
+    status: todo
+    desc: basic price of mobile endowments in a in r
+  - tablo: E_qes2
+    corong_eq: null
+    status: todo
+    desc: allocation of sluggish endowments across sectors
+  - tablo: E_pe2
+    corong_eq: null
+    status: todo
+    desc: composite price for sluggish endowments
+  - tablo: E_qes3
+    corong_eq: null
+    status: todo
+    desc: equation to assist use of TABmate's automatic closure tool
+  - tablo: E_pfe
+    corong_eq: null
+    gams: pfaeq
+    equilibria: eq_pfaeq
+    status: todo
+    desc: links basic and firm demand prices for mobile endowments
+  - tablo: E_pes
+    corong_eq: null
+    gams: pfyeq
+    equilibria: eq_pfyeq
+    status: todo
+    desc: links supply (pre-) and basic (post-tax) endowment prices
+  - tablo: E_peb
+    corong_eq: null
+    status: todo
+  - tablo: E_ke
+    corong_eq: null
+    gams: kapendeq
+    equilibria: eq_kapEnd
+    status: todo
+    desc: ending capital stock equals beginning stock plus net investment.
+  - tablo: E_rental
+    corong_eq: null
+    gams: arenteq
+    equilibria: eq_arent
+    status: todo
+    desc: defines a variable for capital rental rate
+  - tablo: E_rorc
+    corong_eq: null
+    gams: rorceq
+    equilibria: eq_rorc
+    status: todo
+    desc: current rate of return on capital in region r
+  - tablo: E_kb
+    corong_eq: null
+    status: todo
+    desc: associates change in cap. services w/ change in cap. stock
+  - tablo: E_rore
+    corong_eq: null
+    gams: roreeq
+    equilibria: eq_rore
+    status: todo
+    desc: expected rate of return depends on the current return and investment
+  - tablo: E_qinv
+    corong_eq: null
+    gams: xieq
+    equilibria: eq_xiagg
+    status: todo
+    desc: either gross investment or expected rate of return in region r
+  - tablo: E_expand
+    corong_eq: null
+    status: todo
+    desc: change in investment relative to endowment stock
+  - tablo: E_globalcgds
+    corong_eq: null
+    gams: xigbleq
+    equilibria: eq_xigbl
+    status: todo
+    desc: either expected global rate of return or global net investment
+  - tablo: E_psave
+    corong_eq: null
+    gams: psaveeq
+    equilibria: eq_psave
+    status: todo
+    desc: price of saving
+  - tablo: E_pcgdswld
+    corong_eq: null
+    gams: pigbleq
+    equilibria: eq_pigbl
+    status: todo
+    desc: price index for the aggregate global cgds composite
+  - tablo: E_del_taxrout
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of output tax payments to regional income
+  - tablo: E_del_taxrfu
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of tax payments on factor usage to regional income
+  - tablo: E_del_taxriu
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of tax payments on intermediate goods to regional income
+  - tablo: E_del_taxrpc
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of private consumption tax payments to regional income
+  - tablo: E_del_taxrgc
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of government consumption tax payments to regional income
+  - tablo: E_del_taxric
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of investment tax payments to regional income
+  - tablo: E_del_taxrexp
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of export tax payments to regional income
+  - tablo: E_del_taxrimp
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of import tax payments to regional income
+  - tablo: E_del_taxrinc
+    corong_eq: null
+    gams: ytaxeq
+    equilibria: eq_ytax
+    status: todo
+    desc: change in ratio of income tax payments to regional income
+  - tablo: E_del_indtaxr
+    corong_eq: null
+    gams: ytaxindeq
+    equilibria: eq_ytax_ind
+    status: todo
+    desc: change in ratio of indirect taxes to INCOME in r
+  - tablo: E_del_ttaxr
+    corong_eq: null
+    gams: ytaxtoteq
+    equilibria: eq_ytax_tot
+    status: todo
+    desc: change in ratio of taxes to INCOME in r
+  - tablo: E_pfactor
+    corong_eq: null
+    gams: pfacteq
+    equilibria: eq_pfact
+    status: todo
+    desc: computes % change in price index of primary factors, by region
+  - tablo: E_rorg
+    corong_eq: null
+    gams: rorgeq
+    equilibria: eq_rorg
+    status: todo
+    desc: computes % change in global price index of primary factors
+  - tablo: E_walras_sup
+    corong_eq: null
+    status: todo
+    desc: 'extra equation: computes change in supply in the omitted market'
+  - tablo: E_walras_dem
+    corong_eq: null
+    status: todo
+    desc: 'extra equation: computes change in demand in the omitted market'
+  - tablo: E_walraslack
+    corong_eq: null
+    status: todo
+    desc: Check Walras' Law.  Value of "walraslack" should be zero
+  - tablo: E_pfactreal
+    corong_eq: null
+    status: todo
+    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
+    desc: defines the real rate of return to primary factor e in region r
+  - tablo: E_pebfactreal
+    corong_eq: null
+    status: todo
+    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
+    desc: defines the real (tax-inclusive) return to mobile and sluggish factor e in r
+  - tablo: E_pefactreal
+    corong_eq: null
+    status: todo
+    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
+    desc: defines the real (tax-exclusive) return to mobile and sluggish factor e in r
+  - tablo: E_psw
+    corong_eq: null
+    status: todo
+    desc: estimate change in index of prices received for tradeables c produced in r
+  - tablo: E_pdw
+    corong_eq: null
+    status: todo
+    desc: estimate change in index of prices paid for tradeable products used in r
+  - tablo: E_tot
+    corong_eq: null
+    status: todo
+    desc: terms of trade equation computed as difference in psw and pdw
+  - tablo: E_vgdp
+    corong_eq: null
+    status: todo
+    desc: change in value of GDP
+  - tablo: E_pgdp
+    corong_eq: null
+    status: todo
+    desc: GDP price index
+  - tablo: E_qgdp
+    corong_eq: null
+    status: todo
+    desc: GDP quantity index
+  - tablo: E_compvalad
+    corong_eq: null
+    status: todo
+    desc: track change in composition of value added
+  - tablo: E_vxwfob
+    corong_eq: null
+    status: todo
+    desc: the change in FOB value of exports of m from r
+  - tablo: E_vxwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in value of merchandise exports, by region
+  - tablo: E_vxwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in FOB value of global exports, by commodity
+  - tablo: E_vxwwld
+    corong_eq: null
+    status: todo
+    desc: computes % change in value of global exports
+  - tablo: E_vmwcif
+    corong_eq: null
+    status: todo
+    desc: the change in CIF value of imports of commodity c into r
+  - tablo: E_vmwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in value of imports, CIF basis, by region
+  - tablo: E_vmwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in value of global imports, by commodity
+  - tablo: E_valuew
+    corong_eq: null
+    status: todo
+    desc: change in value of world output of comm. c at FOB prices
+  - tablo: E_valuewu
+    corong_eq: null
+    status: todo
+    desc: change in value of world output of commodity c at user prices
+  - tablo: E_pxw
+    corong_eq: null
+    status: todo
+    desc: change in FOB price index of exports of m from r
+  - tablo: E_pxwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in price index of exports, by region
+  - tablo: E_pxwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in price index of exports, by commodity
+  - tablo: E_pxwwld
+    corong_eq: null
+    status: todo
+    desc: computes % change in price index of global exports
+  - tablo: E_pmw
+    corong_eq: null
+    status: todo
+    desc: computes % change in CIF price index of imports of c into d
+  - tablo: E_pmwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in price index of imports, by region
+  - tablo: E_pmwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in price index of imports, by commodity
+  - tablo: E_pw
+    corong_eq: null
+    status: todo
+    desc: change in index of world prices, FOB, for total production of c
+  - tablo: E_pwu
+    corong_eq: null
+    status: todo
+    desc: change in index of user prices for deflating world production of c
+  - tablo: E_qxw
+    corong_eq: null
+    status: todo
+    desc: change in volume of exports of (margin and non-margin) commodity c from r
+  - tablo: E_qxwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in quantity index of exports, by region
+  - tablo: E_qxwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in quantity index of exports, by commodity
+  - tablo: E_qxwwld
+    corong_eq: null
+    status: todo
+    desc: computes % change in quantity index of global exports
+  - tablo: E_qmw
+    corong_eq: null
+    status: todo
+    desc: change in volume of imports of commodity c into d
+  - tablo: E_qmwreg
+    corong_eq: null
+    status: todo
+    desc: computes % change in quantity index of imports, by region
+  - tablo: E_qmwcom
+    corong_eq: null
+    status: todo
+    desc: computes % change in quantity index of imports, by commodity
+  - tablo: E_qow
+    corong_eq: null
+    status: todo
+    desc: change in index of world production of c
+  - tablo: E_qowu
+    corong_eq: null
+    status: todo
+    desc: change in index of world production of c evaluated at user prices
+  - tablo: E_del_tbalc
+    corong_eq: null
+    status: todo
+    desc: computes change in trade balance by commodity and by region
+  - tablo: E_del_tbal
+    corong_eq: null
+    status: todo
+    desc: computes change in trade balance (X - M), by region
+  - tablo: E_ywld
+    corong_eq: null
+    status: todo
+    desc: world income
+  - tablo: E_del_tbalry
+    corong_eq: null
+    status: todo
+    desc: change in trade balance of region r as a percentage of world income
+  - tablo: E_pm_cr
+    corong_eq: null
+    status: todo
+    desc: price index for total imports of m in s -- margins commodities
+  - tablo: E_c1_cr
+    corong_eq: null
+    status: todo
+    desc: contribution of world export price index of good c to ToT for region r
+  - tablo: E_c2_cr
+    corong_eq: null
+    status: todo
+    desc: contribution of regional export price of good c for region r
+  - tablo: E_c3_cr
+    corong_eq: null
+    status: todo
+    desc: contribution of imports price index of good c for region r
+  - tablo: E_c1_r
+    corong_eq: null
+    status: todo
+    desc: contribution of world price indexes of all goods to ToT for r
+  - tablo: E_c2_r
+    corong_eq: null
+    status: todo
+    desc: contribution of regional exports prices to ToT for r
+  - tablo: E_c3_r
+    corong_eq: null
+    status: todo
+    desc: contribution of regional import prices to ToT for r
+  - tablo: E_tot2
+    corong_eq: null
+    status: todo
+    desc: trade terms for region r, computed from components
+  - tablo: E_ugev
+    corong_eq: null
+    status: todo
+    desc: utility from government consumption in r
+  - tablo: E_qpev
+    corong_eq: null
+    status: todo
+    desc: private hhld demands for composite commodities, for EV calc.
+  - tablo: E_upev
+    corong_eq: null
+    status: todo
+    desc: computation of utility from private consumption in r
+  - tablo: E_ueprivev
+    corong_eq: null
+    status: todo
+    desc: elasticity of cost wrt utility from private consn, for EV calc.
+  - tablo: E_dpavev
+    corong_eq: null
+    status: todo
+    desc: average distribution parameter shift, for EV calc.
+  - tablo: E_uelasev
+    corong_eq: null
+    status: todo
+    desc: elasticity of cost of utility wrt utility, for EV calc.
+  - tablo: E_ypev
+    corong_eq: null
+    status: todo
+    desc: private consumption expenditure, for EV calc.
+  - tablo: E_ygev
+    corong_eq: null
+    status: todo
+    desc: government consumption expenditure
+  - tablo: E_ysaveev
+    corong_eq: null
+    status: todo
+    desc: saving
+  - tablo: E_qsaveev
+    corong_eq: null
+    status: todo
+    desc: saving
+  - tablo: E_yev
+    corong_eq: null
+    status: todo
+    desc: equivalent income
+  - tablo: E_EV
+    corong_eq: null
+    status: todo
+    desc: regional EV
+  - tablo: E_WEV
+    corong_eq: null
+    status: todo
+    desc: EV for the world
+  - tablo: E_EV_ALT
+    corong_eq: null
+    status: todo
+    desc: decomposition of Equivalent Variation
+  - tablo: E_WEV_ALT
+    corong_eq: null
+    status: todo
+    desc: Equivalent Variation for the world
+  - tablo: E_CNTdpar
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of change in distribution parameters
+  - tablo: E_CNTpop
+    corong_eq: null
+    status: todo
+    desc: contribution to EV in region r of change in population
+  - tablo: E_CNTqor
+    corong_eq: null
+    status: todo
+    desc: contribution to EV in region r of output changes
+  - tablo: E_CNTqo
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in industry output of act. a in region r
+  - tablo: E_CNTqca
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in industry output of act. a in region r
+  - tablo: E_CNTqe
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in supply of ENDW e in reg. r
+  - tablo: E_CNTqea
+    corong_eq: null
+    status: todo
+    jgea_2017: added Dec 2019 (not in the JGEA 2017 archive)
+    desc: contribution to EV of changes in supply of ENDW e in reg. r
+  - tablo: E_CNTqfer
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in use of all ENDW in r
+  - tablo: E_CNTqfeer
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in use of ENDW e in all firms in r
+  - tablo: E_CNTqfe
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in use of ENDW e in a in r
+  - tablo: E_CNTqfr
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in use of dom. and imp. intermediates in r
+  - tablo: E_CNTqfm
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in use of imported intermediates in r
+  - tablo: E_CNTqfd
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in use of domestic intermediates by a in r
+  - tablo: E_CNTqpm
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in consumption of imported good c in r
+  - tablo: E_CNTqpd
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in consumption of domestic good c in r
+  - tablo: E_CNTqpr
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in consumption of dom. and imp. goods in r
+  - tablo: E_CNTqia
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in dom. and imp. investment goods in r
+  - tablo: E_CNTqim
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in imported investment good c in r
+  - tablo: E_CNTqid
+    corong_eq: null
+    status: todo
+    desc: contribution. to EV of changes in domestic investment good c in r
+  - tablo: E_CNTqgr
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in gov't consumption of dom. and imp goods in r
+  - tablo: E_CNTqgm
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in gov't consumption of import c in r
+  - tablo: E_CNTqgd
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in gov't consumption of domestic c in r
+  - tablo: E_CNTqxsr
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in exports of all goods from SRCE r to all DEST
+  - tablo: E_CNTqxs
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in exports of c from SRCE s to DEST d
+  - tablo: E_CNTqmsr
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes in imports of all goods from all SRCE to DEST d
+  - tablo: E_CNTqms
+    corong_eq: null
+    status: todo
+    desc: contribution to EV of changes in imports of c from SRCE s to DEST d
+  - tablo: E_CNTalleffr
+    corong_eq: null
+    status: todo
+    desc: total contribution to regional EV of allocative effects
+  - tablo: E_CNTalleffcr
+    corong_eq: null
+    status: todo
+    desc: total contribution to regional EV of allocative effects
+  - tablo: E_CNTtotr
+    corong_eq: null
+    status: todo
+    desc: contribution to regional EV of changes in its terms of trade
+  - tablo: E_CNTpinv
+    corong_eq: null
+    status: todo
+    desc: contribution to regional EV of changes in investment price index
+  - tablo: E_CNTendwr
+    corong_eq: null
+    status: todo
+    desc: contribution to regional EV of changes in all ENDW
+  - tablo: E_CNTendw
+    corong_eq: null
+    status: todo
+    desc: contribution to regional EV of changes in ENDW e in r
+  - tablo: E_CNTtechr
+    corong_eq: null
+    status: todo
+    desc: contribution to regional EV of all technical change
+  - tablo: E_CNTtech_ao
+    corong_eq: null
+    status: todo
+    desc: cont. to regional EV of output augmenting tech change in a
+  - tablo: E_CNTtech_afe
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of primary factor e augmenting tech change in a
+  - tablo: E_CNTtech_ava
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of value added augmenting tech change in act. a
+  - tablo: E_CNTtech_aint
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of composite c input augmenting tech change in act. a
+  - tablo: E_CNTtech_af
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of composite c input augmenting tech change in act. a
+  - tablo: E_CNTtech_atmfsd
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of tech change in transportation efficiency
+  - tablo: E_CNTtech_ams
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of bilateral import augmenting tech change for COMM c
+  - tablo: E_CNTkb
+    corong_eq: null
+    status: todo
+    desc: cont. to EV of changes to beg. period capital stock and depreciation
