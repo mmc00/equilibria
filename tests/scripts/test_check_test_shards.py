@@ -48,6 +48,18 @@ def test_complete_split_passes(tmp_path: Path) -> None:
     assert _module().check_shards(expected, [j1, j2]) == []
 
 
+def test_loadgroup_suffix_is_dropped(tmp_path: Path) -> None:
+    """--dist loadgroup writes ``name@group``; an ``@`` in a parameter id stays."""
+    j1 = _junit(
+        tmp_path / "1.xml",
+        _case("tests/a.py::t1[x]@grp"),
+        _case("tests/a.py::t2@grp"),
+        _case("tests/a.py::t3[a@b]"),
+    )
+    expected = ["tests/a.py::t1[x]", "tests/a.py::t2", "tests/a.py::t3[a@b]"]
+    assert _module().check_shards(expected, [j1]) == []
+
+
 def test_missing_test_fails(tmp_path: Path) -> None:
     j1 = _junit(tmp_path / "1.xml", _case("tests/a.py::t1"), _case("tests/a.py::t2"))
     expected = ["tests/a.py::t1", "tests/a.py::t2", "tests/a.py::t3"]
