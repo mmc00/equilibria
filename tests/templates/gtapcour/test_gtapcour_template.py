@@ -94,7 +94,7 @@ def test_a_cmf_of_no_known_closure_raises(tmp_path) -> None:  # noqa: ANN001
 
 @pytest.mark.parametrize("closure", CLOSURES)
 def test_square(closure: Any) -> None:
-    pm = cast("Any", Gtapcour(closure=closure).period_model())
+    pm = Gtapcour(closure=closure).period_model()
     free, rows = count_free_and_rows(pm)
     assert free == rows == 22776
 
@@ -107,6 +107,7 @@ def test_homogeneity() -> None:
                   shock={"PFACTWLD": {(): 1.0}})  # fmt: skip
     ex.run()
     m = ex.model
+    assert m is not None and ex.codes is not None
     for period, out in ex.codes.items():
         assert period == "base" or out["code"] == "optimal"
     dead = m.exogenous()
@@ -175,6 +176,7 @@ def test_the_shock_moves_by_equal_amounts_per_step() -> None:
     ex = Exercise(Gtapcour(), gtapcour_path(steps=2), shock={"TMS": {cell: -50.0}})
     ex.run()
     m = ex.model
+    assert m is not None
     start = m.value("TMS", cell, "check")
     assert m.value("TMS", cell, "step_1") == pytest.approx(0.75 * start, rel=1e-15)
     assert m.value("TMS", cell, "step_2") == pytest.approx(0.5 * start, rel=1e-15)

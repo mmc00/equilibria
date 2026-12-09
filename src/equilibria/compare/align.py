@@ -16,6 +16,7 @@ pareja.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from equilibria.compare.errors import MappingError
@@ -89,7 +90,7 @@ def _scales(sol: Solution, side: str, vm: VariableMap):
     """Funcion ``indices de la fuente -> producto de las escalas`` del ``divide_by``
     de ``side``. Un parametro o una celda que falten son error: nunca valen 1."""
     s = vm.side(side)
-    steps = []
+    steps: list[Callable[..., float]] = []
     for sc in s.divide_by:
         if sc.param is None:
             steps.append(lambda idx, v=sc.value: v)

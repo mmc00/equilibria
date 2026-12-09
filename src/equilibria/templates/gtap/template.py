@@ -14,7 +14,7 @@ GTAP-only cross-period rows.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Iterator, Sequence
 from typing import Any
 
 from equilibria.core.recipe import Recipe
@@ -193,7 +193,7 @@ class GTAP:
         return settled
 
     @contextlib.contextmanager
-    def run_scope(self) -> Iterator[None]:
+    def run_scope(self) -> Generator[None]:
         """The GC setup of the whole run, as the old Pyomo multiperiod driver held it: the
         built model frozen once over base, check and shock. A solve inside it
         leaves it alone (``_gc_family_scope`` is reentrant); freezing per solve

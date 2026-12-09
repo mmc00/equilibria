@@ -5,6 +5,7 @@ driver (PR 3a of gtap-on-core)."""
 from __future__ import annotations
 
 import math
+from typing import Any, cast
 
 import pytest
 
@@ -162,7 +163,8 @@ def test_variant_solves_equal_the_old_driver(builder: str, monkeypatch) -> None:
     res = ex.run()
     assert want["codes"] == {"check": 1, "shock": 1}
     assert [res[k]["code"] for k in ("check", "shock")] == ["optimal", "optimal"]
-    got = _levels(ex.model.pyomo)  # type: ignore[union-attr]
+    assert ex.model is not None
+    got = _levels(cast(Any, ex.model).pyomo)
     assert level_mismatches(got, want["levels"]) == []
 
 

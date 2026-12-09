@@ -22,7 +22,7 @@ def test_filter_config_defaults():
     assert c.n_steps == 6
     assert c.keep_gdp is True
     with pytest.raises(dataclasses.FrozenInstanceError):
-        c.rel_tol = 1.0  # type: ignore[misc]
+        c.rel_tol = 1.0  # ty: ignore[invalid-assignment]
 
 
 class _Bench:

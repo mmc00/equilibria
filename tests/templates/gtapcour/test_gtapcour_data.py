@@ -51,5 +51,5 @@ def test_unemployment_without_mor_names_what_is_missing(closure: str) -> None:
     )
     moved = dataclasses.replace(d, base=base)
     with pytest.raises(ValueError, match="MOR"):
-        expected_cells(closure, moved)  # type: ignore[arg-type]
+        expected_cells(closure, moved)  # ty: ignore[invalid-argument-type]
     assert expected_cells("enfenr", moved)  # full employment needs no region

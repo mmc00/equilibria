@@ -23,7 +23,7 @@ The switch is ``GTAPClosureConfig.unit_sigma``, carried on the parameters
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pyomo.environ import log
 
@@ -34,7 +34,7 @@ UNIT_SIGMA_MODES: tuple[str, ...] = ("gams", "gempack")
 def check_unit_sigma(mode: str) -> UnitSigma:
     if mode not in UNIT_SIGMA_MODES:
         raise ValueError(f"unit_sigma={mode!r}: expected one of {UNIT_SIGMA_MODES}")
-    return mode  # type: ignore[return-value]
+    return cast("UnitSigma", mode)
 
 
 def unit_sigma(params: Any) -> UnitSigma:

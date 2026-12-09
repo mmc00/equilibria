@@ -14,7 +14,7 @@ import pytest
 from equilibria.sources import GEMPACK_MODEL_DIR
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import release_check  # noqa: E402  # ty: ignore[unresolved-import]
+import release_check  # noqa: E402  # ty: ignore[import-not-found]
 
 MATRIX_3X3 = GEMPACK_MODEL_DIR.parent / "gtap7_3x3" / "gempack_tm10_s8-16-32_capflex"
 

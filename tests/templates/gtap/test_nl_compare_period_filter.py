@@ -32,8 +32,8 @@ CELL = "pmeq[EU_28,Food,ROW]"
 
 
 def test_shock_phase_reads_gams_shock_rows() -> None:
-    from _nl_parser import parse_nl  # ty: ignore[unresolved-import]
-    from nl_compare import diff_nl_models  # ty: ignore[unresolved-import]
+    from _nl_parser import parse_nl  # ty: ignore[import-not-found]
+    from nl_compare import diff_nl_models  # ty: ignore[import-not-found]
 
     folder = find_reference(
         DATASET, "gams", form="nl", mode="altertax", ifsub=0, fbep="zero"
@@ -66,8 +66,8 @@ def test_period_missing_from_a_multi_period_gams_nl_is_refused() -> None:
     gtap7_3x4 has no check phase: filtering its shock .nl to "check" would keep
     only the period-less rows (8), enough to pass the gates' n_common_cons > 0.
     """
-    from _nl_parser import parse_nl  # ty: ignore[unresolved-import]
-    from nl_compare import diff_nl_models  # ty: ignore[unresolved-import]
+    from _nl_parser import parse_nl  # ty: ignore[import-not-found]
+    from nl_compare import diff_nl_models  # ty: ignore[import-not-found]
 
     folder = find_reference(
         "gtap7_3x4", "gams", form="nl", mode="altertax", ifsub=0, fbep="zero"

@@ -175,10 +175,10 @@ def test_cleanup_error_keeps_the_result(
     m = _module()
     real = os.unlink
 
-    def locked(path: object, *a: object, **k: object) -> None:
+    def locked(path: str, *a: Any, **k: Any) -> None:
         if Path(str(path)).name.startswith("updated_"):
             raise PermissionError(13, "locked by another process", str(path))
-        real(path, *a, **k)  # type: ignore[arg-type]
+        real(path, *a, **k)
 
     monkeypatch.setattr(os, "unlink", locked)
     out = tmp_path / "o"

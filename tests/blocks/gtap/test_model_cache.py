@@ -7,6 +7,7 @@ pin the invalidation contract, which is the only thing making the cache safe to 
 
 import pathlib
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -281,8 +282,9 @@ def test_save_and_load_round_trip(monkeypatch, tmp_path):
     model_cache.save("model-rt", m)
     back = model_cache.load("model-rt")
     assert back is not None
+    back = cast("Any", back)
     assert len(back.x) == 20
-    assert pyo.value(back.x[4]) == pyo.value(m.x[4])
+    assert pyo.value(back.x[4]) == pyo.value(cast("Any", m).x[4])
     assert back._settled_seed == {"x": {0: 1.0}}
 
 

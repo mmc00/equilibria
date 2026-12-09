@@ -6,7 +6,7 @@ CHN) = 2e-6 in gtap6_10x7 (basedata.har): an absolute 1e-10 tolerance left it
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -33,7 +33,7 @@ def test_newton_matches_ipopt_3x3() -> None:
     newton = newton_relative()
     a = run_exercise("gtap6_3x3", "tariff_std", steps=2, solver=newton).model
     b = run_exercise("gtap6_3x3", "tariff_std", steps=2, solver=ipopt_relative()).model
-    stats = newton.stats  # type: ignore[attr-defined]
+    stats = cast(Any, newton).stats
     assert len(stats) == 3 and all(s["rel"] < 1e-10 for s in stats)
     for name in ("QO", "PM", "QXS", "U"):
         for k, v in a.values(name, "step_2").items():
@@ -143,4 +143,4 @@ def test_no_factorization_fails_3x3() -> None:
 
     s = newton_relative(linsolve="mumps")
     run_exercise("gtap6_3x3", "tariff_std", steps=2, solver=s)
-    assert [p["factor_failures"] for p in s.stats] == [0, 0, 0]  # type: ignore[attr-defined]
+    assert [p["factor_failures"] for p in cast(Any, s).stats] == [0, 0, 0]

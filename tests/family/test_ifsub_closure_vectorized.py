@@ -8,6 +8,7 @@ another CPU or BLAS moves the last bits.
 """
 
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -188,7 +189,7 @@ def _perturb(st, p, rng):
         )
     r, i = list(p.sets.r), list(p.sets.i)
     for attr in TAX:
-        d = getattr(p.taxes, attr, None)
+        d: dict[Any, Any] | None = getattr(p.taxes, attr, None)
         if d is None:
             if attr in ("etax", "mtax"):
                 d = {(a, b): 0.0 for a in r for b in i}

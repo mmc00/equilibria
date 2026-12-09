@@ -12,6 +12,7 @@ docs/superpowers/plans/notes-filtering-recon.md
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -158,7 +159,7 @@ def rebalance_region(bench, sets, region, flagged, config, solver_name="ipopt"):
     out: dict[str, dict[tuple, float]] = {f: {} for f in _TRADE_FIELDS}
     out["vtwr"] = {}
     for k, n in idx.items():
-        new_val = float(value(m.vxsb[n]))
+        new_val = float(value(cast("Any", m.vxsb)[n]))
         # Snap tiny solver residuals to exact zero — a value like 2.8e-42 left by
         # the LP is treated as "present" downstream (pmcif = vcif/xw etc.) and
         # produces garbage prices. Anything below the abs floor is a removed flow.

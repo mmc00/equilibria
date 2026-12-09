@@ -29,7 +29,7 @@ import contextlib
 import contextvars
 import os
 import time
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from dataclasses import dataclass
 
 # The cap of one Pyomo run, in minutes (decided 2026-12-03, ADR-0014).
@@ -106,7 +106,7 @@ def message(what: str, elapsed: float, limit: float) -> str:
 
 
 @contextlib.contextmanager
-def pyomo_run(what: str, *, start: float | None = None) -> Iterator[None]:
+def pyomo_run(what: str, *, start: float | None = None) -> Generator[None]:
     """Hold a clock over a Pyomo run. Reuses the clock already open (one run
     holds one clock) and opens none inside :func:`exempt` or without a cap.
     ``start`` (a ``time.monotonic()`` value) backdates the clock, e.g. to the
@@ -127,7 +127,7 @@ def pyomo_run(what: str, *, start: float | None = None) -> Iterator[None]:
 
 
 @contextlib.contextmanager
-def exempt() -> Iterator[None]:
+def exempt() -> Generator[None]:
     """No cap inside (the family backend): a nested :func:`pyomo_run` opens no
     clock."""
     token = _CLOCK.set(_EXEMPT)

@@ -97,6 +97,8 @@ def test_homogeneity() -> None:
                   shock={"PFACTWLD": {(): 1.0}})  # fmt: skip
     ex.run()
     m = ex.model
+    assert m is not None
+    assert ex.codes is not None
     for period, out in ex.codes.items():
         assert period == "base" or out["code"] == "optimal"
     dead = m.exogenous()

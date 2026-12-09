@@ -25,7 +25,7 @@ def test_the_default_is_the_templates() -> None:
 
 def test_unknown_closure_is_rejected() -> None:
     with pytest.raises(ValidationError):
-        GtapcourClosureConfig(closure="std")  # type: ignore[arg-type]
+        GtapcourClosureConfig(closure="std")  # ty: ignore[invalid-argument-type]
 
 
 def test_a_field_the_template_would_ignore_is_rejected() -> None:
