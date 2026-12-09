@@ -25,6 +25,7 @@ template and its parity status; then per-template guides:
 matrices, one page per (model × reference): GTAP 7 —
 [against GAMS](gtap7_coverage_matrix.md) ·
 [against GEMPACK](gtap7_coverage_matrix_gempack.md) ·
+[equation correspondence](gtap7_corong_correspondence.md) ·
 [linearization study](gtap7_gempack_linearization_study.md); PEP-1-1
 [coverage](pep_coverage_matrix.md); GTAP 6.2
 [against GEMSIM](gtap6_parity_matrix.md); GTAPCOUR
