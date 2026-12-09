@@ -42,9 +42,16 @@ from pathlib import Path
 Outcome = tuple[str, str]
 
 
+def _without_group(name: str) -> str:
+    """``test_x[p]@grp`` -> ``test_x[p]``: ``--dist loadgroup`` appends a test's
+    ``xdist_group`` to its name in the JUnit. An ``@`` inside a parameter id is kept."""
+    head, sep, group = name.rpartition("@")
+    return head if sep and "[" not in group and "]" not in group else name
+
+
 def _nodeid(case: ET.Element) -> str:
     classname = case.get("classname", "")
-    name = case.get("name", "")
+    name = _without_group(case.get("name", ""))
     file = case.get("file")
     parts = classname.split(".") if classname else []
     if file:
