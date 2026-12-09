@@ -200,6 +200,24 @@ def test_environment_key_covers_xla_flags_config_and_cpu(aot, monkeypatch):
         cache._env = None
 
 
+def test_environment_key_covers_cpu_features(aot, monkeypatch):
+    """Two hosts with the same CPU brand but different instruction sets (AVX-512 on
+    or masked) must not share an entry: loading one built for the other dies with
+    SIGILL, which no except can catch (MAR-327)."""
+    cache, _ = aot
+    cache._env = None
+    assert isinstance(cache.environment()["cpu_flags"], str)
+    try:
+        monkeypatch.setattr(cache, "_cpu_flags", lambda: "fpu sse2 avx2")
+        cache._env = None
+        name0 = cache._name("eval", ("s",))
+        monkeypatch.setattr(cache, "_cpu_flags", lambda: "fpu sse2 avx2 avx512f")
+        cache._env = None
+        assert cache._name("eval", ("s",)) != name0
+    finally:
+        cache._env = None
+
+
 def test_compile_fresh_without_jax_internals_warns_once_and_disables(aot, monkeypatch):
     import types
 

@@ -4,8 +4,9 @@ JAX's persistent compilation cache skips the XLA compile but not the Python trac
 the lowering to MLIR, which it needs to compute its key. Here the compiled executable
 itself is stored (``jax.experimental.serialize_executable``) under a key made of the
 template shape, the argument shapes and dtypes, the JAX / jaxlib versions, the platform,
-the host (machine, processor, CPU brand), ``XLA_FLAGS``, the compilation-affecting JAX
-config and the code that writes the kernels, so a hit runs the program without tracing it.
+the host (machine, processor, CPU brand and instruction-set flags), ``XLA_FLAGS``, the
+compilation-affecting JAX config and the code that writes the kernels, so a hit runs the
+program without tracing it.
 
 Never wrong, never fatal: an entry that is missing, from another environment (the key
 changes), truncated, altered (checksum) or that fails to load is replaced by a fresh
@@ -169,6 +170,30 @@ def _cpu_brand() -> str:
     return ""
 
 
+def _cpu_flags() -> str:
+    """The instruction-set extensions of this host, sorted ("" when they cannot be
+    read, as on Apple silicon, where the brand already names the chip). The brand
+    alone is not enough on x86: cloud hosts of one brand differ in what the
+    hypervisor exposes (AVX-512), and an executable built for more dies with SIGILL
+    on load, which no except catches (MAR-327)."""
+    try:
+        if platform.system() == "Darwin":
+            out = subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.features", "machdep.cpu.leaf7_features"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            return " ".join(sorted(out.stdout.split()))
+        with open("/proc/cpuinfo") as fh:
+            for line in fh:
+                if line.startswith(("flags", "Features")):
+                    return " ".join(sorted(line.split(":", 1)[1].split()))
+    except Exception:
+        pass
+    return ""
+
+
 def environment() -> dict[str, Any]:
     """What a serialized executable depends on besides its program (part of every key)."""
     global _env
@@ -190,6 +215,7 @@ def environment() -> dict[str, Any]:
             "machine": platform.machine(),
             "processor": platform.processor(),
             "cpu": _cpu_brand() if dev.client.platform == "cpu" else "",
+            "cpu_flags": _cpu_flags() if dev.client.platform == "cpu" else "",
             "code": h.hexdigest()[:24],
         }
     return {**_env, **_live()}
