@@ -42,6 +42,10 @@ def junit_seconds(folder: Path) -> dict[str, float]:
             )
             if not file or not name:
                 continue
+            # --dist loadgroup appends "@<xdist_group>" to the name.
+            head, sep, group = name.rpartition("@")
+            if sep and "[" not in group and "]" not in group:
+                name = head
             module = file.removesuffix(".py").replace("/", ".")
             inner = cls[len(module) :].lstrip(".") if cls.startswith(module) else ""
             node = "::".join([file, *(inner.split(".") if inner else []), name])
