@@ -2,1053 +2,1420 @@
 # TABLO equation of data/gtap7/gempack_rungtap375/gtapv7.tab (model 7.0 as shipped with
 # RunGTAP 3.75). MAR-294, answering point 4(i) of the JGEA referee report.
 #
-# DRAFT 2026-12-08: generated, NOT reviewed. Every row with status "todo" must be read in
-# both definitions (the TABLO equation and the block's build_expression) before it is
-# given a status. Do not cite this file until no "todo" is left.
+# Each row was read in both definitions (the TABLO equation and the block's
+# build_expression); the pairing is by content, not by variable name.
 #
-#   corong_eq:  equation number in Corong et al. (2017), JGEA 2(1):1-119, DOI 10.21642/JGEA.020101AF.
-#   gams:       GAMS equation of van der Mensbrugghe (2018), JGEA 3(1):1-83, from its
-#               Appendix A, Table A.1 (agent rows "E_q.d" etc. expanded to f/p/g/i).
-#   equilibria: from gtap7_names.yaml (GAMS <-> equilibria, tested).
-#   status:     same | levels (same content, written in levels) | inline (substituted into
-#               another equation) | post_solve (reporting, computed after the solve) |
-#               deviation (different on purpose; why is required) | todo.
+#   corong_eq:  equation number in Corong et al. (2017), JGEA 2(1):1-119,
+#               DOI 10.21642/JGEA.020101AF; absent for equations the paper does not number.
+#               Two slips in its prose are resolved by its own listings: E_pe1 is eq. 68 and
+#               E_pe2 eq. 71 (the text swaps them), and E_qinv implements eqs. 80 and 83
+#               (the text says 78 and 83).
+#   gams:       GAMS equation of van der Mensbrugghe (2018), JGEA 3(1):1-83, Appendix A,
+#               Table A.1 (agent rows "E_q.d" etc. expanded to f/p/g/i). Table A.1 pairs by
+#               variable name; where that differs from the content, the row says so.
+#   equilibria: equilibria equation family (gtap7_names.yaml, tested), or the post-solve
+#               function for post_solve rows.
+#   status:     levels     same content, written in levels
+#               index      a Divisia index of the .tab written in levels as a Fisher,
+#                          Tornqvist or unit-value index; equal to second order, why gives
+#                          the measured gap
+#               inline     substituted into another equation
+#               instrument sums exogenous shifters; equilibria exposes the instrument
+#               post_solve computed after the solve
+#               deviation  different on purpose or a branch is missing; why is required
+#               absent     reporting or closure variable equilibria does not compute
+#   table_a1:   the GAMS equation Table A.1 pairs with this TABLO equation, where the
+#               content says otherwise; note says why.
+#   note:       why the pairing by content differs from Table A.1.
 #   jgea_2017:  how the row differs from the TABLO file archived with Corong et al. (2017).
+#
+# notes.unit_sigma applies to every CES nest.
 model: gtap7
+notes:
+  unit_sigma: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
+    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
+    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
 equations:
-  - tablo: E_qint
-    corong_eq: null
-    gams: ndeq
-    equilibria: eq_nd
-    status: todo
-    desc: sector demands for composite intermediate commodity inputs by act. a in r
-  - tablo: E_qva
-    corong_eq: null
-    gams: vaeq
-    equilibria: eq_va
-    status: todo
-    desc: sector demands for primary factor composite
-  - tablo: E_qo
-    corong_eq: null
-    gams: pxeq
-    equilibria: eq_pxeq
-    status: todo
-    desc: industry zero pure profits condition
-  - tablo: E_qfa
-    corong_eq: null
-    gams: xapeq
-    equilibria: eq_xaa_activity
-    status: todo
-    desc: industry demands for intermediate inputs c by act. a in region r
-  - tablo: E_pint
-    corong_eq: null
-    gams: pndeq
-    equilibria: eq_pndeq
-    status: todo
-    desc: price of composite intermediate commodity inputs by act. a in r
-  - tablo: E_qfe
-    corong_eq: null
-    gams: xfeq
-    equilibria: eq_xfeq
-    status: todo
-    desc: demands for endowment commodities
-  - tablo: E_pva
-    corong_eq: null
-    gams: pvaeq
-    equilibria: eq_pvaeq
-    status: todo
-    desc: effective price of primary factor composite in each sector/region
-  - tablo: E_qfd
-    corong_eq: null
-    gams: xdeq
-    equilibria: eq_xda
-    status: todo
-    desc: act. a demands for domestic good c
-  - tablo: E_qfm
-    corong_eq: null
-    gams: xmeq
-    equilibria: eq_xma
-    status: todo
-    desc: act. a demands for composite import c
-  - tablo: E_pfa
-    corong_eq: null
-    gams: paeq
-    equilibria: eq_paa
-    status: todo
-    desc: industry price for composite commodities
-  - tablo: E_ao
-    corong_eq: null
-    status: todo
-    desc: sector/region specific average rate of output augmenting tech change
-  - tablo: E_afa
-    corong_eq: null
-    status: todo
-    desc: sector/region specific average rate of intermediates augmenting tech change
-  - tablo: E_ava
-    corong_eq: null
-    status: todo
-    desc: sector/region specific average rate of value added augmenting tech change
-  - tablo: E_afe
-    corong_eq: null
-    status: todo
-    desc: sector/region specific average rate of prim. factor e augmenting tech change
-  - tablo: E_aint
-    corong_eq: null
-    status: todo
-    desc: sector/region specific Composite intermediate input augmenting tech change
-  - tablo: E_qca
-    corong_eq: null
-    gams: xeq
-    equilibria: eq_x
-    status: todo
-    desc: supply of commodities by act. a
-  - tablo: E_po
-    corong_eq: null
-    gams: xpeq
-    equilibria: eq_po
-    status: todo
-    desc: average unit (tax-exclusive) cost of output of act. a
-  - tablo: E_ps
-    corong_eq: null
-    gams: ppeq
-    equilibria: eq_pp_rai
-    status: todo
-    desc: links basic and supply price of commodity c produced by activity a in r
-  - tablo: E_pb
-    corong_eq: null
-    status: todo
-    desc: 'price index: basic (tax-inclusive) price of output of act. a'
-  - tablo: E_pca
-    corong_eq: null
-    gams: peq
-    equilibria: eq_peq
-    status: todo
-    desc: CES allocation of commodity output by activity (ESUBQ(c,r) is 1/CES elast.)
-  - tablo: E_qc
-    corong_eq: null
-    gams: pseq
-    equilibria: eq_xs
-    status: todo
-    desc: market clearing condition for total commodity supply
-  - tablo: E_fincome
-    corong_eq: null
-    gams: factyeq
-    equilibria: eq_facty
-    status: todo
-    desc: factor income at basic prices net of depreciation
-  - tablo: E_y
-    corong_eq: null
-    gams: regyeq
-    equilibria: eq_regy
-    status: todo
-    desc: regional income = sum of primary factor income and indirect tax receipts
-  - tablo: E_qsave
-    corong_eq: null
-    gams: rsaveq
-    equilibria: eq_rsav
-    status: todo
-    desc: saving
-  - tablo: E_yg
-    corong_eq: null
-    gams: ygeq
-    equilibria: eq_yg
-    status: todo
-    desc: government consumption expenditure
-  - tablo: E_yp
-    corong_eq: null
-    gams: yceq
-    equilibria: eq_yc
-    status: todo
-    desc: private consumption expenditure
-  - tablo: E_uelas
-    corong_eq: null
-    gams: phieq
-    equilibria: eq_phi
-    status: todo
-    desc: elasticity of cost of utility wrt utility
-  - tablo: E_dpav
-    corong_eq: null
-    status: todo
-    desc: average distribution parameter shift
-  - tablo: E_p
-    corong_eq: null
-    status: todo
-    desc: price index for disposition of income by regional household
-  - tablo: E_u
-    corong_eq: null
-    gams: ueq
-    equilibria: eq_u
-    status: todo
-    desc: regional household utility
-  - tablo: E_dpsum
-    corong_eq: null
-    status: todo
-    desc: sum of the distribution parameters
-  - tablo: E_qpa
-    corong_eq: null
-    gams: xaceq
-    equilibria: eq_xc
-    status: todo
-    desc: private consumption demands for composite commodities
-  - tablo: E_uepriv
-    corong_eq: null
-    gams: phipeq
-    equilibria: eq_phip
-    status: todo
-    desc: elasticity of expenditure wrt utility from private consumption
-  - tablo: E_ppriv
-    corong_eq: null
-    gams: pconseq
-    equilibria: eq_pcons
-    status: todo
-    desc: price index for private consumption expenditure
-  - tablo: E_up
-    corong_eq: null
-    gams: uheq
-    equilibria: eq_uh
-    status: todo
-    desc: computation of utility from private consumption in r
-  - tablo: E_qpd
-    corong_eq: null
-    gams: xdeq
-    equilibria: eq_xda
-    status: todo
-    desc: private consumption demand for domestic goods
-  - tablo: E_qpm
-    corong_eq: null
-    gams: xmeq
-    equilibria: eq_xma
-    status: todo
-    desc: private consumption demand for aggregate imports
-  - tablo: E_ppa
-    corong_eq: null
-    gams: paeq
-    equilibria: eq_paa
-    status: todo
-    desc: private consumption price for composite commodities
-  - tablo: E_qga
-    corong_eq: null
-    gams: xageq
-    equilibria: eq_xg
-    status: todo
-    desc: government consumption demands for composite commodities
-  - tablo: E_pgov
-    corong_eq: null
-    gams: pgeq
-    equilibria: eq_pg
-    status: todo
-    desc: price index for aggregate gov't purchases
-  - tablo: E_ug
-    corong_eq: null
-    gams: ugeq
-    equilibria: eq_ug
-    status: todo
-    desc: utility from government consumption in r
-  - tablo: E_qgd
-    corong_eq: null
-    gams: xdeq
-    equilibria: eq_xda
-    status: todo
-    desc: government consumption demand for domestic goods
-  - tablo: E_qgm
-    corong_eq: null
-    gams: xmeq
-    equilibria: eq_xma
-    status: todo
-    desc: government consumption demand for aggregate imports
-  - tablo: E_pga
-    corong_eq: null
-    gams: paeq
-    equilibria: eq_paa
-    status: todo
-    desc: government consumption price for composite commodities
-  - tablo: E_qia
-    corong_eq: null
-    gams: xaieq
-    equilibria: eq_xi
-    status: todo
-    desc: Top level (Leontief) demand for investment goods
-  - tablo: E_pinv
-    corong_eq: null
-    gams: pieq
-    equilibria: eq_pi
-    status: todo
-    desc: defines the price of investment
-  - tablo: E_qid
-    corong_eq: null
-    gams: xdeq
-    equilibria: eq_xda
-    status: todo
-    desc: demand for domestic investment commodity c
-  - tablo: E_qim
-    corong_eq: null
-    gams: xmeq
-    equilibria: eq_xma
-    status: todo
-    desc: demand for imported investment commodity c
-  - tablo: E_pia
-    corong_eq: null
-    gams: paeq
-    equilibria: eq_paa
-    status: todo
-    desc: invesment price for composite commodities
-  - tablo: E_qms
-    corong_eq: null
-    gams: xmteq
-    equilibria: eq_xmt_agg
-    status: todo
-    desc: assures mkt clearing for imported goods entering each region
-  - tablo: E_qxs
-    corong_eq: null
-    gams: xweq
-    equilibria: eq_xweq
-    status: todo
-    desc: regional demand for disaggregated imported commodities by source
-  - tablo: E_pms
-    corong_eq: null
-    gams: pmteq
-    equilibria: eq_pmteq
-    status: todo
-    desc: price for aggregate imports
-  - tablo: E_qtmfsd
-    corong_eq: null
-    gams: xmgmeq
-    equilibria: eq_xmgm
-    status: todo
-    desc: bilateral demand for transport services
-  - tablo: E_ptrans
-    corong_eq: null
-    gams: pwmgeq
-    equilibria: eq_pwmg
-    status: todo
-    desc: generates flow-specific modal average cost of transport index (cf. HT7)
-  - tablo: E_qtm
-    corong_eq: null
-    gams: xtmgeq
-    equilibria: eq_xtmg
-    status: todo
-    desc: global demand for margin m
-  - tablo: E_qst
-    corong_eq: null
-    gams: xatmgeq
-    equilibria: eq_xaa_tmg
-    status: todo
-    desc: generate demand for regional supply of global transportation service
-  - tablo: E_pt
-    corong_eq: null
-    gams: ptmgeq
-    equilibria: eq_ptmg
-    status: todo
-    desc: generate price index for composite transportation services
-  - tablo: E_atmfsd
-    corong_eq: null
-    status: todo
-    desc: generates flow-specific average rate of technical change
-  - tablo: E_pfob
-    corong_eq: null
-    gams: pefobeq
-    equilibria: eq_pefobeq
-    status: todo
-    desc: links basic and FOB exports prices
-  - tablo: E_pcif
-    corong_eq: null
-    gams: pmcifeq
-    equilibria: eq_pmcifeq
-    status: todo
-    desc: links FOB and CIF prices for good c shipped from region s to d
-  - tablo: E_pmds
-    corong_eq: null
-    gams: pmeq
-    equilibria: eq_pmeq
-    status: todo
-    desc: links basic domestic import prices and CIF import prices
-  - tablo: E_pr
-    corong_eq: null
-    status: todo
-    desc: defines target price ratio to be attained via the variable levy
-  - tablo: E_qds
-    corong_eq: null
-    gams: xseq
-    equilibria: eq_xseq
-    status: todo
-    desc: assures market clearing for domestic sales
-  - tablo: E_pds
-    corong_eq: null
-    status: todo
-    desc: assures market clearing for commodities
-  - tablo: E_pfd
-    corong_eq: null
-    gams: pdpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links domestic basic and firm prices
-  - tablo: E_pfm
-    corong_eq: null
-    gams: pmpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links domestic basic and firm prices
-  - tablo: E_ppd
-    corong_eq: null
-    gams: pdpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and private household consumption prices for domestic com. c
-  - tablo: E_ppm
-    corong_eq: null
-    gams: pmpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and private household consumption prices for imported com. c
-  - tablo: E_pgd
-    corong_eq: null
-    gams: pdpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and government consumption prices for domestic com. c
-  - tablo: E_pgm
-    corong_eq: null
-    gams: pmpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and government consumption prices for imported com. c
-  - tablo: E_pid
-    corong_eq: null
-    gams: pdpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and investment consumption prices for domestic com. c
-  - tablo: E_pim
-    corong_eq: null
-    gams: pmpeq
-    status: inline
-    why: 'pdp = pd*(1+dintx) y pmp = pmt*(1+mintx): equilibria las escribe en linea (como la macro M_PDP/M_PMP
-      de GAMS con ifSUB=1) en las dos formulaciones.'
-    desc: links basic and investment consumption prices for imported com. c
-  - tablo: E_tpd
-    corong_eq: null
-    status: todo
-    jgea_2017: renamed from E_atpd after the JGEA 2017 archive
-    desc: permits uniform consumption tax change
-  - tablo: E_tpm
-    corong_eq: null
-    status: todo
-    jgea_2017: renamed from E_atpm after the JGEA 2017 archive
-    desc: permits uniform consumption tax change
-  - tablo: E_pe1
-    corong_eq: null
-    gams: pfteq
-    equilibria:
-    - eq_pfteq
-    - eq_xft
-    status: todo
-    desc: mkt clearing for perfectly mobile endowments in each r
-  - tablo: E_qes1
-    corong_eq: null
-    gams: pfeq
-    equilibria: eq_pfeq
-    status: todo
-    desc: basic price of mobile endowments in a in r
-  - tablo: E_qes2
-    corong_eq: null
-    status: todo
-    desc: allocation of sluggish endowments across sectors
-  - tablo: E_pe2
-    corong_eq: null
-    status: todo
-    desc: composite price for sluggish endowments
-  - tablo: E_qes3
-    corong_eq: null
-    status: todo
-    desc: equation to assist use of TABmate's automatic closure tool
-  - tablo: E_pfe
-    corong_eq: null
-    gams: pfaeq
-    equilibria: eq_pfaeq
-    status: todo
-    desc: links basic and firm demand prices for mobile endowments
-  - tablo: E_pes
-    corong_eq: null
-    gams: pfyeq
-    equilibria: eq_pfyeq
-    status: todo
-    desc: links supply (pre-) and basic (post-tax) endowment prices
-  - tablo: E_peb
-    corong_eq: null
-    status: todo
-  - tablo: E_ke
-    corong_eq: null
-    gams: kapendeq
-    equilibria: eq_kapEnd
-    status: todo
-    desc: ending capital stock equals beginning stock plus net investment.
-  - tablo: E_rental
-    corong_eq: null
-    gams: arenteq
-    equilibria: eq_arent
-    status: todo
-    desc: defines a variable for capital rental rate
-  - tablo: E_rorc
-    corong_eq: null
-    gams: rorceq
-    equilibria: eq_rorc
-    status: todo
-    desc: current rate of return on capital in region r
-  - tablo: E_kb
-    corong_eq: null
-    status: todo
-    desc: associates change in cap. services w/ change in cap. stock
-  - tablo: E_rore
-    corong_eq: null
-    gams: roreeq
-    equilibria: eq_rore
-    status: todo
-    desc: expected rate of return depends on the current return and investment
-  - tablo: E_qinv
-    corong_eq: null
-    gams: xieq
-    equilibria: eq_xiagg
-    status: todo
-    desc: either gross investment or expected rate of return in region r
-  - tablo: E_expand
-    corong_eq: null
-    status: todo
-    desc: change in investment relative to endowment stock
-  - tablo: E_globalcgds
-    corong_eq: null
-    gams: xigbleq
-    equilibria: eq_xigbl
-    status: todo
-    desc: either expected global rate of return or global net investment
-  - tablo: E_psave
-    corong_eq: null
-    gams: psaveeq
-    equilibria: eq_psave
-    status: todo
-    desc: price of saving
-  - tablo: E_pcgdswld
-    corong_eq: null
-    gams: pigbleq
-    equilibria: eq_pigbl
-    status: todo
-    desc: price index for the aggregate global cgds composite
-  - tablo: E_del_taxrout
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of output tax payments to regional income
-  - tablo: E_del_taxrfu
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of tax payments on factor usage to regional income
-  - tablo: E_del_taxriu
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of tax payments on intermediate goods to regional income
-  - tablo: E_del_taxrpc
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of private consumption tax payments to regional income
-  - tablo: E_del_taxrgc
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of government consumption tax payments to regional income
-  - tablo: E_del_taxric
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of investment tax payments to regional income
-  - tablo: E_del_taxrexp
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of export tax payments to regional income
-  - tablo: E_del_taxrimp
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of import tax payments to regional income
-  - tablo: E_del_taxrinc
-    corong_eq: null
-    gams: ytaxeq
-    equilibria: eq_ytax
-    status: todo
-    desc: change in ratio of income tax payments to regional income
-  - tablo: E_del_indtaxr
-    corong_eq: null
-    gams: ytaxindeq
-    equilibria: eq_ytax_ind
-    status: todo
-    desc: change in ratio of indirect taxes to INCOME in r
-  - tablo: E_del_ttaxr
-    corong_eq: null
-    gams: ytaxtoteq
-    equilibria: eq_ytax_tot
-    status: todo
-    desc: change in ratio of taxes to INCOME in r
-  - tablo: E_pfactor
-    corong_eq: null
-    gams: pfacteq
-    equilibria: eq_pfact
-    status: todo
-    desc: computes % change in price index of primary factors, by region
-  - tablo: E_rorg
-    corong_eq: null
-    gams: rorgeq
-    equilibria: eq_rorg
-    status: todo
-    desc: computes % change in global price index of primary factors
-  - tablo: E_walras_sup
-    corong_eq: null
-    status: todo
-    desc: 'extra equation: computes change in supply in the omitted market'
-  - tablo: E_walras_dem
-    corong_eq: null
-    status: todo
-    desc: 'extra equation: computes change in demand in the omitted market'
-  - tablo: E_walraslack
-    corong_eq: null
-    status: todo
-    desc: Check Walras' Law.  Value of "walraslack" should be zero
-  - tablo: E_pfactreal
-    corong_eq: null
-    status: todo
-    desc: defines the real rate of return to primary factor e in region r
-  - tablo: E_pebfactreal
-    corong_eq: null
-    status: todo
-    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
-    desc: defines the real (tax-inclusive) return to mobile and sluggish factor e in r
-  - tablo: E_pefactreal
-    corong_eq: null
-    status: todo
-    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
-    desc: defines the real (tax-exclusive) return to mobile and sluggish factor e in r
-  - tablo: E_psw
-    corong_eq: null
-    status: todo
-    desc: estimate change in index of prices received for tradeables c produced in r
-  - tablo: E_pdw
-    corong_eq: null
-    status: todo
-    desc: estimate change in index of prices paid for tradeable products used in r
-  - tablo: E_tot
-    corong_eq: null
-    status: todo
-    desc: terms of trade equation computed as difference in psw and pdw
-  - tablo: E_vgdp
-    corong_eq: null
-    status: todo
-    desc: change in value of GDP
-  - tablo: E_pgdp
-    corong_eq: null
-    status: todo
-    desc: GDP price index
-  - tablo: E_qgdp
-    corong_eq: null
-    status: todo
-    desc: GDP quantity index
-  - tablo: E_compvalad
-    corong_eq: null
-    status: todo
-    desc: track change in composition of value added
-  - tablo: E_vxwfob
-    corong_eq: null
-    status: todo
-    desc: the change in FOB value of exports of m from r
-  - tablo: E_vxwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in value of merchandise exports, by region
-  - tablo: E_vxwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in FOB value of global exports, by commodity
-  - tablo: E_vxwwld
-    corong_eq: null
-    status: todo
-    desc: computes % change in value of global exports
-  - tablo: E_vmwcif
-    corong_eq: null
-    status: todo
-    desc: the change in CIF value of imports of commodity c into r
-  - tablo: E_vmwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in value of imports, CIF basis, by region
-  - tablo: E_vmwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in value of global imports, by commodity
-  - tablo: E_valuew
-    corong_eq: null
-    status: todo
-    desc: change in value of world output of comm. c at FOB prices
-  - tablo: E_valuewu
-    corong_eq: null
-    status: todo
-    desc: change in value of world output of commodity c at user prices
-  - tablo: E_pxw
-    corong_eq: null
-    status: todo
-    desc: change in FOB price index of exports of m from r
-  - tablo: E_pxwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in price index of exports, by region
-  - tablo: E_pxwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in price index of exports, by commodity
-  - tablo: E_pxwwld
-    corong_eq: null
-    status: todo
-    desc: computes % change in price index of global exports
-  - tablo: E_pmw
-    corong_eq: null
-    status: todo
-    desc: computes % change in CIF price index of imports of c into d
-  - tablo: E_pmwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in price index of imports, by region
-  - tablo: E_pmwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in price index of imports, by commodity
-  - tablo: E_pw
-    corong_eq: null
-    status: todo
-    desc: change in index of world prices, FOB, for total production of c
-  - tablo: E_pwu
-    corong_eq: null
-    status: todo
-    desc: change in index of user prices for deflating world production of c
-  - tablo: E_qxw
-    corong_eq: null
-    status: todo
-    desc: change in volume of exports of (margin and non-margin) commodity c from r
-  - tablo: E_qxwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in quantity index of exports, by region
-  - tablo: E_qxwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in quantity index of exports, by commodity
-  - tablo: E_qxwwld
-    corong_eq: null
-    status: todo
-    desc: computes % change in quantity index of global exports
-  - tablo: E_qmw
-    corong_eq: null
-    status: todo
-    desc: change in volume of imports of commodity c into d
-  - tablo: E_qmwreg
-    corong_eq: null
-    status: todo
-    desc: computes % change in quantity index of imports, by region
-  - tablo: E_qmwcom
-    corong_eq: null
-    status: todo
-    desc: computes % change in quantity index of imports, by commodity
-  - tablo: E_qow
-    corong_eq: null
-    status: todo
-    desc: change in index of world production of c
-  - tablo: E_qowu
-    corong_eq: null
-    status: todo
-    desc: change in index of world production of c evaluated at user prices
-  - tablo: E_del_tbalc
-    corong_eq: null
-    status: todo
-    desc: computes change in trade balance by commodity and by region
-  - tablo: E_del_tbal
-    corong_eq: null
-    status: todo
-    desc: computes change in trade balance (X - M), by region
-  - tablo: E_ywld
-    corong_eq: null
-    status: todo
-    desc: world income
-  - tablo: E_del_tbalry
-    corong_eq: null
-    status: todo
-    desc: change in trade balance of region r as a percentage of world income
-  - tablo: E_pm_cr
-    corong_eq: null
-    status: todo
-    desc: price index for total imports of m in s -- margins commodities
-  - tablo: E_c1_cr
-    corong_eq: null
-    status: todo
-    desc: contribution of world export price index of good c to ToT for region r
-  - tablo: E_c2_cr
-    corong_eq: null
-    status: todo
-    desc: contribution of regional export price of good c for region r
-  - tablo: E_c3_cr
-    corong_eq: null
-    status: todo
-    desc: contribution of imports price index of good c for region r
-  - tablo: E_c1_r
-    corong_eq: null
-    status: todo
-    desc: contribution of world price indexes of all goods to ToT for r
-  - tablo: E_c2_r
-    corong_eq: null
-    status: todo
-    desc: contribution of regional exports prices to ToT for r
-  - tablo: E_c3_r
-    corong_eq: null
-    status: todo
-    desc: contribution of regional import prices to ToT for r
-  - tablo: E_tot2
-    corong_eq: null
-    status: todo
-    desc: trade terms for region r, computed from components
-  - tablo: E_ugev
-    corong_eq: null
-    status: todo
-    desc: utility from government consumption in r
-  - tablo: E_qpev
-    corong_eq: null
-    status: todo
-    desc: private hhld demands for composite commodities, for EV calc.
-  - tablo: E_upev
-    corong_eq: null
-    status: todo
-    desc: computation of utility from private consumption in r
-  - tablo: E_ueprivev
-    corong_eq: null
-    status: todo
-    desc: elasticity of cost wrt utility from private consn, for EV calc.
-  - tablo: E_dpavev
-    corong_eq: null
-    status: todo
-    desc: average distribution parameter shift, for EV calc.
-  - tablo: E_uelasev
-    corong_eq: null
-    status: todo
-    desc: elasticity of cost of utility wrt utility, for EV calc.
-  - tablo: E_ypev
-    corong_eq: null
-    status: todo
-    desc: private consumption expenditure, for EV calc.
-  - tablo: E_ygev
-    corong_eq: null
-    status: todo
-    desc: government consumption expenditure
-  - tablo: E_ysaveev
-    corong_eq: null
-    status: todo
-    desc: saving
-  - tablo: E_qsaveev
-    corong_eq: null
-    status: todo
-    desc: saving
-  - tablo: E_yev
-    corong_eq: null
-    status: todo
-    desc: equivalent income
-  - tablo: E_EV
-    corong_eq: null
-    status: todo
-    desc: regional EV
-  - tablo: E_WEV
-    corong_eq: null
-    status: todo
-    desc: EV for the world
-  - tablo: E_EV_ALT
-    corong_eq: null
-    status: todo
-    desc: decomposition of Equivalent Variation
-  - tablo: E_WEV_ALT
-    corong_eq: null
-    status: todo
-    desc: Equivalent Variation for the world
-  - tablo: E_CNTdpar
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of change in distribution parameters
-  - tablo: E_CNTpop
-    corong_eq: null
-    status: todo
-    desc: contribution to EV in region r of change in population
-  - tablo: E_CNTqor
-    corong_eq: null
-    status: todo
-    desc: contribution to EV in region r of output changes
-  - tablo: E_CNTqo
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in industry output of act. a in region r
-  - tablo: E_CNTqca
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in industry output of act. a in region r
-  - tablo: E_CNTqe
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in supply of ENDW e in reg. r
-  - tablo: E_CNTqea
-    corong_eq: null
-    status: todo
-    jgea_2017: added Dec 2019 (not in the JGEA 2017 archive)
-    desc: contribution to EV of changes in supply of ENDW e in reg. r
-  - tablo: E_CNTqfer
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in use of all ENDW in r
-  - tablo: E_CNTqfeer
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in use of ENDW e in all firms in r
-  - tablo: E_CNTqfe
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in use of ENDW e in a in r
-  - tablo: E_CNTqfr
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in use of dom. and imp. intermediates in r
-  - tablo: E_CNTqfm
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in use of imported intermediates in r
-  - tablo: E_CNTqfd
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in use of domestic intermediates by a in r
-  - tablo: E_CNTqpm
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in consumption of imported good c in r
-  - tablo: E_CNTqpd
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in consumption of domestic good c in r
-  - tablo: E_CNTqpr
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in consumption of dom. and imp. goods in r
-  - tablo: E_CNTqia
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in dom. and imp. investment goods in r
-  - tablo: E_CNTqim
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in imported investment good c in r
-  - tablo: E_CNTqid
-    corong_eq: null
-    status: todo
-    desc: contribution. to EV of changes in domestic investment good c in r
-  - tablo: E_CNTqgr
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in gov't consumption of dom. and imp goods in r
-  - tablo: E_CNTqgm
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in gov't consumption of import c in r
-  - tablo: E_CNTqgd
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in gov't consumption of domestic c in r
-  - tablo: E_CNTqxsr
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in exports of all goods from SRCE r to all DEST
-  - tablo: E_CNTqxs
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in exports of c from SRCE s to DEST d
-  - tablo: E_CNTqmsr
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes in imports of all goods from all SRCE to DEST d
-  - tablo: E_CNTqms
-    corong_eq: null
-    status: todo
-    desc: contribution to EV of changes in imports of c from SRCE s to DEST d
-  - tablo: E_CNTalleffr
-    corong_eq: null
-    status: todo
-    desc: total contribution to regional EV of allocative effects
-  - tablo: E_CNTalleffcr
-    corong_eq: null
-    status: todo
-    desc: total contribution to regional EV of allocative effects
-  - tablo: E_CNTtotr
-    corong_eq: null
-    status: todo
-    desc: contribution to regional EV of changes in its terms of trade
-  - tablo: E_CNTpinv
-    corong_eq: null
-    status: todo
-    desc: contribution to regional EV of changes in investment price index
-  - tablo: E_CNTendwr
-    corong_eq: null
-    status: todo
-    desc: contribution to regional EV of changes in all ENDW
-  - tablo: E_CNTendw
-    corong_eq: null
-    status: todo
-    desc: contribution to regional EV of changes in ENDW e in r
-  - tablo: E_CNTtechr
-    corong_eq: null
-    status: todo
-    desc: contribution to regional EV of all technical change
-  - tablo: E_CNTtech_ao
-    corong_eq: null
-    status: todo
-    desc: cont. to regional EV of output augmenting tech change in a
-  - tablo: E_CNTtech_afe
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of primary factor e augmenting tech change in a
-  - tablo: E_CNTtech_ava
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of value added augmenting tech change in act. a
-  - tablo: E_CNTtech_aint
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of composite c input augmenting tech change in act. a
-  - tablo: E_CNTtech_af
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of composite c input augmenting tech change in act. a
-  - tablo: E_CNTtech_atmfsd
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of tech change in transportation efficiency
-  - tablo: E_CNTtech_ams
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of bilateral import augmenting tech change for COMM c
-  - tablo: E_CNTkb
-    corong_eq: null
-    status: todo
-    desc: cont. to EV of changes to beg. period capital stock and depreciation
+- tablo: E_qint
+  corong_eq: 1
+  gams: ndeq
+  equilibria: eq_nd
+  status: levels
+  desc: sector demands for composite intermediate commodity inputs by act. a in r
+- tablo: E_qva
+  corong_eq: 2
+  gams: vaeq
+  equilibria: eq_va
+  status: levels
+  desc: sector demands for primary factor composite
+- tablo: E_qo
+  corong_eq: 3
+  gams: pxeq
+  equilibria: eq_pxeq
+  status: levels
+  why: Zero profit in percentage changes; equilibria writes its CES dual price (Corong eq. 3 with
+    eqs. 1-2 substituted), the GAMS form.
+  desc: industry zero pure profits condition
+- tablo: E_qfa
+  corong_eq: 4
+  gams: xapeq
+  equilibria: eq_xaa_activity
+  status: levels
+  desc: industry demands for intermediate inputs c by act. a in region r
+- tablo: E_pint
+  corong_eq: 5
+  gams: pndeq
+  equilibria: eq_pndeq
+  status: levels
+  desc: price of composite intermediate commodity inputs by act. a in r
+- tablo: E_qfe
+  corong_eq: 6
+  gams: xfeq
+  equilibria: eq_xfeq
+  status: levels
+  desc: demands for endowment commodities
+- tablo: E_pva
+  corong_eq: 7
+  gams: pvaeq
+  equilibria: eq_pvaeq
+  status: levels
+  desc: effective price of primary factor composite in each sector/region
+- tablo: E_qfd
+  corong_eq: 8
+  gams: xdeq
+  equilibria: eq_xda
+  status: levels
+  why: TABLO writes one equation per agent; equilibria one family with the agent as an index.
+  desc: act. a demands for domestic good c
+- tablo: E_qfm
+  corong_eq: 9
+  gams: xmeq
+  equilibria: eq_xma
+  status: levels
+  why: TABLO writes one equation per agent; equilibria one family with the agent as an index.
+  desc: act. a demands for composite import c
+- tablo: E_pfa
+  corong_eq: 10
+  gams: paeq
+  equilibria: eq_paa
+  status: levels
+  why: TABLO writes one equation per agent; equilibria one family with the agent as an index.
+  desc: industry price for composite commodities
+- tablo: E_ao
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (aoall -> axp); a by-sector
+    or by-region shock is the same value set cell by cell.
+  desc: sector/region specific average rate of output augmenting tech change
+- tablo: E_afa
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (afall -> lambdaio);
+    a by-sector or by-region shock is the same value set cell by cell.
+  desc: sector/region specific average rate of intermediates augmenting tech change
+- tablo: E_ava
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (avaall -> lambdava);
+    a by-sector or by-region shock is the same value set cell by cell.
+  desc: sector/region specific average rate of value added augmenting tech change
+- tablo: E_afe
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (afeall -> lambdaf);
+    a by-sector or by-region shock is the same value set cell by cell.
+  desc: sector/region specific average rate of prim. factor e augmenting tech change
+- tablo: E_aint
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (aintall -> lambdand);
+    a by-sector or by-region shock is the same value set cell by cell.
+  desc: sector/region specific Composite intermediate input augmenting tech change
+- tablo: E_qca
+  corong_eq: 11
+  gams: xeq
+  equilibria: eq_x
+  status: levels
+  desc: supply of commodities by act. a
+- tablo: E_po
+  corong_eq: 12
+  gams: xpeq
+  equilibria: eq_po
+  status: levels
+  desc: average unit (tax-exclusive) cost of output of act. a
+- tablo: E_ps
+  corong_eq: 13
+  gams: ppeq
+  equilibria: eq_pp_rai
+  status: levels
+  desc: links basic and supply price of commodity c produced by activity a in r
+- tablo: E_pb
+  corong_eq: 14
+  status: absent
+  why: Reporting index of the basic price of output; neither GAMS nor equilibria defines it and
+    no model equation uses it. It follows from the solution (pp_rai, x).
+  desc: 'price index: basic (tax-inclusive) price of output of act. a'
+- tablo: E_pca
+  corong_eq: 15
+  gams: peq
+  equilibria: eq_peq
+  status: levels
+  why: ESUBQ in the .tab is 1/sigma; equilibria reads sigmas = 1/ESUBQ, with ESUBQ=0 as perfect
+    substitutes (gtap_parameters.py).
+  desc: CES allocation of commodity output by activity (ESUBQ(c,r) is 1/CES elast.)
+- tablo: E_qc
+  corong_eq: 16
+  gams: pseq
+  equilibria: eq_xs
+  status: levels
+  desc: market clearing condition for total commodity supply
+- tablo: E_fincome
+  corong_eq: 17
+  gams: factyeq
+  equilibria: eq_facty
+  status: levels
+  desc: factor income at basic prices net of depreciation
+- tablo: E_y
+  corong_eq: 18
+  gams: regyeq
+  equilibria: eq_regy
+  status: levels
+  desc: regional income = sum of primary factor income and indirect tax receipts
+- tablo: E_qsave
+  corong_eq: 19
+  gams: rsaveq
+  equilibria: eq_rsav
+  status: levels
+  why: The distribution parameters are Params in equilibria (betap, betag, betas); dppriv and
+    dpgov cannot be shocked. betas becomes a Variable under the capFixDp closure, the analogue
+    of dpsave endogenous.
+  desc: saving
+- tablo: E_yg
+  corong_eq: 20
+  gams: ygeq
+  equilibria: eq_yg
+  status: levels
+  why: The distribution parameters are Params in equilibria (betap, betag, betas); dppriv and
+    dpgov cannot be shocked. betas becomes a Variable under the capFixDp closure, the analogue
+    of dpsave endogenous.
+  desc: government consumption expenditure
+- tablo: E_yp
+  corong_eq: 21
+  gams: yceq
+  equilibria: eq_yc
+  status: levels
+  why: The distribution parameters are Params in equilibria (betap, betag, betas); dppriv and
+    dpgov cannot be shocked. betas becomes a Variable under the capFixDp closure, the analogue
+    of dpsave endogenous.
+  desc: private consumption expenditure
+- tablo: E_uelas
+  corong_eq: 22
+  gams: phieq
+  equilibria: eq_phi
+  status: levels
+  desc: elasticity of cost of utility wrt utility
+- tablo: E_dpav
+  corong_eq: 23
+  status: inline
+  why: Enters only E_uelas; equilibria writes phi from betap/betag/betas directly. The distribution
+    parameters are Params in equilibria (betap, betag, betas); dppriv and dpgov cannot be shocked.
+    betas becomes a Variable under the capFixDp closure, the analogue of dpsave endogenous.
+  desc: average distribution parameter shift
+- tablo: E_p
+  corong_eq: 24
+  status: inline
+  why: Price of the household's disposition of income, used only by E_u; equilibria writes top
+    utility from uh, ug and us (Cobb-Douglas) and needs no composite price.
+  desc: price index for disposition of income by regional household
+- tablo: E_u
+  corong_eq: 25
+  gams: ueq
+  equilibria: eq_u
+  status: levels
+  desc: regional household utility
+- tablo: E_dpsum
+  status: absent
+  why: Only needed to hold the sum of the distribution parameters fixed (dpsum exogenous); equilibria
+    has no such closure. The distribution parameters are Params in equilibria (betap, betag, betas);
+    dppriv and dpgov cannot be shocked. betas becomes a Variable under the capFixDp closure, the
+    analogue of dpsave endogenous.
+  desc: sum of the distribution parameters
+- tablo: E_qpa
+  corong_eq: 26
+  gams: xaceq
+  equilibria: eq_xc
+  status: levels
+  why: TABLO writes CDE demand with the elasticities EP and EY (Corong eqs. 27-29, coefficients);
+    equilibria writes it in levels as pa*xc = xcshr*yc with the shares from eq_zcons/eq_xcshr
+    (GAMS ZCONSEQ/XCSHREQ, no TABLO counterpart).
+  desc: private consumption demands for composite commodities
+- tablo: E_uepriv
+  corong_eq: 30
+  gams: phipeq
+  equilibria: eq_phip
+  status: levels
+  desc: elasticity of expenditure wrt utility from private consumption
+- tablo: E_ppriv
+  corong_eq: 31
+  gams: pconseq
+  equilibria: eq_pcons
+  status: deviation
+  why: 'Different index: pcons = sum of current budget shares times prices (the GAMS form); GEMPACK''s
+    ppriv is a Divisia index along the path. Measured in TBL65A: pcons +9.59 %, ppriv +9.258 %.
+    Where GEMPACK uses ppriv as a deflator, equilibria uses the household Tornqvist index ppriv_tornqvist
+    (overwrite.py), +9.2574 %.'
+  desc: price index for private consumption expenditure
+- tablo: E_up
+  corong_eq: 32
+  gams: uheq
+  equilibria: eq_uh
+  status: levels
+  desc: computation of utility from private consumption in r
+- tablo: E_qpd
+  corong_eq: 33
+  gams: xdeq
+  equilibria: eq_xda
+  status: levels
+  desc: private consumption demand for domestic goods
+- tablo: E_qpm
+  corong_eq: 34
+  gams: xmeq
+  equilibria: eq_xma
+  status: levels
+  desc: private consumption demand for aggregate imports
+- tablo: E_ppa
+  corong_eq: 35
+  gams: paeq
+  equilibria: eq_paa
+  status: levels
+  desc: private consumption price for composite commodities
+- tablo: E_qga
+  corong_eq: 36
+  gams: xageq
+  equilibria: eq_xg
+  status: levels
+  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
+    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
+    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  desc: government consumption demands for composite commodities
+- tablo: E_pgov
+  corong_eq: 37
+  gams: pgeq
+  equilibria: eq_pg
+  status: levels
+  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
+    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
+    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  desc: price index for aggregate gov't purchases
+- tablo: E_ug
+  corong_eq: 38
+  gams: ugeq
+  equilibria: eq_ug
+  status: levels
+  desc: utility from government consumption in r
+- tablo: E_qgd
+  corong_eq: 39
+  gams: xdeq
+  equilibria: eq_xda
+  status: levels
+  desc: government consumption demand for domestic goods
+- tablo: E_qgm
+  corong_eq: 40
+  gams: xmeq
+  equilibria: eq_xma
+  status: levels
+  desc: government consumption demand for aggregate imports
+- tablo: E_pga
+  corong_eq: 41
+  gams: paeq
+  equilibria: eq_paa
+  status: levels
+  desc: government consumption price for composite commodities
+- tablo: E_qia
+  corong_eq: 42
+  gams: xaieq
+  equilibria: eq_xi
+  status: levels
+  why: Leontief in the .tab (no ESUBI in v7.0). equilibria writes a CES with esubi read from header
+    ESBI; absent, esubi = 0 and the nest is Leontief, as in the .tab.
+  desc: Top level (Leontief) demand for investment goods
+- tablo: E_pinv
+  corong_eq: 43
+  gams: pieq
+  equilibria: eq_pi
+  status: levels
+  desc: defines the price of investment
+- tablo: E_qid
+  corong_eq: 44
+  gams: xdeq
+  equilibria: eq_xda
+  status: levels
+  desc: demand for domestic investment commodity c
+- tablo: E_qim
+  corong_eq: 45
+  gams: xmeq
+  equilibria: eq_xma
+  status: levels
+  desc: demand for imported investment commodity c
+- tablo: E_pia
+  corong_eq: 46
+  gams: paeq
+  equilibria: eq_paa
+  status: levels
+  desc: invesment price for composite commodities
+- tablo: E_qms
+  corong_eq: 47
+  gams: xmteq
+  equilibria: eq_xmt_agg
+  status: levels
+  desc: assures mkt clearing for imported goods entering each region
+- tablo: E_qxs
+  corong_eq: 48
+  gams: xweq
+  equilibria: eq_xweq
+  status: levels
+  desc: regional demand for disaggregated imported commodities by source
+- tablo: E_pms
+  corong_eq: 49
+  gams: pmteq
+  equilibria: eq_pmteq
+  status: levels
+  desc: price for aggregate imports
+- tablo: E_qtmfsd
+  corong_eq: 50
+  gams: xmgmeq
+  equilibria: eq_xmgm
+  status: levels
+  desc: bilateral demand for transport services
+- tablo: E_ptrans
+  corong_eq: 51
+  gams: pwmgeq
+  equilibria: eq_pwmg
+  status: levels
+  desc: generates flow-specific modal average cost of transport index (cf. HT7)
+- tablo: E_qtm
+  corong_eq: 52
+  gams: xtmgeq
+  equilibria: eq_xtmg
+  status: levels
+  desc: global demand for margin m
+- tablo: E_qst
+  corong_eq: 53
+  gams: xatmgeq
+  equilibria: eq_xaa_tmg
+  status: levels
+  why: 'CES nests with sigma = 1 (ESUBS = 1 is usual in the data): with the default unit_sigma=''gams''
+    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
+    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  desc: generate demand for regional supply of global transportation service
+- tablo: E_pt
+  corong_eq: 54
+  gams: ptmgeq
+  equilibria: eq_ptmg
+  status: levels
+  desc: generate price index for composite transportation services
+- tablo: E_atmfsd
+  status: instrument
+  why: TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria,
+    like GAMS, exposes only the fully indexed component as an instrument (atm/atf/ats/atd -> lambdamg);
+    a by-sector or by-region shock is the same value set cell by cell.
+  desc: generates flow-specific average rate of technical change
+- tablo: E_pfob
+  corong_eq: 55
+  gams: pefobeq
+  equilibria: eq_pefobeq
+  status: levels
+  why: 'The uniform tx(c,s) of the .tab is not a separate instrument: etax/mtax are 0 and chipm
+    is 1 in every dataset, and a tx(c,s) shock is applied as a power shock to the bilateral exptx
+    (shocks.py, mode ''power'': (1+t)(1+p)-1), which reproduces the product of the two powers.'
+  desc: links basic and FOB exports prices
+- tablo: E_pcif
+  corong_eq: 56
+  gams: pmcifeq
+  equilibria: eq_pmcifeq
+  status: levels
+  desc: links FOB and CIF prices for good c shipped from region s to d
+- tablo: E_pmds
+  corong_eq: 57
+  gams: pmeq
+  equilibria: eq_pmeq
+  status: levels
+  why: 'The uniform tm(c,d) of the .tab is not a separate instrument: etax/mtax are 0 and chipm
+    is 1 in every dataset, and a tm(c,d) shock is applied as a power shock to the bilateral imptx
+    (shocks.py, mode ''power'': (1+t)(1+p)-1), which reproduces the product of the two powers.'
+  desc: links basic domestic import prices and CIF import prices
+- tablo: E_pr
+  status: absent
+  why: Target ratio for a variable import levy (pds - pms); used only by closures that endogenize
+    tm to hold it. equilibria has no variable-levy closure.
+  desc: defines target price ratio to be attained via the variable levy
+- tablo: E_qds
+  corong_eq: 58
+  gams: pdeq
+  table_a1: xseq
+  equilibria: eq_pdeq
+  status: levels
+  note: E_qds is the sum of the agents' domestic demands (Corong eq. 58), GAMS PDEQ; XSEQ splits
+    supply between the domestic market and exports (E_pds).
+  desc: assures market clearing for domestic sales
+- tablo: E_pds
+  corong_eq: 59
+  gams:
+  - xseq
+  - peteq
+  equilibria:
+  - eq_xseq
+  - eq_peteq
+  status: levels
+  why: 'Corong eq. 59 split in two: xs = xds + xet and xet = sum of bilateral exports. The supply
+    of margin services (qst) enters through the domestic demand of the tmg agent in eq_pdeq. With
+    omegax = omegaw = inf (standard GTAP) eq_xds, eq_xet and eq_peeq reduce to pd = pet = pe =
+    ps, the single pds of the .tab.'
+  desc: assures market clearing for commodities
+- tablo: E_pfd
+  corong_eq: 60
+  gams: pdpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links domestic basic and firm prices
+- tablo: E_pfm
+  corong_eq: 61
+  gams: pmpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links domestic basic and firm prices
+- tablo: E_ppd
+  corong_eq: 62
+  gams: pdpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and private household consumption prices for domestic com. c
+- tablo: E_ppm
+  corong_eq: 63
+  gams: pmpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and private household consumption prices for imported com. c
+- tablo: E_pgd
+  corong_eq: 64
+  gams: pdpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and government consumption prices for domestic com. c
+- tablo: E_pgm
+  corong_eq: 65
+  gams: pmpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and government consumption prices for imported com. c
+- tablo: E_pid
+  corong_eq: 66
+  gams: pdpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and investment consumption prices for domestic com. c
+- tablo: E_pim
+  corong_eq: 67
+  gams: pmpeq
+  status: inline
+  why: 'pdp = pd*(1+dintx) and pmp = pmt*(1+mintx): equilibria writes them inline (as the GAMS
+    macros M_PDP/M_PMP do with ifSUB=1) in both formulations.'
+  desc: links basic and investment consumption prices for imported com. c
+- tablo: E_tpd
+  status: instrument
+  jgea_2017: renamed from E_atpd after the JGEA 2017 archive
+  why: tpd = tpdall + tpreg; equilibria exposes the agent-level domestic tax target dintx_tgt
+    (tpdall/tfd -> dintx). A uniform tpreg shock is set cell by cell.
+  desc: permits uniform consumption tax change
+- tablo: E_tpm
+  status: instrument
+  jgea_2017: renamed from E_atpm after the JGEA 2017 archive
+  why: tpm = tpmall + tpreg; equilibria exposes mintx_tgt (tpmall/tfm -> mintx). A uniform tpreg
+    shock is set cell by cell.
+  desc: permits uniform consumption tax change
+- tablo: E_pe1
+  corong_eq: 68
+  gams: pfteq
+  equilibria:
+  - eq_pfteq
+  - eq_xft
+  status: levels
+  why: 'vdM (2018) Table A.1 pairs E_qes1 with PFEQ and E_pe1 with PFTEQ; by content the mobile
+    branch of eq_pfeq (omegaf = inf: pfy = pft) is E_qes1 and the mobile branch of eq_pfteq (xft
+    = sum xf) is E_pe1.'
+  desc: mkt clearing for perfectly mobile endowments in each r
+- tablo: E_qes1
+  corong_eq: 69
+  gams: pfeq
+  equilibria: eq_pfeq
+  status: levels
+  why: 'vdM (2018) Table A.1 pairs E_qes1 with PFEQ and E_pe1 with PFTEQ; by content the mobile
+    branch of eq_pfeq (omegaf = inf: pfy = pft) is E_qes1 and the mobile branch of eq_pfteq (xft
+    = sum xf) is E_pe1.'
+  desc: basic price of mobile endowments in a in r
+- tablo: E_qes2
+  corong_eq: 70
+  gams: pfeq
+  equilibria: eq_pfeq
+  status: levels
+  why: 'Sluggish branch of eq_pfeq: CET allocation with omegaf = -ETRAE. Mobility comes from the
+    EFLG header of the .prm (gtapv7.tab:192-215), not from ETRAE; the GAMS 2018 code reads it
+    from sets.har instead (the mobility error reported to van der Mensbrugghe, 07-12-2026). When
+    omegaf is not given, equilibria reads ETRE by factor, averaged over regions (gtap_parameters.py),
+    while the .tab has ETRAE(e,r): exact only when ETRE is the same in every region, as in all
+    59 parameter files under data/ (checked 08-12-2026).'
+  desc: allocation of sluggish endowments across sectors
+- tablo: E_pe2
+  corong_eq: 71
+  gams: pfteq
+  equilibria: eq_pfteq
+  status: levels
+  why: 'Sluggish branch of eq_pfteq: the CET price aggregate of pfy.'
+  desc: composite price for sluggish endowments
+- tablo: E_qes3
+  gams: pfeq
+  equilibria: eq_pfeq
+  status: levels
+  why: 'Fixed (sector-specific) branch of eq_pfeq: xf = xscale*gf*(pfy/pabs)^etaff, fixed when
+    etaff = 0 (the .tab''s qes = qesf with qesf exogenous).'
+  desc: equation to assist use of TABmate's automatic closure tool
+- tablo: E_pfe
+  corong_eq: 74
+  gams: pfaeq
+  equilibria: eq_pfaeq
+  status: levels
+  desc: links basic and firm demand prices for mobile endowments
+- tablo: E_pes
+  corong_eq: 75
+  gams: pfyeq
+  equilibria: eq_pfyeq
+  status: levels
+  desc: links supply (pre-) and basic (post-tax) endowment prices
+- tablo: E_peb
+  corong_eq:
+  - 72
+  - 73
+  status: inline
+  why: 'qfe = qes: equilibria has one variable xf for demand and supply of each factor in each
+    activity.'
+  desc: (no description in the .tab)
+- tablo: E_ke
+  corong_eq: 76
+  gams: kapendeq
+  equilibria: eq_kapEnd
+  status: levels
+  desc: ending capital stock equals beginning stock plus net investment.
+- tablo: E_rental
+  corong_eq: 77
+  gams: arenteq
+  equilibria: eq_arent
+  status: levels
+  why: Capital is found by name (capital/cap/k/kap) rather than by the ENDWC set.
+  desc: defines a variable for capital rental rate
+- tablo: E_rorc
+  corong_eq: 78
+  gams: rorceq
+  equilibria: eq_rorc
+  status: levels
+  desc: current rate of return on capital in region r
+- tablo: E_kb
+  gams: kstockeq
+  equilibria: eq_kstock
+  status: levels
+  why: krat*kstock = sum of capital endowment; same name-based capital lookup as E_rental.
+  desc: associates change in cap. services w/ change in cap. stock
+- tablo: E_rore
+  corong_eq: 79
+  gams: roreeq
+  equilibria: eq_rore
+  status: levels
+  desc: expected rate of return depends on the current return and investment
+- tablo: E_qinv
+  corong_eq:
+  - 80
+  - 83
+  gams: savfeq
+  table_a1: xieq
+  equilibria: eq_savf
+  status: deviation
+  note: E_qinv is the rule that allocates investment across regions (Corong eqs. 80 and 83), GAMS
+    SAVFEQ; XIEQ is the value of investment, pi*xi = yi.
+  why: 'Only the RORDELTA = 1 branch exists: capFlex, risk*rore = rorg with risk calibrated at
+    the base, so rore moves as rorg (Corong eq. 80). The RORDELTA = 0 branch (fixed shares of
+    global net investment, eq. 83) is GAMS capShrFix, which the blocks do not implement (docs/site/guide/gtap_closures.md).
+    capFix (real foreign saving fixed) is a GAMS closure with no .tab counterpart.'
+  desc: either gross investment or expected rate of return in region r
+- tablo: E_expand
+  status: absent
+  why: 'Reporting: growth of investment relative to the capital endowment; no model equation uses
+    it and it follows from xiagg and xft.'
+  desc: change in investment relative to endowment stock
+- tablo: E_globalcgds
+  corong_eq:
+  - 82
+  - 84
+  gams:
+  - xigbleq
+  - rorgeq
+  equilibria:
+  - eq_xigbl
+  - eq_rorg
+  status: levels
+  why: One TABLO equation switched by RORDELTA. eq_xigbl always defines global net investment
+    (Corong eq. 82); eq_rorg defines rorg as the net-investment-weighted mean of rore (eq. 84)
+    except under capFlex, where eq_savf ties rorg to each rore.
+  desc: either expected global rate of return or global net investment
+- tablo: E_psave
+  corong_eq: 85
+  gams:
+  - psaveeq
+  - chiSaveeq
+  equilibria:
+  - eq_psave
+  - eq_chisave
+  status: index
+  why: 'The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
+    writes it in levels as psave = chiSave*pi with chiSave a Tornqvist index against the base.
+    Equal to second order; psave - pinv over GEMPACK''s: 1.00 in TBL62A, TBL45A and TBL65A. The
+    GAMS 2018 code differs (chiSave squared, fixed base weights: 2.03-2.52 times smaller); reported
+    to van der Mensbrugghe, who adopted the fix (07-12-2026).'
+  desc: price of saving
+- tablo: E_pcgdswld
+  gams: pigbleq
+  equilibria: eq_pigbl
+  status: index
+  why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
+    writes a unit value (pigbl*xigbl = sum of net investment value), which equals it to first
+    order only. Gap not measured.
+  desc: price index for the aggregate global cgds composite
+- tablo: E_del_taxrout
+  corong_eq: 86
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'pt']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of output tax payments to regional income
+- tablo: E_del_taxrfu
+  corong_eq: 87
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: 'ytax[r,''ft''] + ytax[r,''fs'']: GAMS splits the factor-use tax (fcttx) from the factor
+    subsidy (fctts); the .tab has one tfe. The .tab tracks each revenue as an ordinary change
+    in its ratio to INCOME; equilibria carries the revenue in levels (ratio = ytax/regy).'
+  desc: change in ratio of tax payments on factor usage to regional income
+- tablo: E_del_taxriu
+  corong_eq: 88
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'fc']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of tax payments on intermediate goods to regional income
+- tablo: E_del_taxrpc
+  corong_eq: 89
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'pc']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of private consumption tax payments to regional income
+- tablo: E_del_taxrgc
+  corong_eq: 90
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'gc']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of government consumption tax payments to regional income
+- tablo: E_del_taxric
+  corong_eq: 91
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'ic']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of investment tax payments to regional income
+- tablo: E_del_taxrexp
+  corong_eq: 93
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'et']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of export tax payments to regional income
+- tablo: E_del_taxrimp
+  corong_eq: 92
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'mt']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of import tax payments to regional income
+- tablo: E_del_taxrinc
+  corong_eq: 94
+  gams: ytaxeq
+  equilibria: eq_ytax
+  status: levels
+  why: ytax[r,'dt']. The .tab tracks each revenue as an ordinary change in its ratio to INCOME;
+    equilibria carries the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of income tax payments to regional income
+- tablo: E_del_indtaxr
+  corong_eq: 95
+  gams: ytaxindeq
+  equilibria: eq_ytax_ind
+  status: levels
+  why: The .tab tracks each revenue as an ordinary change in its ratio to INCOME; equilibria carries
+    the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of indirect taxes to INCOME in r
+- tablo: E_del_ttaxr
+  corong_eq: 96
+  gams: ytaxtoteq
+  equilibria: eq_ytax_tot
+  status: levels
+  why: The .tab tracks each revenue as an ordinary change in its ratio to INCOME; equilibria carries
+    the revenue in levels (ratio = ytax/regy).
+  desc: change in ratio of taxes to INCOME in r
+- tablo: E_pfactor
+  corong_eq: 97
+  gams: pfacteq
+  equilibria: eq_pfact
+  status: index
+  why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
+    writes it in levels as a Fisher index. Equal to second order; gap not measured.
+  desc: computes % change in price index of primary factors, by region
+- tablo: E_rorg
+  corong_eq: 97
+  gams: pwfacteq
+  table_a1: rorgeq
+  equilibria: eq_pwfact
+  status: index
+  note: In the .tab E_rorg defines the world factor price index pfactwld (Corong et al. 2017,
+    footnote 57), GAMS PWFACTEQ; rorg comes from E_globalcgds.
+  why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
+    writes it in levels as a Fisher index. Equal to second order; as the numeraire it rescales
+    every nominal price by one common factor (1.0002 in TBL65B); real results do not change.
+  desc: computes % change in global price index of primary factors
+- tablo: E_walras_sup
+  status: inline
+  why: Terms of E_walraslack; equilibria writes the check as one row (eq_walras).
+  desc: 'extra equation: computes change in supply in the omitted market'
+- tablo: E_walras_dem
+  status: inline
+  why: Terms of E_walraslack; equilibria writes the check as one row (eq_walras).
+  desc: 'extra equation: computes change in demand in the omitted market'
+- tablo: E_walraslack
+  gams: walraseq
+  equilibria: eq_walras
+  status: levels
+  why: 'Both check the omitted market (global saving = global investment): equilibria drops eq_yi
+    of the residual region and walras holds its residual.'
+  desc: Check Walras' Law.  Value of "walraslack" should be zero
+- tablo: E_pfactreal
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (pf, pfy over the household price index).'
+  desc: defines the real rate of return to primary factor e in region r
+- tablo: E_pebfactreal
+  status: absent
+  jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (pf, pfy over the household price index).'
+  desc: defines the real (tax-inclusive) return to mobile and sluggish factor e in r
+- tablo: E_pefactreal
+  status: absent
+  jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (pf, pfy over the household price index).'
+  desc: defines the real (tax-exclusive) return to mobile and sluggish factor e in r
+- tablo: E_psw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: estimate change in index of prices received for tradeables c produced in r
+- tablo: E_pdw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: estimate change in index of prices paid for tradeable products used in r
+- tablo: E_tot
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: terms of trade equation computed as difference in psw and pdw
+- tablo: E_vgdp
+  gams: gdpmpeq
+  equilibria: eq_gdpmp
+  status: levels
+  desc: change in value of GDP
+- tablo: E_pgdp
+  gams: pgdpmpeq
+  equilibria: eq_pgdpmp
+  status: index
+  why: pgdpmp = gdpmp/rgdpmp, the implicit Fisher deflator. The .tab integrates a value-weighted
+    (Divisia) index along the solution path; equilibria writes it in levels as that deflator.
+    Equal to second order; gap not measured.
+  desc: GDP price index
+- tablo: E_qgdp
+  gams: rgdpmpeq
+  equilibria: eq_rgdpmp
+  status: index
+  why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
+    writes it in levels as a Fisher quantity index between base and shock. Equal to second order;
+    gap not measured.
+  desc: GDP quantity index
+- tablo: E_compvalad
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (pf, xf).'
+  desc: track change in composition of value added
+- tablo: E_vxwfob
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: the change in FOB value of exports of m from r
+- tablo: E_vxwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in value of merchandise exports, by region
+- tablo: E_vxwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in FOB value of global exports, by commodity
+- tablo: E_vxwwld
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in value of global exports
+- tablo: E_vmwcif
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: the change in CIF value of imports of commodity c into r
+- tablo: E_vmwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in value of imports, CIF basis, by region
+- tablo: E_vmwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in value of global imports, by commodity
+- tablo: E_valuew
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in value of world output of comm. c at FOB prices
+- tablo: E_valuewu
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in value of world output of commodity c at user prices
+- tablo: E_pxw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: change in FOB price index of exports of m from r
+- tablo: E_pxwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in price index of exports, by region
+- tablo: E_pxwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in price index of exports, by commodity
+- tablo: E_pxwwld
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in price index of global exports
+- tablo: E_pmw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in CIF price index of imports of c into d
+- tablo: E_pmwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in price index of imports, by region
+- tablo: E_pmwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in price index of imports, by commodity
+- tablo: E_pw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in index of world prices, FOB, for total production of c
+- tablo: E_pwu
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in index of user prices for deflating world production of c
+- tablo: E_qxw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: change in volume of exports of (margin and non-margin) commodity c from r
+- tablo: E_qxwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in quantity index of exports, by region
+- tablo: E_qxwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in quantity index of exports, by commodity
+- tablo: E_qxwwld
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob).'
+  desc: computes % change in quantity index of global exports
+- tablo: E_qmw
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: change in volume of imports of commodity c into d
+- tablo: E_qmwreg
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in quantity index of imports, by region
+- tablo: E_qmwcom
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pmcif).'
+  desc: computes % change in quantity index of imports, by commodity
+- tablo: E_qow
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in index of world production of c
+- tablo: E_qowu
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (x, p_rai, pa).'
+  desc: change in index of world production of c evaluated at user prices
+- tablo: E_del_tbalc
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob, pmcif, regy).'
+  desc: computes change in trade balance by commodity and by region
+- tablo: E_del_tbal
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob, pmcif, regy).'
+  desc: computes change in trade balance (X - M), by region
+- tablo: E_ywld
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob, pmcif, regy).'
+  desc: world income
+- tablo: E_del_tbalry
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (xw, pefob, pmcif, regy).'
+  desc: change in trade balance of region r as a percentage of world income
+- tablo: E_pm_cr
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: price index for total imports of m in s -- margins commodities
+- tablo: E_c1_cr
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of world export price index of good c to ToT for region r
+- tablo: E_c2_cr
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of regional export price of good c for region r
+- tablo: E_c3_cr
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of imports price index of good c for region r
+- tablo: E_c1_r
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of world price indexes of all goods to ToT for r
+- tablo: E_c2_r
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of regional exports prices to ToT for r
+- tablo: E_c3_r
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: contribution of regional import prices to ToT for r
+- tablo: E_tot2
+  status: absent
+  why: 'Reporting aggregate: no model equation uses it, and equilibria does not compute it; it
+    follows from the solution (terms of trade from pefob and pmcif).'
+  desc: trade terms for region r, computed from components
+- tablo: E_ugev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_ug.'
+  desc: utility from government consumption in r
+- tablo: E_qpev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_xc with eq_zcons/eq_xcshr.'
+  desc: private hhld demands for composite commodities, for EV calc.
+- tablo: E_upev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_uh.'
+  desc: computation of utility from private consumption in r
+- tablo: E_ueprivev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_phip.'
+  desc: elasticity of cost wrt utility from private consn, for EV calc.
+- tablo: E_dpavev
+  status: inline
+  why: Enters only E_uelasev. The distribution parameters are Params in equilibria (betap, betag,
+    betas); dppriv and dpgov cannot be shocked. betas becomes a Variable under the capFixDp closure,
+    the analogue of dpsave endogenous.
+  desc: average distribution parameter shift, for EV calc.
+- tablo: E_uelasev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_phi.'
+  desc: elasticity of cost of utility wrt utility, for EV calc.
+- tablo: E_ypev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_yc.'
+  desc: private consumption expenditure, for EV calc.
+- tablo: E_ygev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_yg.'
+  desc: government consumption expenditure
+- tablo: E_ysaveev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_rsav.'
+  desc: saving
+- tablo: E_qsaveev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_us.'
+  desc: saving
+- tablo: E_yev
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: eq_u with regy free.'
+  desc: equivalent income
+- tablo: E_EV
+  equilibria: welfare_regional.regional_ev
+  status: post_solve
+  why: 'welfare_regional.regional_ev solves the model''s own household rows of the period with
+    prices at the reference period and utility at the period: the levels form of the .tab''s EV
+    system (section 11). Row used: EV = equivalent income - regy at the reference period.'
+  desc: regional EV
+- tablo: E_WEV
+  status: absent
+  why: 'World EV: the sum of regional_ev over regions; not computed.'
+  desc: EV for the world
+- tablo: E_EV_ALT
+  corong_eq: 98
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: decomposition of Equivalent Variation
+- tablo: E_WEV_ALT
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: Equivalent Variation for the world
+- tablo: E_CNTdpar
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of change in distribution parameters
+- tablo: E_CNTpop
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV in region r of change in population
+- tablo: E_CNTqor
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV in region r of output changes
+- tablo: E_CNTqo
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in industry output of act. a in region r
+- tablo: E_CNTqca
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in industry output of act. a in region r
+- tablo: E_CNTqe
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in supply of ENDW e in reg. r
+- tablo: E_CNTqea
+  status: absent
+  jgea_2017: added Dec 2019 (not in the JGEA 2017 archive)
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in supply of ENDW e in reg. r
+- tablo: E_CNTqfer
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in use of all ENDW in r
+- tablo: E_CNTqfeer
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in use of ENDW e in all firms in r
+- tablo: E_CNTqfe
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in use of ENDW e in a in r
+- tablo: E_CNTqfr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in use of dom. and imp. intermediates in r
+- tablo: E_CNTqfm
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in use of imported intermediates in r
+- tablo: E_CNTqfd
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in use of domestic intermediates by a in r
+- tablo: E_CNTqpm
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in consumption of imported good c in r
+- tablo: E_CNTqpd
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in consumption of domestic good c in r
+- tablo: E_CNTqpr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in consumption of dom. and imp. goods in r
+- tablo: E_CNTqia
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in dom. and imp. investment goods in r
+- tablo: E_CNTqim
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in imported investment good c in r
+- tablo: E_CNTqid
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution. to EV of changes in domestic investment good c in r
+- tablo: E_CNTqgr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in gov't consumption of dom. and imp goods in r
+- tablo: E_CNTqgm
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in gov't consumption of import c in r
+- tablo: E_CNTqgd
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in gov't consumption of domestic c in r
+- tablo: E_CNTqxsr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in exports of all goods from SRCE r to all DEST
+- tablo: E_CNTqxs
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in exports of c from SRCE s to DEST d
+- tablo: E_CNTqmsr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes in imports of all goods from all SRCE to DEST d
+- tablo: E_CNTqms
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to EV of changes in imports of c from SRCE s to DEST d
+- tablo: E_CNTalleffr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: total contribution to regional EV of allocative effects
+- tablo: E_CNTalleffcr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: total contribution to regional EV of allocative effects
+- tablo: E_CNTtotr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to regional EV of changes in its terms of trade
+- tablo: E_CNTpinv
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to regional EV of changes in investment price index
+- tablo: E_CNTendwr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to regional EV of changes in all ENDW
+- tablo: E_CNTendw
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to regional EV of changes in ENDW e in r
+- tablo: E_CNTtechr
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: contribution to regional EV of all technical change
+- tablo: E_CNTtech_ao
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to regional EV of output augmenting tech change in a
+- tablo: E_CNTtech_afe
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of primary factor e augmenting tech change in a
+- tablo: E_CNTtech_ava
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of value added augmenting tech change in act. a
+- tablo: E_CNTtech_aint
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of composite c input augmenting tech change in act. a
+- tablo: E_CNTtech_af
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of composite c input augmenting tech change in act. a
+- tablo: E_CNTtech_atmfsd
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of tech change in transportation efficiency
+- tablo: E_CNTtech_ams
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of bilateral import augmenting tech change for COMM c
+- tablo: E_CNTkb
+  status: absent
+  why: The GTAP welfare decomposition (E_EV_ALT and its contributions) is not in equilibria. templates/gtap/welfare_decomp.py
+    is a Huff-style approximation (11 allocative buckets, terms of trade, investment-saving, endowment;
+    technical change not implemented; 1-3 % residual), not validated against E_EV_ALT.
+  desc: cont. to EV of changes to beg. period capital stock and depreciation
