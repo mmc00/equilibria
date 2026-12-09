@@ -50,7 +50,8 @@ class GenericFamilyPeriodModel(FamilyPeriodModel):
         periods: tuple[str, ...] = PERIODS,
     ) -> None:
         super().__init__(mp, periods)
-        self.backend = backend
+        self.backend = backend  # ty: ignore[invalid-assignment]  # the base class names it with a str
+        self._family = backend
         self.state = state
         self.last_solve: dict[str, Any] | None = None
 
@@ -59,28 +60,28 @@ class GenericFamilyPeriodModel(FamilyPeriodModel):
         values: dict[str, np.ndarray] = {}
         free: dict[str, np.ndarray] = {}
         where: dict[str, np.ndarray] = {}
-        for name in self.backend.var_domains:
+        for name in self._family.var_domains:
             v = self.mp.vars[name]
             at = np.flatnonzero(v.period == period)
             shape = self.state.values[name].shape
             values[name] = v.value[at].reshape(shape)
             free[name] = ~v.fixed[at].reshape(shape)
             where[name] = at
-        for p in self.backend.param_domains:
+        for p in self._family.param_domains:
             values[p] = self.state.find_component(p).data
             free[p] = np.zeros(values[p].shape, dtype=bool)
-        domains = {**self.backend.var_domains, **self.backend.param_domains}
-        layout = VarLayout.from_state(self.backend.sets, domains, values, free)
-        system = self.backend.system(layout)
+        domains = {**self._family.var_domains, **self._family.param_domains}
+        layout = VarLayout.from_state(self._family.sets, domains, values, free)
+        system = self._family.system(layout)
         cols = {}
-        for name in self.backend.var_domains:
+        for name in self._family.var_domains:
             slots = layout.slots[name].ravel()
             mask = slots < layout.n_cols
             cols[name] = (slots[mask], where[name][mask])
         active = np.concatenate(
             [
                 self.mp.rows[fam].active[self.mp.rows[fam].period == period]
-                for fam in self.backend.records
+                for fam in self._family.records
             ]
         )
         return PeriodSystem(period, system, layout, cols, active)

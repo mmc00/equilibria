@@ -26,7 +26,11 @@ def test_every_gams_family_has_its_row(dict_path: Path) -> None:
 def test_no_row_for_a_family_that_does_not_exist(dict_path: Path) -> None:
     names = read_dict(dict_path)
     known = {f for f, _ in names.rows} | {f for f, _ in names.cols}
-    stale = sorted(e.gams for e in load_names("manage").entries if e.gams not in known)
+    stale = sorted(
+        e.gams
+        for e in load_names("manage").entries
+        if e.gams is not None and e.gams not in known
+    )
     assert not stale
 
 

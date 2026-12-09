@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 Domain = tuple[tuple[str | None, int], ...]
 
@@ -63,8 +64,8 @@ class RescaleRule:
         return True
 
 
-def _r(symbol: str, line: int, **kw: object) -> RescaleRule:
-    return RescaleRule(symbol=symbol, source=f"rescale.inc:{line}", **kw)  # type: ignore[arg-type]
+def _r(symbol: str, line: int, **kw: Any) -> RescaleRule:
+    return RescaleRule(symbol=symbol, source=f"rescale.inc:{line}", **kw)
 
 
 _RULES: tuple[RescaleRule, ...] = (

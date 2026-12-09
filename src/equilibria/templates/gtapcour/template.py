@@ -160,12 +160,12 @@ class Gtapcour(gtap6.Gtap6):
 
     name: str = Field(default="Gtapcour")
     description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")
-    dataset: str | Path | GtapcourData = Field(  # type: ignore[assignment]
+    dataset: str | Path | GtapcourData = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
         default="gtapcour_28x3",
         description="a bundled base, a data/ dataset or a folder (load_gtapcour); "
         "a loaded GtapcourData is taken by its folder",
     )
-    closure: Closure | GtapcourClosureConfig | frozenset[Cell] = Field(  # type: ignore[assignment]
+    closure: Closure | GtapcourClosureConfig | frozenset[Cell] = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
         default="enfenr",
         description="one of cmf.CLOSURES, by name or as a config, or a Command "
         "file's exogenous cells",
@@ -182,7 +182,7 @@ class Gtapcour(gtap6.Gtap6):
         return value.closure if isinstance(value, GtapcourClosureConfig) else value
 
     @property
-    def closure_name(self) -> Closure:  # type: ignore[override]
+    def closure_name(self) -> Closure:  # ty: ignore[incompatible-property-override]  # gtapcour closure names differ from gtap6
         """One of ``cmf.CLOSURES`` (the validator stores a config by its name);
         a closure given as cells has no name."""
         if not isinstance(self.closure, str):

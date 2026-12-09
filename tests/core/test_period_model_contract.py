@@ -183,7 +183,7 @@ def test_set_rows_active_one_period(m: Any) -> None:
 def test_pyomo_free_cells_domain_is_reals() -> None:
     pm = _pyomo()
     pm.free_cells("x", "a", [I1])
-    cell = cast("Any", pm.pyomo.x)["i1", "a"]
+    cell = pm.pyomo.x["i1", "a"]
     assert cell.domain is pyo.Reals and cell.lb is None
 
 

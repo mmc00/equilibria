@@ -14,7 +14,7 @@ from pathlib import Path
 from equilibria.sources import DATA_ROOT, GEMPACK_MODEL_DIR, load_source, sha256_file
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import make_levels_tab  # noqa: E402  # ty: ignore[unresolved-import]
+import make_levels_tab  # noqa: E402  # ty: ignore[import-not-found]
 
 RUNGTAP = DATA_ROOT / "gtap7" / "gempack_rungtap375"
 LEVELS = DATA_ROOT / "gtap7" / "gempack_rungtap375_levels"

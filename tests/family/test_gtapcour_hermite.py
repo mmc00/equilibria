@@ -79,4 +79,4 @@ def test_too_few_nodes_raise() -> None:
 
 def test_unknown_sizes_raise() -> None:
     with pytest.raises(ValueError, match="sizes="):
-        newton_family_relative(sizes="end")  # type: ignore[arg-type]
+        newton_family_relative(sizes="end")  # ty: ignore[invalid-argument-type]

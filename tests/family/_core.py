@@ -7,7 +7,7 @@ solved (calibrated), the check and the shock solved, ``trade_balance`` as given.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
@@ -117,7 +117,7 @@ def core_prep(built: tuple[Any, Any], mp: Any, period: str, **recipe: Any) -> An
 
 
 @contextmanager
-def newton_env() -> Iterator[None]:
+def newton_env() -> Generator[None]:
     """The family backend's solver settings (Newton-TR, MUMPS) in the environment."""
     import pytest
 

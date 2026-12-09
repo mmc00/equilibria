@@ -73,6 +73,7 @@ def build_logvalue_model(sol: dict[str, Any], rordelta: int = 1):
     backend = PyomoBackend()
     backend.build(model)
     pm = backend.pyomo_model
+    assert pm is not None
     _strip_con_suffix(pm)
     _apply_closure(pm, sol)
     pm.add_component("_obj", pyo.Objective(expr=0.0))

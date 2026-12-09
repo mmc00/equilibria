@@ -27,7 +27,7 @@ def _load() -> Any:
 
 HOOK = _load()
 
-from test_check_skills import make_skill  # noqa: E402  # ty: ignore[unresolved-import]
+from test_check_skills import make_skill  # noqa: E402
 
 
 def _payload(path: Path | str) -> dict:

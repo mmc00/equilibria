@@ -16,9 +16,9 @@ from equilibria.sources import (
 )
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import altertax_job as job  # noqa: E402  # ty: ignore[unresolved-import]
-import regenerate_altertax as regen  # noqa: E402  # ty: ignore[unresolved-import]
-import run_gempack_matrix as matrix  # noqa: E402  # ty: ignore[unresolved-import]
+import altertax_job as job  # noqa: E402  # ty: ignore[import-not-found]
+import regenerate_altertax as regen  # noqa: E402  # ty: ignore[import-not-found]
+import run_gempack_matrix as matrix  # noqa: E402  # ty: ignore[import-not-found]
 
 REGIONS = ["USA", "EU_28", "ROW"]
 DATASETS = regen.DATASETS

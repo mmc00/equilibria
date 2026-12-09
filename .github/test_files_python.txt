@@ -78,6 +78,7 @@ tests/compare/test_divide_by.py
 tests/compare/test_gempack3x3.py
 tests/compare/test_gtap3x3.py
 tests/compare/test_gtap7_map.py
+tests/compare/test_gtap7_corong.py
 tests/compare/test_gtap7_names.py
 tests/compare/test_gtap7_side.py
 tests/compare/test_gtap7_side_golden.py

@@ -8,7 +8,7 @@ from pathlib import Path
 if sys.version_info >= (3, 11):
     import tomllib
 else:  # Python 3.10
-    import tomli as tomllib  # ty: ignore[unresolved-import]
+    import tomli as tomllib  # ty: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[1]
 

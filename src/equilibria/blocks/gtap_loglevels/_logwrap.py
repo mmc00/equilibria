@@ -86,7 +86,7 @@ def log_wrap_block(levels_block_cls: type) -> type:
     returns the log form where valid. The levels block's setup() is reused verbatim
     (same vars, params, masks); only each equation's build_expression is wrapped."""
 
-    class _LogBlock(levels_block_cls):  # type: ignore[valid-type,misc]
+    class _LogBlock(levels_block_cls):  # ty: ignore[unsupported-base]  # base class is a runtime argument
         def setup(self, set_manager, parameters, variables):
             eqs = super().setup(set_manager, parameters, variables)
             wrapped: list[SymbolicEquation] = []

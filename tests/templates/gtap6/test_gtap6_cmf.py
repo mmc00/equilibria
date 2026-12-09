@@ -196,4 +196,4 @@ def test_unknown_closure_raises() -> None:
     from equilibria.templates.gtap6.cmf import expected_cells
 
     with pytest.raises(ValueError, match="free"):
-        expected_cells("free", load_gtap6("gtap6_3x3"))  # type: ignore[arg-type]
+        expected_cells("free", load_gtap6("gtap6_3x3"))  # ty: ignore[invalid-argument-type]

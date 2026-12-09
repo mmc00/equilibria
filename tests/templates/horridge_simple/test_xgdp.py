@@ -85,5 +85,6 @@ def test_a_failed_shock_solve_gives_nan_xgdp_and_a_warning(caplog) -> None:  # n
     with caplog.at_level(logging.WARNING):
         ex.run()
     assert ex.codes is not None and ex.codes["shock"]["code"] == "infeasible"
+    assert ex.model is not None
     assert math.isnan(ex.model.value("XGDP", (), "shock"))
     assert "XGDP set to NaN" in caplog.text

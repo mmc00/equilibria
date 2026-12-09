@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_mode_has_no_default(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts" / "gtap"))
     sys.modules.pop("_core_run", None)
-    from _core_run import solve_on_core  # ty: ignore[unresolved-import]
+    from _core_run import solve_on_core  # ty: ignore[import-not-found]
 
     mode = inspect.signature(solve_on_core).parameters["mode"]
     assert mode.kind is inspect.Parameter.KEYWORD_ONLY

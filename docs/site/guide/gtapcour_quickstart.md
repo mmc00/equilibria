@@ -19,7 +19,7 @@ Everything comes from one place, the door `equilibria.gtapcour`
 ## Prerequisites
 
 ```bash
-pip install equilibria
+pip install "equilibria[family]"   # JAX for backend="family"; plain `equilibria` for Pyomo only
 conda install -c conda-forge pymumps   # the sparse solver GTAPCOUR uses
 ```
 

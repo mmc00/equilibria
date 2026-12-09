@@ -35,7 +35,7 @@ def test_equilibria_levels_extractor_reads_aliases() -> None:
 
 
 def test_gams_levels_slice_records_filters_by_scenario() -> None:
-    records = [
+    records: list[tuple[tuple[str, ...], float]] = [
         (("agr", "base"), 1.0),
         (("agr", "sim1"), 1.2),
         (("ser",), 2.0),
@@ -54,7 +54,7 @@ def test_levels_comparator_reports_mismatch_and_missing() -> None:
     vars_obj.RK = {"cap": 1.0}
 
     eq = EquilibriaLevelsExtractor(vars_obj, {})
-    gams_levels = {
+    gams_levels: dict[str, dict[tuple[str, ...], float]] = {
         "valPT": {("agr",): 1.1},
         "valRK": {("cap",): 1.0},
         "valttix": {("agr",): 0.2},

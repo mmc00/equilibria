@@ -173,13 +173,14 @@ def _pyomo_model(seed, n, nv_extra=0):
 
     rng = random.Random(seed)
     m = cast(Any, pyo.ConcreteModel())
-    m.x = pyo.Var(range(n + nv_extra), initialize=1.0)
+    x: Any = pyo.Var(range(n + nv_extra), initialize=1.0)
+    m.x = x
     for j in rng.sample(range(n + nv_extra), 2):
-        m.x[j].fix(1.0)
+        x[j].fix(1.0)
     m.c = pyo.Constraint(range(n))
     for i in range(n):
         cols = [rng.randrange(n + nv_extra) for _ in range(rng.randint(1, 4))]
-        m.c[i] = sum(m.x[j] for j in cols) + m.x[cols[0]] * m.x[cols[-1]] == 1
+        m.c[i] = sum(x[j] for j in cols) + x[cols[0]] * x[cols[-1]] == 1
     return m
 
 

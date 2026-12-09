@@ -3,6 +3,9 @@
 Thanks for helping improve **equilibria**. This guide covers the dev setup and
 the pre-commit hooks.
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Bugs and
+questions go to [GitHub Issues](https://github.com/mmc00/equilibria/issues).
+
 ## Dev setup
 
 ```bash

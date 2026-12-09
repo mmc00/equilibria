@@ -228,7 +228,7 @@ def _file_values(
         raise ValueError(f"{what}: no header {header!r} in {file}")
     arr = np.asarray(found[header.upper()].array, dtype=float)
     m = _REF.match(ref.strip())
-    var, args = m.group(1).lower(), m.group(2)  # type: ignore[union-attr]
+    var, args = m.group(1).lower(), m.group(2)  # ty: ignore[missing-union-attribute]
     arglist = [a for a in (args or "").split(",") if a.strip()]
     if arglist:
         shape = tuple(
@@ -288,14 +288,14 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
             m = _SHOCK.match(st) if mf is None else None
             if mf is None and m is None:
                 raise ValueError(f"{what}: cannot read the shock")
-            var, args = (mf or m).groups()[:2]  # type: ignore[union-attr]
+            var, args = (mf or m).groups()[:2]  # ty: ignore[missing-union-attribute]
             ref = f"{var}({args})" if args else var
             targets = _ref_cells(ref, known, domains, what)
             if mf is not None:
                 values = _file_values(Path(path), mf.group(3), mf.group(4), ref,
                                       known, domains, what)  # fmt: skip
             else:
-                uniform, value = m.groups()[2:]  # type: ignore[union-attr]
+                uniform, value = m.groups()[2:]  # ty: ignore[missing-union-attribute]
                 if len(targets) > 1 and not uniform:
                     raise ValueError(
                         f"{what}: one value for {len(targets)} cells needs `uniform`"

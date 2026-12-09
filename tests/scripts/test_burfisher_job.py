@@ -17,8 +17,8 @@ import pytest
 from equilibria.sources import DATA_ROOT, GEMPACK_MODEL_DIR
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import burfisher_job  # noqa: E402  # ty: ignore[unresolved-import]
-import gemsim_job  # noqa: E402  # ty: ignore[unresolved-import]
+import burfisher_job  # noqa: E402  # ty: ignore[import-not-found]
+import gemsim_job  # noqa: E402  # ty: ignore[import-not-found]
 
 NUS333 = DATA_ROOT / "gtap7" / "nus333"
 BANNER = " <GEMPACK Release 12.1.003   January 2020>\n"

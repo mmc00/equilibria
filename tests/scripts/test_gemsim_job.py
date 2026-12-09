@@ -19,8 +19,8 @@ from equilibria.babel.har.writer import write_har
 from equilibria.sources import DATA_ROOT, GEMPACK_MODEL_DIR
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import gemsim_job  # noqa: E402  # ty: ignore[unresolved-import]
-import target_shocks  # noqa: E402  # ty: ignore[unresolved-import]
+import gemsim_job  # noqa: E402  # ty: ignore[import-not-found]
+import target_shocks  # noqa: E402  # ty: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[2]
 NUS333 = DATA_ROOT / "gtap7" / "nus333"
@@ -32,7 +32,7 @@ COMM = ["AGR", "MFG", "SER"]
 
 def test_shk_reader_agrees_with_mk_exp_directos() -> None:
     sys.path.insert(0, str(ROOT / "scripts" / "gtap"))
-    from mk_exp_directos import leer_shk_etiquetado  # ty: ignore[unresolved-import]
+    from mk_exp_directos import leer_shk_etiquetado  # ty: ignore[import-not-found]
 
     assert target_shocks.read_shk(NUS333 / "tfd.shk") == leer_shk_etiquetado(
         NUS333 / "tfd.shk"
@@ -315,7 +315,7 @@ def test_levels6_runs_the_patched_tab(tmp_path: Path, fake) -> None:
 def test_levels6_capfix_keeps_its_prm(tmp_path: Path, fake) -> None:
     """default_rdlt0.prm is _force_rdlt's .prm (it replaced the hand-made Windows one in 3b)."""
     sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-    from run_gempack_matrix import _force_rdlt  # ty: ignore[unresolved-import]
+    from run_gempack_matrix import _force_rdlt  # ty: ignore[import-not-found]
 
     assert gemsim_job.main(_levels6(tmp_path, "0")) == 0
     prm = tmp_path / "out" / "default_rdlt0.prm"

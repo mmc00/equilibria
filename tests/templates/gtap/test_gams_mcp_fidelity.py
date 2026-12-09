@@ -109,7 +109,7 @@ def test_pareja_dura_no_se_reasigna():
     m = cast(Any, ConcreteModel())
     m.x = Var(initialize=1.0)
     m.y = Var(initialize=1.0)
-    m.c1 = Constraint(expr=m.x + m.y == 2)
+    m.c1 = Constraint(expr=cast(Any, m.x) + m.y == 2)
     m.c2 = Constraint(expr=m.x == 1)
     perm = structural_matching(
         [m.c1, m.c2], [m.x, m.y], forced_pairs=[("c1", "x", True)]
