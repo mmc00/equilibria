@@ -39,8 +39,8 @@ def _closure(
     """The base-period closure the driver builds, with one field overridable."""
     return GTAPClosureConfig(
         name=name,
-        closure_type=closure_type,  # ty: ignore[invalid-argument-type]
-        capital_mobility=capital_mobility,  # ty: ignore[invalid-argument-type]
+        closure_type=closure_type,
+        capital_mobility=capital_mobility,
         savf_flag=savf_flag,  # ty: ignore[invalid-argument-type]
         fix_endowments=fix_endowments,
         fix_taxes=fix_taxes,

@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from equilibria.sources import DATA_ROOT
 
@@ -57,9 +57,12 @@ def photo_dir(
     return root / family / dataset / f"{PHOTO_FOLDER}_{closure_tag(ifsub, savf, mode)}"
 
 
+Savf = Literal["capFix", "capSFix", "capShrFix", "capFlex", "capFixDp"]
+
+
 def photo_closure(
     ifsub: int,
-    savf: Literal["capFix", "capSFix", "capShrFix", "capFlex", "capFixDp"],
+    savf: Savf,
     unit_sigma: Literal["gams", "gempack"] = "gams",
 ):
     """The closure ``_solve_shock`` (the photos' Pyomo run) solves with."""
@@ -211,7 +214,7 @@ def freshness(
     saved = ModelPrint.from_dict(json.loads((folder / "model_print.json").read_text()))
     now = model_print(
         data_files=[dataset_dir(dataset) / f for f in DATA_FILES],
-        closure=photo_closure(ifsub, savf),  # type: ignore[arg-type]
+        closure=photo_closure(ifsub, cast("Savf", savf)),
         residual_region=rec["variant"]["residual_region"],
         linsolve=LINSOLVE,
     )

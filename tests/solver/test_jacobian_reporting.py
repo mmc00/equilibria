@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from equilibria.solver import (
     compare_jacobian_modes,
     evaluate_jacobian_mode_gate,
@@ -30,7 +32,7 @@ def test_solver_stats_payload_builds_common_schema() -> None:
 
 
 def test_compare_jacobian_modes_builds_generic_deltas() -> None:
-    analytic = {
+    analytic: dict[str, Any] = {
         "base": {
             "converged": True,
             "iterations": 4,
@@ -45,7 +47,7 @@ def test_compare_jacobian_modes_builds_generic_deltas() -> None:
             "comparison": {"passed": True, "mismatches": 0, "missing": 0},
         }
     }
-    numeric = {
+    numeric: dict[str, Any] = {
         "base": {
             "converged": True,
             "iterations": 4,

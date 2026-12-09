@@ -271,7 +271,7 @@ def case(request, tmp_path_factory):
             row.active[tab[c]] = False
     xft = plain.vars["xft"]
     for c in [c for c in probes["aft"] if acc["aft"].get(c)][1::3]:
-        m.xft[(*c, "shock")].fix()  # ty: ignore[not-subscriptable]
+        m.xft[(*c, "shock")].fix()
         xft.fixed[xft.pos((*c, "shock"))] = True
         stress["aft"].append(c)
     out["stress_cells"] = stress

@@ -49,7 +49,7 @@ class _Params:
 
     NO hasheable, como ``GTAPParameters`` (dataclass con igualdad)."""
 
-    __hash__ = None  # ty: ignore[invalid-assignment]
+    __hash__ = None
 
     def __init__(self, tax: float = 0.1) -> None:
         self.sets = None

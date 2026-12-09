@@ -212,10 +212,10 @@ def test_table1_3x3_keeps_its_solution(route):
     if importlib.util.find_spec("path_capi_python") is None:
         pytest.skip("PATH (path_capi_python) ausente")
     sys.path.insert(0, str(ROOT / "scripts/gtap"))
-    from compare_gempack_levels import (  # ty: ignore[unresolved-import]
+    from compare_gempack_levels import (  # ty: ignore[import-not-found]
         run,
     )
-    from compare_gempack_levels import (  # ty: ignore[unresolved-import]
+    from compare_gempack_levels import (  # ty: ignore[import-not-found]
         solve as solve_levels,
     )
 

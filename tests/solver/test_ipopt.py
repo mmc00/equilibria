@@ -13,10 +13,12 @@ from equilibria.solver.ipopt import ipopt
 
 def test_solves_a_square_system() -> None:
     m = cast("Any", pyo.ConcreteModel())
-    m.x = pyo.Var(initialize=0.0)
-    m.y = pyo.Var(initialize=0.0)
-    m.a = pyo.Constraint(expr=m.x + m.y == 3)
-    m.b = pyo.Constraint(expr=m.x - m.y == 1)
+    x: Any = pyo.Var(initialize=0.0)
+    y: Any = pyo.Var(initialize=0.0)
+    m.x = x
+    m.y = y
+    m.a = pyo.Constraint(expr=x + y == 3)
+    m.b = pyo.Constraint(expr=x - y == 1)
     assert ipopt()(PyomoPeriodModel(m)) == "optimal"
     assert pyo.value(m.x) == pytest.approx(2.0)
     assert pyo.value(m.y) == pytest.approx(1.0)

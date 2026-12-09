@@ -4,6 +4,7 @@ parity harness, and a shock() that checks the cells against the closure."""
 from __future__ import annotations
 
 import logging
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -23,10 +24,12 @@ pytestmark = [pytest.mark.needs_asl, pytest.mark.needs_mumps]
 DATASET, RUN = "gtap6_3x3", "tariff_std"
 
 
-def _exercise(steps: int = 2, divisia: str = "tornqvist") -> Exercise:
+def _exercise(
+    steps: int = 2, divisia: Literal["tornqvist", "fisher"] = "tornqvist"
+) -> Exercise:
     run = load_run(DATASET, RUN)
     return Exercise(
-        Gtap6(dataset=DATASET, closure=run.closure, divisia=divisia),  # type: ignore[arg-type]
+        Gtap6(dataset=DATASET, closure=run.closure, divisia=divisia),
         gtap6_path(steps=steps),
         shock=levels_shock(run.shocks),
     )
@@ -92,7 +95,9 @@ def test_fisher_cannot_take_richardson() -> None:
 
 def test_shock_checks_names_and_cells() -> None:
     d = load_gtap6(DATASET)
-    cells = {"tms": {("Food", "EU_28", "ROW"): -10.0}}
+    cells: dict[str, dict[tuple[str, ...], float]] = {
+        "tms": {("Food", "EU_28", "ROW"): -10.0}
+    }
     assert shock(cells, d, "std") == levels_shock(cells)
     with pytest.raises(ValueError, match="tmz"):
         shock({"tmz": {("Food", "EU_28", "ROW"): -10.0}}, d, "std")
@@ -106,10 +111,9 @@ def test_shock_accepts_what_the_template_accepts() -> None:
     from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
 
     d = load_gtap6(DATASET)
-    assert shock({"pop": {"USA": 1.0}}, d, "std") == levels_shock(
-        {"pop": {("USA",): 1.0}}
-    )
-    tms = {("Food", "EU_28", "ROW"): -10.0}
+    pop: dict[str, dict[tuple[str, ...], float]] = {"pop": {("USA",): 1.0}}
+    assert shock({"pop": {"USA": 1.0}}, d, "std") == levels_shock(pop)
+    tms: dict[tuple[str, ...], float] = {("Food", "EU_28", "ROW"): -10.0}
     assert shock({"tms": tms}, d, Gtap6ClosureConfig.std()) == levels_shock(
         {"tms": tms}
     )

@@ -18,8 +18,8 @@ from equilibria.sources import GEMPACK_MODEL_DIR
 
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
 sys.path.insert(0, str(Path(__file__).parent))
-import gemsim_job  # noqa: E402  # ty: ignore[unresolved-import]
-import swap_job  # noqa: E402  # ty: ignore[unresolved-import]
+import gemsim_job  # noqa: E402  # ty: ignore[import-not-found]
+import swap_job  # noqa: E402  # ty: ignore[import-not-found]
 from _fake_gempack import FakeGempack  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
