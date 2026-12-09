@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import contextlib
 import warnings
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from typing import Any, NamedTuple
 
 from equilibria.blocks.base import Block
@@ -154,7 +154,7 @@ class _Overwrite:
         _STAMPS.clear()
 
     @contextlib.contextmanager
-    def building(self) -> Iterator[None]:
+    def building(self) -> Generator[None]:
         """Mark one top-level model build (``build_block_model``).
 
         Re-entrant: the builds made inside it (the settle of ``base_calibrated``,

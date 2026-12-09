@@ -216,7 +216,7 @@ def seed_from(prior: str, *, only_if: bool = True) -> Step:
 
     # a warm re-solve of the period (``family.shock_session``) swaps this seed for a
     # refresh of the aggregates: it names the step by this attribute
-    step.seeds_from = prior  # type: ignore[attr-defined]
+    step.seeds_from = prior  # ty: ignore[missing-attribute]  # function attribute read by family.shock_session
     return step
 
 

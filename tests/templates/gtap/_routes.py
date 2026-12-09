@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import os
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -58,7 +58,7 @@ def core_codes(
 
 
 @contextlib.contextmanager
-def _backend_env(value: str | None) -> Iterator[None]:
+def _backend_env(value: str | None) -> Generator[None]:
     """``EQUILIBRIA_GTAP_BACKEND`` set to ``value`` (unset if None) for the run,
     then back to what it was."""
     before = os.environ.get(_BACKEND_ENV)
@@ -95,7 +95,7 @@ def solve(
     shock_steps: tuple[float, ...] | None = None,
     shock_method: str = "nonlinear",
     trade_balance: str | None = None,
-    edit_model: Callable[[Any], None] | None = None,
+    edit_model: Callable[[Any], object] | None = None,
     **template_kw: Any,
 ) -> Solved:
     """Run one case through ``route`` on ``backend``. ``seed_gdx``: every period
@@ -162,7 +162,7 @@ def solve(
         else:
             from equilibria.core.driver import fly
 
-            model = cast("Any", gtap.build(recipe.names))
+            model = gtap.build(recipe.names)
             edit_model(model.pyomo)
             with gtap.run_scope():
                 res = fly(model, recipe, template=gtap, shock=shock)

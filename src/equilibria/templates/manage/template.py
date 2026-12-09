@@ -296,7 +296,7 @@ class ManageTemplate(ModelTemplate):
         for var in pm.component_objects(pyo.Var, active=True):
             cells = fixed.get(var.name.lower(), {})
             for index in var:
-                cell = cast("Any", var[index])
+                cell = var[index]
                 if cell.fixed:
                     continue
                 key = tuple(str(k) for k in _key(index))

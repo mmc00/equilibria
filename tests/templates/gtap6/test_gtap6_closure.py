@@ -19,7 +19,7 @@ def test_starting_points() -> None:
 
 def test_unknown_closure_is_rejected() -> None:
     with pytest.raises(ValidationError):
-        Gtap6ClosureConfig(closure="free")  # type: ignore[arg-type]
+        Gtap6ClosureConfig(closure="free")  # ty: ignore[invalid-argument-type]
 
 
 def test_template_takes_the_config_or_the_name() -> None:

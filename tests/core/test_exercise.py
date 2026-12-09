@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Sequence
 from typing import Any
 
 import pytest
@@ -74,7 +74,7 @@ class ScopedTemplate(FakeTemplate):
         self.log: list[str] = []
 
     @contextlib.contextmanager
-    def run_scope(self) -> Iterator[None]:
+    def run_scope(self) -> Generator[None]:
         self.log.append(f"enter after {len(self.builds)} build")
         try:
             yield

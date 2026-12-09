@@ -240,13 +240,13 @@ class ManageEmissions(LevelBlock):
 
         def d_carbon(m: Any, idx: tuple[str, ...]) -> Any:
             n, c = idx
-            if n not in land or cover_t0[idx] <= 0 or idx not in carbon:
+            if n not in land or cover_t0[n, c] <= 0 or idx not in carbon:
                 return None
             return row(m.dCarbon[n, c], carbon[idx] * change(m, n, c))
 
         def l_cov_area(m: Any, idx: tuple[str, ...]) -> Any:
             n, c = idx
-            if n not in land or cover_t0[idx] <= 0:
+            if n not in land or cover_t0[n, c] <= 0:
                 return None
             if c not in managed and c not in unmanaged:
                 return None
@@ -266,12 +266,12 @@ class ManageEmissions(LevelBlock):
 
         def built_up_area(m: Any, idx: tuple[str, ...]) -> Any:
             n, c = idx
-            if c != built_up or n not in land or cover_t0[idx] <= 0:
+            if c != built_up or n not in land or cover_t0[n, c] <= 0:
                 return None
             pop = m.pop[total]
             income = (m.rgdpmp / rgdpmp_t0 * pop_t0 / pop) ** INCOME_ELASTICITY
             density = (pop / pop_t0) ** (1 - DENSITY_ELASTICITY)
-            return row(m.lCovArea[n, c] / cover_t0[idx], income * density)
+            return row(m.lCovArea[n, c] / cover_t0[n, c], income * density)
 
         def nrg_int(m: Any, idx: tuple[str, ...]) -> Any:
             return row(m.nrgInt, sum(m.xat[i] for i in energy) / m.rgdpmp)

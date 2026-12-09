@@ -17,7 +17,7 @@ from equilibria.sources import DATA_ROOT, GEMPACK_MODEL_DIR
 
 TOOLS = DATA_ROOT / "gtap6_shocks" / "tools"
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import gemsim_job  # noqa: E402  # ty: ignore[unresolved-import]
+import gemsim_job  # noqa: E402  # ty: ignore[import-not-found]
 
 
 def _load(name: str):
@@ -100,7 +100,7 @@ def test_the_job_runs_tablo_gemsim_sltoht_and_keeps_four_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-    from _fake_gempack import FakeGempack  # ty: ignore[unresolved-import]
+    from _fake_gempack import FakeGempack  # ty: ignore[import-not-found]
 
     fake = FakeGempack()
     seen: dict[str, list[str]] = {}

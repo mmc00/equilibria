@@ -265,7 +265,7 @@ class BilateralPrices(_Gtap6Block):
 
         def pcif(m: Any, idx: tuple[str, ...]) -> Any:
             i, r, s = idx
-            a, b, c = ix[idx]
+            a, b, c = ix[i, r, s]
             rhs = m.PFOB[i, r, s]
             for mm in marg:
                 t = float(tau[mk[mm], a, b, c])
@@ -279,7 +279,7 @@ class BilateralPrices(_Gtap6Block):
 
         def ptrans(m: Any, idx: tuple[str, ...]) -> Any:
             i, r, s = idx
-            a, b, c = ix[idx]
+            a, b, c = ix[i, r, s]
             w = tau[:, a, b, c]
             w = w / w.sum() if w.sum() > 0 else use / use.sum()
             terms = [float(w[k]) * m.PT[mm] / m.ATMFSD[mm, i, r, s]

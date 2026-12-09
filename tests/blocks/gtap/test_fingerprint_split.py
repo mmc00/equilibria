@@ -78,6 +78,9 @@ def test_model_print_sees_data_and_closure(tmp_path):
         residual_region="USA",
         linsolve="mumps",
     )
+    assert a is not None
+    assert other_closure is not None
+    assert other_region is not None
     assert a.closure != other_closure.closure
     assert a.closure != other_region.closure
     assert a.data == other_closure.data
@@ -88,6 +91,7 @@ def test_model_print_sees_data_and_closure(tmp_path):
         residual_region="ROW",
         linsolve="mumps",
     )
+    assert other_data is not None
     assert other_data.data != a.data
 
 

@@ -36,6 +36,7 @@ def ran() -> Exercise:
 def test_tables_read_the_model(ran: Exercise) -> None:
     r = results(ran)
     assert isinstance(r, ManageResults)
+    assert ran.model is not None
     assert set(r.tables) == set(ran.model.var_names())
     for name in ("rgdpmp", "xp"):
         want = ran.model.values(name, "2015")

@@ -10,6 +10,7 @@ veces.
 import contextlib
 import io
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from pyomo.environ import (
@@ -50,7 +51,7 @@ def _digest(m):
 
 
 def _juguete():
-    m = ConcreteModel()
+    m = cast(Any, ConcreteModel())
     m.x = Var([1, 2], bounds=(0, 10), initialize=1.0, domain=NonNegativeReals)
     m.p = Param(mutable=True, initialize=2.0)
     m.c = Constraint([1, 2], rule=lambda m, i: m.x[i] >= m.p)

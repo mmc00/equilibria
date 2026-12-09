@@ -3,6 +3,8 @@
 Tests for Set, Parameter, Variable, and Equation classes.
 """
 
+from typing import Any, cast
+
 import numpy as np
 import pytest
 
@@ -67,7 +69,7 @@ class TestSet:
         """Test that sets are immutable."""
         s = Set(name="J", elements=("a", "b"))
         with pytest.raises(Exception):
-            s.elements = ("c", "d")
+            cast("Any", s).elements = ("c", "d")
 
 
 class TestSetManager:

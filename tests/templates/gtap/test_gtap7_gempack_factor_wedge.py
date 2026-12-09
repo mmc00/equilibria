@@ -109,7 +109,7 @@ def test_signo_desconocido_falla():
     p = _params()
     r, f, a = next(iter(p.benchmark.evfb))
     with pytest.raises(ValueError, match="va_subsidy_basis"):
-        factor_wedge_rates(p.benchmark, r, f, a, "gempak")  # type: ignore[arg-type]
+        factor_wedge_rates(p.benchmark, r, f, a, "gempak")  # ty: ignore[invalid-argument-type]
     with pytest.raises(ValueError, match="va_subsidy_basis"):
         p.set_va_subsidy_basis("gempak")
 
@@ -217,8 +217,8 @@ def test_check_gempack_reproduce_el_peso_de_los_factores(route):
     m = s.model
 
     evfp = _har("EVFP")
-    pfa = cast(Any, m.pfa)
-    xf = cast(Any, m.xf)
+    pfa = m.pfa
+    xf = m.xf
     peor_dif, peor_celda = 0.0, None
     for r in p.sets.r:
         for a in p.sets.a:

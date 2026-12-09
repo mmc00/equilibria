@@ -3,6 +3,8 @@ and the volume and decomp gates pass it their thresholds as arrays."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pytest
 
@@ -132,13 +134,14 @@ def test_worst_gap_and_worst_cells_on_arrays(seed):
         "B": (ties, gem),
         "C": (np.array(2.0), np.array(1.0)),
     }
-    o = {k: SimpleNamespace(array=v[0]) for k, v in tables.items()}
-    g = {k: SimpleNamespace(array=v[1]) for k, v in tables.items()}
+    # duck-typed stand-ins for HeaderArray
+    o: Any = {k: SimpleNamespace(array=v[0]) for k, v in tables.items()}
+    g: Any = {k: SimpleNamespace(array=v[1]) for k, v in tables.items()}
     for k, (a, b) in tables.items():
         got, want = gates.worst_gap(a, b), _worst_gap_by_cells(a, b)
         assert got[1] == want[1] and (got[0] == want[0] or got[0] != got[0]), k
     for n in (1, 3, 10, 500):
-        got = gates.worst_cells(o, g, list(tables), n)  # type: ignore[arg-type]  # duck-typed HeaderArray
+        got = gates.worst_cells(o, g, list(tables), n)
         want = _worst_cells_by_cells(o, g, list(tables), n)
         assert len(got) == len(want)
         for x, y in zip(got, want, strict=True):

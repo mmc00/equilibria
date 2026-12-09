@@ -15,6 +15,7 @@ import os
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -170,8 +171,8 @@ def resolve_source(
     )
 
 
-def _names(header: object) -> tuple[str, ...]:
-    return tuple(str(x).strip() for x in np.asarray(header.array).ravel())  # type: ignore[attr-defined]
+def _names(header: Any) -> tuple[str, ...]:
+    return tuple(str(x).strip() for x in np.asarray(header.array).ravel())
 
 
 @cache
@@ -214,8 +215,8 @@ def _load(folder: Path, dataset: str) -> Gtap6Data:
     if set(marg) - set(trad) or len(cgds) != 1:
         raise ValueError(f"{dataset}: MARG not in TRAD or CGDS not one element")
 
-    def arr(h: object) -> np.ndarray:
-        return np.asarray(h.array, dtype=np.float64)  # type: ignore[attr-defined]
+    def arr(h: Any) -> np.ndarray:
+        return np.asarray(h.array, dtype=np.float64)
 
     values = {k: arr(base[h]) for k, h in VALUES.items()}
     params = {k: arr(prm[h]) for k, h in PARAMS.items()}

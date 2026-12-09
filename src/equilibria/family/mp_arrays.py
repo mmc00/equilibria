@@ -23,7 +23,7 @@ import dataclasses
 import itertools
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -298,7 +298,7 @@ class Squared:
     def cells(self) -> dict[str, tuple[float, bool, float, float]]:
         if callable(self._cells):
             self._cells = self._cells()
-        return self._cells
+        return cast("dict[str, tuple[float, bool, float, float]]", self._cells)
 
     @cells.setter
     def cells(self, value: dict) -> None:

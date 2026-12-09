@@ -32,6 +32,7 @@ congelaria el comportamiento equivocado; primero hay que arreglar el aviso.
 
 import pathlib
 import sys
+from typing import Any, cast
 
 from equilibria.sources import dataset_dir
 
@@ -364,7 +365,7 @@ def test_modo_cd_mantiene_las_ecuaciones_de_utilidad(tmp_path):
         for r in p.sets.r:
             assert r in con, f"{nombre}[{r}] falta bajo CD ({ref})"
 
-    zcons = dict(m.eq_zcons.items())
+    zcons = dict(cast(Any, m).eq_zcons.items())
     regiones = set(p.sets.r)
     activas = sum(1 for idx in zcons if idx[0] in regiones)
     assert activas > 0, "eq_zcons no tiene ninguna celda activa bajo CD (model.gms:765)"

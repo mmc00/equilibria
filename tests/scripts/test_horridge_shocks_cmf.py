@@ -13,7 +13,7 @@ import pytest
 from equilibria.sources import DATA_ROOT
 
 sys.path.insert(0, str(DATA_ROOT / "horridge_shocks" / "tools"))
-import make_cmf as gen  # noqa: E402  # ty: ignore[unresolved-import]
+import make_cmf as gen  # noqa: E402  # ty: ignore[import-not-found]
 
 SMALL = DATA_ROOT / "horridge_simple"
 DATASETS = ("horridge_simple", "horridge_simple_d050", "horridge_simple_d100")

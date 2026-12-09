@@ -6,6 +6,7 @@ only swapping the single-period source to the log-wrapped blocks.
 
 import os
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -75,10 +76,10 @@ def _measure(m, period):
     SKIP/RF exclusions, ``_diff_core.GATE_*``), written locally to avoid import-path
     fragility. RF report vars (pm/pmcif/pfa/imptx/…) are EXCLUDED: GAMS computes them
     post-solve and they are not part of the compared equilibrium."""
-    from _diff_core import GATE_ALIAS as ALIAS  # ty: ignore[unresolved-import]
-    from _diff_core import GATE_RF as RF  # ty: ignore[unresolved-import]
-    from _diff_core import GATE_SKIP as SKIP  # ty: ignore[unresolved-import]
-    from _diff_core import (  # ty: ignore[unresolved-import]
+    from _diff_core import GATE_ALIAS as ALIAS  # ty: ignore[import-not-found]
+    from _diff_core import GATE_RF as RF  # ty: ignore[import-not-found]
+    from _diff_core import GATE_SKIP as SKIP  # ty: ignore[import-not-found]
+    from _diff_core import (  # ty: ignore[import-not-found]
         gams_levels,
         list_populated_vars,
         split_t,
@@ -133,7 +134,8 @@ def test_loglevels_3x3_nlp_matches_gams():
         )
         ex = Exercise(gtap, gtap_static())
         res = ex.run()
-        m = ex.model.pyomo  # type: ignore[union-attr]
+        assert ex.model is not None
+        m = cast(Any, ex.model).pyomo
     finally:
         os.environ.pop("EQUILIBRIA_GTAP_SOLVE_NLP", None)
     # the base is the calibrated point (not solved); check and shock are

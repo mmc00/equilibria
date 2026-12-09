@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+from typing import Any, cast
 
 import pytest
 
@@ -46,4 +47,4 @@ def test_levels_fall_back_to_the_sl4_when_there_is_no_levels_har(altax_run, tmp_
 
 def test_compare_missing_reference_raises(tmp_path):
     with pytest.raises(FileNotFoundError, match="sl4levels_altax.har"):
-        compare_levels(None, tmp_path)  # type: ignore[arg-type]
+        compare_levels(cast("Any", None), tmp_path)

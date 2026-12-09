@@ -12,7 +12,7 @@ variable layout (free columns, fixed values) afterwards.
 from __future__ import annotations
 
 import sys
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -28,7 +28,7 @@ _INTRINSICS = ("sqrt", "log", "exp")
 
 
 @contextmanager
-def _recording_intrinsics() -> Iterator[None]:
+def _recording_intrinsics() -> Generator[None]:
     """Swap pyomo's sqrt/log/exp for recording versions, in pyomo.environ (for imports
     inside functions) and in every loaded equilibria module that imported them."""
     import pyomo.environ as pe

@@ -380,7 +380,7 @@ def test_vista_de_periodo_traduce_vars_y_rechaza_lo_demas():
 
     from equilibria.blocks.gtap.overwrite import _AtPeriod
 
-    m = ConcreteModel()
+    m = cast("Any", ConcreteModel())
     keys = [("USA", t) for t in ("base", "check", "shock")]
     m.x = Var(keys, initialize=1.0)
     m.p = Param(keys, initialize=2.0, mutable=True)

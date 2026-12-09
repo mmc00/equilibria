@@ -17,9 +17,9 @@ from equilibria.sources import DATA_ROOT, GEMPACK_MODEL_DIR
 TOOLS = DATA_ROOT / "horridge_shocks" / "tools"
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(GEMPACK_MODEL_DIR / "tools"))
-import gemsim_job  # noqa: E402  # ty: ignore[unresolved-import]
-import regenerate  # noqa: E402  # ty: ignore[unresolved-import]
-import shocks_job  # noqa: E402  # ty: ignore[unresolved-import]
+import gemsim_job  # noqa: E402  # ty: ignore[import-not-found]
+import regenerate  # noqa: E402  # ty: ignore[import-not-found]
+import shocks_job  # noqa: E402  # ty: ignore[import-not-found]
 
 DATASETS = ("horridge_simple", "horridge_simple_d050", "horridge_simple_d100")
 SHOCKS = ("prod", "pfimp", "fqexp", "ftot")

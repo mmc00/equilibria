@@ -175,7 +175,10 @@ class FamilySystem:
                         },
                     }
                 )
-                raw_rows.append(np.repeat(np.asarray(g.rows), cols.shape[1]) + offset)
+                raw_rows.append(
+                    np.repeat(np.asarray(g.rows, dtype=np.int64), cols.shape[1])
+                    + offset
+                )
                 raw_cols.append(cols.ravel())
             self._dev.append(dev)
             offset += f.n_rows

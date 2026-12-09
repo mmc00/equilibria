@@ -11,7 +11,7 @@ import gzip
 import hashlib
 import json
 import os
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -272,7 +272,8 @@ def _sparse_solution(force_full_settle):
     ex = Exercise(gtap, gtap.default_recipe())
     with patch:
         ex.run()
-    m = ex.model.pyomo  # type: ignore[union-attr]
+    assert ex.model is not None
+    m = cast("Any", ex.model).pyomo
     # the forced full settle must have run, or both solutions are the cut one
     assert bool(calls) == force_full_settle
     out = {}

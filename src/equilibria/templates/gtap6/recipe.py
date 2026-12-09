@@ -105,7 +105,7 @@ def _linsolve() -> str:
     """MUMPS when PyMUMPS imports (PyNumero's wrapper needs it), else scipy's
     complete LU (exact, but its fill does not fit 20x41)."""
     try:
-        import mumps  # noqa: F401  # ty: ignore[unresolved-import]
+        import mumps  # noqa: F401  # ty: ignore[import-not-found]
     except ImportError:
         return "direct"
     return "mumps"
@@ -190,8 +190,8 @@ def newton_relative(
             return "optimal"
         return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"
 
-    solve.nlps = nlps  # type: ignore[attr-defined]
-    solve.stats = stats  # type: ignore[attr-defined]
+    solve.nlps = nlps  # ty: ignore[missing-attribute]  # function attribute read by the caller
+    solve.stats = stats  # ty: ignore[missing-attribute]  # function attribute read by the caller
     return solve
 
 
@@ -331,7 +331,7 @@ def newton_family_relative(
             return "optimal"
         return f"newton: no convergence in {res.nit} steps (relative {rel:.2e})"
 
-    solve.stats = stats  # type: ignore[attr-defined]
+    solve.stats = stats  # ty: ignore[missing-attribute]  # function attribute read by the caller
     return solve
 
 

@@ -56,7 +56,7 @@ def test_firms_and_entry_follow_the_closure() -> None:
     """With entry (en...) the number of firms is endogenous and entryslack is
     fixed; with a fixed number of firms (ne...) it is the other way round."""
     d = load_gtapcour(DS)
-    cell = {(d.olig[0], "MOR"): 1.0}
+    cell: dict[tuple[str, ...], float] = {(d.olig[0], "MOR"): 1.0}
     assert shock({"firms": cell}, d, "nefenr") == levels_shock({"firms": cell})
     with pytest.raises(ValueError, match=r"firms\(.*enfenr"):
         shock({"firms": cell}, d, GtapcourClosureConfig.enfenr())
