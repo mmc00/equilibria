@@ -92,10 +92,14 @@ def test_base_tax_ratio(cal) -> None:  # noqa: ANN001
                                                  rel=1e-6)  # fmt: skip
 
 
-def test_esubd_not_esubm_raises(data) -> None:  # noqa: ANN001
-    bad = dataclasses.replace(data, esubm=data.esubm * 1.1)
-    with pytest.raises(ValueError, match="ESUBD = ESUBM"):
-        calibrate(bad)
+def test_delast_uses_esubd_only(data, cal) -> None:  # noqa: ANN001
+    """E_DELAST reads ESUBD only, as GEMPACK does when ESUBD differs from
+    ESUBM (the TABLO assumes them equal but does not check; maintainer,
+    2026-12-06): a different ESUBM calibrates to the same DELAST."""
+    other = calibrate(dataclasses.replace(data, esubm=data.esubm * 1.1))
+    assert np.array_equal(
+        np.asarray(other.base["DELAST"]), np.asarray(cal.base["DELAST"])
+    )
 
 
 def test_esubt_not_zero_raises(data) -> None:  # noqa: ANN001

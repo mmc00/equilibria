@@ -17,25 +17,25 @@ GEMPACK's over the whole run; *within* means no cell of the run is past its
 bound.
 
 <!-- matrix:begin -->
-| Shock | Closure | Steps (K/2K) | Worst percent cell (points) | Worst updated value (relative, bound 1e-05) | Status | Minutes |
+| Shock | Closure | Hermite nodes | Worst percent cell (points) | Worst updated value (relative, bound 1e-05) | Status | Minutes |
 |---|---|---|---|---|---|---|
-| endow | enfenr | 4/8 | 1.9e-05 `p_VIMS_L(mvt,MOR,ROW)` | 4.1e-06 `VTWR(0, 8, 2, 2)` | within | 0.30 |
-| endow | nefenr | 4/8 | 5.3e-06 `pfe(NatRes,for,MOR)` | 3.7e-06 `VIFM(21, 26, 1)` | within | 0.13 |
-| exptax | enfenr | 4/8 | 7.9e-06 `p_VXMD_L(wal,MOR,EU)` | 3.9e-06 `VIFM(21, 26, 1)` | within | 0.13 |
-| exptax | nefenr | 4/8 | 6.9e-06 `qfm(wal,wdp,MOR)` | 4.1e-06 `VIFM(8, 26, 2)` | within | 0.18 |
-| ft | enfenr | 16/32 | 3.0e-04 `qxs(sgp,EU,MOR)` | 4.3e-06 `VDFA(18, 23, 0)` | within | 0.59 |
-| ft | enfetr | 16/32 | 2.2e-03 `qxs(sgp,EU,MOR)` | 3.2e-06 `VDFA(18, 23, 0)` | within | 0.57 |
-| ft | nefenr | 16/32 | 1.1e-03 `qxs(sgp,EU,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.55 |
-| ft | nefetr | 16/32 | 1.6e-03 `p_VXMD_L(sgp,EU,MOR)` | 3.3e-06 `VTWR(0, 8, 2, 2)` | within | 0.55 |
-| ft | neuntr | 16/32 | 9.8e-04 `p_VXMD_L(sgp,EU,MOR)` | 4.4e-06 `VIFM(17, 6, 2)` | within | 0.56 |
-| ml | enfenr | 4/8 | 1.8e-04 `qxw(btp,MOR)` | 2.4e-06 `VST(0, 0)` | within | 0.13 |
-| ml | enfetr | 4/8 | 2.8e-04 `qxw(btp,MOR)` | 2.5e-06 `VST(0, 2)` | within | 0.13 |
-| ml | enuntr | 4/8 | 2.4e-04 `qxw(btp,MOR)` | 2.6e-06 `VST(0, 2)` | within | 0.15 |
-| ml | nefenr | 4/8 | 4.0e-04 `qxw(btp,MOR)` | 2.8e-06 `VST(0, 1)` | within | 0.15 |
-| ml | nefetr | 4/8 | 5.1e-04 `qxw(btp,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.14 |
-| ml | neuntr | 4/8 | 3.3e-04 `qxw(btp,MOR)` | 2.8e-06 `VXMD(4, 2, 0)` | within | 0.15 |
-| prod | enfenr | 4/8 | 8.9e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(22, 13, 1)` | within | 0.12 |
-| prod | nefenr | 4/8 | 8.0e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(9, 20, 1)` | within | 0.12 |
+| endow | enfenr | 8 | 1.9e-05 `p_VIMS_L(mvt,MOR,ROW)` | 4.1e-06 `VTWR(0, 8, 2, 2)` | within | 0.23 |
+| endow | nefenr | 8 | 5.3e-06 `pfe(NatRes,for,MOR)` | 3.7e-06 `VIFM(21, 26, 1)` | within | 0.08 |
+| exptax | enfenr | 8 | 7.9e-06 `p_VXMD_L(wal,MOR,EU)` | 3.9e-06 `VIFM(21, 26, 1)` | within | 0.08 |
+| exptax | nefenr | 8 | 6.9e-06 `qfm(wal,wdp,MOR)` | 4.1e-06 `VIFM(8, 26, 2)` | within | 0.08 |
+| ft | enfenr | 8 | 3.0e-04 `qxs(sgp,EU,MOR)` | 4.3e-06 `VDFA(18, 23, 0)` | within | 0.08 |
+| ft | enfetr | 8 | 2.2e-03 `qxs(sgp,EU,MOR)` | 3.2e-06 `VDFA(18, 23, 0)` | within | 0.09 |
+| ft | nefenr | 8 | 1.1e-03 `qtmfsd(srv,sgp,EU,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
+| ft | nefetr | 8 | 1.6e-03 `p_VXMD_L(sgp,EU,MOR)` | 3.3e-06 `VTWR(0, 8, 2, 2)` | within | 0.09 |
+| ft | neuntr | 8 | 1.3e-03 `qxs(sgp,EU,MOR)` | 4.4e-06 `VIFM(17, 6, 2)` | within | 0.09 |
+| ml | enfenr | 8 | 1.3e-04 `p_VXMD_L(btp,MOR,ROW)` | 2.4e-06 `VST(0, 0)` | within | 0.09 |
+| ml | enfetr | 8 | 9.9e-05 `qxs(btp,MOR,ROW)` | 2.5e-06 `VST(0, 2)` | within | 0.08 |
+| ml | enuntr | 8 | 1.1e-04 `p_VXMD_L(mtp,MOR,ROW)` | 2.6e-06 `VST(0, 2)` | within | 0.09 |
+| ml | nefenr | 8 | 1.5e-04 `qtmfsd(srv,btp,MOR,ROW)` | 2.8e-06 `VST(0, 1)` | within | 0.09 |
+| ml | nefetr | 8 | 2.0e-04 `qtmfsd(srv,btp,MOR,ROW)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
+| ml | neuntr | 8 | 1.9e-04 `qxs(btp,MOR,ROW)` | 2.8e-06 `VXMD(4, 2, 0)` | within | 0.09 |
+| prod | enfenr | 8 | 8.9e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(22, 13, 1)` | within | 0.08 |
+| prod | nefenr | 8 | 8.0e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(9, 20, 1)` | within | 0.08 |
 
 A percent cell is judged as a level: within 1e-05 of `1 + x/100`, or within 0.0001 points below -90 %.
 <!-- matrix:end -->

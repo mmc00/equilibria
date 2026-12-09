@@ -4,6 +4,8 @@ exception of the FTA runs is held to its own bound."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -98,6 +100,8 @@ def test_the_exception_past_its_bound(data, ref) -> None:  # noqa: ANN001
 
 
 def test_an_exception_on_no_cell_raises(data, ref) -> None:  # noqa: ANN001
-    bad = {(DS, EXP, "qiw", "(zzz,MOR)"): CellException(None, 1.0, "none")}
+    bad: dict[tuple[str | Path, str, str, str], CellException] = {
+        (DS, EXP, "qiw", "(zzz,MOR)"): CellException(None, 1.0, "none")
+    }
     with pytest.raises(ValueError, match="exceptions on no cell"):
         compare_run(_as_ours(ref), data, DS, EXP, exceptions=bad)

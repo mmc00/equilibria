@@ -175,6 +175,14 @@ the trapezoid error of a Divisia chain (it falls 4x per doubling of K). GTAP
 6.2's default compares GEMSIM with the K = 2 and 4 paths combined this way.
 _Avoid_: extrapolated path, averaging
 
+**Hermite path**:
+A step path whose reports come from a few nodes (8 by default): each node's
+derivative from its neighbours (five-point differences), the path between nodes
+by cubic Hermite interpolation, the Divisia levels and every report integrated
+on that filled path and combined by Romberg. GTAPCOUR walks every shock this way
+on the family backend; it replaces the two Richardson paths there.
+_Avoid_: spline path, few-step Richardson
+
 **Fisher variant**:
 GTAP 6.2's end-point alternative to the step path: one solve of the shock, each
 Divisia row replaced by a Fisher index (the geometric mean of the Laspeyres and

@@ -11,7 +11,12 @@ from typing import Literal
 
 from equilibria.templates.gtapcour.cmf import experiments
 from equilibria.templates.gtapcour.data import load_gtapcour
-from equilibria.templates.gtapcour.parity import RunGaps, compare_run, richardson_run
+from equilibria.templates.gtapcour.parity import (
+    RunGaps,
+    compare_run,
+    hermite_run,
+    richardson_run,
+)
 
 
 def replicate(
@@ -21,8 +26,9 @@ def replicate(
     backend: Literal["pyomo", "family"] = "pyomo",
 ) -> RunGaps:
     """Run the recorded run ``experiment`` of ``dataset`` (its closure and shock,
-    the K and 2K paths of the parity tests combined by Richardson: 4/8, or 8/16
-    on Pyomo and 16/32 on JAX for the FTA runs) on ``backend`` and compare
+    walked as the parity tests walk it: on Pyomo the K and 2K paths combined by
+    Richardson, 4/8 or 8/16 for the FTA runs; on JAX one Hermite path of 8
+    nodes, ``hermite_run``) on ``backend`` and compare
     every cell with GEMPACK's, at the tolerance of the parity tests.
     ``.over_tolerance()`` is empty when the run replicates GEMPACK.
 
@@ -40,7 +46,10 @@ def replicate(
             f"gtapcour: {dataset} has no recorded run {experiment!r}; recorded: "
             f"{', '.join(recorded)}"
         )
-    ours, values, ends = richardson_run(dataset, experiment, backend=backend)
+    if backend == "family":
+        ours, values, ends = hermite_run(dataset, experiment)
+    else:
+        ours, values, ends = richardson_run(dataset, experiment, backend=backend)
     return compare_run(
         ours, load_gtapcour(dataset), dataset, experiment, values=values, ends=ends
     )

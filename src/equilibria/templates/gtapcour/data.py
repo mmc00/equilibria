@@ -74,7 +74,10 @@ def _load(folder: Path) -> GtapcourData:
         folder / "default.prm", select_headers=["OLIG", "ESBD", "ESBM", "ESBT"]
     )
     cour = read_har(folder / "basedata.har", select_headers=["CVR", "SCAL"])
+    # GEMPACK drops size-1 axes: OLIG may be stored over (TRAD_COMM, OLIG)
     flag = np.asarray(prm["OLIG"].array, dtype=float)
+    if flag.size == len(base.trad):
+        flag = flag.reshape(-1)
     if flag.shape != (len(base.trad),):
         raise ValueError(f"{dataset}: OLIG is {flag.shape}, TRAD has {len(base.trad)}")
     olig = tuple(i for i, f in zip(base.trad, flag, strict=True) if f > 0)

@@ -1,12 +1,12 @@
 """GTAPCOUR on the family backend (JAX) against every recorded run and against
 the Pyomo route, cell by cell (port-to-jax step 10; change gtapcour-jax).
 
-- ``test_family_matches_gempack``: the K and 2K paths combined by Richardson
-  (``parity.steps_for(..., "family")``: 4/8, 16/32 for the five FTA runs) and
-  compared by ``parity.compare_run`` at the maintainer's tolerance with no
-  cell exception: on JAX the FTA runs walk 16/32 steps and qiw(sgp,MOR) is
-  inside the tolerance (maintainer, 2026-12-06). The same run checks that the
-  shock moves the model, ours and the reference's.
+- ``test_family_matches_gempack``: the Hermite path of ``parity.NODES`` steps
+  (``parity.hermite_run``, change gtapcour-hermite-path) compared by
+  ``parity.compare_run`` at the maintainer's tolerance with no cell exception:
+  on JAX qiw(sgp,MOR) of the FTA runs is inside the tolerance (maintainer,
+  2026-12-06). The same run checks that the shock moves the model, ours and
+  the reference's.
 - ``test_family_matches_pyomo``: every cell of every period of the 4-step path
   within 1e-9 of ``|JAX - Pyomo| / max(|Pyomo|, 1)`` (maintainer, 2026-12-06,
   as gtap6).
@@ -32,10 +32,10 @@ from equilibria.templates.gtapcour.cmf import (  # noqa: E402
 )
 from equilibria.templates.gtapcour.data import load_gtapcour  # noqa: E402
 from equilibria.templates.gtapcour.parity import (  # noqa: E402
+    NODES,
     compare_run,
+    hermite_run,
     read_reference,
-    richardson_run,
-    steps_for,
 )
 from equilibria.templates.gtapcour.template import (  # noqa: E402
     levels_shock,
@@ -69,14 +69,9 @@ def _cells(m: Any) -> dict[str, Cells]:
 @pytest.mark.needs_mumps
 @pytest.mark.parametrize("experiment", [_case(e, IN_CI) for e in experiments(DS)])
 def test_family_matches_gempack(experiment: str) -> None:
-    steps = steps_for(DS, experiment, "family")
     last: dict[str, Cells] = {}
-
-    def keep(k: int, m: Any) -> None:
-        if k == steps[-1]:
-            last.update(_cells(m))
-
-    ours, values, ends = richardson_run(DS, experiment, backend="family", keep=keep)
+    ours, values, ends = hermite_run(DS, experiment,
+                                     keep=lambda m: last.update(_cells(m)))  # fmt: skip
     gaps = compare_run(ours, load_gtapcour(DS), DS, experiment, values, ends,
                        exceptions={})  # fmt: skip
     compared = sum(v.compared for v in gaps.by_var.values())
@@ -88,7 +83,7 @@ def test_family_matches_gempack(experiment: str) -> None:
     # the shock moves the model, ours and the reference's
     shocks = levels_shock(load_run(DS, experiment).shocks)
     shocked = {(n, key) for n, cells in shocks.items() for key in cells}
-    check, end = last["check"], last[f"step_{steps[-1]}"]
+    check, end = last["check"], last[f"step_{NODES}"]
     moved = max(
         abs(v - check[c]) / max(abs(check[c]), 1.0)
         for c, v in end.items()
