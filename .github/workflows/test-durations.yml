@@ -4,8 +4,10 @@ name: Test durations
 # stores the JUnit of that serial run as the baseline for the sharded suite.
 # Output: artifacts durations-* (pytest-split JSON) and junit-baseline-*.
 #
-# Manual only (~1 h serial): run it from the Actions tab on main when the
-# split drifts. It had a `pull_request` trigger on this file to bootstrap the
+# Manual only: run it from the Actions tab on main when the split drifts. The
+# python job no longer fits its 2 h timeout (93 % on 2026-12-09, MAR-324);
+# refresh the python suite from the JUnit of a tests.yml run instead, with
+# scripts/dev/durations_from_junit.py. The gdxdump job still fits (~1 h). It had a `pull_request` trigger on this file to bootstrap the
 # first run; that re-ran the hour-long job on every push of any PR touching it.
 on:
   workflow_dispatch:
