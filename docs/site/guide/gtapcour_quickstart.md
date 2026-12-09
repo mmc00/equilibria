@@ -19,7 +19,7 @@ Everything comes from one place, the door `equilibria.gtapcour`
 ## Prerequisites
 
 ```bash
-pip install "equilibria[family]"   # JAX for backend="family"; plain `equilibria` for Pyomo only
+pip install "equilibria[family]"   # JAX, which the examples use; plain `equilibria` is Pyomo only
 conda install -c conda-forge pymumps   # the sparse solver GTAPCOUR uses
 ```
 
@@ -55,7 +55,7 @@ from equilibria.gtapcour import ClosureConfig, Exercise, Gtapcour, gtapcour_path
 
 closure = ClosureConfig.enfenr()  # entry of firms, full employment, no tax rule
 ex = Exercise(
-    Gtapcour(dataset=data, closure=closure),
+    Gtapcour(dataset=data, closure=closure, backend="family"),  # JAX; omit for Pyomo
     gtapcour_path(),
     shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
 )
@@ -103,7 +103,7 @@ fixed tax-revenue ratio). The six combinations GEMPACK was run with are
 
 ```python
 ne = Exercise(
-    Gtapcour(dataset=data, closure=ClosureConfig.nefenr()),
+    Gtapcour(dataset=data, closure=ClosureConfig.nefenr(), backend="family"),
     gtapcour_path(),
     shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, "nefenr"),
 )
@@ -125,16 +125,16 @@ The shock is walked in steps (`gtapcour_path(steps=4)` by default), as GEMPACK
 does. By default `results` runs a second path of twice the steps and combines
 the two (Richardson extrapolation): these are the numbers that match GEMPACK.
 `results(ex, richardson=False)` reads the one path without running the
-second (on the Step-2 shock, on Pyomo: 22 s for the run, plus 46 s for the
-second path). On that shock the one path moves `EV` by only 0.004 US$ million,
+second (on the Step-2 shock with JAX: about 13 s for the run, compilation
+included, plus 6 s for the second path; on Pyomo, 22 s plus 46 s). On that shock the one path moves `EV` by only 0.004 US$ million,
 but the indices summed along the path move more: `qiw(txt,MOR)` by 0.49 points
 and the welfare decomposition (`EV_ALT`, `CNT*`) by about 5 US$ million. Large shocks need more steps for the same precision: the parity
 tests walk the free-trade-area runs (`ft...`) in 8 and 16 steps on Pyomo and 16
 and 32 on JAX (`gtapcour_path(steps=8)`).
 
-The solve runs on Pyomo by default; `Gtapcour(..., backend="family")` runs the
-same model as JAX arrays, matching Pyomo within 1e-9 in every cell and about
-six times faster.
+The examples run on JAX (`backend="family"`). Without it the solve runs on
+Pyomo, the default: the same model, matching JAX within 1e-9 in every cell and
+printing the same numbers, but about six times slower.
 
 `replicate` runs a recorded GEMPACK run (its closure and shock from the Command
 file) and compares every cell with GEMPACK's, at the tolerance of the parity
