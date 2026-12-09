@@ -632,7 +632,6 @@ equations:
   - tablo: E_pfactreal
     corong_eq: null
     status: todo
-    jgea_2017: added Nov 2017 (not in the JGEA 2017 archive)
     desc: defines the real rate of return to primary factor e in region r
   - tablo: E_pebfactreal
     corong_eq: null
