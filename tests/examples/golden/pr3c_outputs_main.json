@@ -329,6 +329,27 @@
    "REG       ",
    "USA  109.6",
    "ROW  284.5"
+  ],
+  "gtapcour_quickstart.md": [
+   "Regions:         ('MOR', 'EU', 'ROW')",
+   "Goods:           28",
+   "Oligopoly goods: 15 ('mtp', 'vof', 'drp', 'sgp', 'ofp')",
+   "           EV       u    qgdp   qxwreg   qiwreg",
+   "REG                                            ",
+   "MOR   30.0277  0.0873  0.2159  11.4421  12.0597",
+   "EU   141.5745  0.0020 -0.0005   0.0282   0.0346",
+   "ROW -203.5097 -0.0011 -0.0003  -0.0042  -0.0118",
+   "pct    73.1593",
+   "Name: (txt, EU, MOR), dtype: float64",
+   "         pct",
+   "REG         ",
+   "MOR -16.1527",
+   "EU    0.5656",
+   "ROW  -0.0454",
+   "0.0",
+   "-145.4",
+   "17",
+   "[]"
   ]
  },
  "notebooks": {
