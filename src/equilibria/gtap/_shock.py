@@ -11,6 +11,8 @@ from equilibria.templates.gtap.gtap_parameters import GTAPParameters
 from equilibria.templates.gtap.unemployment import check_fixed_real_wage
 
 # GEMPACK set -> equilibria set of GTAP v7
+# below this a % change is no change (two names that cancel leave ~1e-15)
+_ZERO = 1e-12
 _GEMPACK_SET = {"REG": "r", "COMM": "i", "ACTS": "a", "ENDW": "f", "MARG": "m"}
 
 
@@ -36,6 +38,9 @@ def shock(
         raise ValueError(f"gtap: no GTAP v7 instrument {unknown} in GEMPACK names")
     endogenous = _endogenous_cells(closure, params)
     out: dict[str, dict[tuple[str, ...], float]] = {}
+    seen: dict[
+        tuple[str, tuple[str, ...]], str
+    ] = {}  # (GEMPACK name, cell) -> as typed
     for var, cells in gempack.items():
         row = rows[var.lower()]
         if row.index is None or row.equilibria is None:
@@ -68,12 +73,29 @@ def shock(
                         f"({instrument}{c} is free): only exogenous cells can be "
                         "shocked"
                     )
+                if (var.lower(), c) in seen:
+                    raise ValueError(
+                        f"gtap: {seen[var.lower(), c]} and {name} shock {instrument}{c} "
+                        "twice: one GEMPACK name takes each cell once"
+                    )
+                seen[var.lower(), c] = name
                 old = target.get(c)
                 target[c] = (
                     pct
                     if old is None
                     else 100.0 * ((1 + old / 100) * (1 + pct / 100) - 1)
                 )
+    # a 0 % change is a no-op in GEMPACK (and apply_shock refuses it mid-run)
+    out = {
+        v: kept
+        for v, cells in out.items()
+        if (kept := {c: x for c, x in cells.items() if abs(x) > _ZERO})
+    }
+    if not out:
+        raise ValueError(
+            "gtap: no cell changes: every % of the shock is 0, and an exercise with "
+            "no shock would apply its default tariff"
+        )
     return out
 
 

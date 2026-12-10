@@ -44,6 +44,7 @@ MAIN_DEFAULTS = {
     "gams_factor_pairing": False,
     "rmuv": (),
     "imuv": (),
+    "fixed_real_wage": {},
 }  # fmt: skip
 
 

@@ -66,3 +66,43 @@ def test_errors_name_the_problem(params, bad, words) -> None:
         shock(bad, params, C)
     for w in words:
         assert w in str(e.value), (w, str(e.value))
+
+
+def test_zero_cells_are_dropped_as_gempack_does(params) -> None:
+    """A 0 % cell is a no-op in GEMPACK; apply_shock would refuse it mid-run."""
+    out = shock(
+        {"tms": {("MFG", "ROW", "USA"): 5.0}, "tfe": {("LAND", "MFG", "USA"): 0.0}},
+        params,
+        C,
+    )
+    assert out == {"imptx": {("ROW", "MFG", "USA"): 5.0}}
+
+
+def test_two_names_that_cancel_leave_no_cell(params) -> None:
+    out = shock(
+        {
+            "tm": {("MFG", "USA"): 10.0},
+            "tms": {("MFG", "ROW", "USA"): -100 / 11, ("AGR", "ROW", "USA"): 1.0},
+        },
+        params,
+        C,
+    )
+    assert ("ROW", "MFG", "USA") not in out["imptx"]
+
+
+def test_a_shock_with_no_change_left_is_refused(params) -> None:
+    """An empty shock would make the exercise apply its default +10 % tariff."""
+    with pytest.raises(ValueError, match="no cell changes"):
+        shock({"tms": {("MFG", "ROW", "USA"): 0.0}}, params, C)
+
+
+def test_one_name_twice_on_a_cell_is_refused(params) -> None:
+    with pytest.raises(ValueError, match=r"tms.*twice"):
+        shock(
+            {
+                "TMS": {("mfg", "usa", "row"): 10.0},
+                "tms": {("MFG", "USA", "ROW"): 10.0},
+            },
+            params,
+            C,
+        )

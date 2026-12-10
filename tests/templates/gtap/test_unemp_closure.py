@@ -20,6 +20,11 @@ from equilibria.gtap._shock import shock
 pytestmark = pytest.mark.integration
 
 UNEMP = ClosureConfig.unemp({"LABOR": ["USA"]})
+FAMILY_ENV = {
+    "EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr",
+    "EQUILIBRIA_GTAP_TR_LINSOLVE": "mumps",
+    "EQUILIBRIA_GTAP_SOLVE_NLP": "1",
+}
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +50,10 @@ def test_unemp_is_gtap_default_with_the_wage_fixed() -> None:
 
 
 @pytest.mark.parametrize("backend", ["pyomo", "family"])
-def test_unemp_reproduces_tbl65b(params, backend) -> None:
+def test_unemp_reproduces_tbl65b(params, backend, monkeypatch) -> None:
+    if backend == "family":  # the settings the family backend requires
+        for k, v in FAMILY_ENV.items():
+            monkeypatch.setenv(k, v)
     overwrite.clear()
     ex = _exercise(params, backend)
     codes = ex.run()
@@ -102,3 +110,17 @@ def test_bad_factor_or_region_is_named(params, spec, word) -> None:
 def test_shock_on_the_freed_cell_is_refused(params) -> None:
     with pytest.raises(ValueError, match=r"qe\(LABOR,USA\).*not exogenous"):
         shock({"qe": {("LABOR", "USA"): 1.0}}, params, UNEMP)
+
+
+def test_build_outside_a_run_refuses_unemp(params) -> None:
+    """GTAP.build alone would build the standard closure under the name unemp."""
+    overwrite.clear()
+    with pytest.raises(RuntimeError, match="closure_scope"):
+        GTAP(params, UNEMP, residual_region="ROW").build(("base", "check", "shock"))
+
+
+def test_build_inside_closure_scope_is_fine(params) -> None:
+    overwrite.clear()
+    t = GTAP(params, UNEMP, residual_region="ROW")
+    with t.closure_scope():
+        assert t.build(("base", "check", "shock")) is not None
