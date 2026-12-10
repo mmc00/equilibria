@@ -208,13 +208,22 @@ def file_digest(path) -> str | None:
         return None
 
 
+# Closure fields added after the committed photos: left empty they are not fed, so
+# every closure that does not use them keeps its print (and the photos stay fresh).
+_LATER_EMPTY_FIELDS = ("fixed_real_wage",)
+
+
 def _closure_digest(closure) -> str | None:
     dump = getattr(closure, "model_dump", None)
     if dump is None:
         return None
     h = hashlib.sha256()
     try:
-        _feed(h, dump(), numeric=False)
+        fields = dump()
+        for name in _LATER_EMPTY_FIELDS:
+            if not fields.get(name, True):
+                del fields[name]
+        _feed(h, fields, numeric=False)
     except Exception:
         return None
     return h.hexdigest()[:24]
