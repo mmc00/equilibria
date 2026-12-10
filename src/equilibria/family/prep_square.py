@@ -173,6 +173,12 @@ def _positive(d: dict) -> set[tuple]:
     return {k for k, x in d.items() if x is not None and float(x) > 0}
 
 
+def _xf_flag(params: Any) -> set[tuple]:
+    from equilibria.blocks.gtap._derived_params import xfflag_data
+
+    return {k for k, v in xfflag_data(params, params.sets).items() if v > 0.0}
+
+
 def _trade_params(params: Any) -> tuple[set[tuple], set[tuple], set[tuple]]:
     """(xwFlag, tmarg > 0, amgm > 0): the time-invariant Params of
     ``GTAPMultiPeriodModel.build_sets`` and the route mask of ``apply_conditional_fixing``."""
@@ -285,7 +291,9 @@ class ConditionalMasks:
     @classmethod
     def from_params(cls, params: Any, mp: MPArrays) -> ConditionalMasks:
         xw_flag, tmarg_pos, amgm_pos = _trade_params(params)
-        xf_flag = _positive(getattr(params.benchmark, "vfm", {}))
+        # xfflag's rule (|EVFB, else VFM| > 1e-12), the one eq_pfaeq / eq_pfyeq use:
+        # ``vfm > 0`` left a cell below 1e-12 free with no row (MAR-331)
+        xf_flag = _xf_flag(params)
         x_flag, x_rai = _output_flags(params)
         regions = {(r,) for (r, _a) in x_flag}
 
