@@ -219,6 +219,7 @@ tests/family/test_structure_reuse.py
 tests/family/test_unit_sigma.py
 tests/family/test_writeback_plan.py
 tests/gtap/test_door.py
+tests/gtap/test_door_replicate.py
 tests/gtap/test_door_shock.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
@@ -346,6 +347,7 @@ tests/templates/gtap/test_capflex_risk_on_core.py
 tests/templates/gtap/test_capflex_risk_oracle.py
 tests/templates/gtap/test_cd_sigma_guard.py
 tests/templates/gtap/test_closure_gtap_default.py
+tests/templates/gtap/test_cmf.py
 tests/templates/gtap/test_coverage_matrix.py
 tests/templates/gtap/test_cudss_linsolve.py
 tests/templates/gtap/test_default_tariff_shock.py
