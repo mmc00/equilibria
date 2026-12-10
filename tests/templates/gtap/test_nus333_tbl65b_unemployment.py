@@ -2,8 +2,9 @@
 
 Mismo shock que TBL65A (``to(MFG,MFG,USA) = -10.9414``), pero con el cierre de
 ``nus333/ME3C.EXP``: ``swap qe("LABOR","USA") = pebfactreal("LABOR","USA")``. El salario
-real de USA queda fijo y el empleo se ajusta. En equilibria el cierre se arma con
-``@overwrite``, igual que en el notebook del ejercicio:
+real de USA queda fijo y el empleo se ajusta. En equilibria es
+``ClosureConfig.unemp({"LABOR": ["USA"]})``, que arma los dos ``@overwrite`` del notebook
+del ejercicio:
 
 - ``ShockBlock``: ``aft[USA,LABOR]`` endogeno;
 - ``ClosureBlock``: ``eq_wreal``, ``pft = pft0 * T``, con T el indice Tornqvist del
@@ -43,9 +44,9 @@ from tests.templates.gtap._nus333 import (
     run_burfisher,
 )
 from tests.templates.gtap._routes import ROUTES, solve
-from tests.templates.gtap._unemployment import register_unemployment_hooks
 
 from equilibria.sources import dataset_dir
+from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
 pytestmark = pytest.mark.integration
 
@@ -91,13 +92,13 @@ def solved(request):
 
     exp, route = request.param
     p = nus333_params()
-    register_unemployment_hooks()
+    overwrite.clear()
     try:
         # prdtx_rai at (1+t0)·(1-0.109414)-1: the GEMPACK power shock -10.9414 %
         s = solve(
             route,
             p,
-            closure(),
+            GTAPClosureConfig.unemp({"LABOR": ["USA"]}),
             "ROW",
             shock={"prdtx_rai": {("USA", "MFG", "MFG"): -10.9414}},
             skip_base_solve=True,
