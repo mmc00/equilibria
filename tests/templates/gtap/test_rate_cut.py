@@ -53,7 +53,9 @@ def test_elimination_removes_the_whole_tariff(params, rate) -> None:
     """rate% -100: the power goes to 1, a change of 100 (1/(1+t) - 1)."""
     got = rate_cut(params, [("USA", "ROW")], -100.0, commodities=["MFG"])
     t = rate[("MFG", "USA", "ROW")]
-    assert got == {("MFG", "USA", "ROW"): pytest.approx(100 * (1 / (1 + t) - 1), rel=1e-12)}
+    assert got == {
+        ("MFG", "USA", "ROW"): pytest.approx(100 * (1 / (1 + t) - 1), rel=1e-12)
+    }
 
 
 def test_zero_tariff_cells_are_left_out(params, rate) -> None:
