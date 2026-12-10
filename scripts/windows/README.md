@@ -258,17 +258,22 @@ installed, from the repo root in PowerShell:
 git fetch origin
 git switch feat/gtapcour-time-run
 
-# 1. one conda environment with MUMPS (once, about 5 minutes)
+# 1. one conda environment with MUMPS (once, 15 minutes or more)
 conda create -y -p C:\eq\env -c conda-forge python=3.12 mumps-seq=5.8.2 pymumps mpi4py
 conda install -y -p C:\eq\env -c conda-forge "libblas=*=*openblas"
 $env:PATH = "C:\eq\env;C:\eq\env\Library\bin;C:\eq\env\Scripts;$env:PATH"
 python -m pip install -e ".[family]"
 python -c "import jax, mumps, equilibria; print('jax', jax.__version__, 'ok')"
 
-# 2. the timed run; the folder is the one GEMPACK ran from
-python scripts/gtapcour/time_run.py C:\path\to\the\case --cmf the_run.cmf
+# 2. the timed run; the folder is the one GEMPACK ran from, the reference folder
+#    holds GEMPACK's sl4dump.har and updated.har of the same Command file
+python scripts/gtapcour/time_run.py C:\path\to\the\case --cmf the_run.cmf `
+    --reference C:\path\to\the\case\fine
 ```
 
 The output must say `"linsolve": "mumps"`; with `direct` the time is not
-comparable. Set `minutes` beside GEMPACK's time for the same Command file on the
+comparable. A time counts only if the solution matches: `--reference` prints
+the cells compared and every cell past the parity tolerance, and that list must
+hold only the cells the parity tests already except for that run. The first run
+after a reboot reads the database from a cold disk; time a second run too. Set `minutes` beside GEMPACK's time for the same Command file on the
 same machine (its `.log` gives the elapsed time).
