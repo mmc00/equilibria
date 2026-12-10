@@ -77,6 +77,7 @@ class GTAP:
             raise ValueError(
                 f"GTAP builds the periods base, check, shock; got {tuple(periods)}"
             )
+        self._refuse_unscoped_closure()
         if overwrite:
             raise NotImplementedError(
                 "pass GTAP @overwrite hooks through their registry (@overwrite) "
@@ -212,6 +213,35 @@ class GTAP:
         finally:
             if family and self._family_run is not None:
                 self._family_run.mumps.clear()
+
+    @contextlib.contextmanager
+    def closure_scope(self) -> Generator[None]:
+        """The ``@overwrite`` hooks of a named closure, registered for one run
+        (``Exercise.run`` holds it over build and run): ``ClosureConfig.unemp``'s two
+        (``templates/gtap/unemployment.py``). Nothing for any other closure."""
+        wage = getattr(self.closure, "fixed_real_wage", None)
+        if not wage:
+            yield
+            return
+        from equilibria.blocks.gtap.overwrite import overwrite
+        from equilibria.templates.gtap.unemployment import unemployment_hooks
+
+        with overwrite.scoped(unemployment_hooks(wage, self.params)):
+            yield
+
+    def _refuse_unscoped_closure(self) -> None:
+        """A named closure's hooks live in ``closure_scope``: a build outside it would
+        build the standard closure under that name, so it is an error."""
+        if not getattr(self.closure, "fixed_real_wage", None):
+            return
+        from equilibria.blocks.gtap import ShockBlock
+        from equilibria.blocks.gtap.overwrite import overwrite
+
+        if "unemp_free_endowment" not in overwrite.registered(ShockBlock):
+            raise RuntimeError(
+                f"the {self.closure.name} closure needs its hooks: build it through "
+                "Exercise.run, or inside `with template.closure_scope():`"
+            )
 
     def default_recipe(self) -> Recipe:
         from equilibria.templates.gtap.recipe import gtap_static

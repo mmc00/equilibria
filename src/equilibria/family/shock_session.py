@@ -19,7 +19,7 @@ from typing import Any, cast
 
 import numpy as np
 
-from equilibria.core.driver import fly_period
+from equilibria.core import driver
 from equilibria.core.recipe import KindPlan, Recipe, StepContext
 from equilibria.family.gtap_periods import GTAPFamilyPeriodModel
 from equilibria.family.mp_arrays import MPArrays, Squared
@@ -81,7 +81,9 @@ class ShockSession:
             raise NotImplementedError("shock_levels: the core writes % shocks only")
         model = self._model(shock, start)
         n0 = len(self.run.solves)
-        res = fly_period(
+        # through the module: a name bound at import would keep whatever fly_period
+        # was when this module was first imported (a test's stand-in, for one)
+        res = driver.fly_period(
             model,
             self._recipe(warm=start is not None),
             SHOCK,

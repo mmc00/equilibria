@@ -58,11 +58,17 @@ class Exercise:
         the build and held over every period (GTAP freezes its built model for
         the garbage collector there, once per run). The codes stay on
         ``self.codes`` once the run finishes (``None`` while it runs or if it raised).
+        A template may also define ``closure_scope()``, held over build and run: GTAP
+        registers there the hooks of a named closure (``ClosureConfig.unemp``).
 
         On the Pyomo backend the run, build included, stops with
         ``PyomoTimeCapExceeded`` past the time cap (3 minutes, ADR-0014)."""
         self.codes = None
-        with _time_cap(self.template):
+        closure_scope = getattr(self.template, "closure_scope", None)
+        with (
+            _time_cap(self.template),
+            closure_scope() if closure_scope is not None else contextlib.nullcontext(),
+        ):
             model = self.template.build(self.recipe.names, self.overwrite)
             self.model = model
             time_cap.check("the end of the model build")

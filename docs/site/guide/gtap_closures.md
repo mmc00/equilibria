@@ -17,7 +17,7 @@ of the `USA` to `ROW` route for `MFG`.
 | Default | Free trade balance, investment by the rate of return | `ClosureConfig.gtap_default()` |
 | Fixed trade balance | Foreign savings do not change | `gtap_default(savf_flag="capFix")` |
 | Sluggish capital | Capital moves only partly between sectors | `load("nus333", prm="sluggishk.prm")` |
-| Unemployment | The real wage is fixed and employment adjusts | `@overwrite`, as Burfisher TBL65B |
+| Unemployment | The real wage is fixed and employment adjusts | `ClosureConfig.unemp`, as Burfisher TBL65B |
 | Shadow tax of a regulation | A tax adjusts to reach a quantity | `@overwrite` with `b.target`, as TBL94 |
 | Baseline with a given GDP | Productivity adjusts to reach a GDP | `@overwrite` with `b.target`, as ME9A |
 
@@ -132,20 +132,37 @@ elasticities file decides.
 The real wage of labour in `USA` is fixed and employment adjusts, a Keynesian
 short-run closure. Burfisher's `TBL65B.EXP` swaps `qe("LABOR","USA")` for
 `pebfactreal("LABOR","USA")` and cuts the production tax of `MFG` in `USA`. In
-equilibria a closure change is one `@overwrite` per block, in the shock period
-only: labour supply `aft[USA,LABOR]` becomes endogenous in the `ShockBlock`,
-and the `ClosureBlock` gets a row that fixes the wage against a Törnqvist index
-of household prices. One unknown freed, one row added: the system stays
-square. Hooks last for the whole Python process, so clear them before and
-after.
+equilibria it is a closure with a name, `ClosureConfig.unemp`, on top of the
+default one: in the shock period labour supply `aft[USA,LABOR]` becomes endogenous
+and a new row fixes the wage against a Törnqvist index of household prices. One
+unknown freed, one row added: the system stays square. Base and check keep the
+standard closure. `shock` takes the cut in GEMPACK's names.
+
+```python
+from equilibria.gtap import shock
+
+unemp = ClosureConfig.unemp({"LABOR": ["USA"]})
+steps = {"mute_welfare": True, "shock_steps": (0.25, 0.5, 0.75, 1.0)}
+ex = run(unemp, shock=shock({"to": {("MFG", "MFG", "USA"): -10.9414}}, params, unemp), **steps)
+print(results(ex).tables["qes"].loc[("LABOR", slice(None), "USA")])  # employment moves
+#             pct
+# ACTS
+# AGR    9.039491
+# MFG   39.092508
+# SER   38.923166
+```
+
+`unemp` writes, for one run, the two `@overwrite` hooks below (the form any closure
+with no name still takes): `aft` endogenous in the `ShockBlock` and the wage row in
+the `ClosureBlock`. A factor can be unemployed in several regions
+(`{"LABOR": ["USA", "ROW"]}`), and several factors at once. Under it the family
+backend writes no cache files, as under any `@overwrite`.
 
 ```python
 from pyomo.environ import value
 
 from equilibria.blocks.gtap import ClosureBlock, ShockBlock, ppriv_tornqvist
 from equilibria.gtap import overwrite
-
-overwrite.clear()
 
 
 @overwrite(ShockBlock, period="shock")
@@ -163,19 +180,7 @@ def real_wage(b):
     )
 
 
-steps = {"mute_welfare": True, "shock_steps": (0.25, 0.5, 0.75, 1.0)}
-ex = run(
-    ClosureConfig.gtap_default(),
-    shock={"prdtx_rai": {("USA", "MFG", "MFG"): -10.9414}},
-    **steps,
-)
-overwrite.clear()
-print(results(ex).tables["qes"].loc[("LABOR", slice(None), "USA")])  # employment moves
-#             pct
-# ACTS
-# AGR    9.039491
-# MFG   39.092508
-# SER   38.923166
+overwrite.clear()  # this page only shows them: unemp registers its own
 ```
 
 ## The shadow tax of a regulation

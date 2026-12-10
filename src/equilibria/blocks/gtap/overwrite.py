@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import contextlib
 import warnings
-from collections.abc import Callable, Generator, Iterator
+from collections.abc import Callable, Generator, Iterator, Mapping
 from typing import Any, NamedTuple
 
 from equilibria.blocks.base import Block
@@ -183,6 +183,36 @@ class _Overwrite:
             yield
         finally:
             _DEPTH -= 1
+
+    @contextlib.contextmanager
+    def scoped(self, hooks: Mapping[type, Mapping[str, Hook]]) -> Generator[None]:
+        """Register ``hooks`` ({block class: {name: hook}}) for the ``with`` body only.
+
+        On the way out (also on an exception) exactly those names are removed and any
+        hook of the same class and name they replaced comes back; every other hook
+        stays. A named closure (``ClosureConfig.unemp``) uses it so its hooks never
+        leak into the next exercise."""
+        saved = {
+            (cls, name): (_HOOKS.get(cls, {}).get(name), _STAMPS.get((cls, name)))
+            for cls, named in hooks.items()
+            for name in named
+        }
+        for cls, named in hooks.items():
+            for name, fn in named.items():
+                _HOOKS.setdefault(cls, {})[name] = fn
+                _STAMPS[(cls, name)] = _BUILDS
+        try:
+            yield
+        finally:
+            for (cls, name), (fn, stamp) in saved.items():
+                if fn is None:
+                    _HOOKS.get(cls, {}).pop(name, None)
+                    _STAMPS.pop((cls, name), None)
+                    if cls in _HOOKS and not _HOOKS[cls]:
+                        del _HOOKS[cls]
+                else:
+                    _HOOKS[cls][name] = fn
+                    _STAMPS[(cls, name)] = stamp if stamp is not None else _BUILDS
 
     def registered(self, cls: type) -> list[str]:
         return list(_HOOKS.get(cls, {}))

@@ -12,6 +12,7 @@ This guide covers:
 3. Reading the welfare effect.
 4. Reading the results in GEMPACK's names.
 5. Checking the result against GAMS.
+6. Replicating a recorded GEMSIM run.
 
 ## Prerequisites
 
@@ -152,9 +153,37 @@ It takes every `shock` cell of the instrument that a live equation reads, the
 cells the default tariff takes, so in `mode="gtap"` `uniform(10)` on `imptx` is
 that default. It is a percentage: `apply_shock(..., levels=True)` refuses it.
 
-An exercise that needs a different closure (a real-wage target, a quantity
-target) changes one block in the shock period with `@overwrite`; see
-{doc}`architecture`. Hooks last for the whole Python process: call
+The same shock can be written in GEMPACK's names. `shock` translates it
+(`tms(i,s,d)` is `imptx(s,i,d)`, `to` is `prdtx_rai`, `qe` is `aft`...) and checks
+it before any build: an unknown variable, a label outside its set (any case is
+fine) or a cell the closure leaves free raises `ValueError` and names it. A
+variable over fewer sets than its instrument (`tm(i,d)`, `atd(d)`) reaches every
+route of the data with a flow.
+
+```python
+from equilibria.gtap import rate_cut, shock
+
+print(shock({"tms": {("MFG", "USA", "ROW"): 10.0}}, params, closure))
+# {'imptx': {('USA', 'MFG', 'ROW'): 10.0}}
+```
+
+RunGTAP's `Shock tms = rate% X` changes the tariff RATE by X %; `rate_cut` writes
+it out as the `tms` cells of the power, `100 [(1 + (1 + X/100) t) / (1 + t) - 1]`
+with `t = VMSB/VCIF - 1`, on the `(exporter, importer)` pairs you give. Routes
+with no trade or no tariff are left out:
+
+```python
+print(rate_cut(params, [("ROW", "USA")], -30.0))  # cut ROW's tariffs into USA 30 %
+# {('AGR', 'ROW', 'USA'): -0.4618..., ('MFG', 'ROW', 'USA'): -0.3644...}
+```
+
+Pass it as `shock({"tms": rate_cut(...)}, params, closure)`; cuts of different
+sizes go in one dict, `{**rate_cut(...), **rate_cut(...)}`.
+
+Unemployment (GEMPACK's `swap qe(f,r) = pebfactreal(f,r)`) is a closure with a
+name, `ClosureConfig.unemp({"LABOR": ["USA"]})`; see {doc}`gtap_closures`.
+An exercise that needs a closure with no name (a quantity target) changes one
+block in the shock period with `@overwrite`; see {doc}`architecture`. Hooks last for the whole Python process: call
 `overwrite.clear()` before registering the hooks of a new exercise (equilibria
 warns when it builds a model with hooks left from a previous build).
 
@@ -258,6 +287,23 @@ against GEMPACK) runs with:
 ```bash
 uv run python scripts/gtap/run_parity_gates.py --quick
 ```
+
+## Step 6: Replicate a recorded GEMSIM run
+
+In a checkout, the repository's `data/` folder holds GEMSIM runs of Burfisher's
+exercises on `nus333` (Gragg 2-4-6, with their levels). `experiments` lists them;
+`replicate` reads one's `run.cmf` (parameter file, closure, shock), runs it and
+compares every cell in levels with GEMSIM's (the map `compare/maps/gtap7.yaml`):
+
+```python
+from equilibria.gtap import experiments, replicate
+
+print(len(experiments("nus333")))  # 43
+print(replicate("nus333", "tbl46a").over_tolerance())  # [] = replicates GEMSIM
+```
+
+A run whose command file the door cannot express (another swap, another
+`Exogenous` list, a `target%` line) raises `NotImplementedError` naming it.
 
 ## Conventions
 

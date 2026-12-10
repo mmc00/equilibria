@@ -219,6 +219,8 @@ tests/family/test_structure_reuse.py
 tests/family/test_unit_sigma.py
 tests/family/test_writeback_plan.py
 tests/gtap/test_door.py
+tests/gtap/test_door_replicate.py
+tests/gtap/test_door_shock.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/paper/test_run_tables.py
@@ -360,6 +362,7 @@ tests/templates/gtap/test_gc_freeze.py
 tests/templates/gtap/test_gempack_har_reference.py
 tests/templates/gtap/test_gempack_runner_grid.py
 tests/templates/gtap/test_gempack_welfare_reader.py
+tests/templates/gtap/test_gtap7_cmf.py
 tests/templates/gtap/test_gtap7_gempack_factor_wedge.py
 tests/templates/gtap/test_gtap7_gempack_parity.py
 tests/templates/gtap/test_gtap7_nl_parity.py
@@ -381,6 +384,7 @@ tests/templates/gtap/test_gtap_template_builders.py
 tests/templates/gtap/test_ifsub_macros_no_silent_freeze.py
 tests/templates/gtap/test_ifsub_shared_macros.py
 tests/templates/gtap/test_imptx_shock_cell.py
+tests/templates/gtap/test_instrument_names.py
 tests/templates/gtap/test_linearization_study_gen.py
 tests/templates/gtap/test_mp_builder_uses_blocks.py
 tests/templates/gtap/test_multiperiod_build_once.py
@@ -412,6 +416,7 @@ tests/templates/gtap/test_perf_budget.py
 tests/templates/gtap/test_period_debug.py
 tests/templates/gtap/test_period_rules.py
 tests/templates/gtap/test_prm_zeros_and_cd_mode.py
+tests/templates/gtap/test_rate_cut.py
 tests/templates/gtap/test_reference_snapshot_auto.py
 tests/templates/gtap/test_residual_region_auto.py
 tests/templates/gtap/test_routes_helper.py
@@ -422,6 +427,7 @@ tests/templates/gtap/test_shocks.py
 tests/templates/gtap/test_sp_ref_no_dup_aggregates.py
 tests/templates/gtap/test_sp_ref_shared_across_runs.py
 tests/templates/gtap/test_sp_reference_reuse.py
+tests/templates/gtap/test_unemp_closure.py
 tests/templates/gtap/test_uniform_shock.py
 tests/templates/gtap/test_welfare_decomp.py
 tests/templates/gtap/test_welfare_shadow.py

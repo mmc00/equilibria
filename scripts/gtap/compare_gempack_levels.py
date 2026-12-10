@@ -63,25 +63,9 @@ from equilibria.compare.gtap7_side import (  # noqa: F401  (re-exported for repo
     model_levels,
 )
 from equilibria.sources import dataset_dir
+from equilibria.templates.gtap.parity import gempack_side  # noqa: F401  (re-exported)
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def gempack_side(har: Path, basedata: Path, updated: Path) -> Solution:
-    """El ``.har`` de niveles de GEMPACK mas ``VDFB`` (pre: basedata; post: updated)."""
-    sol = from_har(har)
-    vdfb: dict[tuple[str, tuple[str, ...]], float] = {}
-    for period, path in (("pre", basedata), ("post", updated)):
-        ha = read_har(str(path))["VDFB"]
-        arr = np.asarray(ha.array, dtype=float)
-        for idx in np.ndindex(arr.shape):
-            key = tuple(ha.set_elements[d][i] for d, i in enumerate(idx))
-            vdfb[(period, key)] = float(arr[idx])
-    return dataclasses.replace(
-        sol,
-        levels={**sol.levels, "VDFB": vdfb},
-        ndim={**sol.ndim, "VDFB": 3},
-    )
 
 
 # Newton-TR + MUMPS: el solver del 20x41 en el paper (IPOPT se queda sin memoria).
