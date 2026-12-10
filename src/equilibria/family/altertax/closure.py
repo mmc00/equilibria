@@ -10,8 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from equilibria.templates.gtap.gempack_names import load_rows
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
+from equilibria.templates.gtap.instrument_names import load_rows
 
 # nus333 has two regions (USA, ROW). In altax.exp del_tbal("USA") is exogenous (USA's
 # savf fixed under capFix) and cgdslack("ROW") is exogenous: ROW is the region whose

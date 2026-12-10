@@ -1,6 +1,6 @@
 # GTAP v7 instruments: GEMPACK name -> equilibria counterpart. One row per name of the
 # Exogenous block of GEMPACK's data/gtap7/nus333/altax.exp, plus the shockable
-# instruments RunGTAP closures use. Read by equilibria.gtap.shock (gempack_names.py)
+# instruments RunGTAP closures use. Read by equilibria.gtap.shock (instrument_names.py)
 # and by the ALTERTAX closure (family/altertax/closure.py).
 #
 # dims:  the GEMPACK sets of the variable, in GEMPACK's order (gtapv7.tab).

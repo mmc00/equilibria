@@ -5,9 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from equilibria.templates.gtap.gempack_names import gempack_instruments, to_equilibria
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 from equilibria.templates.gtap.gtap_parameters import GTAPParameters
+from equilibria.templates.gtap.instrument_names import (
+    gempack_instruments,
+    to_equilibria,
+)
 from equilibria.templates.gtap.unemployment import check_fixed_real_wage
 
 # GEMPACK set -> equilibria set of GTAP v7

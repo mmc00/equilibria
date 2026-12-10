@@ -15,7 +15,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from equilibria.templates.gtap.gempack_names import gempack_instruments, to_equilibria
+from equilibria.templates.gtap.instrument_names import (
+    gempack_instruments,
+    to_equilibria,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 GRAGG = ROOT / "data" / "gtap7" / "nus333" / "gemsim_burfisher_gragg"

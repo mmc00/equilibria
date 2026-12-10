@@ -19,8 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from equilibria.sources import dataset_dir, iter_sources, load_source, reference
-from equilibria.templates.gtap.gempack_names import gempack_instruments
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
+from equilibria.templates.gtap.instrument_names import gempack_instruments
 
 # RunGTAP's standard GTAPv7 closure: the Exogenous list of 40 of the 43 Burfisher
 # runs of nus333 (data/gtap7/nus333/gemsim_burfisher_gragg/*/run.cmf).
