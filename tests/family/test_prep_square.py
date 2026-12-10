@@ -280,3 +280,28 @@ def test_pairing_must_be_a_permutation():
 
     with pytest.raises(ValueError, match="r2"):
         _check_permutation([0, 1, -1], rnames, cnames, [])
+
+
+def test_xf_mask_follows_xfflag_on_tiny_factor_cells(case):
+    """A factor cell with 0 < EVFB <= 1e-12 has no eq_pfaeq / eq_pfyeq (xfflag is 0),
+    so its xf, pf, pfa and pfy must be fixed too: a mask of ``vfm > 0`` left them free
+    with no row, an MCP gap on CEPAL's 50x40 GTAP 12 base (Laos, MAR-331)."""
+    import copy
+
+    from equilibria.blocks.gtap._derived_params import xfflag_data
+    from equilibria.family.prep_square import ConditionalMasks
+
+    _, p, _, calls, _ = case
+    p = copy.deepcopy(p)
+    bm = p.benchmark
+    cell = next(k for k, v in bm.vfm.items() if v and float(v) > 1e-6)
+    for table in (bm.vfm, bm.evfb):
+        table[cell] = 1e-15
+    assert xfflag_data(p, p.sets)[cell] == 0.0
+    mp = _mp_of(calls)
+    masks = ConditionalMasks.from_params(p, mp)
+    for name in ConditionalMasks.OUTSIDE_XF:
+        v = mp.var(name)
+        hits = [i for i, k in enumerate(v.keys) if tuple(k[:3]) == cell]
+        assert hits, name
+        assert masks.outside[name][hits].all(), name
