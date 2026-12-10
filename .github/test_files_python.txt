@@ -358,6 +358,7 @@ tests/templates/gtap/test_fix_instrument_shock.py
 tests/templates/gtap/test_gams_mcp_fidelity.py
 tests/templates/gtap/test_gc_freeze.py
 tests/templates/gtap/test_gempack_har_reference.py
+tests/templates/gtap/test_gempack_names.py
 tests/templates/gtap/test_gempack_runner_grid.py
 tests/templates/gtap/test_gempack_welfare_reader.py
 tests/templates/gtap/test_gtap7_gempack_factor_wedge.py

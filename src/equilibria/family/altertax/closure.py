@@ -1,7 +1,7 @@
 """ALTERTAX closure on the family route: the table, the exp parser and the closure.
 
-``closure_map.yaml`` maps every exogenous name of GEMPACK's ``altax.exp`` (plus the
-numeraire) to its equilibria counterpart; ``altertax_closure`` is the config that table
+``templates/gtap/gempack_instruments.yaml`` maps every exogenous name of GEMPACK's
+``altax.exp`` (plus the numeraire) to its equilibria counterpart; ``altertax_closure`` is the config that table
 decides. No Pyomo here.
 """
 
@@ -10,8 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import yaml
-
+from equilibria.templates.gtap.gempack_names import load_rows
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
 # nus333 has two regions (USA, ROW). In altax.exp del_tbal("USA") is exogenous (USA's
@@ -21,13 +20,11 @@ from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 # ``GTAP(params, altertax_closure(), residual_region=ALTAX_RESIDUAL_REGION, ...)``.
 ALTAX_RESIDUAL_REGION = "ROW"
 
-MAP_PATH = Path(__file__).with_name("closure_map.yaml")
-
 
 def load_closure_map() -> list[dict]:
-    """The rows of ``closure_map.yaml``: ``gempack``, ``equilibria``, ``kind``, ``reason``."""
-    with MAP_PATH.open() as f:
-        return yaml.safe_load(f)
+    """The rows of ``gempack_instruments.yaml``: ``gempack``, ``equilibria``, ``kind``,
+    ``reason`` (and ``dims``/``index`` on the shockable ones)."""
+    return load_rows()
 
 
 def parse_exp_exogenous(exp_path: Path) -> list[str]:

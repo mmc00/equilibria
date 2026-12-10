@@ -40,7 +40,12 @@ def test_closure_map_covers_exp():
 
 def test_every_row_has_reason():
     for row in load_closure_map():
-        assert set(row) == {"gempack", "equilibria", "kind", "reason"}
+        assert set(row) - {"dims", "index"} == {
+            "gempack",
+            "equilibria",
+            "kind",
+            "reason",
+        }
         assert row["kind"] in KINDS, row
         assert row["reason"].strip(), row
         if row["kind"] in ("fixed_var", "fixed_param"):
