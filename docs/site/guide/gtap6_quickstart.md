@@ -24,6 +24,10 @@ pip install "equilibria[family]"   # JAX for backend="family"; plain `equilibria
 conda install -c conda-forge pymumps   # the sparse solver GTAP 6.2 uses
 ```
 
+Without PyMUMPS the runs fall back to scipy's direct LU, which is fine for this
+base but may not finish on a large one; `pip` cannot install MUMPS (see
+{doc}`installation`, also for Windows).
+
 The base `gtap6_3x3` ships inside the package. The recorded GEMSIM runs (for
 Step 5) live in the repository's `data/gtap6/` folder, so Step 5 needs a
 checkout of the repository.

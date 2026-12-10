@@ -85,7 +85,9 @@ and exits with 1 when something an MCP solve needs is missing.
 
 Other extras: `family` (JAX, for `backend="family"`: the same models as JAX arrays,
 with no Pyomo model), `excel`, `viz` (matplotlib, plotly), `poi` (PyOptInterface),
-`modelcache` (cloudpickle), `docs`, `all`.
+`modelcache` (cloudpickle), `docs`, `all`. The `family` backend needs MUMPS for
+large datasets, which comes from conda-forge, not pip (`conda install -c
+conda-forge pymumps`; see the installation guide, Windows included).
 
 To work on equilibria itself, install from source:
 

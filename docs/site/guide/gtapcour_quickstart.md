@@ -23,6 +23,10 @@ pip install "equilibria[family]"   # JAX for backend="family"; plain `equilibria
 conda install -c conda-forge pymumps   # the sparse solver GTAPCOUR uses
 ```
 
+Without PyMUMPS the runs fall back to scipy's direct LU, which is fine for this
+base but may not finish on a large one; `pip` cannot install MUMPS (see
+{doc}`installation`, also for Windows).
+
 The base `gtapcour_28x3` ships inside the package. The recorded GEMPACK runs
 (Step 4) live in the repository's `data/gtapcour/` folder, so Step 4's
 `replicate` needs a checkout of the repository.

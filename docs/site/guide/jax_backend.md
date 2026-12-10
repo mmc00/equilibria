@@ -354,7 +354,7 @@ The settings the road needs:
 ```text
 EQUILIBRIA_GTAP_SOLVER=scipy_newton_tr   # the Newton engine
 EQUILIBRIA_GTAP_SOLVE_NLP=1              # the square-system road
-EQUILIBRIA_GTAP_TR_LINSOLVE=mumps        # or "direct" (the default); MUMPS needs pymumps
+EQUILIBRIA_GTAP_TR_LINSOLVE=mumps        # or "direct" (when unset); MUMPS needs pymumps (Installation guide)
 EQUILIBRIA_FAMILY_CACHE=~/.cache/equilibria/family   # optional: where the box lives
 ```
 
