@@ -8,6 +8,7 @@ from typing import Any
 from equilibria.templates.gtap.gempack_names import gempack_instruments, to_equilibria
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 from equilibria.templates.gtap.gtap_parameters import GTAPParameters
+from equilibria.templates.gtap.unemployment import check_fixed_real_wage
 
 # GEMPACK set -> equilibria set of GTAP v7
 _GEMPACK_SET = {"REG": "r", "COMM": "i", "ACTS": "a", "ENDW": "f", "MARG": "m"}
@@ -33,7 +34,7 @@ def shock(
     unknown = sorted(v for v in gempack if v.lower() not in rows)
     if unknown:
         raise ValueError(f"gtap: no GTAP v7 instrument {unknown} in GEMPACK names")
-    endogenous = _endogenous_cells(closure)
+    endogenous = _endogenous_cells(closure, params)
     out: dict[str, dict[tuple[str, ...], float]] = {}
     for var, cells in gempack.items():
         row = rows[var.lower()]
@@ -96,6 +97,10 @@ def _has_flow(params: GTAPParameters, var: str, cell: tuple[str, ...]) -> bool:
     return True
 
 
-def _endogenous_cells(closure: GTAPClosureConfig) -> frozenset[tuple[str, tuple]]:
-    """The instrument cells ``closure`` makes endogenous (none in the standard one)."""
-    return frozenset()
+def _endogenous_cells(
+    closure: GTAPClosureConfig, params: GTAPParameters
+) -> frozenset[tuple[str, tuple]]:
+    """The instrument cells ``closure`` makes endogenous in the shock: the endowments
+    of ``fixed_real_wage`` (``ClosureConfig.unemp``); none in the standard one."""
+    cells = check_fixed_real_wage(closure.fixed_real_wage, params)
+    return frozenset(("aft", c) for c in cells)

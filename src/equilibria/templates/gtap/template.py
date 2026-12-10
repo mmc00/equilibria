@@ -213,6 +213,21 @@ class GTAP:
             if family and self._family_run is not None:
                 self._family_run.mumps.clear()
 
+    @contextlib.contextmanager
+    def closure_scope(self) -> Generator[None]:
+        """The ``@overwrite`` hooks of a named closure, registered for one run
+        (``Exercise.run`` holds it over build and run): ``ClosureConfig.unemp``'s two
+        (``templates/gtap/unemployment.py``). Nothing for any other closure."""
+        wage = getattr(self.closure, "fixed_real_wage", None)
+        if not wage:
+            yield
+            return
+        from equilibria.blocks.gtap.overwrite import overwrite
+        from equilibria.templates.gtap.unemployment import unemployment_hooks
+
+        with overwrite.scoped(unemployment_hooks(wage, self.params)):
+            yield
+
     def default_recipe(self) -> Recipe:
         from equilibria.templates.gtap.recipe import gtap_static
 
