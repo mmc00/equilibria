@@ -219,6 +219,7 @@ tests/family/test_structure_reuse.py
 tests/family/test_unit_sigma.py
 tests/family/test_writeback_plan.py
 tests/gtap/test_door.py
+tests/gtap/test_door_shock.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/paper/test_run_tables.py
