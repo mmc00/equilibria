@@ -347,7 +347,6 @@ tests/templates/gtap/test_capflex_risk_on_core.py
 tests/templates/gtap/test_capflex_risk_oracle.py
 tests/templates/gtap/test_cd_sigma_guard.py
 tests/templates/gtap/test_closure_gtap_default.py
-tests/templates/gtap/test_cmf.py
 tests/templates/gtap/test_coverage_matrix.py
 tests/templates/gtap/test_cudss_linsolve.py
 tests/templates/gtap/test_default_tariff_shock.py
@@ -363,6 +362,7 @@ tests/templates/gtap/test_gc_freeze.py
 tests/templates/gtap/test_gempack_har_reference.py
 tests/templates/gtap/test_gempack_runner_grid.py
 tests/templates/gtap/test_gempack_welfare_reader.py
+tests/templates/gtap/test_gtap7_cmf.py
 tests/templates/gtap/test_gtap7_gempack_factor_wedge.py
 tests/templates/gtap/test_gtap7_gempack_parity.py
 tests/templates/gtap/test_gtap7_nl_parity.py
