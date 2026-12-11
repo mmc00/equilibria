@@ -250,20 +250,23 @@ folder, so a private database stays private.
 The run needs MUMPS: on a large database scipy's direct LU spends many times
 MUMPS's time in its fill, so the time is not comparable. `uv` cannot install
 MUMPS on Windows; conda-forge can
-(PyMUMPS 0.4.0 with `mumps-seq` 5.8.2, the environment the `jax-win` VM ran
-`gtap7_20x41` on). With [Miniforge](https://github.com/conda-forge/miniforge)
+(PyMUMPS 0.4.0 with `mumps-seq` 5.8.2 built with Intel Fortran, the environment
+the `jax-win` VM ran `gtap7_20x41` on; the default `flang` build is about 4
+times slower, see the installation guide). With [Miniforge](https://github.com/conda-forge/miniforge)
 installed, from the repo root in PowerShell:
 
 ```powershell
 git fetch origin
-git switch feat/gtapcour-time-run
+git switch main
+git pull
 
 # 1. one conda environment with MUMPS (once, 15 minutes or more)
-conda create -y -p C:\eq\env -c conda-forge python=3.12 mumps-seq=5.8.2 pymumps mpi4py
-conda install -y -p C:\eq\env -c conda-forge "libblas=*=*openblas"
-$env:PATH = "C:\eq\env;C:\eq\env\Library\bin;C:\eq\env\Scripts;$env:PATH"
+conda create -y -p C:\eq\env_ifx -c conda-forge python=3.12 "mumps-seq=5.8.2=ifx*" pymumps mpi4py
+conda install -y -p C:\eq\env_ifx -c conda-forge intel-fortran-rt
+$env:PATH = "C:\eq\env_ifx;C:\eq\env_ifx\Library\bin;C:\eq\env_ifx\Scripts;$env:PATH"
 python -m pip install -e ".[family]"
 python -c "import jax, mumps, equilibria; print('jax', jax.__version__, 'ok')"
+conda list -p C:\eq\env_ifx mumps-seq   # the build must start with ifx
 
 # 2. the timed run; the folder is the one GEMPACK ran from, the reference folder
 #    holds GEMPACK's sl4dump.har and updated.har of the same Command file
