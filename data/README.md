@@ -59,6 +59,7 @@ data/
   gtapcour_shocks/            tools and .cmf files that record GTAPCOUR with GEMSIM, 17 experiments (kind: model)
   gtapcour_rungtap/           tools that record the same jobs with RunGTAP's gtapcour.exe on a Windows VM (kind: model)
   gtapcour_steps/             tools that record the five FTA jobs at Gragg 40-80-120 with the same program, into gempack_<experiment>_gragg40/ (kind: model)
+  gtapcour_steps_fine/        the same five jobs at Gragg 80-160-240 and 160-320-480, into gempack_<experiment>_gragg80/ and _gragg160/ (kind: model)
   gtaptp14/
     gempack_rungtap375_tp14/  RunGTAP 3.75's GTAPTP14 (Francois, imperfect competition and scale economies): gtaptp14.tab, .sti, .exp, .shf, .shk, unchanged (kind: model)
     gtaptp14_3x2/             Japan-ROW 3x2 data (HAR + default.prm) + gemsim_<experiment>/ results
