@@ -238,3 +238,42 @@ git add data/horridge_simple data/horridge_simple_d050 data/horridge_simple_d100
 git commit -m "data(horridge): GEMSIM results of the four shocks, two closures and three datasets (MAR-274)"
 git push -u origin data/horridge-shocks
 ```
+
+## GTAPCOUR: our time beside GEMPACK's on the same machine
+
+`scripts/gtapcour/time_run.py` runs one GTAPCOUR Command file on a database
+folder (`sets.har`, `basedata.har`, `default.prm`, the `.cmf` and any HAR file it
+shocks from) on JAX, one Hermite path of 8 nodes, and prints the minutes, the
+peak memory and the linear solver. It writes nothing and prints nothing from the
+folder, so a private database stays private.
+
+The run needs MUMPS: on a large database scipy's direct LU spends many times
+MUMPS's time in its fill, so the time is not comparable. `uv` cannot install
+MUMPS on Windows; conda-forge can
+(PyMUMPS 0.4.0 with `mumps-seq` 5.8.2, the environment the `jax-win` VM ran
+`gtap7_20x41` on). With [Miniforge](https://github.com/conda-forge/miniforge)
+installed, from the repo root in PowerShell:
+
+```powershell
+git fetch origin
+git switch feat/gtapcour-time-run
+
+# 1. one conda environment with MUMPS (once, 15 minutes or more)
+conda create -y -p C:\eq\env -c conda-forge python=3.12 mumps-seq=5.8.2 pymumps mpi4py
+conda install -y -p C:\eq\env -c conda-forge "libblas=*=*openblas"
+$env:PATH = "C:\eq\env;C:\eq\env\Library\bin;C:\eq\env\Scripts;$env:PATH"
+python -m pip install -e ".[family]"
+python -c "import jax, mumps, equilibria; print('jax', jax.__version__, 'ok')"
+
+# 2. the timed run; the folder is the one GEMPACK ran from, the reference folder
+#    holds GEMPACK's sl4dump.har and updated.har of the same Command file
+python scripts/gtapcour/time_run.py C:\path\to\the\case --cmf the_run.cmf `
+    --reference C:\path\to\the\case\fine
+```
+
+The output must say `"linsolve": "mumps"`; with `direct` the time is not
+comparable. A time counts only if the solution matches: `--reference` prints
+the cells compared and every cell past the parity tolerance, and that list must
+hold only the cells the parity tests already except for that run. The first run
+after a reboot reads the database from a cold disk; time a second run too. Set `minutes` beside GEMPACK's time for the same Command file on the
+same machine (its `.log` gives the elapsed time).
