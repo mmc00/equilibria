@@ -1,0 +1,97 @@
+kind: result
+model: gtapcour
+dataset: gtapcour_28x3
+tool: gempack
+tool_version: rungtap-3.75
+variant:
+  experiment: ftneuntr
+  steps: 160-320-480
+phases:
+- shock
+generated_from:
+  model:
+    path: gtapcour/gempack_rungtap375_irtsprof
+    sha256:
+      cmfstart: 1267efba71a1038d8ef8aa2d69d2ddfdf060f16cb8c67ce8f4ef079e81f593da
+      default.cls: f52dd774be73b0807f02de33a98c7cfc9605b768f26d7f71c37eb863bd7500c5
+      ftenfenr.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+      ftenfetr.exp: 3b50a0c57d4925c8ee4315c03ade1abd7739633a3c7f3fb7d39493ffec9070d4
+      ftnefenr.exp: ba19a86a234ec6a543d0b430c1eca74ee049e3546dd2c0eed19e9ad7449bda49
+      ftnefetr.exp: 90b464c743ec4e41e7831a7d0ffeb0d2e0b7e6f748b18c8a386bd1a8dfd5d55e
+      ftneuntr.exp: a10141c401ff66c1a63fe48bd2a359d0f995b94806be2d6c828fa8e22eb71343
+      gtapcour.exp: 706e5b164a6319a20cde93150da647f4b2e603c7052090f7514affbd39f0b00c
+      gtapcour.sti: 5140e93e8b671a711416d5c90954811f9ab756133155428202513e15c2e62ea7
+      gtapcour.tab: 54a39fe9a02b1681ad7843a2203667d829cff764588a2b38b411c6cf3e37ab13
+      irtsprof1.pdf: c1e1431879e28804bb6315ce7a52992b9e94fb2a46d9115624d94871568f8664
+      irtsprof2.pdf: de2ab960095dadc6c8adc9b82d423d8756f4c1c2c59d2db4d395ed4b935738f4
+      mlenfenr.exp: 9b5fea87bb0f11b325366ae86a906de303d9304b34ce5acd8089ba172cf18d76
+      mlenfetr.exp: ff9913e9214a9d4a1eb8871e07d694b93b9297106c204325592ecf65438767c7
+      mlenuntr.exp: f504424dab4e2b929c6ce596d6e6f22851a631f23bd30712d810a3da1d0d1c94
+      mlnefenr.exp: 0097b4fb8c07a4a03b54b837f1e416ba2b4df8b41494c0726eb46958ccca6bb8
+      mlnefetr.exp: 80cf49e2432b21528e12daf154e41d24a00d261785bafbd70204e3a4ae022146
+      mlneuntr.exp: 8d0bb5084ba83dc7214a1a6958d124b3bf5b01b3d095a287d60904359d376f2c
+      version.txt: b0a9ac4e02174efa781c67f7a9f77e9c49ef395421bb93f2362e71fcd952181f
+  data:
+    path: gtapcour/gtapcour_28x3
+    sha256:
+      basedata.har: 18097474544f51b9d94bf74b02bc4b357fbc5a8e832061dcc3484818f5739f5d
+      baserate.har: 4dcd28c11d98fc1b3d76c3d01f0346e516d69ebf350572efe1a04c462cc9f9b3
+      default.prm: 58c6db8a4b0b9f5647b5df55eee2678669b868856c9dae83100b8677fca5ca13
+      sets.har: 299554baa455376d578ebdfaaf947550e01db720ecc65c522e96d4213bba33b4
+  tools:
+    path: gtapcour_steps_fine
+    sha256:
+      cmf/gtapcour_28x3/gragg160/ftenfenr.cmf: 5056171a9308635c19273ee98f4a13cab9385ae8d64df8f32d286a59c154c892
+      cmf/gtapcour_28x3/gragg160/ftenfetr.cmf: dfe3ecee90a2bcb630db128e4524dd86fcde5abea2ac8f66951a4464164a6125
+      cmf/gtapcour_28x3/gragg160/ftnefenr.cmf: 6b3b4c7e3078a5c80adf8260a02c3ffbee3cb9a0dbaa9104d2e93515a6fafd1f
+      cmf/gtapcour_28x3/gragg160/ftnefetr.cmf: 755e0c5181f625195b2c86b02a1f9fdffbb7901d7aa4fe7b438db97fd089978a
+      cmf/gtapcour_28x3/gragg160/ftneuntr.cmf: 13bcb1422d6558b7379a5c05438b05b5d33e362f3495709119e9599767905033
+      cmf/gtapcour_28x3/gragg80/ftenfenr.cmf: 493ad83135d98261399e69373993708ef541b6a02a5c4e6da185c63d83b0814c
+      cmf/gtapcour_28x3/gragg80/ftenfetr.cmf: 76c6c49b0ad9d090bccff3b262e60f358fa09fe9c4bb22168d88246e280ac2f7
+      cmf/gtapcour_28x3/gragg80/ftnefenr.cmf: a7532a756131a338021490e5d1b54973e79591f568f18e5fcb051b7eb5ee485f
+      cmf/gtapcour_28x3/gragg80/ftnefetr.cmf: 05f9a2d9cc25db5633c109a25dd01e0706e54fc944d89745fd2e385306ddfada
+      cmf/gtapcour_28x3/gragg80/ftneuntr.cmf: c8c07462b49fa092c51b36a71f2810804293289926cc5df8b15a921383d732fa
+      tools/make_cmf.py: e546059e87c932c4834a069c647a232476f9546333a7d38e4c8d866b5d32f523
+      tools/record_vm.py: e1035fe642cec2acf445cc772e19fb4d8c9a807104ef227dfbe574fc7bc8eb33
+  job:
+    path: gtapcour_rungtap
+    sha256:
+      tools/record_vm.py: 3593caeae185d92062f0e83127ae99791cc7b7d37087befba21e642acbc596d3
+      tools/rungtap_vm_job.py: 973591222f65307679cd41dbf30810631697bdd615c6a1dbc7d526c7c955aaae
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+solver:
+  name: gtapcour
+command: /Users/marmol/proyectos/equilibria.worktrees/steps-fine/.venv/bin/python
+  /Users/marmol/proyectos/equilibria.worktrees/steps-fine/data/gtapcour_rungtap/tools/rungtap_vm_job.py
+  --experiment ftneuntr --host Administrator@192.168.88.59 --rungtap 'C:\rungtap375'
+  --version IRTSPROF --program gtapcour --model-dir /Users/marmol/proyectos/equilibria.worktrees/steps-fine/data/gtapcour/gempack_rungtap375_irtsprof
+  --data-dir /Users/marmol/proyectos/equilibria.worktrees/steps-fine/data/gtapcour/gtapcour_28x3
+  --cmf-dir /Users/marmol/proyectos/equilibria.worktrees/steps-fine/data/gtapcour_steps_fine/cmf/gtapcour_28x3/gragg160
+  --data-files sets.har default.prm basedata.har --out /Users/marmol/proyectos/equilibria.worktrees/steps-fine/data/gtapcour/gtapcour_28x3/gempack_ftneuntr_gragg160
+equilibria_commit: 4cd03660
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: ad76d102f61353aaa3572180fcb8f584e4a57f364e418a82bb9ff184ea1c655f
+  run.cmf: 13bcb1422d6558b7379a5c05438b05b5d33e362f3495709119e9599767905033
+  sl4dump.har: 8d6b6242d90f7a8bff836734a7e6e7069185dd12dcf5fb27f5dabb72ac552de8
+  sltoht_console.txt: 964bfaca6e5694a4b9a31cc62ef5c3912bc8a347ba10301fb9daffab97502f80
+  solution.sl4: 2b7cbe62c2fcb1aa4cc8a9e9a5e89637c2f169a328904087cb47c4f6b083ffdf
+  updated.har: cd3dad95d1dbd02417f6b1f7c646b1262756bfc07e1c9883d4f6d910c2e85d5b
+  vm.txt: edc4335a1fc6145d680dc6d31e034413db7f674f13cb868fe68df99e90a1bd3f
+run:
+  date: '2026-12-11T14:15:23-06:00'
+  duration_s: 57.206
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: Solved on a Windows VM over ssh by RunGTAP 3.75's IRTSPROF\gtapcour.exe (no
+  GEMPACK licence) at Gragg 160-320-480; the machine block is the Mac that ran write_source;
+  vm.txt names the VM and the sha256 of the program and of sltohta.exe.
