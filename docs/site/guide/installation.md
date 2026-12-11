@@ -52,12 +52,16 @@ Windows:
 conda install -c conda-forge pymumps
 ```
 
-On Windows, one environment that has run the GTAP 7 20x41 base on JAX:
+On Windows, take conda-forge's MUMPS built with Intel Fortran (`ifx`), not the
+default `flang` build: on one GTAP 7 20x41 Jacobian the `flang` build took 20 s
+to analyse and factor and 4.1 s to refactor, the `ifx` build 4.7 s and 1.4 s, as
+fast as MUMPS on a Mac; the BLAS (OpenBLAS or MKL) changed nothing. One
+environment that has run the GTAP 7 20x41 base on JAX:
 
 ```powershell
-conda create -y -p C:\eq\env -c conda-forge python=3.12 mumps-seq=5.8.2 pymumps mpi4py
-conda install -y -p C:\eq\env -c conda-forge "libblas=*=*openblas"
-$env:PATH = "C:\eq\env;C:\eq\env\Library\bin;C:\eq\env\Scripts;$env:PATH"
+conda create -y -p C:\eq\env_ifx -c conda-forge python=3.12 "mumps-seq=5.8.2=ifx*" pymumps mpi4py
+conda install -y -p C:\eq\env_ifx -c conda-forge intel-fortran-rt
+$env:PATH = "C:\eq\env_ifx;C:\eq\env_ifx\Library\bin;C:\eq\env_ifx\Scripts;$env:PATH"
 python -m pip install "equilibria[family]"
 ```
 
