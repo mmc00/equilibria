@@ -1,0 +1,27 @@
+kind: model
+model: gtapcour_steps_fine
+source: 'Tools of this repo (MAR-339) that record the five GTAPCOUR FTA jobs (ftenfenr
+  ftenfetr ftnefenr ftnefetr ftneuntr) at Gragg 80-160-240 and 160-320-480 with RunGTAP
+  3.75''s own IRTSPROF/gtapcour.exe on a Windows VM. make_cmf.py writes cmf/gtapcour_28x3/<tag>/<experiment>.cmf
+  from gtapcour_shocks''s .cmf with only the steps line changed; record_vm.py solves
+  each with gtapcour_rungtap''s rungtap_vm_job.py and records it under write_source
+  as tool gempack in data/gtapcour/gtapcour_28x3/gempack_<experiment>_<tag>/. With
+  gtapcour_steps''s 40-80-120 records they show that GEMPACK''s result stops improving
+  from 40-80-120 on: it moves by up to about 4e-3 points around the levels template''s
+  value on qxs(sgp,EU,MOR) (+3714 %), a floor of about 1e-6 relative. Kept apart from
+  gtapcour_steps so that no existing record goes stale.'
+outputs:
+  cmf/gtapcour_28x3/gragg160/ftenfenr.cmf: 5056171a9308635c19273ee98f4a13cab9385ae8d64df8f32d286a59c154c892
+  cmf/gtapcour_28x3/gragg160/ftenfetr.cmf: dfe3ecee90a2bcb630db128e4524dd86fcde5abea2ac8f66951a4464164a6125
+  cmf/gtapcour_28x3/gragg160/ftnefenr.cmf: 6b3b4c7e3078a5c80adf8260a02c3ffbee3cb9a0dbaa9104d2e93515a6fafd1f
+  cmf/gtapcour_28x3/gragg160/ftnefetr.cmf: 755e0c5181f625195b2c86b02a1f9fdffbb7901d7aa4fe7b438db97fd089978a
+  cmf/gtapcour_28x3/gragg160/ftneuntr.cmf: 13bcb1422d6558b7379a5c05438b05b5d33e362f3495709119e9599767905033
+  cmf/gtapcour_28x3/gragg80/ftenfenr.cmf: 493ad83135d98261399e69373993708ef541b6a02a5c4e6da185c63d83b0814c
+  cmf/gtapcour_28x3/gragg80/ftenfetr.cmf: 76c6c49b0ad9d090bccff3b262e60f358fa09fe9c4bb22168d88246e280ac2f7
+  cmf/gtapcour_28x3/gragg80/ftnefenr.cmf: a7532a756131a338021490e5d1b54973e79591f568f18e5fcb051b7eb5ee485f
+  cmf/gtapcour_28x3/gragg80/ftnefetr.cmf: 05f9a2d9cc25db5633c109a25dd01e0706e54fc944d89745fd2e385306ddfada
+  cmf/gtapcour_28x3/gragg80/ftneuntr.cmf: c8c07462b49fa092c51b36a71f2810804293289926cc5df8b15a921383d732fa
+  tools/make_cmf.py: e546059e87c932c4834a069c647a232476f9546333a7d38e4c8d866b5d32f523
+  tools/record_vm.py: e1035fe642cec2acf445cc772e19fb4d8c9a807104ef227dfbe574fc7bc8eb33
+status: verified
+notes: ''
