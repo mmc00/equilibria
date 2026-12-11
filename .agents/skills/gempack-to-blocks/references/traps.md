@@ -1,4 +1,4 @@
-# Traps seen in the SIMPLE port (stretch 1)
+# Traps seen in the SIMPLE and GTAPCOUR ports (stretch 1)
 
 Each line is a real failure with its fix. Worked example: `src/equilibria/templates/horridge_simple/`
 and `tests/templates/horridge_simple/`.
@@ -51,3 +51,26 @@ and `tests/templates/horridge_simple/`.
 - A jax `Illegal instruction` on a runner is a known flake outside the change: rerun the job once.
 - Shared infrastructure (the period model's `exogenous()`) affects every model: test it early,
   and do not write "blocked by the framework" in a status before reading the code.
+
+## Seen in the GTAPCOUR port
+
+Worked example: `src/equilibria/templates/gtapcour/` and
+`specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
+
+- GEMSIM walks a shock in equal amounts of the level per step, not equal ratios. Only the
+  path sums show it (the CNT decomposition, 1.4 % off on one FTA run); end points match.
+- A model on an older GTAP (6.1) has report forms the newer one changed (SX_IR without VST
+  for non-margin goods, CNTalleffir over TRAD): copy them into the new template, do not
+  touch the shared one.
+- Two GEMPACK programs at the same steps (GEMSIM on the Mac, RunGTAP's exe on the VM) differ
+  by up to 1.7e-4 points, both signs: run that check before calling a gap ours.
+- At 20-40-60 GEMPACK's own step error on a +3714 % cell was 5.4e-3 points: record the large
+  shocks at Gragg 40-80-120 too, in a new folder (never in one whose records hash it).
+- A gap that falls 4x when our K doubles is our step error; judge it against the time cap,
+  not the tolerance.
+- The owner judged GTAPCOUR's percent cells on their level (1e-5 of `1 + x/100`), knowing it
+  allows 1e-3 points near 0 %: explain such a rule with a numeric example, both sides.
+- `spec_tools.py check-pr --base main` passed locally because the worktree had no `main`;
+  CI uses `origin/main`. Editing a change's delta and archiving it in the same PR once
+  failed spec-check (fixed: archived deltas are read from the archived copy).
+
