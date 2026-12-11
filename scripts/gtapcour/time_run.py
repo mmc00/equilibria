@@ -7,7 +7,7 @@ Prints the minutes, the peak memory, the linear solver and the machine, so the
 time can be set beside GEMPACK's on the same machine::
 
     uv run --extra family python scripts/gtapcour/time_run.py <folder> [--cmf run.cmf]
-        [--reference <folder with sl4dump.har and updated.har>] [--zero-below CVR=1e-4]
+        [--reference <folder with sl4dump.har and updated.har>] [--zero-below HEADER=BOUND]
 
 A time counts only if the solution matches: ``--reference`` compares it with a
 GEMPACK run of the same Command file (``parity.compare_run``, the parity tests'
@@ -87,7 +87,7 @@ def command_file(folder: Path, name: str | None) -> Path:
 
 
 def zero_below(pairs: list[str]) -> dict[str, float]:
-    """``["CVR=1e-4"]`` -> ``{"CVR": 1e-4}``."""
+    """``["X=0.5"]`` -> ``{"X": 0.5}``."""
     out = {}
     for pair in pairs:
         name, sep, bound = pair.partition("=")
