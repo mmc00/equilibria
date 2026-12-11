@@ -13,7 +13,7 @@ GTAP Standard 7 supports multiple closure types:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
 from pydantic import Field, field_validator
@@ -449,6 +449,11 @@ class GTAPClosureConfig(ModelClosureConfig):
     rmuv: tuple[str, ...] = Field(default_factory=tuple)
     imuv: tuple[str, ...] = Field(default_factory=tuple)
 
+    # Unemployment (GEMPACK ``swap qe(f,r) = pebfactreal(f,r)``): factor -> regions whose
+    # real wage is fixed in the shock and whose employment adjusts. Empty: none.
+    # ``unemp()`` sets it; the template turns it into two @overwrite hooks for one run.
+    fixed_real_wage: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+
     @classmethod
     def gtap_default(cls, **changes: Any) -> GTAPClosureConfig:
         """The default closure of RunGTAP/GEMPACK, with ``changes`` on top.
@@ -486,6 +491,25 @@ class GTAPClosureConfig(ModelClosureConfig):
             "numeraire": "pnum",
         }
         return cls(**{**base, **changes})
+
+    @classmethod
+    def unemp(
+        cls, fixed_real_wage: Mapping[str, Sequence[str]], **changes: Any
+    ) -> GTAPClosureConfig:
+        """``gtap_default`` with unemployment: for every factor and region of
+        ``fixed_real_wage`` the real wage is fixed in the shock and employment adjusts,
+        GEMPACK's ``swap qe(f,r) = pebfactreal(f,r)`` (Burfisher TBL65B). In the shock
+        period the endowment ``aft[r,f]`` is free and ``pft[r,f]`` moves with a
+        Tornqvist index of household prices; base and check keep the standard closure.
+        ``changes`` go on top, as in ``gtap_default``. Labels are checked against the
+        data by ``equilibria.gtap.shock`` and by the build.
+
+        Example:
+            >>> GTAPClosureConfig.unemp({"LABOR": ["USA"]}).fixed_real_wage
+            {'LABOR': ('USA',)}
+        """
+        wage = {f: tuple(rs) for f, rs in fixed_real_wage.items()}
+        return cls.gtap_default(**{"name": "unemp", **changes, "fixed_real_wage": wage})
 
     @field_validator("name", mode="before")
     @classmethod

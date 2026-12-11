@@ -81,6 +81,8 @@
    "\u2551 [ OK ] no price on its floor                                                 \u2551",
    "\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550  equilibria v0.6.4  \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
    "True eq_xmt_agg[ROW,SER,shock]",
+   "{'imptx': {('USA', 'MFG', 'ROW'): 10.0}}",
+   "{('AGR', 'ROW', 'USA'): -0.4618344782909345, ('MFG', 'ROW', 'USA'): -0.364448445134391}",
    "{'USA': -0.12437200993815978, 'ROW': 0.1059343806271471}",
    "           EV      qgdp    exports    imports",
    "REG                                          ",
@@ -117,7 +119,9 @@
    "\u2705 Jacobian structure built: 4,636 non-zero entries (0.38% density)",
    "",
    "check 21 of 21 cells within 0.1 %",
-   "shock 21 of 21 cells within 0.1 %"
+   "shock 21 of 21 cells within 0.1 %",
+   "43",
+   "[]"
   ],
   "welfare_decomposition.md": [
    "[nonlinear-full] structural matching: 657/657 pairs assigned",
