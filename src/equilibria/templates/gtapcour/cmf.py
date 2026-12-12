@@ -143,21 +143,43 @@ def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
     return GtapcourRun(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
 
 
+# The steps of a dataset's main runs when they come from RunGTAP's gtapcour.exe
+# on the VM rather than GEMSIM (gtapcour_3x3 and gtapcour_7x5 have no GEMSIM
+# runs: data/gtapcour_datasets/tools/record_vm.py).
+VM_STEPS = "20-40-60"
+
+
+def _main_tool(dataset: str) -> str:
+    """``gemsim`` when ``dataset`` has GEMSIM runs, else ``gempack`` (the VM's)."""
+    tools = {
+        r.tool for r in iter_sources() if r.kind == "result" and r.dataset == dataset
+    }
+    return "gemsim" if "gemsim" in tools else "gempack"
+
+
 def experiments(dataset: str) -> list[str]:
-    """The experiments recorded with GEMSIM for ``dataset``, sorted."""
+    """The experiments recorded for ``dataset`` with GEMSIM, or with gtapcour.exe
+    at 20-40-60 when it has no GEMSIM runs, sorted."""
+    tool = _main_tool(dataset)
     return sorted(
         {
             str(r.variant["experiment"])
             for r in iter_sources()
-            if r.kind == "result" and r.dataset == dataset and r.tool == "gemsim"
+            if r.kind == "result"
+            and r.dataset == dataset
+            and r.tool == tool
+            and (tool == "gemsim" or r.variant.get("steps") == VM_STEPS)
         }
     )
 
 
 def gemsim_run(dataset: str, experiment: str) -> Path:
-    """The folder of the GEMSIM run of ``experiment`` (its ``run.cmf`` is the
-    closure and the shock)."""
-    return reference(dataset, "gemsim", experiment=experiment)
+    """The folder of the main run of ``experiment`` (its ``run.cmf`` is the
+    closure and the shock): GEMSIM's, or gtapcour.exe's at 20-40-60 when the
+    dataset has no GEMSIM runs."""
+    if _main_tool(dataset) == "gemsim":
+        return reference(dataset, "gemsim", experiment=experiment)
+    return reference(dataset, "gempack", experiment=experiment, steps=VM_STEPS)
 
 
 # The reference a run is compared against where it is not GEMSIM's 20-40-60
