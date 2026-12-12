@@ -1,4 +1,4 @@
-"""Record GTAPCOUR on gtapcour_3x3 and gtapcour_7x5 with RunGTAP's gtapcour.exe on the VM (MAR-290).
+"""Record GTAPCOUR on gtapcour_3x3 and gtapcour_10x10 with RunGTAP's gtapcour.exe on the VM (MAR-290).
 
 The six jobs of make_cmf.EXPERIMENTS on each dataset, each solved by
 data/gtapcour_rungtap/tools/rungtap_vm_job.py over ssh on a VM with RunGTAP 3.75

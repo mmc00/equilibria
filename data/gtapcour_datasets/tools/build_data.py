@@ -6,8 +6,14 @@ on the same header layout:
 
 - ``gtapcour_3x3`` from BOOK3X3 (Hertel's book, Chapter 2: USA, EU, ROW; food,
   mnfcs, svces);
-- ``gtapcour_7x5`` from ASA7X5 (the GTAP course's South Africa 7x5: SAFRICA,
-  RESTSAF, RESTSSH, EUNION, RESTWLD).
+- ``gtapcour_10x10`` from TP07 (GTAP Technical Paper 7, Francois, McDonald and
+  Nordstrom: 10 regions, 10 commodities; CHN plays MOR, E_U plays EU).
+
+Not ASA7X5 (the GTAP course's South Africa 7x5), nor any version built on its
+data (ACORS3X3, ASADEFTA, CORRSENS...): its saving is 1.9e-5 over net
+investment and its margins 5e-6 over their supply. GEMPACK starts from the data
+as they are; a levels model must balance them in its check, which moves values
+by about 1e-5 (2026-12-11). BOOK3X3, TP07 and the 28x3 are within 4e-7.
 
 gtapcour.tab reads three headers those versions lack. They are added here, and
 nothing else changes except ESBD (maintainer, 2026-12-11):
@@ -68,14 +74,15 @@ SPECS = {
         {"mnfcs": "lmn"},
         {"USA": "MOR", "EU": "EU", "ROW": "ROW"},
     ),
-    "gtapcour_7x5": Spec(
-        "ASA7X5",
+    "gtapcour_10x10": Spec(
+        "TP07",
         {"basedata.har": "basedata.har", "sets.har": "sets.har",
          "default.prm": "default.prm", "baserate.har": "baserate.har"},
-        ("FOOD", "LITMNFC", "TECHMNFC", "HVYMNFC"),
-        {"FOOD": "ofp", "LITMNFC": "txt", "TECHMNFC": "lmn", "HVYMNFC": "chm"},
-        {"SAFRICA": "MOR", "RESTSAF": "ROW", "RESTSSH": "ROW", "EUNION": "EU",
-         "RESTWLD": "ROW"},
+        ("PFD", "TXL", "CLG", "I_S", "TRE", "M_E", "OMF"),
+        {"PFD": "ofp", "TXL": "txt", "CLG": "wal", "I_S": "mmp", "TRE": "mvt",
+         "M_E": "omn", "OMF": "lmn"},
+        {"CHN": "MOR", "E_U": "EU", "AUS": "ROW", "NAM": "ROW", "JPN": "ROW",
+         "NIE": "ROW", "ASN": "ROW", "SAS": "ROW", "LTN": "ROW", "ROW": "ROW"},
     ),
 }  # fmt: skip
 

@@ -1,4 +1,4 @@
-"""Write the .cmf files of the GTAPCOUR references on gtapcour_3x3 and gtapcour_7x5 (MAR-290).
+"""Write the .cmf files of the GTAPCOUR references on gtapcour_3x3 and gtapcour_10x10 (MAR-290).
 
 Six experiments per dataset (maintainer, 2026-12-11): three shocks, each in the
 closures of IRTSPROF's ftnefenr.exp and ftenfenr.exp (no entry or entry/exit;
@@ -8,14 +8,7 @@ full employment, no tax replacement):
   (MNFC_COMM) from the partner eliminated;
 - ``ml<closure>``: every tariff rate cut by 30 %;
 - ``prod_<closure>``: productivity of the non-oligopoly sectors in the home
-  region, +2 % as in the 28x3, +0.5 % on gtapcour_7x5 (``Regions.prod``).
-
-Why 0.5 % on gtapcour_7x5: NatRes is used by EXTRACT alone in SAFRICA and
-RESTSAF, so its split over the sectors that do not use it is undetermined and
-gtapcour.exe gives pfe and pmes of (NatRes, CGDS) in those regions an arbitrary
-value (5.9e16 to 1.3e37 in the ft and ml runs); at +2 % it passes float32 and the
-program stops with an arithmetic overflow; at +0.5 % it is 5e15. Those cells
-have a zero base and are not compared.
+  region +2 %, as in the 28x3.
 
 The home region and the partner play the 28x3's MOR and EU (``REGIONS``). Each
 .cmf follows data/gtapcour_shocks/tools/make_cmf.py:
@@ -63,13 +56,12 @@ class Regions:
     mnfc: tuple[str, ...]  # MNFC_COMM: the FTA's goods
     pfod: tuple[str, ...]  # PFOD_COMM (food manufactures; only defined, as in the 28x3)
     unskilled: str  # USKL_COMM
-    prod: float = 2.0  # the productivity shock, percent
 
 
 REGIONS = {
     "gtapcour_3x3": Regions("USA", "EU", ("mnfcs",), ("food",), "Labor"),
-    "gtapcour_7x5": Regions("SAFRICA", "EUNION", ("LITMNFC", "TECHMNFC", "HVYMNFC"),
-                            ("FOOD",), "UnskLab", prod=0.5),
+    "gtapcour_10x10": Regions("CHN", "E_U", ("TXL", "CLG", "I_S", "TRE", "M_E", "OMF"),
+                              ("PFD",), "Labor"),
 }  # fmt: skip
 EXPERIMENTS = tuple(f"{k}{c}" for k in ("ft", "ml") for c in CLOSURES) + tuple(
     f"prod_{c}" for c in CLOSURES
@@ -122,8 +114,8 @@ def _closure(root: Path, closure: str) -> list[str]:
 def shocks(root: Path, dataset: str, exp: str) -> tuple[str, list[str]]:
     r = REGIONS[dataset]
     if exp.startswith("prod_"):
-        return (f"Productivity of the non-oligopoly sectors in {r.home} +{r.prod:g} %",
-                [f'shock aoall(NOLI_SECT,"{r.home}") = uniform {r.prod:g};'])  # fmt: skip
+        return (f"Productivity of the non-oligopoly sectors in {r.home} +2 %",
+                [f'shock aoall(NOLI_SECT,"{r.home}") = uniform 2;'])  # fmt: skip
     reg, com = _sets(root, dataset)
     x = power_change(root, dataset, RATE[exp[:2]])
     if exp.startswith("ft"):
