@@ -19,7 +19,7 @@ import numpy as np
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, resolve_source
 
-DATASETS: tuple[str, ...] = ("gtapcour_28x3",)
+DATASETS: tuple[str, ...] = ("gtapcour_28x3", "gtapcour_3x3", "gtapcour_10x10")
 # Shipped in the wheel under _bundled/gtapcour (pyproject force-include): the
 # base files of these datasets and gtapcour.tab. In a checkout, data/ holds them.
 BUNDLED: tuple[str, ...] = ("gtapcour_28x3",)

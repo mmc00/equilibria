@@ -4,7 +4,9 @@ Runs ``equilibria.gtapcour.replicate`` on every recorded GEMPACK run on JAX
 (``family``: matches Pyomo within 1e-9, each run one Hermite path of 8 nodes,
 0.09 to 0.30 minutes a run, every run with no exception) and writes one row per run between the
 page's markers: the worst percent cell, the worst updated value and whether
-the run is within the parity tests' tolerance. About 5 minutes in all.
+the run is within the parity tests' tolerance. Every dataset of ``DATASETS``
+(gtapcour_28x3, then gtapcour_3x3 and gtapcour_10x10, MAR-290). About 7
+minutes in all.
 
     PYTHONPATH=src:. python scripts/gtapcour/parity_matrix.py
 """
@@ -21,7 +23,7 @@ from equilibria.templates.gtapcour.parity import NODES, TOL_POINTS, TOL_REL, TOL
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs" / "site" / "guide" / "gtapcour_parity_matrix.md"
 BEGIN, END = "<!-- matrix:begin -->", "<!-- matrix:end -->"
-DATASET, BACKEND = "gtapcour_28x3", "family"
+DATASETS, BACKEND = ("gtapcour_28x3", "gtapcour_3x3", "gtapcour_10x10"), "family"
 
 
 def split(experiment: str) -> tuple[str, str]:
@@ -32,9 +34,9 @@ def split(experiment: str) -> tuple[str, str]:
     raise ValueError(f"{experiment}: no closure suffix")
 
 
-def row(experiment: str) -> str:
+def row(dataset: str, experiment: str) -> str:
     started = time.perf_counter()
-    gaps = replicate(DATASET, experiment, backend=BACKEND)
+    gaps = replicate(dataset, experiment, backend=BACKEND)
     minutes = (time.perf_counter() - started) / 60
     shock, closure = split(experiment)
     pct = gaps.worst(("pct", "div"))
@@ -42,7 +44,7 @@ def row(experiment: str) -> str:
     over = gaps.over_tolerance()
     status = "within" if not over else f"{len(over)} over"
     return (
-        f"| {shock} | {closure} | {NODES} | {abs(pct.value):.1e} `{pct.cell}` "
+        f"| `{dataset}` | {shock} | {closure} | {NODES} | {abs(pct.value):.1e} `{pct.cell}` "
         f"| {abs(val.value):.1e} `{val.cell}` | {status} | {minutes:.2f} |"
     )
 
@@ -52,14 +54,15 @@ def main() -> None:
     head, rest = text.split(BEGIN)
     _, tail = rest.split(END)
     lines = []
-    for experiment in experiments(DATASET):
-        line = row(experiment)
-        print(line, flush=True)
-        lines.append(line)
+    for dataset in DATASETS:
+        for experiment in experiments(dataset):
+            line = row(dataset, experiment)
+            print(line, flush=True)
+            lines.append(line)
     header = (
-        "| Shock | Closure | Hermite nodes | Worst percent cell (points) "
+        "| Dataset | Shock | Closure | Hermite nodes | Worst percent cell (points) "
         f"| Worst updated value (relative, bound {TOL_VALUES:g}) | Status "
-        "| Minutes |\n|---|---|---|---|---|---|---|\n"
+        "| Minutes |\n|---|---|---|---|---|---|---|---|\n"
     )
     note = (
         f"\nA percent cell is judged as a level: within {TOL_REL:g} of `1 + x/100`, "
