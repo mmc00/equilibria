@@ -1,6 +1,6 @@
 # templates/gtapcour specification
 
-Last synced: 2026-12-08
+Last synced: 2026-12-12
 
 ## Purpose
 
@@ -85,6 +85,16 @@ single-period model, and must match the Pyomo route within 1e-9 of
 recorded run of `gtapcour_28x3` must pass the parity tolerance on the family
 backend with no cell exception, walked as a Hermite path of 8 nodes.
 Pyomo must stay the default backend.
+
+### Requirement: Parity on public RunGTAP datasets
+Source: change gtapcour-public-datasets, MAR-290
+
+Every compared cell of the six runs of `gtapcour_3x3` and of `gtapcour_10x10`
+must match RunGTAP's gtapcour.exe (`gempack` records at Gragg 20-40-60) at the
+parity tolerance of `gtapcour_28x3`, on the family backend with no cell
+exception, and one `gtapcour_3x3` run must match the Pyomo route within 1e-9.
+A dataset with no GEMSIM runs must read gtapcour.exe's 20-40-60 runs as its
+recorded runs.
 
 ### Requirement: A GTAPCOUR database from a folder
 Source: change gtapcour-external-database, MAR-290
