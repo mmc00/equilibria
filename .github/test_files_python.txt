@@ -181,6 +181,7 @@ tests/family/test_gtap_family_on_core.py
 tests/family/test_gtap_family_periods.py
 tests/family/test_gtap_family_template.py
 tests/family/test_gtap_phase0_build.py
+tests/family/test_gtapcour_datasets_parity.py
 tests/family/test_gtapcour_family.py
 tests/family/test_gtapcour_gempack_parity.py
 tests/family/test_gtapcour_hermite.py

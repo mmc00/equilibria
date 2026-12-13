@@ -594,15 +594,23 @@ class RegionalHousehold(_Gtap6Block):
 
 class GlobalBank(_Gtap6Block):
     """Investment (KAPSVCES, KAPRENTAL, CAPGOODS, PRCGOODS, KBEGINNING, KEND,
-    RORCURRENT, ROREXPECTED, RORGLOBAL with RORDELTA = 1):
+    RORCURRENT, ROREXPECTED, RORGLOBAL; the dataset's RDLT picks the form):
     ``KB = kbratio QO(cap)``, ``KE = (1 - delta) KB + QCGDS``,
     ``RORC = RENTAL QO(cap)/(PCGDS KB) - delta``,
     ``RORE = RORC ((KE/KB)/(KE/KB)0)^(-RORFLEX)``,
     ``RORE = RORE0 RORG CGDSLACK``. ``RORG`` is free and has no row of its
     own: the numeraire row pins the price level, and Walras' law makes
-    saving equal investment (``walraslack`` is a report)."""
+    saving equal investment (``walraslack`` is a report).
+
+    ``rordelta=0`` (RORDELTA = 0: each region keeps its share of global net
+    investment): RORGLOBAL is ``QCGDS - delta KB = NI0 GCGDS CGDSLACK``, the
+    levels form of ``(REGINV qcgds - VDEP kb)/NETINV = globalcgds + cgdslack``
+    (``VDEP = delta VKB`` at the base prices). ``GCGDS`` is free in RORG's place;
+    GLOBALINV then makes ``rorg`` the NETINV-weighted Divisia of ``rore``, a path
+    sum, so ``RORG`` is held at 1 and the report computes ``rorg``."""
 
     name: str = Field(default="GlobalBank")
+    rordelta: int = 1  # RDLT: 1 or 0
 
     def model_post_init(self, __context: Any) -> None:
         self.required_sets = ["REG", "NSAV", "ENDW", "PROD"]
@@ -619,6 +627,11 @@ class GlobalBank(_Gtap6Block):
                      "RORE", "CGDSLACK"):  # fmt: skip
             self.decl(variables, sm, name, ("REG",))
         self.decl(variables, sm, "RORG", ())
+        if self.rordelta not in (0, 1):
+            raise ValueError(f"GlobalBank: RORDELTA {self.rordelta}, not 0 or 1")
+        if self.rordelta == 0:
+            self.param(parameters, "ni0", ("REG",))
+            self.decl(variables, sm, "GCGDS", ())
 
         def rule(body: Any) -> Any:
             def r_(m: Any, idx: tuple[str, ...]) -> Any:
@@ -639,7 +652,16 @@ class GlobalBank(_Gtap6Block):
             == m.RORC[r] * (m.KE[r] / m.KB[r] / m.ke_kb0[r]) ** (-m.rorflex[r]),
             "e_rorg": lambda m, r: m.RORE[r] == m.rore0[r] * m.RORG * m.CGDSLACK[r],
         }
-        return [eq(name, ("REG",), rule(body)) for name, body in rows.items()]
+        if self.rordelta == 0:
+            rows["e_rorg"] = lambda m, r: (
+                m.QCGDS[r] - m.delta[r] * m.KB[r] == m.ni0[r] * m.GCGDS * m.CGDSLACK[r]
+            )
+        out: list[SymbolicEquation] = [
+            eq(name, ("REG",), rule(body)) for name, body in rows.items()
+        ]
+        if self.rordelta == 0:
+            out.append(eq("e_rorg_held", (), lambda m, idx: m.RORG == 1))
+        return out
 
 
 Divisia = Literal["tornqvist", "fisher"]

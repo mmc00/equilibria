@@ -1,0 +1,27 @@
+kind: model
+model: gtapcour_datasets
+source: 'Tools of this repo (MAR-290) that build gtapcour_3x3 (BOOK3X3) and gtapcour_10x10
+  (TP07) from public RunGTAP 3.75 data with GTAPCOUR''s Cournot headers added (build_data.py),
+  write their six .cmf files each (make_cmf.py: FTA, multilateral -30 % and productivity
+  in the closures of IRTSPROF''s ftnefenr and ftenfenr) and record them with RunGTAP''s
+  gtapcour.exe on the Windows VM (record_vm.py, through data/gtapcour_rungtap/tools/rungtap_vm_job.py).
+  Kept apart from gtapcour_shocks and gtapcour_rungtap so that their records stay
+  fresh.'
+outputs:
+  cmf/gtapcour_10x10/ftenfenr.cmf: 8f49194b324a84f02caa61a85c19acb8572febca9cb6824772e7e87cb9e9d1b0
+  cmf/gtapcour_10x10/ftnefenr.cmf: d400638d156732cfbcfb22e59052a73f65b9b249a0404fc9d588f53f1f81b204
+  cmf/gtapcour_10x10/mlenfenr.cmf: 039e27fb1e1beb642f695c210679adb782b12f073a0f550a8260e5348add3ec7
+  cmf/gtapcour_10x10/mlnefenr.cmf: 8addbfc3e20fa1c784be09f5b08e4e8b2c2339279cfb680d50a8c491e86d4c9b
+  cmf/gtapcour_10x10/prod_enfenr.cmf: 28eec8e58765160cd885cc2e9c5393874ad2a360cf5a5696fad7eeaaba8be018
+  cmf/gtapcour_10x10/prod_nefenr.cmf: d2e1968863fce5e9b1386e80ecacac807808015a77eba625d8a9344984ca4ece
+  cmf/gtapcour_3x3/ftenfenr.cmf: b938ba62a6dbad1944bcae390514754d8f497ceb21c5f4b3cd30ff2dd6898f54
+  cmf/gtapcour_3x3/ftnefenr.cmf: cc4304a000db9b37585e1064c1aa44ee94ee9f937f17852440eeabb166d7ccd2
+  cmf/gtapcour_3x3/mlenfenr.cmf: eb1d45bee301fe577f99776324aa00b805500f03ddd5c1b10129ceb2f86883dc
+  cmf/gtapcour_3x3/mlnefenr.cmf: f0cb2bea2f72f3d03b09606384190d738d2cedb02aedd08a9d1718ed76d69ee1
+  cmf/gtapcour_3x3/prod_enfenr.cmf: afdb7263aa3e86bbb2f6dca0f4c11c472356783a3962776eb43260d4a023c241
+  cmf/gtapcour_3x3/prod_nefenr.cmf: 39e04e1cb5518154b8b08432a22a24e41c735e8572e287fedd30b74a96652b19
+  tools/build_data.py: 8315bd62174aa879414985613ed011247fbd0319b0b172bf34ef6107b335885a
+  tools/make_cmf.py: 4cab16d604b88bb4566a64bdf89da5e8b37643117ed1fd9bfd5ee94197acb3f0
+  tools/record_vm.py: 2b421f8262319f943b6a97e91c67f5cbcddacca82c29a88b280cdfc39fd4c578
+status: verified
+notes: ''

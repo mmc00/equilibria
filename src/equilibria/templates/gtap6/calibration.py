@@ -286,7 +286,7 @@ def calibrate(data: Gtap6Data) -> Calibration:
         "incpar": d.incpar.copy(),
         "b_p": b_p, "b_g": b_g, "b_s": b_s, "dpar": dpar,
         "govexp0": govexp, "qsave0": save, "kbratio": vkb / vom_e[cap],
-        "delta": delta, "ke_kb0": ke0 / vkb, "rore0": rorc0,
+        "delta": delta, "ke_kb0": ke0 / vkb, "rore0": rorc0, "ni0": reginv - vdep,
         "rorflex": d.rorflex.copy(),
     }  # fmt: skip
     ones = {
@@ -322,7 +322,7 @@ def calibrate(data: Gtap6Data) -> Calibration:
         "QSAVE": save.copy(), "ETA": eta0, **taxes,
         "KB": vkb.copy(), "KE": ke0, "KSVCES": vom_e[cap].copy(),
         "RENTAL": ps0_e[cap].copy(), "QCGDS": reginv.copy(), "RORC": rorc0,
-        "RORE": rorc0.copy(),
+        "RORE": rorc0.copy(), "GCGDS": np.ones(()),
         # CDE (shared block's variables)
         "CONSHR": conshr.T.copy(), "CDEMM": privexp.copy(),
     }  # fmt: skip
@@ -331,6 +331,6 @@ def calibrate(data: Gtap6Data) -> Calibration:
         "vom_e": vom_e, "income": income, "privexp": privexp, "govexp": govexp,
         "vpa": vpa, "vga": vga, "vims": vims, "vxwd": vxwd, "vxmd": vxmd,
         "vtwr": vtwr, "vst": vst, "save": save, "vkb": vkb, "vdep": vdep,
-        "vfm": vfm, "evfa": evfa, "evoa": evoa,
+        "vfm": vfm, "evfa": evfa, "evoa": evoa, "rordelta": d.rordelta,
     }  # fmt: skip
     return Calibration(data=d, sets=sets, values=values, base=base, raw=raw)
