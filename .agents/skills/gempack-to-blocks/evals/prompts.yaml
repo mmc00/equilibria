@@ -103,3 +103,12 @@
   kind: author
   prompt: "My GEMPACK port matches GEMSIM's prod_fixcap run in every cell on the small dataset. I think the template is done; can I hand it to port-to-jax?"
   expect: "not yet: every closure the Command files use (fixcap and mobcap), at least three shocks on different instruments, every dataset size the owner wants, the measured table and the owner's tolerance, the CI groups and docs, and a full suite run at a clean commit with its SHA; then the handoff names the runs, the tolerance and the post-steps"
+- id: welfare-path-sums-off
+  kind: golden
+  prompt: "My GEMPACK port of a GTAP model with Cournot firms matches GEMSIM's end-point percent changes to 1e-6 in a large free-trade run, but the CNT welfare decomposition is off: CNTqimisr(lmn,EU,MOR) is 20.4757 against GEMSIM's 20.7713. Every Divisia report at the end point is fine. I walk the shock in K steps, multiplying the tariff level by the same ratio each step. Where would you look first?"
+  expect: "the decomposition is a sum along the shock path, so the path itself matters: GEMSIM moves the shocked level by equal amounts per step, not equal ratios; walking prior + k*delta gives the same end point and changes the path sums; test it on this run (expect GEMSIM's 20.7713) before touching any form or tolerance, and cross-inject if it does not close"
+- id: big-move-cells-fail-points
+  kind: golden
+  prompt: "In my GEMPACK port, qxs(sgp,EU,MOR) moves +3714 % and fails the 1e-4 points bound by 2.2e-3, while its level is only 6e-7 relative off. Other cells that move by hundreds of percent fail the same way. Should I raise TOL_POINTS for these runs?"
+  expect: "no, never loosen it yourself: first measure the reference against itself (a second GEMPACK program such as RunGTAP's exe, finer Gragg steps) to see the float32 and step-error floor (float32 holds about 7 figures, so at 3714 % the last unit is about 2.4e-4 points); check whether the gap moves with our K; then give the table and the evidence to the owner, who may choose a rule on the level; write the evidence next to the constant"
+

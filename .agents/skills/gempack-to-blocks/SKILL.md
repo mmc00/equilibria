@@ -11,7 +11,7 @@ References, loaded only when a step points at them:
 [TABLO shapes to levels forms and blocks](references/tablo-shapes.md),
 [GEMPACK reference files and Command-file forms](references/gempack-files.md),
 [cross-injection and the step emulator](references/cross-injection.md),
-[traps seen in the SIMPLE port](references/traps.md).
+[traps seen in the SIMPLE and GTAPCOUR ports](references/traps.md).
 
 ## Rules (every step)
 
@@ -58,13 +58,13 @@ References, loaded only when a step points at them:
    ```
    Check: the closure test holds literal expected cells per closure (fixcap and mobcap differ by the swapped cells), and free = rows = structural rank in every closure on every dataset. No Walras slack unless a row is shown redundant: GEMPACK closures are square.
 
-6. **Shocks.** Read them from the Command file with each instrument's kind (percent, reciprocal, change); `uniform` over a set name or over every cell; names case-insensitive. The level is `prior * (1 + pct/100)`.
+6. **Shocks.** Read them from the Command file with each instrument's kind (percent, reciprocal, change); `uniform` over a set name or over every cell; names case-insensitive. The level is `prior * (1 + pct/100)`. Walked in K steps, GEMSIM moves the shocked level by equal amounts per step (`prior + k*Δ`), not equal ratios: the end point is the same, the sums along the path (Divisia reports, a welfare decomposition) are not (GTAPCOUR: `steps.apply_shock_levels`).
    ```bash
    uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/horridge_simple/test_horridge_exercise.py
    ```
    Check: `check` starts feasible and takes no Newton step, a shock moves only the shock period, and a shock on an endogenous cell, a no-op shock and a shock on a post-solve variable raise.
 
-7. **Measure, no tolerance.** Run every run on every dataset, one large run at a time, under the owner's caps on time and memory; never two large datasets in parallel on the Mac. A dataset whose Pyomo run passes 3 minutes is measured on JAX after the handoff (ADR-0014), not on Pyomo. Compare against our own solved `check` period, not the raw data. Exclude cells by their base (data) level only, and count them.
+7. **Measure, no tolerance.** Run every run on every dataset, one large run at a time, under the owner's caps on time and memory; never two large datasets in parallel on the Mac. A dataset whose Pyomo run passes 3 minutes is measured on JAX after the handoff (ADR-0014), not on Pyomo. Compare against our own solved `check` period, not the raw data. Exclude cells by their base (data) level only, and count them. Where cells move by hundreds of percent, also measure the reference against itself: a second GEMPACK program (RunGTAP's exe on the VM) and finer Gragg steps, as scratch runs; their spread is the floor no tolerance can go under (GTAPCOUR: 2.3e-4 points, about 1e-6 of the level).
    ```bash
    uv run python scripts/horridge_simple/measure_gemsim_gap.py --all --only horridge_simple --max-seconds 120 --max-rss-gb 2 --out <scratchpad>/measurement.md
    ```
@@ -76,14 +76,14 @@ References, loaded only when a step points at them:
    ```
    Check: the emulator reproduces GEMSIM to its accuracy (SIMPLE: 2.3e-6 points), our path's TABLO residual falls 4x per halving, the second start lands on the same point, and the report says which side owns each gap with those numbers.
 
-9. **Tolerance, docs, CI.** Hand the step 7 table and the step 8 evidence to the owner, who sets the tolerance; write the evidence next to the number (`parity.TOL_VALUES` is the pattern). Then the parity tests, the CI groups, the codecov component, the docs (guide entry, glossary words), the door (ADR-0012) or a `PENDING` entry, and the spec sync and archive.
+9. **Tolerance, docs, CI.** Hand the step 7 table and the step 8 evidence to the owner, who sets the tolerance; write the evidence next to the number (`parity.TOL_VALUES` is the pattern). The owner may judge percent cells on their level (`1 + x/100`) where 1e-4 points is under the reference's float32 figures (GTAPCOUR's `TOL_REL`), and may hold a cell to its own bound (`CELL_EXCEPTIONS`) until JAX can walk finer steps. Then the parity tests, the CI groups, the codecov component, the docs (guide entry, glossary words), the door (ADR-0012) or a `PENDING` entry, and the spec sync and archive.
    ```bash
    uv run python scripts/dev/plan_test_groups.py --suite python --refresh-files
    git diff .github/test_files_python.txt
    uv run python scripts/dev/codecov_components.py
    uv run python scripts/dev/spec_tools.py check-pr --base origin/main --labels ""
    ```
-   Check: the diff has only `+` lines for your files (restore any `-` line and add yours by hand, sorted), test basenames are unique under `tests/`, `.github/codecov.yml` has the new area, `check-pr` has no failure (commit first: it diffs `base...HEAD`), and the plan fits `max-groups` (`--explain`).
+   Check: the diff has only `+` lines for your files (restore any `-` line and add yours by hand, sorted), test basenames are unique under `tests/`, `.github/codecov.yml` has the new area, `check-pr` has no failure against `origin/main` (commit first: it diffs `base...HEAD`; a worktree may have no local `main`), and the plan fits `max-groups` (`--explain`).
 
 10. **Handoff to `port-to-jax`.** Pass on the template, the runs and closures, the owner's tolerance with its evidence, and the post-steps with no levels row (SIMPLE: the Divisia `xgdp`).
     ```bash
@@ -112,6 +112,11 @@ References, loaded only when a step points at them:
 | CI: `ty` rejects `np.asarray(a).any(axis=1)` indexing | `.any(axis=)` is typed as a union of bool and ndarray | Wrap it: `np.asarray(np.asarray(a).any(axis=1))`. |
 | CI: the planner cannot fit the suite | A large dataset pushed the python groups past `max-groups` | Check with `plan_test_groups.py --explain`; mark the largest runs `slow` or ask the owner to raise `max-groups` in `tests.yml`. |
 | CI: a job dies with `Illegal instruction` inside jax import | A runner CPU lacks an instruction jax's wheel needs; not your change | Confirm the crash is in the import and the same job passes on `main`, then `gh run rerun <run-id> --failed` once; if it repeats on the same test, read the log as a real failure. |
+| End-point cells match GEMSIM but a welfare decomposition or Divisia report is about 1 % off in the large-shock runs (GTAPCOUR: CNTqimisr 20.4757 against 20.7713) | The shock is walked in equal ratios per step; GEMSIM walks equal amounts of the level | Walk `prior + k*Δ` (`gtapcour/steps.py`); the end point does not move, the path sums do. Prove it on the worst run before any other change. |
+| A path-sum cell (qxw, qiw) is past the bound, and falls about 4x when K doubles | Our own step error, not GEMSIM's | Raise K for those runs (`parity.STEPS`); past the 3-minute Pyomo cap, the owner may hold the cell to its own bound on Pyomo and drop it on JAX at finer steps (GTAPCOUR: qiw(sgp,MOR), 1.2e-3 at 8/16, 7e-5 at 16/32). |
+| Cells that move by hundreds of percent fail 1e-4 points while their level gap is about 1e-6 | Two floors on GEMPACK's side: sl4dump.har holds float32 (one unit in the last place is 3e-5 points at 500 %, 2.4e-4 at 3714 %), and GEMPACK's own step error, often ten times larger (GTAPCOUR: 5.4e-3 points at 20-40-60 on a +3714 % cell) | Compare the gap with that unit first: a gap well over it is step error, not float32. Double our K: a gap that falls about 4x is ours (raise K). If it does not move, measure GEMPACK against itself at finer Gragg steps and with a second program (step 7), and give the owner the spread; never loosen the bound yourself. |
+| The family build raises `KeyError: ()` on a closure cell | The Command file names a variable with no index, our variable has a domain (GTAPCOUR: `cgdslack`) | It is the whole variable, as Pyomo's `fix()` on an indexed component: pass it as a whole variable to `build_family`. |
+| CI: every job that installs solvers dies after about 1.5 minutes with `curl: (7) Failed to connect to pages.cs.wisc.edu` | PATH's download host is down; not your change | Check it from the Mac (`curl -sS https://pages.cs.wisc.edu/`); rerun the failed jobs once it answers. |
 | `PyomoTimeCapExceeded: The Pyomo run passed its time cap` | A large dataset on Pyomo (ADR-0014) | Debug on a small dataset; measure the large one on JAX after the handoff (`port-to-jax`). `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` only for an exception the owner approved; never raise `EQUILIBRIA_PYOMO_MAX_MINUTES` to make a run pass. |
 | Checking a one-line fix takes over 10 minutes | The whole `tests/templates/<model>` folder was run, d050 and d100 parity included | Stop it; run the file that failed and the fast files of its group. The full folder runs once, at step 10. |
 | A test number typed from memory is wrong (GDP 474 vs 454) | A hand value is a hypothesis | Compute it once from the HAR, then type it into the test. |
