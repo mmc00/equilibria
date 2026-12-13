@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Literal
 
 from equilibria.babel.gempack.cmf import Cell, Shocks, read_cmf, tablo_domains
-from equilibria.sources import iter_sources, reference
+from equilibria.sources import SourceRecord, iter_sources, reference
 from equilibria.templates.gtapcour.data import BUNDLED_DIR, GtapcourData, load_gtapcour
 
 Closure = Literal["enfenr", "enfetr", "enuntr", "nefenr", "nefetr", "neuntr"]
@@ -157,9 +157,16 @@ def _main_tool(dataset: str) -> str:
     return "gemsim" if "gemsim" in tools else "gempack"
 
 
+def _period2(record: SourceRecord) -> bool:
+    """True for a run solved on another run's updated data (period 2 of a chain,
+    data/gtapcour_periods/tools/record_vm.py records it with a ``period1`` input)."""
+    return "period1" in (record.raw.get("generated_from") or {})
+
+
 def experiments(dataset: str) -> list[str]:
-    """The experiments recorded for ``dataset`` with GEMSIM, or with gtapcour.exe
-    at 20-40-60 when it has no GEMSIM runs, sorted."""
+    """The single-shock experiments recorded for ``dataset`` with GEMSIM, or with
+    gtapcour.exe at 20-40-60 when it has no GEMSIM runs, sorted; period 2 of a
+    chain is not one of them."""
     tool = _main_tool(dataset)
     return sorted(
         {
@@ -169,6 +176,7 @@ def experiments(dataset: str) -> list[str]:
             and r.dataset == dataset
             and r.tool == tool
             and (tool == "gemsim" or r.variant.get("steps") == VM_STEPS)
+            and not _period2(r)
         }
     )
 
