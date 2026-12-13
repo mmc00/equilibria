@@ -349,8 +349,8 @@ class Gtap6(ModelTemplate):
                       income="YP", population="POP", term="CDET", scale="CDES",
                       utility="UP", money_metric="CDEMM", share="CONSHR", **kw),
             *(b(**own) for b in (Shifters, FirmLinks, TaxWedges, BilateralPrices,
-                                 TradeMargins, GoodsMarkets, RegionalHousehold,
-                                 GlobalBank)),
+                                 TradeMargins, GoodsMarkets, RegionalHousehold)),
+            GlobalBank(rordelta=int(cal.raw["rordelta"]), **own),
             DivisiaRows(mode=self.divisia, **own),
         )  # fmt: skip
         by_name = {blk.name: blk for blk in overwrite}

@@ -1,0 +1,24 @@
+kind: data
+model: gtapcour
+dataset: gtapcour_10x10
+source: 'RunGTAP 3.75 version TP07 (rungtap_v375_202205.zip): 10 commodities and 10
+  regions, GTAP Technical Paper 7 (Francois, McDonald and Nordstrom); PFD, TXL, CLG,
+  I_S, TRE, M_E and OMF are the oligopoly sectors. GTAPCOUR''s three Cournot headers
+  added by build_data.py (maintainer, 2026-12-11): OLIG in default.prm, CVR and SCAL
+  in basedata.har copied from analogue cells of gtapcour_28x3 (test values, not estimates);
+  ESBD set to ESBM as IRTSPROF has it; the creation headers (XX*) dropped; every other
+  header unchanged, sets.har and baserate.har copied'
+license: not stated by the source; to confirm
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+outputs:
+  basedata.har: c6a9e086706f7f74df349934c2ef890bc8ced0ea6a297643d46b6e2083f4bc59
+  baserate.har: c59e248745bdbec73e8e71c146eb6a3043c5c1004c7c71266ed4d7e26698eb93
+  default.prm: ef6c0cb001e43e1fdddd532109e6b342b952151881c491eb5ece05b9896b684a
+  sets.har: 9263fb68b47610bdb6275e5a3682ab9bc26691f6e28d1ee658b106b3d54c7312
+status: verified
+notes: Built by data/gtapcour_datasets/tools/build_data.py --rungtap-zip <zip> --only
+  gtapcour_10x10

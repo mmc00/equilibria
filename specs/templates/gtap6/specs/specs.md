@@ -1,6 +1,6 @@
 # templates/gtap6 specification
 
-Last synced: 2026-12-03
+Last synced: 2026-12-12
 
 ## Purpose
 
@@ -31,6 +31,15 @@ The template must fix exactly the levels counterparts of the exogenous cells of
 a run's `run.cmf` (the std list of `init.cmf`), apply its `swap` lines (unemp:
 `pfactreal("UnSkLab","EU_28") = qo("UnSkLab","EU_28")`), reject any other
 closure, and the system must be square in both closures with no Walras slack.
+
+### Requirement: RORDELTA from the data
+Source: change gtap6-rordelta-zero, MAR-290
+
+The template must build RORGLOBAL and GLOBALINV in the form the dataset's RDLT
+selects: with RDLT = 1 each region's expected rate of return follows the
+global one; with RDLT = 0 each region's net investment `QCGDS - delta KB`
+keeps its share of global net investment, and `rorg` is reported as the
+NETINV-weighted Divisia of `rore`. Any other RDLT must raise.
 
 ### Requirement: Divisia rows walked along the shock
 Source: change gtap6-levels-template, ADR-0006, ADR-0008

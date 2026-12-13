@@ -341,6 +341,8 @@ def results(states: Sequence[State], cal: Any) -> Result:
     keep("pfactor", tq(lambda s: _share(s.vom[:ne], s.vom[:ne].sum(axis=0)),
                        lambda s: s.pm[:ne], 0))  # fmt: skip
     keep("pcgdswld", tq(lambda s: s.netinv / s.globinv, lambda s: s.pcgds, 0))
+    if cal.raw["rordelta"] == 0:  # GLOBALINV: rorg is the NETINV-weighted rore
+        div("rorg", tq(lambda s: s.netinv / s.globinv, lambda s: s.rore, 0))
 
     def g_cgds(sa: State, sb: State) -> Arr:
         f = lambda s: (s.reginv / s.globinv, s.vdep / s.globinv)  # noqa: E731
