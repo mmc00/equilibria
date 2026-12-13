@@ -1,6 +1,6 @@
 # templates/gtap6 specification
 
-Last synced: 2026-12-12
+Last synced: 2026-12-13
 
 ## Purpose
 
@@ -76,3 +76,13 @@ the template's GEMSIM bounds and match the Pyomo route within 1e-9 of
 `|JAX - Pyomo| / max(|Pyomo|, 1)` in every cell of every period. Every
 recorded GEMSIM run of `gtap6_20x41` must pass the GEMSIM bounds on the family
 backend (local, `slow`). Pyomo must stay the default backend.
+
+### Requirement: The updated database of a run
+Source: change gtap6-updated-database, MAR-290
+
+`gtap6.updated.write_updated_database` must write a database folder that
+`load_gtap6` reads: the source folder's other files copied, and its
+`basedata.har` with the given headers replaced (reshaped to the stored
+header) and every other header copied; a value that names no header, or has
+another number of cells, must raise. The 24 value headers read off a solved
+state must be the ones the parity compares against GEMPACK's `updated.har`.

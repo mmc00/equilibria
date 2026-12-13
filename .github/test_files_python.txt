@@ -185,6 +185,7 @@ tests/family/test_gtapcour_datasets_parity.py
 tests/family/test_gtapcour_family.py
 tests/family/test_gtapcour_gempack_parity.py
 tests/family/test_gtapcour_hermite.py
+tests/family/test_gtapcour_periods_parity.py
 tests/family/test_headers_cache.py
 tests/family/test_hybrid_nlp.py
 tests/family/test_ifsub_closure_vectorized.py
@@ -441,6 +442,7 @@ tests/templates/gtap6/test_gtap6_parity.py
 tests/templates/gtap6/test_gtap6_parity_harness.py
 tests/templates/gtap6/test_gtap6_solver.py
 tests/templates/gtap6/test_gtap6_template.py
+tests/templates/gtap6/test_gtap6_updated.py
 tests/templates/gtap_julia/test_calibration.py
 tests/templates/gtap_julia/test_data_mapping.py
 tests/templates/gtap_julia/test_functions.py

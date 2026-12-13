@@ -15,8 +15,12 @@ as RunGTAP does when a run reads another run's updated data.
   1's `updated.har`, at Gragg 20-40-60.
 - The tools that write and record period 2 live in a new folder,
   `data/gtapcour_periods/`, so that no existing record goes stale.
-- The template runs period 2 from period 1's updated data and matches both
-  chains at the parity tolerance of `gtapcour_28x3`.
+- `gtapcour.periods` writes the database a run left (gtap6's updated value
+  headers, change gtap6-updated-database, plus `CVR` and `SCAL`) and runs
+  period 2 on it, calibrated again as GEMPACK does; both chains match at the
+  parity tolerance of `gtapcour_28x3`.
+- `cmf.experiments` lists single-shock runs only: period 2 of a chain is not
+  one.
 
 ## Issues
 
@@ -24,5 +28,6 @@ MAR-290 (part 4).
 
 ## Impact (areas, ADRs)
 
-`templates/gtapcour`. Relies on ADR-0006 (blocks do not know periods),
-ADR-0008, ADR-0010, ADR-0011. Creates no ADR.
+`templates/gtapcour`, `templates/gtap6` (change gtap6-updated-database).
+Relies on ADR-0006 (blocks do not know periods), ADR-0008, ADR-0010,
+ADR-0011. Creates no ADR.
