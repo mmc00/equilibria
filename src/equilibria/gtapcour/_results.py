@@ -46,7 +46,8 @@ def _gtapcour() -> PathModel:
 
 def results(ex: Any, *, richardson: bool = True) -> GtapcourResults:
     """The results of the solved GTAPCOUR exercise ``ex`` (see the module
-    docstring). Raises ``RuntimeError`` before ``ex.run()``. The large FTA
+    docstring). Raises ``RuntimeError`` before ``ex.run()`` or when a period did
+    not solve (``Exercise.require_solved``). The large FTA
     shocks need more steps for the same precision: the parity tests walk
     them in 8/16 steps on Pyomo (``gtapcour_path(steps=8)``) and as a Hermite
     path of 8 nodes on JAX (``replicate``)."""

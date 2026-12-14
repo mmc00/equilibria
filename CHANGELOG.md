@@ -9,6 +9,12 @@ commit log.
 
 ## [Unreleased]
 
+### Changed
+- `results()` of every door (`gtap`, `gtap6`, `gtapcour`, `manage`) raises when a
+  period the run solved did not reach `"optimal"`, naming each one and its code
+  (`Exercise.require_solved`). Before, `gtap` only logged a WARNING and the other
+  doors did not look: without PATH the Pyomo route returned 0 % everywhere (MAR-341).
+
 ### Fixed
 - `equilibria doctor` factorizes a 200x200 matrix with MUMPS in a child process
   instead of only importing pymumps: on Windows, without the conda environment's
