@@ -58,6 +58,20 @@ bound.
 A percent cell is judged as a level: within 1e-05 of `1 + x/100`, or within 0.0001 points below -90 %.
 <!-- matrix:end -->
 
+## Consecutive periods
+
+Two shocks one after the other (MAR-290 part 4). Period 1 writes the database
+it leaves: the updated values, plus `CVR` and `SCAL`. Period 2 runs on that
+database, calibrated again, as RunGTAP does when a run reads another run's
+`updated.har` ({py:func}`equilibria.templates.gtapcour.periods.chain_run`).
+GEMPACK's side is gtapcour.exe at 20-40-60, with its period 2 solved on its own
+period-1 data (`data/gtapcour_periods/`). The row compares period 2 cell by
+cell, at the same bounds as the table above. The chain: the EU removes its
+tariffs on six CHN goods (`ft`), then productivity in CHN rises 2 % (`prod`).
+
+<!-- chains:begin -->
+<!-- chains:end -->
+
 ## Documented choices
 
 - **The five FTA runs compare with RunGTAP's own program at Gragg 40-80-120**:
