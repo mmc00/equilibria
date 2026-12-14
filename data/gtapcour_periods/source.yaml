@@ -1,0 +1,18 @@
+kind: model
+model: gtapcour_periods
+source: 'Tools of this repo (MAR-290 part 4) that record period 2 of two GTAPCOUR
+  chains on gtapcour_10x10 (TP07): the productivity shock (aoall(NOLI_SECT,"CHN")
+  +2 %) in the enfenr and nefenr closures, solved on the updated.har of the FTA run
+  already recorded in the same closure. make_cmf.py writes cmf/gtapcour_10x10/ft<closure>_prod.cmf
+  from gtapcour_datasets'' productivity .cmf with only its header comment and its
+  gtapdata file changed; record_vm.py solves each with RunGTAP''s gtapcour.exe on
+  the Windows VM through gtapcour_rungtap''s rungtap_vm_job.py and records it under
+  write_source as tool gempack in data/gtapcour/gtapcour_10x10/gempack_ft<closure>_prod/.
+  Kept apart from gtapcour_datasets so that its records stay fresh.'
+outputs:
+  cmf/gtapcour_10x10/ftenfenr_prod.cmf: 8eeebb9e261d38f541df965d323b1382b33d4b24fb463a9fd1d5816ba69c43df
+  cmf/gtapcour_10x10/ftnefenr_prod.cmf: 13c775460063f2874c0bd910a5e05fb6a2a2ff479f7383fe93bfd5fd40a1ca42
+  tools/make_cmf.py: d55397373f3d4ef7e9d375822f774ac614f7fa9e1fa550f6653725f5ade0fec4
+  tools/record_vm.py: 893dcf1514791aef46bf2229da20d5bd065cd2c68564ce860acbe15b45243964
+status: verified
+notes: ''

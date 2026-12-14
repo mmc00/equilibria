@@ -28,6 +28,8 @@ from equilibria.templates.gtap6.calibration import SCALE
 from equilibria.templates.gtap6.cmf import gemsim_run
 from equilibria.templates.gtap6.data import Gtap6Data
 from equilibria.templates.gtap6.reports import Result, State, percent
+from equilibria.templates.gtap6.updated import STATE_OF as _STATE_OF
+from equilibria.templates.gtap6.updated import VALUE_HEADERS
 
 # TABLO variables not compared yet, with why
 PENDING: dict[str, str] = {}
@@ -292,23 +294,6 @@ def compare_run(ours: Result, d: Gtap6Data, dataset: str, experiment: str,
     if values is not None:
         _compare_values(values, d, dataset, experiment, gaps)
     return gaps
-
-
-VALUE_HEADERS: tuple[str, ...] = (
-    "SAVE", "VDGA", "VDGM", "VIGA", "VIGM", "VDPA", "VDPM", "VIPA", "VIPM", "EVOA",
-    "EVFA", "VDFA", "VIFA", "VFM", "VIFM", "VDFM", "VDEP", "VIMS", "VIWS", "VXWD",
-    "VXMD", "VST", "VKB", "VTWR",
-)  # fmt: skip
-_STATE_OF: dict[str, Callable[[State], np.ndarray]] = {
-    "SAVE": lambda s: s.save, "VDGA": lambda s: s.vdga, "VDGM": lambda s: s.vdgm,
-    "VIGA": lambda s: s.viga, "VIGM": lambda s: s.vigm, "VDPA": lambda s: s.vdpa,
-    "VDPM": lambda s: s.vdpm, "VIPA": lambda s: s.vipa, "VIPM": lambda s: s.vipm,
-    "EVOA": lambda s: s.evoa, "EVFA": lambda s: s.evfa, "VDFA": lambda s: s.vdfa,
-    "VIFA": lambda s: s.vifa, "VFM": lambda s: s.vfm, "VIFM": lambda s: s.vifm,
-    "VDFM": lambda s: s.vdfm, "VDEP": lambda s: s.vdep, "VIMS": lambda s: s.vims,
-    "VIWS": lambda s: s.viws, "VXWD": lambda s: s.vxwd, "VXMD": lambda s: s.vxmd,
-    "VST": lambda s: s.vst, "VKB": lambda s: s.vkb, "VTWR": lambda s: s.vtmfsd,
-}  # fmt: skip
 
 
 def value_growth(s0: State, sk: State) -> dict[str, np.ndarray]:
