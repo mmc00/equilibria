@@ -32,12 +32,32 @@ runs:
     # Mac, and a run matches a photo at 1e-9 only with the same linear solver
     # (specs/2026-11-14-jax-tests-fotos-pyomo-design.md). Fails hard: without it
     # the photo comparisons would fail anyway (test_ci_env.py says why).
+    # The .deb files of both apt installs below (MUMPS pulls OpenMPI, ScaLAPACK
+    # and ROCm, ~55 MB) are cached per Ubuntu release: without the cache every
+    # group downloads them from the Azure mirror, which at times serves 48 kB/s
+    # (19 minutes in one group of run 49320439611, and 21-31 min runs on
+    # 2026-12-13/14 against 10-13 min when it is fast; MAR-325). apt still
+    # resolves against the mirror (apt-get update) but downloads nothing that
+    # is in the cache. Bump the key's version to refresh it.
+    - name: Ubuntu release
+      id: ubuntu
+      shell: bash
+      run: echo "release=$(lsb_release -rs)" >> "$GITHUB_OUTPUT"
+
+    - name: Apt package cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.apt-archives
+        key: apt-debs-${{ steps.ubuntu.outputs.release }}-mumps-ipopt-v1
+
     - name: Install MUMPS (pymumps)
       shell: bash
       run: |
         set -euo pipefail
+        mkdir -p "$HOME/.apt-archives/partial"
         sudo apt-get update -qq
-        sudo apt-get install -y --no-install-recommends libmumps-seq-dev
+        sudo apt-get install -y --no-install-recommends \
+          -o Dir::Cache::Archives="$HOME/.apt-archives" libmumps-seq-dev
         py="$(uv run python -c 'import sys; print(sys.executable)')"
         # PyMUMPS 0.3.2 builds from source with Cython, setuptools and the venv's numpy
         uv pip install --python "$py" cython setuptools
@@ -85,7 +105,11 @@ runs:
         ipopt_pkg=coinor-libipopt3
         apt-cache show "$ipopt_pkg" >/dev/null 2>&1 || ipopt_pkg=coinor-libipopt1v5
         sudo apt-get install -y --no-install-recommends \
+          -o Dir::Cache::Archives="$HOME/.apt-archives" \
           "$ipopt_pkg" liblapack3 libblas3 libgfortran5 libgomp1
+        # actions/cache saves the archives as the runner user
+        sudo rm -rf "$HOME/.apt-archives/partial" "$HOME/.apt-archives/lock"
+        sudo chown -R "$(id -u):$(id -g)" "$HOME/.apt-archives"
         pip install --quiet idaes-pse
         idaes get-extensions --distro ubuntu2204
         echo "$HOME/.idaes/bin" >> "$GITHUB_PATH"
