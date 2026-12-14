@@ -9,6 +9,12 @@ commit log.
 
 ## [Unreleased]
 
+### Changed
+- The JAX (family) backend needs no environment variables: `backend="family"` is
+  enough. `EQUILIBRIA_GTAP_SOLVER` and `EQUILIBRIA_GTAP_SOLVE_NLP` are no longer
+  required (a different value is still refused), and Newton factorizes with MUMPS
+  when pymumps is installed, SuperLU with a warning when not (MAR-341).
+
 ## [0.7.0] — 2026-12-08
 
 New models, a front door for each, and a JAX backend that runs them without a Pyomo
