@@ -58,6 +58,24 @@ bound.
 A percent cell is judged as a level: within 1e-05 of `1 + x/100`, or within 0.0001 points below -90 %.
 <!-- matrix:end -->
 
+## Consecutive periods
+
+Two shocks one after the other (MAR-290 part 4). Period 1 writes the database
+it leaves: the updated values, plus `CVR` and `SCAL`. Period 2 runs on that
+database, calibrated again, as RunGTAP does when a run reads another run's
+`updated.har` (`gtapcour.periods.chain_run`).
+GEMPACK's side is gtapcour.exe at 20-40-60, with its period 2 solved on its own
+period-1 data (`data/gtapcour_periods/`). Each row compares period 2 cell by
+cell, at the same bounds as the table above. The chain: the EU removes its
+tariffs on six CHN goods (`ft`), then productivity in CHN rises 2 % (`prod`).
+
+<!-- chains:begin -->
+| Dataset | Shocks (period 1 → 2) | Closure | Hermite nodes | Worst percent cell of period 2 (points) | Worst updated value of period 2 (relative, bound 1e-05) | Status | Minutes (both periods) |
+|---|---|---|---|---|---|---|---|
+| `gtapcour_10x10` | ft → prod | enfenr | 8 | 3.5e-06 `viwcif(AGR,CHN)` | 2.7e-06 `VXMD(4, 2, 6)` | within | 0.33 |
+| `gtapcour_10x10` | ft → prod | nefenr | 8 | 8.0e-06 `qfm(AGR,CGDS,CHN)` | 3.0e-06 `VXMD(4, 2, 6)` | within | 0.17 |
+<!-- chains:end -->
+
 ## Documented choices
 
 - **The five FTA runs compare with RunGTAP's own program at Gragg 40-80-120**:
@@ -70,3 +88,5 @@ A percent cell is judged as a level: within 1e-05 of `1 + x/100`, or within 0.00
 The tests that enforce this table: `tests/templates/gtapcour/test_gtapcour_parity.py`
 and `tests/family/test_gtapcour_gempack_parity.py` (three runs in CI, the rest
 marked `slow`).
+The chains are enforced by `tests/family/test_gtapcour_periods_parity.py`
+(enfenr in CI, nefenr marked `slow`).
