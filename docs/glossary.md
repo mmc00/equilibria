@@ -148,6 +148,17 @@ _Avoid_: step, stage
 The period that holds the calibrated benchmark levels.
 _Avoid_: benchmark period, t0
 
+**Updated database**:
+The database at the end of a run (GEMPACK's `updated.har`): the value headers
+at the solution, plus any parameter the model updates with the data (GTAPCOUR's
+`CVR` and `SCAL`). A chain reads it as its next base.
+_Avoid_: post-shock SAM, new benchmark
+
+**Chain**:
+Consecutive shocks, each run on the updated database the one before it left
+and calibrated again on it, as RunGTAP chains runs (`gtapcour.periods`).
+_Avoid_: multi-shock run, recursive dynamics
+
 **Check**:
 The period between base and shock, solved with the standard closure; the shock
 is measured from it. It usually replicates the benchmark, but need not (a
