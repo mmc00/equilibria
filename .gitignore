@@ -395,6 +395,8 @@ data/gtap*/*/metadata.har
 data/gtap*/*/CMFSTART
 data/gtap*/*.agg
 data/gtap*/*/*.agg
+# except the GTAP 10A mappings the datasets are made from (MAR-326)
+!data/gtap10/*.agg
 
 # Herramientas personales montadas por stow (dev-tools): viven fuera del repo,
 # asi que versionarlas dejaba symlinks rotos para quien clonara.

@@ -1,0 +1,358 @@
+! This file was created by program GtapAgg.
+! If you edit it directly, please observe the following rules:
+!   The file has 6 sections:
+!     A section marker is a line that starts with "=".
+!     Each section begins AND ends with its own section markers.
+!     Hence the file must contain 12 section marker lines.
+!     Blank lines are ignored.
+!     Lines starting with "!" are ignored.
+!
+!   Below, "sector" refers to "tradeable commodity"
+!      and "factor" refers to "endowment commodity".
+!
+!   Section 1 lists new (aggregated) sectors.
+!   Each line consists of:
+!             (a) name of new sector (max 12 letters)
+!             (b) an ampersand "&"
+! optionally, (c) description of new sector (max 30 letters)
+!   You may have to add or delete lines in Section 1
+!
+!   Section 2 lists original (disaggregated) sectors.
+!   Each line consists of:
+!             (a) name of old sector (max 12 letters)
+! optionally, (b) space or comma followed by description of new
+!                     sector (max 30 letters)
+!             (c) an ampersand "&"
+!             (d) matching new sector (must be one of the short
+!                     names mentioned in Section 1
+!   You are not expected to add or delete lines in Section 2,
+!        or to alter the stuff BEFORE the "&" on each line
+!
+! Sections 3 and 4 specify the regional aggregation.
+! They follow the same pattern as Sections 1 and 2.
+!
+! Sections 5 and 6 specify the factor (endowment) aggregation.
+! They follow a similar pattern to Sections 1 and 2.
+! However see notes preceding Section 5.
+!
+!
+! Section 1
+! One line for each new sector
+= = = = = =
+Rice         & Rice
+Restofagri   & Restofagri
+VegFruits    & VegFruits
+CropsNe      & CropsNe
+Milk         & Milk
+ForestryW    & ForestryW
+Fishing      & Fishing
+Otherm       & Otherm
+MeatProd     & MeatProd
+VegOilFat    & VegOilFat
+Sugar        & Sugar
+FoodProd     & FoodProd
+BevTobacco   & BevTobacco
+Textiles     & Textiles
+PaperProd    & PaperProd
+Chem         & Chem
+Mmetales     & Mmetales
+Compu        & Compu
+ElMaEq       & ElMaEq
+Services     & Services
+= = = = = =
+!
+! Section 2
+! One line for each old sector
+! Old sector at left, corresponding new sector on right
+= = = = = =
+pdr            Paddy rice & Rice
+wht            Wheat & Restofagri
+gro            Cereal grains nec & Restofagri
+v_f            Vegetables, fruit, nuts & VegFruits
+osd            Oil seeds & Restofagri
+c_b            Sugar cane, sugar beet & Restofagri
+pfb            Plant-based fibers & Restofagri
+ocr            Crops nec & CropsNe
+ctl            Bovine cattle, sheep and goats, horses & Restofagri
+oap            Animal products nec & Restofagri
+rmk            Raw milk & Milk
+wol            Wool, silk-worm cocoons & Restofagri
+frs            Forestry & ForestryW
+fsh            Fishing & Fishing
+coa            Coal & Otherm
+oil            Oil & Otherm
+gas            Gas & Otherm
+oxt            Minerals nec & Otherm
+cmt            Bovine meat products & MeatProd
+omt            Meat products nec & MeatProd
+vol            Vegetable oils and fats & VegOilFat
+mil            Dairy products & FoodProd
+pcr            Processed rice & Rice
+sgr            Sugar & Sugar
+ofd            Food products nec & FoodProd
+b_t            Beverages and tobacco products & BevTobacco
+tex            Textiles & Textiles
+wap            Wearing apparel & Textiles
+lea            Leather products & Textiles
+lum            Wood products & PaperProd
+ppp            Paper products, publishing & PaperProd
+p_c            Petroleum, coal products & Chem
+chm            Chemical products & Chem
+bph            Basic pharmaceutical products & Chem
+rpp            Rubber and plastic products & Chem
+nmm            Mineral products nec & Chem
+i_s            Ferrous metals & Mmetales
+nfm            Metals nec & Mmetales
+fmp            Metal products & Mmetales
+ele            Computer, electronic and optical products & Compu
+eeq            Electrical equipment & ElMaEq
+ome            Machinery and equipment nec & ElMaEq
+mvh            Motor vehicles and parts & ElMaEq
+otn            Transport equipment nec & ElMaEq
+omf            Manufactures nec & ElMaEq
+ely            Electricity & Services
+gdt            Gas manufacture, distribution & Services
+wtr            Water & Services
+cns            Construction & Services
+trd            Trade & Services
+afs            Accommodation, Food and service activities & Services
+otp            Transport nec & Services
+wtp            Water transport & Services
+atp            Air transport & Services
+whs            Warehousing and support activities & Services
+cmn            Communication & Services
+ofi            Financial services nec & Services
+ins            Insurance & Services
+rsa            Real estate activities & Services
+obs            Business services nec & Services
+ros            Recreational and other services & Services
+osg            Public Administration and defense & Services
+edu            Education & Services
+hht            Human health and social work activities & Services
+dwe            Dwellings & Services
+= = = = = =
+!
+! Section 3
+! One line for each new region
+= = = = = =
+USA          & USA
+CAN          & CAN
+MEX          & MEX
+EU_28        & EU_28
+GBR          & GBR
+CHE          & CHE
+RUS          & RUS
+TUR          & TUR
+CHN          & CHN
+JPN          & JPN
+KOR          & KOR
+IND          & IND
+IDN          & IDN
+THA          & THA
+VNM          & VNM
+AUS          & AUS
+NZL          & NZL
+ARG          & ARG
+BRA          & BRA
+CHL          & CHL
+COL          & COL
+PER          & PER
+URY          & URY
+PRY          & PRY
+SEAsia       & SEAsia
+EastAsia     & EastAsia
+SouthAsia    & SouthAsia
+CentralAmer  & CentralAmer
+Caribbean    & Caribbean
+SAU          & SAU
+ARE          & ARE
+ISR          & ISR
+EGY          & EGY
+MENA         & MENA
+ZAF          & ZAF
+NGA          & NGA
+SSA          & SSA
+EFTA         & EFTA
+EasternEur   & EasternEur
+CentralAsia  & CentralAsia
+ROW          & ROW
+= = = = = =
+!
+! Section 4
+! One line for each old region
+! Old region at left, corresponding new region on right
+= = = = = =
+aus            Australia & AUS
+nzl            New Zealand & NZL
+xoc            Rest of Oceania & ROW
+chn            China & CHN
+hkg            Hong Kong & EastAsia
+jpn            Japan & JPN
+kor            Korea & KOR
+mng            Mongolia & EastAsia
+twn            Taiwan & EastAsia
+xea            Rest of East Asia & EastAsia
+brn            Brunei Darussalam & SEAsia
+khm            Cambodia & SEAsia
+idn            Indonesia & IDN
+lao            Lao People's Democratic Republic & SEAsia
+mys            Malaysia & SEAsia
+phl            Philippines & SEAsia
+sgp            Singapore & SEAsia
+tha            Thailand & THA
+vnm            Viet Nam & VNM
+xse            Rest of Southeast Asia & SEAsia
+bgd            Bangladesh & SouthAsia
+ind            India & IND
+npl            Nepal & SouthAsia
+pak            Pakistan & SouthAsia
+lka            Sri Lanka & SouthAsia
+xsa            Rest of South Asia & SouthAsia
+can            Canada & CAN
+usa            United States of America & USA
+mex            Mexico & MEX
+xna            Rest of North America & ROW
+arg            Argentina & ARG
+bol            Bolivia & ROW
+bra            Brazil & BRA
+chl            Chile & CHL
+col            Colombia & COL
+ecu            Ecuador & ROW
+pry            Paraguay & PRY
+per            Peru & PER
+ury            Uruguay & URY
+ven            Venezuela & ROW
+xsm            Rest of South America & ROW
+cri            Costa Rica & CentralAmer
+gtm            Guatemala & CentralAmer
+hnd            Honduras & CentralAmer
+nic            Nicaragua & CentralAmer
+pan            Panama & CentralAmer
+slv            El Salvador & CentralAmer
+xca            Rest of Central America & CentralAmer
+dom            Dominican Republic & Caribbean
+jam            Jamaica & Caribbean
+pri            Puerto Rico & Caribbean
+tto            Trinidad and Tobago & Caribbean
+xcb            Caribbean & Caribbean
+aut            Austria & EU_28
+bel            Belgium & EU_28
+bgr            Bulgaria & EU_28
+hrv            Croatia & EU_28
+cyp            Cyprus & EU_28
+cze            Czech Republic & EU_28
+dnk            Denmark & EU_28
+est            Estonia & EU_28
+fin            Finland & EU_28
+fra            France & EU_28
+deu            Germany & EU_28
+grc            Greece & EU_28
+hun            Hungary & EU_28
+irl            Ireland & EU_28
+ita            Italy & EU_28
+lva            Latvia & EU_28
+ltu            Lithuania & EU_28
+lux            Luxembourg & EU_28
+mlt            Malta & EU_28
+nld            Netherlands & EU_28
+pol            Poland & EU_28
+prt            Portugal & EU_28
+rou            Romania & EU_28
+svk            Slovakia & EU_28
+svn            Slovenia & EU_28
+esp            Spain & EU_28
+swe            Sweden & EU_28
+gbr            United Kingdom & GBR
+che            Switzerland & CHE
+nor            Norway & EFTA
+xef            Rest of EFTA & EFTA
+alb            Albania & EasternEur
+blr            Belarus & EasternEur
+rus            Russian Federation & RUS
+ukr            Ukraine & EasternEur
+xee            Rest of Eastern Europe & EasternEur
+xer            Rest of Europe & EasternEur
+kaz            Kazakhstan & CentralAsia
+kgz            Kyrgyzstan & CentralAsia
+tjk            Tajikistan & CentralAsia
+xsu            Rest of Former Soviet Union & CentralAsia
+arm            Armenia & CentralAsia
+aze            Azerbaijan & CentralAsia
+geo            Georgia & CentralAsia
+bhr            Bahrain & MENA
+irn            Iran Islamic Republic of & MENA
+isr            Israel & ISR
+jor            Jordan & MENA
+kwt            Kuwait & MENA
+omn            Oman & MENA
+qat            Qatar & MENA
+sau            Saudi Arabia & SAU
+tur            Turkey & TUR
+are            United Arab Emirates & ARE
+xws            Rest of Western Asia & MENA
+egy            Egypt & EGY
+mar            Morocco & MENA
+tun            Tunisia & MENA
+xnf            Rest of North Africa & MENA
+ben            Benin & SSA
+bfa            Burkina Faso & SSA
+cmr            Cameroon & SSA
+civ            Cote d'Ivoire & SSA
+gha            Ghana & SSA
+gin            Guinea & SSA
+nga            Nigeria & NGA
+sen            Senegal & SSA
+tgo            Togo & SSA
+xwf            Rest of Western Africa & SSA
+xcf            Central Africa & SSA
+xac            South Central Africa & SSA
+eth            Ethiopia & SSA
+ken            Kenya & SSA
+mdg            Madagascar & SSA
+mwi            Malawi & SSA
+mus            Mauritius & SSA
+moz            Mozambique & SSA
+rwa            Rwanda & SSA
+tza            Tanzania & SSA
+uga            Uganda & SSA
+zmb            Zambia & SSA
+zwe            Zimbabwe & SSA
+xec            Rest of Eastern Africa & SSA
+bwa            Botswana & SSA
+nam            Namibia & SSA
+zaf            South Africa & ZAF
+xsc            Rest of South African Customs Union & SSA
+xtw            Rest of the World & ROW
+= = = = = =
+!
+! Section 5
+! One line for each new factor
+! Four fields separated by three ampersands (&)
+! (a) name of new factor (max 12 letters)
+! (b) an ampersand "&"
+! (c) either "sluggish" or "mobile"
+! (d) an ampersand "&"
+! (e) for sluggish ETRAE number <0, for mobile "---"
+! (f) an ampersand "&"
+! optionally, (g) description of new factor (max 30 letters)
+= = = = = =
+Land         & sluggish &-1.000000 & 
+UnSkLab      &   mobile &     --- & 
+SkLab        &   mobile &     --- & 
+Capital      &   mobile &     --- & 
+NatRes       & sluggish &-0.001000 & 
+= = = = = =
+!
+! Section 6
+! One line for each old factor
+! Old factor at left, corresponding new factor on right
+= = = = = =
+Land           Land & Land
+tech_aspros    Technicians/AssocProfessional & SkLab
+clerks         Clerks & UnSkLab
+service_shop   Service/Shop workers & UnSkLab
+off_mgr_pros   Officials and Managers & SkLab
+ag_othlowsk    Agricultural and Unskilled & UnSkLab
+Capital        Capital & Capital
+NatlRes        Natural Resources & NatRes
+= = = = = =

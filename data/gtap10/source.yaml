@@ -1,0 +1,24 @@
+kind: model
+model: gtap10
+source: 'equilibria''s GTAP 10A aggregation (MAR-326): the six GTAPAgg2 mappings gtap10_<size>.agg
+  (written by tools/make_agg.py from the 2014 default.agg of GTAP10A_GTAP_AY.pkg),
+  tools/make_maphar.py (their maphar.dat for runagg.bat), tools/runagg_vm_job.py (runagg.bat
+  2014 AUTO on the Windows VM, no GUI) and tools/build_bases.py (the gtap6_<size>
+  and gtap7_<size> bases from its output). Database: Aguiar, A., Chepeliev, M., Corong,
+  E., McDougall, R. and van der Mensbrugghe, D. (2019), The GTAP Data Base: Version
+  10, Journal of Global Economic Analysis 4(1), 1-27. GTAP10A_GTAP_AY.pkg sha256 fb6280946003e3e7dbc2842a5772eb133c5026455ed19e69eea3f801ff4b5f0f;
+  GTAPAgg2 (gtapagg2s.zip) sha256 ab2162fa1888593840e4225c373c1c54496c62bf94d56662c81db1a29ff4ea67,
+  with the GTAPAgg v10 public licence. Neither is redistributed here.'
+outputs:
+  gtap10_10x7.agg: 2d80a94e83431107a0dba1324b5f4d2922971c4649a79f70c25e58b68f920041
+  gtap10_15x10.agg: 99299bb6b6f4fde5164ca36b28c421d3f053acb2512c9ee0963b033d5a9f8b06
+  gtap10_20x41.agg: 394bfa3af3973e0daf76444d14439e6f62a8cf8214427434e09e292bc0f2fcc4
+  gtap10_3x3.agg: 0c20f41d55af8de29804db3d1cf40b131ac897c3264ece09180ce951d97334f8
+  gtap10_3x4.agg: 1bbdd07fa1d80986b2e53ef9845fb5f7aa7281da11b15d07ad574aab12dcff5c
+  gtap10_5x5.agg: 70b8701a8748984820cacf61a7e36b4d2a4a00be91ee195096b3a795ebbdedbb
+  tools/build_bases.py: 7e34540221f58e14253a64917cb10ed151eda6589c20573549f975cebd9f7aff
+  tools/make_agg.py: fb3b7f61baf428f2bedb63af19472b57c4bd365ef6aef431715f9cc2aea04a09
+  tools/make_maphar.py: 8371b88258adc8f48a5e9fec9aaec62424eee3dcf96309919b1d12876f700f81
+  tools/runagg_vm_job.py: ffc6b01f77ce3c53e1bf555ac2ab1345566d300ce882fb0f51d9c2c437a966e5
+status: verified
+notes: ''
