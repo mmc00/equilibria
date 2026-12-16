@@ -1,0 +1,12 @@
+kind: model
+model: gtap7_rungtap
+source: 'Tools of this repo (MAR-326) that record GTAP 7 (data/gtap7/gempack_rungtap375''s
+  gtapv7.tab) with RunGTAP 3.75''s own gtapv7.exe and sltohta.exe on a Windows VM,
+  no GEMPACK licence. vm_job.py matrix runs one job of data/gtap7/gempack/tools/run_gempack_matrix.py
+  (its prepare, imported, not edited: every GEMPACK record hashes that folder) over
+  ssh; levels6() gives the six levels GEMSIM reported from a patched TAB from gtapv7.exe''s
+  percent changes (post = pre*(1+pct/100)).'
+outputs:
+  tools/vm_job.py: e16798d5aea278c76af2e032fc046e97e3a7af0861d1040fbc0df17237ad2d81
+status: verified
+notes: ''
