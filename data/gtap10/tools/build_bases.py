@@ -117,6 +117,12 @@ def saving_investment_gap(gtap6: Path) -> float:
 
 def build(raw: Path, gtap6_out: Path, gtap7_out: Path) -> None:
     """Write both bases of one size from GTAPAgg2's output folder ``raw``."""
+    with warnings.catch_warnings():  # GTAP writes the rate headers mixed-case (rTFD)
+        warnings.filterwarnings("ignore", message="header name .* is not uppercase")
+        _build(raw, gtap6_out, gtap7_out)
+
+
+def _build(raw: Path, gtap6_out: Path, gtap7_out: Path) -> None:
     gtap6_out.mkdir(parents=True, exist_ok=True)
     gtap7_out.mkdir(parents=True, exist_ok=True)
     for f in V6_FILES:
@@ -128,9 +134,7 @@ def build(raw: Path, gtap6_out: Path, gtap7_out: Path) -> None:
     rates = v7_baserate(
         read_har(gtap7_out / "basedata.har"), read_har(gtap7_out / "sets.har")
     )
-    with warnings.catch_warnings():  # GTAP writes the rate headers mixed-case (rTFD)
-        warnings.filterwarnings("ignore", message="header name .* is not uppercase")
-        write_har(gtap7_out / "baserate.har", rates)
+    write_har(gtap7_out / "baserate.har", rates)
     with tempfile.TemporaryDirectory() as tmp:
         gdx = Path(tmp) / "v7_consolidated.gdx"
         har_to_consolidated.write(gtap7_out, gdx)
