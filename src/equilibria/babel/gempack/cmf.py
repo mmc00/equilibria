@@ -28,7 +28,7 @@ several lines) in a TABLO file.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from functools import cache
 from itertools import product
@@ -246,8 +246,16 @@ def _file_values(
     return [float(x) for x in arr.reshape(-1)]
 
 
-def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> CmfRun:
-    """The closure and the shocks of a GEMSIM Command file."""
+def read_cmf(
+    path: Path,
+    sets: Sets,
+    domains: Mapping[str, tuple[str, ...]],
+    skip: Collection[str] = (),
+) -> CmfRun:
+    """The closure and the shocks of a GEMSIM Command file. A statement in
+    ``skip`` (compared as ``cmf_statements`` writes it, lower case) is left out:
+    a program's own add-on that the model has no variables for."""
+    skipped = {s.lower() for s in skip}
     exogenous: set[Cell] = set()
     names: set[str] = set()
     swaps: list[tuple[tuple[Cell, ...], tuple[Cell, ...]]] = []
@@ -256,6 +264,8 @@ def read_cmf(path: Path, sets: Sets, domains: Mapping[str, tuple[str, ...]]) -> 
     given = set(known)
     for st in cmf_statements(Path(path).read_text(errors="replace")):
         low = st.lower()
+        if low in skipped:
+            continue
         what = f"{path}: {st[:80]!r}"
         if low.startswith("xset "):
             _xset(st, known, what)

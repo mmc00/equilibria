@@ -201,7 +201,14 @@ def test_every_element_named_exists_in_the_datasets_sets(
                      "exptax": 3}[shock] + (4 if closure == "unemp" else 0)  # fmt: skip
 
 
-@pytest.mark.parametrize("dataset", DATASETS)
+# a dataset rebuilt from GTAP 10A has its runs in data/gtap6_rungtap (MAR-326):
+# its cells are checked there, on its new data
+ON_GTAP11 = [
+    d for d in DATASETS if not (DATA_ROOT / "gtap6_rungtap" / "cmf" / d).is_dir()
+]
+
+
+@pytest.mark.parametrize("dataset", ON_GTAP11)
 def test_the_tariff_and_export_tax_cells_have_a_base_rate(dataset) -> None:
     b = read_har(DATA_ROOT / "gtap6" / dataset / "basedata.har",
                  ["VIMS", "VIWS", "VXWD", "VXMD"])  # fmt: skip

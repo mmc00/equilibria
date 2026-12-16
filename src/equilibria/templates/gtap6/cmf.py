@@ -15,7 +15,13 @@ from itertools import product
 from pathlib import Path
 from typing import Literal
 
-from equilibria.babel.gempack.cmf import Cell, Shocks, read_cmf, tablo_domains
+from equilibria.babel.gempack.cmf import (
+    Cell,
+    Shocks,
+    cmf_statements,
+    read_cmf,
+    tablo_domains,
+)
 from equilibria.sources import iter_sources, reference
 from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, tablo
 
@@ -33,6 +39,14 @@ UNEMP_SWAP: tuple[Cell, Cell] = (
     ("pfactreal", ("UnSkLab", "EU_28")),
     ("qo", ("UnSkLab", "EU_28")),
 )
+# RunGTAP 3.75's GTAP 6.2 program (CORRSENS\\gtap.exe) carries a sensitivity
+# add-on; these two statements, right before the shock, switch it off (MAR-326)
+CORRSENS_LINES: tuple[str, str] = (
+    "exogenous delunitysens;",
+    "endogenous COV_ESUBD2 COV_AOALL2 COVERR_A;",
+)
+_CORRSENS_SKIP = tuple(cmf_statements("\n".join(CORRSENS_LINES)))
+
 Closure = Literal["std", "unemp"]
 CLOSURES: tuple[Closure, ...] = ("std", "unemp")
 
@@ -74,7 +88,7 @@ def expected_cells(closure: Closure, data: Gtap6Data) -> frozenset[Cell]:
 
 
 def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:
-    run = read_cmf(path, data.sets(), domains())
+    run = read_cmf(path, data.sets(), domains(), skip=_CORRSENS_SKIP)
     if run.names != EXOGENOUS:
         extra, missing = run.names - EXOGENOUS, EXOGENOUS - run.names
         raise ValueError(
