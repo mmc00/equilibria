@@ -47,10 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     etre = np.array(
         [0.0 if f[1] == "mobile" else float(f[2]) for f in fac], dtype=np.float32
     )
-    slug = np.array(
-        [1 if f[1] == "sluggish" and abs(float(f[2])) >= 1 else 0 for f in fac],
-        dtype=np.int32,
-    )
+    # GTAP 6 knows mobile and sluggish only: a sluggish factor is SLUG 1 whatever
+    # its ETRAE (NatRes, -0.001, is sector-specific in GTAP 7)
+    slug = np.array([1 if f[1] == "sluggish" else 0 for f in fac], dtype=np.int32)
     H = {
         "H1": strs("H1", "Set REG regions", new[3]),
         "H2": strs("H2", "Set TRAD_COMM traded commodities", new[1]),

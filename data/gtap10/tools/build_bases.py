@@ -76,6 +76,22 @@ def clean(headers: dict[str, HeaderArray]) -> dict[str, HeaderArray]:
     return out
 
 
+def check_slug(prm: dict[str, HeaderArray], sets: dict[str, HeaderArray]) -> None:
+    """SLUG must be 1 for every sluggish (ENDS) or sector-specific (ENDF)
+    endowment and 0 for the others: GTAP 6 models a specific factor as sluggish."""
+    endw = [str(e).strip() for e in sets["H6"].array]
+    slow = {
+        str(e).strip() for h in ("ENDS", "ENDF") if h in sets for e in sets[h].array
+    }
+    slug = np.ravel(prm["SLUG"].array)
+    wrong = [e for e, s in zip(endw, slug, strict=True) if bool(s) != (e in slow)]
+    if wrong:
+        raise ValueError(
+            f"SLUG {slug.tolist()} does not match the sluggish and specific endowments "
+            f"{sorted(slow)}: {wrong} (re-run runagg with make_maphar's maphar.dat)"
+        )
+
+
 def gtap6_prm(prm: dict[str, HeaderArray]) -> dict[str, HeaderArray]:
     """``default.prm`` with ``ESBM = 2 * ESBD`` (D3), cleaned."""
     esbd = np.asarray(prm["ESBD"].array, dtype=np.float32)
@@ -127,7 +143,9 @@ def _build(raw: Path, gtap6_out: Path, gtap7_out: Path) -> None:
     gtap7_out.mkdir(parents=True, exist_ok=True)
     for f in V6_FILES:
         write_har(gtap6_out / f, clean(read_har(raw / f)))
-    write_har(gtap6_out / "default.prm", gtap6_prm(read_har(raw / "default.prm")))
+    prm = read_har(raw / "default.prm")
+    check_slug(prm, read_har(raw / "sets.har"))
+    write_har(gtap6_out / "default.prm", gtap6_prm(prm))
     v7 = raw / "GTAPv7"
     for f in V7_FILES:
         write_har(gtap7_out / f, clean(read_har(v7 / f)))
