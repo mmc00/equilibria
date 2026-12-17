@@ -100,8 +100,8 @@ def _feed(h, obj, numeric: bool, depth: int = 0, *, fast: bool = False) -> None:
     ``_NUMERIC_GROUPS``, where only numbers (or None) may sit at the leaves.
 
     ``fast`` (the cache keys): a dict whose values are all plain ints or floats goes in
-    as one array (same rules, another encoding). Off by default: the frozen photos of
-    ``tests/templates/gtap/_period_snapshot.py`` hash params with this encoding.
+    as one array (same rules, another encoding). Off by default: the saved prep
+    snapshots (``equilibria.backends.prep_snapshot``) hash params with this encoding.
 
     Raises ``_Uncoverable`` (= do not cache) for anything it cannot encode
     deterministically: a non-number inside a numeric group, an unreadable path,
