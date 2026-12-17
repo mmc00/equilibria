@@ -1,5 +1,5 @@
 """simple_open's prep snapshot cases (MAR-218): the default recipe with the tariff
-abolition, as ``test_driver_run.py`` runs it. Read by ``test_prep_snapshot.py``
+abolition, as ``test_driver_run.py`` runs it. Read by ``test_simple_open_prep_snapshot.py``
 and ``scripts/dev/regen_prep_snapshot.py --template simple_open``."""
 
 from __future__ import annotations

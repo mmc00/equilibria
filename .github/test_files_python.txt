@@ -502,7 +502,7 @@ tests/templates/simple_open/test_calibration.py
 tests/templates/simple_open/test_driver_run.py
 tests/templates/simple_open/test_gams_parity.py
 tests/templates/simple_open/test_generality.py
-tests/templates/simple_open/test_prep_snapshot.py
+tests/templates/simple_open/test_simple_open_prep_snapshot.py
 tests/templates/simple_open/test_template.py
 tests/templates/test_gams_comparison_unit.py
 tests/templates/test_init_strategies.py

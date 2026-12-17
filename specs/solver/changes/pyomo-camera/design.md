@@ -12,12 +12,12 @@ The writers were switched on by `EQUILIBRIA_FAMILY_PREP_CAPTURE=<dir>`:
 
 | File | Taken | Where (at `fdc69936`) | Holds |
 |---|---|---|---|
-| `<n>_a_<period>` | start of a period's preparation | `period_prep.py:482` | every Var cell (value, fixed, lb, ub) of all periods; every row's active flag |
-| `<n>_a2_<period>` | end of the preparation | `period_prep.py:490` | same as A |
+| `<n>_a_<period>` | start of a period's preparation | the period preparer's start (`fdc69936`) | every Var cell (value, fixed, lb, ub) of all periods; every row's active flag |
+| `<n>_a2_<period>` | end of the preparation | the period preparer's end | same as A |
 | `<n>_b_<period>` | after the NLP-square deactivate/fix loop, before PyomoNLP | `solver/path_capi.py:1595` | the period's Var cells, all rows, `con_names`/`var_names` in paired order, `incidence`, `forced` pairs, `n_deact`, `n_fixed` |
 | `<n>_p_<period>` | after the Newton writeback | `path_capi.py:2721` | the period's Var cells |
 | `<n>_s_<period>.json` | same | same | solve record: code, nit, residual, linsolve, MUMPS ICNTL, null pivots, trace, wall time, closure |
-| `final` | end of the run (not `settle_only`) | `gtap_multiperiod_driver.py:1261` | all Var cells and row flags |
+| `final` | end of the run (not `settle_only`) | the old multiperiod driver's last line | all Var cells and row flags |
 | `settled` | after `_settled_check_point` | `blocks/gtap/factor.py:552` | `{var: {index: value}}` of the check period |
 
 `n` counts preparations in the process: on `gtap7_3x3`, `001` base and `002` check

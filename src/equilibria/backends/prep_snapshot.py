@@ -164,9 +164,9 @@ def take(
     from equilibria.core.exercise import Exercise
 
     cam = SnapshotCamera()
-    run_recipe = recipe if seam is not None else fake_solver_recipe(recipe)
+    fly_recipe = recipe if seam is not None else fake_solver_recipe(recipe)
     with seam if seam is not None else contextlib.nullcontext():
-        Exercise(template, run_recipe, shock=shock, camera=cam).run()
+        Exercise(template, fly_recipe, shock=shock, camera=cam).run()
     return cam.shots
 
 
