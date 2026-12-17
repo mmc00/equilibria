@@ -9,21 +9,45 @@ commit log.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-17
+
+The GTAP v7 door speaks GEMPACK, GTAPCOUR reads public RunGTAP data and chains
+periods, and the JAX backend runs with no setup.
+
+### Added
+- GTAP v7 door: `shock()` in GEMPACK names (checked for arity and exogeneity before
+  any build), `ClosureConfig.unemp()` (GEMPACK's unemployment swap), `rate_cut()`
+  (RunGTAP's rate% as `tms` cells), and `experiments()` / `replicate()` to rerun a
+  recorded GEMSIM run and compare every cell (#347).
+- GTAPCOUR: a database outside `data/`, the closure of a Command file with its swaps,
+  a Hermite shock path on JAX (#336); two public RunGTAP datasets, 3x3 and 7x5 (#353);
+  consecutive periods on `gtapcour_10x10` from the updated database (#354); a script
+  that times a Command file on GEMPACK's machine (#349).
+- GTAP 6.2: `RORDELTA = 0` from the data in GlobalBank (#353).
+
 ### Changed
 - The JAX (family) backend needs no environment variables: `backend="family"` is
   enough. `EQUILIBRIA_GTAP_SOLVER` and `EQUILIBRIA_GTAP_SOLVE_NLP` are no longer
   required (a different value is still refused), and Newton factorizes with MUMPS
-  when pymumps is installed, SuperLU with a warning when not (MAR-341).
+  when pymumps is installed, SuperLU with a warning when not (#358).
 - `results()` of every door (`gtap`, `gtap6`, `gtapcour`, `manage`) raises when a
   period the run solved did not reach `"optimal"`, naming each one and its code
   (`Exercise.require_solved`). Before, `gtap` only logged a WARNING and the other
-  doors did not look: without PATH the Pyomo route returned 0 % everywhere (MAR-341).
+  doors did not look: without PATH the Pyomo route returned 0 % everywhere (#356).
 
 ### Fixed
 - `equilibria doctor` factorizes a 200x200 matrix with MUMPS in a child process
   instead of only importing pymumps: on Windows, without the conda environment's
   `Library\bin` on PATH, pymumps imports and then kills the solve with no message
-  (0xC06D007F); doctor now reports it and names the folder (MAR-341).
+  (0xC06D007F); doctor now reports it and names the folder (#356).
+- JAX backend: factor masks follow `xfflag`, as the factor equations do; a base with
+  factor payments between 0 and 1e-12 (seen on a GTAP 12 base) no longer stops with an
+  MCP gap (#346). Compiled AOT entries are keyed by the host's CPU flags, so a cache
+  restored on another CPU is recompiled instead of crashing (#344).
+
+### Documentation
+- Installing MUMPS for the JAX backend, Windows included, with the Intel Fortran
+  build (#348, #350).
 
 ## [0.7.0] — 2026-12-08
 
