@@ -282,3 +282,54 @@ def test_altertax_job_writes_what_altertax_job_did(
         ["altpar_console.txt", "decomp.har", "parameters.prm", "run.cmf", "sl4dump.har",
          "sltoht_console.txt", "solve_console.txt", "summary.har", "tms_rate10.shk",
          "updated.har", "volume.har", "vm.txt"])  # fmt: skip
+
+
+reg = _load(
+    DATA_ROOT / "gtap7_rungtap" / "tools" / "regenerate.py", "gtap7_rungtap_regenerate"
+)
+
+
+def test_regenerate_lists_the_gtap11_records_of_3x3() -> None:
+    jobs = {j.folder: j for j in reg.jobs("gtap7_3x3", OLD)}
+    assert len(jobs) == 16
+    m = jobs["gempack_tm0p3_s8-16-32_capflex"]
+    assert m.tool == "gempack" and m.args == ["matrix", "--shock-pct", "0.3", "--steps", "8 16 32", "--rordelta", "1"]  # fmt: skip
+    six = jobs["gemsim_levels6_tm10_s8-16-32_capfix"]
+    assert (
+        six.tool == "gemsim"
+        and six.args[-2:] == ["--levels", "six"]
+        and "--rordelta" in six.args
+    )
+    assert six.variant["tab"] == "gtapv7_levels"
+    plain = jobs["sltoht_tm10_s8-16-32_capflex"]
+    assert plain.tool == "sltoht" and plain.args[-2:] == ["--levels", "plain"]
+    alt = jobs["gempack_altertax-gams_tms-rate10_s8-16-32"]
+    assert (
+        alt.args == ["altertax", "--parameters", "gams"]
+        and alt.variant["mode"] == "altertax"
+    )
+    assert jobs["gempack_tm10_s16_capflex"].args[4] == "16"
+
+
+def test_regenerate_refuses_a_kind_it_cannot_record() -> None:
+    with pytest.raises(ValueError, match="dpsaveSwap"):
+        reg.job_for("gempack_tm10_s8-16-32_dpsaveswap", "gempack",
+                    {"shock": 10, "steps": "8-16-32", "closure": "dpsaveSwap"})  # fmt: skip
+
+
+def test_regenerate_command_records_with_write_source() -> None:
+    import argparse
+
+    j = reg.jobs("gtap7_3x3", OLD)[0]
+    args = argparse.Namespace(
+        host="h", rungtap="C:\\rungtap375", rungtap_zip=Path("/z.zip")
+    )
+    cmd = reg.command("gtap7_3x3", j, args)
+    sep = cmd.index("--")
+    ws, run = cmd[:sep], cmd[sep + 1 :]
+    assert ws[ws.index("--tool") + 1] == j.tool
+    assert ws[ws.index("--tool-version") + 1] == "rungtap-3.75"
+    assert run[1].endswith("gtap7_rungtap/tools/vm_job.py") and run[2] == j.args[0]
+    assert run[run.index("--out") + 1] == ws[ws.index("--folder") + 1]
+    for k in j.variant:
+        assert any(v.startswith(f"{k}=") for v in ws if "=" in v)

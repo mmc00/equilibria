@@ -8,8 +8,11 @@ source: 'Tools of this repo (MAR-326) that record GTAP 7 (data/gtap7/gempack_run
   (the six levels from gtapv7.exe''s percent changes, post = pre*(1+pct/100), design
   D5); altertax runs altertax_job.py''s job (altparv7.exe on the VM, the parameters,
   shock and .cmf by its functions). Those tools are imported, not edited: every GEMPACK
-  record of the GTAP 11 datasets hashes data/gtap7/gempack.'
+  record of the GTAP 11 datasets hashes data/gtap7/gempack. regenerate.py re-records
+  a dataset''s GEMPACK references from its GTAP 11 records'' folder names, tools and
+  variants (git show of a commit before the swap), each under write_source.'
 outputs:
+  tools/regenerate.py: 7728316951cf118320af55557f4097c5e57434feae53644d5fd733c5dd23b960
   tools/vm_job.py: ccd32b8284917c67373cd0ae9687d932e88fe052bf541bacb4edc8d2bdb06b21
 status: verified
 notes: ''
