@@ -33,6 +33,22 @@ def test_child_env_turns_caches_off() -> None:
     assert env["HOME"] == "/h"
 
 
+def test_child_env_keeps_the_large_pyomo_opt_in_to_the_caller() -> None:
+    """The perf settings carry the opt-in; only the caller's own value may pass."""
+    env = _script().child_env({"HOME": "/h"})
+    assert "EQUILIBRIA_ALLOW_LARGE_PYOMO" not in env
+    assert "GTAP_GATES_SKIP" not in env
+    env = _script().child_env({"EQUILIBRIA_ALLOW_LARGE_PYOMO": "1"})
+    assert env["EQUILIBRIA_ALLOW_LARGE_PYOMO"] == "1"
+
+
+def test_child_env_drops_the_settings_the_family_refuses() -> None:
+    from equilibria.family.run_setup import _UNSUPPORTED_ENV
+
+    env = _script().child_env(dict.fromkeys(_UNSUPPORTED_ENV, "1"))
+    assert not set(_UNSUPPORTED_ENV) & set(env)
+
+
 def test_compare_names_a_changed_cell(tmp_path: Path) -> None:
     import pickle
 

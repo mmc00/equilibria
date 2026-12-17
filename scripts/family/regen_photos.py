@@ -82,14 +82,23 @@ def _newton_mumps() -> dict[str, str]:
 
 def child_env(base: Mapping[str, str]) -> dict[str, str]:
     """The environment of one photo run: ``base`` with the photos' solver settings
-    and both disk caches off (a seed-cache hit would skip the settle)."""
+    and both disk caches off (a seed-cache hit would skip the settle). The settings
+    the family refuses are dropped (a photo on another route is no photo), and the
+    large-Pyomo opt-in and the gates skip of the perf settings are not inherited:
+    only the caller's own values pass (ADR-0014)."""
+    from equilibria.family.run_setup import _UNSUPPORTED_ENV
+
+    newton = _newton_mumps()
+    for name in ("EQUILIBRIA_ALLOW_LARGE_PYOMO", "GTAP_GATES_SKIP"):
+        newton.pop(name, None)
     env = {
         **base,
-        **_newton_mumps(),
+        **newton,
         "EQUILIBRIA_GTAP_TR_LINSOLVE": photos.LINSOLVE,
         "EQUILIBRIA_SEED_CACHE_DISABLE": "1",
     }
-    env.pop("EQUILIBRIA_GTAP_MODEL_CACHE", None)
+    for name in ("EQUILIBRIA_GTAP_MODEL_CACHE", *_UNSUPPORTED_ENV):
+        env.pop(name, None)
     return env
 
 
