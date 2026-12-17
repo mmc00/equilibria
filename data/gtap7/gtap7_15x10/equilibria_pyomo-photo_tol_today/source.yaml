@@ -24,23 +24,23 @@ solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_15x10
-equilibria_commit: 8bbd2c50
+equilibria_commit: 1f66022e
 exit:
   code: 0
 outputs:
-  002_s_check.json: 908314d7fb5b79cdf452bbfdf8c798c72b036a69d9f4dbb4edd0b6f64a284bbe
-  004_s_check.json: b1390f126c4ff6708f4768fae2f32b34a4fd0c55ed32c03657a3c3771bdb6cc7
-  005_s_shock.json: ed84531747c142ac788c0c82d5968b7c25a4a10a3de40e95a6d3b47c709fcd02
-  final.pkl.gz: 74bf5dcf0b57828df51cdbce2a85d779b486b2eb4fa5cd4b2e5faf7ff8833514
-  model_print.json: cdc68561a90aa25a4efe33dd58903b5a8ed1c5a9a24afe3fe606335d8cd0239b
-  settled.pkl.gz: 30a74c168e09bccac59b93b8291be3a5596440625054a37b57717cec1c1a757a
+  002_s_check.json: e1a2f1e7c6d2311b026e1ac6ee78a67c6e0992919c002cb7e0bd9b3316f07687
+  004_s_check.json: 511e6f87e5b10cf7c0d083b879f4af55e61f300c2b24814f5a0f4e11b104766f
+  005_s_shock.json: 77a0fea4f84e19f0a4836a1654643d589d330b7bf38551e71eb9467654257e2a
+  final.pkl.gz: ab01fde44c90d60bb3d0a132e86b64356a8964c17ad6a3f7470913f246e75f22
+  model_print.json: c61484b1d169432ec484c2b231e8d8c80e87536b01aed03c6dcafa786db6a296
+  settled.pkl.gz: d05df9f188558c3f167668b40c9b9379c009332803f6cf8fb20f4c85f108be98
 run:
-  date: '2026-11-16T22:58:29-06:00'
-  duration_s: 35.13
+  date: '2026-12-17T13:40:29-06:00'
+  duration_s: 38.363
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'FROZEN (MAR-218): its generator, scripts/family/regen_photos.py, ran inside the old Pyomo multiperiod driver and was deleted by PR 4 of gtap-on-core; it can be read with git show 2c0d882a:scripts/family/regen_photos.py. pyomo_code re-stamped by PR 4 of gtap-on-core (61ef31a1 -> 425a15e8): the Pyomo-only change was comments (identical AST in gtap_model_multiperiod.py and gtap_model_equations.py) and the removal of two no-op capture hooks in path_capi.py; the photo itself is unchanged. Re-stamped again 425a15e8 -> d78bbe8c: comments only (identical AST in path_capi.py, gtap_model_multiperiod.py, period_debug.py). Re-stamped again d78bbe8c -> 2bdcaebc (MAR-163): seed_all_periods in gtap_model_multiperiod.py now raises on a missing or unreadable seed GDX; with a readable GDX it seeds the same values, so the photo itself is unchanged. Re-stamped again 2bdcaebc -> c597961a (MAR-219): seed_all_periods in gtap_model_multiperiod.py now also returns the {period: (exported, placed)} cell counts; it seeds the same values, so the photo itself is unchanged. Re-stamped again c597961a -> fb2e8358 (ADR-0014): the 3-minute Pyomo time cap adds a deadline check to path_capi.py, gtap_solver.py, pyomo_backend.py and period_debug.py and passes the time left as the solver''s own limit; a run under the cap solves the same system the same way (GTAP gates green at 1d79b448), so the photo itself is unchanged.'
+notes: ''
