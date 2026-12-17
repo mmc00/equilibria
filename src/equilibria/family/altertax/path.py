@@ -288,7 +288,9 @@ class _Linear:
     bordered sub-steps on the shock solve's analysis."""
 
     def __init__(self, keep: dict | None = None) -> None:
-        self.kind = os.environ.get("EQUILIBRIA_GTAP_TR_LINSOLVE", "direct").lower()
+        from equilibria.family.period_newton import family_linsolve
+
+        self.kind = family_linsolve()
         self.keep = keep
         self.lu: Any = None
         self.sig: Any = None

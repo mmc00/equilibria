@@ -118,8 +118,8 @@ def _solve_shock(
     _prev_nlp = _os.environ.get("EQUILIBRIA_GTAP_SOLVE_NLP")
     if solve_nlp:
         _os.environ["EQUILIBRIA_GTAP_SOLVE_NLP"] = "1"
-    else:
-        _os.environ.pop("EQUILIBRIA_GTAP_SOLVE_NLP", None)
+    else:  # off on purpose: empty, so the family route refuses it (unset is its default)
+        _os.environ["EQUILIBRIA_GTAP_SOLVE_NLP"] = ""
     try:
         # The GAMS ref GDX is a SPEEDUP, not a requirement: it warm-starts the shock.
         # capFlex's risk comes from the data (cal.gms:684), never from the GDX. When the

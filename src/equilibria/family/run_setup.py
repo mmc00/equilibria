@@ -20,7 +20,7 @@ import numpy as np
 from equilibria.family.capflex import stamp_capflex_risk
 from equilibria.family.disk_cache import _family_code_digest
 from equilibria.family.mp_arrays import MPArrays
-from equilibria.family.period_newton import ICNTL6_FAMILY
+from equilibria.family.period_newton import ICNTL6_FAMILY, family_linsolve
 from equilibria.family.phases import phase
 from equilibria.solver.gc_tuning import (
     _gc_freeze_now,
@@ -75,16 +75,16 @@ def check_supported(
         refuse("mute_welfare=False")
     if not solve_check:
         refuse("solve_check=False (the route runs base, check and shock)")
-    if env.get("EQUILIBRIA_GTAP_SOLVER") != "scipy_newton_tr":
-        refuse(
-            f"EQUILIBRIA_GTAP_SOLVER={env.get('EQUILIBRIA_GTAP_SOLVER')!r} "
-            "(only 'scipy_newton_tr')"
-        )
-    linsolve = env.get("EQUILIBRIA_GTAP_TR_LINSOLVE", "direct").lower()
+    # The family route always is Newton-TR on the NLP-square system, so these need
+    # not be set (MAR-341); a value other than the route's, empty included, is refused.
+    solver = env.get("EQUILIBRIA_GTAP_SOLVER")
+    if solver is not None and solver != "scipy_newton_tr":
+        refuse(f"EQUILIBRIA_GTAP_SOLVER={solver!r} (only 'scipy_newton_tr')")
+    linsolve = family_linsolve(env)
     if linsolve not in ("mumps", "direct"):
         refuse(f"EQUILIBRIA_GTAP_TR_LINSOLVE={linsolve!r} (only 'mumps' or 'direct')")
-    if not env.get("EQUILIBRIA_GTAP_SOLVE_NLP"):
-        refuse("EQUILIBRIA_GTAP_SOLVE_NLP unset (the NLP-square route is required)")
+    if env.get("EQUILIBRIA_GTAP_SOLVE_NLP") == "":
+        refuse("EQUILIBRIA_GTAP_SOLVE_NLP='' (the NLP-square route is required)")
     if env.get("EQUILIBRIA_GTAP_MUMPS_ICNTL6"):
         refuse(
             "EQUILIBRIA_GTAP_MUMPS_ICNTL6 (the family route fixes MUMPS "

@@ -349,13 +349,14 @@ stages, in order (JAX only unless marked "shared"):
     finish welfare and freeze the period for the next one.
     (`src/equilibria/family/post_solve.py`)
 
-The settings the road needs:
+The road needs no settings: `backend="family"` is enough. It always runs the Newton
+engine on the square system, with MUMPS when pymumps is installed (Installation guide)
+and SuperLU otherwise, with a warning: SuperLU runs out of memory on the 20x41.
+`equilibria doctor` says whether MUMPS works. Optional:
 
 ```text
-EQUILIBRIA_GTAP_SOLVER=scipy_newton_tr   # the Newton engine
-EQUILIBRIA_GTAP_SOLVE_NLP=1              # the square-system road
-EQUILIBRIA_GTAP_TR_LINSOLVE=mumps        # or "direct" (when unset); MUMPS needs pymumps (Installation guide)
-EQUILIBRIA_FAMILY_CACHE=~/.cache/equilibria/family   # optional: where the box lives
+EQUILIBRIA_GTAP_TR_LINSOLVE=direct       # force SuperLU even with pymumps installed
+EQUILIBRIA_FAMILY_CACHE=~/.cache/equilibria/family   # where the box lives
 ```
 
 ### Shared bricks, JAX-only tools
