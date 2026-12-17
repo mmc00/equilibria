@@ -13,6 +13,7 @@ import time
 from collections.abc import Mapping
 from typing import Any
 
+from equilibria.core import camera as _camera
 from equilibria.core import time_cap
 from equilibria.core.period_model import PeriodModel
 from equilibria.core.recipe import KindPlan, Recipe, StepContext
@@ -55,19 +56,27 @@ def fly(
     *,
     template: Any = None,
     shock: Mapping[str, Any] | None = None,
+    camera: _camera.Camera | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Run every period of ``recipe`` on ``model`` (a ``PeriodModel``).
 
     Returns ``{period: {"code": status, "residual": largest row residual}}``.
     A period whose solve fails, or raises, is reported and the next one still
     runs. Exceptions from the steps are not caught: they are bugs, not results.
+
+    ``camera`` (``core.camera``) is shot at each period's points and, if this is
+    the outermost run, at ``"final"``; ``None`` keeps the camera already held.
     """
-    return {
-        period.name: fly_period(
-            model, recipe, period.name, template=template, shock=shock
-        )
-        for period in recipe.periods
-    }
+    with _camera.active(camera), _camera.flying() as level:
+        codes = {
+            period.name: fly_period(
+                model, recipe, period.name, template=template, shock=shock
+            )
+            for period in recipe.periods
+        }
+        if level == 1:
+            _camera.shoot("final", model, None)
+    return codes
 
 
 def fly_period(
@@ -77,11 +86,24 @@ def fly_period(
     *,
     template: Any = None,
     shock: Mapping[str, Any] | None = None,
+    camera: _camera.Camera | None = None,
 ) -> dict[str, Any]:
     """Run one period of ``recipe`` on ``model``, as :func:`fly` runs it (its steps
     before, the solve, the residual, its steps after); returns its
     ``{"code", "residual"}``. Flying the periods one by one in the recipe's order
     is :func:`fly`; a caller may look at the model between them."""
+    with _camera.active(camera):
+        return _fly_period(model, recipe, period, template=template, shock=shock)
+
+
+def _fly_period(
+    model: PeriodModel,
+    recipe: Recipe,
+    period: str,
+    *,
+    template: Any,
+    shock: Mapping[str, Any] | None,
+) -> dict[str, Any]:
     by_name = {p.name: p for p in recipe.periods}
     if period not in by_name:
         raise ValueError(
@@ -109,13 +131,16 @@ def fly_period(
     # The Pyomo time cap is checked between steps and around the solve; the
     # solvers check it inside (ADR-0014). Without an open clock (the family
     # backend, or no exercise) each check is a no-op.
+    _camera.shoot("start", model, p.name)
     for step in plan.before:
         time_cap.check(f"period {p.name}, before {_name(step)}")
         timed(step)
+    _camera.shoot("prepared", model, p.name)
     time_cap.check(f"period {p.name}, before the solve")
     code = _solve(model, plan, p.name)
     time_cap.check(f"period {p.name}, after the solve")
     residual = _residual(model, p.name)
+    _camera.shoot("solved", model, p.name)
     ctx.status = code
     for step in plan.after:
         time_cap.check(f"period {p.name}, before {_name(step)}")
