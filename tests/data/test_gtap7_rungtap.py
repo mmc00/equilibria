@@ -165,3 +165,120 @@ def test_job_writes_every_output_with_the_work_path_redacted(
          "sltoht_console.txt", "vm.txt"])  # fmt: skip
     text = (out / "solve_console.txt").read_text(encoding="utf-8")
     assert "<work>" in text and work not in text
+
+
+def test_levb6_is_the_oracle_and_ones(tmp_path, monkeypatch) -> None:
+    """Pre levels of the six from the data: y, qinv, rore as the oracle (GEMSIM's
+    LEVB), the price indices pinv, pva, pe at 1, each shaped as its sl4dump header."""
+    for f in ("basedata.har", "sets.har", "default.prm"):
+        _old(tmp_path, f)
+    dump = _old(tmp_path, "gempack_tm10_s8-16-32_capflex/sl4dump.har")
+    monkeypatch.setattr(oracle, "dataset_dir", lambda name: tmp_path)
+    want = oracle.levb("gtap7_3x3")
+    pre = job.levb6(tmp_path, read_har(dump))
+    for v in ("y", "qinv", "rore"):
+        np.testing.assert_allclose(pre[v], list(want[v].values()), rtol=1e-12)
+    pct = _by_name(read_har(dump))
+    for v in ("pinv", "pva", "pe"):
+        assert pre[v].shape == pct[v].shape
+        np.testing.assert_array_equal(pre[v], 1.0)
+
+
+def test_six_levels_rebuild_gemsim_levels6(tmp_path, monkeypatch) -> None:
+    """with_six + export_sl4_levels.build_levels_har on gtapv7.exe's sl4dump give
+    the six variables of GEMSIM's levels6 sl4levels.har (LEVA and LEVB)."""
+    sys.path.insert(0, str(DATA_ROOT / "gtap7" / "gempack" / "tools"))
+    import export_sl4_levels  # ty: ignore[import-not-found]
+
+    for f in ("basedata.har", "sets.har", "default.prm"):
+        _old(tmp_path, f)
+    dump = _old(tmp_path, "gempack_tm10_s8-16-32_capflex/sl4dump.har")
+    ref = read_har(_old(tmp_path, "gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har"))
+    levels = job.with_six({}, job.levb6(tmp_path, read_har(dump)), read_har(dump))
+    out = tmp_path / "six.har"
+    assert export_sl4_levels.build_levels_har(levels, dump, out) == 6
+    ours = read_har(out)
+    for prefix in ("", "B"):
+        a, b = _by_name(ours, prefix), _by_name(ref, prefix)
+        for v in job.LEVELS6:
+            # GEMSIM's levels are float32 and ours start from float64 pre levels:
+            # rore (~0.07) differs by up to 2 float32 ulps (2.2e-7 relative)
+            np.testing.assert_allclose(a[v], b[v], rtol=5e-7, err_msg=f"{prefix}{v}")
+
+
+def _vm(monkeypatch, files: set[str]):
+    """vm_job with ssh/scp faked: the VM 'has' ``files`` (consoles say completed)."""
+    monkeypatch.setattr(job, "_ssh", lambda host, script: (0, "host: x"))
+    monkeypatch.setattr(job, "_put", lambda files, host, dest: None)
+
+    def get(host: str, src: str, dst: Path) -> bool:
+        name = src.rsplit("/", 1)[-1]
+        if name not in files:
+            return False
+        done = "(The program has completed without error.)"
+        dst.write_bytes(done.encode() if "console" in name else b"x")
+        return True
+
+    monkeypatch.setattr(job, "_get", get)
+
+    def prepare(a, run_root: Path) -> tuple[Path, str]:
+        run_root.mkdir(parents=True)
+        return run_root, "tm10"
+
+    monkeypatch.setattr(job, "_prepare", prepare)
+    monkeypatch.setattr(
+        job,
+        "_levels_har",
+        lambda a, got, six: (got / "sl4levels.har").write_bytes(b"L"),
+    )
+
+
+LEVEL_FILES = {"tm10.sl4", "tm10.cmf", "sl4dump.har", "tm10_levels.txt", "solve_console.txt",
+               "levels_console.txt", "updated_tm10.har", "decomp.har", "sltoht_console.txt"}  # fmt: skip
+LEVEL_OUT = ["levels_console.txt", "run.cmf", "sl4levels.har", "solution.sl4",
+             "solve_console.txt", "vm.txt"]  # fmt: skip
+
+
+@pytest.mark.parametrize("levels", ["plain", "six"])
+def test_levels_job_writes_the_levels_folder(monkeypatch, tmp_path, levels) -> None:
+    _vm(monkeypatch, LEVEL_FILES)
+    out = tmp_path / "out"
+    rc = job.main(["matrix", "--dataset", "gtap7_3x3", "--host", "h", "--rordelta", "1",
+                   "--levels", levels, "--out", str(out)])  # fmt: skip
+    assert rc == 0
+    assert sorted(p.name for p in out.iterdir()) == LEVEL_OUT
+
+
+def test_levels_job_fails_without_the_levels_text(monkeypatch, tmp_path) -> None:
+    _vm(monkeypatch, LEVEL_FILES - {"tm10_levels.txt"})
+    out = tmp_path / "out"
+    rc = job.main(["matrix", "--dataset", "gtap7_3x3", "--host", "h", "--rordelta", "1",
+                   "--levels", "plain", "--out", str(out)])  # fmt: skip
+    assert rc == 1 and (not out.exists() or not any(out.iterdir()))
+
+
+ALTERTAX_FILES = {"altertax.sl4", "updated_altertax.har", "sl4dump.har", "decomp.har",
+                  "altertax.cmf", "solve_console.txt", "sltoht_console.txt", "summary.har",
+                  "volume.har", "altertax.prm", "altpar_console.txt"}  # fmt: skip
+
+
+@pytest.mark.parametrize("parameters", ["rungtap", "gams"])
+def test_altertax_job_writes_what_altertax_job_did(
+    monkeypatch, tmp_path, parameters
+) -> None:
+    _vm(monkeypatch, ALTERTAX_FILES)
+
+    def inputs(a, run_dir: Path, altpar: Path) -> None:
+        (run_dir / "parameters.prm").write_bytes(b"p")
+        (run_dir / "tms_rate10.shk").write_text("s")
+        (run_dir / "altertax.cmf").write_text("c")
+
+    monkeypatch.setattr(job, "_altertax_inputs", inputs)
+    out = tmp_path / "out"
+    rc = job.main(["altertax", "--dataset", "gtap7_3x3", "--host", "h",
+                   "--parameters", parameters, "--out", str(out)])  # fmt: skip
+    assert rc == 0
+    assert sorted(p.name for p in out.iterdir()) == sorted(
+        ["altpar_console.txt", "decomp.har", "parameters.prm", "run.cmf", "sl4dump.har",
+         "sltoht_console.txt", "solve_console.txt", "summary.har", "tms_rate10.shk",
+         "updated.har", "volume.har", "vm.txt"])  # fmt: skip
