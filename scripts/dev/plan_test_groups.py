@@ -16,7 +16,8 @@ Plan the matrix for a suite (one JSON line on stdout, for ``fromJSON``)::
 
     python scripts/dev/plan_test_groups.py --suite python --budget 360 --max-groups 10
 
-Output: ``{"include": [{"group": ..., "paths": "a.py b.py", "split": "i k" or ""}]}``.
+Output: ``{"include": [{"group": ..., "paths": "a.py b.py", "split": "i k" or ""}]}``,
+longest predicted group first.
 A non-empty ``split`` means: run ``paths`` (one file) with
 ``--splits k --group i --splitting-algorithm least_duration --durations-path ...``.
 
@@ -55,7 +56,9 @@ def file_seconds(durations: dict[str, float]) -> dict[str, float]:
     return totals
 
 
-def _pack(files: list[tuple[str, float]], budget: float) -> list[list[tuple[str, float]]]:
+def _pack(
+    files: list[tuple[str, float]], budget: float
+) -> list[list[tuple[str, float]]]:
     """LPT bin packing into the fewest groups whose heaviest is <= budget."""
     if not files:
         return []
@@ -117,9 +120,22 @@ def refresh_files(tests_root: str = "tests") -> None:
     """Rewrite .github/test_files_<suite>.txt from a real pytest collection."""
     for suite, markers in SUITE_MARKERS.items():
         result = subprocess.run(
-            [sys.executable, "-m", "pytest", "--collect-only", "-o", "addopts=",
-             "-q", "-m", markers, tests_root],
-            cwd=ROOT, capture_output=True, text=True, check=False,
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "--collect-only",
+                "-o",
+                "addopts=",
+                "-q",
+                "-m",
+                markers,
+                tests_root,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         nodeids = [ln for ln in result.stdout.splitlines() if "::" in ln]
         if result.returncode not in (0, 5) or not nodeids:
@@ -134,23 +150,35 @@ def refresh_files(tests_root: str = "tests") -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--suite", choices=sorted(SUITE_MARKERS))
-    parser.add_argument("--files-list", type=Path, help="override .github/test_files_<suite>.txt")
-    parser.add_argument("--durations", type=Path, default=GITHUB / "test_durations.json")
+    parser.add_argument(
+        "--files-list", type=Path, help="override .github/test_files_<suite>.txt"
+    )
+    parser.add_argument(
+        "--durations", type=Path, default=GITHUB / "test_durations.json"
+    )
     parser.add_argument("--budget", type=float, default=360.0)
     parser.add_argument("--max-groups", type=int, default=10)
     parser.add_argument("--refresh-files", action="store_true")
-    parser.add_argument("--explain", action="store_true", help="print the plan to stderr")
+    parser.add_argument(
+        "--explain", action="store_true", help="print the plan to stderr"
+    )
     args = parser.parse_args(argv)
 
     if args.refresh_files:
         refresh_files()
         return 0
-    listing = args.files_list or (GITHUB / f"test_files_{args.suite}.txt" if args.suite else None)
+    listing = args.files_list or (
+        GITHUB / f"test_files_{args.suite}.txt" if args.suite else None
+    )
     if listing is None:
         parser.error("--suite or --files-list is required")
     seconds = file_seconds(json.loads(args.durations.read_text()))
     files = _read_files(listing)
     groups = plan_groups(files, seconds, args.budget, args.max_groups)
+    # GitHub runs about 20 jobs at once and starts the matrix in order: the
+    # longest predicted groups first, so none waits in the queue and ends last
+    # (MAR-325). sorted() is stable: ties keep the plan's order.
+    groups = sorted(groups, key=lambda g: -predicted_seconds(g, seconds))
     if args.explain:
         for g in groups:
             sys.stderr.write(

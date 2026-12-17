@@ -78,6 +78,7 @@ def test_gtap_pages_pin_what_they_print() -> None:
     """Every GTAP guide that solves has its printed output in the golden: the numbers
     its comments show cannot drift without a failing test."""
     gtap = {n for n in REQUIERE if n.startswith(("gtap_", "welfare_"))}
+    gtap.add("gtapcour_quickstart.md")
     assert gtap <= set(GOLDEN["docs"]), sorted(gtap - set(GOLDEN["docs"]))
 
 

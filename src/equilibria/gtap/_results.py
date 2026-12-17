@@ -103,8 +103,8 @@ def results(
     ``linear``: the levels are a Johansen solution, translated as the GEMPACK gates
     translate one (``equilibria_side(..., linear=True)``); ``None`` reads it from the
     recipe (``gtap_static(shock_method="johansen")``). Raises ``RuntimeError`` before
-    ``ex.run()`` or after a run that raised; a WARNING when ``post`` did not solve to
-    ``"optimal"`` (its levels are then not a solution).
+    ``ex.run()``, after a run that raised, and when a period the run solved did not
+    reach ``"optimal"`` (``Exercise.require_solved``: its levels are not a solution).
     """
     if ex.model is None:
         raise RuntimeError("results: run the exercise first (ex.run())")
@@ -113,14 +113,7 @@ def results(
         raise RuntimeError(
             "results: the exercise's run did not finish (it raised); run it again"
         )
-    code = codes.get(post, {}).get("code")
-    if code != "optimal":
-        _log.warning(
-            "results: period %r solved with code %r, not 'optimal': "
-            "its levels may not be a solution",
-            post,
-            code,
-        )
+    ex.require_solved()
     if linear is None:
         linear = _linear(ex, post)
     p = ex.template.params

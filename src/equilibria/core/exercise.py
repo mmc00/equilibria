@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
 from equilibria.core import time_cap
-from equilibria.core.driver import fly
+from equilibria.core.driver import NOT_SOLVED, fly
 from equilibria.core.period_model import PeriodModel
 from equilibria.core.recipe import Recipe
 
@@ -79,6 +79,29 @@ class Exercise:
                 )
         self.codes = codes
         return codes
+
+    def require_solved(self) -> None:
+        """Raise ``RuntimeError`` unless every period the run solved reached
+        ``"optimal"`` (a period with no solver, ``"not solved"``, does not count).
+
+        A period that did not solve keeps the levels its solve left, often the
+        starting point, so its % changes read as 0 or as a wrong answer with no
+        error (PATH missing on the Pyomo route gave a table of zeros, MAR-341).
+        Every door's ``results()`` calls this first; the codes stay on
+        ``self.codes`` and the levels on ``self.model`` to look at."""
+        if self.codes is None:
+            raise RuntimeError("run the exercise first: ex.run()")
+        bad = {
+            name: c.get("code")
+            for name, c in self.codes.items()
+            if c.get("code") not in ("optimal", NOT_SOLVED)
+        }
+        if bad:
+            listed = "; ".join(f"{name} ({code})" for name, code in bad.items())
+            raise RuntimeError(
+                f"not every period solved, so there are no results: {listed}. "
+                "ex.codes has each period's code; the levels the solve left are on ex.model"
+            )
 
 
 def _time_cap(template: Any) -> contextlib.AbstractContextManager[None]:

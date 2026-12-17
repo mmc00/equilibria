@@ -91,7 +91,8 @@ def _gtap6() -> PathModel:
 def results(ex: Any, *, richardson: bool = True) -> Gtap6Results:
     """The results of the solved exercise ``ex`` (see the module docstring).
 
-    Raises ``RuntimeError`` before ``ex.run()``, and ``ValueError`` for
+    Raises ``RuntimeError`` before ``ex.run()`` or when a period did not solve
+    (``Exercise.require_solved``), and ``ValueError`` for
     ``richardson=True`` on the Fisher variant (one end-point step, no path)."""
     return read_results(ex, _gtap6(), richardson=richardson)
 
@@ -100,6 +101,7 @@ def read_results(ex: Any, model: PathModel, *, richardson: bool = True) -> Gtap6
     """``results`` for any ``PathModel``."""
     if ex.model is None:
         raise RuntimeError("run the exercise first: ex.run()")
+    ex.require_solved()
     template = ex.template
     ours = _path_result(ex, model)
     if richardson:
@@ -133,6 +135,7 @@ def reports_richardson(ex: Any, ours_k: Result, model: PathModel) -> Result:
         overwrite=ex.overwrite,
     )
     ex2.run()
+    ex2.require_solved()
     log.info(
         "%s results: ran the 2K=%d path for Richardson in %.1f s",
         model.name,

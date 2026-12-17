@@ -7,6 +7,7 @@ on Burfisher): ``results`` adds no translation of its own.
 
 from __future__ import annotations
 
+import copy
 import logging
 from types import SimpleNamespace
 from typing import Any, cast
@@ -133,14 +134,17 @@ def test_exercise_keeps_its_codes(ex) -> None:
     assert ex.codes["shock"]["code"] == "optimal"
 
 
-def test_post_not_optimal_warns(ex, caplog) -> None:
-    codes = {**ex.codes, "shock": {"code": "infeasible", "residual": 1.0}}
-    bad = SimpleNamespace(
-        model=ex.model, codes=codes, template=ex.template, recipe=ex.recipe
-    )
-    with caplog.at_level(logging.WARNING, logger="equilibria.gtap._results"):
+@pytest.mark.parametrize(
+    "code", ["infeasible", "error: RuntimeError: Unable to import path_capi_python"]
+)
+def test_a_period_that_did_not_solve_raises(ex, code) -> None:
+    """Without PATH the Pyomo route's shock is an error and its levels are the
+    check's: results() used to log a WARNING and return 0 % everywhere (MAR-341)."""
+    bad = copy.copy(ex)
+    bad.codes = {**ex.codes, "shock": {"code": code, "residual": 1.0}}
+    with pytest.raises(RuntimeError, match=r"shock \(") as err:
         results(bad)
-    assert any("infeasible" in r.getMessage() for r in caplog.records)
+    assert code in str(err.value)
 
 
 @pytest.fixture(scope="module")
