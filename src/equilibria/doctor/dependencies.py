@@ -83,6 +83,87 @@ def _package(
     return Check(name, OK, version, "", needed_for)
 
 
+# Factors a 200x200 sparse matrix with pymumps and checks the residual, in a
+# child process: a MUMPS that cannot load its Fortran/BLAS DLLs kills the process
+# with no traceback (Windows 0xC06D007E/0xC06D007F). The size matters: on a
+# Windows VM without the conda env's Library\\bin on PATH a 20x20 factorizes and a
+# 50x50 already dies (measured 14-12-2026), so a 2x2 would report OK.
+_MUMPS_PROBE = """
+import numpy as np, scipy.sparse as sp, mumps
+if not hasattr(mumps, "DMumpsContext"):
+    raise SystemExit("imports without DMumpsContext (its compiled part did not load)")
+n = 200
+a = (sp.random(n, n, density=0.025, random_state=0) + 4 * sp.eye(n)).tocoo()
+b = np.ones(n)
+x = b.copy()
+ctx = mumps.DMumpsContext(par=1, sym=0)
+ctx.set_silent()
+ctx.set_centralized_sparse(a)
+ctx.set_rhs(x)
+ctx.run(job=6)
+ctx.destroy()
+if not np.abs(a @ x - b).max() < 1e-8:
+    raise SystemExit("factorizes a 200x200 to a wrong solution")
+"""
+
+
+def _mumps() -> Check:
+    """pymumps imported, then a real factorization in a child process.
+
+    On Windows, without the conda environment's ``Library\\bin`` on PATH, pymumps
+    imports (without ``DMumpsContext``, or with it and then dies factorizing), so an
+    import alone reports OK for a MUMPS the Newton route cannot use (measured on
+    a Windows VM, 14-12-2026).
+    """
+    import subprocess
+
+    needed = "the Newton route of large datasets (20x41)"
+    fix = "conda install -c conda-forge pymumps"
+    if os.name == "nt":
+        fix += (
+            f"; if it is installed, activate the conda environment or put "
+            f"{Path(sys.prefix) / 'Library' / 'bin'} on PATH (MUMPS's Fortran DLLs)"
+        )
+    mod, why = _import("mumps")
+    if mod is None:
+        return Check("pymumps", WARN, why, fix, needed)
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+    try:
+        r = subprocess.run(
+            [sys.executable, "-c", _MUMPS_PROBE],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env=env,
+        )
+    except subprocess.TimeoutExpired:
+        return Check(
+            "pymumps",
+            WARN,
+            "a 200x200 factorization did not finish in 120 s",
+            fix,
+            needed,
+        )
+    if r.returncode != 0:
+        last = (r.stderr.strip().splitlines() or [""])[-1]
+        code = r.returncode & 0xFFFFFFFF
+        how = last or f"the process died with exit code {code:#x}"
+        if code in (0xC06D007E, 0xC06D007F):
+            how += " (a DLL MUMPS needs was not found, or a wrong one was)"
+        return Check(
+            "pymumps",
+            WARN,
+            f"installed but a 200x200 factorization fails: {how}",
+            fix,
+            needed,
+        )
+    try:
+        version = importlib.metadata.version("pymumps")
+    except importlib.metadata.PackageNotFoundError:
+        version = "installed (version unknown)"
+    return Check("pymumps", OK, f"{version}, factorizes", "", needed)
+
+
 def _path_capi_python() -> tuple[Check, ModuleType | None]:
     """Imported as the solve imports it: with path_capi_src() on sys.path."""
     from equilibria._local_refs import path_capi_src
@@ -291,13 +372,7 @@ def check_dependencies() -> list[Check]:
         *lib_checks,
         _path_license(pcp, lib, lusol),
         _asl(),
-        _package(
-            "pymumps",
-            "mumps",
-            required=False,
-            needed_for="the Newton route of large datasets (20x41)",
-            fix="conda install -c conda-forge pymumps",
-        ),
+        _mumps(),
         _ipopt_program(),
         _package(
             "cyipopt",

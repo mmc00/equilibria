@@ -57,9 +57,11 @@ def results(ex: Any) -> ManageResults:
     """The tables and the macro summary of a run exercise (``ex.run()``). A free
     quantity or price whose 2014 level changes sign in 2015 is logged as a
     WARNING (``shocks.sign_flips``): the solve reached another root; raise
-    ``Shock.steps``."""
+    ``Shock.steps``. Raises ``RuntimeError`` before ``ex.run()`` or when a period
+    did not solve (``Exercise.require_solved``)."""
     if ex.model is None:
         raise RuntimeError("run the exercise first: ex.run()")
+    ex.require_solved()
     model = ex.model
     tables = {name: _table(model, name) for name in model.var_names()}
     by_lower = {n.lower(): n for n in tables}
