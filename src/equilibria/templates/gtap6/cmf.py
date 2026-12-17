@@ -45,7 +45,7 @@ CORRSENS_LINES: tuple[str, str] = (
     "exogenous delunitysens;",
     "endogenous COV_ESUBD2 COV_AOALL2 COVERR_A;",
 )
-_CORRSENS_SKIP = tuple(cmf_statements("\n".join(CORRSENS_LINES)))
+CORRSENS_SKIP = tuple(cmf_statements("\n".join(CORRSENS_LINES)))
 
 Closure = Literal["std", "unemp"]
 CLOSURES: tuple[Closure, ...] = ("std", "unemp")
@@ -88,7 +88,7 @@ def expected_cells(closure: Closure, data: Gtap6Data) -> frozenset[Cell]:
 
 
 def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:
-    run = read_cmf(path, data.sets(), domains(), skip=_CORRSENS_SKIP)
+    run = read_cmf(path, data.sets(), domains(), skip=CORRSENS_SKIP)
     if run.names != EXOGENOUS:
         extra, missing = run.names - EXOGENOUS, EXOGENOUS - run.names
         raise ValueError(
