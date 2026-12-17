@@ -12,15 +12,15 @@ license: 'GTAP 10A, an archive release of the GTAP Data Base (archive releases a
 external:
   basedata_raw.har:
     path: /Users/marmol/datos/gtap10_aggs/out/3x3/GTAPv7/basedata.har
-    sha256: 0d9ad1b1f751fa0bc3313d6c853734b46a26a1be2a566aa1402d45ce9f9b171a
+    sha256: 7451f9540e6d61022977ba1d07c73ea4c9fd84f71f072fce981a28e61c6e46f5
   default_raw.prm:
     path: /Users/marmol/datos/gtap10_aggs/out/3x3/GTAPv7/default.prm
-    sha256: 8fdb3406ab682568fdc0e0b25bfd901f0231a603b10d884b79da4af99bc3054a
+    sha256: 8ed2969e8cdaa8e15b7df6c8a0c197c83cad941e0af158b76fe0c7e618bfbd4d
 outputs:
   basedata.har: 5d0c3baaf3b4e2acf151ed4c5fa3e7595a28f683a18cf7e2683d9ab1aa7e37c5
   baserate.har: ea07b4553547b044e3286e116fd599522985fca3eba8461c97d86cdcf8608f8a
   default.prm: f80bf500a0e88b6ba12bf5ec8951fada91ada58b57df97d04349bcad57234717
   sets.har: ca1a7ff155b3c83f48d261c5d4e218cf3ba82ff2c9f97c25cc8f641f0e394ed3
-  v7_consolidated.gdx: 2b4e7e1663b916abd612cdb26b5807be99b23dc733ae9441945fe6d89dadca5b
+  v7_consolidated.gdx: ea5c79be7a76b2c2125b6e616ae92fa9732a6ed13267e479d14a370592cc21f6
 status: verified
 notes: ''
