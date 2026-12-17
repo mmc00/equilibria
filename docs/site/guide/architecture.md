@@ -137,6 +137,12 @@ how to solve (in one go, in steps, Johansen) and with which solver. For each
 period the driver runs the steps, solves, and moves on. Equations, instruments
 and the shock belong to blocks, never to the driver.
 
+A run can carry a **camera** (`Exercise(..., camera=...)`, `core/camera.py`).
+The driver shoots it at the start of each period, once the period is prepared,
+once it is solved, and at the end, so a test can look at the model at those
+points without knowing the template. The JAX photos and the prep snapshots are
+taken this way.
+
 ## The instruction booklet is GAMS and GEMPACK
 
 A model built from bricks is only right if it matches the original. The

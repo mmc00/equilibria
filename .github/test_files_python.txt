@@ -31,6 +31,7 @@ tests/babel/test_gempack_cmf_swap.py
 tests/babel/test_gempack_cmf_xset.py
 tests/babel/test_gempack_tablo_domains.py
 tests/babel/test_sam.py
+tests/backends/test_prep_snapshot.py
 tests/backends/test_pyomo_backend.py
 tests/backends/test_pyomo_backend_domain.py
 tests/backends/test_pyomo_backend_ndim.py
@@ -88,6 +89,7 @@ tests/compare/test_mapping.py
 tests/compare/test_sl4.py
 tests/compare/test_sources.py
 tests/contracts/test_base_contract.py
+tests/core/test_camera.py
 tests/core/test_core.py
 tests/core/test_door_contract.py
 tests/core/test_driver.py
@@ -201,6 +203,7 @@ tests/family/test_parity_rules.py
 tests/family/test_path_mumps_keep.py
 tests/family/test_period_levels.py
 tests/family/test_phases.py
+tests/family/test_photo_camera.py
 tests/family/test_photo_freshness.py
 tests/family/test_photos.py
 tests/family/test_post_solve.py
@@ -303,6 +306,7 @@ tests/scripts/test_plan_test_groups.py
 tests/scripts/test_pr3b_scripts_on_core.py
 tests/scripts/test_regen_gams_reference.py
 tests/scripts/test_regen_nus333.py
+tests/scripts/test_regen_photos.py
 tests/scripts/test_regenerate_gams.py
 tests/scripts/test_regenerate_gempack.py
 tests/scripts/test_regenerate_paper.py
@@ -342,6 +346,7 @@ tests/templates/gtap/test_blocks_diag.py
 tests/templates/gtap/test_blocks_nl_parity.py
 tests/templates/gtap/test_blocks_no_demand_fix.py
 tests/templates/gtap/test_calibrate_reuse_model.py
+tests/templates/gtap/test_camera_points.py
 tests/templates/gtap/test_capfixdp_closure.py
 tests/templates/gtap/test_capflex_closure.py
 tests/templates/gtap/test_capflex_risk.py
@@ -497,6 +502,7 @@ tests/templates/simple_open/test_calibration.py
 tests/templates/simple_open/test_driver_run.py
 tests/templates/simple_open/test_gams_parity.py
 tests/templates/simple_open/test_generality.py
+tests/templates/simple_open/test_prep_snapshot.py
 tests/templates/simple_open/test_template.py
 tests/templates/test_gams_comparison_unit.py
 tests/templates/test_init_strategies.py

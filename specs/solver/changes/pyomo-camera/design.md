@@ -65,9 +65,11 @@ class Camera(Protocol):
 Points named by the driver: `"start"` (before the first `before` step),
 `"prepared"` (after the last `before` step, right before the solve), `"solved"`
 (after the solve and its residual, before the `after` steps), and `"final"`
-(after the last period, `period=None`). Only the outermost `fly` shoots
-`final`: a nested `fly` (the settle) does not, as the old capture skipped
-`capture_final` when `settle_only`. Points named by a solver: any string, with
+(after the last period, `period=None`). Only the outermost run shoots `final`:
+`Exercise.run` holds one camera run over the build and the run and shoots
+`final` itself, so the settle's `fly` inside the build is nested and does not
+(as the old capture skipped `capture_final` when `settle_only`); a `fly` called
+on its own shoots `final` when it is the outermost. Points named by a solver: any string, with
 its payload in `extra` (GTAP: `"squared"`, `"solve_record"`, `"settled"`).
 
 The active camera lives in a `contextvars.ContextVar`. `Exercise.run` sets it

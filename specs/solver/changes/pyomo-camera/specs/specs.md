@@ -19,8 +19,10 @@ Source: MAR-218
 `family.photos.VARIANTS` from a run on the core driver, in the layout the family
 tests read, with its `model_print.json` and `source.yaml`.
 
-- WHEN the 3x3 photos are retaken on the data they were taken on THEN every
-  value matches the frozen photos within 1e-9 relative and B's pairing is equal.
+- WHEN the 3x3 photos are retaken on the data they were taken on THEN every A,
+  B, P, S, final and settled value matches the frozen photos within 1e-9
+  relative and B's pairing is equal; A2 is taken right before the solve, so it
+  also holds what the last preparation steps write.
 
 ### Requirement: Any Pyomo template can have a prep snapshot
 Source: MAR-218, maintainer decision of 2026-12-17
