@@ -9,6 +9,18 @@ commit log.
 
 ## [Unreleased]
 
+### Changed
+- `results()` of every door (`gtap`, `gtap6`, `gtapcour`, `manage`) raises when a
+  period the run solved did not reach `"optimal"`, naming each one and its code
+  (`Exercise.require_solved`). Before, `gtap` only logged a WARNING and the other
+  doors did not look: without PATH the Pyomo route returned 0 % everywhere (MAR-341).
+
+### Fixed
+- `equilibria doctor` factorizes a 200x200 matrix with MUMPS in a child process
+  instead of only importing pymumps: on Windows, without the conda environment's
+  `Library\bin` on PATH, pymumps imports and then kills the solve with no message
+  (0xC06D007F); doctor now reports it and names the folder (MAR-341).
+
 ## [0.7.0] — 2026-12-08
 
 New models, a front door for each, and a JAX backend that runs them without a Pyomo
