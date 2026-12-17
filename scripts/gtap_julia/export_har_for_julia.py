@@ -52,6 +52,13 @@ def _dump_har(har, headers: list[str], out: Path) -> None:
             # tiny negative dummy (~-1e-5) for non-sluggish factors; mirror that.
             if h == "etre":
                 arr = np.where(arr == 0.0, -1e-5, arr)
+            # etrq: GTAPv7-DataConv writes ETRQ = -1e-6 on GTAP 10A data (GTAP 11
+            # had -5). Julia calibrates γ_qca with (·)^(1/etraq), which overflows
+            # to Inf at -1e-6. With a diagonal MAKE matrix (one activity per
+            # commodity, as in our aggregations) the CET never binds and ETRQ does
+            # not move the solution, so pass Julia the GTAP 11 value.
+            if h == "etrq":
+                arr = np.where(np.abs(arr) < 1e-3, -5.0, arr)
             # Bilateral trade self-cells: GTAPAgg records the self-trade diagonal
             # VXSB/VCIF/VMSB/VFOB[c,r,r] as ~2e-5 (a numerical-zero placeholder —
             # domestic sales live in the VD* headers, not the import matrix). Julia's

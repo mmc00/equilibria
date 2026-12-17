@@ -1,0 +1,12 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_equilibria_levels
+source: 'equilibria levels of gtap7_3x3 (GTAP 10A) solved with the default GEMPACK-fixture
+  closure (capFlex, PATH), written at 43093154 by: PYTHONPATH=. uv run python data/gtap7/gtap7_3x3/equilibria_levels/make_eq_gtap7_levels.py
+  gtap7_3x3 (in this folder). Replaces the GTAP 11 file of d2548cad (MAR-326)'
+license: equilibria output (MIT, as the package)
+outputs:
+  eq_gtap7_3x3_levels.json.gz: 23d2e4cf2b432d077525c8c88665c14fec6bf8ae988aeba69471b18944565d37
+  make_eq_gtap7_levels.py: e2b0801f4efc3316b1414f88f7b10b5716ab66dff9e182df453f571963ef7730
+status: verified
+notes: ''

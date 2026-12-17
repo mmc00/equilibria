@@ -30,9 +30,14 @@ EVFP - EVFB, #191/#193; main 9a7e9c09 reproduces the previous fixture exactly): 
 of 3390 rows change, all on the factor, VA and income side: eq_xfeq 108, eq_pfaeq
 102, eq_nd/eq_po/eq_pvaeq/eq_va/eq_x 27 each, eq_pxeq 22, eq_ytax 18, and
 eq_phi/eq_rsav/eq_u/eq_yc/eq_yg 9 each.
+Regenerated 2026-12-17 (gtap7_3x3 is GTAP 10A, MAR-326): the data changed, so the
+point and the residuals were both rewritten on this repo's own src; the file names
+keep the commit of origin.
 
-Regenerar SOLO si se cambia el modelo a proposito:
-    python tests/templates/gtap/test_no_shock_identical_to_main.py <repo_root> <out>
+Regenerate ONLY when the model or the data change on purpose:
+    python tests/templates/gtap/test_no_shock_identical_to_main.py <repo_root> <out> [<point>]
+With <point>, the starting point (every variable's value as the model builds it) is
+written there first and the residuals are evaluated from it.
 """
 
 from __future__ import annotations
@@ -55,9 +60,8 @@ REL_TOL = 1e-9
 _PINNED = ("dintx", "mintx")
 
 
-def residuos() -> dict[str, float]:
-    """{fila: body - cota} en el punto perturbado; solo filas activas."""
-    from pyomo.environ import Constraint, Var, value
+def _model():
+    """The no-shock model of gtap7_3x3, pure closure, as built today."""
 
     from equilibria.templates.gtap import GTAPParameters
     from equilibria.templates.gtap.gtap_block_model import build_block_model
@@ -82,6 +86,14 @@ def residuos() -> dict[str, float]:
         numeraire="pnum",
     )
     m, _ = build_block_model(p, p.sets, gc, list(p.sets.r)[-1])
+    return m
+
+
+def residuos() -> dict[str, float]:
+    """{fila: body - cota} en el punto perturbado; solo filas activas."""
+    from pyomo.environ import Constraint, Var, value
+
+    m = _model()
     punto = json.loads(gzip.decompress(PUNTO.read_bytes())) if PUNTO.exists() else {}
     for v in m.component_data_objects(Var):
         if not v.fixed and v.name in punto:
@@ -129,6 +141,17 @@ if __name__ == "__main__":
     import equilibria
 
     assert str(ref / "src") in equilibria.__file__, equilibria.__file__
+    if len(sys.argv) > 3:
+        from pyomo.environ import Var
+
+        start = {
+            v.name: float(v.value)
+            for v in _model().component_data_objects(Var)
+            if v.value is not None
+        }
+        PUNTO = pathlib.Path(sys.argv[3])
+        PUNTO.write_bytes(gzip.compress(json.dumps(start, sort_keys=True).encode()))
+        print("point:", len(start))
     pathlib.Path(sys.argv[2]).write_bytes(
         gzip.compress(json.dumps(residuos(), sort_keys=True).encode())
     )
