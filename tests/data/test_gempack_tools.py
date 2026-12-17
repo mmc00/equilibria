@@ -80,9 +80,19 @@ def test_matrix_tools_are_frozen() -> None:
         and r.variant.get("closure") in ("capFlex", "capFix")
     ]
     assert len(matrix) == 66
+    # the GTAP 10A datasets' records are made by data/gtap7_rungtap (MAR-326)
+    old = [
+        r for r in matrix if r.raw["generated_from"]["model"]["path"] == "gtap7/gempack"
+    ]
+    new = [
+        r
+        for r in matrix
+        if r.raw["generated_from"]["model"]["path"] == "gtap7/gempack_rungtap375"
+    ]
+    assert len(old) + len(new) == 66
     for name in TOOLS:
         now = sha256_file(GEMPACK_MODEL_DIR / "tools" / name)
-        for rec in matrix:
-            model = rec.raw["generated_from"]["model"]
-            assert model["path"] == "gtap7/gempack"
-            assert model["sha256"][f"tools/{name}"] == now, (rec.path, name)
+        for rec in old:
+            assert (
+                rec.raw["generated_from"]["model"]["sha256"][f"tools/{name}"] == now
+            ), (rec.path, name)
