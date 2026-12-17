@@ -124,10 +124,32 @@ def test_failed_newton_has_code_2_like_pyomo(monkeypatch):
     assert period_newton._newton(SS(), sq)[2] == 2  # residual 1.0 above the tolerance
 
 
-def test_missing_solve_nlp_key_is_refused():
-    env = {k: v for k, v in GOOD_ENV.items() if k != "EQUILIBRIA_GTAP_SOLVE_NLP"}
-    with pytest.raises(NotImplementedError, match="SOLVE_NLP"):
-        run_setup.check_supported(**GOOD, env=env)
+def test_the_family_route_needs_no_environment_variables():
+    # the route is always Newton-TR on the NLP-square system: nothing to set (MAR-341)
+    run_setup.check_supported(**GOOD, env={})
+
+
+def test_linsolve_defaults_to_mumps_when_pymumps_is_installed(monkeypatch):
+    import importlib.util
+
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object())
+    assert period_newton.family_linsolve({}) == "mumps"
+    assert (
+        period_newton.family_linsolve({period_newton.LINSOLVE_ENV: "Direct"})
+        == "direct"
+    )
+
+
+def test_linsolve_without_pymumps_is_superlu_with_a_warning(monkeypatch, caplog):
+    import importlib.util
+
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(period_newton, "_warned_no_mumps", False)
+    with caplog.at_level("WARNING", logger=period_newton.__name__):
+        assert period_newton.family_linsolve({}) == "direct"
+        assert period_newton.family_linsolve({}) == "direct"
+    warned = [r for r in caplog.records if "pymumps" in r.getMessage()]
+    assert len(warned) == 1
 
 
 def test_active_overwrite_hooks_pass_the_guards():
@@ -171,7 +193,7 @@ def _parity_module():
 
 def test_solve_shock_family_route_refuses_before_any_work(monkeypatch):
     mod = _parity_module()
-    monkeypatch.delenv("EQUILIBRIA_GTAP_SOLVER", raising=False)
+    monkeypatch.setenv("EQUILIBRIA_GTAP_SOLVER", "scipy_krylov")
     with pytest.raises(NotImplementedError, match="EQUILIBRIA_GTAP_SOLVER"):
         mod._solve_shock("gtap7_3x3", 1, "capFix", solve_nlp=True, backend="family")
     with pytest.raises(NotImplementedError, match="savf_flag='capSFix'"):
@@ -184,7 +206,7 @@ def test_solve_shock_family_route_refuses_before_any_work(monkeypatch):
 def test_env_selects_the_family_backend(monkeypatch):
     mod = _parity_module()
     monkeypatch.setenv("EQUILIBRIA_GTAP_BACKEND", "family")
-    monkeypatch.delenv("EQUILIBRIA_GTAP_SOLVER", raising=False)
+    monkeypatch.setenv("EQUILIBRIA_GTAP_SOLVER", "scipy_krylov")
     with pytest.raises(NotImplementedError, match="family backend"):
         mod._solve_shock("gtap7_3x3", 1, "capFix", solve_nlp=True)
 
