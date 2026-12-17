@@ -74,6 +74,9 @@ class Exercise:
         closure_scope = getattr(self.template, "closure_scope", None)
         with (
             _camera.active(self.camera),
+            # one run for the camera: a fly inside the build (GTAP's settle) is
+            # nested, so only this run shoots "final"
+            _camera.flying(),
             _time_cap(self.template),
             closure_scope() if closure_scope is not None else contextlib.nullcontext(),
         ):
@@ -85,6 +88,7 @@ class Exercise:
                 codes = fly(
                     model, self.recipe, template=self.template, shock=self.shock
                 )
+            _camera.shoot("final", model, None)
         self.codes = codes
         return codes
 
