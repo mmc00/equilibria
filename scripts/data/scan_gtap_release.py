@@ -1,0 +1,182 @@
+"""Find GTAP 11 content left for datasets swapped to GTAP 10A (MAR-326, design D8).
+
+``scan(root, datasets)`` lists, for each dataset name (``gtap6_3x3``...):
+
+- every HAR/PRM file under ``root`` whose path names the dataset and whose ``DREL``
+  header is not ``v10A_2014_Jan2020`` (a file with no DREL is not judged);
+- every GDX or golden file (``*/golden/*``) that names the dataset, in its path or
+  in its text, and holds a number found only in the GTAP 11 base: a value of the
+  base committed before the swap (``git show d2548cad``), or that value times 1e-6
+  (the models' inScale), that the GTAP 10A base does not have, compared at 7
+  significant digits.
+
+The files are the ones git tracks under ``root`` (every file when ``root`` is not a
+git work tree). Each finding is one line, ``<path>: <why>``.
+
+    uv run python scripts/data/scan_gtap_release.py gtap6_3x3 gtap7_3x3
+"""
+
+from __future__ import annotations
+
+import gzip
+import math
+import re
+import subprocess
+import sys
+import tempfile
+from collections.abc import Iterable
+from functools import cache
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[2]
+OLD = "d2548cad"
+RELEASE = "v10A_2014_Jan2020"
+INSCALE = 1e-6
+_NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
+
+
+def _key(x: float) -> float | None:
+    """A number at 7 significant digits; None for 0, NaN or inf."""
+    if not math.isfinite(x) or abs(x) < 1e-12:
+        return None
+    return float(f"{x:.6e}")
+
+
+def _har_numbers(path: Path) -> list[float]:
+    from equilibria.babel.har.reader import read_har
+
+    out: list[float] = []
+    for h in read_har(str(path)).values():
+        a = np.asarray(h.array)
+        if a.dtype.kind == "f":
+            out += a.astype(float).ravel().tolist()
+    return out
+
+
+def _keys(values: Iterable[float], floor: float = 0.0) -> set[float]:
+    out = set()
+    for x in values:
+        if abs(x) >= floor:
+            for y in (x, x * INSCALE):
+                k = _key(y)
+                if k is not None:
+                    out.add(k)
+    return out
+
+
+@cache
+def old_only_values(dataset: str) -> frozenset[float]:
+    """The numbers (and their inScale copies) of the GTAP 11 base of ``dataset`` that
+    its GTAP 10A base does not have. Base values below 1 are left out: small
+    numbers repeat by chance."""
+    model = dataset.split("_")[0]
+    rel = f"data/{model}/{dataset}/basedata.har"
+    blob = subprocess.run(
+        ["git", "-C", str(REPO), "show", f"{OLD}:{rel}"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        old_path = Path(tmp) / "basedata.har"
+        old_path.write_bytes(blob)
+        old = _keys(_har_numbers(old_path), floor=1.0)
+    new = _keys(_har_numbers(REPO / rel))
+    return frozenset(old - new)
+
+
+def _files(root: Path) -> list[str]:
+    r = subprocess.run(
+        ["git", "-C", str(root), "ls-files"], capture_output=True, text=True
+    )
+    if r.returncode == 0 and (root / ".git").exists():
+        return sorted(r.stdout.splitlines())
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
+
+
+def _drel(path: Path) -> str | None:
+    from equilibria.babel.har.reader import read_har
+
+    h = read_har(str(path))
+    if "DREL" not in h:
+        return None
+    return " ".join(str(x).strip() for x in np.asarray(h["DREL"].array).ravel())
+
+
+def _gdx_numbers(path: Path) -> list[float]:
+    from equilibria.babel.gdx.reader import (
+        get_parameters,
+        get_variables,
+        read_gdx,
+        read_parameter_values,
+        read_variable_values,
+    )
+
+    d = read_gdx(str(path))
+    out: list[float] = []
+    for s in get_parameters(d):
+        out += [float(v) for v in read_parameter_values(d, s["name"]).values()]
+    for s in get_variables(d):
+        out += [float(r["level"]) for r in read_variable_values(d, s["name"]).values()]
+    return out
+
+
+def _golden(path: Path) -> tuple[bytes, list[float]]:
+    """The text of a golden (for the dataset name) and its numbers."""
+    if path.suffix == ".npz":
+        z = np.load(path)
+        nums = [
+            float(x)
+            for k in z.files
+            if z[k].dtype.kind == "f"
+            for x in np.asarray(z[k]).ravel()
+        ]
+        return b"", nums
+    raw = path.read_bytes()
+    if path.suffix == ".gz":
+        raw = gzip.decompress(raw)
+    return raw, [float(m) for m in _NUMBER.findall(raw)]
+
+
+def scan(root: Path, datasets: Iterable[str]) -> list[str]:
+    root = Path(root)
+    found: list[str] = []
+    files = _files(root)
+    for ds in datasets:
+        old = old_only_values(ds)
+        name = ds.encode()
+        for rel in files:
+            path = root / rel
+            if ds in rel and path.suffix in (".har", ".prm"):
+                drel = _drel(path)
+                if drel is not None and drel != RELEASE:
+                    found.append(f"{rel}: DREL {drel}")
+                continue
+            if path.suffix == ".gdx" and ds in rel:
+                nums = _gdx_numbers(path)
+            elif "/golden/" in f"/{rel}" and not rel.endswith(".gitkeep"):
+                text, nums = _golden(path)
+                if ds not in rel and name not in text:
+                    continue
+            else:
+                continue
+            hits = {k for k in map(_key, nums) if k is not None} & old
+            if hits:
+                found.append(
+                    f"{rel}: {len(hits)} numbers of the GTAP 11 {ds} base "
+                    f"(e.g. {sorted(hits)[0]!r})"
+                )
+    return found
+
+
+def main(argv: list[str]) -> int:
+    found = scan(REPO, argv or ["gtap6_3x3", "gtap7_3x3"])
+    for line in found:
+        print(line)
+    print(f"{len(found)} files with GTAP 11 content")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

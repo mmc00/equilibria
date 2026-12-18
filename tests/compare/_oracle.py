@@ -160,7 +160,8 @@ EX3_PERIODS_ONLY_IN_B: list[str] = []
 
 # ---------------------------------------------------------------------------
 # Ejemplo 4 — GTAP 3x3, GDX de GAMS (el especimen de formato de data/gdx_tests,
-# byte a byte el fixture de donde se copiaron los literales).
+# byte a byte el fixture de donde se copiaron los literales; desde MAR-326 es
+# gams_mcp_gtap_ifsub0_fbep-header/out.gdx de GTAP 10A, literales copiados de nuevo).
 #
 # Literales copiados de:
 #   gdxdump data/gdx_tests/gtap7_3x3_out_gtap_shock_ifsub0.gdx Format=csv Symb=xp
@@ -170,39 +171,39 @@ EX3_PERIODS_ONLY_IN_B: list[str] = []
 # ---------------------------------------------------------------------------
 GTAP3X3_GDX = ROOT / "data" / "gdx_tests" / "gtap7_3x3_out_gtap_shock_ifsub0.gdx"
 GDXDUMP_XP = {
-    ("USA", "a_Food", "base"): 1.6135371431333,
-    ("USA", "a_Food", "check"): 1.56662414651903,
-    ("USA", "a_Food", "shock"): 1.54573522356493,
-    ("USA", "a_Mnfcs", "base"): 0.5737490772721,
-    ("USA", "a_Mnfcs", "check"): 0.573866814794562,
-    ("USA", "a_Mnfcs", "shock"): 0.582064529643403,
-    ("USA", "a_Svces", "base"): 2.475223454688,
-    ("USA", "a_Svces", "check"): 2.47760857784621,
-    ("USA", "a_Svces", "shock"): 2.47342234679351,
-    ("EU_28", "a_Food", "base"): 2.1325352791219,
-    ("EU_28", "a_Food", "check"): 1.9544308367572,
-    ("EU_28", "a_Food", "shock"): 1.95870597938654,
-    ("EU_28", "a_Mnfcs", "base"): 0.85371807321571,
-    ("EU_28", "a_Mnfcs", "check"): 0.855925819747612,
-    ("EU_28", "a_Mnfcs", "shock"): 0.841323912703117,
-    ("EU_28", "a_Svces", "base"): 2.301447530466,
-    ("EU_28", "a_Svces", "check"): 2.31167198822405,
-    ("EU_28", "a_Svces", "shock"): 2.31928187711286,
-    ("ROW", "a_Food", "base"): 0.95483028868,
-    ("ROW", "a_Food", "check"): 0.938423012967756,
-    ("ROW", "a_Food", "shock"): 0.942230517475872,
-    ("ROW", "a_Mnfcs", "base"): 3.0127091453229,
-    ("ROW", "a_Mnfcs", "check"): 3.01695600287339,
-    ("ROW", "a_Mnfcs", "shock"): 3.03290056273532,
-    ("ROW", "a_Svces", "base"): 0.516904569537,
-    ("ROW", "a_Svces", "check"): 0.518049669014743,
-    ("ROW", "a_Svces", "shock"): 0.516879257755416,
+    ("USA", "a_Food", "base"): 1.4033378339107,
+    ("USA", "a_Food", "check"): 1.40333760260551,
+    ("USA", "a_Food", "shock"): 1.37741519295922,
+    ("USA", "a_Mnfcs", "base"): 0.7381255885225,
+    ("USA", "a_Mnfcs", "check"): 0.738125695442246,
+    ("USA", "a_Mnfcs", "shock"): 0.745605428205784,
+    ("USA", "a_Svces", "base"): 2.165265937514,
+    ("USA", "a_Svces", "check"): 2.16526588923645,
+    ("USA", "a_Svces", "shock"): 2.16244333705871,
+    ("EU_28", "a_Food", "base"): 1.9740043207609,
+    ("EU_28", "a_Food", "check"): 1.9740044255613,
+    ("EU_28", "a_Food", "shock"): 1.96310062935449,
+    ("EU_28", "a_Mnfcs", "base"): 0.91917669202404,
+    ("EU_28", "a_Mnfcs", "check"): 0.919176605390341,
+    ("EU_28", "a_Mnfcs", "shock"): 0.901433431584467,
+    ("EU_28", "a_Svces", "base"): 2.4296383125,
+    ("EU_28", "a_Svces", "check"): 2.42963835098453,
+    ("EU_28", "a_Svces", "shock"): 2.43961365112649,
+    ("ROW", "a_Food", "base"): 0.86836627927228,
+    ("ROW", "a_Food", "check"): 0.868366232981214,
+    ("ROW", "a_Food", "shock"): 0.873317903700918,
+    ("ROW", "a_Mnfcs", "base"): 0.3325128894341,
+    ("ROW", "a_Mnfcs", "check"): 0.332512867392366,
+    ("ROW", "a_Mnfcs", "shock"): 0.334954902676276,
+    ("ROW", "a_Svces", "base"): 0.461682856718,
+    ("ROW", "a_Svces", "check"): 0.461682871770313,
+    ("ROW", "a_Svces", "shock"): 0.460028402601696,
 }
 GDXDUMP_PFT_SOME = {
     ("USA", "Land", "base"): 1.0,
-    ("USA", "Land", "check"): 0.945923072465676,
-    ("EU_28", "SkLab", "shock"): 0.96701677183637,
-    ("ROW", "Capital", "shock"): 1.00257706548742,
+    ("USA", "Land", "check"): 0.999999748568166,
+    ("EU_28", "SkLab", "shock"): 0.968264916974275,
+    ("ROW", "Capital", "shock"): 1.00004346523131,
 }
 
 # ---------------------------------------------------------------------------
@@ -210,7 +211,7 @@ GDXDUMP_PFT_SOME = {
 # de equilibria (B: actividades sin prefijo "a_", solo check y shock).
 #
 # B = los literales de gdxdump de xp en check/shock, con UNA celda perturbada:
-#   B[(USA, Food, shock)] = 1.54573522356493 * 1.002
+#   B[(USA, Food, shock)] = 1.37741519295922 * 1.002
 #   d = |A - B| / |B| = 0.002 / 1.002 = 0.001996007984031936
 # Esperado (tol rel 1e-3): 18 parejas (3 reg x 3 act x 2 periodos); 17 dentro de
 # 1e-3 (94.444..%), 18 dentro de 1e-2 (100%); maximo en (shock, (USA, Food));
