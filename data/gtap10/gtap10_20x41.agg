@@ -142,7 +142,6 @@ EU_28        & EU_28
 GBR          & GBR
 CHE          & CHE
 RUS          & RUS
-TUR          & TUR
 CHN          & CHN
 JPN          & JPN
 KOR          & KOR
@@ -150,6 +149,7 @@ IND          & IND
 IDN          & IDN
 THA          & THA
 VNM          & VNM
+MYS          & MYS
 AUS          & AUS
 NZL          & NZL
 ARG          & ARG
@@ -196,7 +196,7 @@ brn            Brunei Darussalam & SEAsia
 khm            Cambodia & SEAsia
 idn            Indonesia & IDN
 lao            Lao People's Democratic Republic & SEAsia
-mys            Malaysia & SEAsia
+mys            Malaysia & MYS
 phl            Philippines & SEAsia
 sgp            Singapore & SEAsia
 tha            Thailand & THA
@@ -287,7 +287,7 @@ kwt            Kuwait & MENA
 omn            Oman & MENA
 qat            Qatar & MENA
 sau            Saudi Arabia & SAU
-tur            Turkey & TUR
+tur            Turkey & MENA
 are            United Arab Emirates & ARE
 xws            Rest of Western Asia & MENA
 egy            Egypt & EGY
