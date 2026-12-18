@@ -1,7 +1,10 @@
 """The scripts moved by PR 3b of gtap-on-core run on the core driver (``Exercise``)
 and solve to the same point as on main. Oracle:
 ``tests/scripts/golden/pr3b_scripts_main.json.gz`` (recorded on main before the move;
-its recorder was deleted by PR 4)."""
+its recorder was deleted by PR 4). On GTAP 10A data (MAR-326) the five ``gtap7_3x3``
+cases of ``RUN`` were re-recorded from the core route with this file's own runners (two
+identical runs): they now hold the core to itself. ``demo_gtap[nus333]`` is unchanged;
+``dump_py[gtap7_3x3]`` is no longer read and still holds the GTAP 11 run."""
 
 from __future__ import annotations
 
