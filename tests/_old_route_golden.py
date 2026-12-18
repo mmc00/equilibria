@@ -8,7 +8,12 @@ later by the same recorder on a checkout of 2c0d882a, two identical runs again. 
 (capFlex risk from the data, not a capFix twin) re-recorded three nus333 capFlex cases
 from the core route, the old driver being gone: ``burfisher_nonlinear`` and
 ``burfisher_johansen`` (c8861e93, up to 4.1e-7) and ``on_core_overwrite_nus333`` (up to
-1.9e-7, two identical runs); they now hold the core to itself. Each case is
+1.9e-7, two identical runs); they now hold the core to itself. MAR-326 (gtap7_3x3 on
+GTAP 10A data) re-recorded the six ``family_*`` cases (test_gtap_family_on_core) and
+``template_build`` (test_gtap_family_template) from the core route with those tests'
+own steps and the direct linear solve, two identical runs; they too now hold the core
+to itself. The other gtap7_3x3 cases (``on_core_static_*``, ``on_core_steps``,
+``on_core_johansen``, ``routes_3x3``, ``variant_*``) still hold the GTAP 11 runs. Each case is
 the old side of one old-vs-core equality test. The core is compared against it with
 a tolerance (``tests/_golden.py``): another CPU moves the last bits.
 """
