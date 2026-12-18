@@ -3,7 +3,8 @@
 ``scan(root, datasets)`` lists, for each dataset name (``gtap6_3x3``...):
 
 - every HAR/PRM file under ``root`` whose path names the dataset and whose ``DREL``
-  header is not ``v10A_2014_Jan2020`` (a file with no DREL is not judged);
+  header is not ``v10A_2014_Jan2020``; a HAR with no DREL (a result: updated.har,
+  sl4dump.har...) is judged by its values, as below;
 - every GDX or golden file (``*/golden/*``) that names the dataset, in its path or
   in its text, and holds a number found only in the GTAP 11 base: a value of the
   base committed before the swap (``git show d2548cad``), or that value times 1e-6
@@ -150,10 +151,12 @@ def scan(root: Path, datasets: Iterable[str]) -> list[str]:
             path = root / rel
             if ds in rel and path.suffix in (".har", ".prm"):
                 drel = _drel(path)
-                if drel is not None and drel != RELEASE:
-                    found.append(f"{rel}: DREL {drel}")
-                continue
-            if path.suffix == ".gdx" and ds in rel:
+                if drel is not None:
+                    if drel != RELEASE:
+                        found.append(f"{rel}: DREL {drel}")
+                    continue
+                nums = _har_numbers(path)  # a result file: judged by its values
+            elif path.suffix == ".gdx" and ds in rel:
                 nums = _gdx_numbers(path)
             elif "/golden/" in f"/{rel}" and not rel.endswith(".gitkeep"):
                 text, nums = _golden(path)

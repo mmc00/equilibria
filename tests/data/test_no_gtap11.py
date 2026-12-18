@@ -77,3 +77,23 @@ def test_a_har_with_another_release_is_found(tmp_path: Path) -> None:
     write_har(str(out), h)
     found = scan_mod.scan(tmp_path, ["gtap7_3x3"])
     assert found == ["data/gtap7/gtap7_3x3/default.prm: DREL v11_2017"]
+
+
+@needs_old
+def test_a_har_without_drel_holding_an_old_value_is_found(tmp_path: Path) -> None:
+    """Result files (updated.har, sl4dump.har...) carry no DREL: judged by value."""
+    from equilibria.babel.har.reader import read_har
+    from equilibria.babel.har.writer import write_har
+
+    old = sorted(scan_mod.old_only_values("gtap7_3x3"))
+    src = ROOT / "data" / "gtap7" / "gtap7_3x3" / "basedata.har"
+    h = {k: v for k, v in read_har(str(src)).items() if k != "DREL"}
+    name = next(k for k, v in h.items() if v.array.dtype.kind == "f" and v.array.size)
+    h[name].array.flat[0] = old[len(old) // 2]
+    planted = tmp_path / "data" / "gtap7" / "gtap7_3x3" / "run" / "updated.har"
+    planted.parent.mkdir(parents=True)
+    write_har(str(planted), h)
+    clean = planted.with_name("clean.har")
+    write_har(str(clean), {k: v for k, v in read_har(str(src)).items() if k != "DREL"})
+    found = scan_mod.scan(tmp_path, ["gtap7_3x3"])
+    assert len(found) == 1 and "run/updated.har" in found[0], found
