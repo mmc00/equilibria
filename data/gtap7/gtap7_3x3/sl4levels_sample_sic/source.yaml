@@ -1,0 +1,14 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_sl4levels_sample_sic
+source: 'Excerpt of real sltohta -SHL -SIC text (RunGTAP 3.75 sltohta.exe on the VM,
+  file tm10_s8-16-32_capflex_levels.txt of the gtap7_3x3 GTAP 10A run recorded in
+  sltoht_tm10_s8-16-32_capflex): the preamble and the psave, globalcgds and qo blocks
+  byte for byte, with one hand edit (globalcgds %-change -1.6088469 -> -1.9000000)
+  so the parser must reject it. Oracle of tests/scripts/test_export_sl4_levels.py.
+  Replaces the hand-written GTAP 11 sample of ba76874a (MAR-326)'
+license: test specimen written for equilibria from GEMPACK program output
+outputs:
+  sl4levels_sample_sic.txt: 91096df83312ee8e9dc3dd6ad074d6f6072d7f4a30ae59ab4377aa4310c028aa
+status: verified
+notes: ''

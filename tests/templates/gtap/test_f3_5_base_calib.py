@@ -75,7 +75,8 @@ def _ref_slice(period: str) -> dict[tuple[str, tuple], float]:
 def test_settled_base_land_response_matches_gempack():
     """On the reference: the check stays at the base (no contamination; the old
     fixture had it at 0.845), and the raw shock response of the Land price is
-    GEMPACK's (pfe[Land,Food,EU_28] = -3.6126% in the capFix fixture)."""
+    GEMPACK's (pfe[Land,Food,EU_28] = -4.1290% in the capFix fixture; -3.6126% on
+    the GTAP 11 data before MAR-326)."""
     base = _ref_slice("base")
     check = _ref_slice("check")
     shock = _ref_slice("shock")
@@ -84,8 +85,8 @@ def test_settled_base_land_response_matches_gempack():
         f"check moved off the base: {base[k]} -> {check[k]}"
     )
     raw_resp = 100.0 * (shock[k] - base[k]) / base[k]
-    assert raw_resp == pytest.approx(-3.6126, abs=0.05), (
-        f"GAMS land response {raw_resp:.3f}% is not GEMPACK's -3.6126%"
+    assert raw_resp == pytest.approx(-4.1290, abs=0.05), (
+        f"GAMS land response {raw_resp:.3f}% is not GEMPACK's -4.1290%"
     )
 
 
@@ -204,8 +205,9 @@ def test_calibrated_land_response_beats_default_vs_gempack():
             break
     # pfe[Land,Food,EU_28] del fixture capFix (el cierre de este test). El -2.681
     # original era del fixture anterior a 06dd878 (cierre con el swap de dpsave); el
-    # capFlex sin sufijo da -3.618.
-    assert gem is not None and gem == pytest.approx(-3.6126, abs=1e-3)
+    # capFlex sin sufijo da -3.618. On GTAP 10A data (MAR-326) the fixture gives
+    # -4.1290 (it was -3.6126 on GTAP 11).
+    assert gem is not None and gem == pytest.approx(-4.1290, abs=1e-3)
 
     p = _load_params()
     rr = list(p.sets.r)[-1]

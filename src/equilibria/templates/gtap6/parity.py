@@ -33,6 +33,8 @@ from equilibria.templates.gtap6.updated import VALUE_HEADERS
 
 # TABLO variables not compared yet, with why
 PENDING: dict[str, str] = {}
+# variables of RunGTAP's CORRSENS add-on, in its sl4dump.har and not in GTAP 6.2
+CORRSENS_ADDON = frozenset({"COVERR_A", "COV_AOALL2", "COV_ESUBD2", "delunitysens"})
 
 # The tolerance (maintainer, 2026-12-03, after the 30-run measurement at
 # 11388ce2: specs/templates/gtap6/changes/archive/
@@ -206,6 +208,8 @@ def read_reference(dataset: str, experiment: str) -> dict[str, tuple[list, np.nd
         if not key.isdigit():
             continue
         name = str(h.long_name).split()[0]
+        if name in CORRSENS_ADDON:
+            continue
         sets = [tuple(str(e).strip() for e in s) for s in (h.set_elements or [])]
         out[name] = (sets, np.asarray(h.array, dtype=np.float64))
     return out

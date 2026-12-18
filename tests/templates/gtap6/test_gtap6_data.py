@@ -15,15 +15,15 @@ def test_3x3_sets() -> None:
     assert d.trad == ("Food", "Mnfcs", "Svces")
     assert d.marg == ("Svces",)
     assert d.nmrg == ("Food", "Mnfcs")
-    assert d.cgds == ("cgds",)
+    assert d.cgds == ("CGDS",)  # GTAPAgg2 writes it upper case (GTAP 10A)
     assert d.endw == ("Land", "UnSkLab", "SkLab", "Capital", "NatRes")
     assert d.endws == ("Land", "NatRes")
     assert d.endwm == ("UnSkLab", "SkLab", "Capital")
     assert d.endwc == ("Capital",)  # the TABLO's "(capital)", any case
-    assert d.prod == ("Food", "Mnfcs", "Svces", "cgds")
+    assert d.prod == ("Food", "Mnfcs", "Svces", "CGDS")
     assert d.demd == ("Land", "UnSkLab", "SkLab", "Capital", "NatRes",
                       "Food", "Mnfcs", "Svces")  # fmt: skip
-    assert d.nsav == (*d.demd, "cgds")
+    assert d.nsav == (*d.demd, "CGDS")
 
 
 def test_3x3_values() -> None:
@@ -32,9 +32,9 @@ def test_3x3_values() -> None:
     assert d.vdfm.shape == (3, 4, 3)
     assert d.vfm.shape == (5, 4, 3)
     assert d.vtwr.shape == (1, 3, 3, 3)
-    assert d.vdfm[0, 0, 0] == pytest.approx(542355.0)
-    assert d.vims[0, 1, 0] == pytest.approx(28559.936, rel=1e-7)
-    assert d.save[0] == pytest.approx(1.5807856e06, rel=1e-7)
+    assert d.vdfm[0, 0, 0] == pytest.approx(401338.6875)
+    assert d.vims[0, 1, 0] == pytest.approx(23881.623046875, rel=1e-7)
+    assert d.save[0] == pytest.approx(635141.0, rel=1e-7)
     np.testing.assert_array_equal(d.dparsum, [1.0, 1.0, 1.0])
     assert int((d.vfm == 0).sum()) == 24
     assert int((d.vtwr == 0).sum()) == 11
@@ -46,11 +46,11 @@ def test_3x3_parameters() -> None:
     np.testing.assert_allclose(d.etrae, [-1.0, 0, 0, 0, -0.001], rtol=1e-7)
     np.testing.assert_array_equal(d.esubt, [0, 0, 0, 0])
     assert d.esubva[3] == 1.0  # cgds
-    assert d.esubd[0] == pytest.approx(2.4295113, rel=1e-7)
+    assert d.esubd[0] == pytest.approx(2.4580843448638916, rel=1e-7)
     np.testing.assert_array_equal(d.rorflex, [10, 10, 10])
     assert d.rordelta == 1
-    assert d.incpar[0, 0] == pytest.approx(0.380729, rel=1e-6)
-    assert d.subpar[0, 0] == pytest.approx(0.25939685, rel=1e-7)
+    assert d.incpar[0, 0] == pytest.approx(0.4385642409324646, rel=1e-6)
+    assert d.subpar[0, 0] == pytest.approx(0.27786096930503845, rel=1e-7)
 
 
 def test_10x7() -> None:
@@ -71,7 +71,7 @@ def test_datasets() -> None:
 @pytest.mark.parametrize(
     ("dataset", "broken", "worst", "cell"),
     [
-        ("gtap6_3x3", 0, 2.98e-7, ("Mnfcs", "ROW", "EU_28")),
+        ("gtap6_3x3", 0, 8.39e-8, ("Food", "ROW", "EU_28")),
         ("gtap6_10x7", 0, -2.98e-6, ("Livestock", "JPN", "EU_28")),
         ("gtap6_20x41", 61, -9.41e-5, ("Fishing", "AUS", "EU_28")),
     ],

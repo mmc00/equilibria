@@ -1,0 +1,14 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_equilibria_no_shock
+source: 'equilibria golden snapshots of the no-shock system (point and row residuals,
+  gtap7_3x3 on GTAP 10A, pure closure), first taken on main 3f3fe5f (the file names
+  keep it) and rewritten for the GTAP 10A data at eea6a2e4 (MAR-326) by: uv run python
+  tests/templates/gtap/test_no_shock_identical_to_main.py . <this folder>/no_shock_residuals_3f3fe5f.json.gz
+  <this folder>/no_shock_point_3f3fe5f.json.gz (see that test''s docstring)'
+license: equilibria output (MIT, as the package)
+outputs:
+  no_shock_point_3f3fe5f.json.gz: 6cdad88ab2664de2cd0f48a3a4fcd4702805a6206ee08b48a6eaf78df161f1f2
+  no_shock_residuals_3f3fe5f.json.gz: d72a68efce4254542515098574546d24759836f1436362abee28a3c6c6fbca83
+status: verified
+notes: ''

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from equilibria.babel.gempack.cmf import read_cmf, tablo_domains
-from equilibria.templates.gtap6.cmf import experiments, load_run, run_cmf
+from equilibria.templates.gtap6.cmf import CORRSENS_SKIP, experiments, load_run, run_cmf
 from equilibria.templates.gtap6.data import load_gtap6, tablo
 
 # init.cmf's exogenous list: 36 whole variables, and qo(ENDW_COMM,REG)
@@ -50,7 +50,7 @@ WHOLE = [
 SHOCKS = {
     "gtap6_3x3": {
         "endow": ("qo", ("Capital", "EU_28"), 5.0),
-        "exptax": ("txs", ("Mnfcs", "USA", "EU_28"), 2.0),
+        "exptax": ("txs", ("Mnfcs", "ROW", "EU_28"), 2.0),  # GTAP 10A cell
         "numeraire": ("pfactwld", (), 1.0),
         "prod": ("aoall", ("Mnfcs", "USA"), 2.0),
         "tariff": ("tms", ("Food", "EU_28", "ROW"), -10.0),
@@ -135,8 +135,8 @@ def test_swap_backwards_reads_the_same(tmp_path) -> None:  # noqa: ANN001
     p.write_text(backwards)
     domains = tablo_domains(tablo())
     assert (
-        read_cmf(p, data.sets(), domains).exogenous
-        == read_cmf(path, data.sets(), domains).exogenous
+        read_cmf(p, data.sets(), domains, skip=CORRSENS_SKIP).exogenous
+        == read_cmf(path, data.sets(), domains, skip=CORRSENS_SKIP).exogenous
     )
 
 

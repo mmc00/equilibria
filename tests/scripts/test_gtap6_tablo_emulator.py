@@ -70,8 +70,9 @@ def test_reproduces_gemsim_tariff_unemp(tariff: Any) -> None:
         res, ref, tariff.tab.var_kind, dead_cells(load_gtap6("gtap6_3x3"))
     )
     # GEMSIM's Gragg 2-4-6 accuracy, the same cell as the template's worst gap
-    assert gaps["pct"].cell == "valuewu(Food)"
-    assert gaps["pct"].value == pytest.approx(9.907e-6, rel=1e-3)
+    # (GTAP 10A data, MAR-326; it was valuewu(Food) at 9.907e-6 on GTAP 11)
+    assert gaps["pct"].cell == "qxs(Food,EU_28,ROW)"
+    assert gaps["pct"].value == pytest.approx(1.2828e-5, rel=1e-3)
 
 
 def test_numeraire_is_homogeneous() -> None:

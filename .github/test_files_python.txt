@@ -105,8 +105,12 @@ tests/data/test_datasets_present.py
 tests/data/test_gams_model_present.py
 tests/data/test_gempack_rungtap375.py
 tests/data/test_gempack_tools.py
+tests/data/test_gtap10_bases.py
+tests/data/test_gtap6_rungtap.py
 tests/data/test_gtap6_shocks_cmf.py
 tests/data/test_gtap6_shocks_jobs.py
+tests/data/test_gtap7_rungtap.py
+tests/data/test_no_gtap11.py
 tests/data/test_no_test_fixtures.py
 tests/data/test_reference_keys.py
 tests/data/test_release_check.py
@@ -283,6 +287,7 @@ tests/scripts/test_check_test_shards.py
 tests/scripts/test_codecov_components.py
 tests/scripts/test_compare_path_solver_parity_cli.py
 tests/scripts/test_core_run_mode.py
+tests/scripts/test_export_har_for_julia.py
 tests/scripts/test_export_sl4_levels.py
 tests/scripts/test_fbep_switch.py
 tests/scripts/test_force_rdlt.py

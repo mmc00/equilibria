@@ -1,0 +1,307 @@
+! This file was created by program GtapAgg.
+! If you edit it directly, please observe the following rules:
+!   The file has 6 sections:
+!     A section marker is a line that starts with "=".
+!     Each section begins AND ends with its own section markers.
+!     Hence the file must contain 12 section marker lines.
+!     Blank lines are ignored.
+!     Lines starting with "!" are ignored.
+!
+!   Below, "sector" refers to "tradeable commodity"
+!      and "factor" refers to "endowment commodity".
+!
+!   Section 1 lists new (aggregated) sectors.
+!   Each line consists of:
+!             (a) name of new sector (max 12 letters)
+!             (b) an ampersand "&"
+! optionally, (c) description of new sector (max 30 letters)
+!   You may have to add or delete lines in Section 1
+!
+!   Section 2 lists original (disaggregated) sectors.
+!   Each line consists of:
+!             (a) name of old sector (max 12 letters)
+! optionally, (b) space or comma followed by description of new
+!                     sector (max 30 letters)
+!             (c) an ampersand "&"
+!             (d) matching new sector (must be one of the short
+!                     names mentioned in Section 1
+!   You are not expected to add or delete lines in Section 2,
+!        or to alter the stuff BEFORE the "&" on each line
+!
+! Sections 3 and 4 specify the regional aggregation.
+! They follow the same pattern as Sections 1 and 2.
+!
+! Sections 5 and 6 specify the factor (endowment) aggregation.
+! They follow a similar pattern to Sections 1 and 2.
+! However see notes preceding Section 5.
+!
+!
+! Section 1
+! One line for each new sector
+= = = = = =
+Agri         & Agri
+Food         & Food
+Energy       & Energy
+Manuf        & Manuf
+Svces        & Svces
+= = = = = =
+!
+! Section 2
+! One line for each old sector
+! Old sector at left, corresponding new sector on right
+= = = = = =
+pdr            Paddy rice & Agri
+wht            Wheat & Agri
+gro            Cereal grains nec & Agri
+v_f            Vegetables, fruit, nuts & Agri
+osd            Oil seeds & Agri
+c_b            Sugar cane, sugar beet & Agri
+pfb            Plant-based fibers & Agri
+ocr            Crops nec & Agri
+ctl            Bovine cattle, sheep and goats, horses & Agri
+oap            Animal products nec & Agri
+rmk            Raw milk & Agri
+wol            Wool, silk-worm cocoons & Agri
+frs            Forestry & Agri
+fsh            Fishing & Agri
+coa            Coal & Energy
+oil            Oil & Energy
+gas            Gas & Energy
+oxt            Minerals nec & Manuf
+cmt            Bovine meat products & Food
+omt            Meat products nec & Food
+vol            Vegetable oils and fats & Food
+mil            Dairy products & Food
+pcr            Processed rice & Food
+sgr            Sugar & Food
+ofd            Food products nec & Food
+b_t            Beverages and tobacco products & Food
+tex            Textiles & Manuf
+wap            Wearing apparel & Manuf
+lea            Leather products & Manuf
+lum            Wood products & Manuf
+ppp            Paper products, publishing & Manuf
+p_c            Petroleum, coal products & Energy
+chm            Chemical products & Manuf
+bph            Basic pharmaceutical products & Manuf
+rpp            Rubber and plastic products & Manuf
+nmm            Mineral products nec & Manuf
+i_s            Ferrous metals & Manuf
+nfm            Metals nec & Manuf
+fmp            Metal products & Manuf
+ele            Computer, electronic and optical products & Manuf
+eeq            Electrical equipment & Manuf
+ome            Machinery and equipment nec & Manuf
+mvh            Motor vehicles and parts & Manuf
+otn            Transport equipment nec & Manuf
+omf            Manufactures nec & Manuf
+ely            Electricity & Energy
+gdt            Gas manufacture, distribution & Energy
+wtr            Water & Svces
+cns            Construction & Svces
+trd            Trade & Svces
+afs            Accommodation, Food and service activities & Svces
+otp            Transport nec & Svces
+wtp            Water transport & Svces
+atp            Air transport & Svces
+whs            Warehousing and support activities & Svces
+cmn            Communication & Svces
+ofi            Financial services nec & Svces
+ins            Insurance & Svces
+rsa            Real estate activities & Svces
+obs            Business services nec & Svces
+ros            Recreational and other services & Svces
+osg            Public Administration and defense & Svces
+edu            Education & Svces
+hht            Human health and social work activities & Svces
+dwe            Dwellings & Svces
+= = = = = =
+!
+! Section 3
+! One line for each new region
+= = = = = =
+USA          & USA
+EU_28        & EU_28
+CHN          & CHN
+LatinAmer    & LatinAmer
+ROW          & ROW
+= = = = = =
+!
+! Section 4
+! One line for each old region
+! Old region at left, corresponding new region on right
+= = = = = =
+aus            Australia & ROW
+nzl            New Zealand & ROW
+xoc            Rest of Oceania & ROW
+chn            China & CHN
+hkg            Hong Kong & ROW
+jpn            Japan & ROW
+kor            Korea & ROW
+mng            Mongolia & ROW
+twn            Taiwan & ROW
+xea            Rest of East Asia & ROW
+brn            Brunei Darussalam & ROW
+khm            Cambodia & ROW
+idn            Indonesia & ROW
+lao            Lao People's Democratic Republic & ROW
+mys            Malaysia & ROW
+phl            Philippines & ROW
+sgp            Singapore & ROW
+tha            Thailand & ROW
+vnm            Viet Nam & ROW
+xse            Rest of Southeast Asia & ROW
+bgd            Bangladesh & ROW
+ind            India & ROW
+npl            Nepal & ROW
+pak            Pakistan & ROW
+lka            Sri Lanka & ROW
+xsa            Rest of South Asia & ROW
+can            Canada & ROW
+usa            United States of America & USA
+mex            Mexico & LatinAmer
+xna            Rest of North America & ROW
+arg            Argentina & LatinAmer
+bol            Bolivia & LatinAmer
+bra            Brazil & LatinAmer
+chl            Chile & LatinAmer
+col            Colombia & LatinAmer
+ecu            Ecuador & LatinAmer
+pry            Paraguay & LatinAmer
+per            Peru & LatinAmer
+ury            Uruguay & LatinAmer
+ven            Venezuela & LatinAmer
+xsm            Rest of South America & LatinAmer
+cri            Costa Rica & LatinAmer
+gtm            Guatemala & LatinAmer
+hnd            Honduras & LatinAmer
+nic            Nicaragua & LatinAmer
+pan            Panama & LatinAmer
+slv            El Salvador & LatinAmer
+xca            Rest of Central America & LatinAmer
+dom            Dominican Republic & LatinAmer
+jam            Jamaica & LatinAmer
+pri            Puerto Rico & LatinAmer
+tto            Trinidad and Tobago & LatinAmer
+xcb            Caribbean & LatinAmer
+aut            Austria & EU_28
+bel            Belgium & EU_28
+bgr            Bulgaria & EU_28
+hrv            Croatia & EU_28
+cyp            Cyprus & EU_28
+cze            Czech Republic & EU_28
+dnk            Denmark & EU_28
+est            Estonia & EU_28
+fin            Finland & EU_28
+fra            France & EU_28
+deu            Germany & EU_28
+grc            Greece & EU_28
+hun            Hungary & EU_28
+irl            Ireland & EU_28
+ita            Italy & EU_28
+lva            Latvia & EU_28
+ltu            Lithuania & EU_28
+lux            Luxembourg & EU_28
+mlt            Malta & EU_28
+nld            Netherlands & EU_28
+pol            Poland & EU_28
+prt            Portugal & EU_28
+rou            Romania & EU_28
+svk            Slovakia & EU_28
+svn            Slovenia & EU_28
+esp            Spain & EU_28
+swe            Sweden & EU_28
+gbr            United Kingdom & EU_28
+che            Switzerland & ROW
+nor            Norway & ROW
+xef            Rest of EFTA & ROW
+alb            Albania & ROW
+blr            Belarus & ROW
+rus            Russian Federation & ROW
+ukr            Ukraine & ROW
+xee            Rest of Eastern Europe & ROW
+xer            Rest of Europe & ROW
+kaz            Kazakhstan & ROW
+kgz            Kyrgyzstan & ROW
+tjk            Tajikistan & ROW
+xsu            Rest of Former Soviet Union & ROW
+arm            Armenia & ROW
+aze            Azerbaijan & ROW
+geo            Georgia & ROW
+bhr            Bahrain & ROW
+irn            Iran Islamic Republic of & ROW
+isr            Israel & ROW
+jor            Jordan & ROW
+kwt            Kuwait & ROW
+omn            Oman & ROW
+qat            Qatar & ROW
+sau            Saudi Arabia & ROW
+tur            Turkey & ROW
+are            United Arab Emirates & ROW
+xws            Rest of Western Asia & ROW
+egy            Egypt & ROW
+mar            Morocco & ROW
+tun            Tunisia & ROW
+xnf            Rest of North Africa & ROW
+ben            Benin & ROW
+bfa            Burkina Faso & ROW
+cmr            Cameroon & ROW
+civ            Cote d'Ivoire & ROW
+gha            Ghana & ROW
+gin            Guinea & ROW
+nga            Nigeria & ROW
+sen            Senegal & ROW
+tgo            Togo & ROW
+xwf            Rest of Western Africa & ROW
+xcf            Central Africa & ROW
+xac            South Central Africa & ROW
+eth            Ethiopia & ROW
+ken            Kenya & ROW
+mdg            Madagascar & ROW
+mwi            Malawi & ROW
+mus            Mauritius & ROW
+moz            Mozambique & ROW
+rwa            Rwanda & ROW
+tza            Tanzania & ROW
+uga            Uganda & ROW
+zmb            Zambia & ROW
+zwe            Zimbabwe & ROW
+xec            Rest of Eastern Africa & ROW
+bwa            Botswana & ROW
+nam            Namibia & ROW
+zaf            South Africa & ROW
+xsc            Rest of South African Customs Union & ROW
+xtw            Rest of the World & ROW
+= = = = = =
+!
+! Section 5
+! One line for each new factor
+! Four fields separated by three ampersands (&)
+! (a) name of new factor (max 12 letters)
+! (b) an ampersand "&"
+! (c) either "sluggish" or "mobile"
+! (d) an ampersand "&"
+! (e) for sluggish ETRAE number <0, for mobile "---"
+! (f) an ampersand "&"
+! optionally, (g) description of new factor (max 30 letters)
+= = = = = =
+Land         & sluggish &-1.000000 & 
+UnSkLab      &   mobile &     --- & 
+SkLab        &   mobile &     --- & 
+Capital      &   mobile &     --- & 
+NatRes       & sluggish &-0.001000 & 
+= = = = = =
+!
+! Section 6
+! One line for each old factor
+! Old factor at left, corresponding new factor on right
+= = = = = =
+Land           Land & Land
+tech_aspros    Technicians/AssocProfessional & SkLab
+clerks         Clerks & UnSkLab
+service_shop   Service/Shop workers & UnSkLab
+off_mgr_pros   Officials and Managers & SkLab
+ag_othlowsk    Agricultural and Unskilled & UnSkLab
+Capital        Capital & Capital
+NatlRes        Natural Resources & NatRes
+= = = = = =

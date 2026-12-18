@@ -19,16 +19,16 @@ bound.
 <!-- matrix:begin -->
 | Dataset | Shock | Closure | GEMSIM | Backend | Worst percent cell (points, bound 0.0001) | Worst updated value (relative, bound 1e-05) | Status | Minutes | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| gtap6_3x3 | endow | std | Gragg 2-4-6 | pyomo | 1.7e-06 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 1.3e-06 `VST(0, 1)` | within | 0.1 |  |
-| gtap6_3x3 | endow | unemp | Gragg 2-4-6 | pyomo | 6.7e-06 `qtmfsd(Svces,Mnfcs,EU_28,USA)` | 1.1e-06 `VST(0, 2)` | within | 0.1 |  |
-| gtap6_3x3 | exptax | std | Gragg 2-4-6 | pyomo | 2.1e-06 `qxs(Mnfcs,USA,EU_28)` | 1.0e-06 `VST(0, 0)` | within | 0.1 |  |
-| gtap6_3x3 | exptax | unemp | Gragg 2-4-6 | pyomo | 4.0e-07 `qtmfsd(Svces,Mnfcs,ROW,EU_28)` | 1.0e-06 `VST(0, 1)` | within | 0.1 |  |
-| gtap6_3x3 | numeraire | std | Gragg 2-4-6 | pyomo | 9.7e-07 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 1.0e-06 `VST(0, 2)` | within | 0.1 |  |
-| gtap6_3x3 | numeraire | unemp | Gragg 2-4-6 | pyomo | 7.0e-07 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 9.9e-07 `VST(0, 2)` | within | 0.1 |  |
-| gtap6_3x3 | prod | std | Gragg 2-4-6 | pyomo | 1.6e-06 `qtmfsd(Svces,Food,EU_28,USA)` | 1.1e-06 `VST(0, 1)` | within | 0.1 |  |
-| gtap6_3x3 | prod | unemp | Gragg 2-4-6 | pyomo | 1.5e-06 `qxs(Svces,ROW,USA)` | 1.2e-06 `VST(0, 1)` | within | 0.1 |  |
-| gtap6_3x3 | tariff | std | Gragg 2-4-6 | pyomo | 9.6e-06 `qtmfsd(Svces,Food,EU_28,ROW)` | 1.0e-06 `VST(0, 1)` | within | 0.1 |  |
-| gtap6_3x3 | tariff | unemp | Gragg 2-4-6 | pyomo | 9.9e-06 `valuewu(Food)` | 1.1e-06 `VST(0, 2)` | within | 0.1 |  |
+| gtap6_3x3 | endow | std | Gragg 2-4-6 | pyomo | 7.2e-06 `qxs(Mnfcs,EU_28,ROW)` | 9.8e-07 `VXWD(1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | endow | unemp | Gragg 2-4-6 | pyomo | 3.1e-06 `qtmfsd(Svces,Mnfcs,EU_28,USA)` | 1.1e-06 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | exptax | std | Gragg 2-4-6 | pyomo | 7.9e-07 `qxs(Mnfcs,ROW,EU_28)` | 9.8e-07 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | exptax | unemp | Gragg 2-4-6 | pyomo | 9.6e-07 `qtmfsd(Svces,Mnfcs,ROW,EU_28)` | 1.1e-06 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | numeraire | std | Gragg 2-4-6 | pyomo | 1.1e-06 `qtmfsd(Svces,Mnfcs,USA,EU_28)` | 9.0e-07 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | numeraire | unemp | Gragg 2-4-6 | pyomo | 1.0e-06 `qxs(Food,USA,EU_28)` | 9.1e-07 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | prod | std | Gragg 2-4-6 | pyomo | 3.2e-06 `vxwfob(Food,USA)` | 9.7e-07 `VTWR(0, 1, 0, 2)` | within | 0.0 |  |
+| gtap6_3x3 | prod | unemp | Gragg 2-4-6 | pyomo | 4.7e-06 `qxs(Mnfcs,USA,EU_28)` | 8.8e-07 `VXMD(0, 1, 0)` | within | 0.0 |  |
+| gtap6_3x3 | tariff | std | Gragg 2-4-6 | pyomo | 1.1e-05 `qxs(Food,EU_28,ROW)` | 9.7e-07 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
+| gtap6_3x3 | tariff | unemp | Gragg 2-4-6 | pyomo | 1.6e-05 `qxs(Food,EU_28,ROW)` | 9.7e-07 `VTWR(0, 1, 0, 1)` | within | 0.0 |  |
 | gtap6_10x7 | endow | std | Gragg 2-4-6 | pyomo | 1.9e-06 `qxs(Energy,EU_28,JPN)` | 1.3e-06 `VST(0, 3)` | within | 0.3 |  |
 | gtap6_10x7 | endow | unemp | Gragg 2-4-6 | pyomo | 1.8e-06 `qfm(FoodProc,cgds,EU_28)` | 1.2e-06 `VST(0, 1)` | within | 0.3 |  |
 | gtap6_10x7 | exptax | std | Gragg 2-4-6 | pyomo | 6.1e-07 `qtmfsd(Svces,Manuf,USA,EU_28)` | 1.5e-06 `VST(0, 1)` | within | 0.3 |  |
