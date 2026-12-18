@@ -88,8 +88,14 @@ def test_loglevels_builder_builds_the_loglevels_model() -> None:
 
     t = GTAP(_params(), _closure(), builder="loglevels")
     m = t.build(PERIODS).pyomo
-    # measured on gtap7_3x3: 2186 log-wrapped rows (the blocks model has 2)
-    assert _log_rows(m) == 2186
+    # measured on gtap7_3x3: 2201 log-wrapped rows (the blocks model has 2). On the
+    # GTAP 11 base it was 2186: a tax-rate row (eq_dintxeq, eq_mintxeq) is wrapped
+    # only when its rate is > 0 at the seed (_logwrap._eval_positive), and GTAP 10A
+    # (MAR-326) turns 8 purchase subsidies into taxes (dom ROW Food/Svces->Food, USA
+    # Food->Mnfcs/hhd, USA Svces->inv; imp USA Food->Mnfcs/hhd, USA Svces->inv: +24
+    # rows over 3 periods) and 3 taxes into a subsidy or zero (dom ROW Food->gov, USA
+    # Svces->gov; imp USA Svces->Mnfcs: -9 rows), net +15.
+    assert _log_rows(m) == 2201
     assert t.fix_stats is None
 
 
