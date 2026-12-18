@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import pandas as pd
 
+from equilibria.compare.gtap7_report import REPORT_DIMS, REPORT_VARS, ev_pct, report_pct
 from equilibria.compare.gtap7_side import (
     _SET,
     EQ_VARS,
@@ -25,7 +26,10 @@ SUMMARY_COLUMNS = ("EV", "qgdp", "exports", "imports")
 class GTAPResults:
     """% changes of a solved exercise by GEMPACK variable, EV and a summary.
 
-    ``tables[var]``: one ``DataFrame`` per GEMPACK variable (``qo``, ``pm``, ``qxs``...),
+    ``tables[var]``: one ``DataFrame`` per GEMPACK % variable of ``gtapv7.tab`` (``qo``,
+    ``pm``, ``qxs``, ``ppd``, ``tot``, ``yev``...: ``gtap7.yaml`` plus
+    :mod:`equilibria.compare.gtap7_report`; ``gtap7_report.excluded()`` lists the rest
+    and why),
     one column ``pct`` (``100 * (post / pre - 1)``), indexed by GEMPACK's sets in
     GEMPACK's order (``qxs``: ``COMM, REG, REG``, exporter then importer); a scalar
     (``pfactwld``) has one row. ``ev``: the EV of each regional household
@@ -33,12 +37,17 @@ class GTAPResults:
     ``regy``).
     ``summary``: one row per region with ``EV``, ``qgdp`` (real GDP, % change) and
     ``exports``/``imports``, the % change of the sum of the region's ``xw`` out and in.
+    ``undefined[var]``: the cells whose level before the shock is 0 (for a price, whose
+    quantity is): their % change is undefined, so ``tables`` reports 0 (the 32
+    variables of ``gtap7.yaml``) or leaves them out (the rest); GEMPACK reports
+    whatever its linearisation leaves there.
     In a terminal or a notebook the object shows its ``summary``.
     """
 
     tables: dict[str, pd.DataFrame]
     ev: pd.Series
     summary: pd.DataFrame
+    undefined: dict[str, set] = field(default_factory=dict)
 
     def __repr__(self) -> str:
         return repr(self.summary)
@@ -56,6 +65,19 @@ def _table(name: str, cells: dict[tuple[str, ...], float]) -> pd.DataFrame:
         index = pd.Index([k[0] for k in keys], name=dims[0])
     else:
         index = pd.MultiIndex.from_tuples(keys, names=dims)
+    return pd.DataFrame({"pct": list(cells.values())}, index=index)
+
+
+def _report_table(name: str, cells: dict[tuple[str, ...], float]) -> pd.DataFrame:
+    """A table of ``gtap7_report`` (its GEMPACK sets: ``REPORT_DIMS``)."""
+    dims = REPORT_DIMS[name]
+    keys = list(cells)
+    if not dims:
+        index = pd.RangeIndex(len(keys))
+    elif len(dims) == 1:
+        index = pd.Index([k[0] for k in keys], name=dims[0])
+    else:
+        index = pd.MultiIndex.from_tuples(keys, names=list(dims))
     return pd.DataFrame({"pct": list(cells.values())}, index=index)
 
 
@@ -118,22 +140,32 @@ def results(
         linear = _linear(ex, post)
     p = ex.template.params
     regions = list(p.sets.r)
+    names = (*EQ_VARS, *(v for v in REPORT_VARS if v not in EQ_VARS))
+    shadow: dict = {}
     if ex.template.backend == "family":
         from equilibria.family.altertax.levels import family_levels
         from equilibria.family.welfare_regional import family_regional_ev
 
-        levels = family_levels(ex.model.mp, EQ_VARS)
-        ev = pd.Series(family_regional_ev(ex.model, post, pre), name="EV", dtype=float)
+        levels = family_levels(ex.model.mp, names)
+        ev_r = family_regional_ev(ex.model, post, pre, shadow=shadow)
     else:
         from equilibria.templates.gtap.welfare_regional import regional_ev
 
         m = ex.model.pyomo
-        levels = model_levels(m)
-        ev = pd.Series(regional_ev(m, post, pre), name="EV", dtype=float)
+        levels = model_levels(m, names)
+        ev_r = regional_ev(m, post, pre, shadow=shadow)
+    ev = pd.Series(ev_r, name="EV", dtype=float)
     from equilibria.blocks.gtap._derived_params import xscale_data
 
-    pct, _ = gempack_pct(levels, dict(xscale_data(p, p.sets)), pre, post, linear=linear)
+    xscale = dict(xscale_data(p, p.sets))
+    pct, undefined = gempack_pct(levels, xscale, pre, post, linear=linear)
     tables = {name: _table(name, cells) for name, cells in pct.items()}
+    endwms = set(p.sets.mf) | set(p.sets.sf)
+    more, more_undefined = report_pct(levels, pct, xscale, endwms, pre, post)
+    undefined = {**undefined, **more_undefined}
+    more.update(ev_pct(shadow))
+    for name, cells in more.items():
+        tables[name] = _report_table(name, cells)
     exports, imports = _trade(levels, regions, pre, post)
     qgdp = tables["qgdp"]["pct"]
     summary = pd.DataFrame(
@@ -152,4 +184,4 @@ def results(
         post,
         {r: round(float(x), 6) for r, x in ev.items()},
     )
-    return GTAPResults(tables=tables, ev=ev, summary=summary)
+    return GTAPResults(tables=tables, ev=ev, summary=summary, undefined=undefined)

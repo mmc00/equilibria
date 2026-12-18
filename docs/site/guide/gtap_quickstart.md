@@ -210,11 +210,15 @@ allocative, terms-of-trade and other contributions is in
 ## Step 4: Read the results in GEMPACK's names
 
 `results(ex)` turns the solved exercise into the % changes a GEMPACK user
-reads in a `.sl4`: one `pandas.DataFrame` per GEMPACK variable (`qo`, `qxs`,
-`pm`, `qgdp`, ...), indexed by GEMPACK's sets in GEMPACK's order, and a
-one-screen summary by region (EV, real GDP, exports and imports). It uses the
-same translation as the GEMPACK comparisons of the paper
-(`compare/maps/gtap7.yaml`), so a number here is the number those gates check.
+reads in a `.sl4`: one `pandas.DataFrame` per % variable of GTAP v7 (`qo`,
+`qxs`, `ppd`, `tot`, `yev`, ...), indexed by GEMPACK's sets in GEMPACK's order,
+and a one-screen summary by region (EV, real GDP, exports and imports). Each
+variable comes from the equation that defines it in `gtapv7.tab`
+(`compare/maps/gtap7.yaml` and `compare/gtap7_report.py`); the share-weighted
+indices (`ppriv`, `pxwreg`, `psw`...) are Divisia indices along GEMPACK's path,
+integrated here between the two solved points. `gtap7_report.excluded()` lists
+what is not reported and why: the policy instruments (the inputs of a run) and
+the terms-of-trade decomposition.
 
 ```python
 from equilibria.gtap import results
@@ -234,7 +238,9 @@ print(r.tables["qxs"].loc[("MFG", "USA", "ROW"), "pct"])  # % change of the taxe
 `r.summary` is the summary as a `DataFrame` and `r.ev` the EV by region (the
 same numbers as `regional_ev`). `exports` and `imports` are the % change of the
 sum of the region's bilateral flows `xw`; `qxw` in `r.tables` has the
-GEMPACK aggregate at FOB weights. A cell whose `check` value is 0 reports 0.
+GEMPACK aggregate at FOB weights. A cell whose `check` value is 0 has no %
+change: `r.undefined[var]` lists those cells (the 32 variables of `gtap7.yaml`
+report 0 there, the rest leave them out).
 
 ## Step 5: Check the result against GAMS
 

@@ -86,10 +86,11 @@ def _solve_shadow(
 
 
 def family_regional_ev(
-    model: Any, period: str = "shock", ref: str = "check"
+    model: Any, period: str = "shock", ref: str = "check", shadow: dict | None = None
 ) -> dict[str, float]:
     """EV of the regional household of ``period`` at ``ref`` prices, in ``regy`` units,
-    for a solved :class:`~equilibria.family.gtap_periods.GTAPFamilyPeriodModel`."""
+    for a solved :class:`~equilibria.family.gtap_periods.GTAPFamilyPeriodModel`.
+    ``shadow``: as in :func:`~equilibria.templates.gtap.welfare_regional.regional_ev`."""
     mp, backend, state = model.mp, model.run.backend, model.run.state
     at_ref = Levels(mp, backend, state, ref)
     recs = {eq: _records(backend, eq) for eq in _EQS}
@@ -115,6 +116,12 @@ def family_regional_ev(
         _solve_shadow(rows, cols, free, lv)
         regy = ("regy", lv.flat("regy", (r,)))
         out[r] = lv.override[regy] - at_ref(*regy)
+        if shadow is not None:
+            for k in free:
+                shadow.setdefault(k[0], {})[tuple(lv.key(*k))] = (
+                    float(at_ref(*k)),
+                    float(lv.override[k]),
+                )
     return out
 
 

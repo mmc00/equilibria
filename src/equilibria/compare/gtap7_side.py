@@ -113,9 +113,11 @@ def equilibria_side(
     )
 
 
-def model_levels(m: Any) -> dict[str, dict[tuple[str, ...], float]]:
-    """``{var: {(indices..., period): level}}`` of the ``EQ_VARS`` of a solved Pyomo
-    model (``pyomo.value``)."""
+def model_levels(
+    m: Any, names: Collection[str] = EQ_VARS
+) -> dict[str, dict[tuple[str, ...], float]]:
+    """``{var: {(indices..., period): level}}`` of ``names`` (default ``EQ_VARS``) of a
+    solved Pyomo model (``pyomo.value``)."""
     from pyomo.environ import value
 
     return {
@@ -123,7 +125,7 @@ def model_levels(m: Any) -> dict[str, dict[tuple[str, ...], float]]:
             (i if isinstance(i, tuple) else (i,)): float(value(c))
             for i, c in getattr(m, v).items()
         }
-        for v in EQ_VARS
+        for v in names
     }
 
 

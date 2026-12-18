@@ -17,6 +17,7 @@ import pandas as pd
 import pytest
 
 from equilibria.blocks.gtap._derived_params import xscale_data
+from equilibria.compare.gtap7_report import REPORT_DIMS
 from equilibria.compare.gtap7_side import gempack_pct, model_levels
 from equilibria.gtap import load, results
 from equilibria.gtap._results import GTAPResults
@@ -57,7 +58,9 @@ pytestmark = [pytest.mark.needs_path, pytest.mark.needs_asl]
 
 def test_tables_equal_gempack_pct(ex, res) -> None:
     want = _want(ex)
-    assert set(res.tables) == set(want)
+    # the rest are gtap7_report's (tests/gtap/test_results_every_variable.py)
+    assert set(res.tables) - set(want) <= set(REPORT_DIMS)
+    assert set(want) <= set(res.tables)
     for var, cells in want.items():
         t = res.tables[var]
         assert list(t.columns) == ["pct"]
