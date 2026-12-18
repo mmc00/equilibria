@@ -28,8 +28,17 @@ OLD = "d2548cad"
 needs_raw = pytest.mark.skipif(not RAW.is_dir(), reason=f"no {RAW}")
 
 
+def _require_old() -> None:
+    """Skip in a clone without OLD (CI checks the python tests out shallow)."""
+    r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{OLD}^{{commit}}"],
+                       capture_output=True)  # fmt: skip
+    if r.returncode != 0:
+        pytest.skip(f"commit {OLD} not in this clone")
+
+
 def _old_base(tmp_path: Path, files: tuple[str, ...]) -> Path:
     """gtap7_3x3 as committed at OLD, in tmp_path."""
+    _require_old()
     for f in files:
         blob = subprocess.run(
             ["git", "-C", str(ROOT), "show", f"{OLD}:data/gtap7/gtap7_3x3/{f}"],

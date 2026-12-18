@@ -26,6 +26,14 @@ OLD = "d2548cad"
 OLD_DS = "data/gtap7/gtap7_3x3"
 
 
+def _require_old() -> None:
+    """Skip in a clone without OLD (CI checks the python tests out shallow)."""
+    r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{OLD}^{{commit}}"],
+                       capture_output=True)  # fmt: skip
+    if r.returncode != 0:
+        pytest.skip(f"commit {OLD} not in this clone")
+
+
 def _load(path: Path, key: str):
     if key not in sys.modules:
         spec = importlib.util.spec_from_file_location(key, path)
@@ -42,6 +50,7 @@ oracle = _load(
 
 
 def _old(tmp: Path, rel: str) -> Path:
+    _require_old()
     blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{OLD}:{OLD_DS}/{rel}"],
                           capture_output=True, check=True).stdout  # fmt: skip
     out = tmp / rel
@@ -290,6 +299,7 @@ reg = _load(
 
 
 def test_regenerate_lists_the_gtap11_records_of_3x3() -> None:
+    _require_old()
     jobs = {j.folder: j for j in reg.jobs("gtap7_3x3", OLD)}
     assert len(jobs) == 16
     m = jobs["gempack_tm0p3_s8-16-32_capflex"]
@@ -318,6 +328,7 @@ def test_regenerate_refuses_a_kind_it_cannot_record() -> None:
 
 
 def test_regenerate_command_records_with_write_source() -> None:
+    _require_old()
     import argparse
 
     j = reg.jobs("gtap7_3x3", OLD)[0]
