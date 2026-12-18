@@ -40,10 +40,11 @@ _warned_no_mumps = False
 
 def family_linsolve(env: Mapping[str, str] | None = None) -> str:
     """The family route's linear solver: ``EQUILIBRIA_GTAP_TR_LINSOLVE`` when set, else
-    ``"mumps"`` when pymumps is installed and ``"direct"`` (SuperLU) when not, with a
-    WARNING once: SuperLU runs out of memory on the 20x41 (MAR-235). The Pyomo route
+    ``"mumps"`` when pymumps is installed with its compiled part (``DMumpsContext``)
+    and ``"direct"`` (SuperLU) when not, with a WARNING once: SuperLU runs out of memory on the 20x41 (MAR-235). The Pyomo route
     keeps its own default (``"direct"``); the family one needs no variable (MAR-341)."""
     global _warned_no_mumps
+    import importlib
     import importlib.util
     import logging
 
@@ -51,13 +52,22 @@ def family_linsolve(env: Mapping[str, str] | None = None) -> str:
     if env.get(LINSOLVE_ENV) is not None:
         return env[LINSOLVE_ENV].lower()
     if importlib.util.find_spec("mumps") is not None:
-        return "mumps"
+        try:
+            mumps = importlib.import_module("mumps")
+            if hasattr(mumps, "DMumpsContext"):
+                return "mumps"
+            why = "imports without DMumpsContext (its compiled part did not load)"
+        except Exception as exc:  # noqa: BLE001 - any failure means: not usable
+            why = f"does not import ({exc})"
+    else:
+        why = "is not installed"
     if not _warned_no_mumps:
         _warned_no_mumps = True
         logging.getLogger(__name__).warning(
-            "family backend: pymumps is not installed, so Newton factorizes with "
-            "SuperLU, which runs out of memory on large datasets (20x41); "
-            "install it with: conda install -c conda-forge pymumps"
+            "family backend: pymumps %s, so Newton factorizes with SuperLU, which "
+            "runs out of memory on large datasets (20x41); install it with: "
+            "conda install -c conda-forge pymumps (equilibria doctor checks it)",
+            why,
         )
     return "direct"
 

@@ -9,6 +9,16 @@ commit log.
 
 ## [Unreleased]
 
+### Added
+- `equilibria.gtap.results()` reports every % variable of GTAP v7 that a GEMSIM run
+  moves, not only the 32 of `gtap7.yaml`: agent prices and quantities, incomes and
+  utilities, trade and factor prices, value aggregates, the share-weighted indices
+  (Divisia, integrated between the two solved points) and the EV system (`yev`,
+  `ypev`, `qpev`...). `gtap7_report.excluded()` names what is left out (policy
+  instruments and the terms-of-trade decomposition) and `GTAPResults.undefined` the
+  cells with no % change. On Burfisher's 3x3 GEMSIM runs every variable is within
+  0.05 pp, or a bound the test names (MAR-345).
+
 ## [0.8.0] — 2026-12-17
 
 The GTAP v7 door speaks GEMPACK, GTAPCOUR reads public RunGTAP data and chains
