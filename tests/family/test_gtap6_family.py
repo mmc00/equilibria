@@ -2,7 +2,7 @@
 driver: the ladder of the port-to-jax skill.
 
 GTAP 6.2's base is the calibrated point read from a float32 HAR, never solved:
-its rows are off by the data's rounding (1.8e-6 on gtap6_3x3, 1.4e-6 on
+its rows are off by the data's rounding (2.2e-6 on gtap6_3x3, 1.4e-6 on
 gtap6_10x7, the same on Pyomo), and ``check`` absorbs that noise. So rung 1
 proves the recording against the Pyomo rows at the base, row by row, and
 rung 2 bounds ``check`` against ``base`` by that noise, not by 1e-9.
@@ -27,11 +27,11 @@ from tests.family.test_family_e2e import _spies  # noqa: E402
 # Rung 2 bound, check against base (maintainer, 2026-12-04; design of change
 # gtap6-jax, Decision 2): the base point does not solve the rows exactly because
 # the GTAP 6 HAR data are float32 (base residual 1.78e-6 on 3x3 and 1.40e-6 on
-# 10x7, identical on the Pyomo route), so check solves to within 1.1e-6 of base
+# 10x7, identical on the Pyomo route; 2.22e-6 on the GTAP 10A 3x3, MAR-326), so check solves to within 1.1e-6 of base
 # on both backends; 1e-5 is above that measured gap, and simple_open's 1e-9
 # cannot hold here.
 CHECK_BOUND = 1e-5
-BASE_NOISE = {"gtap6_3x3": 1.7778320327010988e-06, "gtap6_10x7": 1.4045727390055163e-06}
+BASE_NOISE = {"gtap6_3x3": 2.2197564479853327e-06, "gtap6_10x7": 1.4045727390055163e-06}
 
 
 def _cells(m: Any, period: str) -> dict[tuple[str, tuple], float]:
@@ -79,7 +79,7 @@ def test_check_returns_the_base() -> None:
     is ``base`` within ``CHECK_BOUND`` = 1e-5 (maintainer, 2026-12-04): the
     base does not solve the rows exactly because the GTAP 6 HAR data are
     float32 (base residual 1.78e-6 on 3x3, 1.40e-6 on 10x7, identical on
-    Pyomo), so check lands within 1.1e-6 of base on both backends; 1e-5 is
+    Pyomo; 2.22e-6 on the GTAP 10A 3x3, MAR-326), so check lands within 1.1e-6 of base on both backends; 1e-5 is
     above that measured gap, and simple_open's 1e-9 cannot hold here."""
     solver = newton_family_relative()
     ex = run_exercise("gtap6_3x3", "numeraire_std", steps=2, solver=solver,
@@ -177,4 +177,4 @@ def test_default_recipe_solves_the_family_model() -> None:
     )
     ex.run()
     ev = results(ex).summary["EV"]
-    assert ev["EU_28"] == pytest.approx(7352.3957, abs=1e-3)  # the quickstart's
+    assert ev["EU_28"] == pytest.approx(9448.0580, abs=1e-3)  # the quickstart's
