@@ -2,9 +2,13 @@
 
 Writes ``tests/blocks/gtap/golden/calibrate_base_main.json``: for each case, the
 ``FactorBlock.calibrate_base`` settled seed (``{var: {body: value}}``), every value as
-``repr(float)``. (Its ``capflex_risk`` key is the capFix twin of commit 146ecf8e, kept
-as a record; capFlex ``risk`` now comes from the data, MAR-251, and is not recorded.) Run it on the commit whose numbers are the reference
-(``main`` before PR 3a of gtap-on-core); the seed cache is disabled.
+``repr(float)``. (Its ``capflex_risk`` key is the capFix twin, kept as a record and
+carried over unchanged by this script: capFlex ``risk`` now comes from the data,
+MAR-251, and the twin code is gone. On GTAP 10A data, MAR-326, the twin was re-measured
+with ``_risk`` of commit 5292274c^ on the new ``gtap7_3x3`` files.) Run it on the commit
+whose numbers are the reference (``main`` before PR 3a of gtap-on-core; the
+``gtap7_3x3`` cases were re-recorded from the core on GTAP 10A, MAR-326); the seed cache
+is disabled.
 
     PYTHONPATH=$PWD/src:$PWD python scripts/dev/record_calibrate_base.py
 """
@@ -88,6 +92,10 @@ def main() -> None:
         "commit": head,
         "settle": {cid: _settle(ds, i) for cid, ds, i in SETTLE_CASES},
     }
+    if OUT.exists():
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+        if "capflex_risk" in old:
+            out["capflex_risk"] = old["capflex_risk"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     n = sum(len(c) for s in out["settle"].values() for c in s.values())

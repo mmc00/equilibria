@@ -65,3 +65,28 @@ def test_nan_raises() -> None:
     ours["y"] = (kind, np.full_like(raw, np.nan))
     with pytest.raises(ValueError, match="NaN"):
         compare_run(ours, d, "gtap6_3x3", "tariff_std")
+
+
+def test_read_reference_leaves_out_the_corrsens_add_on(monkeypatch, tmp_path) -> None:
+    """CORRSENS's sl4dump.har has four variables GTAP 6.2 does not: they are not
+    part of the reference (MAR-326)."""
+    from equilibria.babel.har.symbols import HeaderArray
+    from equilibria.babel.har.writer import write_har
+    from equilibria.templates.gtap6 import parity
+
+    def var(key: str, name: str) -> HeaderArray:
+        return HeaderArray(name=key, coeff_name=name, long_name=f"{name} # test",
+                           array=np.zeros(1, dtype=np.float32), set_names=[],
+                           set_elements=[])  # fmt: skip
+
+    names = ["WEV", *sorted(parity.CORRSENS_ADDON)]
+    write_har(tmp_path / "sl4dump.har",
+              {f"{i:04d}": var(f"{i:04d}", n) for i, n in enumerate(names, 1)})  # fmt: skip
+    monkeypatch.setattr(parity, "gemsim_run", lambda ds, ex: tmp_path)
+    assert set(read_reference("gtap6_3x3", "endow_std")) == {"WEV"}
+    assert {
+        "COVERR_A",
+        "COV_AOALL2",
+        "COV_ESUBD2",
+        "delunitysens",
+    } == parity.CORRSENS_ADDON

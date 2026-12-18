@@ -31,7 +31,7 @@ BUILDERS = {
 FBEP_ZERO = "fbep(fp,a0,r) = 0 ;"
 FTRV_LINE = "ftrv(fp,a0,r) = evfp(fp,a0,r) - evfb(fp,a0,r) ;"
 FBEP_EU_LAND = re.compile(
-    r"""FBEP\(['"]Land['"],['"](a_)?Food['"],['"]EU_28['"]\) = 24050\.85"""
+    r"""FBEP\(['"]Land['"],['"](a_)?Food['"],['"]EU_28['"]\) = 37518\.33984"""
 )
 
 

@@ -1,0 +1,14 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_equilibria_table1
+source: 'Levels of gtap7_3x3 on GTAP 10A (Table 1 of the paper) solved by equilibria
+  (capFlex, PATH) and compared with the GEMSIM tm10 capFlex levels, written at eea6a2e4
+  by: uv run python data/gtap7/gtap7_3x3/equilibria_table1/make_table1.py (in this
+  folder). Oracle of test_table1_3x3_keeps_its_solution. Replaces equilibria_table1_v061,
+  the v0.6.1 oracle on GTAP 11 (MAR-326)'
+license: equilibria output (MIT, as the package)
+outputs:
+  make_table1.py: fc9505c2dba069ff6c6f9e6371a127b67102cd60f7fcbf24665a27a3a95c9d87
+  table1_levels_gtap7_3x3.json.gz: e8bff2e543f75f0c9cc3bc91eda64b95b0903cfd255712d999db061183880626
+status: verified
+notes: ''

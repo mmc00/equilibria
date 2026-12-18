@@ -2,35 +2,26 @@
   (Processing command line options.)
   
   
-  (Opening Stored-input file 'sl4dump_tm10_s64_capflex.sti')
- (Opened, as text, existing file 'sl4dump_tm10_s64_capflex.sti'.)
+  (Opening Stored-input file 'dump.sti')
+ (Opened, as text, existing file
+   '<work>\dump.sti'.)
  Taking inputs from a Stored-input file
   
   
- <SLTOHT   Version 5.53  July 2013>
+ <SLTOHT   Version 5.52  January 2011>
    This program accesses some of the routines in the GEMPACK software release
- <GEMPACK Release 11.3.004   January 2015>
-  
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
+ <GEMPACK  Release 10.0-002 April 2010>
   
   
-     << COPYRIGHT 1985-2013: CoPS/Impact and KPSOFT >>
+     << COPYRIGHT 1985-2006: CoPS/Impact and KPSOFT >>
   
-  Current directory is:
- <work>
+  Current directory is: <work>
   
   
-  Full path name of running EXE is: C:\GP\sltoht.exe
-  Fortran compiler = GF64  4.8.1 (rev3, built by mingw-builds project):
-  Operating system is Windows 8
+  Full path name of running EXE is: C:\rungtap375\sltohta.exe
+  Fortran compiler = IF32   version 11.10, build date 20100203
+  Op system is: [2:6:2:9200]
+  Operating system is a succesor to Windows Vista
   
   
   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -70,9 +61,10 @@
   
   
  tm10_s64_capflex
- (Opened, as binary, existing file 'tm10_s64_capflex.sl4'.)
+ (Opened, as binary, existing file
+   '<work>\tm10_s64_capflex.sl4'.)
   
-  !  This file was created at 11:19:04 on 30-OCT-2026 by the program
+  !  This file was created at 08:44:02 on 17-DEC-2026 by the program
   !    <gtapv7.for 09-SEP-2020> [gtapv7.tab]
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 12.1.003   January 2020>
@@ -135,8 +127,9 @@
   Input the full name (INCLUDING suffix) of this file.
   
   
- har
- (Opened new text file 'har'.)
+ headers.map
+ (Opened new text file
+   '<work>\headers.map'.)
   
   Header Array File to Hold Solutions
   -----------------------------------
@@ -145,10 +138,11 @@
     Enter a CARRIAGE-RETURN to use the name    'tm10_s64_capflex.sol'.
   
   
- sl4dump_tm10_s64_capflex.har
- (Opened new header file 'sl4dump_tm10_s64_capflex.har'.)
+ sl4dump.har
+ (Opened new header file
+   '<work>\sl4dump.har'.)
  (Writing ONLY CUMULATIVE TOTALS solution to file
-   'sl4dump_tm10_s64_capflex.har'.)
+   '<work>\sl4dump.har'.)
   
   ------------------------------------------------------------
      Variable      ! Header !     Array  Size      ! Undefined
@@ -406,8 +400,10 @@
    CNTtech_atmfsd  !  0250  ! 1x3x3x3              !      0
    CNTtech_ams     !  0251  ! 3x3x3                !      0
    CNTkb           !  0252  ! 3                    !      0
- (New Header Array file is 'sl4dump_tm10_s64_capflex.har'.)
- (New Mapping file is 'har'.)
+ (New Header Array file is
+   '<work>\sl4dump.har'.)
+ (New Mapping file is
+   '<work>\headers.map'.)
   
   (The program has completed without error.)
   Total elapsed time is: less than one second.

@@ -1,14 +1,9 @@
 """export_sl4_levels.py: niveles antes (LEVB) y despues (LEVA) de cualquier .sl4 (#127).
 
-sltoht solo corre en Windows, asi que en Mac se prueba con ``--from-text`` sobre
-``sl4levels_sample_sic.txt``, una muestra de texto ``sltoht -SHL -SIC`` hecha a mano
-y commiteada antes del parser (oraculo independiente).
-
-AVISO — MUESTRA HECHA A MANO, NO ES SALIDA REAL DE SLTOHT: el formato (cabecera
-``! Variable``, filas ``!%1=``, orden de las 4 columnas) se reconstruyo de la guia
-8a, no se capturo. Falta capturar un texto REAL de ``sltoht -SHL -SIC`` en la
-proxima corrida en Windows (issue #133) y agregarlo como fixture/test; hasta
-entonces el parser no esta probado contra el formato real.
+sltoht only runs on Windows, so on the Mac it is tested with ``--from-text`` on
+``sl4levels_sample_sic.txt``: an excerpt of REAL ``sltohta -SHL -SIC`` output (the
+gtap7_3x3 tm10 capFlex run on GTAP 10A, MAR-326) with one hand edit, the %-change of
+globalcgds, which the parser must reject. The file's own header says what was kept.
 
 Convencion del .har de salida (la lee #131; definida UNA vez en el script:
 ``levb_header`` / ``levb_long_name`` / ``NO_LEVEL_HEADER``):
@@ -68,12 +63,12 @@ def test_from_text_exporta_niveles_antes_y_despues(tmp_path: Path) -> None:
     assert levb.set_names == ["ACTS", "REG"]
     assert levb.set_elements == [["Food", "Mnfcs", "Svces"], ["USA", "EU_28", "ROW"]]
     # componente 1 = (Food, USA); componente 9 = (Svces, ROW); orden Fortran.
-    assert levb.array[0, 0] == pytest.approx(1579235.5)
-    assert leva.array[0, 0] == pytest.approx(1551671.0)
-    assert levb.array[2, 2] == pytest.approx(51690457.0)
-    assert leva.array[2, 2] == pytest.approx(51609160.0)
+    assert levb.array[0, 0] == pytest.approx(1403337.9)
+    assert leva.array[0, 0] == pytest.approx(1372100.1)
+    assert levb.array[2, 2] == pytest.approx(46168284.0)
+    assert leva.array[2, 2] == pytest.approx(46058124.0)
     # componente 2 = (Mnfcs, USA): verifica el orden Fortran, no C.
-    assert levb.array[1, 0] == pytest.approx(5737490.6)
+    assert levb.array[1, 0] == pytest.approx(7381256.0)
 
 
 def test_variable_sin_nivel_no_se_guarda_como_dato_y_queda_declarada_en_nolv(
@@ -93,7 +88,7 @@ def test_variable_con_cambio_pct_distinto_al_sl4dump_se_descarta(
 ) -> None:
     har = _export_sample(tmp_path)
 
-    # globalcgds (id 0049) trae -1.9 en el texto vs -1.3623582 en el sl4dump.
+    # globalcgds (id 0049) trae -1.9 en el texto vs -1.6088469 en el sl4dump.
     assert "0049" not in har
     assert "B049" not in har
     assert sorted(har) == ["0052", "B052", "NOLV"]
@@ -298,9 +293,9 @@ def test_variable_de_cambio_ordinario_valida_post_menos_pre(tmp_path: Path) -> N
     text = tmp_path / "change.txt"
     text.write_text(
         "! Variable del_tbal # change in trade balance X - M, $ US million #\n"
-        "  -110822.77  1000000.0   889177.23  -110822.77  !%1=     1\n"
-        "   163810.19  -50000.0    113810.19   163810.19  !%1=     2\n"
-        "   -52987.58       0.0    -52987.58   -52987.58  !%1=     3\n"
+        "  -116345.61  1000000.0   883654.39  -116345.61  !%1=     1\n"
+        "   219160.17  -50000.0    169160.17   219160.17  !%1=     2\n"
+        "  -102814.63       0.0   -102814.63  -102814.63  !%1=     3\n"
     )
     out = tmp_path / "o.har"
 
@@ -310,7 +305,7 @@ def test_variable_de_cambio_ordinario_valida_post_menos_pre(tmp_path: Path) -> N
 
     assert rc == 0
     har = read_har(str(out))
-    np.testing.assert_allclose(har["0186"].array, [889177.23, 113810.19, -52987.58])
+    np.testing.assert_allclose(har["0186"].array, [883654.39, 169160.17, -102814.63])
     np.testing.assert_allclose(har["B186"].array, [1000000.0, -50000.0, 0.0])
 
 
@@ -320,9 +315,9 @@ def test_variable_de_cambio_ordinario_con_niveles_incoherentes_se_rechaza(
     text = tmp_path / "change_bad.txt"
     text.write_text(
         "! Variable del_tbal # change in trade balance X - M, $ US million #\n"
-        "  -110822.77  1000000.0   889177.23  -110822.77  !%1=     1\n"
-        "   163810.19  -50000.0    113810.19   163810.19  !%1=     2\n"
-        "   -52987.58       0.0    -52000.00   -52987.58  !%1=     3\n"
+        "  -116345.61  1000000.0   883654.39  -116345.61  !%1=     1\n"
+        "   219160.17  -50000.0    169160.17   219160.17  !%1=     2\n"
+        "  -102814.63       0.0   -102000.00  -102814.63  !%1=     3\n"
     )
 
     rc = _load_module().main(

@@ -1,13 +1,14 @@
 kind: data
 model: gtap7
 dataset: gtap7_3x3_sl4levels_sample_sic
-source: 'Hand-written sample of sltoht -SHL -SIC text output (issue #127), not a real
-  sltoht run: the oracle of export_sl4_levels.py --from-text, committed before its
-  parser (ba76874a). Its values follow the gtap7_3x3 tm10 capFlex run (gempack_tm10_s8-16-32_capflex/sl4dump.har
-  and sltoht_tm10_s8-16-32_capflex/sl4levels.har). Moved byte for byte from tests/fixtures/gtap7_gempack
-  at 40a2abc6 (phase 3b); its header still names the pre-3b paths'
-license: test specimen written for equilibria
+source: 'Excerpt of real sltohta -SHL -SIC text (RunGTAP 3.75 sltohta.exe on the VM,
+  file tm10_s8-16-32_capflex_levels.txt of the gtap7_3x3 GTAP 10A run recorded in
+  sltoht_tm10_s8-16-32_capflex): the preamble and the psave, globalcgds and qo blocks
+  byte for byte, with one hand edit (globalcgds %-change -1.6088469 -> -1.9000000)
+  so the parser must reject it. Oracle of tests/scripts/test_export_sl4_levels.py.
+  Replaces the hand-written GTAP 11 sample of ba76874a (MAR-326)'
+license: test specimen written for equilibria from GEMPACK program output
 outputs:
-  sl4levels_sample_sic.txt: 3cf1bfd4aafaecbec3e691801346ed4f6f9a305fefa06e605e709345f2be067c
+  sl4levels_sample_sic.txt: 91096df83312ee8e9dc3dd6ad074d6f6072d7f4a30ae59ab4377aa4310c028aa
 status: verified
 notes: ''

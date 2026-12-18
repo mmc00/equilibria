@@ -160,7 +160,8 @@ EX3_PERIODS_ONLY_IN_B: list[str] = []
 
 # ---------------------------------------------------------------------------
 # Ejemplo 4 — GTAP 3x3, GDX de GAMS (el especimen de formato de data/gdx_tests,
-# byte a byte el fixture de donde se copiaron los literales).
+# byte a byte el fixture de donde se copiaron los literales; desde MAR-326 es
+# gams_mcp_gtap_ifsub0_fbep-header/out.gdx de GTAP 10A, literales copiados de nuevo).
 #
 # Literales copiados de:
 #   gdxdump data/gdx_tests/gtap7_3x3_out_gtap_shock_ifsub0.gdx Format=csv Symb=xp
@@ -170,39 +171,39 @@ EX3_PERIODS_ONLY_IN_B: list[str] = []
 # ---------------------------------------------------------------------------
 GTAP3X3_GDX = ROOT / "data" / "gdx_tests" / "gtap7_3x3_out_gtap_shock_ifsub0.gdx"
 GDXDUMP_XP = {
-    ("USA", "a_Food", "base"): 1.6135371431333,
-    ("USA", "a_Food", "check"): 1.56662414651903,
-    ("USA", "a_Food", "shock"): 1.54573522356493,
-    ("USA", "a_Mnfcs", "base"): 0.5737490772721,
-    ("USA", "a_Mnfcs", "check"): 0.573866814794562,
-    ("USA", "a_Mnfcs", "shock"): 0.582064529643403,
-    ("USA", "a_Svces", "base"): 2.475223454688,
-    ("USA", "a_Svces", "check"): 2.47760857784621,
-    ("USA", "a_Svces", "shock"): 2.47342234679351,
-    ("EU_28", "a_Food", "base"): 2.1325352791219,
-    ("EU_28", "a_Food", "check"): 1.9544308367572,
-    ("EU_28", "a_Food", "shock"): 1.95870597938654,
-    ("EU_28", "a_Mnfcs", "base"): 0.85371807321571,
-    ("EU_28", "a_Mnfcs", "check"): 0.855925819747612,
-    ("EU_28", "a_Mnfcs", "shock"): 0.841323912703117,
-    ("EU_28", "a_Svces", "base"): 2.301447530466,
-    ("EU_28", "a_Svces", "check"): 2.31167198822405,
-    ("EU_28", "a_Svces", "shock"): 2.31928187711286,
-    ("ROW", "a_Food", "base"): 0.95483028868,
-    ("ROW", "a_Food", "check"): 0.938423012967756,
-    ("ROW", "a_Food", "shock"): 0.942230517475872,
-    ("ROW", "a_Mnfcs", "base"): 3.0127091453229,
-    ("ROW", "a_Mnfcs", "check"): 3.01695600287339,
-    ("ROW", "a_Mnfcs", "shock"): 3.03290056273532,
-    ("ROW", "a_Svces", "base"): 0.516904569537,
-    ("ROW", "a_Svces", "check"): 0.518049669014743,
-    ("ROW", "a_Svces", "shock"): 0.516879257755416,
+    ("USA", "a_Food", "base"): 1.4033378339107,
+    ("USA", "a_Food", "check"): 1.40333760260551,
+    ("USA", "a_Food", "shock"): 1.37741519295922,
+    ("USA", "a_Mnfcs", "base"): 0.7381255885225,
+    ("USA", "a_Mnfcs", "check"): 0.738125695442246,
+    ("USA", "a_Mnfcs", "shock"): 0.745605428205784,
+    ("USA", "a_Svces", "base"): 2.165265937514,
+    ("USA", "a_Svces", "check"): 2.16526588923645,
+    ("USA", "a_Svces", "shock"): 2.16244333705871,
+    ("EU_28", "a_Food", "base"): 1.9740043207609,
+    ("EU_28", "a_Food", "check"): 1.9740044255613,
+    ("EU_28", "a_Food", "shock"): 1.96310062935449,
+    ("EU_28", "a_Mnfcs", "base"): 0.91917669202404,
+    ("EU_28", "a_Mnfcs", "check"): 0.919176605390341,
+    ("EU_28", "a_Mnfcs", "shock"): 0.901433431584467,
+    ("EU_28", "a_Svces", "base"): 2.4296383125,
+    ("EU_28", "a_Svces", "check"): 2.42963835098453,
+    ("EU_28", "a_Svces", "shock"): 2.43961365112649,
+    ("ROW", "a_Food", "base"): 0.86836627927228,
+    ("ROW", "a_Food", "check"): 0.868366232981214,
+    ("ROW", "a_Food", "shock"): 0.873317903700918,
+    ("ROW", "a_Mnfcs", "base"): 0.3325128894341,
+    ("ROW", "a_Mnfcs", "check"): 0.332512867392366,
+    ("ROW", "a_Mnfcs", "shock"): 0.334954902676276,
+    ("ROW", "a_Svces", "base"): 0.461682856718,
+    ("ROW", "a_Svces", "check"): 0.461682871770313,
+    ("ROW", "a_Svces", "shock"): 0.460028402601696,
 }
 GDXDUMP_PFT_SOME = {
     ("USA", "Land", "base"): 1.0,
-    ("USA", "Land", "check"): 0.945923072465676,
-    ("EU_28", "SkLab", "shock"): 0.96701677183637,
-    ("ROW", "Capital", "shock"): 1.00257706548742,
+    ("USA", "Land", "check"): 0.999999748568166,
+    ("EU_28", "SkLab", "shock"): 0.968264916974275,
+    ("ROW", "Capital", "shock"): 1.00004346523131,
 }
 
 # ---------------------------------------------------------------------------
@@ -210,7 +211,7 @@ GDXDUMP_PFT_SOME = {
 # de equilibria (B: actividades sin prefijo "a_", solo check y shock).
 #
 # B = los literales de gdxdump de xp en check/shock, con UNA celda perturbada:
-#   B[(USA, Food, shock)] = 1.54573522356493 * 1.002
+#   B[(USA, Food, shock)] = 1.37741519295922 * 1.002
 #   d = |A - B| / |B| = 0.002 / 1.002 = 0.001996007984031936
 # Esperado (tol rel 1e-3): 18 parejas (3 reg x 3 act x 2 periodos); 17 dentro de
 # 1e-3 (94.444..%), 18 dentro de 1e-2 (100%); maximo en (shock, (USA, Food));
@@ -546,12 +547,12 @@ EX13_PASS_PCT = 100.0
 #   output:   xp(r,a)  / (xscale[r,a] * 1e-6)  <->  qo(a,r)   (xscale de
 #             blocks.gtap._derived_params.xscale_data, NO de equilibria.compare)
 #   dom_sales: xd(r,c) / 1e-6                   <->  qds(c,r)
-# Calculado el 2026-10-18 con tests/compare/oracles/gempack3x3_levels.py (no importa
-# equilibria.compare): lee el HAR con babel.har.reader y el modelo con pyomo.value.
-#   output:    9 celdas, max d = 2.51e-5, las 9 <= 1e-3
-#   dom_sales: 9 celdas, 7 <= 1e-3; Svces EU_28 d = 0.010465, Svces ROW d = 0.004060
-#   global: 18 celdas; <= 1e-3: 16; <= 5e-3: 17; <= 1e-2: 17;
-#           maximo 0.010465 en dom_sales post (EU_28, Svces)
+# Calculado el 2026-12-17 (GTAP 10A, MAR-326) con tests/compare/oracles/gempack3x3_levels.py
+# (no importa equilibria.compare): lee el HAR con babel.har.reader y el modelo con pyomo.value.
+#   output:    9 celdas, max d = 2.67e-5, las 9 <= 1e-3
+#   dom_sales: 9 celdas, 6 <= 1e-3; Svces EU_28 d = 0.008653
+#   global: 18 celdas; <= 1e-3: 15; <= 5e-3: 16; <= 1e-2: 18;
+#           maximo 0.008653 en dom_sales post (EU_28, Svces)
 # Hallazgo (no del comparador): xd se aparta de qds hasta ~1 % en Svces.
 # ---------------------------------------------------------------------------
 EX14_HAR = (
@@ -559,10 +560,10 @@ EX14_HAR = (
     / "sl4levels.har"
 )
 EX14_CELLS = {"output": 9, "dom_sales": 9}
-EX14_WITHIN = {1e-3: 16, 5e-3: 17, 1e-2: 17}
+EX14_WITHIN = {1e-3: 15, 5e-3: 16, 1e-2: 18}
 EX14_TOTAL = 18
-EX14_OUTPUT_MAX = 2.51e-5
-EX14_MAX = 0.010465
+EX14_OUTPUT_MAX = 2.67199e-5
+EX14_MAX = 0.0086528880011086
 EX14_MAX_CELL = ("dom_sales", ("post", ("EU_28", "Svces")))
 
 # ---------------------------------------------------------------------------
@@ -574,10 +575,12 @@ EX14_MAX_CELL = ("dom_sales", ("post", ("EU_28", "Svces")))
 # _solve_shock("gtap7_3x3", 0), capFlex); B = gtap7_3x3/gemsim_levels6_tm10_s8-16-32_capflex/
 # sl4levels.har (LEVB/LEVA)
 # + VDFB de basedata.har (pre) y gtap7_3x3/gempack_tm10_s8-16-32_capflex/updated.har (post). A: check -> pre,
-# shock -> post. Calculado el 2026-10-21 con tests/compare/oracles/gtap7_map_3x3.py (no
-# importa equilibria.compare); las formulas estan en su docstring.
-#   776 celdas, las 776 <= 1e-3; maximo 9.856e-04 en qgd post (EU_28, Mnfcs)
-#   (gasto del gobierno en Mnfcs: post, 3 regiones, 0,05-0,1 %; tambien qgm).
+# shock -> post. Calculado el 2026-12-17 (GTAP 10A, MAR-326) con
+# tests/compare/oracles/gtap7_map_3x3.py (no importa equilibria.compare); las formulas
+# estan en su docstring.
+#   776 celdas, 774 <= 1e-3, las 776 <= 5e-3; maximo 1.01696e-03 en qgd post (EU_28, Mnfcs)
+#   (gasto del gobierno en Mnfcs: post, 3 regiones, 0,05-0,1 %; tambien qgm, 1.011e-03
+#   en la misma celda: son las 2 celdas por encima de 1e-3).
 #   pe: las 6 celdas NatRes (3 reg x pre/post) no estan en GEMPACK (factor ENDF).
 #   18 variables del .har no se miden: indices encadenados (ver el mapeo).
 # ---------------------------------------------------------------------------
@@ -629,8 +632,8 @@ EX15_CELLS = {
     "vdfb": 54,
 }
 EX15_TOTAL = 776
-EX15_WITHIN = {1e-3: 776, 5e-3: 776, 1e-2: 776}
-EX15_MAX = 9.856e-04
+EX15_WITHIN = {1e-3: 774, 5e-3: 776, 1e-2: 776}
+EX15_MAX = 1.0169586433369576e-03
 EX15_MAX_CELL = ("qgd", ("post", ("EU_28", "Mnfcs")))
 EX15_NATRES_EXCLUDED = 6
 EX15_INDEX_EXCLUDED = (

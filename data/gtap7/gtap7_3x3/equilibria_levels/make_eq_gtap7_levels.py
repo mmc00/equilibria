@@ -1,9 +1,9 @@
-"""Genera ``eq_<dataset>_levels.json.gz``: los niveles de equilibria resuelto con el
-cierre del fixture de GEMPACK por defecto (capFlex, PATH), para el mapeo GTAP sin
-PATH en CI. Es ``scripts/gtap/compare_gempack_levels.py`` (``solve`` +
-``save_eq_json``), que no usa ``equilibria.compare`` para leer el modelo.
+"""Write ``eq_<dataset>_levels.json.gz``: the levels of equilibria solved with the
+default closure of the GEMPACK fixture (capFlex, PATH), for the GTAP mapping
+without PATH in CI. It is ``scripts/gtap/compare_gempack_levels.py`` (``solve`` +
+``save_eq_json``), which does not use ``equilibria.compare`` to read the model.
 
-Uso (desde la raiz, con PATH)::
+Usage (from the root, with PATH)::
 
     PYTHONPATH=. uv run python data/gtap7/gtap7_3x3/equilibria_levels/make_eq_gtap7_levels.py gtap7_3x3
 """

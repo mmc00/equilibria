@@ -301,7 +301,9 @@ save environment file standard;
 !   shocks
 !   ------
 
-shock txs("Mnfcs","USA","EU_28") = 2;
+exogenous delunitysens;
+endogenous COV_ESUBD2 COV_AOALL2 COVERR_A;
+shock txs("Mnfcs","ROW","EU_28") = 2;
 
 
 !   verbal description
@@ -310,7 +312,7 @@ shock txs("Mnfcs","USA","EU_28") = 2;
 model               = WASTE ;
 version             = 0     ;
 identifier          = TIME  ;
-verbal description  = Export subsidy power +2 percent (an export tax cut) on Mnfcs from USA to EU_28, real wage of UnSkLab fixed in EU_28;
+verbal description  = Export subsidy power +2 percent (an export tax cut) on Mnfcs from ROW to EU_28, real wage of UnSkLab fixed in EU_28;
 
 
 !   outputs

@@ -74,9 +74,9 @@ r = results(ex)
 print(r.summary.round(4))
 #               EV       u    qgdp  qxwreg  qiwreg
 # REG
-# USA    -952.0886 -0.0054  0.0014  0.0316 -0.1042
-# EU_28  7352.3957  0.0468 -0.0114 -0.0788  0.0691
-# ROW   -1322.8901 -0.0034  0.0153  0.2882  0.2368
+# USA   -1807.0015 -0.0119  0.0009  0.1320 -0.1776
+# EU_28  9448.0580  0.0591 -0.0122 -0.0870  0.1351
+# ROW   -3352.6028 -0.0091  0.0152  0.2953  0.2369
 ```
 
 `shock` checks the shock before it runs: an unknown variable, or a cell the
@@ -92,18 +92,18 @@ in `r.tables`, indexed by its sets in the TABLO's order:
 print(r.tables["qxs"].loc["Food"].round(4))  # food exports, source x destination
 #                  pct
 # REG   REG
-# USA   USA    -0.3835
-#       EU_28   3.7018
-#       ROW    -5.7591
-# EU_28 USA    -3.3980
-#       EU_28   0.5963
-#       ROW    51.0751
-# ROW   USA     0.7462
-#       EU_28   4.8944
-#       ROW    -4.6870
+# USA   USA    -0.4351
+#       EU_28   3.9713
+#       ROW    -6.2337
+# EU_28 USA    -3.5406
+#       EU_28   0.7778
+#       ROW    52.6229
+# ROW   USA     0.6568
+#       EU_28   5.1313
+#       ROW    -5.2024
 ```
 
-EU food sold in ROW grows by 51 %. The column is `pct` for percent changes and
+EU food sold in ROW grows by 53 %. The column is `pct` for percent changes and
 `change` for ordinary changes (`EV`, the welfare decomposition).
 
 ## Step 3: The steps, and how to make it faster
@@ -122,16 +122,16 @@ If you need speed more than the last digits, read the one path:
 one = results(ex, richardson=False)
 print(round(float((one.tables["qiw"] - r.tables["qiw"]).abs().max().iloc[0]), 4))
 print(round(float((one.tables["EV_ALT"] - r.tables["EV_ALT"]).abs().max().iloc[0]), 1))
-# 0.0053
-# 28.2
+# 0.006
+# 32.1
 ```
 
 The levels of the model are the same on any path; what moves is what is summed
 along the path. Measured over the 20 recorded runs on 3x3 and 10x7, one path
 of 4 steps stays within 1.1e-4 points of GEMSIM in every percent cell except
 in the four tariff runs, where import volumes such as `qiw` are up to 7e-3
-points off and the welfare decomposition (`EV_ALT`, `CNT*`) up to 28 US$
-million (3x3). `results(ex)` costs one more path
+points off and the welfare decomposition (`EV_ALT`, `CNT*`) about 32 US$
+million (3x3, the difference printed above). `results(ex)` costs one more path
 (on 3x3, 1.7 s instead of 0.9 s).
 
 ## Step 4: Change the closure
@@ -149,13 +149,13 @@ u.run()
 ru = results(u)
 print(ru.tables["qo"].loc[("UnSkLab", "EU_28")].round(4))
 print(ru.summary.loc["EU_28", "EV"].round(1))
-# pct    0.1212
+# pct    0.2051
 # Name: (UnSkLab, EU_28), dtype: float64
-# 12134.7
+# 17735.4
 ```
 
-Unskilled employment in EU_28 grows by 0.12 %, and EU_28's welfare gain rises
-from 7,352 to 12,135 US$ million. Other closures (swaps) are not offered yet:
+Unskilled employment in EU_28 grows by 0.21 %, and EU_28's welfare gain rises
+from 9,448 to 17,735 US$ million. Other closures (swaps) are not offered yet:
 only these two are checked against GEMSIM.
 
 The solve runs on Pyomo by default. `Gtap6(..., backend="family")` runs the

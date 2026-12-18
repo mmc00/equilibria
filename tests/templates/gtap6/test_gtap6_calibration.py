@@ -29,15 +29,17 @@ def test_rows_at_base(dataset: str) -> None:
     res = _residuals(Gtap6(dataset=dataset).period_model())
     off = {k for k, v in res.items() if v > 1e-12}
     assert off == {"e_y_con", "e_qim_con", "e_qst_con"}
-    assert max(res.values()) < 2e-6  # scaled units: float32 noise of 1e6-USD data
+    # scaled units: float32 noise of 1e6-USD data (regional income ~10 scaled,
+    # float32 keeps ~7 digits); measured 2.2e-6 on the GTAP 10A gtap6_3x3 (e_y_con)
+    assert max(res.values()) < 3e-6
 
 
 def test_base_levels_3x3() -> None:
     cal = calibrate(load_gtap6("gtap6_3x3"))
-    # VDFM(Food, Food, USA) = 542355 in basedata.har, at prices 1
+    # VDFM(Food, Food, USA) = 401338.6875 in basedata.har (GTAP 10A), at prices 1
     k = cal.sets["FOWN"].index("Food.USA")
     leaf = cal.sets["HLEAF"].index("Food.dom")
-    assert cal.base["QFS"][leaf, k] == pytest.approx(542355.0 * SCALE)
+    assert cal.base["QFS"][leaf, k] == pytest.approx(401338.6875 * SCALE)
     np.testing.assert_array_equal(cal.base["PM"], 1.0)
     # the government's Cobb-Douglas shares sum to 1 in every region
     np.testing.assert_allclose(cal.values["alpha_g"][1:, 0].sum(axis=0), 1.0)

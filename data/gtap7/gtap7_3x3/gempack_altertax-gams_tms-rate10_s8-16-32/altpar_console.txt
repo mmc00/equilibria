@@ -5,30 +5,21 @@
   
  Licence file: C:\GP\licen.gem
   
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
  
+  (Licence file "C:\GP\licen.gem" not found - model size limited.)
+  
  
      << COPYRIGHT 1987-2018: CoPS/Impact and KPSOFT >>
  
   Current directory is: <work>
   
  
-  Full path name of running EXE is: C:\runGTAP375\altparv7.exe
+  Full path name of running EXE is: C:\rungtap375\altparv7.exe
   Fortran compiler = GF64   version 6.4.0 64 bit
   BLAS library: OpenBlas
-  OPENMP number of threads: 10
+  OPENMP number of threads: 8
   Gempack source corresponds to revision 1156.
-"wmic" no se reconoce como un comando interno o externo,
-programa o archivo por lotes ejecutable.
-  Operating System is Unknwon/ Error retrieving info
+  Operating System is Microsoft Windows Server 2022 Standard Evaluation
  
  
   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -68,7 +59,7 @@ programa o archivo por lotes ejecutable.
  
   --> Reading the Command file.
   
- aux files = C:\runGTAP375\altparv7 ;
+ aux files = altparv7 ;
  file GTAPSETS = sets.har ;
  file ALTERPAR = altertax.prm ;
  
@@ -76,11 +67,11 @@ programa o archivo por lotes ejecutable.
  
   Auxiliary Statement File
   ---------------------
- (Opened, as binary, existing file 'C:\runGTAP375\altparv7.axs'.)
+ (Opened, as binary, existing file 'C:\rungtap375\altparv7.axs'.)
  
   Auxiliary Table File
   -----------------
- (Opened, as header, existing file 'C:\runGTAP375\altparv7.axt'.)
+ (Opened, as header, existing file 'C:\rungtap375\altparv7.axt'.)
  
   !  This file was created at 14:47:02 on 09-SEP-2020 by the program
   !    <TABLO  Version 7.0   August 2018>
@@ -123,11 +114,7 @@ programa o archivo por lotes ejecutable.
   (Data file with logical name 'GTAPSETS')
  (Opened, as header, existing file 'sets.har'.)
  
-  !  This file was created at 17:22:19 on 22-MAY-2026 by the program
-  !    <aggpar.for 07-MAY-2023> [aggpar.tab]
-  !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 12.1.003   January 2020>
-  !  [The program which created this file was compiled with GF64.]
+  !  (There is no CREATION information on this file.)
   
  
   (Data file with logical name 'ALTERPAR')
@@ -207,15 +194,15 @@ programa o archivo por lotes ejecutable.
   Formula for 'ENDOWFLAG'
  Writing ENDOWFLAG(ENDW,ENDWT)
  (Written real array, size 5x3, header "EFLG".)
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
- [CPU for all of this 0-step calculation is 0.02 seconds.]
+ [CPU for all of this 0-step calculation is 0.00 seconds.]
  Elapsed time for all this 0-step calculation is: less than one second.
-  [Total CPU is 0.05 seconds.]
+  [Total CPU is 0.02 seconds.]
  
   (Inputs have been taken from the Command file "<work>\altpar.cmf")
  
   (The program has completed without error.)
   (The program has completed without warnings.)
   
-  Total elapsed time is:  1 seconds.
+  Total elapsed time is:  3 seconds.
