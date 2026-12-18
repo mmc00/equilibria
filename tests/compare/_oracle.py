@@ -546,12 +546,12 @@ EX13_PASS_PCT = 100.0
 #   output:   xp(r,a)  / (xscale[r,a] * 1e-6)  <->  qo(a,r)   (xscale de
 #             blocks.gtap._derived_params.xscale_data, NO de equilibria.compare)
 #   dom_sales: xd(r,c) / 1e-6                   <->  qds(c,r)
-# Calculado el 2026-10-18 con tests/compare/oracles/gempack3x3_levels.py (no importa
-# equilibria.compare): lee el HAR con babel.har.reader y el modelo con pyomo.value.
-#   output:    9 celdas, max d = 2.51e-5, las 9 <= 1e-3
-#   dom_sales: 9 celdas, 7 <= 1e-3; Svces EU_28 d = 0.010465, Svces ROW d = 0.004060
-#   global: 18 celdas; <= 1e-3: 16; <= 5e-3: 17; <= 1e-2: 17;
-#           maximo 0.010465 en dom_sales post (EU_28, Svces)
+# Calculado el 2026-12-17 (GTAP 10A, MAR-326) con tests/compare/oracles/gempack3x3_levels.py
+# (no importa equilibria.compare): lee el HAR con babel.har.reader y el modelo con pyomo.value.
+#   output:    9 celdas, max d = 2.67e-5, las 9 <= 1e-3
+#   dom_sales: 9 celdas, 6 <= 1e-3; Svces EU_28 d = 0.008653
+#   global: 18 celdas; <= 1e-3: 15; <= 5e-3: 16; <= 1e-2: 18;
+#           maximo 0.008653 en dom_sales post (EU_28, Svces)
 # Hallazgo (no del comparador): xd se aparta de qds hasta ~1 % en Svces.
 # ---------------------------------------------------------------------------
 EX14_HAR = (
@@ -559,10 +559,10 @@ EX14_HAR = (
     / "sl4levels.har"
 )
 EX14_CELLS = {"output": 9, "dom_sales": 9}
-EX14_WITHIN = {1e-3: 16, 5e-3: 17, 1e-2: 17}
+EX14_WITHIN = {1e-3: 15, 5e-3: 16, 1e-2: 18}
 EX14_TOTAL = 18
-EX14_OUTPUT_MAX = 2.51e-5
-EX14_MAX = 0.010465
+EX14_OUTPUT_MAX = 2.67199e-5
+EX14_MAX = 0.0086528880011086
 EX14_MAX_CELL = ("dom_sales", ("post", ("EU_28", "Svces")))
 
 # ---------------------------------------------------------------------------
@@ -574,10 +574,12 @@ EX14_MAX_CELL = ("dom_sales", ("post", ("EU_28", "Svces")))
 # _solve_shock("gtap7_3x3", 0), capFlex); B = gtap7_3x3/gemsim_levels6_tm10_s8-16-32_capflex/
 # sl4levels.har (LEVB/LEVA)
 # + VDFB de basedata.har (pre) y gtap7_3x3/gempack_tm10_s8-16-32_capflex/updated.har (post). A: check -> pre,
-# shock -> post. Calculado el 2026-10-21 con tests/compare/oracles/gtap7_map_3x3.py (no
-# importa equilibria.compare); las formulas estan en su docstring.
-#   776 celdas, las 776 <= 1e-3; maximo 9.856e-04 en qgd post (EU_28, Mnfcs)
-#   (gasto del gobierno en Mnfcs: post, 3 regiones, 0,05-0,1 %; tambien qgm).
+# shock -> post. Calculado el 2026-12-17 (GTAP 10A, MAR-326) con
+# tests/compare/oracles/gtap7_map_3x3.py (no importa equilibria.compare); las formulas
+# estan en su docstring.
+#   776 celdas, 774 <= 1e-3, las 776 <= 5e-3; maximo 1.01696e-03 en qgd post (EU_28, Mnfcs)
+#   (gasto del gobierno en Mnfcs: post, 3 regiones, 0,05-0,1 %; tambien qgm, 1.011e-03
+#   en la misma celda: son las 2 celdas por encima de 1e-3).
 #   pe: las 6 celdas NatRes (3 reg x pre/post) no estan en GEMPACK (factor ENDF).
 #   18 variables del .har no se miden: indices encadenados (ver el mapeo).
 # ---------------------------------------------------------------------------
@@ -629,8 +631,8 @@ EX15_CELLS = {
     "vdfb": 54,
 }
 EX15_TOTAL = 776
-EX15_WITHIN = {1e-3: 776, 5e-3: 776, 1e-2: 776}
-EX15_MAX = 9.856e-04
+EX15_WITHIN = {1e-3: 774, 5e-3: 776, 1e-2: 776}
+EX15_MAX = 1.0169586433369576e-03
 EX15_MAX_CELL = ("qgd", ("post", ("EU_28", "Mnfcs")))
 EX15_NATRES_EXCLUDED = 6
 EX15_INDEX_EXCLUDED = (
