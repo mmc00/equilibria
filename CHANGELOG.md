@@ -9,6 +9,10 @@ commit log.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-17
+
+`results()` of the GTAP v7 door reports every % variable of a GEMSIM run.
+
 ### Added
 - `equilibria.gtap.results()` reports every % variable of GTAP v7 that a GEMSIM run
   moves, not only the 32 of `gtap7.yaml`: agent prices and quantities, incomes and
@@ -18,6 +22,12 @@ commit log.
   instruments and the terms-of-trade decomposition) and `GTAPResults.undefined` the
   cells with no % change. On Burfisher's 3x3 GEMSIM runs every variable is within
   0.05 pp, or a bound the test names (MAR-345).
+
+### Fixed
+- The JAX backend picks MUMPS only when pymumps has its compiled part
+  (`DMumpsContext`); a broken pymumps falls back to SuperLU with the reason in the
+  warning instead of failing every solve. `equilibria doctor` locates pymumps without
+  importing it in its own process, so a broken one no longer stays loaded (#361).
 
 ## [0.8.0] — 2026-12-17
 
