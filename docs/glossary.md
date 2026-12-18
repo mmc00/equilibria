@@ -53,6 +53,26 @@ A small function with one job that a recipe runs before or after a period's
 solve; it changes the model in place and returns nothing.
 _Avoid_: stage, action
 
+**Camera**:
+Something a run calls at named points to look at its model: the driver shoots
+`start`, `prepared` and `solved` in every period and `final` at the end, and a
+solver may shoot its own points (`core/camera.py`). A run without one is
+unchanged. The photo camera and the prep snapshot are cameras.
+_Avoid_: hook, probe, capture
+
+**Photo**:
+A Pyomo run of one dataset and closure saved under
+`data/gtap7/<dataset>/equilibria_pyomo-photo_<closure>/`, which the JAX tests
+compare against instead of solving Pyomo. Retaken with
+`scripts/family/regen_photos.py`.
+_Avoid_: fixture, golden
+
+**Prep snapshot**:
+The hash of every Pyomo component before each solve and at the end of a run
+with no solver, saved as `equilibria_prep_snapshot/prep_snapshot.json`: a test
+then names each component a change moved, and in which call.
+_Avoid_: period snapshot
+
 **CDE**:
 Constant difference of elasticities, the household demand system of GTAP and
 MANAGE: the shares of the consumption bundles move with income and prices through

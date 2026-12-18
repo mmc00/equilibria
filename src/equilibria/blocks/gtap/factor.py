@@ -549,6 +549,9 @@ class FactorBlock(Block):
                     template=gtap,
                 )
             settled = self._settled_check_point(m)
+            from equilibria.core import camera
+
+            camera.shoot("settled", None, "check", settled=settled)
         finally:
             if estado is not None:
                 model_state.restore(m, estado)

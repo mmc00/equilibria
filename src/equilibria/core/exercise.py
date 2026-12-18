@@ -11,6 +11,7 @@ import contextlib
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
+from equilibria.core import camera as _camera
 from equilibria.core import time_cap
 from equilibria.core.driver import NOT_SOLVED, fly
 from equilibria.core.period_model import PeriodModel
@@ -36,8 +37,11 @@ class Exercise:
         recipe: Recipe | None = None,
         shock: Mapping[str, Any] | None = None,
         overwrite: Sequence[Any] = (),
+        camera: _camera.Camera | None = None,
     ) -> None:
         self.template = template
+        # core.camera.Camera shot over the build and the run (MAR-218)
+        self.camera = camera
         self.recipe = recipe or template.default_recipe()
         self.shock = dict(shock or {})
         self.overwrite = tuple(overwrite)
@@ -62,10 +66,17 @@ class Exercise:
         registers there the hooks of a named closure (``ClosureConfig.unemp``).
 
         On the Pyomo backend the run, build included, stops with
-        ``PyomoTimeCapExceeded`` past the time cap (3 minutes, ADR-0014)."""
+        ``PyomoTimeCapExceeded`` past the time cap (3 minutes, ADR-0014).
+
+        ``camera`` is held over the build and the run: GTAP's settle runs inside
+        the build and is photographed too."""
         self.codes = None
         closure_scope = getattr(self.template, "closure_scope", None)
         with (
+            _camera.active(self.camera),
+            # one run for the camera: a fly inside the build (GTAP's settle) is
+            # nested, so only this run shoots "final"
+            _camera.flying(),
             _time_cap(self.template),
             closure_scope() if closure_scope is not None else contextlib.nullcontext(),
         ):
@@ -77,6 +88,7 @@ class Exercise:
                 codes = fly(
                     model, self.recipe, template=self.template, shock=self.shock
                 )
+            _camera.shoot("final", model, None)
         self.codes = codes
         return codes
 
