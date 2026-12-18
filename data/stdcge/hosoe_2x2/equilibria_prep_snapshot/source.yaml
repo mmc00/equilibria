@@ -1,0 +1,12 @@
+kind: data
+model: simple_open
+dataset: hosoe_2x2_equilibria_prep_snapshot
+source: 'equilibria prep snapshot of simple_open (equilibria.backends.prep_snapshot,
+  MAR-218): the hash of every Pyomo component before each solve and at the end of
+  a run with no solver, per case of tests.templates.simple_open._prep_snapshot. Retake
+  on purpose with: uv run python scripts/dev/regen_prep_snapshot.py --template simple_open'
+license: equilibria output (MIT, as the package)
+outputs:
+  prep_snapshot.json: cdf5f8c12a02704b59488154bbf1c6fd10860faee613697fdcb04e6860417b28
+status: verified
+notes: ''

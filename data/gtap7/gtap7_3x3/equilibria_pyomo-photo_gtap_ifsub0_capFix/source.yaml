@@ -24,7 +24,7 @@ solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_3x3
-equilibria_commit: 8bbd2c50
+equilibria_commit: bff6b653
 exit:
   code: 0
 outputs:
@@ -33,30 +33,30 @@ outputs:
   002_a2_check.pkl.gz: 4434daedafea16cb657ebb14e3fa70fa6a17582cc7a586cd7fa29d07a8a8610a
   002_a_check.pkl.gz: 9d656d7b601ca8122b0d2e4685d96711de823e5b685ccc7fe827d30cd93cf642
   002_b_check.pkl.gz: 92c5d97edb581e071aa417131ea6659da601ab1e713373d40aab0c3186b348c3
-  002_p_check.pkl.gz: 02b73f9b21fb738b198f850263e87f845bd9b438f12ddfff81f8fad7a7ff3b03
-  002_s_check.json: 02692a6d1555da01702e56a40532fb6d862f856402be2c53bb945cc29c18d8e9
+  002_p_check.pkl.gz: 253fa98d918247726d0e5aab524086f7cdfcda7e02da918b915ae4a3b267ab26
+  002_s_check.json: 336d3a02860610df1fedb059f7623dd7e688d27869076b0194caf9e242faf15d
   003_a2_base.pkl.gz: a32c32d809e47ed982a473ff07319c93a7cf259fb8eb892df63e15fdab5d531c
   003_a_base.pkl.gz: 5e1f9b795739b89e88deff835bdde75a5da87a7ffb0064bc6f9c57197287c503
   004_a2_check.pkl.gz: a56a14f727c6014e5430a0920bf62fd36392f0f33cb7f4e1bd06fc65e9b18f86
   004_a_check.pkl.gz: 1764e495051340be47e13a3bd740543bdde4b4efacde9019818b69985cf02188
   004_b_check.pkl.gz: f5959f8f988c528f83ad1e481d0b0cacac86104ca1c83a86079f048431b1639a
   004_p_check.pkl.gz: 1451133f29492ed2387de177128fc13a8b23ac0e38f2baf7007bccbd6ea00c97
-  004_s_check.json: 70e3022244988b1fa5379f0b4c6546e1caf9aa412f629061ad4dc124236450bd
-  005_a2_shock.pkl.gz: 5060f2326802d07d36e1372ba31582fe5be46284ec61f9de315f273677916a45
+  004_s_check.json: 013115fd3679f4e8aad4543a9a71c24a90c34d678c4dbc87207def3e14a65172
+  005_a2_shock.pkl.gz: e0361a16b3f973fe26296384c6b6c888492aa1d2e8d9dac153a6f6249f25ba46
   005_a_shock.pkl.gz: 33f99acb5a1096efae65dccdf300ec3199684aae25d5b9cfc4dd62d1aa88d2a2
   005_b_shock.pkl.gz: f5302163f0cedd4ce5f0d9f89aa2e3b48bd5bd3b5695e5eda8a95a93f3f7d081
-  005_p_shock.pkl.gz: 96878eacb79d50ae78ba0f805c2117fe09256c20a7588cd7f360634f649d666c
-  005_s_shock.json: 472b5cc59cbb423fc523ce186b8d30de9a936f46b01c64d7b92a3096822fc22d
-  final.pkl.gz: 2a75c60a2bc50798fcc5721a05cf78f10c72529177834ebc4eec9697a8f14b3e
-  model_print.json: 206fbb42b3e5fa4f50ed82a9c2a7894e061a53a416fc282a542604b1dbc16e3c
+  005_p_shock.pkl.gz: 494236ad17e5b1e03af63917fea37fcca87859f8e2688bea8b93d0950f4f079b
+  005_s_shock.json: 4e8135188dbd47e7d624a4405873e24e8925cc52117dcbc72514c0da8742a1eb
+  final.pkl.gz: e7e95fe9ddd252c1716168307331fd0e715ba033ecacb024a240b84c67ec2e08
+  model_print.json: a4f6e523a85caf1c53a81c25c6e6a27f3ee2f40ee63583f6c69ca36e456c79e7
   settled.pkl.gz: 4110c3aa36c4f74db7dc6d11cf12e9824b396e4863f4eff85115a4accbf968b3
 run:
-  date: '2026-11-16T22:58:13-06:00'
-  duration_s: 2.26
+  date: '2026-12-17T10:21:58-06:00'
+  duration_s: 2.274
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'FROZEN (MAR-218): its generator, scripts/family/regen_photos.py, ran inside the old Pyomo multiperiod driver and was deleted by PR 4 of gtap-on-core; it can be read with git show 2c0d882a:scripts/family/regen_photos.py. pyomo_code re-stamped by PR 4 of gtap-on-core (61ef31a1 -> 425a15e8): the Pyomo-only change was comments (identical AST in gtap_model_multiperiod.py and gtap_model_equations.py) and the removal of two no-op capture hooks in path_capi.py; the photo itself is unchanged. Re-stamped again 425a15e8 -> d78bbe8c: comments only (identical AST in path_capi.py, gtap_model_multiperiod.py, period_debug.py). Re-stamped again d78bbe8c -> 2bdcaebc (MAR-163): seed_all_periods in gtap_model_multiperiod.py now raises on a missing or unreadable seed GDX; with a readable GDX it seeds the same values, so the photo itself is unchanged. Re-stamped again 2bdcaebc -> c597961a (MAR-219): seed_all_periods in gtap_model_multiperiod.py now also returns the {period: (exported, placed)} cell counts; it seeds the same values, so the photo itself is unchanged. Re-stamped again c597961a -> fb2e8358 (ADR-0014): the 3-minute Pyomo time cap adds a deadline check to path_capi.py, gtap_solver.py, pyomo_backend.py and period_debug.py and passes the time left as the solver''s own limit; a run under the cap solves the same system the same way (GTAP gates green at 1d79b448), so the photo itself is unchanged.'
+notes: ''

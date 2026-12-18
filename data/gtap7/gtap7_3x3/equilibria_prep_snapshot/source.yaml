@@ -1,0 +1,15 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_equilibria_prep_snapshot
+source: 'equilibria prep snapshot of gtap7_3x3 (the hash of every Pyomo component
+  before each solve and at the end, eight cases; equilibria.backends.prep_snapshot,
+  MAR-218). Taken by the old Pyomo multiperiod driver (last at ee43f5f7, period_snapshot.json
+  byte for byte); the core reproduces it hash for hash (tests/templates/gtap/test_gtap_on_core_snapshot.py).
+  Retake on purpose with: uv run python scripts/dev/regen_prep_snapshot.py --template
+  gtap'
+license: equilibria output (MIT, as the package)
+outputs:
+  prep_snapshot.json: 1056beb69e37d796864001868734482603fa6f15de200dda008a1543e283e242
+status: verified
+notes: Was equilibria_period_snapshot (renamed in MAR-218); the pre-81bca7e4 snapshot
+  it kept, read by nothing, is in git history.

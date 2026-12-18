@@ -14,7 +14,7 @@
  ],
  "trace_f_scaled_inf": [
   1.9022701305271283e-06,
-  8.659739592076221e-15
+  8.43769498715119e-15
  ],
  "tr_env": {
   "EQUILIBRIA_GTAP_TR_DELTA0": "10.0",
@@ -37,7 +37,7 @@
  "null_pivots": [
   0
  ],
- "wall_s": 0.014469082991126925,
+ "wall_s": 0.028109791921451688,
  "closure": {
   "ifsub": 1,
   "savf": "capFlex",

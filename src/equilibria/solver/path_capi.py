@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -1638,6 +1639,26 @@ def _run_path_capi_nonlinear_full(
             f"fixed {_n_fixed} extra vars (matching the real squared system)",
             file=sys.stderr,
         )
+        from equilibria.core import camera as _camera
+
+        if _camera.current() is not None:
+            # the squared system PyomoNLP is about to receive (photo B, MAR-218)
+            _sq_periods = Counter(
+                c.index()[-1] if isinstance(c.index(), tuple) else c.index()
+                for c in constraints
+                if c.index() is not None
+            )
+            _camera.shoot(
+                "squared",
+                None,
+                _sq_periods.most_common(1)[0][0],
+                pyomo=model,
+                constraints=constraints,
+                free_variables=free_variables,
+                n_deact=_n_deact,
+                n_fixed=_n_fixed,
+                forced=locals().get("_gams_pairs", ()),
+            )
         _eq_walras_sq = getattr(model, "eq_walras", None)
         _walras_var_sq = getattr(model, "walras", None)
         if _eq_walras_sq is None or _walras_var_sq is None:
@@ -2754,6 +2775,26 @@ def _run_path_capi_nonlinear_full(
             # (res.solver.status / termination_condition) works. Success = converged AND
             # residual within tolerance (fatol was 1e-7; accept ||F||<1e-5).
             _ok_sr = bool(_sol_sr.success) and _rf_sr < 1e-5
+            from equilibria.core import camera as _camera
+
+            # the solve that just wrote its solution back (photos P and S, MAR-218)
+            _camera.shoot(
+                "solve_record",
+                None,
+                None,
+                pyomo=model,
+                code=1 if _ok_sr else 2,
+                nit=int(getattr(_sol_sr, "nit", 0)),
+                nfact=getattr(_sol_sr, "nfact", None),
+                trace=getattr(_sol_sr, "trace", None),
+                residual=_rf_sr,
+                method=_method,
+                linsolve=getattr(_sol_sr, "linsolve", None),
+                cfg=getattr(_sol_sr, "cfg", None),
+                null_pivots=getattr(_sol_sr, "null_pivots", None),
+                converged=bool(_sol_sr.success),
+                wall=_dt_sr,
+            )
 
             class _R:  # minimal Pyomo-results shim
                 class solver:
