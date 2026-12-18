@@ -38,7 +38,7 @@ solver:
 command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7_rungtap/tools/vm_job.py
   matrix --dataset gtap7_3x4 --shock-pct 0.3 --steps '8 16 32' --rordelta 1 --host
   Administrator@192.168.88.59 --rungtap 'C:\rungtap375' --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gtap7_3x4/gempack_tm0p3_s8-16-32_capflex
-equilibria_commit: 810d06e5
+equilibria_commit: c6a8524c
 exit:
   code: 0
 outputs:
@@ -58,7 +58,7 @@ run:
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'Solved on a Windows VM over ssh by RunGTAP 3.75''s gtapv7.exe (altparv7.exe
+notes: 'Recorded at the local commit 810d06e5, which only drops this record''s earlier files from c6a8524c (same code tree), so equilibria_commit names c6a8524c. Solved on a Windows VM over ssh by RunGTAP 3.75''s gtapv7.exe (altparv7.exe
   for altertax) and sltohta.exe, no GEMPACK licence; the tool name is the one the
   GTAP 11 record had, so the tests find it. levels6 (tool gemsim): the six levels
   are pre*(1+pct/100) from gtapv7.exe''s percent changes, not GEMSIM on a patched
