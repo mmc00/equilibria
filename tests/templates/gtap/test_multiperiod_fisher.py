@@ -22,12 +22,20 @@ import pytest
 from pyomo.environ import value as pv
 from test_multiperiod_sets import _load_3x3_params
 
-from equilibria._local_refs import refs_dir
+from equilibria.sources import find_reference
 
-REF = refs_dir() / "gtap7_3x3_altertax_cd" / "out_altertax_ifsub0.gdx"
-# Without the GDX the seed used to leave the model unseeded and these tests passed
-# on the init point (CI); since MAR-163 the seed refuses a missing GDX, so skip.
-pytestmark = pytest.mark.skipif(not REF.exists(), reason="durable ref GDX absent")
+# The repo's GAMS altertax ifSUB=0 solution of this model. fbep="zero" matches the
+# parameters' default factor-subsidy sign (va_subsidy_basis="gams"); MAR-326 moved
+# the seed here from a machine-local GTAP 11 GDX. Measured on GTAP 10A: every
+# Fisher row at shock within 6e-8 of zero at the seed (fbep="header" gives the same).
+_FOLDER = find_reference(
+    "gtap7_3x3", "gams", form="mcp", mode="altertax", ifsub=0, fbep="zero"
+)
+REF = None if _FOLDER is None else _FOLDER / "out.gdx"
+# Since MAR-163 the seed refuses a missing GDX: skip without the reference.
+pytestmark = pytest.mark.skipif(
+    REF is None or not REF.exists(), reason="gtap7_3x3 altertax GAMS reference absent"
+)
 
 
 def _build_and_seed(p):
