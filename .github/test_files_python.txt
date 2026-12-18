@@ -287,6 +287,7 @@ tests/scripts/test_check_test_shards.py
 tests/scripts/test_codecov_components.py
 tests/scripts/test_compare_path_solver_parity_cli.py
 tests/scripts/test_core_run_mode.py
+tests/scripts/test_export_har_for_julia.py
 tests/scripts/test_export_sl4_levels.py
 tests/scripts/test_fbep_switch.py
 tests/scripts/test_force_rdlt.py
