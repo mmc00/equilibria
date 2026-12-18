@@ -88,7 +88,7 @@
    "REG                                          ",
    "USA -0.124372 -0.059301 -11.347079 -13.811595",
    "ROW  0.105934 -0.015695  -1.045167  -0.013760",
-   "['pds', 'pe', 'pfactor', 'pfactwld', 'pgdp', 'pinv']",
+   "['compvalad', 'expand', 'fincome', 'globalcgds', 'ke', 'p']",
    "-25.989738269023867",
    "[nonlinear-full] matching WARN: forced pair eq_xfeq[EU_28,NatRes,Food,check]<->xf[EU_28,NatRes,Food,check] not found",
    "[nonlinear-full] matching WARN: forced pair eq_xfeq[EU_28,NatRes,Mnfcs,check]<->xf[EU_28,NatRes,Mnfcs,check] not found",

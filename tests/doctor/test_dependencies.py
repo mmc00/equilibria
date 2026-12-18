@@ -106,6 +106,19 @@ def test_a_missing_required_package_is_an_error(monkeypatch, no_path_env):
     assert "equilibria[path]" in c.fix
 
 
+@pytest.fixture(autouse=True)
+def _keep_mumps_module():
+    """A fake ``mumps`` imported here must not outlive its test: when the real one was
+    not imported yet, ``monkeypatch.delitem`` has nothing to restore and the fake stays
+    in ``sys.modules``, where the family backend would pick it (CI, PR #361)."""
+    before = sys.modules.get("mumps")
+    yield
+    if before is None:
+        sys.modules.pop("mumps", None)
+    else:
+        sys.modules["mumps"] = before
+
+
 def _fake_mumps(tmp_path, monkeypatch, run_body: str) -> None:
     """A ``mumps`` that imports fine and whose factorization runs ``run_body``."""
     pkgs = tmp_path / "pkgs"

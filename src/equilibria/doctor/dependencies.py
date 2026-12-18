@@ -26,6 +26,7 @@ from __future__ import annotations
 import ctypes
 import importlib
 import importlib.metadata
+import importlib.util
 import logging
 import os
 import platform
@@ -108,7 +109,8 @@ if not np.abs(a @ x - b).max() < 1e-8:
 
 
 def _mumps() -> Check:
-    """pymumps imported, then a real factorization in a child process.
+    """pymumps located, then imported and used for a real factorization in a child
+    process.
 
     On Windows, without the conda environment's ``Library\\bin`` on PATH, pymumps
     imports (without ``DMumpsContext``, or with it and then dies factorizing), so an
@@ -124,9 +126,15 @@ def _mumps() -> Check:
             f"; if it is installed, activate the conda environment or put "
             f"{Path(sys.prefix) / 'Library' / 'bin'} on PATH (MUMPS's Fortran DLLs)"
         )
-    mod, why = _import("mumps")
-    if mod is None:
-        return Check("pymumps", WARN, why, fix, needed)
+    # Only located here: importing it in this process would leave a broken (or, in
+    # the tests, a fake) ``mumps`` in sys.modules for every later solve; the child
+    # imports it and factorizes.
+    try:
+        found = importlib.util.find_spec("mumps") is not None
+    except (ImportError, ValueError):  # sys.modules["mumps"] is None
+        found = False
+    if not found:
+        return Check("pymumps", WARN, "not installed", fix, needed)
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
     try:
         r = subprocess.run(
