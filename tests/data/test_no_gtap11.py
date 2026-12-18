@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "data"))
 import scan_gtap_release as scan_mod  # noqa: E402  # ty: ignore[import-not-found]
 
 DATASETS = ("gtap6_3x3", "gtap7_3x3")
+DATASETS_3X4 = ("gtap6_3x4", "gtap7_3x4")  # MAR-354
 
 
 def _has_old_base() -> bool:
@@ -40,6 +41,29 @@ needs_old = pytest.mark.skipif(
 @needs_old
 def test_3x3_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS) == []
+
+
+# Nine findings on 3x4 are coincidences, each traced to the GTAP 10A data (MAR-354);
+# any other finding still fails:
+# - 0.111336: imptx(ROW, c_Food, USA, shock) of the gtap NLP and MCP runs is
+#   0.11133598 (base 0.11171023, the new data); the GTAP 11 VFM/EVFB(NatRes, Food,
+#   ROW) was 111336.01, times 1e-6 0.11133601: equal at 7 digits only.
+# - 1098.269: the updated EVFP(NatRes, Food, EGY) of the GAMS-parameter altertax run
+#   is 1098.2688 (base 1090.3829 times the run's change); the GTAP 11 VMTS(ADV, Food,
+#   USA, ROW) has the same float32 bits by chance.
+_GTAP = "data/gtap7/gtap7_3x4/gams_{}/out.gdx: 1 numbers of the GTAP 11 gtap7_3x4 base (e.g. 0.111336)"
+KNOWN_COINCIDENCES_3X4 = [
+    *(_GTAP.format(f"{form}_gtap_{v}") for form in ("mcp", "nlp")
+      for v in ("ifsub0_fbep-header", "ifsub0_fbep-zero", "ifsub1_fbep-header",
+                "ifsub1_fbep-zero")),
+    "data/gtap7/gtap7_3x4/gempack_altertax-gams_tms-rate10_s8-16-32/updated.har:"
+    " 1 numbers of the GTAP 11 gtap7_3x4 base (e.g. 1098.269)",
+]  # fmt: skip
+
+
+@needs_old
+def test_3x4_has_no_gtap11() -> None:
+    assert scan_mod.scan(ROOT, DATASETS_3X4) == KNOWN_COINCIDENCES_3X4
 
 
 @needs_old

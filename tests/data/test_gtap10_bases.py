@@ -279,3 +279,25 @@ def test_check_slug_refuses_a_mobile_specific_factor() -> None:
     build_bases.check_slug(prm([1, 0, 1]), sets)
     with pytest.raises(ValueError, match="NatRes"):
         build_bases.check_slug(prm([1, 0, 0]), sets)
+
+
+SWAPPED = ("3x3", "3x4")  # the sizes already on GTAP 10A (MAR-326 PR 1, MAR-354)
+
+
+@pytest.mark.parametrize("size", SWAPPED)
+def test_committed_bases_are_the_build_of_the_raw_output(
+    tmp_path: Path, size: str
+) -> None:
+    """Each swapped size's committed HAR/PRM files are build()'s output, byte for
+    byte, from its raw runagg folder (v7_consolidated.gdx embeds its write time)."""
+    raw = G10 / "out" / size
+    if not raw.is_dir():
+        pytest.skip(f"no {raw}")
+    g6, g7 = tmp_path / "g6", tmp_path / "g7"
+    build_bases.build(raw, g6, g7)
+    for ours, repo in ((g6, DATA_ROOT / "gtap6" / f"gtap6_{size}"),
+                       (g7, DATA_ROOT / "gtap7" / f"gtap7_{size}")):  # fmt: skip
+        for f in ("sets.har", "basedata.har", "default.prm", "baserate.har"):
+            assert (ours / f).read_bytes() == (repo / f).read_bytes(), (repo.name, f)
+        drel = read_har(repo / "default.prm")["DREL"].array
+        assert "v10A_2014_Jan2020" in " ".join(str(x) for x in np.ravel(drel))
