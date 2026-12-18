@@ -34,7 +34,7 @@
    "\u2705 Jacobian structure built: 1,600 non-zero entries (1.25% density)",
    "",
    "1 46748.2",
-   "Domestic purchases, by households, at purchasers' prices (3, 3) ['COMM', 'REG']"
+   " domestic purchases, by households, at producers prices (3, 3) ['COMM', 'REG']"
   ],
   "gtap_quickstart.md": [
    "Regions:     ['USA', 'ROW']",
