@@ -11,7 +11,9 @@ entry per dataset. ``nus333`` is Burfisher's dataset (``run_burfisher.py``).
 ``RISK_TWIN``: what Pyomo uses today when it has no GDX (Burfisher passes
 ``ref_gdx=None``): ``_calibrate_capflex_risk`` solving a capFix twin, on origin/main
 7f5b8ad9 with ``EQUILIBRIA_SEED_CACHE_DISABLE=1``. ``gtap7_3x3`` is copied from
-``tests/blocks/gtap/golden/calibrate_base_main.json``; ``nus333`` was measured with
+``tests/blocks/gtap/golden/calibrate_base_main.json`` (``capflex_risk``); on GTAP 10A
+data (MAR-326) it was re-measured with the twin code of commit 5292274c^ (the last one
+that has it) on the new ``gtap7_3x3`` files, 1e-7 to 2.6e-7 from GAMS. ``nus333`` was measured with
 ``default.prm`` and with ``sectorspecifick.prm`` (same digits) on ifSUB=0. The twin
 differs from GAMS by about 1e-7 relative (its Newton tolerance).
 """
@@ -26,7 +28,7 @@ RISK_GDX: dict[str, tuple[str, dict[str, float]]] = {
     ),
     "gtap7_3x3": (
         "data/gtap7/gtap7_3x3/gams_mcp_gtap_ifsub0_fbep-header/out.gdx",
-        {"USA": 0.861785013838015, "EU_28": 0.838245599394536, "ROW": 1.09635233032442},
+        {"USA": 1.82545629870281, "EU_28": 0.792455438785496, "ROW": 0.962910484536121},
     ),
     "gtap7_3x4": (
         "data/gtap7/gtap7_3x4/gams_mcp_gtap_ifsub0_fbep-header/out.gdx",
@@ -64,9 +66,9 @@ RISK_GDX: dict[str, tuple[str, dict[str, float]]] = {
 # dataset -> {region: risk} of today's capFix twin (default.prm, ifSUB=0)
 RISK_TWIN: dict[str, dict[str, float]] = {
     "gtap7_3x3": {
-        "USA": 0.8617849990844603,
-        "EU_28": 0.8382456789409285,
-        "ROW": 1.0963523187070126,
+        "USA": 1.8254566037631343,
+        "EU_28": 0.7924552347382428,
+        "ROW": 0.962910389769376,
     },
     "nus333": {"USA": 1.3783599368259598, "ROW": 0.9333172306224439},
 }
