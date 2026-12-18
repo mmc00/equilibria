@@ -131,8 +131,13 @@ def test_the_family_route_needs_no_environment_variables():
 
 def test_linsolve_defaults_to_mumps_when_pymumps_is_installed(monkeypatch):
     import importlib.util
+    import sys
+    import types
 
+    fake = types.ModuleType("mumps")
+    fake.__dict__["DMumpsContext"] = object
     monkeypatch.setattr(importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setitem(sys.modules, "mumps", fake)
     assert period_newton.family_linsolve({}) == "mumps"
     assert (
         period_newton.family_linsolve({period_newton.LINSOLVE_ENV: "Direct"})
@@ -150,6 +155,20 @@ def test_linsolve_without_pymumps_is_superlu_with_a_warning(monkeypatch, caplog)
         assert period_newton.family_linsolve({}) == "direct"
     warned = [r for r in caplog.records if "pymumps" in r.getMessage()]
     assert len(warned) == 1
+
+
+def test_linsolve_with_a_broken_pymumps_is_superlu_with_a_warning(monkeypatch, caplog):
+    # pymumps that imports without its compiled part (Windows without the env's DLLs)
+    import importlib.util
+    import sys
+    import types
+
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setitem(sys.modules, "mumps", types.ModuleType("mumps"))
+    monkeypatch.setattr(period_newton, "_warned_no_mumps", False)
+    with caplog.at_level("WARNING", logger=period_newton.__name__):
+        assert period_newton.family_linsolve({}) == "direct"
+    assert any("DMumpsContext" in r.getMessage() for r in caplog.records)
 
 
 def test_active_overwrite_hooks_pass_the_guards():
