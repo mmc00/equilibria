@@ -2,7 +2,7 @@ kind: result
 model: gtap7
 dataset: gtap7_5x5
 tool: gempack
-tool_version: 12.1.003
+tool_version: rungtap-3.75
 variant:
   shock: 10
   steps: 8-16-32
@@ -11,41 +11,56 @@ phases:
 - shock
 generated_from:
   model:
-    path: gtap7/gempack
+    path: gtap7/gempack_rungtap375
     sha256:
-      tools/regenerate_gempack.py: ecb1099c39fb686315c0b5a2e7935d6a7481578475688980aa84f6345d5b94a6
-      tools/run_gempack_matrix.py: dad828823ecafc5b55022454e35d83e0a0d5e200ee6e5e5d4ca1acc16af0ff6d
+      gtapv7.sti: a3279021f72413ed3519031dd5ffbe2a893f7c770c0d8267a174415d8abc7a87
+      gtapv7.tab: 67cb2c6793fc40b3e14d8ce997ab1d66920b03800d0d0f3897c7a1bf0d5d2836
   data:
     path: gtap7/gtap7_5x5
     sha256:
-      basedata.har: 1bc5fdada69d539d5a4846082b97729f0f2c402328400a6e530d437d6dbd3d66
-      baserate.har: 512016e327ece7e11903bd87b508d09a428ddaa92c205c9cbf2c54e316cc20fe
-      default.prm: 4b344be79624c3f1e815765117bd4a6cd2adb06c67b9157acfb85e9fb376448b
-      sets.har: 21b0543013851d0de576db97257fd22944a6f6c39788ccf9d30b6e6740775992
-      v7_consolidated.gdx: 595b9709680967bb4a7f23fe7df07a8c967ed02c47103adc92f18a6c3573a27c
+      basedata.har: 72b9d4d74c01f8b2ec15eb27f711b9b6b2fe94588d30162c38fc817478374ee4
+      baserate.har: a4982a68e3ea9b3f3edd773e7bbc856063bb9704c6c7641f5895df1692cf7f28
+      default.prm: 0562d0d365012f08fc7601043a154544fa90a983f3daadb048442deabdc0caa5
+      sets.har: 4c945a2bac8e47ce8c333f9eae005ced51f1bee6de6810475bda12f51142141d
+      v7_consolidated.gdx: 629e7f449590045174aeb834cb958ef20b63b6df1d1859b352e507c258059523
+  tools:
+    path: gtap7_rungtap
+    sha256:
+      tools/regenerate.py: 7728316951cf118320af55557f4097c5e57434feae53644d5fd733c5dd23b960
+      tools/vm_job.py: ccd32b8284917c67373cd0ae9687d932e88fe052bf541bacb4edc8d2bdb06b21
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
 solver:
   name: gtapv7
-command: '''C:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtap7\gempack\tools\run_gempack_matrix.py''
-  --datasets gtap7_5x5 --shock-pct 10 --steps ''8 16 32'' --rordelta 1 --out ''C:\Documentos\proyectos\equilibria\data\gtap7\gtap7_5x5\gempack_tm10_s8-16-32_capflex''
-  --gtapv7 ''C:\runGTAP375\gtapv7.exe'' --sltoht ''C:\GP\sltoht.exe'' --expect-release
-  12.1.003'
-equilibria_commit: 134b8602
+command: /Users/marmol/orca/workspaces/equilibria/mar355/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar355/data/gtap7_rungtap/tools/vm_job.py
+  matrix --dataset gtap7_5x5 --shock-pct 10 --steps '8 16 32' --rordelta 1 --host
+  Administrator@192.168.88.59 --rungtap 'C:\rungtap375' --out /Users/marmol/orca/workspaces/equilibria/mar355/data/gtap7/gtap7_5x5/gempack_tm10_s8-16-32_capflex
+equilibria_commit: 7e5eb51b
 exit:
   code: 0
 outputs:
-  decomp.har: 08f995e4f141141faabeff8c0d7a5d5ca018526cd6b6bc5d2c7a5f70e36882f4
-  run.cmf: 275a248f5d75fd1f1868c180246f75ed1a094bba602b8eaf02393b342f302996
-  sl4dump.har: 01624d1641f52b44baa635c00fd58e3803173e0b4c51cf8ad740b3ca2db6cc87
-  sltoht_console.txt: cadc12cfe46d2aff5aef56208a8b4b58df4249db292e4d60caea0b19878ab4eb
-  solve_console.txt: d1bfccd9806775a259080e45abd9e9ee825d71577960b297ecd3af5ebf1aaab2
-  updated.har: d95603e6f878f4c1df4e85bdd7abe260928ea728bab4cf52da344c80cd8fc32a
+  decomp.har: 560950da3ac3ce3095a4857ddcb3e536d4a8f2170e1aa4fc333dd6d74bfcdaba
+  run.cmf: 7e5a45f6b77358a1320bd7e8d03d74fb74e7bd6e0926f69f0c6a27d176c06e82
+  sl4dump.har: 812c74418e7a648daadc04c6d66df154c884ca630cc52ecd508b403376a00945
+  sltoht_console.txt: 89c285a153d71ca70f18a4c36f22987eb3747f58bb9d0d2c3119f65d4532ccbe
+  solve_console.txt: c5fea95a52297195ee9a533103c704e44bd203db0600bd948542dc0c19b046a9
+  updated.har: cefceb42f36b9ac1a1b6250ac2604c4a17960e6f4e718d1ccb9c6d6f0b605b0e
+  vm.txt: 9245639081f880b8a72adef8e933248d58f5a6684e66c377e75af146cc9e7cde
 run:
-  date: '2026-10-30T11:25:13-06:00'
-  duration_s: 16.197
+  date: '2026-12-19T00:51:27-06:00'
+  duration_s: 12.463
   machine:
-    os: Windows 11 (10.0.26200)
-    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
-    cores: 10
-    ram_gb: 31.4
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
 status: verified
-notes: ''
+notes: 'Solved on a Windows VM over ssh by RunGTAP 3.75''s gtapv7.exe (altparv7.exe
+  for altertax) and sltohta.exe, no GEMPACK licence; the tool name is the one the
+  GTAP 11 record had, so the tests find it. levels6 (tool gemsim): the six levels
+  are pre*(1+pct/100) from gtapv7.exe''s percent changes, not GEMSIM on a patched
+  TAB (MAR-326 design D5). The machine block is the Mac that ran write_source; vm.txt
+  names the VM and the sha256 of the programs.'

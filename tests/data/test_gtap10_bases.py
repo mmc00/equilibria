@@ -281,7 +281,11 @@ def test_check_slug_refuses_a_mobile_specific_factor() -> None:
         build_bases.check_slug(prm([1, 0, 0]), sets)
 
 
-SWAPPED = ("3x3", "3x4")  # the sizes already on GTAP 10A (MAR-326 PR 1, MAR-354)
+SWAPPED = (
+    "3x3",
+    "3x4",
+    "5x5",
+)  # the sizes on GTAP 10A (MAR-326 PR 1, MAR-354, MAR-355)
 
 
 @pytest.mark.parametrize("size", SWAPPED)
