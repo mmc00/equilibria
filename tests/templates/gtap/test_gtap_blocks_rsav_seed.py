@@ -34,10 +34,10 @@ DATASET = "gtap7_3x4"
 # EGY es la unica region dissaver del dataset (save < 0); las otras tres pasaban
 # ya antes del arreglo, y estan aqui para que una regresion que las rompa se vea.
 GAMS_RSAV_BASE = {
-    "EGY": -0.01233539844,
-    "EU_28": 2.13391125,
-    "ROW": 8.488486,
-    "USA": 1.580785625,
+    "EGY": -0.01139659375,
+    "EU_28": 1.197948875,
+    "ROW": 7.3710115,
+    "USA": 0.635141,
 }
 RTOL = 1e-3
 

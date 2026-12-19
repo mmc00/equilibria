@@ -2,7 +2,7 @@ kind: result
 model: gtap7
 dataset: gtap7_3x4
 tool: gams
-tool_version: 53.5.1
+tool_version: 54.7.0
 variant:
   form: mcp
   mode: altertax
@@ -50,45 +50,44 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: f08ebf23befbbc1003f143afcd714b9cb92f880cee334288b2b6984a5844e4e3
   data:
     path: gtap7/gtap7_3x4
     sha256:
-      basedata.har: f85dd979418b55f314bfc58a38a8f831bb592a76fda8ed1adc6ede9dfafdae20
-      baserate.har: dad179a59d1045a722e15269190ecd1e8f189ac0f6f9f998f842104829328831
-      default.prm: af0d650f3fe04dae4a80c896eb8299a9bf85dc76cc844f726564765362f7ae59
-      sets.har: 6541995dfcadff172239babf2d59451bac4ab02f416f70e3168da8f2331b82a6
-      v7_consolidated.gdx: af2eac870586075c9d9ec1ebd07b6f2da6327680b8e61f9aa35d7b873b1abc01
+      basedata.har: 96bf458f01ced6967c9f497c08b27b26f4ab75e54834a8f499a35e016c094225
+      baserate.har: 6f499989f1135fedcc243910ae0efa7941987190844b663b0b2fafcebd798b16
+      default.prm: 083831962bdc4a30b8871bd657f11698981684825175a51efa5951f3b646285b
+      sets.har: d34079d86ee8304c0e2cc8b7b7d25ae546688f81eaaae6bd5a1c36342f4d876f
+      v7_consolidated.gdx: 7bd352101c391c345bc3acb974e9362a30536e7e339e7fccf0c9cea82a1bfbf7
 solver:
   name: PATH
-command: /Users/marmol/proyectos/equilibria-phase2b/.venv/bin/python /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_3x4 --mode altertax --form mcp --ifsub 1 --out /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gtap7_3x4/gams_mcp_altertax_ifsub1_fbep-header
+command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_3x4 --mode altertax --form mcp --ifsub 1 --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gtap7_3x4/gams_mcp_altertax_ifsub1_fbep-header
   --fbep header --where neos
-equilibria_commit: e5686248
+equilibria_commit: e7f67e04
 exit:
   code: 0
 outputs:
-  model.gms: 02cea67db862ce522476df1a51672d8d4638a9ef5d0839e921e102a676dff9f2
-  model.lst: 428ba875d8ec96742545ff13425ae762b69e0a7e9e54549d7873f82f702139a6
-  neos.log: c844f49b0da62d730fe4d3f0ac871e5ba461da1c459a604bdc047f042cded31a
-  neos_job.json: 1281eca36ef7453a03ef68b1755f1e8bedd5403776f4ed4fbb549cb6b50a0dde
-  out.gdx: f71149768155024427582c12ac7d57eb677ca0566dc06e8647b758422dbf0e00
+  model.gms: 2b5dc53d143ff9c690a9d0b4402033cc11e1c2424b1374ce00f29c9bd4745993
+  model.lst: 1f0a6ad1c24a735163cf0094cb629dbd783a692440e3a7b1a71d8cfedc7d9d8d
+  neos.log: 9a99872c44442fb06b008f628d13ef6df298255d05d520ddf5d238fe626f4322
+  neos_job.json: 6d08285d81dcb09971a20a130119b4cd3682fd4f3d62d0cf6f43e4756eb274ad
+  out.gdx: c282864644a319e1e6e31647c08a13c5277c3ade0099655f6b5bc31904608be0
 run:
-  date: '2026-11-03T02:20:42+00:00'
-  duration_s: 18.649
+  date: '2026-12-18T20:14:23+00:00'
+  duration_s: 19.678
   machine:
     os: NEOS server
     cpu: ''
     cores: null
     ram_gb: null
 neos:
-  job: 24357034
-  submitted_utc: '2026-11-03T02:20:26+00:00'
-  finished_utc: '2026-11-03T02:20:42+00:00'
+  job: 25569393
+  submitted_utc: '2026-12-18T20:14:07+00:00'
+  finished_utc: '2026-12-18T20:14:23+00:00'
   category: cp
   solver: PATH
   input_method: GAMS
   options: ''
-  sent_sha256: 02cea67db862ce522476df1a51672d8d4638a9ef5d0839e921e102a676dff9f2
+  sent_sha256: 2b5dc53d143ff9c690a9d0b4402033cc11e1c2424b1374ce00f29c9bd4745993
 status: verified
 notes: ''

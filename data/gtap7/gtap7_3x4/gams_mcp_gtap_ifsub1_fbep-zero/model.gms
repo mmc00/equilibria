@@ -99,30 +99,26 @@ if(ifDebug,
 
 * === Inlined SETS from in.gdx ===
 
-Set reg 'Set REG  Regions' /
+Set acts '' /
+   a_Food,
+   a_Mnfcs,
+   a_Svces
+/;
+
+Set comm '' /
+   c_Food,
+   c_Mnfcs,
+   c_Svces
+/;
+
+Set reg '' /
    USA,
    EU_28,
    EGY,
    ROW
 /;
 
-Set comm 'Set COMM  Commodities' /
-   Food,
-   Mnfcs,
-   Svces
-/;
-
-Set marg 'Set MARG  Margin commodities' /
-   Svces
-/;
-
-Set acts 'Set ACTS  Activities' /
-   Food,
-   Mnfcs,
-   Svces
-/;
-
-Set endw 'Set ENDW  Endowments' /
+Set endw '' /
    Land,
    UnSkLab,
    SkLab,
@@ -130,20 +126,23 @@ Set endw 'Set ENDW  Endowments' /
    NatRes
 /;
 
-Set endws 'Set ENDWS  Sluggish endowment(s)' /
-   Land
+Set marg '' /
+   c_Svces
 /;
 
-Set endwm 'Set ENDWM  Mobile endowments' /
+Set endwm '' /
    UnSkLab,
    SkLab,
    Capital
 /;
 
-Set endwf 'Set ENDWF  Sector-specific endowment(s)' /
+Set endwf '' /
    NatRes
 /;
 
+Set endws '' /
+   Land
+/;
 
 * [getData set decl stripped] sets
 * [getData set decl stripped]    acts           "Activities"
@@ -193,6 +192,9 @@ set is "SAM accounts for aggregated SAM" /
 
    set.acts
 
+*  User-defined commodities
+
+   set.comm
 
 *  User-defined factors
 
@@ -364,763 +366,763 @@ parameters
 fbep(fp,a0,r) = 0 ;
 * === Inlined PARAMETER data from in.gdx ===
 $onImplicitAssign
-* VDFB data (36 cells)
-VDFB('Food','Food','USA') = 542355 ;
-VDFB('Food','Food','EU_28') = 500638.0625 ;
-VDFB('Food','Food','EGY') = 18253.55469 ;
-VDFB('Food','Food','ROW') = 2883517.25 ;
-VDFB('Food','Mnfcs','USA') = 41297.44922 ;
-VDFB('Food','Mnfcs','EU_28') = 48286.37891 ;
-VDFB('Food','Mnfcs','EGY') = 754.2092285 ;
-VDFB('Food','Mnfcs','ROW') = 505030.9375 ;
-VDFB('Food','Svces','USA') = 177164.1875 ;
-VDFB('Food','Svces','EU_28') = 243287.625 ;
-VDFB('Food','Svces','EGY') = 5867.336426 ;
-VDFB('Food','Svces','ROW') = 1004173.25 ;
-VDFB('Mnfcs','Food','USA') = 137371.9844 ;
-VDFB('Mnfcs','Food','EU_28') = 106197.9219 ;
-VDFB('Mnfcs','Food','EGY') = 2704.271729 ;
-VDFB('Mnfcs','Food','ROW') = 481191.8125 ;
-VDFB('Mnfcs','Mnfcs','USA') = 1611896.25 ;
-VDFB('Mnfcs','Mnfcs','EU_28') = 1839815.75 ;
-VDFB('Mnfcs','Mnfcs','EGY') = 26598.68555 ;
-VDFB('Mnfcs','Mnfcs','ROW') = 11120416 ;
-VDFB('Mnfcs','Svces','USA') = 1283868.25 ;
-VDFB('Mnfcs','Svces','EU_28') = 1113946.25 ;
-VDFB('Mnfcs','Svces','EGY') = 33387.82031 ;
-VDFB('Mnfcs','Svces','ROW') = 5495306.5 ;
-VDFB('Svces','Food','USA') = 331707.6562 ;
-VDFB('Svces','Food','EU_28') = 404140.875 ;
-VDFB('Svces','Food','EGY') = 4651.265625 ;
-VDFB('Svces','Food','ROW') = 1360518.5 ;
-VDFB('Svces','Mnfcs','USA') = 1069950.375 ;
-VDFB('Svces','Mnfcs','EU_28') = 1605810.625 ;
-VDFB('Svces','Mnfcs','EGY') = 19633.6582 ;
-VDFB('Svces','Mnfcs','ROW') = 5046125.5 ;
-VDFB('Svces','Svces','USA') = 7592817.5 ;
-VDFB('Svces','Svces','EU_28') = 6877007.5 ;
-VDFB('Svces','Svces','EGY') = 25979.50977 ;
-VDFB('Svces','Svces','ROW') = 13834527 ;
+* vdfb data (36 cells)
+vdfb('c_Food','a_Food','USA') = 401338.6875 ;
+vdfb('c_Food','a_Food','EU_28') = 469403.75 ;
+vdfb('c_Food','a_Food','EGY') = 27695.5332 ;
+vdfb('c_Food','a_Food','ROW') = 2689981.5 ;
+vdfb('c_Food','a_Mnfcs','USA') = 30904.29102 ;
+vdfb('c_Food','a_Mnfcs','EU_28') = 49343.60156 ;
+vdfb('c_Food','a_Mnfcs','EGY') = 2754.717285 ;
+vdfb('c_Food','a_Mnfcs','ROW') = 431387.1562 ;
+vdfb('c_Food','a_Svces','USA') = 215868.8281 ;
+vdfb('c_Food','a_Svces','EU_28') = 217117.7188 ;
+vdfb('c_Food','a_Svces','EGY') = 8036.351074 ;
+vdfb('c_Food','a_Svces','ROW') = 766602.125 ;
+vdfb('c_Mnfcs','a_Food','USA') = 136245.4531 ;
+vdfb('c_Mnfcs','a_Food','EU_28') = 114640.0547 ;
+vdfb('c_Mnfcs','a_Food','EGY') = 3869.053467 ;
+vdfb('c_Mnfcs','a_Food','ROW') = 490844.5 ;
+vdfb('c_Mnfcs','a_Mnfcs','USA') = 2414698 ;
+vdfb('c_Mnfcs','a_Mnfcs','EU_28') = 2027558.625 ;
+vdfb('c_Mnfcs','a_Mnfcs','EGY') = 34429.55078 ;
+vdfb('c_Mnfcs','a_Mnfcs','ROW') = 13027621 ;
+vdfb('c_Mnfcs','a_Svces','USA') = 1656444.875 ;
+vdfb('c_Mnfcs','a_Svces','EU_28') = 1295581.125 ;
+vdfb('c_Mnfcs','a_Svces','EGY') = 37126.30469 ;
+vdfb('c_Mnfcs','a_Svces','ROW') = 5722241 ;
+vdfb('c_Svces','a_Food','USA') = 327416.25 ;
+vdfb('c_Svces','a_Food','EU_28') = 421026.0625 ;
+vdfb('c_Svces','a_Food','EGY') = 3666.377686 ;
+vdfb('c_Svces','a_Food','ROW') = 1213033.25 ;
+vdfb('c_Svces','a_Mnfcs','USA') = 1466419.875 ;
+vdfb('c_Svces','a_Mnfcs','EU_28') = 1703448.25 ;
+vdfb('c_Svces','a_Mnfcs','EGY') = 17331.7168 ;
+vdfb('c_Svces','a_Mnfcs','ROW') = 5081942 ;
+vdfb('c_Svces','a_Svces','USA') = 5964420.5 ;
+vdfb('c_Svces','a_Svces','EU_28') = 7351376 ;
+vdfb('c_Svces','a_Svces','EGY') = 23348.63477 ;
+vdfb('c_Svces','a_Svces','ROW') = 11327717 ;
 
-* VDFP data (36 cells)
-VDFP('Food','Food','USA') = 542169.5 ;
-VDFP('Food','Food','EU_28') = 497018.5625 ;
-VDFP('Food','Food','EGY') = 18253.41797 ;
-VDFP('Food','Food','ROW') = 2878283.25 ;
-VDFP('Food','Mnfcs','USA') = 41122.10938 ;
-VDFP('Food','Mnfcs','EU_28') = 48691.21875 ;
-VDFP('Food','Mnfcs','EGY') = 755.4761353 ;
-VDFP('Food','Mnfcs','ROW') = 510896.125 ;
-VDFP('Food','Svces','USA') = 177681.8281 ;
-VDFP('Food','Svces','EU_28') = 260224.7344 ;
-VDFP('Food','Svces','EGY') = 5861.729492 ;
-VDFP('Food','Svces','ROW') = 1037460.938 ;
-VDFP('Mnfcs','Food','USA') = 139415.3906 ;
-VDFP('Mnfcs','Food','EU_28') = 111128.0781 ;
-VDFP('Mnfcs','Food','EGY') = 2423.999756 ;
-VDFP('Mnfcs','Food','ROW') = 489347.1562 ;
-VDFP('Mnfcs','Mnfcs','USA') = 1669532.125 ;
-VDFP('Mnfcs','Mnfcs','EU_28') = 1874450.375 ;
-VDFP('Mnfcs','Mnfcs','EGY') = 25783.07031 ;
-VDFP('Mnfcs','Mnfcs','ROW') = 11425012 ;
-VDFP('Mnfcs','Svces','USA') = 1348394.875 ;
-VDFP('Mnfcs','Svces','EU_28') = 1253490 ;
-VDFP('Mnfcs','Svces','EGY') = 28016.0918 ;
-VDFP('Mnfcs','Svces','ROW') = 5688063 ;
-VDFP('Svces','Food','USA') = 331101.875 ;
-VDFP('Svces','Food','EU_28') = 408120.375 ;
-VDFP('Svces','Food','EGY') = 4052.904053 ;
-VDFP('Svces','Food','ROW') = 1353884.125 ;
-VDFP('Svces','Mnfcs','USA') = 1086692.25 ;
-VDFP('Svces','Mnfcs','EU_28') = 1651084.25 ;
-VDFP('Svces','Mnfcs','EGY') = 17362.49805 ;
-VDFP('Svces','Mnfcs','ROW') = 5110019.5 ;
-VDFP('Svces','Svces','USA') = 7656514 ;
-VDFP('Svces','Svces','EU_28') = 7102183 ;
-VDFP('Svces','Svces','EGY') = 22831.5625 ;
-VDFP('Svces','Svces','ROW') = 14078633 ;
+* vdfp data (36 cells)
+vdfp('c_Food','a_Food','USA') = 400262.625 ;
+vdfp('c_Food','a_Food','EU_28') = 467984.1562 ;
+vdfp('c_Food','a_Food','EGY') = 27695.55664 ;
+vdfp('c_Food','a_Food','ROW') = 2706857 ;
+vdfp('c_Food','a_Mnfcs','USA') = 30915.62305 ;
+vdfp('c_Food','a_Mnfcs','EU_28') = 49715.07812 ;
+vdfp('c_Food','a_Mnfcs','EGY') = 2754.678955 ;
+vdfp('c_Food','a_Mnfcs','ROW') = 446283.1875 ;
+vdfp('c_Food','a_Svces','USA') = 227806.5938 ;
+vdfp('c_Food','a_Svces','EU_28') = 235708.6719 ;
+vdfp('c_Food','a_Svces','EGY') = 8040.216797 ;
+vdfp('c_Food','a_Svces','ROW') = 798517.25 ;
+vdfp('c_Mnfcs','a_Food','USA') = 138188.1094 ;
+vdfp('c_Mnfcs','a_Food','EU_28') = 120809.8125 ;
+vdfp('c_Mnfcs','a_Food','EGY') = 3869.144287 ;
+vdfp('c_Mnfcs','a_Food','ROW') = 506264.1875 ;
+vdfp('c_Mnfcs','a_Mnfcs','USA') = 2432911.75 ;
+vdfp('c_Mnfcs','a_Mnfcs','EU_28') = 2067180 ;
+vdfp('c_Mnfcs','a_Mnfcs','EGY') = 34432.36719 ;
+vdfp('c_Mnfcs','a_Mnfcs','ROW') = 13403582 ;
+vdfp('c_Mnfcs','a_Svces','USA') = 1724483.625 ;
+vdfp('c_Mnfcs','a_Svces','EU_28') = 1456607.125 ;
+vdfp('c_Mnfcs','a_Svces','EGY') = 37117.03125 ;
+vdfp('c_Mnfcs','a_Svces','ROW') = 6027506 ;
+vdfp('c_Svces','a_Food','USA') = 326163.1875 ;
+vdfp('c_Svces','a_Food','EU_28') = 426537 ;
+vdfp('c_Svces','a_Food','EGY') = 3666.524658 ;
+vdfp('c_Svces','a_Food','ROW') = 1235233.875 ;
+vdfp('c_Svces','a_Mnfcs','USA') = 1478080 ;
+vdfp('c_Svces','a_Mnfcs','EU_28') = 1753280.375 ;
+vdfp('c_Svces','a_Mnfcs','EGY') = 17329.55469 ;
+vdfp('c_Svces','a_Mnfcs','ROW') = 5246352.5 ;
+vdfp('c_Svces','a_Svces','USA') = 6033425.5 ;
+vdfp('c_Svces','a_Svces','EU_28') = 7598001.5 ;
+vdfp('c_Svces','a_Svces','EGY') = 23353.18555 ;
+vdfp('c_Svces','a_Svces','ROW') = 11619726 ;
 
-* VMFB data (36 cells)
-VMFB('Food','Food','USA') = 44631.125 ;
-VMFB('Food','Food','EU_28') = 188689.5938 ;
-VMFB('Food','Food','EGY') = 10800.80078 ;
-VMFB('Food','Food','ROW') = 324834.5312 ;
-VMFB('Food','Mnfcs','USA') = 2144.677979 ;
-VMFB('Food','Mnfcs','EU_28') = 26389.56641 ;
-VMFB('Food','Mnfcs','EGY') = 731.0107422 ;
-VMFB('Food','Mnfcs','ROW') = 42496.73438 ;
-VMFB('Food','Svces','USA') = 23047.59961 ;
-VMFB('Food','Svces','EU_28') = 73303.75 ;
-VMFB('Food','Svces','EGY') = 1884.677246 ;
-VMFB('Food','Svces','ROW') = 128462.0781 ;
-VMFB('Mnfcs','Food','USA') = 30397.6543 ;
-VMFB('Mnfcs','Food','EU_28') = 76841.01562 ;
-VMFB('Mnfcs','Food','EGY') = 3507.859131 ;
-VMFB('Mnfcs','Food','ROW') = 188926.3438 ;
-VMFB('Mnfcs','Mnfcs','USA') = 664758.25 ;
-VMFB('Mnfcs','Mnfcs','EU_28') = 2185452.5 ;
-VMFB('Mnfcs','Mnfcs','EGY') = 26431.38867 ;
-VMFB('Mnfcs','Mnfcs','ROW') = 3945859 ;
-VMFB('Mnfcs','Svces','USA') = 370647.5 ;
-VMFB('Mnfcs','Svces','EU_28') = 876487 ;
-VMFB('Mnfcs','Svces','EGY') = 18297.5918 ;
-VMFB('Mnfcs','Svces','ROW') = 1670064.625 ;
-VMFB('Svces','Food','USA') = 4509.246094 ;
-VMFB('Svces','Food','EU_28') = 47619.97266 ;
-VMFB('Svces','Food','EGY') = 631.2999878 ;
-VMFB('Svces','Food','ROW') = 43373.10547 ;
-VMFB('Svces','Mnfcs','USA') = 23632.78125 ;
-VMFB('Svces','Mnfcs','EU_28') = 250204.2031 ;
-VMFB('Svces','Mnfcs','EGY') = 4013.504639 ;
-VMFB('Svces','Mnfcs','ROW') = 218960.2812 ;
-VMFB('Svces','Svces','USA') = 225410.625 ;
-VMFB('Svces','Svces','EU_28') = 1195691.375 ;
-VMFB('Svces','Svces','EGY') = 6327.558594 ;
-VMFB('Svces','Svces','ROW') = 915242.9375 ;
+* vmfb data (36 cells)
+vmfb('c_Food','a_Food','USA') = 43748.69922 ;
+vmfb('c_Food','a_Food','EU_28') = 206644.4844 ;
+vmfb('c_Food','a_Food','EGY') = 11735.26562 ;
+vmfb('c_Food','a_Food','ROW') = 325399.9688 ;
+vmfb('c_Food','a_Mnfcs','USA') = 4259.739258 ;
+vmfb('c_Food','a_Mnfcs','EU_28') = 28504.16016 ;
+vmfb('c_Food','a_Mnfcs','EGY') = 1035.880981 ;
+vmfb('c_Food','a_Mnfcs','ROW') = 51126.41016 ;
+vmfb('c_Food','a_Svces','USA') = 22031.77539 ;
+vmfb('c_Food','a_Svces','EU_28') = 73051.96094 ;
+vmfb('c_Food','a_Svces','EGY') = 3362.704834 ;
+vmfb('c_Food','a_Svces','ROW') = 100929.1172 ;
+vmfb('c_Mnfcs','a_Food','USA') = 17940.8125 ;
+vmfb('c_Mnfcs','a_Food','EU_28') = 81098.8125 ;
+vmfb('c_Mnfcs','a_Food','EGY') = 5071.476074 ;
+vmfb('c_Mnfcs','a_Food','ROW') = 172820.9375 ;
+vmfb('c_Mnfcs','a_Mnfcs','USA') = 833647.25 ;
+vmfb('c_Mnfcs','a_Mnfcs','EU_28') = 2418261 ;
+vmfb('c_Mnfcs','a_Mnfcs','EGY') = 33492.08984 ;
+vmfb('c_Mnfcs','a_Mnfcs','ROW') = 4396335 ;
+vmfb('c_Mnfcs','a_Svces','USA') = 339013.1562 ;
+vmfb('c_Mnfcs','a_Svces','EU_28') = 963546.25 ;
+vmfb('c_Mnfcs','a_Svces','EGY') = 22280.71484 ;
+vmfb('c_Mnfcs','a_Svces','ROW') = 1759000.625 ;
+vmfb('c_Svces','a_Food','USA') = 4873.738281 ;
+vmfb('c_Svces','a_Food','EU_28') = 48338.53125 ;
+vmfb('c_Svces','a_Food','EGY') = 822.9212036 ;
+vmfb('c_Svces','a_Food','ROW') = 45570.82812 ;
+vmfb('c_Svces','a_Mnfcs','USA') = 32590.16602 ;
+vmfb('c_Svces','a_Mnfcs','EU_28') = 283310.125 ;
+vmfb('c_Svces','a_Mnfcs','EGY') = 4579.757812 ;
+vmfb('c_Svces','a_Mnfcs','ROW') = 276611.4375 ;
+vmfb('c_Svces','a_Svces','USA') = 223731.3906 ;
+vmfb('c_Svces','a_Svces','EU_28') = 929014.75 ;
+vmfb('c_Svces','a_Svces','EGY') = 5294.852539 ;
+vmfb('c_Svces','a_Svces','ROW') = 775888.25 ;
 
-* VMFP data (36 cells)
-VMFP('Food','Food','USA') = 44721.35938 ;
-VMFP('Food','Food','EU_28') = 190533.8906 ;
-VMFP('Food','Food','EGY') = 10802.00977 ;
-VMFP('Food','Food','ROW') = 335126.1875 ;
-VMFP('Food','Mnfcs','USA') = 2142.175537 ;
-VMFP('Food','Mnfcs','EU_28') = 27106.54688 ;
-VMFP('Food','Mnfcs','EGY') = 733.1519165 ;
-VMFP('Food','Mnfcs','ROW') = 45033.17188 ;
-VMFP('Food','Svces','USA') = 23125.10938 ;
-VMFP('Food','Svces','EU_28') = 80344.78906 ;
-VMFP('Food','Svces','EGY') = 1882.412109 ;
-VMFP('Food','Svces','ROW') = 137505.5469 ;
-VMFP('Mnfcs','Food','USA') = 31042.53711 ;
-VMFP('Mnfcs','Food','EU_28') = 79483.52344 ;
-VMFP('Mnfcs','Food','EGY') = 3375.914062 ;
-VMFP('Mnfcs','Food','ROW') = 191657.25 ;
-VMFP('Mnfcs','Mnfcs','USA') = 688171 ;
-VMFP('Mnfcs','Mnfcs','EU_28') = 2220816.5 ;
-VMFP('Mnfcs','Mnfcs','EGY') = 25746.88281 ;
-VMFP('Mnfcs','Mnfcs','ROW') = 4113230.5 ;
-VMFP('Mnfcs','Svces','USA') = 395723.5 ;
-VMFP('Mnfcs','Svces','EU_28') = 990513.75 ;
-VMFP('Mnfcs','Svces','EGY') = 15854.86816 ;
-VMFP('Mnfcs','Svces','ROW') = 1752161 ;
-VMFP('Svces','Food','USA') = 4503.521973 ;
-VMFP('Svces','Food','EU_28') = 47888.42969 ;
-VMFP('Svces','Food','EGY') = 631.9361572 ;
-VMFP('Svces','Food','ROW') = 43470.95703 ;
-VMFP('Svces','Mnfcs','USA') = 23847.4082 ;
-VMFP('Svces','Mnfcs','EU_28') = 253778.3906 ;
-VMFP('Svces','Mnfcs','EGY') = 4013.95166 ;
-VMFP('Svces','Mnfcs','ROW') = 223223.5938 ;
-VMFP('Svces','Svces','USA') = 228811.7344 ;
-VMFP('Svces','Svces','EU_28') = 1238011 ;
-VMFP('Svces','Svces','EGY') = 6340.288086 ;
-VMFP('Svces','Svces','ROW') = 936705.375 ;
+* vmfp data (36 cells)
+vmfp('c_Food','a_Food','USA') = 43758.36328 ;
+vmfp('c_Food','a_Food','EU_28') = 208986.1094 ;
+vmfp('c_Food','a_Food','EGY') = 11735.59961 ;
+vmfp('c_Food','a_Food','ROW') = 334961.4375 ;
+vmfp('c_Food','a_Mnfcs','USA') = 4261.42334 ;
+vmfp('c_Food','a_Mnfcs','EU_28') = 29212.48828 ;
+vmfp('c_Food','a_Mnfcs','EGY') = 1037.415894 ;
+vmfp('c_Food','a_Mnfcs','ROW') = 54165.50391 ;
+vmfp('c_Food','a_Svces','USA') = 22638.64844 ;
+vmfp('c_Food','a_Svces','EU_28') = 79170.9375 ;
+vmfp('c_Food','a_Svces','EGY') = 3339.700439 ;
+vmfp('c_Food','a_Svces','ROW') = 106824.7578 ;
+vmfp('c_Mnfcs','a_Food','USA') = 17975.5957 ;
+vmfp('c_Mnfcs','a_Food','EU_28') = 83733.33594 ;
+vmfp('c_Mnfcs','a_Food','EGY') = 5070.959961 ;
+vmfp('c_Mnfcs','a_Food','ROW') = 176957.8125 ;
+vmfp('c_Mnfcs','a_Mnfcs','USA') = 838350.75 ;
+vmfp('c_Mnfcs','a_Mnfcs','EU_28') = 2455217.25 ;
+vmfp('c_Mnfcs','a_Mnfcs','EGY') = 33473.39062 ;
+vmfp('c_Mnfcs','a_Mnfcs','ROW') = 4576963.5 ;
+vmfp('c_Mnfcs','a_Svces','USA') = 349581.8438 ;
+vmfp('c_Mnfcs','a_Svces','EU_28') = 1083476.625 ;
+vmfp('c_Mnfcs','a_Svces','EGY') = 22345.71094 ;
+vmfp('c_Mnfcs','a_Svces','ROW') = 1841389.5 ;
+vmfp('c_Svces','a_Food','USA') = 4850.658203 ;
+vmfp('c_Svces','a_Food','EU_28') = 48596.66797 ;
+vmfp('c_Svces','a_Food','EGY') = 822.9924316 ;
+vmfp('c_Svces','a_Food','ROW') = 46586.76562 ;
+vmfp('c_Svces','a_Mnfcs','USA') = 32589.64648 ;
+vmfp('c_Svces','a_Mnfcs','EU_28') = 287564.9375 ;
+vmfp('c_Svces','a_Mnfcs','EGY') = 4579.950684 ;
+vmfp('c_Svces','a_Mnfcs','ROW') = 283997.4062 ;
+vmfp('c_Svces','a_Svces','USA') = 223967.4688 ;
+vmfp('c_Svces','a_Svces','EU_28') = 954200.875 ;
+vmfp('c_Svces','a_Svces','EGY') = 5298.104004 ;
+vmfp('c_Svces','a_Svces','ROW') = 796068.0625 ;
 
-* VDPB data (12 cells)
-VDPB('Food','USA') = 702662.25 ;
-VDPB('Food','EU_28') = 638599.5625 ;
-VDPB('Food','EGY') = 51113.64453 ;
-VDPB('Food','ROW') = 4037541 ;
-VDPB('Mnfcs','USA') = 792360.1875 ;
-VDPB('Mnfcs','EU_28') = 433667 ;
-VDPB('Mnfcs','EGY') = 48288.21094 ;
-VDPB('Mnfcs','ROW') = 2272132.5 ;
-VDPB('Svces','USA') = 10661360 ;
-VDPB('Svces','EU_28') = 6461904 ;
-VDPB('Svces','EGY') = 110519.3359 ;
-VDPB('Svces','ROW') = 13741794 ;
+* makb data (12 cells)
+makb('c_Food','a_Food','USA') = 1412969.75 ;
+makb('c_Food','a_Food','EU_28') = 1971613.25 ;
+makb('c_Food','a_Food','EGY') = 118460.0312 ;
+makb('c_Food','a_Food','ROW') = 8602470 ;
+makb('c_Mnfcs','a_Mnfcs','USA') = 7470002 ;
+makb('c_Mnfcs','a_Mnfcs','EU_28') = 9219471 ;
+makb('c_Mnfcs','a_Mnfcs','EGY') = 164986.2656 ;
+makb('c_Mnfcs','a_Mnfcs','ROW') = 33272376 ;
+makb('c_Svces','a_Svces','USA') = 22274340 ;
+makb('c_Svces','a_Svces','EU_28') = 24502778 ;
+makb('c_Svces','a_Svces','EGY') = 257734 ;
+makb('c_Svces','a_Svces','ROW') = 46250548 ;
 
-* VDPP data (12 cells)
-VDPP('Food','USA') = 701175.125 ;
-VDPP('Food','EU_28') = 823667 ;
-VDPP('Food','EGY') = 51113.76562 ;
-VDPP('Food','ROW') = 4233629.5 ;
-VDPP('Mnfcs','USA') = 811949.3125 ;
-VDPP('Mnfcs','EU_28') = 637483.5625 ;
-VDPP('Mnfcs','EGY') = 44298.50391 ;
-VDPP('Mnfcs','ROW') = 2474598 ;
-VDPP('Svces','USA') = 10888380 ;
-VDPP('Svces','EU_28') = 6805092.5 ;
-VDPP('Svces','EGY') = 106365.4375 ;
-VDPP('Svces','ROW') = 14160749 ;
+* maks data (12 cells)
+maks('c_Food','a_Food','USA') = 1403337.75 ;
+maks('c_Food','a_Food','EU_28') = 1974004.25 ;
+maks('c_Food','a_Food','EGY') = 118458.1406 ;
+maks('c_Food','a_Food','ROW') = 8565205 ;
+maks('c_Mnfcs','a_Mnfcs','USA') = 7381256.5 ;
+maks('c_Mnfcs','a_Mnfcs','EU_28') = 9191767 ;
+maks('c_Mnfcs','a_Mnfcs','EGY') = 164970 ;
+maks('c_Mnfcs','a_Mnfcs','ROW') = 33086318 ;
+maks('c_Svces','a_Svces','USA') = 21652660 ;
+maks('c_Svces','a_Svces','EU_28') = 24296384 ;
+maks('c_Svces','a_Svces','EGY') = 257758.7344 ;
+maks('c_Svces','a_Svces','ROW') = 45910528 ;
 
-* VMPB data (12 cells)
-VMPB('Food','USA') = 92016.71875 ;
-VMPB('Food','EU_28') = 282465.9375 ;
-VMPB('Food','EGY') = 2255.006348 ;
-VMPB('Food','ROW') = 456149.0312 ;
-VMPB('Mnfcs','USA') = 632188.8125 ;
-VMPB('Mnfcs','EU_28') = 834982.125 ;
-VMPB('Mnfcs','EGY') = 5817.544922 ;
-VMPB('Mnfcs','ROW') = 1308079.5 ;
-VMPB('Svces','USA') = 179993.1562 ;
-VMPB('Svces','EU_28') = 164734.5156 ;
-VMPB('Svces','EGY') = 67.8350296 ;
-VMPB('Svces','ROW') = 652328.75 ;
+* evfb data (48 cells)
+evfb('Land','a_Food','USA') = 46802.55859 ;
+evfb('Land','a_Food','EU_28') = 66483.0625 ;
+evfb('Land','a_Food','EGY') = 4434.847656 ;
+evfb('Land','a_Food','ROW') = 539280.8125 ;
+evfb('UnSkLab','a_Food','USA') = 113543.8906 ;
+evfb('UnSkLab','a_Food','EU_28') = 144311.6875 ;
+evfb('UnSkLab','a_Food','EGY') = 25940.77344 ;
+evfb('UnSkLab','a_Food','ROW') = 1363315.75 ;
+evfb('UnSkLab','a_Mnfcs','USA') = 944070.8125 ;
+evfb('UnSkLab','a_Mnfcs','EU_28') = 437133.875 ;
+evfb('UnSkLab','a_Mnfcs','EGY') = 8105.269531 ;
+evfb('UnSkLab','a_Mnfcs','ROW') = 2199667.5 ;
+evfb('UnSkLab','a_Svces','USA') = 3198268.75 ;
+evfb('UnSkLab','a_Svces','EU_28') = 1645201.5 ;
+evfb('UnSkLab','a_Svces','EGY') = 21895.31836 ;
+evfb('UnSkLab','a_Svces','ROW') = 5476158 ;
+evfb('SkLab','a_Food','USA') = 110450.0781 ;
+evfb('SkLab','a_Food','EU_28') = 94321.41406 ;
+evfb('SkLab','a_Food','EGY') = 6626.925293 ;
+evfb('SkLab','a_Food','ROW') = 231481.6719 ;
+evfb('SkLab','a_Mnfcs','USA') = 601575.375 ;
+evfb('SkLab','a_Mnfcs','EU_28') = 476383.8438 ;
+evfb('SkLab','a_Mnfcs','EGY') = 10519.07031 ;
+evfb('SkLab','a_Mnfcs','ROW') = 926681.3125 ;
+evfb('SkLab','a_Svces','USA') = 5146643 ;
+evfb('SkLab','a_Svces','EU_28') = 2600089.75 ;
+evfb('SkLab','a_Svces','EGY') = 63767.16016 ;
+evfb('SkLab','a_Svces','ROW') = 5346061.5 ;
+evfb('Capital','a_Food','USA') = 180113.8906 ;
+evfb('Capital','a_Food','EU_28') = 266109.1875 ;
+evfb('Capital','a_Food','EGY') = 27050.27539 ;
+evfb('Capital','a_Food','ROW') = 1227024.75 ;
+evfb('Capital','a_Mnfcs','USA') = 680215.625 ;
+evfb('Capital','a_Mnfcs','EU_28') = 1100071.625 ;
+evfb('Capital','a_Mnfcs','EGY') = 45921.73438 ;
+evfb('Capital','a_Mnfcs','ROW') = 4684058 ;
+evfb('Capital','a_Svces','USA') = 3460679 ;
+evfb('Capital','a_Svces','EU_28') = 6271296 ;
+evfb('Capital','a_Svces','EGY') = 71488.09375 ;
+evfb('Capital','a_Svces','ROW') = 12180290 ;
+evfb('NatRes','a_Food','USA') = 3523.191406 ;
+evfb('NatRes','a_Food','EU_28') = 8274.930664 ;
+evfb('NatRes','a_Food','EGY') = 1082.706421 ;
+evfb('NatRes','a_Food','ROW') = 99970.58594 ;
+evfb('NatRes','a_Mnfcs','USA') = 99402.92188 ;
+evfb('NatRes','a_Mnfcs','EU_28') = 30643.66797 ;
+evfb('NatRes','a_Mnfcs','EGY') = 6314.15625 ;
+evfb('NatRes','a_Mnfcs','ROW') = 802933.4375 ;
 
-* VMPP data (12 cells)
-VMPP('Food','USA') = 91885.0625 ;
-VMPP('Food','EU_28') = 361205.875 ;
-VMPP('Food','EGY') = 2255.365479 ;
-VMPP('Food','ROW') = 514590.7812 ;
-VMPP('Mnfcs','USA') = 654085.1875 ;
-VMPP('Mnfcs','EU_28') = 1120764.375 ;
-VMPP('Mnfcs','EGY') = 5785.944824 ;
-VMPP('Mnfcs','ROW') = 1461858.125 ;
-VMPP('Svces','USA') = 185092.0469 ;
-VMPP('Svces','EU_28') = 179237.2031 ;
-VMPP('Svces','EGY') = 68.97447968 ;
-VMPP('Svces','ROW') = 682771.25 ;
+* evfp data (48 cells)
+evfp('Land','a_Food','USA') = 39662.28906 ;
+evfp('Land','a_Food','EU_28') = 30192.29688 ;
+evfp('Land','a_Food','EGY') = 4466.291504 ;
+evfp('Land','a_Food','ROW') = 523612 ;
+evfp('UnSkLab','a_Food','USA') = 127987.0781 ;
+evfp('UnSkLab','a_Food','EU_28') = 199597.0312 ;
+evfp('UnSkLab','a_Food','EGY') = 26124.69922 ;
+evfp('UnSkLab','a_Food','ROW') = 1446146.5 ;
+evfp('UnSkLab','a_Mnfcs','USA') = 1074356.875 ;
+evfp('UnSkLab','a_Mnfcs','EU_28') = 670183 ;
+evfp('UnSkLab','a_Mnfcs','EGY') = 8162.737305 ;
+evfp('UnSkLab','a_Mnfcs','ROW') = 2407514.5 ;
+evfp('UnSkLab','a_Svces','USA') = 3639644.5 ;
+evfp('UnSkLab','a_Svces','EU_28') = 2482044 ;
+evfp('UnSkLab','a_Svces','EGY') = 22050.56055 ;
+evfp('UnSkLab','a_Svces','ROW') = 6125692 ;
+evfp('SkLab','a_Food','USA') = 120645.4609 ;
+evfp('SkLab','a_Food','EU_28') = 133635.1875 ;
+evfp('SkLab','a_Food','EGY') = 6673.911621 ;
+evfp('SkLab','a_Food','ROW') = 254939 ;
+evfp('SkLab','a_Mnfcs','USA') = 684595.5 ;
+evfp('SkLab','a_Mnfcs','EU_28') = 719453.5625 ;
+evfp('SkLab','a_Mnfcs','EGY') = 10593.65234 ;
+evfp('SkLab','a_Mnfcs','ROW') = 1058391.75 ;
+evfp('SkLab','a_Svces','USA') = 5856903 ;
+evfp('SkLab','a_Svces','EU_28') = 3946317 ;
+evfp('SkLab','a_Svces','EGY') = 64219.28125 ;
+evfp('SkLab','a_Svces','ROW') = 6134960.5 ;
+evfp('Capital','a_Food','USA') = 180205.6875 ;
+evfp('Capital','a_Food','EU_28') = 245389.4062 ;
+evfp('Capital','a_Food','EGY') = 27242.06641 ;
+evfp('Capital','a_Food','ROW') = 1231772.25 ;
+evfp('Capital','a_Mnfcs','USA') = 702530.375 ;
+evfp('Capital','a_Mnfcs','EU_28') = 1128427.25 ;
+evfp('Capital','a_Mnfcs','EGY') = 46247.32422 ;
+evfp('Capital','a_Mnfcs','ROW') = 4788497 ;
+evfp('Capital','a_Svces','USA') = 3574208 ;
+evfp('Capital','a_Svces','EU_28') = 6460856 ;
+evfp('Capital','a_Svces','EGY') = 71994.95312 ;
+evfp('Capital','a_Svces','ROW') = 12459843 ;
+evfp('NatRes','a_Food','USA') = 3638.770996 ;
+evfp('NatRes','a_Food','EU_28') = 8543.325195 ;
+evfp('NatRes','a_Food','EGY') = 1090.382935 ;
+evfp('NatRes','a_Food','ROW') = 101873.9453 ;
+evfp('NatRes','a_Mnfcs','USA') = 102663.875 ;
+evfp('NatRes','a_Mnfcs','EU_28') = 31532.98438 ;
+evfp('NatRes','a_Mnfcs','EGY') = 6358.924316 ;
+evfp('NatRes','a_Mnfcs','ROW') = 820570.25 ;
 
-* VDGB data (12 cells)
-VDGB('Food','USA') = 1023.769836 ;
-VDGB('Food','EU_28') = 5274.974121 ;
-VDGB('Food','EGY') = 95.81298828 ;
-VDGB('Food','ROW') = 12277.64062 ;
-VDGB('Mnfcs','USA') = 405.8898315 ;
-VDGB('Mnfcs','EU_28') = 35854.46094 ;
-VDGB('Mnfcs','EGY') = 138.4268188 ;
-VDGB('Mnfcs','ROW') = 59547.42969 ;
-VDGB('Svces','USA') = 2543765 ;
-VDGB('Svces','EU_28') = 3504409.5 ;
-VDGB('Svces','EGY') = 23423.26953 ;
-VDGB('Svces','ROW') = 6951075 ;
+* evos data (48 cells)
+evos('Land','a_Food','USA') = 42769.04297 ;
+evos('Land','a_Food','EU_28') = 63160.96094 ;
+evos('Land','a_Food','EGY') = 3994.714844 ;
+evos('Land','a_Food','ROW') = 499510.0625 ;
+evos('UnSkLab','a_Food','USA') = 96125.08594 ;
+evos('UnSkLab','a_Food','EU_28') = 99996.9375 ;
+evos('UnSkLab','a_Food','EGY') = 25146.54297 ;
+evos('UnSkLab','a_Food','ROW') = 1241400.125 ;
+evos('UnSkLab','a_Mnfcs','USA') = 799240.625 ;
+evos('UnSkLab','a_Mnfcs','EU_28') = 302900.2812 ;
+evos('UnSkLab','a_Mnfcs','EGY') = 7857.109375 ;
+evos('UnSkLab','a_Mnfcs','ROW') = 2002960.5 ;
+evos('UnSkLab','a_Svces','USA') = 2707621.25 ;
+evos('UnSkLab','a_Svces','EU_28') = 1139998.625 ;
+evos('UnSkLab','a_Svces','EGY') = 21224.94727 ;
+evos('UnSkLab','a_Svces','ROW') = 4986448.5 ;
+evos('SkLab','a_Food','USA') = 93505.89062 ;
+evos('SkLab','a_Food','EU_28') = 64761.16797 ;
+evos('SkLab','a_Food','EGY') = 6424.026367 ;
+evos('SkLab','a_Food','ROW') = 203893.0938 ;
+evos('SkLab','a_Mnfcs','USA') = 509287.4688 ;
+evos('SkLab','a_Mnfcs','EU_28') = 327085.5938 ;
+evos('SkLab','a_Mnfcs','EGY') = 10197.00488 ;
+evos('SkLab','a_Mnfcs','ROW') = 816237.0625 ;
+evos('SkLab','a_Svces','USA') = 4357094.5 ;
+evos('SkLab','a_Svces','EU_28') = 1785224 ;
+evos('SkLab','a_Svces','EGY') = 61814.78125 ;
+evos('SkLab','a_Svces','ROW') = 4708904 ;
+evos('Capital','a_Food','USA') = 164591.3906 ;
+evos('Capital','a_Food','EU_28') = 250340.1406 ;
+evos('Capital','a_Food','EGY') = 24365.69922 ;
+evos('Capital','a_Food','ROW') = 1131284.375 ;
+evos('Capital','a_Mnfcs','USA') = 621593.625 ;
+evos('Capital','a_Mnfcs','EU_28') = 1034883.812 ;
+evos('Capital','a_Mnfcs','EGY') = 41364.27734 ;
+evos('Capital','a_Mnfcs','ROW') = 4318577.5 ;
+evos('Capital','a_Svces','USA') = 3162432.25 ;
+evos('Capital','a_Svces','EU_28') = 5899673 ;
+evos('Capital','a_Svces','EGY') = 64393.32812 ;
+evos('Capital','a_Svces','ROW') = 11229905 ;
+evos('NatRes','a_Food','USA') = 3219.558105 ;
+evos('NatRes','a_Food','EU_28') = 7782.790527 ;
+evos('NatRes','a_Food','EGY') = 975.2542114 ;
+evos('NatRes','a_Food','ROW') = 91721.46094 ;
+evos('NatRes','a_Mnfcs','USA') = 90836.24219 ;
+evos('NatRes','a_Mnfcs','EU_28') = 28821.17969 ;
+evos('NatRes','a_Mnfcs','EGY') = 5687.513672 ;
+evos('NatRes','a_Mnfcs','ROW') = 736678.9375 ;
 
-* VDGP data (12 cells)
-VDGP('Food','USA') = 1023.769836 ;
-VDGP('Food','EU_28') = 5454.498535 ;
-VDGP('Food','EGY') = 95.87001801 ;
-VDGP('Food','ROW') = 12380.26758 ;
-VDGP('Mnfcs','USA') = 405.8898315 ;
-VDGP('Mnfcs','EU_28') = 40958.1875 ;
-VDGP('Mnfcs','EGY') = 138.4092255 ;
-VDGP('Mnfcs','ROW') = 60019.26953 ;
-VDGP('Svces','USA') = 2729009.5 ;
-VDGP('Svces','EU_28') = 3507268.75 ;
-VDGP('Svces','EGY') = 23423.38477 ;
-VDGP('Svces','ROW') = 6993915 ;
+* vdpb data (12 cells)
+vdpb('c_Food','USA') = 605788.75 ;
+vdpb('c_Food','EU_28') = 671369.625 ;
+vdpb('c_Food','EGY') = 73809.76562 ;
+vdpb('c_Food','ROW') = 3791860.5 ;
+vdpb('c_Mnfcs','USA') = 1010866.188 ;
+vdpb('c_Mnfcs','EU_28') = 586509.4375 ;
+vdpb('c_Mnfcs','EGY') = 57105.23438 ;
+vdpb('c_Mnfcs','ROW') = 2406071.75 ;
+vdpb('c_Svces','USA') = 9342636 ;
+vdpb('c_Svces','EU_28') = 6985546.5 ;
+vdpb('c_Svces','EGY') = 123649.7266 ;
+vdpb('c_Svces','ROW') = 12569199 ;
 
-* VMGB data (12 cells)
-VMGB('Food','USA') = 7.942389011 ;
-VMGB('Food','EU_28') = 200.9221039 ;
-VMGB('Food','EGY') = 1.672094941 ;
-VMGB('Food','ROW') = 1953.031006 ;
-VMGB('Mnfcs','USA') = 331.9682617 ;
-VMGB('Mnfcs','EU_28') = 68117.15625 ;
-VMGB('Mnfcs','EGY') = 86.34420776 ;
-VMGB('Mnfcs','ROW') = 66993.01562 ;
-VMGB('Svces','USA') = 19186.18555 ;
-VMGB('Svces','EU_28') = 7234.123535 ;
-VMGB('Svces','EGY') = 249.014267 ;
-VMGB('Svces','ROW') = 101731.0938 ;
+* vdpp data (12 cells)
+vdpp('c_Food','USA') = 661969.0625 ;
+vdpp('c_Food','EU_28') = 880685.1875 ;
+vdpp('c_Food','EGY') = 73809.77344 ;
+vdpp('c_Food','ROW') = 4072505.25 ;
+vdpp('c_Mnfcs','USA') = 1110801.5 ;
+vdpp('c_Mnfcs','EU_28') = 838773.25 ;
+vdpp('c_Mnfcs','EGY') = 57101.76172 ;
+vdpp('c_Mnfcs','ROW') = 2786978 ;
+vdpp('c_Svces','USA') = 9406622 ;
+vdpp('c_Svces','EU_28') = 7346024.5 ;
+vdpp('c_Svces','EGY') = 123660.3516 ;
+vdpp('c_Svces','ROW') = 13149996 ;
 
-* VMGP data (12 cells)
-VMGP('Food','USA') = 7.942389011 ;
-VMGP('Food','EU_28') = 223.5062866 ;
-VMGP('Food','EGY') = 1.848220348 ;
-VMGP('Food','ROW') = 1975.643799 ;
-VMGP('Mnfcs','USA') = 331.9682617 ;
-VMGP('Mnfcs','EU_28') = 76792.6875 ;
-VMGP('Mnfcs','EGY') = 92.04476929 ;
-VMGP('Mnfcs','ROW') = 66904.54688 ;
-VMGP('Svces','USA') = 19186.18555 ;
-VMGP('Svces','EU_28') = 9761.845703 ;
-VMGP('Svces','EGY') = 285.4505615 ;
-VMGP('Svces','ROW') = 107428.9531 ;
+* vmpb data (12 cells)
+vmpb('c_Food','USA') = 72427.21094 ;
+vmpb('c_Food','EU_28') = 284556.1875 ;
+vmpb('c_Food','EGY') = 2514.55957 ;
+vmpb('c_Food','ROW') = 470564.4688 ;
+vmpb('c_Mnfcs','USA') = 542689.1875 ;
+vmpb('c_Mnfcs','EU_28') = 852226.75 ;
+vmpb('c_Mnfcs','EGY') = 2449.980225 ;
+vmpb('c_Mnfcs','ROW') = 1250056.875 ;
+vmpb('c_Svces','USA') = 139139.6719 ;
+vmpb('c_Svces','EU_28') = 211272.8594 ;
+vmpb('c_Svces','EGY') = 3.343649149 ;
+vmpb('c_Svces','ROW') = 482247.375 ;
 
-* VDIB data (12 cells)
-VDIB('Food','USA') = 522.6500854 ;
-VDIB('Food','EU_28') = 5696.132324 ;
-VDIB('Food','EGY') = 219.7268982 ;
-VDIB('Food','ROW') = 85922.0625 ;
-VDIB('Mnfcs','USA') = 765932.4375 ;
-VDIB('Mnfcs','EU_28') = 473251.4688 ;
-VDIB('Mnfcs','EGY') = 4181.402832 ;
-VDIB('Mnfcs','ROW') = 2097593.5 ;
-VDIB('Svces','USA') = 2873172.5 ;
-VDIB('Svces','EU_28') = 2258155.25 ;
-VDIB('Svces','EGY') = 27085.10156 ;
-VDIB('Svces','ROW') = 8863570 ;
+* vmpp data (12 cells)
+vmpp('c_Food','USA') = 77014.07812 ;
+vmpp('c_Food','EU_28') = 369113.625 ;
+vmpp('c_Food','EGY') = 2515.480225 ;
+vmpp('c_Food','ROW') = 535927.3125 ;
+vmpp('c_Mnfcs','USA') = 589028.3125 ;
+vmpp('c_Mnfcs','EU_28') = 1149682.875 ;
+vmpp('c_Mnfcs','EGY') = 2457.236816 ;
+vmpp('c_Mnfcs','ROW') = 1419385.5 ;
+vmpp('c_Svces','USA') = 139151.9688 ;
+vmpp('c_Svces','EU_28') = 230975.0312 ;
+vmpp('c_Svces','EGY') = 3.346754789 ;
+vmpp('c_Svces','ROW') = 500882.2188 ;
 
-* VDIP data (12 cells)
-VDIP('Food','USA') = 522.6500854 ;
-VDIP('Food','EU_28') = 5491.546875 ;
-VDIP('Food','EGY') = 219.7268982 ;
-VDIP('Food','ROW') = 86727.44531 ;
-VDIP('Mnfcs','USA') = 775809.125 ;
-VDIP('Mnfcs','EU_28') = 490787.6875 ;
-VDIP('Mnfcs','EGY') = 4181.41748 ;
-VDIP('Mnfcs','ROW') = 2218108.5 ;
-VDIP('Svces','USA') = 2692840.75 ;
-VDIP('Svces','EU_28') = 2438634.25 ;
-VDIP('Svces','EGY') = 27086.42578 ;
-VDIP('Svces','ROW') = 9153967 ;
+* vdgb data (12 cells)
+vdgb('c_Food','USA') = 304.8632507 ;
+vdgb('c_Food','EU_28') = 3073.904785 ;
+vdgb('c_Food','EGY') = 174.4856415 ;
+vdgb('c_Food','ROW') = 17866.69727 ;
+vdgb('c_Mnfcs','USA') = 313.9017639 ;
+vdgb('c_Mnfcs','EU_28') = 39289.27734 ;
+vdgb('c_Mnfcs','EGY') = 227.9518738 ;
+vdgb('c_Mnfcs','ROW') = 72063.48438 ;
+vdgb('c_Svces','USA') = 2573501 ;
+vdgb('c_Svces','EU_28') = 3830847 ;
+vdgb('c_Svces','EGY') = 36945.18359 ;
+vdgb('c_Svces','ROW') = 6381851 ;
 
-* VMIB data (12 cells)
-VMIB('Food','USA') = 22.40802383 ;
-VMIB('Food','EU_28') = 2048.053223 ;
-VMIB('Food','EGY') = 0.7389505506 ;
-VMIB('Food','ROW') = 9514.988281 ;
-VMIB('Mnfcs','USA') = 473778.375 ;
-VMIB('Mnfcs','EU_28') = 582482.6875 ;
-VMIB('Mnfcs','EGY') = 3696.09668 ;
-VMIB('Mnfcs','ROW') = 1290977.75 ;
-VMIB('Svces','USA') = 99352.00781 ;
-VMIB('Svces','EU_28') = 92506.16406 ;
-VMIB('Svces','EGY') = 29.56222725 ;
-VMIB('Svces','ROW') = 139340.4375 ;
+* vdgp data (12 cells)
+vdgp('c_Food','USA') = 304.8632507 ;
+vdgp('c_Food','EU_28') = 3167.32959 ;
+vdgp('c_Food','EGY') = 174.5635529 ;
+vdgp('c_Food','ROW') = 17387.79688 ;
+vdgp('c_Mnfcs','USA') = 313.9017639 ;
+vdgp('c_Mnfcs','EU_28') = 44677.4375 ;
+vdgp('c_Mnfcs','EGY') = 227.9511719 ;
+vdgp('c_Mnfcs','ROW') = 73610.34375 ;
+vdgp('c_Svces','USA') = 2573501 ;
+vdgp('c_Svces','EU_28') = 3833597.5 ;
+vdgp('c_Svces','EGY') = 36945.16797 ;
+vdgp('c_Svces','ROW') = 6403271 ;
 
-* VMIP data (12 cells)
-VMIP('Food','USA') = 22.40802383 ;
-VMIP('Food','EU_28') = 2077.350098 ;
-VMIP('Food','EGY') = 0.7411394119 ;
-VMIP('Food','ROW') = 9678.743164 ;
-VMIP('Mnfcs','USA') = 491439.5 ;
-VMIP('Mnfcs','EU_28') = 614703.125 ;
-VMIP('Mnfcs','EGY') = 3782.427979 ;
-VMIP('Mnfcs','ROW') = 1392075.25 ;
-VMIP('Svces','USA') = 87960.89844 ;
-VMIP('Svces','EU_28') = 99512.54688 ;
-VMIP('Svces','EGY') = 29.7311821 ;
-VMIP('Svces','ROW') = 143247.4219 ;
+* vmgb data (12 cells)
+vmgb('c_Food','USA') = 2.695071697 ;
+vmgb('c_Food','EU_28') = 238.8418732 ;
+vmgb('c_Food','EGY') = 6.718579292 ;
+vmgb('c_Food','ROW') = 4093.915527 ;
+vmgb('c_Mnfcs','USA') = 224.3232422 ;
+vmgb('c_Mnfcs','EU_28') = 71097.03906 ;
+vmgb('c_Mnfcs','EGY') = 139.2814484 ;
+vmgb('c_Mnfcs','ROW') = 76129.19531 ;
+vmgb('c_Svces','USA') = 93.28643799 ;
+vmgb('c_Svces','EU_28') = 16579.25977 ;
+vmgb('c_Svces','EGY') = 155.8938141 ;
+vmgb('c_Svces','ROW') = 83805.71094 ;
 
-* EVFB data (48 cells)
-EVFB('Land','Food','USA') = 41351.43359 ;
-EVFB('Land','Food','EU_28') = 67458 ;
-EVFB('Land','Food','EGY') = 11286.86914 ;
-EVFB('Land','Food','ROW') = 657967.375 ;
-EVFB('UnSkLab','Food','USA') = 119645.0625 ;
-EVFB('UnSkLab','Food','EU_28') = 142159.0938 ;
-EVFB('UnSkLab','Food','EGY') = 5294.888184 ;
-EVFB('UnSkLab','Food','ROW') = 1513971.875 ;
-EVFB('UnSkLab','Mnfcs','USA') = 705015.5625 ;
-EVFB('UnSkLab','Mnfcs','EU_28') = 439850.9062 ;
-EVFB('UnSkLab','Mnfcs','EGY') = 5368.556641 ;
-EVFB('UnSkLab','Mnfcs','ROW') = 2227667.25 ;
-EVFB('UnSkLab','Svces','USA') = 3322260.5 ;
-EVFB('UnSkLab','Svces','EU_28') = 1800742.625 ;
-EVFB('UnSkLab','Svces','EGY') = 31012.89062 ;
-EVFB('UnSkLab','Svces','ROW') = 7273297 ;
-EVFB('SkLab','Food','USA') = 61255.26172 ;
-EVFB('SkLab','Food','EU_28') = 90423.3125 ;
-EVFB('SkLab','Food','EGY') = 7801.658691 ;
-EVFB('SkLab','Food','ROW') = 197468.4844 ;
-EVFB('SkLab','Mnfcs','USA') = 233255.8906 ;
-EVFB('SkLab','Mnfcs','EU_28') = 477022.5938 ;
-EVFB('SkLab','Mnfcs','EGY') = 11898.58789 ;
-EVFB('SkLab','Mnfcs','ROW') = 799560.75 ;
-EVFB('SkLab','Svces','USA') = 3798211.75 ;
-EVFB('SkLab','Svces','EU_28') = 2533243.25 ;
-EVFB('SkLab','Svces','EGY') = 45485.51562 ;
-EVFB('SkLab','Svces','ROW') = 5726672.5 ;
-EVFB('Capital','Food','USA') = 225441.9688 ;
-EVFB('Capital','Food','EU_28') = 294794.6875 ;
-EVFB('Capital','Food','EGY') = 16000.41797 ;
-EVFB('Capital','Food','ROW') = 1481268.625 ;
-EVFB('Capital','Mnfcs','USA') = 968529.625 ;
-EVFB('Capital','Mnfcs','EU_28') = 1078327.5 ;
-EVFB('Capital','Mnfcs','EGY') = 40278.09375 ;
-EVFB('Capital','Mnfcs','ROW') = 4580838 ;
-EVFB('Capital','Svces','USA') = 6049054 ;
-EVFB('Capital','Svces','EU_28') = 5707220.5 ;
-EVFB('Capital','Svces','EGY') = 69308.8125 ;
-EVFB('Capital','Svces','ROW') = 13100909 ;
-EVFB('NatRes','Food','USA') = 5286.424805 ;
-EVFB('NatRes','Food','EU_28') = 8407.166016 ;
-EVFB('NatRes','Food','EGY') = 1102.265625 ;
-EVFB('NatRes','Food','ROW') = 111336.0078 ;
-EVFB('NatRes','Mnfcs','USA') = 75873.76562 ;
-EVFB('NatRes','Mnfcs','EU_28') = 20106.6875 ;
-EVFB('NatRes','Mnfcs','EGY') = 4422.760742 ;
-EVFB('NatRes','Mnfcs','ROW') = 567630.125 ;
+* vmgp data (12 cells)
+vmgp('c_Food','USA') = 2.695071697 ;
+vmgp('c_Food','EU_28') = 263.4146118 ;
+vmgp('c_Food','EGY') = 7.367177486 ;
+vmgp('c_Food','ROW') = 4116.836426 ;
+vmgp('c_Mnfcs','USA') = 224.3232422 ;
+vmgp('c_Mnfcs','EU_28') = 80789.92969 ;
+vmgp('c_Mnfcs','EGY') = 148.5196075 ;
+vmgp('c_Mnfcs','ROW') = 76012.84375 ;
+vmgp('c_Svces','USA') = 93.28643799 ;
+vmgp('c_Svces','EU_28') = 16658.74609 ;
+vmgp('c_Svces','EGY') = 178.3426514 ;
+vmgp('c_Svces','ROW') = 87234.46094 ;
 
-* EVFP data (48 cells)
-EVFP('Land','Food','USA') = 34003.03516 ;
-EVFP('Land','Food','EU_28') = 45434.83203 ;
-EVFP('Land','Food','EGY') = 11296.61816 ;
-EVFP('Land','Food','ROW') = 628994.5625 ;
-EVFP('UnSkLab','Food','USA') = 141928.6406 ;
-EVFP('UnSkLab','Food','EU_28') = 188846.1875 ;
-EVFP('UnSkLab','Food','EGY') = 5567.137207 ;
-EVFP('UnSkLab','Food','ROW') = 1589492.125 ;
-EVFP('UnSkLab','Mnfcs','USA') = 848535.1875 ;
-EVFP('UnSkLab','Mnfcs','EU_28') = 644717 ;
-EVFP('UnSkLab','Mnfcs','EGY') = 5644.592773 ;
-EVFP('UnSkLab','Mnfcs','ROW') = 2428882.75 ;
-EVFP('UnSkLab','Svces','USA') = 3998571.25 ;
-EVFP('UnSkLab','Svces','EU_28') = 2567129 ;
-EVFP('UnSkLab','Svces','EGY') = 32607.48828 ;
-EVFP('UnSkLab','Svces','ROW') = 8057049.5 ;
-EVFP('SkLab','Food','USA') = 71701.92969 ;
-EVFP('SkLab','Food','EU_28') = 123548.7578 ;
-EVFP('SkLab','Food','EGY') = 8202.798828 ;
-EVFP('SkLab','Food','ROW') = 215659.8594 ;
-EVFP('SkLab','Mnfcs','USA') = 280739.6562 ;
-EVFP('SkLab','Mnfcs','EU_28') = 687521.6875 ;
-EVFP('SkLab','Mnfcs','EGY') = 12510.38086 ;
-EVFP('SkLab','Mnfcs','ROW') = 905285.0625 ;
-EVFP('SkLab','Svces','USA') = 4571411.5 ;
-EVFP('SkLab','Svces','EU_28') = 3625571.75 ;
-EVFP('SkLab','Svces','EGY') = 47824.25781 ;
-EVFP('SkLab','Svces','ROW') = 6436724 ;
-EVFP('Capital','Food','USA') = 233096.5469 ;
-EVFP('Capital','Food','EU_28') = 286427.125 ;
-EVFP('Capital','Food','EGY') = 16014.2373 ;
-EVFP('Capital','Food','ROW') = 1472841.125 ;
-EVFP('Capital','Mnfcs','USA') = 1017035.188 ;
-EVFP('Capital','Mnfcs','EU_28') = 1108303.5 ;
-EVFP('Capital','Mnfcs','EGY') = 40312.88281 ;
-EVFP('Capital','Mnfcs','ROW') = 4652894 ;
-EVFP('Capital','Svces','USA') = 6352001 ;
-EVFP('Capital','Svces','EU_28') = 5897007 ;
-EVFP('Capital','Svces','EGY') = 69368.67188 ;
-EVFP('Capital','Svces','ROW') = 13335567 ;
-EVFP('NatRes','Food','USA') = 5551.177734 ;
-EVFP('NatRes','Food','EU_28') = 8703.983398 ;
-EVFP('NatRes','Food','EGY') = 1103.217651 ;
-EVFP('NatRes','Food','ROW') = 112653.5156 ;
-EVFP('NatRes','Mnfcs','USA') = 79673.64844 ;
-EVFP('NatRes','Mnfcs','EU_28') = 20711.26953 ;
-EVFP('NatRes','Mnfcs','EGY') = 4426.580566 ;
-EVFP('NatRes','Mnfcs','ROW') = 575325.4375 ;
+* vdib data (12 cells)
+vdib('c_Food','USA') = 496.5690613 ;
+vdib('c_Food','EU_28') = 4602.114258 ;
+vdib('c_Food','EGY') = 278.2948303 ;
+vdib('c_Food','ROW') = 103536.7188 ;
+vdib('c_Mnfcs','USA') = 973131.5625 ;
+vdib('c_Mnfcs','EU_28') = 506702.8438 ;
+vdib('c_Mnfcs','EGY') = 5460.469238 ;
+vdib('c_Mnfcs','ROW') = 2381677.75 ;
+vdib('c_Svces','USA') = 2046067.375 ;
+vdib('c_Svces','EU_28') = 2320778.25 ;
+vdib('c_Svces','EGY') = 33823.80078 ;
+vdib('c_Svces','ROW') = 7717518 ;
 
-* EVOS data (48 cells)
-EVOS('Land','Food','USA') = 39669.44531 ;
-EVOS('Land','Food','EU_28') = 63766.05859 ;
-EVOS('Land','Food','EGY') = 10496.69141 ;
-EVOS('Land','Food','ROW') = 603323.125 ;
-EVOS('UnSkLab','Food','USA') = 90088.76562 ;
-EVOS('UnSkLab','Food','EU_28') = 99131.89844 ;
-EVOS('UnSkLab','Food','EGY') = 5123.175781 ;
-EVOS('UnSkLab','Food','ROW') = 1425459.25 ;
-EVOS('UnSkLab','Mnfcs','USA') = 530853.375 ;
-EVOS('UnSkLab','Mnfcs','EU_28') = 302901.2812 ;
-EVOS('UnSkLab','Mnfcs','EGY') = 5194.455078 ;
-EVOS('UnSkLab','Mnfcs','ROW') = 2070165.875 ;
-EVOS('UnSkLab','Svces','USA') = 2501552 ;
-EVOS('UnSkLab','Svces','EU_28') = 1275810.875 ;
-EVOS('UnSkLab','Svces','EGY') = 30007.14844 ;
-EVOS('UnSkLab','Svces','ROW') = 6658387.5 ;
-EVOS('SkLab','Food','USA') = 46123.1875 ;
-EVOS('SkLab','Food','EU_28') = 62689.94922 ;
-EVOS('SkLab','Food','EGY') = 7548.652344 ;
-EVOS('SkLab','Food','ROW') = 178891.4844 ;
-EVOS('SkLab','Mnfcs','USA') = 175633.9688 ;
-EVOS('SkLab','Mnfcs','EU_28') = 330767.4688 ;
-EVOS('SkLab','Mnfcs','EGY') = 11512.71875 ;
-EVOS('SkLab','Mnfcs','ROW') = 717563.9375 ;
-EVOS('SkLab','Svces','USA') = 2859927.75 ;
-EVOS('SkLab','Svces','EU_28') = 1781857.5 ;
-EVOS('SkLab','Svces','EGY') = 44010.42969 ;
-EVOS('SkLab','Svces','ROW') = 5104825 ;
-EVOS('Capital','Food','USA') = 216271.9844 ;
-EVOS('Capital','Food','EU_28') = 277643.5938 ;
-EVOS('Capital','Food','EGY') = 14880.24805 ;
-EVOS('Capital','Food','ROW') = 1365586.5 ;
-EVOS('Capital','Mnfcs','USA') = 929134.125 ;
-EVOS('Capital','Mnfcs','EU_28') = 1016128.125 ;
-EVOS('Capital','Mnfcs','EGY') = 37458.27344 ;
-EVOS('Capital','Mnfcs','ROW') = 4212382.5 ;
-EVOS('Capital','Svces','USA') = 5803005.5 ;
-EVOS('Capital','Svces','EU_28') = 5364355.5 ;
-EVOS('Capital','Svces','EGY') = 64456.58984 ;
-EVOS('Capital','Svces','ROW') = 12042100 ;
-EVOS('NatRes','Food','USA') = 5071.396973 ;
-EVOS('NatRes','Food','EU_28') = 7891.441406 ;
-EVOS('NatRes','Food','EGY') = 1025.097534 ;
-EVOS('NatRes','Food','ROW') = 101785.9141 ;
-EVOS('NatRes','Mnfcs','USA') = 72787.5625 ;
-EVOS('NatRes','Mnfcs','EU_28') = 18835.375 ;
-EVOS('NatRes','Mnfcs','EGY') = 4113.128906 ;
-EVOS('NatRes','Mnfcs','ROW') = 525782.75 ;
+* vdip data (12 cells)
+vdip('c_Food','USA') = 496.5690613 ;
+vdip('c_Food','EU_28') = 4454.381348 ;
+vdip('c_Food','EGY') = 278.2948303 ;
+vdip('c_Food','ROW') = 104856.7031 ;
+vdip('c_Mnfcs','USA') = 988719.125 ;
+vdip('c_Mnfcs','EU_28') = 524895.875 ;
+vdip('c_Mnfcs','EGY') = 5460.56543 ;
+vdip('c_Mnfcs','ROW') = 2485815 ;
+vdip('c_Svces','USA') = 2047126.25 ;
+vdip('c_Svces','EU_28') = 2500042.75 ;
+vdip('c_Svces','EGY') = 33823.75781 ;
+vdip('c_Svces','ROW') = 7972085 ;
 
-* VXSB data (48 cells)
-VXSB('Food','USA','USA') = 2.200000017e-05 ;
-VXSB('Food','USA','EU_28') = 12887.27344 ;
-VXSB('Food','USA','EGY') = 784.7471313 ;
-VXSB('Food','USA','ROW') = 141888.0781 ;
-VXSB('Food','EU_28','USA') = 25649.76758 ;
-VXSB('Food','EU_28','EU_28') = 391281.8438 ;
-VXSB('Food','EU_28','EGY') = 1714.290283 ;
-VXSB('Food','EU_28','ROW') = 126685 ;
-VXSB('Food','EGY','USA') = 138.2624512 ;
-VXSB('Food','EGY','EU_28') = 1050.630859 ;
-VXSB('Food','EGY','EGY') = 2.200000017e-05 ;
-VXSB('Food','EGY','ROW') = 4228.529297 ;
-VXSB('Food','ROW','USA') = 125112.3125 ;
-VXSB('Food','ROW','EU_28') = 131745.4062 ;
-VXSB('Food','ROW','EGY') = 10609.85352 ;
-VXSB('Food','ROW','ROW') = 554035.125 ;
-VXSB('Mnfcs','USA','USA') = 2.300000051e-05 ;
-VXSB('Mnfcs','USA','EU_28') = 225169.7969 ;
-VXSB('Mnfcs','USA','EGY') = 2550.804199 ;
-VXSB('Mnfcs','USA','ROW') = 1041180.75 ;
-VXSB('Mnfcs','EU_28','USA') = 379717.875 ;
-VXSB('Mnfcs','EU_28','EU_28') = 2729899.75 ;
-VXSB('Mnfcs','EU_28','EGY') = 16143.79297 ;
-VXSB('Mnfcs','EU_28','ROW') = 1432956.125 ;
-VXSB('Mnfcs','EGY','USA') = 1660.669922 ;
-VXSB('Mnfcs','EGY','EU_28') = 6934.099609 ;
-VXSB('Mnfcs','EGY','EGY') = 2.300000051e-05 ;
-VXSB('Mnfcs','EGY','ROW') = 13405.08887 ;
-VXSB('Mnfcs','ROW','USA') = 1687738.875 ;
-VXSB('Mnfcs','ROW','EU_28') = 1483928.125 ;
-VXSB('Mnfcs','ROW','EGY') = 32927.69922 ;
-VXSB('Mnfcs','ROW','ROW') = 5367998 ;
-VXSB('Svces','USA','USA') = 1.999999949e-05 ;
-VXSB('Svces','USA','EU_28') = 223336.6562 ;
-VXSB('Svces','USA','EGY') = 2707.746582 ;
-VXSB('Svces','USA','ROW') = 478846.2812 ;
-VXSB('Svces','EU_28','USA') = 199364.0625 ;
-VXSB('Svces','EU_28','EU_28') = 1061178.25 ;
-VXSB('Svces','EU_28','EGY') = 4062.773438 ;
-VXSB('Svces','EU_28','ROW') = 564668.0625 ;
-VXSB('Svces','EGY','USA') = 2516.601562 ;
-VXSB('Svces','EGY','EU_28') = 6072.319824 ;
-VXSB('Svces','EGY','EGY') = 1.999999949e-05 ;
-VXSB('Svces','EGY','ROW') = 7648.29248 ;
-VXSB('Svces','ROW','USA') = 350203.4375 ;
-VXSB('Svces','ROW','EU_28') = 467403.1562 ;
-VXSB('Svces','ROW','EGY') = 4548.255371 ;
-VXSB('Svces','ROW','ROW') = 1019777.438 ;
+* vmib data (12 cells)
+vmib('c_Food','USA') = 36.84290695 ;
+vmib('c_Food','EU_28') = 2605.064941 ;
+vmib('c_Food','EGY') = 2.817846537 ;
+vmib('c_Food','ROW') = 13440.00098 ;
+vmib('c_Mnfcs','USA') = 349989 ;
+vmib('c_Mnfcs','EU_28') = 541234.4375 ;
+vmib('c_Mnfcs','EGY') = 10.61578083 ;
+vmib('c_Mnfcs','ROW') = 1498790.5 ;
+vmib('c_Svces','USA') = 9748.887695 ;
+vmib('c_Svces','EU_28') = 89180.82031 ;
+vmib('c_Svces','EGY') = 0.1785672754 ;
+vmib('c_Svces','ROW') = 138815.6406 ;
 
-* VFOB data (48 cells)
-VFOB('Food','USA','USA') = 2.200000017e-05 ;
-VFOB('Food','USA','EU_28') = 12915.67871 ;
-VFOB('Food','USA','EGY') = 790.2779541 ;
-VFOB('Food','USA','ROW') = 142180.7812 ;
-VFOB('Food','EU_28','USA') = 25651.37305 ;
-VFOB('Food','EU_28','EU_28') = 391281.8438 ;
-VFOB('Food','EU_28','EGY') = 1714.652832 ;
-VFOB('Food','EU_28','ROW') = 126683.6016 ;
-VFOB('Food','EGY','USA') = 138.2628632 ;
-VFOB('Food','EGY','EU_28') = 1050.642334 ;
-VFOB('Food','EGY','EGY') = 2.200000017e-05 ;
-VFOB('Food','EGY','ROW') = 4228.619141 ;
-VFOB('Food','ROW','USA') = 125103.1172 ;
-VFOB('Food','ROW','EU_28') = 131780.3438 ;
-VFOB('Food','ROW','EGY') = 10608.09375 ;
-VFOB('Food','ROW','ROW') = 554839 ;
-VFOB('Mnfcs','USA','USA') = 2.300000051e-05 ;
-VFOB('Mnfcs','USA','EU_28') = 237000.9688 ;
-VFOB('Mnfcs','USA','EGY') = 2691.998047 ;
-VFOB('Mnfcs','USA','ROW') = 1067566.875 ;
-VFOB('Mnfcs','EU_28','USA') = 380644.0312 ;
-VFOB('Mnfcs','EU_28','EU_28') = 2729899.75 ;
-VFOB('Mnfcs','EU_28','EGY') = 16235.66602 ;
-VFOB('Mnfcs','EU_28','ROW') = 1435910.625 ;
-VFOB('Mnfcs','EGY','USA') = 1660.585327 ;
-VFOB('Mnfcs','EGY','EU_28') = 6933.740723 ;
-VFOB('Mnfcs','EGY','EGY') = 2.300000051e-05 ;
-VFOB('Mnfcs','EGY','ROW') = 13404.87402 ;
-VFOB('Mnfcs','ROW','USA') = 1701160.875 ;
-VFOB('Mnfcs','ROW','EU_28') = 1499655.875 ;
-VFOB('Mnfcs','ROW','EGY') = 33351.45312 ;
-VFOB('Mnfcs','ROW','ROW') = 5423686 ;
-VFOB('Svces','USA','USA') = 1.999999949e-05 ;
-VFOB('Svces','USA','EU_28') = 223336.6562 ;
-VFOB('Svces','USA','EGY') = 2707.746582 ;
-VFOB('Svces','USA','ROW') = 478846.2812 ;
-VFOB('Svces','EU_28','USA') = 199364.0625 ;
-VFOB('Svces','EU_28','EU_28') = 1061178.25 ;
-VFOB('Svces','EU_28','EGY') = 4062.773438 ;
-VFOB('Svces','EU_28','ROW') = 564668.0625 ;
-VFOB('Svces','EGY','USA') = 2516.601562 ;
-VFOB('Svces','EGY','EU_28') = 6072.319824 ;
-VFOB('Svces','EGY','EGY') = 1.999999949e-05 ;
-VFOB('Svces','EGY','ROW') = 7648.29248 ;
-VFOB('Svces','ROW','USA') = 350203.4375 ;
-VFOB('Svces','ROW','EU_28') = 467403.1562 ;
-VFOB('Svces','ROW','EGY') = 4548.255371 ;
-VFOB('Svces','ROW','ROW') = 1019777.438 ;
+* vmip data (12 cells)
+vmip('c_Food','USA') = 36.84290695 ;
+vmip('c_Food','EU_28') = 2638.427246 ;
+vmip('c_Food','EGY') = 2.826697826 ;
+vmip('c_Food','ROW') = 13731.93848 ;
+vmip('c_Mnfcs','USA') = 356602.125 ;
+vmip('c_Mnfcs','EU_28') = 570352.1875 ;
+vmip('c_Mnfcs','EGY') = 11.02672386 ;
+vmip('c_Mnfcs','ROW') = 1587283.375 ;
+vmip('c_Svces','USA') = 9750.023438 ;
+vmip('c_Svces','EU_28') = 96032.99219 ;
+vmip('c_Svces','EGY') = 0.179420352 ;
+vmip('c_Svces','ROW') = 143643.5469 ;
 
-* VCIF data (48 cells)
-VCIF('Food','USA','USA') = 2.200000017e-05 ;
-VCIF('Food','USA','EU_28') = 13609.52441 ;
-VCIF('Food','USA','EGY') = 846.9673462 ;
-VCIF('Food','USA','ROW') = 150036.3281 ;
-VCIF('Food','EU_28','USA') = 27180.79492 ;
-VCIF('Food','EU_28','EU_28') = 411168.6562 ;
-VCIF('Food','EU_28','EGY') = 1855.272583 ;
-VCIF('Food','EU_28','ROW') = 135242.3125 ;
-VCIF('Food','EGY','USA') = 146.6882782 ;
-VCIF('Food','EGY','EU_28') = 1165.314331 ;
-VCIF('Food','EGY','EGY') = 2.200000017e-05 ;
-VCIF('Food','EGY','ROW') = 4654.148926 ;
-VCIF('Food','ROW','USA') = 131293.375 ;
-VCIF('Food','ROW','EU_28') = 140530.875 ;
-VCIF('Food','ROW','EGY') = 11363.13281 ;
-VCIF('Food','ROW','ROW') = 595720.1875 ;
-VCIF('Mnfcs','USA','USA') = 2.300000051e-05 ;
-VCIF('Mnfcs','USA','EU_28') = 243716.9688 ;
-VCIF('Mnfcs','USA','EGY') = 2826.328369 ;
-VCIF('Mnfcs','USA','ROW') = 1093185.25 ;
-VCIF('Mnfcs','EU_28','USA') = 390546.9375 ;
-VCIF('Mnfcs','EU_28','EU_28') = 2790937 ;
-VCIF('Mnfcs','EU_28','EGY') = 16896.83789 ;
-VCIF('Mnfcs','EU_28','ROW') = 1479270.375 ;
-VCIF('Mnfcs','EGY','USA') = 1743.383911 ;
-VCIF('Mnfcs','EGY','EU_28') = 7279.718262 ;
-VCIF('Mnfcs','EGY','EGY') = 2.300000051e-05 ;
-VCIF('Mnfcs','EGY','ROW') = 14096.75391 ;
-VCIF('Mnfcs','ROW','USA') = 1747721.25 ;
-VCIF('Mnfcs','ROW','EU_28') = 1553619.125 ;
-VCIF('Mnfcs','ROW','EGY') = 35055.79297 ;
-VCIF('Mnfcs','ROW','ROW') = 5643249 ;
-VCIF('Svces','USA','USA') = 1.999999949e-05 ;
-VCIF('Svces','USA','EU_28') = 223336.6562 ;
-VCIF('Svces','USA','EGY') = 2707.746582 ;
-VCIF('Svces','USA','ROW') = 478846.2812 ;
-VCIF('Svces','EU_28','USA') = 199364.0625 ;
-VCIF('Svces','EU_28','EU_28') = 1061178.25 ;
-VCIF('Svces','EU_28','EGY') = 4062.773438 ;
-VCIF('Svces','EU_28','ROW') = 564668.0625 ;
-VCIF('Svces','EGY','USA') = 2516.601562 ;
-VCIF('Svces','EGY','EU_28') = 6072.319824 ;
-VCIF('Svces','EGY','EGY') = 1.999999949e-05 ;
-VCIF('Svces','EGY','ROW') = 7648.29248 ;
-VCIF('Svces','ROW','USA') = 350203.4375 ;
-VCIF('Svces','ROW','EU_28') = 467403.1562 ;
-VCIF('Svces','ROW','EGY') = 4548.255371 ;
-VCIF('Svces','ROW','ROW') = 1019777.438 ;
+* vst data (4 cells)
+vst('c_Svces','USA') = 33505.67188 ;
+vst('c_Svces','EU_28') = 243248.9688 ;
+vst('c_Svces','EGY') = 898.6608887 ;
+vst('c_Svces','ROW') = 342605.9688 ;
 
-* VMSB data (48 cells)
-VMSB('Food','USA','USA') = 2.200000017e-05 ;
-VMSB('Food','USA','EU_28') = 14271.8291 ;
-VMSB('Food','USA','EGY') = 1282.584961 ;
-VMSB('Food','USA','ROW') = 160610.2188 ;
-VMSB('Food','EU_28','USA') = 28559.93555 ;
-VMSB('Food','EU_28','EU_28') = 411168.6562 ;
-VMSB('Food','EU_28','EGY') = 2463.508545 ;
-VMSB('Food','EU_28','ROW') = 152860.9531 ;
-VMSB('Food','EGY','USA') = 149.1048279 ;
-VMSB('Food','EGY','EU_28') = 1182.984131 ;
-VMSB('Food','EGY','EGY') = 2.200000017e-05 ;
-VMSB('Food','EGY','ROW') = 4866.693848 ;
-VMSB('Food','ROW','USA') = 133161.4375 ;
-VMSB('Food','ROW','EU_28') = 146474.3906 ;
-VMSB('Food','ROW','EGY') = 11927.81641 ;
-VMSB('Food','ROW','ROW') = 645072.625 ;
-VMSB('Mnfcs','USA','USA') = 2.300000051e-05 ;
-VMSB('Mnfcs','USA','EU_28') = 248313.7812 ;
-VMSB('Mnfcs','USA','EGY') = 3025.598633 ;
-VMSB('Mnfcs','USA','ROW') = 1115602.875 ;
-VMSB('Mnfcs','EU_28','USA') = 396228.4688 ;
-VMSB('Mnfcs','EU_28','EU_28') = 2790937 ;
-VMSB('Mnfcs','EU_28','EGY') = 17289.03125 ;
-VMSB('Mnfcs','EU_28','ROW') = 1535448.75 ;
-VMSB('Mnfcs','EGY','USA') = 1874.964233 ;
-VMSB('Mnfcs','EGY','EU_28') = 7279.718262 ;
-VMSB('Mnfcs','EGY','EGY') = 2.300000051e-05 ;
-VMSB('Mnfcs','EGY','ROW') = 14331.08105 ;
-VMSB('Mnfcs','ROW','USA') = 1773999.25 ;
-VMSB('Mnfcs','ROW','EU_28') = 1577832.375 ;
-VMSB('Mnfcs','ROW','EGY') = 37522.20312 ;
-VMSB('Mnfcs','ROW','ROW') = 5805518.5 ;
-VMSB('Svces','USA','USA') = 1.999999949e-05 ;
-VMSB('Svces','USA','EU_28') = 223336.6562 ;
-VMSB('Svces','USA','EGY') = 2707.746582 ;
-VMSB('Svces','USA','ROW') = 478847.3438 ;
-VMSB('Svces','EU_28','USA') = 199364.0625 ;
-VMSB('Svces','EU_28','EU_28') = 1061178.25 ;
-VMSB('Svces','EU_28','EGY') = 4062.773438 ;
-VMSB('Svces','EU_28','ROW') = 564668.0625 ;
-VMSB('Svces','EGY','USA') = 2516.601562 ;
-VMSB('Svces','EGY','EU_28') = 6072.319824 ;
-VMSB('Svces','EGY','EGY') = 1.999999949e-05 ;
-VMSB('Svces','EGY','ROW') = 7648.29248 ;
-VMSB('Svces','ROW','USA') = 350203.4375 ;
-VMSB('Svces','ROW','EU_28') = 467403.1562 ;
-VMSB('Svces','ROW','EGY') = 4548.255371 ;
-VMSB('Svces','ROW','ROW') = 1019812.875 ;
+* vxsb data (48 cells)
+vxsb('c_Food','USA','USA') = 2.200000017e-05 ;
+vxsb('c_Food','USA','EU_28') = 14443.13184 ;
+vxsb('c_Food','USA','EGY') = 1746.480469 ;
+vxsb('c_Food','USA','ROW') = 142078.0781 ;
+vxsb('c_Food','EU_28','USA') = 22127.18359 ;
+vxsb('c_Food','EU_28','EU_28') = 398606.25 ;
+vxsb('c_Food','EU_28','EGY') = 2679.904053 ;
+vxsb('c_Food','EU_28','ROW') = 133289.1875 ;
+vxsb('c_Food','EGY','USA') = 144.4568939 ;
+vxsb('c_Food','EGY','EU_28') = 1115.406616 ;
+vxsb('c_Food','EGY','EGY') = 2.200000017e-05 ;
+vxsb('c_Food','EGY','ROW') = 4451.01709 ;
+vxsb('c_Food','ROW','USA') = 111710.2344 ;
+vxsb('c_Food','ROW','EU_28') = 140421.2344 ;
+vxsb('c_Food','ROW','EGY') = 10807.07227 ;
+vxsb('c_Food','ROW','ROW') = 538296.8125 ;
+vxsb('c_Mnfcs','USA','USA') = 2.300000051e-05 ;
+vxsb('c_Mnfcs','USA','EU_28') = 238132.4375 ;
+vxsb('c_Mnfcs','USA','EGY') = 4001.841553 ;
+vxsb('c_Mnfcs','USA','ROW') = 1036167.5 ;
+vxsb('c_Mnfcs','EU_28','USA') = 335031.2812 ;
+vxsb('c_Mnfcs','EU_28','EU_28') = 2757584.25 ;
+vxsb('c_Mnfcs','EU_28','EGY') = 16677.78711 ;
+vxsb('c_Mnfcs','EU_28','ROW') = 1539896.375 ;
+vxsb('c_Mnfcs','EGY','USA') = 1666.251465 ;
+vxsb('c_Mnfcs','EGY','EU_28') = 8608.790039 ;
+vxsb('c_Mnfcs','EGY','EGY') = 2.300000051e-05 ;
+vxsb('c_Mnfcs','EGY','ROW') = 16492.6582 ;
+vxsb('c_Mnfcs','ROW','USA') = 1642194.5 ;
+vxsb('c_Mnfcs','ROW','EU_28') = 1664165.375 ;
+vxsb('c_Mnfcs','ROW','EGY') = 35245.16797 ;
+vxsb('c_Mnfcs','ROW','ROW') = 5830251 ;
+vxsb('c_Svces','USA','USA') = 1.999999949e-05 ;
+vxsb('c_Svces','USA','EU_28') = 225400.0156 ;
+vxsb('c_Svces','USA','EGY') = 2185.768555 ;
+vxsb('c_Svces','USA','ROW') = 292787.7188 ;
+vxsb('c_Svces','EU_28','USA') = 178623.75 ;
+vxsb('c_Svces','EU_28','EU_28') = 753940.9375 ;
+vxsb('c_Svces','EU_28','EGY') = 4452.222656 ;
+vxsb('c_Svces','EU_28','ROW') = 709490.9375 ;
+vxsb('c_Svces','EGY','USA') = 3279.891846 ;
+vxsb('c_Svces','EGY','EU_28') = 6880.010742 ;
+vxsb('c_Svces','EGY','EGY') = 1.999999949e-05 ;
+vxsb('c_Svces','EGY','ROW') = 7910.005371 ;
+vxsb('c_Svces','ROW','USA') = 228273.4688 ;
+vxsb('c_Svces','ROW','EU_28') = 591475.375 ;
+vxsb('c_Svces','ROW','EGY') = 4218.957031 ;
+vxsb('c_Svces','ROW','ROW') = 792714.6875 ;
 
-* VST data (4 cells)
-VST('Svces','USA') = 31137.61328 ;
-VST('Svces','EU_28') = 275190.5 ;
-VST('Svces','EGY') = 3017.312744 ;
-VST('Svces','ROW') = 256843.8438 ;
+* vfob data (48 cells)
+vfob('c_Food','USA','USA') = 2.200000017e-05 ;
+vfob('c_Food','USA','EU_28') = 14446.37207 ;
+vfob('c_Food','USA','EGY') = 1746.973999 ;
+vfob('c_Food','USA','ROW') = 142112.4844 ;
+vfob('c_Food','EU_28','USA') = 22127.05273 ;
+vfob('c_Food','EU_28','EU_28') = 398606.25 ;
+vfob('c_Food','EU_28','EGY') = 2680.197266 ;
+vfob('c_Food','EU_28','ROW') = 133285.875 ;
+vfob('c_Food','EGY','USA') = 144.4570007 ;
+vfob('c_Food','EGY','EU_28') = 1119.503418 ;
+vfob('c_Food','EGY','EGY') = 2.200000017e-05 ;
+vfob('c_Food','EGY','ROW') = 4451.375488 ;
+vfob('c_Food','ROW','USA') = 111812.1328 ;
+vfob('c_Food','ROW','EU_28') = 140518.2344 ;
+vfob('c_Food','ROW','EGY') = 10810.01074 ;
+vfob('c_Food','ROW','ROW') = 539509.8125 ;
+vfob('c_Mnfcs','USA','USA') = 2.300000051e-05 ;
+vfob('c_Mnfcs','USA','EU_28') = 239208.1094 ;
+vfob('c_Mnfcs','USA','EGY') = 4019.817871 ;
+vfob('c_Mnfcs','USA','ROW') = 1038907.625 ;
+vfob('c_Mnfcs','EU_28','USA') = 336307.8438 ;
+vfob('c_Mnfcs','EU_28','EU_28') = 2757584.25 ;
+vfob('c_Mnfcs','EU_28','EGY') = 16751.5293 ;
+vfob('c_Mnfcs','EU_28','ROW') = 1542924.75 ;
+vfob('c_Mnfcs','EGY','USA') = 1666.254639 ;
+vfob('c_Mnfcs','EGY','EU_28') = 8608.636719 ;
+vfob('c_Mnfcs','EGY','EGY') = 2.300000051e-05 ;
+vfob('c_Mnfcs','EGY','ROW') = 16492.40039 ;
+vfob('c_Mnfcs','ROW','USA') = 1658426.5 ;
+vfob('c_Mnfcs','ROW','EU_28') = 1752595.375 ;
+vfob('c_Mnfcs','ROW','EGY') = 36051.85547 ;
+vfob('c_Mnfcs','ROW','ROW') = 5954598.5 ;
+vfob('c_Svces','USA','USA') = 1.999999949e-05 ;
+vfob('c_Svces','USA','EU_28') = 225400.0156 ;
+vfob('c_Svces','USA','EGY') = 2185.768555 ;
+vfob('c_Svces','USA','ROW') = 292787.7188 ;
+vfob('c_Svces','EU_28','USA') = 178623.75 ;
+vfob('c_Svces','EU_28','EU_28') = 753940.9375 ;
+vfob('c_Svces','EU_28','EGY') = 4452.222656 ;
+vfob('c_Svces','EU_28','ROW') = 709490.9375 ;
+vfob('c_Svces','EGY','USA') = 3279.891846 ;
+vfob('c_Svces','EGY','EU_28') = 6880.010742 ;
+vfob('c_Svces','EGY','EGY') = 1.999999949e-05 ;
+vfob('c_Svces','EGY','ROW') = 7910.005371 ;
+vfob('c_Svces','ROW','USA') = 228273.4688 ;
+vfob('c_Svces','ROW','EU_28') = 591475.375 ;
+vfob('c_Svces','ROW','EGY') = 4218.957031 ;
+vfob('c_Svces','ROW','ROW') = 792714.6875 ;
 
-* VTWR data (28 cells)
-VTWR('Svces','Food','USA','EU_28') = 693.8433838 ;
-VTWR('Svces','Food','USA','EGY') = 56.68938828 ;
-VTWR('Svces','Food','USA','ROW') = 7855.552246 ;
-VTWR('Svces','Food','EU_28','USA') = 1529.419678 ;
-VTWR('Svces','Food','EU_28','EU_28') = 19886.89453 ;
-VTWR('Svces','Food','EU_28','EGY') = 140.6196899 ;
-VTWR('Svces','Food','EU_28','ROW') = 8558.703125 ;
-VTWR('Svces','Food','EGY','USA') = 8.425414085 ;
-VTWR('Svces','Food','EGY','EU_28') = 114.6668701 ;
-VTWR('Svces','Food','EGY','ROW') = 425.5284424 ;
-VTWR('Svces','Food','ROW','USA') = 6190.251465 ;
-VTWR('Svces','Food','ROW','EU_28') = 8750.558594 ;
-VTWR('Svces','Food','ROW','EGY') = 755.0401001 ;
-VTWR('Svces','Food','ROW','ROW') = 40881.16406 ;
-VTWR('Svces','Mnfcs','USA','EU_28') = 6716.067383 ;
-VTWR('Svces','Mnfcs','USA','EGY') = 134.3302155 ;
-VTWR('Svces','Mnfcs','USA','ROW') = 25618.42578 ;
-VTWR('Svces','Mnfcs','EU_28','USA') = 9902.892578 ;
-VTWR('Svces','Mnfcs','EU_28','EU_28') = 61037.85938 ;
-VTWR('Svces','Mnfcs','EU_28','EGY') = 661.1715088 ;
-VTWR('Svces','Mnfcs','EU_28','ROW') = 43359.70703 ;
-VTWR('Svces','Mnfcs','EGY','USA') = 82.7985611 ;
-VTWR('Svces','Mnfcs','EGY','EU_28') = 345.9836731 ;
-VTWR('Svces','Mnfcs','EGY','ROW') = 691.8765259 ;
-VTWR('Svces','Mnfcs','ROW','USA') = 46560.3125 ;
-VTWR('Svces','Mnfcs','ROW','EU_28') = 53963.73047 ;
-VTWR('Svces','Mnfcs','ROW','EGY') = 1704.339111 ;
-VTWR('Svces','Mnfcs','ROW','ROW') = 219563.0781 ;
+* vcif data (48 cells)
+vcif('c_Food','USA','USA') = 2.200000017e-05 ;
+vcif('c_Food','USA','EU_28') = 15239.50293 ;
+vcif('c_Food','USA','EGY') = 1896.310547 ;
+vcif('c_Food','USA','ROW') = 150705.3438 ;
+vcif('c_Food','EU_28','USA') = 23381.19141 ;
+vcif('c_Food','EU_28','EU_28') = 419184.2812 ;
+vcif('c_Food','EU_28','EGY') = 2932.195312 ;
+vcif('c_Food','EU_28','ROW') = 142414.4688 ;
+vcif('c_Food','EGY','USA') = 151.2233276 ;
+vcif('c_Food','EGY','EU_28') = 1223.96228 ;
+vcif('c_Food','EGY','EGY') = 2.200000017e-05 ;
+vcif('c_Food','EGY','ROW') = 4876.483887 ;
+vcif('c_Food','ROW','USA') = 117262.1328 ;
+vcif('c_Food','ROW','EU_28') = 150034.5 ;
+vcif('c_Food','ROW','EGY') = 11651.74609 ;
+vcif('c_Food','ROW','ROW') = 581844.6875 ;
+vcif('c_Mnfcs','USA','USA') = 2.300000051e-05 ;
+vcif('c_Mnfcs','USA','EU_28') = 246047.5 ;
+vcif('c_Mnfcs','USA','EGY') = 4192.289551 ;
+vcif('c_Mnfcs','USA','ROW') = 1066073.5 ;
+vcif('c_Mnfcs','EU_28','USA') = 345615.7188 ;
+vcif('c_Mnfcs','EU_28','EU_28') = 2823522.5 ;
+vcif('c_Mnfcs','EU_28','EGY') = 17483.20898 ;
+vcif('c_Mnfcs','EU_28','ROW') = 1591416.25 ;
+vcif('c_Mnfcs','EGY','USA') = 1739.55542 ;
+vcif('c_Mnfcs','EGY','EU_28') = 9005.064453 ;
+vcif('c_Mnfcs','EGY','EGY') = 2.300000051e-05 ;
+vcif('c_Mnfcs','EGY','ROW') = 17340.33984 ;
+vcif('c_Mnfcs','ROW','USA') = 1709645.625 ;
+vcif('c_Mnfcs','ROW','EU_28') = 1818262.5 ;
+vcif('c_Mnfcs','ROW','EGY') = 37745.80078 ;
+vcif('c_Mnfcs','ROW','ROW') = 6196885.5 ;
+vcif('c_Svces','USA','USA') = 1.999999949e-05 ;
+vcif('c_Svces','USA','EU_28') = 225400.0156 ;
+vcif('c_Svces','USA','EGY') = 2185.768555 ;
+vcif('c_Svces','USA','ROW') = 292787.7188 ;
+vcif('c_Svces','EU_28','USA') = 178623.75 ;
+vcif('c_Svces','EU_28','EU_28') = 753940.9375 ;
+vcif('c_Svces','EU_28','EGY') = 4452.222656 ;
+vcif('c_Svces','EU_28','ROW') = 709490.9375 ;
+vcif('c_Svces','EGY','USA') = 3279.891846 ;
+vcif('c_Svces','EGY','EU_28') = 6880.010742 ;
+vcif('c_Svces','EGY','EGY') = 1.999999949e-05 ;
+vcif('c_Svces','EGY','ROW') = 7910.005371 ;
+vcif('c_Svces','ROW','USA') = 228273.4688 ;
+vcif('c_Svces','ROW','EU_28') = 591475.375 ;
+vcif('c_Svces','ROW','EGY') = 4218.957031 ;
+vcif('c_Svces','ROW','ROW') = 792714.6875 ;
 
-* SAVE data (4 cells)
-SAVE('USA') = 1580785.625 ;
-SAVE('EU_28') = 2133911.25 ;
-SAVE('EGY') = -12335.39844 ;
-SAVE('ROW') = 8488486 ;
+* vmsb data (48 cells)
+vmsb('c_Food','USA','USA') = 2.200000017e-05 ;
+vmsb('c_Food','USA','EU_28') = 16116.28711 ;
+vmsb('c_Food','USA','EGY') = 2580.044922 ;
+vmsb('c_Food','USA','ROW') = 164248.1562 ;
+vmsb('c_Food','EU_28','USA') = 23881.62305 ;
+vmsb('c_Food','EU_28','EU_28') = 419184.2812 ;
+vmsb('c_Food','EU_28','EGY') = 4062.962891 ;
+vmsb('c_Food','EU_28','ROW') = 158864.4375 ;
+vmsb('c_Food','EGY','USA') = 154.8045654 ;
+vmsb('c_Food','EGY','EU_28') = 1249.112183 ;
+vmsb('c_Food','EGY','EGY') = 2.200000017e-05 ;
+vmsb('c_Food','EGY','ROW') = 5088.030273 ;
+vmsb('c_Food','ROW','USA') = 118470.5703 ;
+vmsb('c_Food','ROW','EU_28') = 159051.0469 ;
+vmsb('c_Food','ROW','EGY') = 12014.93848 ;
+vmsb('c_Food','ROW','ROW') = 637353.375 ;
+vmsb('c_Mnfcs','USA','USA') = 2.300000051e-05 ;
+vmsb('c_Mnfcs','USA','EU_28') = 250592.0156 ;
+vmsb('c_Mnfcs','USA','EGY') = 4462.439453 ;
+vmsb('c_Mnfcs','USA','ROW') = 1089765.25 ;
+vmsb('c_Mnfcs','EU_28','USA') = 349860.625 ;
+vmsb('c_Mnfcs','EU_28','EU_28') = 2823522.5 ;
+vmsb('c_Mnfcs','EU_28','EGY') = 18214.69531 ;
+vmsb('c_Mnfcs','EU_28','ROW') = 1658276.125 ;
+vmsb('c_Mnfcs','EGY','USA') = 1877.240723 ;
+vmsb('c_Mnfcs','EGY','EU_28') = 9005.603516 ;
+vmsb('c_Mnfcs','EGY','EGY') = 2.300000051e-05 ;
+vmsb('c_Mnfcs','EGY','ROW') = 17607.95508 ;
+vmsb('c_Mnfcs','ROW','USA') = 1731765.75 ;
+vmsb('c_Mnfcs','ROW','EU_28') = 1844344.375 ;
+vmsb('c_Mnfcs','ROW','EGY') = 40767.02734 ;
+vmsb('c_Mnfcs','ROW','ROW') = 6387483.5 ;
+vmsb('c_Svces','USA','USA') = 1.999999949e-05 ;
+vmsb('c_Svces','USA','EU_28') = 225400.0156 ;
+vmsb('c_Svces','USA','EGY') = 2185.768555 ;
+vmsb('c_Svces','USA','ROW') = 292787.7188 ;
+vmsb('c_Svces','EU_28','USA') = 178623.75 ;
+vmsb('c_Svces','EU_28','EU_28') = 753940.9375 ;
+vmsb('c_Svces','EU_28','EGY') = 4452.222656 ;
+vmsb('c_Svces','EU_28','ROW') = 709491.0625 ;
+vmsb('c_Svces','EGY','USA') = 3279.891846 ;
+vmsb('c_Svces','EGY','EU_28') = 6880.010742 ;
+vmsb('c_Svces','EGY','EGY') = 1.999999949e-05 ;
+vmsb('c_Svces','EGY','ROW') = 7910.005371 ;
+vmsb('c_Svces','ROW','USA') = 228273.4688 ;
+vmsb('c_Svces','ROW','EU_28') = 591475.375 ;
+vmsb('c_Svces','ROW','EGY') = 4218.957031 ;
+vmsb('c_Svces','ROW','ROW') = 792750.5 ;
 
-* VDEP data (4 cells)
-VDEP('USA') = 1816268 ;
-VDEP('EU_28') = 1809763.25 ;
-VDEP('EGY') = 14144.01562 ;
-VDEP('ROW') = 4907885.5 ;
+* vtwr data (28 cells)
+vtwr('c_Svces','c_Food','USA','EU_28') = 793.1307373 ;
+vtwr('c_Svces','c_Food','USA','EGY') = 149.3366241 ;
+vtwr('c_Svces','c_Food','USA','ROW') = 8592.856445 ;
+vtwr('c_Svces','c_Food','EU_28','USA') = 1254.138916 ;
+vtwr('c_Svces','c_Food','EU_28','EU_28') = 20578.01367 ;
+vtwr('c_Svces','c_Food','EU_28','EGY') = 251.9979553 ;
+vtwr('c_Svces','c_Food','EU_28','ROW') = 9128.607422 ;
+vtwr('c_Svces','c_Food','EGY','USA') = 6.766328335 ;
+vtwr('c_Svces','c_Food','EGY','EU_28') = 104.4588623 ;
+vtwr('c_Svces','c_Food','EGY','ROW') = 425.1086121 ;
+vtwr('c_Svces','c_Food','ROW','USA') = 5450.001465 ;
+vtwr('c_Svces','c_Food','ROW','EU_28') = 9516.272461 ;
+vtwr('c_Svces','c_Food','ROW','EGY') = 841.7352295 ;
+vtwr('c_Svces','c_Food','ROW','ROW') = 42334.88672 ;
+vtwr('c_Svces','c_Mnfcs','USA','EU_28') = 6839.375977 ;
+vtwr('c_Svces','c_Mnfcs','USA','EGY') = 172.4715424 ;
+vtwr('c_Svces','c_Mnfcs','USA','ROW') = 27165.95312 ;
+vtwr('c_Svces','c_Mnfcs','EU_28','USA') = 9307.869141 ;
+vtwr('c_Svces','c_Mnfcs','EU_28','EU_28') = 65938.25781 ;
+vtwr('c_Svces','c_Mnfcs','EU_28','EGY') = 731.6791382 ;
+vtwr('c_Svces','c_Mnfcs','EU_28','ROW') = 48491.54297 ;
+vtwr('c_Svces','c_Mnfcs','EGY','USA') = 73.30079651 ;
+vtwr('c_Svces','c_Mnfcs','EGY','EU_28') = 396.4284668 ;
+vtwr('c_Svces','c_Mnfcs','EGY','ROW') = 847.9383545 ;
+vtwr('c_Svces','c_Mnfcs','ROW','USA') = 51219.16406 ;
+vtwr('c_Svces','c_Mnfcs','ROW','EU_28') = 65667.28906 ;
+vtwr('c_Svces','c_Mnfcs','ROW','EGY') = 1693.945679 ;
+vtwr('c_Svces','c_Mnfcs','ROW','ROW') = 242287.0625 ;
 
-* VKB data (4 cells)
-VKB('USA') = 45406700 ;
-VKB('EU_28') = 45244080 ;
-VKB('EGY') = 353600.4062 ;
-VKB('ROW') = 122697136 ;
+* save data (4 cells)
+save('USA') = 635141 ;
+save('EU_28') = 1197948.875 ;
+save('EGY') = -11396.59375 ;
+save('ROW') = 7371011.5 ;
+
+* vdep data (4 cells)
+vdep('USA') = 2153940 ;
+vdep('EU_28') = 2540275.75 ;
+vdep('EGY') = 15665.88672 ;
+vdep('ROW') = 5545557 ;
+
+* vkb data (4 cells)
+vkb('USA') = 53848504 ;
+vkb('EU_28') = 63506900 ;
+vkb('EGY') = 391647.1875 ;
+vkb('ROW') = 138638928 ;
 
 * pop0 data (4 cells)
-pop0('USA') = 325.1471252 ;
-pop0('EU_28') = 513.8722534 ;
-pop0('EGY') = 96.44259644 ;
-pop0('ROW') = 6578.421875 ;
-
-* MAKS data (12 cells)
-MAKS('Food','Food','USA') = 1579235.5 ;
-MAKS('Food','Food','EU_28') = 1987133.75 ;
-MAKS('Food','Food','EGY') = 81724.1875 ;
-MAKS('Food','Food','ROW') = 9311410 ;
-MAKS('Mnfcs','Mnfcs','USA') = 5737490.5 ;
-MAKS('Mnfcs','Mnfcs','EU_28') = 8537181 ;
-MAKS('Mnfcs','Mnfcs','EGY') = 137289.4688 ;
-MAKS('Mnfcs','Mnfcs','ROW') = 29989802 ;
-MAKS('Svces','Svces','USA') = 24752234 ;
-MAKS('Svces','Svces','EU_28') = 23014476 ;
-MAKS('Svces','Svces','EGY') = 230587.375 ;
-MAKS('Svces','Svces','ROW') = 51459868 ;
-
-* MAKB data (12 cells)
-MAKB('Food','Food','USA') = 1620585.375 ;
-MAKB('Food','Food','EU_28') = 1987113.625 ;
-MAKB('Food','Food','EGY') = 81721.71094 ;
-MAKB('Food','Food','ROW') = 9349964 ;
-MAKB('Mnfcs','Mnfcs','USA') = 5860736 ;
-MAKB('Mnfcs','Mnfcs','EU_28') = 8561450 ;
-MAKB('Mnfcs','Mnfcs','EGY') = 137298.6719 ;
-MAKB('Mnfcs','Mnfcs','ROW') = 30098780 ;
-MAKB('Svces','Svces','USA') = 25808800 ;
-MAKB('Svces','Svces','EU_28') = 23215892 ;
-MAKB('Svces','Svces','EGY') = 230546.6562 ;
-MAKB('Svces','Svces','ROW') = 51896388 ;
+pop0('USA') = 318.9074097 ;
+pop0('EU_28') = 507.4208374 ;
+pop0('EGY') = 89.57967377 ;
+pop0('ROW') = 6332.382324 ;
 
 
 ftrv(fp,a0,r) = evfp(fp,a0,r) - evfb(fp,a0,r) ;
@@ -1198,136 +1200,118 @@ Parameters
 
 $onImplicitAssign
 
+* esubva data (12 cells)
+esubva('a_Food','USA') = 0.6139139533 ;
+esubva('a_Food','EU_28') = 0.6139139533 ;
+esubva('a_Food','EGY') = 0.6139139533 ;
+esubva('a_Food','ROW') = 0.6139139533 ;
+esubva('a_Mnfcs','USA') = 1.034365058 ;
+esubva('a_Mnfcs','EU_28') = 1.034365058 ;
+esubva('a_Mnfcs','EGY') = 1.034365058 ;
+esubva('a_Mnfcs','ROW') = 1.034365058 ;
+esubva('a_Svces','USA') = 1.372444987 ;
+esubva('a_Svces','EU_28') = 1.372444987 ;
+esubva('a_Svces','EGY') = 1.372444987 ;
+esubva('a_Svces','ROW') = 1.372444987 ;
 
-* PTAX data (12 cells)
-PTAX('Food','Food','USA') = 41349.88281 ;
-PTAX('Food','Food','EU_28') = -20.1218853 ;
-PTAX('Food','Food','EGY') = -2.481435776 ;
-PTAX('Food','Food','ROW') = 38554.33203 ;
-PTAX('Mnfcs','Mnfcs','USA') = 123245.5078 ;
-PTAX('Mnfcs','Mnfcs','EU_28') = 24269.64062 ;
-PTAX('Mnfcs','Mnfcs','EGY') = 9.211234093 ;
-PTAX('Mnfcs','Mnfcs','ROW') = 108976.9375 ;
-PTAX('Svces','Svces','USA') = 1056565.5 ;
-PTAX('Svces','Svces','EU_28') = 201416.4219 ;
-PTAX('Svces','Svces','EGY') = -40.71002197 ;
-PTAX('Svces','Svces','ROW') = 436516.6562 ;
+* etraq data (12 cells)
+etraq('a_Food','USA') = -9.999999975e-07 ;
+etraq('a_Food','EU_28') = -9.999999975e-07 ;
+etraq('a_Food','EGY') = -9.999999975e-07 ;
+etraq('a_Food','ROW') = -9.999999975e-07 ;
+etraq('a_Mnfcs','USA') = -9.999999975e-07 ;
+etraq('a_Mnfcs','EU_28') = -9.999999975e-07 ;
+etraq('a_Mnfcs','EGY') = -9.999999975e-07 ;
+etraq('a_Mnfcs','ROW') = -9.999999975e-07 ;
+etraq('a_Svces','USA') = -9.999999975e-07 ;
+etraq('a_Svces','EU_28') = -9.999999975e-07 ;
+etraq('a_Svces','EGY') = -9.999999975e-07 ;
+etraq('a_Svces','ROW') = -9.999999975e-07 ;
 
+* esubd data (12 cells)
+esubd('c_Food','USA') = 2.458084345 ;
+esubd('c_Food','EU_28') = 2.458084345 ;
+esubd('c_Food','EGY') = 2.458084345 ;
+esubd('c_Food','ROW') = 2.458084345 ;
+esubd('c_Mnfcs','USA') = 3.659728527 ;
+esubd('c_Mnfcs','EU_28') = 3.659728527 ;
+esubd('c_Mnfcs','EGY') = 3.659728527 ;
+esubd('c_Mnfcs','ROW') = 3.659728527 ;
+esubd('c_Svces','USA') = 1.946257234 ;
+esubd('c_Svces','EU_28') = 1.946257234 ;
+esubd('c_Svces','EGY') = 1.946257234 ;
+esubd('c_Svces','ROW') = 1.946257234 ;
 
+* esubm data (12 cells)
+esubm('c_Food','USA') = 4.912992001 ;
+esubm('c_Food','EU_28') = 4.912992001 ;
+esubm('c_Food','EGY') = 4.912992001 ;
+esubm('c_Food','ROW') = 4.912992001 ;
+esubm('c_Mnfcs','USA') = 8.006691933 ;
+esubm('c_Mnfcs','EU_28') = 8.006691933 ;
+esubm('c_Mnfcs','EGY') = 8.006691933 ;
+esubm('c_Mnfcs','ROW') = 8.006691933 ;
+esubm('c_Svces','USA') = 3.851362705 ;
+esubm('c_Svces','EU_28') = 3.851362705 ;
+esubm('c_Svces','EGY') = 3.851362705 ;
+esubm('c_Svces','ROW') = 3.851362705 ;
 
+* incpar data (12 cells)
+incpar('c_Food','USA') = 0.4385642409 ;
+incpar('c_Food','EU_28') = 0.4365525246 ;
+incpar('c_Food','EGY') = 0.4419901371 ;
+incpar('c_Food','ROW') = 0.4594379365 ;
+incpar('c_Mnfcs','USA') = 0.8798471093 ;
+incpar('c_Mnfcs','EU_28') = 0.9042717218 ;
+incpar('c_Mnfcs','EGY') = 0.8951038122 ;
+incpar('c_Mnfcs','ROW') = 0.9035871029 ;
+incpar('c_Svces','USA') = 1.064859033 ;
+incpar('c_Svces','EU_28') = 1.118060708 ;
+incpar('c_Svces','EGY') = 1.394924164 ;
+incpar('c_Svces','ROW') = 1.212198019 ;
 
+* subpar data (12 cells)
+subpar('c_Food','USA') = 0.2778609693 ;
+subpar('c_Food','EU_28') = 0.4177898765 ;
+subpar('c_Food','EGY') = 0.8256412148 ;
+subpar('c_Food','ROW') = 0.7074506879 ;
+subpar('c_Mnfcs','USA') = 0.1347803921 ;
+subpar('c_Mnfcs','EU_28') = 0.2273055613 ;
+subpar('c_Mnfcs','EGY') = 0.7011985779 ;
+subpar('c_Mnfcs','ROW') = 0.4797568321 ;
+subpar('c_Svces','USA') = 0.1202278212 ;
+subpar('c_Svces','EU_28') = 0.1880834103 ;
+subpar('c_Svces','EGY') = 0.6033760905 ;
+subpar('c_Svces','ROW') = 0.3660823405 ;
 
+* esubc (empty in GDX — relying on $onImplicitAssign suppression)
 
+* esubt (empty in GDX — relying on $onImplicitAssign suppression)
 
+* esubq (empty in GDX — relying on $onImplicitAssign suppression)
 
-* ADRV (empty in GDX — relying on $onImplicitAssign suppression)
+* etrae data (4 cells)
+etrae('Land','USA') = -1 ;
+etrae('Land','EU_28') = -1 ;
+etrae('Land','EGY') = -1 ;
+etrae('Land','ROW') = -1 ;
 
-* VRRV (empty in GDX — relying on $onImplicitAssign suppression)
+* esubg data (4 cells)
+esubg('USA') = 1 ;
+esubg('EU_28') = 1 ;
+esubg('EGY') = 1 ;
+esubg('ROW') = 1 ;
 
+* rorFlex0 data (4 cells)
+rorFlex0('USA') = 10 ;
+rorFlex0('EU_28') = 10 ;
+rorFlex0('EGY') = 10 ;
+rorFlex0('ROW') = 10 ;
 
-* PURV (empty in GDX — relying on $onImplicitAssign suppression)
+* esubi (empty in GDX — relying on $onImplicitAssign suppression)
 
-
-
-
-
-
-
-
-
-
-
-
-
-esubd("Food","USA") = 2.429511308670044 ;
-esubd("Mnfcs","USA") = 3.625655174255371 ;
-esubd("Svces","USA") = 1.937635064125061 ;
-esubd("Food","EU_28") = 2.429511308670044 ;
-esubd("Mnfcs","EU_28") = 3.625655174255371 ;
-esubd("Svces","EU_28") = 1.937635064125061 ;
-esubd("Food","EGY") = 2.429511308670044 ;
-esubd("Mnfcs","EGY") = 3.625655174255371 ;
-esubd("Svces","EGY") = 1.937635064125061 ;
-esubd("Food","ROW") = 2.429511308670044 ;
-esubd("Mnfcs","ROW") = 3.625655174255371 ;
-esubd("Svces","ROW") = 1.937635064125061 ;
-esubm("Food","USA") = 4.764378547668457 ;
-esubm("Mnfcs","USA") = 7.873477458953857 ;
-esubm("Svces","USA") = 3.8269684314727783 ;
-esubm("Food","EU_28") = 4.764378547668457 ;
-esubm("Mnfcs","EU_28") = 7.873477458953857 ;
-esubm("Svces","EU_28") = 3.8269684314727783 ;
-esubm("Food","EGY") = 4.764378547668457 ;
-esubm("Mnfcs","EGY") = 7.873477458953857 ;
-esubm("Svces","EGY") = 3.8269684314727783 ;
-esubm("Food","ROW") = 4.764378547668457 ;
-esubm("Mnfcs","ROW") = 7.873477458953857 ;
-esubm("Svces","ROW") = 3.8269684314727783 ;
-esubva("Food","USA") = 0.5901468396186829 ;
-esubva("Mnfcs","USA") = 1.0767656564712524 ;
-esubva("Svces","USA") = 1.3697344064712524 ;
-esubva("Food","EU_28") = 0.5901468396186829 ;
-esubva("Mnfcs","EU_28") = 1.0767656564712524 ;
-esubva("Svces","EU_28") = 1.3697344064712524 ;
-esubva("Food","EGY") = 0.5901468396186829 ;
-esubva("Mnfcs","EGY") = 1.0767656564712524 ;
-esubva("Svces","EGY") = 1.3697344064712524 ;
-esubva("Food","ROW") = 0.5901468396186829 ;
-esubva("Mnfcs","ROW") = 1.0767656564712524 ;
-esubva("Svces","ROW") = 1.3697344064712524 ;
-esubg("USA") = 1.0 ;
-esubg("EU_28") = 1.0 ;
-esubg("EGY") = 1.0 ;
-esubg("ROW") = 1.0 ;
-esubs("Svces") = 1.0 ;
-etraq("Food","USA") = -5.0 ;
-etraq("Mnfcs","USA") = -5.0 ;
-etraq("Svces","USA") = -5.0 ;
-etraq("Food","EU_28") = -5.0 ;
-etraq("Mnfcs","EU_28") = -5.0 ;
-etraq("Svces","EU_28") = -5.0 ;
-etraq("Food","EGY") = -5.0 ;
-etraq("Mnfcs","EGY") = -5.0 ;
-etraq("Svces","EGY") = -5.0 ;
-etraq("Food","ROW") = -5.0 ;
-etraq("Mnfcs","ROW") = -5.0 ;
-etraq("Svces","ROW") = -5.0 ;
-etrae("Land","USA") = -1.0 ;
-etrae("NatRes","USA") = -0.0010000000474974513 ;
-etrae("Land","EU_28") = -1.0 ;
-etrae("NatRes","EU_28") = -0.0010000000474974513 ;
-etrae("Land","EGY") = -1.0 ;
-etrae("NatRes","EGY") = -0.0010000000474974513 ;
-etrae("Land","ROW") = -1.0 ;
-etrae("NatRes","ROW") = -0.0010000000474974513 ;
-incpar("Food","USA") = 0.38072898983955383 ;
-incpar("Mnfcs","USA") = 0.8847161531448364 ;
-incpar("Svces","USA") = 1.059613585472107 ;
-incpar("Food","EU_28") = 0.42059653997421265 ;
-incpar("Mnfcs","EU_28") = 0.9065216779708862 ;
-incpar("Svces","EU_28") = 1.1218265295028687 ;
-incpar("Food","EGY") = 0.5228255987167358 ;
-incpar("Mnfcs","EGY") = 0.8387210369110107 ;
-incpar("Svces","EGY") = 1.3151606321334839 ;
-incpar("Food","ROW") = 0.4366128742694855 ;
-incpar("Mnfcs","ROW") = 0.8927760720252991 ;
-incpar("Svces","ROW") = 1.2086553573608398 ;
-subpar("Food","USA") = 0.25939685106277466 ;
-subpar("Mnfcs","USA") = 0.100168377161026 ;
-subpar("Svces","USA") = 0.08794578909873962 ;
-subpar("Food","EU_28") = 0.4622822105884552 ;
-subpar("Mnfcs","EU_28") = 0.25133436918258667 ;
-subpar("Svces","EU_28") = 0.20687110722064972 ;
-subpar("Food","EGY") = 0.8122340440750122 ;
-subpar("Mnfcs","EGY") = 0.7324209213256836 ;
-subpar("Svces","EGY") = 0.6404356956481934 ;
-subpar("Food","ROW") = 0.7156794667243958 ;
-subpar("Mnfcs","ROW") = 0.4812253713607788 ;
-subpar("Svces","ROW") = 0.37780606746673584 ;
-rorFlex0("USA") = 10.0 ;
-rorFlex0("EU_28") = 10.0 ;
-rorFlex0("EGY") = 10.0 ;
-rorFlex0("ROW") = 10.0 ;
+* esubs data (1 cells)
+esubs('c_Svces') = 1 ;
 
 * --------------------------------------------------------------------------------------------------
 *
@@ -1439,7 +1423,7 @@ set rmuv(r) "RMUV regions" /
 / ;
 
 set imuv(i) "IMUV commodities" /
-   Food, Mnfcs, Svces
+   c_Food, c_Mnfcs, c_Svces
 / ;
 
 * -------------------------------------------------------------------------
