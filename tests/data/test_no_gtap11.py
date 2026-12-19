@@ -23,6 +23,7 @@ import scan_gtap_release as scan_mod  # noqa: E402  # ty: ignore[import-not-foun
 
 DATASETS = ("gtap6_3x3", "gtap7_3x3")
 DATASETS_3X4 = ("gtap6_3x4", "gtap7_3x4")  # MAR-354
+DATASETS_5X5 = ("gtap6_5x5", "gtap7_5x5")  # MAR-355
 
 
 def _has_old_base() -> bool:
@@ -46,6 +47,11 @@ def test_3x3_has_no_gtap11() -> None:
 @needs_old
 def test_3x4_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS_3X4) == []
+
+
+@needs_old
+def test_5x5_has_no_gtap11() -> None:
+    assert scan_mod.scan(ROOT, DATASETS_5X5) == []
 
 
 def _planted_golden(tmp_path: Path, values: list[float]) -> list[str]:
