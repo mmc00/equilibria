@@ -33,10 +33,10 @@ RISK_GDX: dict[str, tuple[str, dict[str, float]]] = {
     "gtap7_3x4": (
         "data/gtap7/gtap7_3x4/gams_mcp_gtap_ifsub0_fbep-header/out.gdx",
         {
-            "USA": 0.861674133918,
-            "EU_28": 0.838137748128244,
-            "EGY": 0.371201737151377,
-            "ROW": 1.10207033329357,
+            "USA": 1.82655144712064,
+            "EU_28": 0.792930857627681,
+            "EGY": 0.299567845422671,
+            "ROW": 0.970330563921679,
         },
     ),
     "gtap7_5x5": (

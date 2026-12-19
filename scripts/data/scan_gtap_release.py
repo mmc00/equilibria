@@ -9,7 +9,8 @@
   in its text, and holds a number found only in the GTAP 11 base: a value of the
   base committed before the swap (``git show d2548cad``), or that value times 1e-6
   (the models' inScale), that the GTAP 10A base does not have, compared at 7
-  significant digits.
+  significant digits. A file is listed when it holds at least ``MIN_HITS`` distinct
+  such numbers (fewer are chance).
 
 The files are the ones git tracks under ``root`` (every file when ``root`` is not a
 git work tree). Each finding is one line, ``<path>: <why>``.
@@ -35,6 +36,10 @@ REPO = Path(__file__).resolve().parents[2]
 OLD = "d2548cad"
 RELEASE = "v10A_2014_Jan2020"
 INSCALE = 1e-6
+# A file counts when it holds at least this many distinct GTAP 11-only numbers: new
+# data repeats an old number at 7 digits by chance (one per file, nine files on
+# 3x4, MAR-354), while a GTAP 11 file holds hundreds.
+MIN_HITS = 3
 _NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
 
 
@@ -165,7 +170,7 @@ def scan(root: Path, datasets: Iterable[str]) -> list[str]:
             else:
                 continue
             hits = {k for k in map(_key, nums) if k is not None} & old
-            if hits:
+            if len(hits) >= MIN_HITS:
                 found.append(
                     f"{rel}: {len(hits)} numbers of the GTAP 11 {ds} base "
                     f"(e.g. {sorted(hits)[0]!r})"

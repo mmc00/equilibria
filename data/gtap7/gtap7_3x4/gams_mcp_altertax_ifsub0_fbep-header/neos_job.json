@@ -1,0 +1,11 @@
+{
+  "job": 25569381,
+  "submitted_utc": "2026-12-18T20:13:28+00:00",
+  "finished_utc": "2026-12-18T20:13:44+00:00",
+  "category": "cp",
+  "solver": "PATH",
+  "input_method": "GAMS",
+  "options": "",
+  "gams_version": "54.7.0",
+  "sent_sha256": "716af1a6250079220ea41f4a6b44bf39577c6606e78e1f4dbe6d4561582f834c"
+}

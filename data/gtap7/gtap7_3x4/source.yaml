@@ -1,0 +1,26 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x4
+source: 'GTAP 10A (DREL v10A_2014_Jan2020), reference year 2014, aggregated to 4 regions
+  x 3 commodities with data/gtap10/gtap10_3x4.agg by GTAPAgg2 (runagg.bat 2014 AUTO,
+  data/gtap10/tools/runagg_vm_job.py --size 3x4), then: uv run python data/gtap10/tools/build_bases.py
+  <runagg output> --gtap6 data/gtap6/gtap6_3x4 --gtap7 data/gtap7/gtap7_3x4'
+license: 'GTAP 10A, an archive release of the GTAP Data Base (archive releases are
+  free to download); aggregated by equilibria with GTAPAgg2 (data/gtap10). Cite: Aguiar,
+  A., Chepeliev, M., Corong, E., McDougall, R. and van der Mensbrugghe, D. (2019),
+  The GTAP Data Base: Version 10, Journal of Global Economic Analysis 4(1), 1-27.'
+external:
+  basedata_raw.har:
+    path: /Users/marmol/datos/gtap10_aggs/out/3x4/GTAPv7/basedata.har
+    sha256: dae0582ef24db7c0bc9835097c80416bef2c24a6d79c8ecfcff9575a821aa890
+  default_raw.prm:
+    path: /Users/marmol/datos/gtap10_aggs/out/3x4/GTAPv7/default.prm
+    sha256: 1bab0679bf0a4627908ab898b66b5fb3d924e67100cad8a6a9489a1bc0c84afd
+outputs:
+  basedata.har: 96bf458f01ced6967c9f497c08b27b26f4ab75e54834a8f499a35e016c094225
+  baserate.har: 6f499989f1135fedcc243910ae0efa7941987190844b663b0b2fafcebd798b16
+  default.prm: 083831962bdc4a30b8871bd657f11698981684825175a51efa5951f3b646285b
+  sets.har: d34079d86ee8304c0e2cc8b7b7d25ae546688f81eaaae6bd5a1c36342f4d876f
+  v7_consolidated.gdx: 7bd352101c391c345bc3acb974e9362a30536e7e339e7fccf0c9cea82a1bfbf7
+status: verified
+notes: ''
