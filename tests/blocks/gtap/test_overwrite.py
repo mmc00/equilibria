@@ -592,3 +592,38 @@ def test_overwrite_sqrt_records_and_the_error_names_it() -> None:
     )
     with pytest.raises(TypeError, match=r"overwrite\.sqrt"):
         row.symbolic("eq_bad").build_expression(m, ("USA",))
+
+
+def _hook_a(b: Any) -> None:
+    pass
+
+
+def _hook_b(b: Any) -> None:
+    pass
+
+
+def test_los_hooks_de_un_cierre_con_nombre_no_apagan_las_caches():
+    """MAR-362: los hooks que registra un cierre con nombre (``scoped(keyed=True)``)
+    salen de los datos del cierre, que ya esta en la clave de cada cache; un hook
+    suelto del notebook no esta en ninguna clave y las sigue apagando."""
+    with overwrite.scoped({ShockBlock: {"_hook_a": _hook_a}}, keyed=True):
+        assert overwrite.active() and not overwrite.unkeyed_active()
+        overwrite(ClosureBlock)(_hook_b)
+        assert overwrite.unkeyed_active()
+    assert overwrite.unkeyed_active()  # el suelto sigue registrado
+    overwrite.clear()
+    assert not overwrite.active() and not overwrite.unkeyed_active()
+
+
+def test_un_hook_suelto_que_reemplaza_uno_del_cierre_apaga_las_caches():
+    with overwrite.scoped({ShockBlock: {"_hook_a": _hook_a}}, keyed=True):
+        overwrite(ShockBlock)(_hook_a)  # mismo nombre, ahora desde el notebook
+        assert overwrite.unkeyed_active()
+
+
+def test_un_scoped_sin_clave_apaga_las_caches_y_al_salir_no_queda_nada():
+    with overwrite.scoped({ShockBlock: {"_hook_a": _hook_a}}):
+        assert overwrite.unkeyed_active()
+    with overwrite.scoped({ShockBlock: {"_hook_a": _hook_a}}, keyed=True):
+        pass
+    assert not overwrite.active() and not overwrite.unkeyed_active()

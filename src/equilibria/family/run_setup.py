@@ -223,9 +223,10 @@ def prepare_run(
     from equilibria.blocks.gtap.overwrite import overwrite
 
     root = Path(cache_root) if cache_root is not None else default_cache_root()
-    # under @overwrite hooks nothing is cached (they change the equations and are in
-    # no key): no records, pairings or settle (their keys are None), no JAX programs
-    if jax_cache and not overwrite.active():
+    # under @overwrite hooks no key covers nothing is cached (they change the equations):
+    # no records, pairings or settle (their keys are None), no JAX programs. A named
+    # closure's hooks are covered by the closure in the key (MAR-362)
+    if jax_cache and not overwrite.unkeyed_active():
         with phase("jax_cache_setup"):
             enable_jax_cache(root)
     # one key for the single- and cross-period records (and the pairings next to them)
@@ -330,13 +331,13 @@ def _settle_base_key(
     build + solve code (``blocks/gtap/fingerprint``) and ``equilibria/family``, the
     Newton tolerances and every ``EQUILIBRIA_*`` variable (linear solver, tolerances,
     ...). ``None`` unless ``EQUILIBRIA_FAMILY_SETTLE_CACHE=1``, under an @overwrite
-    hook, or when an input cannot be covered."""
+    hook no key covers, or when an input cannot be covered."""
     if os.environ.get(SETTLE_CACHE_ENV) != "1":
         return None
     from equilibria.blocks.gtap.fingerprint import file_digest, fingerprint
     from equilibria.blocks.gtap.overwrite import overwrite
 
-    if overwrite.active():
+    if overwrite.unkeyed_active():
         return None
     gdx = "nogdx"
     if ref_gdx is not None:
