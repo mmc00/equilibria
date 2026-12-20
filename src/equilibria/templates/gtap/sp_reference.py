@@ -312,7 +312,7 @@ class SPReferenceCache:
         from equilibria.blocks.gtap.fingerprint import fingerprint
         from equilibria.blocks.gtap.overwrite import overwrite
 
-        if overwrite.active():
+        if overwrite.unkeyed_active():
             return None
         return fingerprint(
             "sp_ref",
