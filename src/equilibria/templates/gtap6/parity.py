@@ -43,7 +43,7 @@ CORRSENS_ADDON = frozenset({"COVERR_A", "COV_AOALL2", "COV_ESUBD2", "delunitysen
 # sl4dump.har (as SIMPLE); measured worst 1.67e-5 on 3x3 and 10x7, 7.3e-6 on
 # 20x41 outside the tariff runs. Every updated.har value within 1e-5 relative:
 # measured worst 3.5e-6 on 10x7, the float32 noise of the HAR (a float32 holds
-# 7 figures). Not to be loosened for a run: the two exceptions below are cell
+# 7 figures). Not to be loosened for a run: the exceptions below are cell
 # by cell. (change) and (linear,change) variables are compared and reported
 # but have no bound yet (the maintainer sets it).
 TOL_POINTS = 1e-4
@@ -62,11 +62,27 @@ class CellException:
     why: str
 
 
-# Cells held to something other than their run's reference at TOL_POINTS: none.
+# Cells held to something other than their run's reference at TOL_POINTS.
 # Exception 1 (qxw/vxwfob(MeatProd,CHN) in the gtap6_20x41 tariff runs, GEMSIM's
 # Gragg 2-4-6 accuracy) is gone: those runs are compared against GEMSIM's
 # 20-40-60 runs instead (``cmf.REFERENCE_STEPS``, with the evidence).
-CELL_EXCEPTIONS: dict[tuple[str, str, str, str], CellException] = {}
+#
+# Exception 3 (maintainer, 2026-12-19, MAR-356). qfd(Textiles,Crops,JPN) in
+# gtap6_10x7's tariff_unemp (GTAP 10A) is off the recorded reference by
+# 1.346e-4 points. Cause: the reference program's own accuracy (CORRSENS
+# gtap.exe, Gragg 2-4-6) on a cell near zero, the same kind as Exception 1.
+# Evidence: (a) the reference moves onto ours as the steps grow; scratch reruns
+# of the same .cmf on the VM give 2-4-6 (recorded) -1.8429830e-04, 4-8-16
+# -4.9713119e-05, 8-16-32 -4.9721853e-05, 16-32-64 -4.9714443e-05; (b) ours is
+# step- and solver-stable: -4.9705712e-05 (Newton, Richardson K=2/4),
+# -4.9705770e-05 (Newton K=4/8, reltol 1e-12), -4.9705771e-05 (IPOPT, tol
+# 1e-12). The finest reference is within 8.7e-9 points of ours. The cell is
+# held to the 16-32-64 value at TOL_POINTS (base flow VDFA 23.0).
+_TEXTILES = "qfd(Textiles,Crops,JPN): CORRSENS's Gragg 2-4-6 accuracy (16-32-64 value)"
+CELL_EXCEPTIONS: dict[tuple[str, str, str, str], CellException] = {
+    ("gtap6_10x7", "tariff_unemp", "qfd", "(Textiles,Crops,JPN)"):
+        CellException(reference=-4.9714443e-05, bound=TOL_POINTS, why=_TEXTILES),
+}  # fmt: skip
 
 
 def viws_identity_gap(d: Gtap6Data) -> np.ndarray:
