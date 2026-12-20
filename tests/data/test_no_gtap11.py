@@ -24,6 +24,7 @@ import scan_gtap_release as scan_mod  # noqa: E402  # ty: ignore[import-not-foun
 DATASETS = ("gtap6_3x3", "gtap7_3x3")
 DATASETS_3X4 = ("gtap6_3x4", "gtap7_3x4")  # MAR-354
 DATASETS_5X5 = ("gtap6_5x5", "gtap7_5x5")  # MAR-355
+DATASETS_10X7 = ("gtap6_10x7", "gtap7_10x7")  # MAR-356
 
 
 def _has_old_base() -> bool:
@@ -54,6 +55,11 @@ def test_5x5_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS_5X5) == []
 
 
+@needs_old
+def test_10x7_has_no_gtap11() -> None:
+    assert scan_mod.scan(ROOT, DATASETS_10X7) == []
+
+
 def _planted_golden(tmp_path: Path, values: list[float]) -> list[str]:
     golden = tmp_path / "tests" / "x" / "golden" / "planted_main.json.gz"
     golden.parent.mkdir(parents=True)
@@ -80,8 +86,9 @@ def test_a_golden_with_old_values_is_found(tmp_path: Path) -> None:
 
 @needs_old
 def test_fewer_old_values_than_min_hits_are_chance(tmp_path: Path) -> None:
-    """New data repeats an old number at 7 digits by chance (MAR-354: 9 such cells
-    on 3x4, one per file); a file needs MIN_HITS distinct old numbers to count."""
+    """New data repeats an old number at 7 digits by chance (MAR-354: one per file on
+    3x4; MAR-356: 3 to 8 per file on 10x7); a file needs MIN_HITS distinct old
+    numbers to count."""
     assert _planted_golden(tmp_path, _old_values(scan_mod.MIN_HITS - 1)) == []
 
 
@@ -116,7 +123,9 @@ def test_a_har_without_drel_holding_an_old_value_is_found(tmp_path: Path) -> Non
     src = ROOT / "data" / "gtap7" / "gtap7_3x3" / "basedata.har"
     h = {k: v for k, v in read_har(str(src)).items() if k != "DREL"}
     name = next(
-        k for k, v in h.items() if v.array.dtype.kind == "f" and v.array.size >= 3
+        k
+        for k, v in h.items()
+        if v.array.dtype.kind == "f" and v.array.size >= scan_mod.MIN_HITS
     )
     for i, v in enumerate(_old_values(scan_mod.MIN_HITS)):
         h[name].array.flat[i] = v

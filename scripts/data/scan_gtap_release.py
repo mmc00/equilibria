@@ -37,9 +37,11 @@ OLD = "d2548cad"
 RELEASE = "v10A_2014_Jan2020"
 INSCALE = 1e-6
 # A file counts when it holds at least this many distinct GTAP 11-only numbers: new
-# data repeats an old number at 7 digits by chance (one per file, nine files on
-# 3x4, MAR-354), while a GTAP 11 file holds hundreds.
-MIN_HITS = 3
+# data repeats an old number at 7 digits by chance, more often in a larger file
+# (one per file on 3x4, MAR-354; 3 to 8 per file on 10x7, MAR-356, where a GAMS
+# out.gdx of ~43,000 numbers meets 7 against a shifted control set too), while a
+# GTAP 11 file holds many (91 and more on 3x4, 8061 in a 10x7 out.gdx).
+MIN_HITS = 30
 _NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
 
 
