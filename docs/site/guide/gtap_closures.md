@@ -120,8 +120,8 @@ sluggish = results(run(ClosureConfig.gtap_default(), params=load("nus333", prm="
 print(sluggish)
 #            EV      qgdp    exports    imports
 # REG
-# USA -0.122687 -0.056018 -11.608848 -13.741809
-# ROW  0.103319 -0.019248  -1.038236  -0.046701
+# USA -0.122734 -0.056336 -11.608180 -13.742406
+# ROW  0.103317 -0.019258  -1.038374  -0.046673
 ```
 
 The closure's `capital_mobility` field is not read by the block model: the
