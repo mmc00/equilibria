@@ -39,7 +39,7 @@ from equilibria.templates.gtap6.recipe import newton_relative
 # measurement at 11388ce2 (every one of the 234 sl4dump.har variables).
 COUNTS = {
     "gtap6_3x3": (2176, 95),
-    "gtap6_10x7": (22536, 676),
+    "gtap6_10x7": (22538, 674),
 }
 # VIWS cells compared against the updated identity (Exception 2)
 IDENTITY_CELLS = {"gtap6_3x3": 0, "gtap6_10x7": 0}

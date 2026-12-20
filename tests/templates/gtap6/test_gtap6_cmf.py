@@ -57,7 +57,7 @@ SHOCKS = {
     },
     "gtap6_10x7": {
         "endow": ("qo", ("Capital", "EU_28"), 5.0),
-        "exptax": ("txs", ("Manuf", "USA", "EU_28"), 2.0),
+        "exptax": ("txs", ("Manuf", "IND", "CHN"), 2.0),  # GTAP 10A cell
         "numeraire": ("pfactwld", (), 1.0),
         "prod": ("aoall", ("Manuf", "USA"), 2.0),
         "tariff": ("tms", ("FoodProc", "EU_28", "JPN"), -10.0),
