@@ -25,10 +25,10 @@ from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def _params(ds):
+def _params(ds, d=None):
     from equilibria.templates.gtap import GTAPParameters
 
-    d = dataset_dir(ds)
+    d = dataset_dir(ds) if d is None else d
     p = GTAPParameters()
     p.load_from_har(
         basedata_path=d / "basedata.har",
@@ -39,20 +39,71 @@ def _params(ds):
     return p
 
 
+# On GTAP 10A every dataset's largest base investment is in ROW, the region the
+# harnesses declare (the last one), so "auto" changes nothing there. The planted
+# dataset is gtap7_3x3 with the data of USA and ROW swapped along every region axis
+# of its four HAR files: the same economy relabelled, consistent as the original,
+# whose largest base investment (12.35 against 3.40 and 3.70) is now USA's, while
+# ROW stays the last, declared region.
+PLANTED = "USA"
+
+
+def _swap_regions(h, a: str, b: str):
+    """``h`` with the data of regions ``a`` and ``b`` swapped on every region axis."""
+    import dataclasses
+
+    import numpy as np
+
+    arr = np.asarray(h.array)
+    for axis, elems in enumerate(h.set_elements or []):
+        names = [str(e).strip() for e in elems]
+        if a in names and b in names and axis < arr.ndim:
+            order = list(range(len(names)))
+            i, j = names.index(a), names.index(b)
+            order[i], order[j] = j, i
+            arr = np.take(arr, order, axis=axis)
+    return dataclasses.replace(h, array=arr)
+
+
+@pytest.fixture(scope="module")
+def planted(tmp_path_factory):
+    import warnings
+
+    from equilibria.babel.har.reader import read_har
+    from equilibria.babel.har.writer import write_har
+
+    src = dataset_dir("gtap7_3x3")
+    d = tmp_path_factory.mktemp("planted") / "gtap7_3x3"
+    d.mkdir()
+    with warnings.catch_warnings():  # GTAP's mixed-case rate headers (rTFD)
+        warnings.filterwarnings("ignore", message="header name .* is not uppercase")
+        for f in ("sets.har", "basedata.har", "default.prm", "baserate.har"):
+            h = read_har(src / f)
+            write_har(
+                d / f, {k: _swap_regions(v, PLANTED, "ROW") for k, v in h.items()}
+            )
+    return _params("gtap7_3x3", d)
+
+
 def _closure(sf):
     return GTAPClosureConfig(
         name="base", closure_type="MCP", capital_mobility="sluggish", savf_flag=sf
     )
 
 
-def test_auto_picks_largest_base_investment():
+def test_auto_picks_largest_base_investment(planted):
     from equilibria.templates.gtap.gtap_block_model import resolve_residual_region
 
-    # 15x10: CHN tiene la mayor inversion base; la residual que declaran los
-    # arneses es la ultima region (ROW), asi que "auto" la cambia de verdad.
-    p = _params("gtap7_15x10")
+    # The planted dataset: USA has the largest base investment and the declared
+    # residual is the last region, ROW, so "auto" really changes it.
+    p = planted
+    yi = {str(r): p.benchmark.base_investment(r, p.sets.i) for r in p.sets.r}
     assert str(list(p.sets.r)[-1]) == "ROW"
-    assert resolve_residual_region(p, p.sets, _closure("capFix"), "auto") == "CHN"
+    assert max(yi, key=lambda r: yi[r]) == PLANTED
+    assert resolve_residual_region(p, p.sets, _closure("capFix"), "auto") == PLANTED
+    # The real GTAP 10A gtap7_3x3: ROW is the largest, "auto" keeps it.
+    real = _params("gtap7_3x3")
+    assert resolve_residual_region(real, real.sets, _closure("capFix"), "auto") == "ROW"
 
 
 def test_declared_region_passes_through():
@@ -143,22 +194,22 @@ def test_residual_choice_same_equilibrium(ds):
 # un modelo equivocado sin error (hallazgo de la review de #117).
 
 
-def test_multiperiod_model_resolves_auto():
+def test_multiperiod_model_resolves_auto(planted):
     from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
-    p = _params("gtap7_15x10")
+    p = planted
     mp = GTAPBlockMultiPeriodModel(
         p.sets, p, _closure("capFix"), residual_region="auto"
     )
-    assert mp.residual_region == "CHN"
+    assert mp.residual_region == PLANTED
 
 
-def test_monolith_resolves_and_rejects_auto():
+def test_monolith_resolves_and_rejects_auto(planted):
     from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
 
-    p = _params("gtap7_15x10")
+    p = planted
     eqs = GTAPModelEquations(p.sets, p, _closure("capFix"), residual_region="auto")
-    assert eqs.residual_region == "CHN"
+    assert eqs.residual_region == PLANTED
     with pytest.raises(ValueError, match="capFix"):
         GTAPModelEquations(p.sets, p, _closure("capFlex"), residual_region="auto")
 
@@ -171,22 +222,22 @@ def _sin_ruido(fn, *a, **k):
         return fn(*a, **k)
 
 
-def test_single_period_skips_eq_yi_of_the_chosen_region():
+def test_single_period_skips_eq_yi_of_the_chosen_region(planted):
     from pyomo.environ import Constraint
 
     from equilibria.templates.gtap.gtap_block_model import build_block_single_period
 
-    p = _params("gtap7_15x10")
+    p = planted
     sp = _sin_ruido(build_block_single_period, p, p.sets, _closure("capFix"), "auto")
-    assert sp._residual_region == "CHN"
+    assert sp._residual_region == PLANTED
     con = sp.component("eq_yi")
     assert isinstance(con, Constraint)
     con_yi = {str(k[0] if isinstance(k, tuple) else k) for k in con if con[k].active}
-    assert con_yi == {str(r) for r in p.sets.r} - {"CHN"}
+    assert con_yi == {str(r) for r in p.sets.r} - {PLANTED}
 
 
 @pytest.mark.parametrize("variante", ["sparse", "loglevels"])
-def test_variant_builders_resolve_auto(variante):
+def test_variant_builders_resolve_auto(variante, planted):
     if variante == "sparse":
         from equilibria.templates.gtap_sparse.multiperiod import (
             build_sparse_model_mp as build,
@@ -196,7 +247,7 @@ def test_variant_builders_resolve_auto(variante):
             build_loglevels_model_mp as build,
         )
 
-    p = _params("gtap7_15x10")
+    p = planted
     out = _sin_ruido(build, p, p.sets, _closure("capFix"), "auto")
     m, mp = out[0], out[1]
-    assert m._residual_region == mp.residual_region == "CHN"
+    assert m._residual_region == mp.residual_region == PLANTED
