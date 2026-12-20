@@ -92,9 +92,8 @@ def test_header_bundle_fbep_is_a_positive_subsidy(
 
 # A cell subsidised with no factor tax (FBEP != 0, FTRV = 0): without an explicit
 # FTRV = 0 there, getData's ftrv = evfp - evfb (which already holds FBEP) stays and
-# the subsidy counts twice. 15x10 (GTAP 11) has such cells (IND agriculture); its
-# gtap bundle takes FBEP/FTRV from its own v7 GDX. No GTAP 10A dataset has one
-# (gtap7_3x3, 3x4, 5x5, 10x7: 0 cells), so the planted test below makes one.
+# the subsidy counts twice. No GTAP 10A dataset has one (gtap7_3x3, 3x4, 5x5,
+# 10x7, 15x10: 0 cells), so the planted test below makes one.
 def _ftrv_zero(endw: str, act: str, reg: str) -> re.Pattern[str]:
     """``FTRV(endw, act, reg) = 0 ;`` with or without the activity prefix a_."""
     q = """['"]"""
@@ -103,13 +102,6 @@ def _ftrv_zero(endw: str, act: str, reg: str) -> re.Pattern[str]:
         rf"{q}{re.escape(reg)}{q}\) = 0 ;",
         re.MULTILINE,
     )
-
-
-@pytest.mark.gams  # the builders inline data through the gams binary; CI has none
-def test_header_bundle_zeroes_ftrv_where_only_subsidised(tmp_path: Path) -> None:
-    text = _bundle("gtap", tmp_path, "--fbep", "header", dataset="gtap7_15x10")
-    # after getData's ftrv = evfp - evfb, or that line overwrites the zero
-    assert _ftrv_zero("Land", "Rice", "IND").search(text[text.index(FTRV_LINE) :])
 
 
 def _planted_root(tmp_path: Path) -> tuple[Path, tuple[str, ...], tuple[str, ...]]:
