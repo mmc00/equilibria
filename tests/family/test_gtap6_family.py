@@ -31,7 +31,7 @@ from tests.family.test_family_e2e import _spies  # noqa: E402
 # on both backends; 1e-5 is above that measured gap, and simple_open's 1e-9
 # cannot hold here.
 CHECK_BOUND = 1e-5
-BASE_NOISE = {"gtap6_3x3": 2.2197564479853327e-06, "gtap6_10x7": 1.4045727390055163e-06}
+BASE_NOISE = {"gtap6_3x3": 2.2197564479853327e-06, "gtap6_10x7": 2.1007129902272936e-06}
 
 
 def _cells(m: Any, period: str) -> dict[tuple[str, tuple], float]:

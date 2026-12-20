@@ -1,0 +1,84 @@
+kind: result
+model: gtap6
+dataset: gtap6_3x3
+tool: gemsim
+tool_version: rungtap-3.75
+variant:
+  experiment: tariff_std
+phases:
+- shock
+generated_from:
+  model:
+    path: gtap6/gempack_purdue62
+    sha256:
+      decomp.tab: c2e42eabc4c96b25b1caf87f0960e1a1fbe441518b164b394a4ce080d58e5f6c
+      gtap.sti: dc33e1bcce2d0f9bc87b642d2423a557ed7b479b637d3411dba428b7eeef8a15
+      gtap.tab: c0f5d0d43fdc37c0b3f596cb1612e25885695a8055a52a6dee012ba69da75f19
+      init.cmf: 6d27892744d65c32d79d3d0ebc56401b9708720267edb168411e492c0a0e3de0
+  data:
+    path: gtap6/gtap6_3x3
+    sha256:
+      basedata.har: edefb1fa5ce970ff80efd6892905b334773997b0cd91d508f1b588b6570947d9
+      baserate.har: 32d86281aa26cdd2870fdbe48641c3238fbe2a8f7e4f318f71c1904b526696ab
+      default.prm: f33524c1784330bde5bcf21095bb3944143b899579aa3335c4f989cc645fa535
+      sets.har: 9181da840427a730366dca1f02a53cd7632710957cd387b8edfc17cfed753204
+  tools:
+    path: gtap6_rungtap
+    sha256:
+      cmf/gtap6_10x7/endow_std.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
+      cmf/gtap6_10x7/endow_unemp.cmf: 38e274bd270c68e83603946c7cf7402bcb8fe82ac27e6fe65308e66e999c99a7
+      cmf/gtap6_10x7/exptax_std.cmf: ca7ba9c5fab6fa3db29fc1202cfcaa45544a66d8b068a28fbc7f27e94cbdf72d
+      cmf/gtap6_10x7/exptax_unemp.cmf: cf852dbc1bcc472882a0cc9cc456aacceca2c7d6705e41b0cb6cf76fc0edc57d
+      cmf/gtap6_10x7/numeraire_std.cmf: fc38c707248bb70107affe53a5f58e2449e1603ca7a48afff9114598d017b035
+      cmf/gtap6_10x7/numeraire_unemp.cmf: c019e4bfdb2c417fd3557d237262aa5aaa11d4181431a5ffe66ef9c038eb4f43
+      cmf/gtap6_10x7/prod_std.cmf: 4d20b5061e52424d03cc74d60ed1db77f78d7fe9d6687750516d745a0eba9235
+      cmf/gtap6_10x7/prod_unemp.cmf: 6f3408caac50d6f3ea8986ad402a5141a231d535c4fa2613db65922e0a732e65
+      cmf/gtap6_10x7/tariff_std.cmf: dc733d9e1245b1488001ac9dd4f8ad94a53e0311c41142da7535ece0f1bd2c21
+      cmf/gtap6_10x7/tariff_unemp.cmf: 23aea8939ed65ca4d711df140dc07dea1ba058cdec15ecd23341054660764824
+      cmf/gtap6_3x3/endow_std.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
+      cmf/gtap6_3x3/endow_unemp.cmf: 38e274bd270c68e83603946c7cf7402bcb8fe82ac27e6fe65308e66e999c99a7
+      cmf/gtap6_3x3/exptax_std.cmf: e79b9b465d8d1f0a87807ba8c274d5ff7f2442246603ecb57f5702e785aa0725
+      cmf/gtap6_3x3/exptax_unemp.cmf: 8948972e6b4c25fea1c17cc376ef347a6c93b7555f96887080cb1b7f55f24ff0
+      cmf/gtap6_3x3/numeraire_std.cmf: fc38c707248bb70107affe53a5f58e2449e1603ca7a48afff9114598d017b035
+      cmf/gtap6_3x3/numeraire_unemp.cmf: c019e4bfdb2c417fd3557d237262aa5aaa11d4181431a5ffe66ef9c038eb4f43
+      cmf/gtap6_3x3/prod_std.cmf: cd6cc40c7e0511d75e6f73f50f88b219b2a28b08dfa07517e134d5a4a989cd2b
+      cmf/gtap6_3x3/prod_unemp.cmf: e7b40922e264babc5254d8d4a45dc29235072d152a0f172127399754f367cfee
+      cmf/gtap6_3x3/tariff_std.cmf: 10d97da4937328a09f1739e08c6f49191b73c9811820d5c751af2cd6e9d08266
+      cmf/gtap6_3x3/tariff_unemp.cmf: 9de34645a328c127a25870d0e442c3bd286d14a4db554bc180084e27b5fe250d
+      tools/corrsens_job.py: 629cd46d64f6fd7f8d68f060e15feafd391ad333956f9570eb4b5ca961a42130
+      tools/make_cmf.py: 2ed1c3e8d668ce1463edc2909f72879bb28065334d6b7d838ae5649e7e784185
+      tools/regenerate.py: f39182604f4f445b7871863c40621d9de7785c28a891564f885caac37a6da913
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+solver:
+  name: gtap
+command: /Users/marmol/orca/workspaces/equilibria/mar356/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap6_rungtap/tools/corrsens_job.py
+  --dataset gtap6_3x3 --experiment tariff_std --host Administrator@192.168.88.59 --rungtap
+  'C:\rungtap375' --out /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap6/gtap6_3x3/gemsim_tariff_std
+equilibria_commit: d032dc4c
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: 71878d9e684f64b6767ac69e98104787e9aeae25fab70a31aba9ee2fc4eee9a9
+  run.cmf: 10d97da4937328a09f1739e08c6f49191b73c9811820d5c751af2cd6e9d08266
+  sl4dump.har: 1fdfcb245ea09f4e2828e8724467d78bf2a333f236333151cbeb1f60cfe489fb
+  sltoht_console.txt: 2b48f31b176f023ca47ef977943f360104544204d27c58314ef64081c0f0f2f9
+  solution.sl4: eb76c9b03c558900238c7cd3e9660638e2639eb8a822df01275cf7f27dd41378
+  updated.har: 3eacd54f893785995ced31b5aab7d7d2059f4407e89294f6ecf7053d1b239510
+  vm.txt: 2645d059f4ce90b65e7697ed76928e0c41a3b949afaa0b9064e56ab4a401e969
+run:
+  date: '2026-12-19T18:12:29-06:00'
+  duration_s: 7.727
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: Solved on a Windows VM over ssh by RunGTAP 3.75's CORRSENS\gtap.exe (GTAP 6.2
+  plus a sensitivity add-on, switched off; the base has ESBM = 2*ESBD, no GEMPACK
+  licence), not GEMSIM; the machine block is the Mac that ran write_source; vm.txt
+  names the VM and the sha256 of the program and of sltohta.exe.

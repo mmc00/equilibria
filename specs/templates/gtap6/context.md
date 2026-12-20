@@ -9,8 +9,9 @@ Vocabulary lives in `docs/glossary.md`, not here.
 - `src/equilibria/templates/gtap6/steps.py`: the Divisia carry
   between step periods; an off-by-one step silently moves every nominal number.
 - `src/equilibria/templates/gtap6/parity.py`: the tolerance (`TOL_POINTS`,
-  `TOL_VALUES`) and its VIWS exception (`value_identity_cells`), with its
-  evidence; never loosen one for a run. `cmf.py`: `REFERENCE_STEPS`, the
+  `TOL_VALUES`), its VIWS exception (`value_identity_cells`) and its cell
+  exceptions (`CELL_EXCEPTIONS`: qfd(Textiles,Crops,JPN) of gtap6_10x7
+  tariff_unemp, a Gragg 2-4-6 accuracy case), with their evidence; never loosen one for a run. `cmf.py`: `REFERENCE_STEPS`, the
   20x41 tariff runs compared against GEMSIM's 20-40-60 runs.
 
 ## Commands

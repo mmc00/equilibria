@@ -90,25 +90,75 @@ def test_header_bundle_fbep_is_a_positive_subsidy(
     assert min(values) > 0
 
 
-# IND agriculture is subsidised with no factor tax (FTRV = 0): without an explicit
+# A cell subsidised with no factor tax (FBEP != 0, FTRV = 0): without an explicit
 # FTRV = 0 there, getData's ftrv = evfp - evfb (which already holds FBEP) stays and
-# the subsidy counts twice. 15x10's gtap bundle takes FBEP/FTRV from its own v7 GDX.
-FTRV_ZERO_IND = re.compile(
-    r"""^\s*FTRV\(['"]Land['"],['"](a_)?Rice['"],['"]IND['"]\) = 0 ;""", re.MULTILINE
-)
+# the subsidy counts twice. 15x10 (GTAP 11) has such cells (IND agriculture); its
+# gtap bundle takes FBEP/FTRV from its own v7 GDX. No GTAP 10A dataset has one
+# (gtap7_3x3, 3x4, 5x5, 10x7: 0 cells), so the planted test below makes one.
+def _ftrv_zero(endw: str, act: str, reg: str) -> re.Pattern[str]:
+    """``FTRV(endw, act, reg) = 0 ;`` with or without the activity prefix a_."""
+    q = """['"]"""
+    return re.compile(
+        rf"^\s*FTRV\({q}{re.escape(endw)}{q},{q}(a_)?{re.escape(act)}{q},"
+        rf"{q}{re.escape(reg)}{q}\) = 0 ;",
+        re.MULTILINE,
+    )
 
 
-@pytest.mark.parametrize(
-    ("mode", "dataset"),
-    [("gtap", "gtap7_10x7"), ("altertax", "gtap7_10x7"), ("gtap", "gtap7_15x10")],
-)
 @pytest.mark.gams  # the builders inline data through the gams binary; CI has none
-def test_header_bundle_zeroes_ftrv_where_only_subsidised(
-    mode: str, dataset: str, tmp_path: Path
-) -> None:
-    text = _bundle(mode, tmp_path, "--fbep", "header", dataset=dataset)
+def test_header_bundle_zeroes_ftrv_where_only_subsidised(tmp_path: Path) -> None:
+    text = _bundle("gtap", tmp_path, "--fbep", "header", dataset="gtap7_15x10")
     # after getData's ftrv = evfp - evfb, or that line overwrites the zero
-    assert FTRV_ZERO_IND.search(text[text.index(FTRV_LINE) :]) is not None
+    assert _ftrv_zero("Land", "Rice", "IND").search(text[text.index(FTRV_LINE) :])
+
+
+def _planted_root(tmp_path: Path) -> tuple[Path, tuple[str, ...], tuple[str, ...]]:
+    """A data root with the GAMS model (linked) and a copy of gtap7_3x3 in which one
+    subsidised cell has its factor tax set to 0; returns the root, that cell, and a
+    subsidised cell that keeps its tax (the control)."""
+    import dataclasses
+    import shutil
+
+    import numpy as np
+
+    from equilibria.babel.har.reader import read_har
+    from equilibria.babel.har.writer import write_har
+    from equilibria.sources import GAMS_MODEL_DIR
+
+    root = tmp_path / "data"
+    (root / "gtap7").mkdir(parents=True)
+    (root / "gtap7" / "gams").symlink_to(GAMS_MODEL_DIR, target_is_directory=True)
+    ds = root / "gtap7" / DS
+    shutil.copytree(RESULTS, ds, ignore=lambda d, names: [
+        n for n in names if (Path(d) / n).is_dir()
+    ])  # fmt: skip
+    base = read_har(ds / "basedata.har")
+    fbep, ftrv = base["FBEP"], base["FTRV"]
+    sub = np.argwhere((np.asarray(fbep.array) != 0) & (np.asarray(ftrv.array) != 0))
+    assert len(sub) >= 2, "gtap7_3x3 has two subsidised cells with a factor tax"
+    names = [[str(e).strip() for e in s] for s in ftrv.set_elements]
+
+    def cell(ijk: np.ndarray) -> tuple[str, ...]:
+        return tuple(names[n][int(x)] for n, x in enumerate(ijk))
+
+    arr = np.array(ftrv.array, copy=True)
+    arr[tuple(sub[0])] = 0.0
+    base["FTRV"] = dataclasses.replace(ftrv, array=arr)
+    write_har(ds / "basedata.har", base)
+    return root, cell(sub[0]), cell(sub[1])
+
+
+@pytest.mark.gams  # the builders inline data through the gams binary; CI has none
+@pytest.mark.parametrize("mode", ["gtap", "altertax"])
+def test_header_bundle_zeroes_ftrv_of_a_planted_cell(
+    mode: str, tmp_path: Path, monkeypatch: Any
+) -> None:
+    root, zeroed, taxed = _planted_root(tmp_path)
+    monkeypatch.setenv("EQUILIBRIA_DATA_DIR", str(root))
+    text = _bundle(mode, tmp_path / "b", "--fbep", "header")
+    after = text[text.index(FTRV_LINE) :]
+    assert _ftrv_zero(*zeroed).search(after), zeroed
+    assert not _ftrv_zero(*taxed).search(after), taxed
 
 
 @pytest.mark.gams  # the builders inline data through the gams binary; CI has none
