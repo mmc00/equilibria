@@ -5,12 +5,12 @@
  "converged": true,
  "nit": 2,
  "nfact": 1,
- "residual": 3.268496584496461e-13,
+ "residual": 3.232969447708456e-13,
  "method": "newton_tr",
  "linsolve": "mumps",
  "trace_f_inf": [
   2.9688035088071274e-06,
-  3.268496584496461e-13
+  3.232969447708456e-13
  ],
  "trace_f_scaled_inf": [
   1.3294931686548612e-06,
@@ -37,7 +37,7 @@
  "null_pivots": [
   0
  ],
- "wall_s": 0.014504041988402605,
+ "wall_s": 0.019219292094931006,
  "closure": {
   "ifsub": 1,
   "savf": "capFlex",
