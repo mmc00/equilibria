@@ -284,12 +284,21 @@ def collapse_pft(ctx: StepContext) -> None:
     for k in xf_lvl:
         by_rf.setdefault(k[:2], []).append(k)
 
-    pfteq_off, pfeq_off = [], []
+    pfteq_off, pfeq_off, xft_off = [], [], []
     fix_xft: dict[tuple, float | None] = {}
     fix_pft: dict[tuple, float | None] = {}
     fix_xf: dict[tuple, float | None] = {}
+    mobile = set(getattr(_staged(m).params.sets, "mf", ()) or ())
+    xft_on = m.active_rows("eq_xft", period) if m.has_row("eq_xft") else frozenset()
     for rf in m.var_cells("pft", period):
         if rf in real:
+            if rf[1] not in mobile:
+                # sluggish: GAMS pairs its free row pfteq with pft (the CET price
+                # index) and has no quantity sum (model.gms:1112 sums only for
+                # omegaf = inf); the CET aggregate, not the sum, is what stays fixed
+                if rf in xft_on:
+                    xft_off.append(rf)
+                continue
             if rf in pfteq_on:
                 pfteq_off.append(rf)
             continue
@@ -306,6 +315,8 @@ def collapse_pft(ctx: StepContext) -> None:
                 pfeq_off.append(k)
     if pfteq_off:
         m.set_rows_active("eq_pfteq", period, pfteq_off, False)
+    if xft_off:
+        m.set_rows_active("eq_xft", period, xft_off, False)
     if fix_xft:
         m.fix_cells("xft", period, fix_xft)
     m.fix_cells("pft", period, fix_pft)
@@ -313,7 +324,14 @@ def collapse_pft(ctx: StepContext) -> None:
         m.fix_cells("xf", period, fix_xf)
     if pfeq_off:
         m.set_rows_active("eq_pfeq", period, pfeq_off, False)
-    n = len(pfteq_off) + len(fix_xft) + len(fix_pft) + len(fix_xf) + len(pfeq_off)
+    n = (
+        len(pfteq_off)
+        + len(xft_off)
+        + len(fix_xft)
+        + len(fix_pft)
+        + len(fix_xf)
+        + len(pfeq_off)
+    )
     if n:
         _log.info(
             "%s period: collapsed pft/eq_pfteq for %d (r,f) pairs "
