@@ -58,9 +58,9 @@ def test_10x7() -> None:
     assert d.reg == ("USA", "EU_28", "CHN", "JPN", "IND", "SSA", "ROW")
     assert len(d.trad) == 10 and d.marg == ("Svces",)
     assert d.vdfm.shape == (10, 11, 7)
-    assert d.vdfm[0, 0, 0] == pytest.approx(1903.8391, rel=1e-7)
+    assert d.vdfm[0, 0, 0] == pytest.approx(292.28851, rel=1e-7)
     assert int((d.vfm == 0).sum()) == 133
-    assert int((d.vtwr == 0).sum()) == 88
+    assert int((d.vtwr == 0).sum()) == 86
     assert d.incpar[0, 0] == pytest.approx(1e-6)
 
 
@@ -72,7 +72,7 @@ def test_datasets() -> None:
     ("dataset", "broken", "worst", "cell"),
     [
         ("gtap6_3x3", 0, 8.39e-8, ("Food", "ROW", "EU_28")),
-        ("gtap6_10x7", 0, -2.98e-6, ("Livestock", "JPN", "EU_28")),
+        ("gtap6_10x7", 0, -1.94e-6, ("Livestock", "USA", "SSA")),
         ("gtap6_20x41", 61, -9.41e-5, ("Fishing", "AUS", "EU_28")),
     ],
 )

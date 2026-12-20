@@ -301,6 +301,8 @@ save environment file standard;
 !   shocks
 !   ------
 
+exogenous delunitysens;
+endogenous COV_ESUBD2 COV_AOALL2 COVERR_A;
 shock tms("FoodProc","EU_28","JPN") = -10;
 
 

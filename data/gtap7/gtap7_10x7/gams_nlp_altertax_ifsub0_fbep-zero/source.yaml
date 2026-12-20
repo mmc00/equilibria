@@ -50,29 +50,28 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: f08ebf23befbbc1003f143afcd714b9cb92f880cee334288b2b6984a5844e4e3
   data:
     path: gtap7/gtap7_10x7
     sha256:
-      basedata.har: 628bc67fdbcfdbbc7c6ecf0f1f51549f593ab72bc6f8f611266a894172248945
-      baserate.har: b186cd0eccf588b8deaacd98135682e69a6c467d722a0325e97f50cc8c3f8305
-      default.prm: f9e2934f534ad994f45b0e06c2d5226290a76b93f23a314610ffcef42911e72a
-      sets.har: edc8c0f477aa7db3d1ad99b54674d06d927fadb7000b4bd2aab9fda567611ecc
-      v7_consolidated.gdx: 23d4ee7e4531a057623e5f942dc7699bfc0e3dd604d22ebbe0c5ed6702466e45
+      basedata.har: b8ed46b07376aff46da2ae66c6348318fe136456d0aa90beaee9cccaa026d101
+      baserate.har: 87900d4769626f3187f9bdd9478de2dce86a3f47c9603edc58d0afde262ac97a
+      default.prm: 4e2ffc337bb1270f64d04bef2e84d6acd9b7d1ae48c90101627bb5ad5b935001
+      sets.har: 6367e300f074b853d3860b3a91bf545bd91aa23ef0820561861a218dcf2511c5
+      v7_consolidated.gdx: d4b034ddde2e14b4cbed7128ee56071563b7389463ca324cc6654069f1c22e22
 solver:
   name: IPOPT
-command: /Users/marmol/proyectos/equilibria-phase2b/.venv/bin/python /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_10x7 --mode altertax --form nlp --ifsub 0 --out /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gtap7_10x7/gams_nlp_altertax_ifsub0_fbep-zero
+command: /Users/marmol/orca/workspaces/equilibria/mar356/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_10x7 --mode altertax --form nlp --ifsub 0 --out /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gtap7_10x7/gams_nlp_altertax_ifsub0_fbep-zero
   --fbep zero --where local
-equilibria_commit: 7c3c9fa3
+equilibria_commit: 4c95f39f
 exit:
   code: 0
 outputs:
-  model.gms: e1df0cd79be636a46390a20c0d3cd6c5ec0b7b1aee6bda58aab1c26a54a49e5e
-  out.gdx: 43633ba2910b1cc9fb28d8d6d0df67f62c1d93aba762e0a1bdeabb22331c29a4
+  model.gms: 59180c98293c8be412c5459f8e3dbe16a75d49c140cecce4bd2a64fd9e3093c3
+  out.gdx: 52eb4f0075001ca7cf128dc2f6ed24ffe49362139d1223a1850f2ef51cba4076
 run:
-  date: '2026-11-02T19:35:13-06:00'
-  duration_s: 8.198
+  date: '2026-12-19T17:11:28-06:00'
+  duration_s: 11.194
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro

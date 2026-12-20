@@ -8,7 +8,8 @@ GTAP 10A datasets, with two differences:
 - right before the shock, ``CORRSENS_LINES`` (equilibria.templates.gtap6.cmf), which
   switch off the sensitivity add-on of RunGTAP's GTAP 6.2 program (CORRSENS\\gtap.exe);
 - the cells (``CELLS``) are chosen on the GTAP 10A data: the export-tax cell of
-  gtap6_3x3 is Mnfcs from ROW to EU_28, the only 3x3 cell with an export tax above 2 %.
+  gtap6_3x3 is Mnfcs from ROW to EU_28, the only 3x3 cell with an export tax above 2 %;
+  that of gtap6_10x7 is Manuf from IND to CHN, the largest 10x7 export tax (5.8 %).
 
 data/gtap6_shocks keeps the GTAP 11 datasets' files untouched: every record made with
 them hashes that folder whole.
@@ -43,6 +44,11 @@ CELLS = {
         "tariff": ("Food", "EU_28", "ROW"),  # tms(i, source, destination): 12.1 %
         "prod": ("Mnfcs", "USA"),
         "exptax": ("Mnfcs", "ROW", "EU_28"),  # txs(i, source, destination): 5.3 %
+    },
+    "gtap6_10x7": {
+        "tariff": ("FoodProc", "EU_28", "JPN"),  # tms(i, source, destination): 21.7 %
+        "prod": ("Manuf", "USA"),
+        "exptax": ("Manuf", "IND", "CHN"),  # txs(i, source, destination): 5.8 %
     },
 }
 DATASETS = tuple(CELLS)

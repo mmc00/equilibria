@@ -171,4 +171,4 @@ def test_regenerate_records_as_the_parity_test_reads() -> None:
     )
     assert job_cmd[1].endswith("gtap6_rungtap/tools/corrsens_job.py")
     assert job_cmd[job_cmd.index("--out") + 1] == arg("--folder")
-    assert len(reg.jobs()) == 10
+    assert len(reg.jobs()) == 10 * len(gen.DATASETS)  # 5 shocks x 2 closures each

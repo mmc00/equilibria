@@ -356,11 +356,24 @@ def test_cd_share_sums_are_one(dataset, nest):
     assert not bad, (len(bad), len(by), bad[:5])
 
 
+# rows whose seed does not reproduce the raw shares (float32 rounding of tiny flows):
+# measured 1 on nus333, 2 on gtap7_10x7 (eq_xda/eq_xma[JPN,Rice,inv], 1.75e-8)
+MAX_PREMISE_SKIPS = 4
+
+
 @pytest.mark.parametrize("dataset", ALTAX_DATASETS)
 def test_cd_armington_rows_use_normalised_shares(dataset):
     """Under exact CD eq_xda / eq_xma use alpha / S, S = alphad + alpham (EqPaa's weights),
     so value adds up. The seed is the data, which the raw shares reproduce: at the seed
-    the row residual xda - (ad/S)*xaa*(pa/pdp) is xda * (1 - 1/S)."""
+    the row residual xda - (ad/S)*xaa*(pa/pdp) is xda * (1 - 1/S).
+
+    That shortcut holds where the seed reproduces the raw shares: the raw-share
+    residual, xda - ad*xaa*(pa/pdp) = S * (F - xda*(1 - 1/S)), must be at most 1e-3 of
+    xda*(1 - 1/S). It fails only on tiny flows whose float32 data do not add up to
+    that precision (gtap7_10x7's JPN Rice inv, 1.75e-8: xda + xma - xaa is 1.5e-7
+    relative, as large as 1 - 1/S); those rows are skipped, at most
+    MAX_PREMISE_SKIPS per dataset. The 20 cells of largest |S - 1| among the rest are
+    checked."""
     from equilibria.blocks.gtap import _derived_params as dp
 
     p, _, layout, system = _altax_system(dataset)
@@ -369,18 +382,30 @@ def test_cd_armington_rows_use_normalised_shares(dataset):
     rows = {n: k for k, n in enumerate(system.row_names)}
     cols = {n: k for k, n in enumerate(layout.col_names)}
     x0 = np.asarray(layout.free_values, float)
-    checked = 0
-    live = {k: v for k, v in arm.items() if sum(v) > 0.0}
-    for key, (ad, am) in sorted(live.items(), key=lambda kv: -abs(sum(kv[1]) - 1.0))[
-        :20
-    ]:
-        tot = ad + am
+
+    def checks(key, tot):
+        """(row, residual, shortcut, premise holds) of the cell's live rows."""
+        out = []
         for fam, var in (("eq_xda", "xda"), ("eq_xma", "xma")):
             row, col = f"{fam}[{','.join(key)}]", f"{var}[{','.join(key)}]"
             if row not in rows or col not in cols or x0[cols[col]] <= 0.0:
                 continue
             want = x0[cols[col]] * (1.0 - 1.0 / tot)
-            assert f0[rows[row]] == pytest.approx(want, rel=1e-6, abs=1e-15), (row, tot)
+            raw = tot * (f0[rows[row]] - want)
+            out.append((row, f0[rows[row]], want, abs(raw) <= 1e-3 * abs(want)))
+        return out
+
+    live = {k: (v, checks(k, sum(v))) for k, v in arm.items() if sum(v) > 0.0}
+    skipped = [c[0] for _, cs in live.values() for c in cs if not c[3]]
+    assert len(skipped) <= MAX_PREMISE_SKIPS, skipped
+    kept = sorted(
+        ((k, v, cs) for k, (v, cs) in live.items() if cs and all(c[3] for c in cs)),
+        key=lambda t: -abs(sum(t[1]) - 1.0),
+    )
+    checked = 0
+    for _, (ad, am), cs in kept[:20]:
+        for row, got, want, _ in cs:
+            assert got == pytest.approx(want, rel=1e-6, abs=1e-15), (row, ad + am)
             checked += 1
     assert checked > 0
 

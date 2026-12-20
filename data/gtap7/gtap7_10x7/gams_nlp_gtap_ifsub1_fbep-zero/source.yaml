@@ -50,15 +50,14 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: f08ebf23befbbc1003f143afcd714b9cb92f880cee334288b2b6984a5844e4e3
   data:
     path: gtap7/gtap7_10x7
     sha256:
-      basedata.har: 628bc67fdbcfdbbc7c6ecf0f1f51549f593ab72bc6f8f611266a894172248945
-      baserate.har: b186cd0eccf588b8deaacd98135682e69a6c467d722a0325e97f50cc8c3f8305
-      default.prm: f9e2934f534ad994f45b0e06c2d5226290a76b93f23a314610ffcef42911e72a
-      sets.har: edc8c0f477aa7db3d1ad99b54674d06d927fadb7000b4bd2aab9fda567611ecc
-      v7_consolidated.gdx: 23d4ee7e4531a057623e5f942dc7699bfc0e3dd604d22ebbe0c5ed6702466e45
+      basedata.har: b8ed46b07376aff46da2ae66c6348318fe136456d0aa90beaee9cccaa026d101
+      baserate.har: 87900d4769626f3187f9bdd9478de2dce86a3f47c9603edc58d0afde262ac97a
+      default.prm: 4e2ffc337bb1270f64d04bef2e84d6acd9b7d1ae48c90101627bb5ad5b935001
+      sets.har: 6367e300f074b853d3860b3a91bf545bd91aa23ef0820561861a218dcf2511c5
+      v7_consolidated.gdx: d4b034ddde2e14b4cbed7128ee56071563b7389463ca324cc6654069f1c22e22
 solver:
   name: IPOPT
   options:
@@ -74,19 +73,19 @@ solver:
     restart_limit: '5'
     lemke_start: automatic
     time_limit: '3600'
-command: /Users/marmol/proyectos/equilibria-phase2b/.venv/bin/python /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_10x7 --mode gtap --form nlp --ifsub 1 --out /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gtap7_10x7/gams_nlp_gtap_ifsub1_fbep-zero
+command: /Users/marmol/orca/workspaces/equilibria/mar356/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_10x7 --mode gtap --form nlp --ifsub 1 --out /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gtap7_10x7/gams_nlp_gtap_ifsub1_fbep-zero
   --fbep zero --where local
-equilibria_commit: 7c3c9fa3
+equilibria_commit: 4c95f39f
 exit:
   code: 0
 outputs:
-  model.gms: d8473933ee78c83a24e67d330cf6cc95941458856a10d46828d30c098cfa2096
-  out.gdx: db3cbdc6bbd53c3e3f23f4eb0917e355cb73ff728ec2d7823d5b65fa253c7e41
+  model.gms: f285568aa4410c45d65327534bd2c7c3d83d8f7acbb91c8c73c0f3cef7fc2802
+  out.gdx: 7d69ab34e4fe54765e8a059ef9730e4c9383c6ec0f84c50d6048f3b93a9c689f
   path.opt: 47ab97f3f1331ab6505c79903e7febdc2beb5a253083cbfb8175b746b3f33aaf
 run:
-  date: '2026-11-02T19:36:10-06:00'
-  duration_s: 5.458
+  date: '2026-12-19T17:12:23-06:00'
+  duration_s: 6.519
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro

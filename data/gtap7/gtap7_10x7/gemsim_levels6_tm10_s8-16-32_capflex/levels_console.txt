@@ -1,0 +1,413 @@
+  
+  (Processing command line options.)
+  
+  
+  (Opening Stored-input file 'lev.sti')
+ (Opened, as text, existing file
+   '<work>\lev.sti'.)
+ Taking inputs from a Stored-input file
+  
+  
+ <SLTOHT   Version 5.52  January 2011>
+   This program accesses some of the routines in the GEMPACK software release
+ <GEMPACK  Release 10.0-002 April 2010>
+  
+  
+     << COPYRIGHT 1985-2006: CoPS/Impact and KPSOFT >>
+  
+  Current directory is: <work>
+  
+  
+  Full path name of running EXE is: C:\rungtap375\sltohta.exe
+  Fortran compiler = IF32   version 11.10, build date 20100203
+  Op system is: [2:6:2:9200]
+  Operating system is a succesor to Windows Vista
+  
+  
+  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  
+  
+                    SLTOHT OPTIONS
+               ( --> indicates those in effect )
+  
+       BAT Run in batch          --> STI Take inputs from a Stored-input file
+       BPR Brief prompts             SIF Store inputs on a file
+       LOG Output to log file        ASI Add to incomplete Stored-input file
+                                     DES Write description file
+       LV  Which levels results      VAI Variable arguments ignored (har output)
+       SHL Show levels results       SIR Solutions in rows (text output)
+                                     SIC Solutions in columns (text output)
+       SSS Short SS output           SS  Spreadsheet (Sols in cols - text)
+       SHK Shock CMF output          SSE Spreadsheet with element labels
+       SES Short SSE output          NEL No element labels for SIR,SIC,SS,SSS
+                                     SEP Show solutions separately
+                                     HSS HA and SSS output in one run
+                                     PCL %-change for change var in lev results
+  
+  Select an option   :  <opt>      Deselect an option      : -<opt>
+  Help for an option : ?<opt>      Help on all options     : ??
+  Redisplay options  : /           Finish option selection : Carriage return
+  
+ Your selection >
+  
+  
+ SHL
+  (Showing levels results, if available)
+  
+ Your selection >
+  
+  
+ SIC
+  (Solutions will be output in columns - text)
+  
+ Your selection >
+  
+  
+  
+  
+  SOLUTION FILE TO CONVERT
+  ------------------------
+  
+  Input the full name (excluding suffix) of this file.
+   (The suffix '.sl4' will be appended automatically to your input.)
+  
+  
+ tm10_s8-16-32_capflex
+ (Opened, as binary, existing file
+   '<work>\tm10_s8-16-32_capflex.sl4'.)
+  
+  !  This file was created at 17:06:48 on 19-DEC-2026 by the program
+  !    <gtapv7.for 09-SEP-2020> [gtapv7.tab]
+  !  which accesses some of the routines in the GEMPACK software release
+  !    <GEMPACK Release 12.1.003   January 2020>
+  !  [The program which created this file was compiled with GF64.]
+  
+  
+  THE UNDERLYING MODEL IS ' '.
+   VERSION NUMBER IS 1
+    IDENTIFIER IS ' '
+  
+  What follows is a verbal description of the old experiment.
+  
+  
+ gtap7_10x7 uniform 10pct shock to import tariff power (tm), standard GTAP
+ closure, capflex (RORDELTA=1)
+ [Solution method is gragg. Steps = 8,16,32.]
+ [CMF file: tm10_s8-16-32_capflex.cmf]
+  
+  
+  
+  The value of U used in MA28A was 0.10000000.
+  
+  
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   Contents of Solution File :
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  
+  Only cumulative solutions (i.e. TOTALS and SUBTOTALS) are available.
+  
+  
+  There are also Levels results on this Solution file.
+   (252 character strings, each of length 1 read. Header 'LVOK')
+  
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  Which solutions from this Solution file do you want :
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  The levels results together with the Cumulative totals  . . .[C] (the default)
+  EXIT program now  . . . . . . . . . . . . . . . . . . . . . .[e]
+  
+  
+  
+ c
+  
+  Only cumulative solutions (i.e. TOTALS and SUBTOTALS) are available
+    in this SOLUTION file.
+  
+  
+  All cumulatively-retained endogenous variables kept.
+   (Real matrix with 23920 rows and 1 columns read. Header 'CUMS')
+   (Real matrix with 23920 rows and 1 columns read. Header 'CUMS')
+   (Real matrix with 4256 rows and 1 columns read. Header 'LEVB')
+   (Real matrix with 4256 rows and 1 columns read. Header 'LEVA')
+  
+  Output file to contain solutions
+  --------------------------------
+  
+  Input the full name (INCLUDING suffix) of this file.
+    Enter a CARRIAGE-RETURN to use the name    'tm10_s8-16-32_capflex.sic'.
+  
+  
+ tm10_s8-16-32_capflex_levels.txt
+ (Opened new print file
+  
+  '<work>\tm10_s8-16-32_capflex_levels.t
+ xt'.)
+ (Writing ONLY CUMULATIVE TOTALS solution to file
+  
+  '<work>\tm10_s8-16-32_capflex_levels.t
+ xt'.)
+  
+  ---------------------------------------------------
+     Variable      !     Array  Size      ! Undefined
+       Name        !                      !  values
+  ---------------------------------------------------
+   pds             !  70x4                !      0
+   qfd             !  700x4               !      0
+   pms             !  70x4                !      0
+   qfm             !  700x4               !      0
+   pfd             !  700x4               !   2100
+   pfm             !  700x4               !   2100
+   pes             !  350x4               !   1050
+   qes             !  350x4               !      0
+   peb             !  350x4               !   1050
+   qfe             !  350x4               !      0
+   pfe             !  350x4               !   1050
+   ps              !  700x4               !   2100
+   qca             !  700x4               !   2100
+   pca             !  700x4               !   2100
+   qgd             !  70x4                !      0
+   qgm             !  70x4                !      0
+   pgd             !  70x4                !    210
+   pgm             !  70x4                !    210
+   qpd             !  70x4                !      0
+   qpm             !  70x4                !      0
+   ppd             !  70x4                !    210
+   ppm             !  70x4                !    210
+   qid             !  70x4                !      0
+   qim             !  70x4                !      0
+   pid             !  70x4                !    210
+   pim             !  70x4                !    210
+   psave           !  7x4                 !     21
+   qsave           !  7x4                 !     21
+   pinv            !  7x4                 !     21
+   kb              !  7x4                 !     21
+   qxs             !  490x4               !      0
+   pfob            !  490x4               !   1470
+   pcif            !  490x4               !   1470
+   pmds            !  490x4               !   1470
+   qst             !  7x4                 !      0
+   y               !  7x4                 !     21
+   pop             !  7x4                 !     21
+   pgov            !  7x4                 !     21
+   yg              !  7x4                 !     21
+   ug              !  7x4                 !     21
+   ppriv           !  7x4                 !     21
+   yp              !  7x4                 !     21
+   uepriv          !  7x4                 !     21
+   up              !  7x4                 !     21
+   to              !  700x4               !   2100
+   tinc            !  350x4               !   1050
+   endwslack       !  35x4                !    105
+   qms             !  70x4                !      0
+   globalcgds      !  1x4                 !      3
+   pcgdswld        !  1x4                 !      3
+   po              !  70x4                !    210
+   qo              !  70x4                !      0
+   ao              !  70x4                !    210
+   pint            !  70x4                !    210
+   qint            !  70x4                !    210
+   aint            !  70x4                !    210
+   pva             !  70x4                !    210
+   qva             !  70x4                !    210
+   ava             !  70x4                !    210
+   pfa             !  700x4               !   2100
+   qfa             !  700x4               !   2100
+   afa             !  700x4               !   2100
+   afe             !  350x4               !   1050
+   profitslack     !  70x4                !    210
+   aosec           !  10x4                !     30
+   aoreg           !  7x4                 !     21
+   aoall           !  70x4                !    210
+   afcom           !  10x4                !     30
+   afsec           !  10x4                !     30
+   afreg           !  7x4                 !     21
+   afall           !  700x4               !   2100
+   avasec          !  10x4                !     30
+   avareg          !  7x4                 !     21
+   afecom          !  5x4                 !     15
+   afesec          !  10x4                !     30
+   afereg          !  7x4                 !     21
+   afeall          !  350x4               !   1050
+   aintsec         !  10x4                !     30
+   aintreg         !  7x4                 !     21
+   aintall         !  70x4                !    210
+   pb              !  70x4                !    210
+   qc              !  70x4                !      0
+   fincome         !  7x4                 !     21
+   incomeslack     !  7x4                 !     21
+   del_indtaxr     !  7x4                 !     21
+   uelas           !  7x4                 !     21
+   dpsave          !  7x4                 !     21
+   dpgov           !  7x4                 !     21
+   dppriv          !  7x4                 !     21
+   dpav            !  7x4                 !     21
+   p               !  7x4                 !     21
+   au              !  7x4                 !     21
+   dpsum           !  7x4                 !     21
+   u               !  7x4                 !     21
+   ppa             !  70x4                !    210
+   qpa             !  70x4                !    210
+   pga             !  70x4                !    210
+   qga             !  70x4                !    210
+   pia             !  70x4                !    210
+   qia             !  70x4                !    210
+   qinv            !  7x4                 !     21
+   ams             !  490x4               !   1470
+   ptrans          !  490x4               !   1470
+   qtmfsd          !  490x4               !   1470
+   pt              !  1x4                 !      3
+   qtm             !  1x4                 !      3
+   atmfsd          !  490x4               !   1470
+   atm             !  10x4                !     30
+   atf             !  10x4                !     30
+   ats             !  7x4                 !     21
+   atd             !  7x4                 !     21
+   tx              !  70x4                !    210
+   txs             !  490x4               !   1470
+   tm              !  70x4                !    210
+   tms             !  490x4               !   1470
+   pr              !  70x4                !      0
+   qds             !  70x4                !      0
+   tradslack       !  70x4                !    210
+   tpd             !  70x4                !      0
+   tpm             !  70x4                !    210
+   tpreg           !  7x4                 !     21
+   pe              !  28x4                !     84
+   qe              !  28x4                !     84
+   qesf            !  70x4                !    210
+   ke              !  7x4                 !     21
+   rore            !  7x4                 !     21
+   rorc            !  7x4                 !     21
+   rental          !  7x4                 !     21
+   rorg            !  1x4                 !      3
+   cgdslack        !  7x4                 !     21
+   expand          !  7x4                 !     21
+   psaveslack      !  7x4                 !     21
+   del_taxrout     !  7x4                 !     21
+   del_taxrfu      !  7x4                 !     21
+   del_taxriu      !  7x4                 !     21
+   del_taxrpc      !  7x4                 !     21
+   del_taxrgc      !  7x4                 !     21
+   del_taxric      !  7x4                 !     21
+   del_taxrexp     !  7x4                 !     21
+   del_taxrimp     !  7x4                 !     21
+   del_taxrinc     !  7x4                 !     21
+   del_ttaxr       !  7x4                 !     21
+   pfactor         !  7x4                 !      0
+   pfactwld        !  1x4                 !      0
+   walras_sup      !  1x4                 !      3
+   walras_dem      !  1x4                 !      3
+   walraslack      !  1x4                 !      3
+   vxwfob          !  70x4                !    210
+   vmwcif          !  70x4                !    210
+   vxwreg          !  7x4                 !     21
+   vmwreg          !  7x4                 !     21
+   pfactreal       !  350x4               !      0
+   pebfactreal     !  28x4                !      0
+   pefactreal      !  28x4                !      0
+   psw             !  7x4                 !      0
+   pdw             !  7x4                 !      0
+   tot             !  7x4                 !      0
+   vgdp            !  7x4                 !     21
+   pgdp            !  7x4                 !      0
+   qgdp            !  7x4                 !      0
+   compvalad       !  70x4                !    210
+   pxw             !  70x4                !      0
+   vxwcom          !  10x4                !     30
+   vxwwld          !  1x4                 !      3
+   vmwcom          !  10x4                !     30
+   valuew          !  10x4                !     30
+   valuewu         !  10x4                !     30
+   pxwreg          !  7x4                 !      0
+   pxwcom          !  10x4                !      0
+   pxwwld          !  1x4                 !      0
+   pmw             !  70x4                !    210
+   pmwreg          !  7x4                 !      0
+   pmwcom          !  10x4                !      0
+   pw              !  10x4                !     30
+   pwu             !  10x4                !      0
+   qxw             !  70x4                !      0
+   qxwreg          !  7x4                 !      0
+   qxwcom          !  10x4                !      0
+   qxwwld          !  1x4                 !      0
+   qmw             !  70x4                !    210
+   qmwreg          !  7x4                 !      0
+   qmwcom          !  10x4                !      0
+   qow             !  10x4                !     30
+   qowu            !  10x4                !      0
+   del_tbalc       !  70x4                !    210
+   del_tbal        !  7x4                 !     21
+   ywld            !  1x4                 !      3
+   del_tbalry      !  7x4                 !     21
+   pm_cr           !  70x4                !    210
+   c1_cr           !  70x4                !    210
+   c2_cr           !  70x4                !    210
+   c3_cr           !  70x4                !    210
+   c1_r            !  7x4                 !     21
+   c2_r            !  7x4                 !     21
+   c3_r            !  7x4                 !     21
+   tot2            !  7x4                 !     21
+   uelasev         !  7x4                 !     21
+   ueprivev        !  7x4                 !     21
+   ugev            !  7x4                 !     21
+   upev            !  7x4                 !     21
+   qsaveev         !  7x4                 !     21
+   yev             !  7x4                 !     21
+   ypev            !  7x4                 !     21
+   ygev            !  7x4                 !     21
+   qpev            !  70x4                !    210
+   ysaveev         !  7x4                 !     21
+   dpavev          !  7x4                 !     21
+   EV              !  7x4                 !     21
+   WEV             !  1x4                 !      3
+   EV_ALT          !  7x4                 !     21
+   WEV_ALT         !  1x4                 !      3
+   CNTdpar         !  7x4                 !     21
+   CNTpop          !  7x4                 !     21
+   CNTqor          !  7x4                 !     21
+   CNTqo           !  70x4                !    210
+   CNTqca          !  700x4               !   2100
+   CNTqe           !  35x4                !    105
+   CNTqea          !  350x4               !   1050
+   CNTqfer         !  7x4                 !     21
+   CNTqfeer        !  35x4                !    105
+   CNTqfe          !  350x4               !   1050
+   CNTqfr          !  14x4                !     42
+   CNTqfm          !  700x4               !   2100
+   CNTqfd          !  700x4               !   2100
+   CNTqpm          !  70x4                !    210
+   CNTqpd          !  70x4                !    210
+   CNTqpr          !  14x4                !     42
+   CNTqia          !  14x4                !     42
+   CNTqim          !  70x4                !    210
+   CNTqid          !  70x4                !    210
+   CNTqgr          !  14x4                !     42
+   CNTqgm          !  70x4                !    210
+   CNTqgd          !  70x4                !    210
+   CNTqxsr         !  7x4                 !     21
+   CNTqxs          !  490x4               !   1470
+   CNTqmsr         !  7x4                 !     21
+   CNTqms          !  490x4               !   1470
+   CNTalleffr      !  63x4                !    189
+   CNTalleffcr     !  70x4                !    210
+   CNTtotr         !  7x4                 !     21
+   CNTpinv         !  7x4                 !     21
+   CNTendwr        !  7x4                 !     21
+   CNTendw         !  35x4                !    105
+   CNTtechr        !  49x4                !    147
+   CNTtech_ao      !  70x4                !    210
+   CNTtech_afe     !  350x4               !   1050
+   CNTtech_ava     !  70x4                !    210
+   CNTtech_aint    !  70x4                !    210
+   CNTtech_af      !  700x4               !   2100
+   CNTtech_atmfsd  !  490x4               !   1470
+   CNTtech_ams     !  490x4               !   1470
+   CNTkb           !  7x4                 !     21
+ (New Text file is
+  
+  '<work>\tm10_s8-16-32_capflex_levels.t
+ xt'.)
+  
+  (The program has completed without error.)
+  Total elapsed time is:  1 seconds.
+  

@@ -300,7 +300,9 @@ save environment file standard;
 !   shocks
 !   ------
 
-shock txs("Manuf","USA","EU_28") = 2;
+exogenous delunitysens;
+endogenous COV_ESUBD2 COV_AOALL2 COVERR_A;
+shock txs("Manuf","IND","CHN") = 2;
 
 
 !   verbal description
@@ -309,7 +311,7 @@ shock txs("Manuf","USA","EU_28") = 2;
 model               = WASTE ;
 version             = 0     ;
 identifier          = TIME  ;
-verbal description  = Export subsidy power +2 percent (an export tax cut) on Manuf from USA to EU_28, standard closure of init.cmf;
+verbal description  = Export subsidy power +2 percent (an export tax cut) on Manuf from IND to CHN, standard closure of init.cmf;
 
 
 !   outputs

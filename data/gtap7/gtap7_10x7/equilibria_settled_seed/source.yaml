@@ -1,14 +1,13 @@
 kind: data
 model: gtap7
 dataset: gtap7_10x7_equilibria_settled_seed
-source: equilibria settled_seed of gtap7_10x7 (calibrate_base), recaptured at ef799fe7
-  after pefob base = cal.gms. Moved byte for byte from tests/fixtures at 4e91d12a;
-  tests/blocks/gtap/test_calibrate_no_double_solve.py passing on that commit is the
-  check
+source: equilibria settled_seed of gtap7_10x7 (FactorBlock.calibrate_base with the
+  closure and loader of tests/blocks/gtap/test_calibrate_no_double_solve.py, EQUILIBRIA_SEED_CACHE_DISABLE=1),
+  recaptured at afd3d2e6 on the GTAP 10A base; values written as %.12g, keys name|index
+  as before
 license: equilibria output (MIT, as the package)
 outputs:
-  settled_seed.json.gz: 1808cdd62e705126eea7130245aaa861b8a43bb2f9151132bb50c6b3b5b25f08
+  settled_seed.json.gz: 9981f2257c821774571899c9b21b8ab522182c9542731d4074ce8184945aea1a
 status: verified
-notes: 'Recaptured 2026-11-16 after p_rai starts at 1 where the activity does not make
-  the commodity (xFlag, cal.gms:293-294): same 20194 keys, 630 cells move, all p_rai
-  on those cells; the rest within 1e-9.'
+notes: 'Recaptured 2026-12-19 for the GTAP 10A swap (MAR-356): same 20194 keys as
+  the GTAP 11 seed, 12347 cells move past 1e-9 (new data); two captures identical.'

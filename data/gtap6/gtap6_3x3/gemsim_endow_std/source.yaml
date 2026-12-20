@@ -25,6 +25,16 @@ generated_from:
   tools:
     path: gtap6_rungtap
     sha256:
+      cmf/gtap6_10x7/endow_std.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
+      cmf/gtap6_10x7/endow_unemp.cmf: 38e274bd270c68e83603946c7cf7402bcb8fe82ac27e6fe65308e66e999c99a7
+      cmf/gtap6_10x7/exptax_std.cmf: ca7ba9c5fab6fa3db29fc1202cfcaa45544a66d8b068a28fbc7f27e94cbdf72d
+      cmf/gtap6_10x7/exptax_unemp.cmf: cf852dbc1bcc472882a0cc9cc456aacceca2c7d6705e41b0cb6cf76fc0edc57d
+      cmf/gtap6_10x7/numeraire_std.cmf: fc38c707248bb70107affe53a5f58e2449e1603ca7a48afff9114598d017b035
+      cmf/gtap6_10x7/numeraire_unemp.cmf: c019e4bfdb2c417fd3557d237262aa5aaa11d4181431a5ffe66ef9c038eb4f43
+      cmf/gtap6_10x7/prod_std.cmf: 4d20b5061e52424d03cc74d60ed1db77f78d7fe9d6687750516d745a0eba9235
+      cmf/gtap6_10x7/prod_unemp.cmf: 6f3408caac50d6f3ea8986ad402a5141a231d535c4fa2613db65922e0a732e65
+      cmf/gtap6_10x7/tariff_std.cmf: dc733d9e1245b1488001ac9dd4f8ad94a53e0311c41142da7535ece0f1bd2c21
+      cmf/gtap6_10x7/tariff_unemp.cmf: 23aea8939ed65ca4d711df140dc07dea1ba058cdec15ecd23341054660764824
       cmf/gtap6_3x3/endow_std.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
       cmf/gtap6_3x3/endow_unemp.cmf: 38e274bd270c68e83603946c7cf7402bcb8fe82ac27e6fe65308e66e999c99a7
       cmf/gtap6_3x3/exptax_std.cmf: e79b9b465d8d1f0a87807ba8c274d5ff7f2442246603ecb57f5702e785aa0725
@@ -36,7 +46,7 @@ generated_from:
       cmf/gtap6_3x3/tariff_std.cmf: 10d97da4937328a09f1739e08c6f49191b73c9811820d5c751af2cd6e9d08266
       cmf/gtap6_3x3/tariff_unemp.cmf: 9de34645a328c127a25870d0e442c3bd286d14a4db554bc180084e27b5fe250d
       tools/corrsens_job.py: 629cd46d64f6fd7f8d68f060e15feafd391ad333956f9570eb4b5ca961a42130
-      tools/make_cmf.py: eee3f6e946e4167a548a0a6fe2ba77ca7215ccc1d38611dba65aaaceb9954afa
+      tools/make_cmf.py: 2ed1c3e8d668ce1463edc2909f72879bb28065334d6b7d838ae5649e7e784185
       tools/regenerate.py: f39182604f4f445b7871863c40621d9de7785c28a891564f885caac37a6da913
 external:
   rungtap.zip:
@@ -45,23 +55,23 @@ external:
     release: 3.75-202205
 solver:
   name: gtap
-command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap6_rungtap/tools/corrsens_job.py
+command: /Users/marmol/orca/workspaces/equilibria/mar356/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap6_rungtap/tools/corrsens_job.py
   --dataset gtap6_3x3 --experiment endow_std --host Administrator@192.168.88.59 --rungtap
-  'C:\rungtap375' --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap6/gtap6_3x3/gemsim_endow_std
-equilibria_commit: dc30e91b
+  'C:\rungtap375' --out /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap6/gtap6_3x3/gemsim_endow_std
+equilibria_commit: d032dc4c
 exit:
   code: 0
 outputs:
-  gemsim_console.txt: c18cb2e1de05087c87c4440edfe81ce3e7f3f38610a524ec8af7cc13ac51e060
+  gemsim_console.txt: c92b3ab616e2087223cf87220380ef52cab96612297ad5c3597fce2d040d4be2
   run.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
-  sl4dump.har: 57d6602dfade369579c1d3d827c4ec0424151ce73bec1027f7fa8c42c3f0bfda
-  sltoht_console.txt: 319a74c67423144f4ca5c18cf76509a37bf877010359dd766d2bef8b14432bc7
-  solution.sl4: c1a3bd02078fcd85e63c3446c1561c347a0c2e340a7687c29f388262fdda41fa
-  updated.har: 260ea54d08839124f76c4510a3ad4fffe4c81064147b54896d2e7f83315891d0
+  sl4dump.har: 990faf9ea84406a6cfb19f0867d10d9ab9ea4e9e9f2e6669a636eb87e8b10182
+  sltoht_console.txt: cbd665864809ba1079ab1816847c26c5774329c6bc83c5f8fd2f425b2564fd96
+  solution.sl4: acaa5b953f7ddf9d4e8af45429f9fb8b18be9af47871a887994a620b3f9c4119
+  updated.har: aabd5f5036b204ca37680d7fb4a9dab2a83cedfbd810cc7d87eb9038017c6246
   vm.txt: 2645d059f4ce90b65e7697ed76928e0c41a3b949afaa0b9064e56ab4a401e969
 run:
-  date: '2026-12-17T08:26:40-06:00'
-  duration_s: 6.184
+  date: '2026-12-19T18:13:01-06:00'
+  duration_s: 7.623
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro

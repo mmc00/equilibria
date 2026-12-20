@@ -29,7 +29,7 @@ DATA = dataset_dir("gtap7_10x7")
 # Fisher rows now read those variables instead of the sums). The algebra is unchanged;
 # what this constant pins is that the two BUILD PATHS agree, which
 # test_new_path_byte_identical_to_current checks directly and independently of it.
-BASELINE_COUNT = 37638
+BASELINE_COUNT = 37656  # 37638 on the GTAP 11 base; GTAP 10A since MAR-356
 # Hash of the signature with float literals rounded to _SIG_FIGS (see
 # model_signature). The raw full-repr hash is NOT portable: the calibrated
 # coefficients come out of pow() with fractional exponents (alphad =
@@ -64,7 +64,11 @@ BASELINE_COUNT = 37638
 # rows; diffed row by row against main 9a7e9c09: 1400 move, all of them factor-side
 # shares or valuations: eq_xfeq 756, eq_pvaeq/eq_x/eq_po 210 each, and 14 Fisher
 # factor-price aggregates (eq_mq_factr_*/eq_mq_factw_*).
-BASELINE_HASH = "133e0275bf993a1d"
+#
+# Bumped 2026-12-19 from (37638, 133e0275bf993a1d): gtap7_10x7 is rebuilt from the
+# free GTAP 10A database (MAR-356). New data, so 18 more rows (37656) and new
+# coefficients; no code change. Measured twice, same value both times.
+BASELINE_HASH = "cb49dc54e74ad98f"
 
 
 def _load_params():
