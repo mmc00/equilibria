@@ -41,11 +41,12 @@ def _params(ds, d=None):
 
 # On GTAP 10A every dataset's largest base investment is in ROW, the region the
 # harnesses declare (the last one), so "auto" changes nothing there. The planted
-# dataset is gtap7_3x3 with the data of USA and ROW swapped along every region axis
-# of its four HAR files: the same economy relabelled, consistent as the original,
-# whose largest base investment (12.35 against 3.40 and 3.70) is now USA's, while
-# ROW stays the last, declared region.
-PLANTED = "USA"
+# dataset is gtap7_3x3 with the data of EU_28 and ROW swapped along every region
+# axis of its four HAR files: the same economy relabelled, consistent as the
+# original, whose largest base investment (12.35 against 3.40 and 3.70) is now
+# EU_28's, the middle region, while ROW stays the last, declared region (a middle
+# winner also catches a rule that returns the first region).
+PLANTED = "EU_28"
 
 
 def _swap_regions(h, a: str, b: str):
@@ -94,7 +95,7 @@ def _closure(sf):
 def test_auto_picks_largest_base_investment(planted):
     from equilibria.templates.gtap.gtap_block_model import resolve_residual_region
 
-    # The planted dataset: USA has the largest base investment and the declared
+    # The planted dataset: EU_28 has the largest base investment and the declared
     # residual is the last region, ROW, so "auto" really changes it.
     p = planted
     yi = {str(r): p.benchmark.base_investment(r, p.sets.i) for r in p.sets.r}
