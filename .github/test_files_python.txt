@@ -233,6 +233,7 @@ tests/gtap/test_door_shock.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/gtap/test_results_every_variable.py
+tests/gtap/test_sluggish_cet.py
 tests/paper/test_run_tables.py
 tests/parity/test_cascade_classify.py
 tests/parity/test_cascade_config.py
