@@ -3,8 +3,9 @@
 ``scripts/data/scan_gtap_release.py`` lists, for the given dataset names, the
 tracked HAR/PRM files whose DREL is not GTAP 10A and the GDX/golden files that hold
 a number found only in the GTAP 11 base (the base committed before the swap,
-``git show d2548cad``). The tests that need that commit skip without it (a shallow
-clone).
+``git show d2548cad``) well above chance: at least ``MIN_HITS`` of them and
+``RATIO`` times the file's hits on a shifted control set. The tests that need that
+commit skip without it (a shallow clone).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ DATASETS = ("gtap6_3x3", "gtap7_3x3")
 DATASETS_3X4 = ("gtap6_3x4", "gtap7_3x4")  # MAR-354
 DATASETS_5X5 = ("gtap6_5x5", "gtap7_5x5")  # MAR-355
 DATASETS_10X7 = ("gtap6_10x7", "gtap7_10x7")  # MAR-356
+DATASETS_15X10 = ("gtap6_15x10", "gtap7_15x10")  # MAR-357
 
 
 def _has_old_base() -> bool:
@@ -60,6 +62,11 @@ def test_10x7_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS_10X7) == []
 
 
+@needs_old
+def test_15x10_has_no_gtap11() -> None:
+    assert scan_mod.scan(ROOT, DATASETS_15X10) == []
+
+
 def _planted_golden(tmp_path: Path, values: list[float]) -> list[str]:
     golden = tmp_path / "tests" / "x" / "golden" / "planted_main.json.gz"
     golden.parent.mkdir(parents=True)
@@ -70,11 +77,35 @@ def _planted_golden(tmp_path: Path, values: list[float]) -> list[str]:
     return scan_mod.scan(tmp_path, ["gtap7_3x3"])
 
 
+def _spread(values: frozenset[float], n: int) -> list[float]:
+    pool = sorted(values)
+    assert len(pool) >= n, "too few values to plant"
+    step = len(pool) // (n + 1)
+    return [pool[step * (i + 1)] for i in range(n)]
+
+
 def _old_values(n: int) -> list[float]:
-    old = sorted(scan_mod.old_only_values("gtap7_3x3"))
-    assert len(old) >= n, "the GTAP 11 base has too few values of its own"
-    step = len(old) // (n + 1)
-    return [old[step * (i + 1)] for i in range(n)]
+    return _spread(scan_mod.old_only_values("gtap7_3x3"), n)
+
+
+def _control_values(n: int) -> list[float]:
+    return _spread(scan_mod.control_values("gtap7_3x3"), n)
+
+
+def test_flagged_needs_the_floor_and_the_ratio() -> None:
+    floor, ratio = scan_mod.MIN_HITS, scan_mod.RATIO
+    assert scan_mod.flagged(floor, 0)
+    assert not scan_mod.flagged(floor - 1, 0)
+    assert scan_mod.flagged(ratio * 50, 50)
+    assert not scan_mod.flagged(ratio * 50 - 1, 50)
+
+
+@needs_old
+def test_control_values_are_not_old_values() -> None:
+    old = scan_mod.old_only_values("gtap7_3x3")
+    control = scan_mod.control_values("gtap7_3x3")
+    assert len(control) > 0.9 * len(old)
+    assert not control & old
 
 
 @needs_old
@@ -90,6 +121,28 @@ def test_fewer_old_values_than_min_hits_are_chance(tmp_path: Path) -> None:
     3x4; MAR-356: 3 to 8 per file on 10x7); a file needs MIN_HITS distinct old
     numbers to count."""
     assert _planted_golden(tmp_path, _old_values(scan_mod.MIN_HITS - 1)) == []
+
+
+@needs_old
+def test_a_big_file_at_chance_level_is_not_found(tmp_path: Path) -> None:
+    """A large new-data file meets old numbers about as often as control ones
+    (MAR-357: 31 to 40 old against 46 to 58 control in a 15x10 out.gdx); past the
+    floor but under RATIO times its control hits, it is chance."""
+    values = _old_values(40) + _control_values(10)
+    assert _planted_golden(tmp_path, values) == []
+
+
+@needs_old
+def test_a_leftover_in_a_big_file_is_found(tmp_path: Path) -> None:
+    """A GTAP 11 leftover holds far more old numbers than control ones even where
+    a large file meets the control by chance."""
+    values = _old_values(400) + _control_values(30)
+    found = _planted_golden(tmp_path, values)
+    assert (
+        len(found) == 1
+        and "400 numbers" in found[0]
+        and "30 of the control" in found[0]
+    )
 
 
 @needs_old

@@ -9,8 +9,12 @@
   in its text, and holds a number found only in the GTAP 11 base: a value of the
   base committed before the swap (``git show d2548cad``), or that value times 1e-6
   (the models' inScale), that the GTAP 10A base does not have, compared at 7
-  significant digits. A file is listed when it holds at least ``MIN_HITS`` distinct
-  such numbers (fewer are chance).
+  significant digits. A file is listed when its distinct such numbers (hits) are at
+  least ``MIN_HITS`` and at least ``RATIO`` times its hits on a control set: the
+  same old-only numbers moved by the fixed factor ``CONTROL_SHIFT`` (and, like
+  them, left out where the GTAP 10A base has them). New data repeats old numbers
+  by chance about as often as it meets the control; a GTAP 11 leftover holds far
+  more old numbers than control ones, whatever the file's size.
 
 The files are the ones git tracks under ``root`` (every file when ``root`` is not a
 git work tree). Each finding is one line, ``<path>: <why>``.
@@ -36,12 +40,16 @@ REPO = Path(__file__).resolve().parents[2]
 OLD = "d2548cad"
 RELEASE = "v10A_2014_Jan2020"
 INSCALE = 1e-6
-# A file counts when it holds at least this many distinct GTAP 11-only numbers: new
-# data repeats an old number at 7 digits by chance, more often in a larger file
-# (one per file on 3x4, MAR-354; 3 to 8 per file on 10x7, MAR-356, where a GAMS
-# out.gdx of ~43,000 numbers meets 7 against a shifted control set too), while a
-# GTAP 11 file holds many (91 and more on 3x4, 8061 in a 10x7 out.gdx).
+# New data repeats an old number at 7 digits by chance, more often in a larger file
+# (one per file on 3x4, MAR-354; 3 to 8 per file on 10x7, MAR-356; 31 to 40 in a
+# 15x10 GAMS out.gdx of ~112,000 numbers, which meets 46 to 74 numbers of shifted
+# control sets, MAR-357), while a GTAP 11 file holds many (91 and more on 3x4, 8061
+# in a 10x7 out.gdx, 19,795 in a 15x10 one). A file counts when its hits are at
+# least MIN_HITS (the floor: a small file meets no control number) and RATIO times
+# its control hits.
 MIN_HITS = 30
+RATIO = 10
+CONTROL_SHIFT = 1.0000037  # moves a number off its 7-digit key, deterministically
 _NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
 
 
@@ -75,10 +83,9 @@ def _keys(values: Iterable[float], floor: float = 0.0) -> set[float]:
 
 
 @cache
-def old_only_values(dataset: str) -> frozenset[float]:
-    """The numbers (and their inScale copies) of the GTAP 11 base of ``dataset`` that
-    its GTAP 10A base does not have. Base values below 1 are left out: small
-    numbers repeat by chance."""
+def _bases(dataset: str) -> tuple[frozenset[float], frozenset[float]]:
+    """The keys of the GTAP 11 base of ``dataset`` (values of 1 or more) and of its
+    GTAP 10A base, both with their inScale copies."""
     model = dataset.split("_")[0]
     rel = f"data/{model}/{dataset}/basedata.har"
     blob = subprocess.run(
@@ -91,7 +98,30 @@ def old_only_values(dataset: str) -> frozenset[float]:
         old_path.write_bytes(blob)
         old = _keys(_har_numbers(old_path), floor=1.0)
     new = _keys(_har_numbers(REPO / rel))
-    return frozenset(old - new)
+    return frozenset(old), frozenset(new)
+
+
+@cache
+def old_only_values(dataset: str) -> frozenset[float]:
+    """The numbers (and their inScale copies) of the GTAP 11 base of ``dataset`` that
+    its GTAP 10A base does not have. Base values below 1 are left out: small
+    numbers repeat by chance."""
+    old, new = _bases(dataset)
+    return old - new
+
+
+@cache
+def control_values(dataset: str) -> frozenset[float]:
+    """The old-only numbers times ``CONTROL_SHIFT``, without the ones of either base:
+    numbers no file has a reason to hold, met only by chance."""
+    old, new = _bases(dataset)
+    shifted = {_key(x * CONTROL_SHIFT) for x in old_only_values(dataset)}
+    return frozenset(k for k in shifted if k is not None) - old - new
+
+
+def flagged(hits: int, control: int) -> bool:
+    """A file holds GTAP 11 content: past the floor and well above chance."""
+    return hits >= MIN_HITS and hits >= RATIO * control
 
 
 def _files(root: Path) -> list[str]:
@@ -153,6 +183,7 @@ def scan(root: Path, datasets: Iterable[str]) -> list[str]:
     files = _files(root)
     for ds in datasets:
         old = old_only_values(ds)
+        control = control_values(ds)
         name = ds.encode()
         for rel in files:
             path = root / rel
@@ -171,11 +202,12 @@ def scan(root: Path, datasets: Iterable[str]) -> list[str]:
                     continue
             else:
                 continue
-            hits = {k for k in map(_key, nums) if k is not None} & old
-            if len(hits) >= MIN_HITS:
+            keys = {k for k in map(_key, nums) if k is not None}
+            hits, chance = keys & old, len(keys & control)
+            if flagged(len(hits), chance):
                 found.append(
-                    f"{rel}: {len(hits)} numbers of the GTAP 11 {ds} base "
-                    f"(e.g. {sorted(hits)[0]!r})"
+                    f"{rel}: {len(hits)} numbers of the GTAP 11 {ds} base, "
+                    f"{chance} of the control (e.g. {sorted(hits)[0]!r})"
                 )
     return found
 
