@@ -28,14 +28,15 @@ def _family_code_digest() -> str:
 
 def cache_key(params: Any, closure: Any, residual_region: str | None) -> str | None:
     """Key over the params CONTENT, the closure, the residual region and the code,
-    or ``None`` (do not cache) when that cannot be covered or @overwrite hooks are
-    active (they change the equations and are not in the key)."""
+    or ``None`` (do not cache) when that cannot be covered or @overwrite hooks no key
+    covers are active (they change the equations); a named closure's are covered by
+    the closure (MAR-362)."""
     import jax
 
     from equilibria.blocks.gtap.fingerprint import fingerprint
     from equilibria.blocks.gtap.overwrite import overwrite
 
-    if overwrite.active():
+    if overwrite.unkeyed_active():
         return None
     return fingerprint(
         "family-records",

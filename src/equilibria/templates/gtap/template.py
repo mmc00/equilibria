@@ -226,7 +226,8 @@ class GTAP:
         from equilibria.blocks.gtap.overwrite import overwrite
         from equilibria.templates.gtap.unemployment import unemployment_hooks
 
-        with overwrite.scoped(unemployment_hooks(wage, self.params)):
+        # keyed: the hooks are made from fixed_real_wage, which the cache keys cover
+        with overwrite.scoped(unemployment_hooks(wage, self.params), keyed=True):
             yield
 
     def _refuse_unscoped_closure(self) -> None:

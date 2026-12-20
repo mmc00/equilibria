@@ -225,7 +225,7 @@ def test_an_active_overwrite_hook_disables_the_sharing(builds, monkeypatch):
     del modelo): con uno activo no se comparte."""
     from equilibria.blocks.gtap.overwrite import overwrite
 
-    monkeypatch.setattr(overwrite, "active", lambda: True)
+    monkeypatch.setattr(overwrite, "unkeyed_active", lambda: True)
     m, params, closure = _mp_model(), _Params(), _closure()
     _prep(closure).cached(m, params, closure, "base")
     _prep(closure).cached(m, params, closure, "base")
