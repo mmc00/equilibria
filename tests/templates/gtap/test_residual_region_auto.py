@@ -149,9 +149,10 @@ def _solution(m):
 def test_residual_choice_same_equilibrium(ds):
     """Lo que justifica "auto": bajo capFix la residual no cambia el equilibrio.
 
-    Se compara la declarada (última región) contra otra: la de "auto" cuando difiere
-    (15x10) y si no la primera región (en 3x3/5x5/10x7 ROW ya es la de mayor
-    inversión, así que "auto" no la cambia).
+    The declared region (the last one) is compared with another: the "auto" one when
+    it differs, else the first region. On GTAP 10A ROW has the largest base
+    investment in every dataset here, so "auto" does not change it and the first
+    region is used.
     """
     from tests.templates.gtap.test_gtap7_gempack_parity import _solve_shock
 
