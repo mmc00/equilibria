@@ -110,14 +110,14 @@ from nl_compare import WRITTEN_FORM_EQUIVALENT as _WRITTEN_FORM_EQUIVALENT  # no
 # nl_compare keeps the old sign (R-MONOLITH retires it), so the gap stays here.
 _KNOWN_GAPS: dict[str, dict[str, int]] = {
     "gtap7_10x7": {"eq_pwmg": 4, "eq_xmgm": 4},
-    "gtap7_15x10": {"eq_pwmg": 15, "eq_xmgm": 15},
+    "gtap7_15x10": {"eq_pwmg": 4, "eq_xmgm": 4},
 }
 _MONOLITH_EQ_PFA = {
     "gtap7_3x3": 12,
     "gtap7_3x4": 12,
     "gtap7_5x5": 20,
     "gtap7_10x7": 69,
-    "gtap7_15x10": 177,
+    "gtap7_15x10": 162,
 }
 
 
