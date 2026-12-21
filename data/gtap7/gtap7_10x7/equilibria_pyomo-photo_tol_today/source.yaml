@@ -24,7 +24,7 @@ solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_10x7
-equilibria_commit: d409d743
+equilibria_commit: fc332857
 exit:
   code: 0
 outputs:
@@ -33,26 +33,26 @@ outputs:
   002_a2_check.pkl.gz: 110f7baddf1a190f51799ee29092dd0446841c9ac3b2eedbfc0fd7288e7fe78f
   002_a_check.pkl.gz: fc95d05b2f1010a938bff6b710bd9babae01588a7fc21b8f0ccf738b5a18d16d
   002_b_check.pkl.gz: aa3553ea0563ff80ef756619e561071365f1841cf11f18a9d1e1fbb8cbb505ea
-  002_p_check.pkl.gz: b50af444375d558d8cec0253b7b2465b4a0e964ccb951127f7b99346c5df869d
-  002_s_check.json: 90c4a33dc7fdfb24c0c539ae351caf40d6849e71ca6a3c8800bba9744abef828
-  003_a2_base.pkl.gz: dcc5aecdfbb2d35acbd68cb841f57d6b9f54dd81d4f5a02c3a55e21da2d9c11a
+  002_p_check.pkl.gz: f8cf3e3faf835a13faf7567551e095e8a952ac04d2aaf1d8986d822f19050be5
+  002_s_check.json: eba9bd8d831a5f09ba088b07d8f7186ee8ac311b288c3bf816ef2773b90ee38e
+  003_a2_base.pkl.gz: 63b8e3f709aba8f96c586fe85b61c6ef0e2117d31c2dcd5bf2992228c9e4c17a
   003_a_base.pkl.gz: f80486aaab4824e38372529b4340fda98857c10dd1f6de13b545ad82b4f1d8c7
-  004_a2_check.pkl.gz: 8f8840a3d6230114817f765dc933c582a38a0600b7519083e45c6c45f6db1253
-  004_a_check.pkl.gz: 6465069ebd0b31084982ddfcaafeb9724915aa9e2c6cd8f1e39999dd7edfdc39
+  004_a2_check.pkl.gz: 09a923a528c01ce9ba526d333fdb502174427ec258d9a80f2ef9f6db28dbf273
+  004_a_check.pkl.gz: 10e71412c4b8a9303e4b8ed2c8001501bf2ac155c80c443f990756bee35b0eb7
   004_b_check.pkl.gz: 9f50c7e0f720bb916c3284240d935e7c36d5191f106871dda5b4187e9152ac9b
-  004_p_check.pkl.gz: f190c8fa835fb80ca3ca6b662fac067c78aece525a2aea55982100786f822746
-  004_s_check.json: 1135ad418c7e7b8822f33e0560386d1c37038c31597fb92ecca408ca419d876f
-  005_a2_shock.pkl.gz: b8f6789f728ed9e0975c7df1dffe8e3e32c69190b3445a4c980f99a059539945
-  005_a_shock.pkl.gz: 86b3b6628f34a94ae0b124b99d72c2a9434364531fd100f7f4bb13bb9c7e544e
-  005_b_shock.pkl.gz: 0e1b2b8dece1175949eb3a86a3a757e87c19bc13fdf9415a0083243def093453
-  005_p_shock.pkl.gz: f30ef89d713122be29b8b81ca33d0ccd116744e67193856c209cccabefa27557
-  005_s_shock.json: afe1f793da90e9126353019bf5bb45a0b893f87c72cf9146bd44f3a36228567b
-  final.pkl.gz: 23b5c72ba6bf8697b7f7b65ed6f4cea07491ac5bef1978fb3cb7d4da615be7d1
-  model_print.json: 5929050443b81db5898d0bfd3bae63aa0ad79eb01ca0965b3a9c0737ea9b9114
-  settled.pkl.gz: 341bb9c4dd1cfff7233d2911c63c1d9b466b202d5005a17b7dacc4003bd4a514
+  004_p_check.pkl.gz: ef704f77e2c88f4d128bb293529f7139fdf841f3d5cdd088f8e6da85f5a75eb4
+  004_s_check.json: 0b7b48d7b9c694a7f4d1f8acb63a2927e1ec1b385d4a4ff92624cf0cdad84bc7
+  005_a2_shock.pkl.gz: 12761aedb714ca5fe1454e6ad3d4e5bd4119712bf07f77ff20ca7c79e3c5ad4a
+  005_a_shock.pkl.gz: 98fb68ad8e0927dcf09f4cead1b1d9185bea3771ad03d07fdcfac8910e7e3a03
+  005_b_shock.pkl.gz: 02bcc8a6ef6fd6c9fdb42b64e1b98bc591f0e8a2ec85f3e294096bc25d0a01ca
+  005_p_shock.pkl.gz: 10395559b8381f02a3c85c7f008eb9d2c22092d04dc5adeda443ce9127736754
+  005_s_shock.json: 4957b57adc4f135983fde3523fa2ad9bdcf31741d9c90be82ccbd7d78d1ea8dc
+  final.pkl.gz: 7006bc1b36b8b3e156336fa0633e8e4f10b7b83849c749c217fe69de0d23c10b
+  model_print.json: 97db084092af2295f89a665b94e5b1355b7abb878fcfaa6344ff3a3840cb5b18
+  settled.pkl.gz: afbddbc419ef9c71fd615f4cedf7b52555135db70974e317ace2150598e27334
 run:
-  date: '2026-12-20T01:45:59-06:00'
-  duration_s: 10.992
+  date: '2026-12-21T16:25:16-06:00'
+  duration_s: 11.746
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
