@@ -2,8 +2,9 @@
 
 Each is the Purdue package's init.cmf with the data files, the method, the shock
 and (for ``unemp``) one swap changed. The cells must exist in the dataset they
-run on (names differ between aggregations), and the tariff and export-tax cells
-must have a base rate to cut.
+run on (names differ between aggregations). Every dataset is GTAP 10A now: whether
+its tariff and export-tax cells have a base rate to cut is checked on its new data,
+in ``data/gtap6_rungtap`` (MAR-326).
 """
 
 from __future__ import annotations
@@ -12,7 +13,6 @@ import importlib.util
 import re
 import sys
 
-import numpy as np
 import pytest
 
 from equilibria.babel.har.reader import read_har
@@ -199,38 +199,3 @@ def test_every_element_named_exists_in_the_datasets_sets(
                 named += 1
     assert named == {"numeraire": 0, "tariff": 3, "prod": 2, "endow": 2,
                      "exptax": 3}[shock] + (4 if closure == "unemp" else 0)  # fmt: skip
-
-
-# a dataset rebuilt from GTAP 10A has its runs in data/gtap6_rungtap (MAR-326):
-# its cells are checked there, on its new data. gtap6_20x41 is GTAP 10A with no
-# GEMSIM run at all (MAR-358): its cells here were chosen on GTAP 11 and run nothing.
-
-
-def _on_gtap10a(dataset: str) -> bool:
-    drel = read_har(DATA_ROOT / "gtap6" / dataset / "sets.har", ["DREL"])["DREL"]
-    return any("v10A" in str(x) for x in np.ravel(drel.array))
-
-
-ON_GTAP11 = [
-    d
-    for d in DATASETS
-    if not (DATA_ROOT / "gtap6_rungtap" / "cmf" / d).is_dir() and not _on_gtap10a(d)
-]
-
-
-@pytest.mark.parametrize("dataset", ON_GTAP11)
-def test_the_tariff_and_export_tax_cells_have_a_base_rate(dataset) -> None:
-    b = read_har(DATA_ROOT / "gtap6" / dataset / "basedata.har",
-                 ["VIMS", "VIWS", "VXWD", "VXMD"])  # fmt: skip
-    com, reg, _ = b["VIMS"].set_elements
-    i, r, s = gen.CELLS[dataset]["tariff"]
-    at = (com.index(i), reg.index(r), reg.index(s))
-    tariff = b["VIMS"].array[at] / b["VIWS"].array[at] - 1
-    # tms = -10 cuts the power of the tariff by 10 %: the rate stays positive
-    assert tariff > 0.10 and (1 + tariff) * 0.9 > 1
-    i, r, s = gen.CELLS[dataset]["exptax"]
-    at = (com.index(i), reg.index(r), reg.index(s))
-    tax = b["VXWD"].array[at] / b["VXMD"].array[at] - 1
-    # txs = +2 raises the power of the subsidy (VXMD/VXWD) by 2 %: a smaller tax
-    assert tax > 0.02 and 1 / ((1 / (1 + tax)) * 1.02) > 1
-    assert np.isfinite(tariff) and np.isfinite(tax)
