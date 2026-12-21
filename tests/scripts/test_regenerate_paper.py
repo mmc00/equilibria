@@ -115,8 +115,7 @@ def test_matrix_references_stay_unique(
         if r.kind == "result" and r.tool == "gempack"
         and r.variant.get("closure") in ("capFlex", "capFix")
     ]  # fmt: skip
-    # 20x41 lost its 11 records in MAR-358 (no GEMPACK reference on GTAP 10A)
-    assert len(matrix) == 55
+    assert len(matrix) == 66
     for r in matrix:
         write_record(root / r.path.relative_to(DATA_ROOT), dict(r.raw))
     for j in m.jobs(list(COUNTS), root=root):

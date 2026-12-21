@@ -15,7 +15,6 @@ Tolerancias: el .sl4 guarda los niveles en REAL*4 (~6e-8 relativo, ver LEVEL_RTO
 export_sl4_levels.py): 1e-6 relativo en el nivel; en el % implicito, dos niveles REAL*4
 dan <= ~1,2e-7*(100+|%|) pp, ~3e-5 pp para |%| <= 22 (el mayor de los fixtures).
 Medido el 2026-10-19: maximo 1,2e-5 pp (rore, 20x41). PCT_ATOL = 5e-5 pp.
-The 20x41 case went in MAR-358 (no GEMPACK reference on GTAP 10A); 3x3 to 15x10 stay.
 """
 
 from __future__ import annotations
@@ -45,6 +44,7 @@ CASES = {
             "gtap7_5x5",
             "gtap7_10x7",
             "gtap7_15x10",
+            "gtap7_20x41",
         )
     },
 }

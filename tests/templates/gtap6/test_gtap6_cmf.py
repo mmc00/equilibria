@@ -1,7 +1,4 @@
-"""The 20 recorded run.cmf files: closure and shock typed by hand from them.
-
-gtap6_20x41 lost its ten GEMSIM runs in MAR-358 (no GEMPACK reference on GTAP 10A);
-3x3 and 10x7 keep theirs."""
+"""The 30 recorded run.cmf files: closure and shock typed by hand from them."""
 
 from __future__ import annotations
 
@@ -64,6 +61,13 @@ SHOCKS = {
         "numeraire": ("pfactwld", (), 1.0),
         "prod": ("aoall", ("Manuf", "USA"), 2.0),
         "tariff": ("tms", ("FoodProc", "EU_28", "JPN"), -10.0),
+    },
+    "gtap6_20x41": {
+        "endow": ("qo", ("Capital", "EU_28"), 5.0),
+        "exptax": ("txs", ("Chem", "USA", "EU_28"), 2.0),
+        "numeraire": ("pfactwld", (), 1.0),
+        "prod": ("aoall", ("ElMaEq", "USA"), 2.0),
+        "tariff": ("tms", ("Otherm", "EU_28", "CHN"), -10.0),
     },
 }
 
@@ -150,39 +154,18 @@ def test_shock_on_endogenous_cell_raises(tmp_path) -> None:  # noqa: ANN001
 @pytest.mark.parametrize(
     ("dataset", "experiment", "folder"),
     [
+        ("gtap6_20x41", "tariff_unemp", "gemsim_tariff_unemp_steps20-40-60"),
+        ("gtap6_20x41", "tariff_std", "gemsim_tariff_std_steps20-40-60"),
+        ("gtap6_20x41", "prod_std", "gemsim_prod_std"),
         ("gtap6_10x7", "tariff_std", "gemsim_tariff_std"),
     ],
 )
 def test_gemsim_run_picks_the_parity_reference(dataset, experiment, folder) -> None:
-    """A run with no ``cmf.REFERENCE_STEPS`` entry compares against its only
-    recording."""
+    """The 20x41 tariff runs compare against GEMSIM's 20-40-60 runs
+    (``cmf.REFERENCE_STEPS``); every other run against its only recording."""
     from equilibria.templates.gtap6.cmf import gemsim_run
 
     assert gemsim_run(dataset, experiment).name == folder
-
-
-def test_reference_steps_pick_the_finer_recording(monkeypatch) -> None:  # noqa: ANN001
-    """A run listed in ``cmf.REFERENCE_STEPS`` asks for the recording at those
-    steps (the gtap6_20x41 tariff runs did until MAR-358, when 20x41 lost its
-    GEMSIM runs; this planted entry keeps the rule checked)."""
-    from equilibria.templates.gtap6 import cmf
-
-    asked: list[dict] = []
-    real = cmf.reference
-
-    def fake_reference(dataset, tool, **variant):  # noqa: ANN001, ANN202
-        asked.append({"dataset": dataset, "tool": tool, **variant})
-        return real(dataset, tool, experiment=variant["experiment"])
-
-    monkeypatch.setattr(cmf, "reference", fake_reference, raising=True)
-    monkeypatch.setitem(cmf.REFERENCE_STEPS, ("gtap6_10x7", "tariff_std"), "20-40-60")
-    cmf.gemsim_run("gtap6_10x7", "tariff_std")
-    cmf.gemsim_run("gtap6_10x7", "prod_std")
-    assert asked == [
-        {"dataset": "gtap6_10x7", "tool": "gemsim", "experiment": "tariff_std",
-         "steps": "20-40-60"},
-        {"dataset": "gtap6_10x7", "tool": "gemsim", "experiment": "prod_std"},
-    ]  # fmt: skip
 
 
 @pytest.mark.parametrize("dataset", ["gtap6_3x3", "gtap6_10x7"])
