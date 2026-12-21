@@ -735,22 +735,22 @@ EX16_QO_PRE = {
 EX16_NO_LEVEL_WHY = "sin nivel en GEMPACK"
 
 # ---------------------------------------------------------------------------
-# Ejemplo 17 — un .sl4 GRANDE: gtap7_20x41 tm10 capFix (issues #148, #133).
+# Example 17 — a LARGE .sl4: gtap7_15x10 tm10 capFlex (issues #148, #133).
 #
-# En el 20x41, GEMPACK parte las cabeceras 2RFULL/2IFULL grandes en varios registros
-# (CUMS: 695122 reales en 174 registros de 3996). Cada registro trae, antes de sus
-# datos, 7 enteros: registros que quedan, filas, columnas, fila inicial, fila
-# final, columna inicial, columna final.
-# Oraculo: gtap7_20x41/sltoht_tm10_s8-16-32_capfix/sl4levels.har, igual (diff_3b.md)
-# al viejo sl4levels_gtap7_20x41_tm10_s8-16-32_capfix.har, escrito en Windows el
-# 2026-10-19 por data/gtap7/gempack/tools/export_sl4_levels.py desde el TEXTO de
-# `sltoht -SHL -SIC` del mismo .sl4. No pasa por el lector nuevo. El exportador
-# reporto 44 variables con nivel, 208 sin nivel (NOLV) y 0 discrepancias
-# contra el sl4dump (windows/corridas-paper, windows_paper_out/2026-10-19_1356).
-# El texto de sltoht trae ~8 cifras; el .sl4, REAL*4.
+# GEMPACK splits the large 2RFULL/2IFULL headers into several records (on 15x10:
+# CUMS in 17 records, LEVB and LEVA in 3). Before its data each record carries 7
+# integers: records left, rows, columns, first row, last row, first column, last
+# column.
+# Oracle: gtap7_15x10/sltoht_tm10_s8-16-32_capflex/sl4levels.har, written by
+# data/gtap7_rungtap/tools/vm_job.py (export_sl4_levels.build_levels_har) from the
+# TEXT of RunGTAP's `sltohta -SHL -SIC` on the same .sl4: it does not go through the
+# new reader. 44 variables with a level, 208 without (NOLV); measured worst
+# difference 9.7e-8 relative (MAR-358). Until MAR-358 this was the GTAP 11 gtap7_20x41
+# capFix run (CUMS in 174 records); 20x41 has no GEMPACK reference on GTAP 10A.
+# The sltoht text carries ~8 figures; the .sl4, REAL*4.
 # ---------------------------------------------------------------------------
 _EX17_DIR = reference(
-    "gtap7_20x41", "sltoht", shock=10, steps="8-16-32", closure="capFix"
+    "gtap7_15x10", "sltoht", shock=10, steps="8-16-32", closure="capFlex"
 )
 EX17_SL4 = _EX17_DIR / "solution.sl4"
 EX17_LEVELS_HAR = _EX17_DIR / "sl4levels.har"
