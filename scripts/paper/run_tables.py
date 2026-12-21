@@ -67,7 +67,8 @@ TABLE2 = {  # dataset -> solver de la Tabla 2
     "5x5": "path",
     "10x7": "path",
     "15x10": "path",
-    "20x41": "newton",
+    # 20x41 left on GTAP 10A (MAR-358): licence-free RunGTAP cannot run it, so it
+    # has no GEMPACK reference; it is compared with GAMS only.
 }
 
 
