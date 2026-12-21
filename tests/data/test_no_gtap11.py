@@ -3,9 +3,9 @@
 ``scripts/data/scan_gtap_release.py`` lists, for the given dataset names, the
 tracked HAR/PRM files whose DREL is not GTAP 10A and the GDX/golden files that hold
 a number found only in the GTAP 11 base (the base committed before the swap,
-``git show d2548cad``) well above chance: at least ``MIN_HITS`` of them and
-``RATIO`` times the file's hits on a shifted control set. The tests that need that
-commit skip without it (a shallow clone).
+``git show d2548cad``) beyond chance: at least ``MIN_HITS`` more of them than the
+file's hits on a shifted control set. The tests that need that commit skip
+without it (a shallow clone).
 """
 
 from __future__ import annotations
@@ -92,12 +92,12 @@ def _control_values(n: int) -> list[float]:
     return _spread(scan_mod.control_values("gtap7_3x3"), n)
 
 
-def test_flagged_needs_the_floor_and_the_ratio() -> None:
-    floor, ratio = scan_mod.MIN_HITS, scan_mod.RATIO
-    assert scan_mod.flagged(floor, 0)
-    assert not scan_mod.flagged(floor - 1, 0)
-    assert scan_mod.flagged(ratio * 50, 50)
-    assert not scan_mod.flagged(ratio * 50 - 1, 50)
+def test_flagged_needs_the_margin_over_the_control() -> None:
+    margin = scan_mod.MIN_HITS
+    assert scan_mod.flagged(margin, 0)
+    assert not scan_mod.flagged(margin - 1, 0)
+    assert scan_mod.flagged(50 + margin, 50)
+    assert not scan_mod.flagged(50 + margin - 1, 50)
 
 
 @needs_old
@@ -110,7 +110,8 @@ def test_control_values_are_not_old_values() -> None:
 
 @needs_old
 def test_a_golden_with_old_values_is_found(tmp_path: Path) -> None:
-    """A planted golden naming gtap7_3x3 with MIN_HITS GTAP 11 base numbers."""
+    """A planted golden naming gtap7_3x3 with MIN_HITS GTAP 11 base numbers and no
+    control number (the margin is a plain floor)."""
     found = _planted_golden(tmp_path, _old_values(scan_mod.MIN_HITS))
     assert len(found) == 1 and "planted_main.json.gz" in found[0]
 
@@ -118,30 +119,30 @@ def test_a_golden_with_old_values_is_found(tmp_path: Path) -> None:
 @needs_old
 def test_fewer_old_values_than_min_hits_are_chance(tmp_path: Path) -> None:
     """New data repeats an old number at 7 digits by chance (MAR-354: one per file on
-    3x4; MAR-356: 3 to 8 per file on 10x7); a file needs MIN_HITS distinct old
-    numbers to count."""
+    3x4; MAR-356: 3 to 8 per file on 10x7); with no control number a file needs
+    MIN_HITS distinct old numbers to count."""
     assert _planted_golden(tmp_path, _old_values(scan_mod.MIN_HITS - 1)) == []
 
 
 @needs_old
 def test_a_big_file_at_chance_level_is_not_found(tmp_path: Path) -> None:
     """A large new-data file meets old numbers about as often as control ones
-    (MAR-357: 31 to 40 old against 46 to 58 control in a 15x10 out.gdx); past the
-    floor but under RATIO times its control hits, it is chance."""
-    values = _old_values(40) + _control_values(10)
+    (MAR-357: 31 to 40 old against 46 to 58 control in a 15x10 out.gdx): past
+    MIN_HITS old numbers, but no margin over the control, it is chance."""
+    values = _old_values(45) + _control_values(45)
     assert _planted_golden(tmp_path, values) == []
 
 
 @needs_old
-def test_a_leftover_in_a_big_file_is_found(tmp_path: Path) -> None:
-    """A GTAP 11 leftover holds far more old numbers than control ones even where
-    a large file meets the control by chance."""
-    values = _old_values(400) + _control_values(30)
+def test_a_partial_leftover_in_a_big_file_is_found(tmp_path: Path) -> None:
+    """About 100 GTAP 11 numbers left in a file that meets the control 50 times by
+    chance: a margin of 50 is found (ten times the control would have missed it)."""
+    values = _old_values(100) + _control_values(50)
     found = _planted_golden(tmp_path, values)
     assert (
         len(found) == 1
-        and "400 numbers" in found[0]
-        and "30 of the control" in found[0]
+        and "100 numbers" in found[0]
+        and "50 of the control" in found[0]
     )
 
 

@@ -9,12 +9,12 @@
   in its text, and holds a number found only in the GTAP 11 base: a value of the
   base committed before the swap (``git show d2548cad``), or that value times 1e-6
   (the models' inScale), that the GTAP 10A base does not have, compared at 7
-  significant digits. A file is listed when its distinct such numbers (hits) are at
-  least ``MIN_HITS`` and at least ``RATIO`` times its hits on a control set: the
-  same old-only numbers moved by the fixed factor ``CONTROL_SHIFT`` (and, like
-  them, left out where the GTAP 10A base has them). New data repeats old numbers
-  by chance about as often as it meets the control; a GTAP 11 leftover holds far
-  more old numbers than control ones, whatever the file's size.
+  significant digits. A file is listed when its distinct such numbers (hits) exceed
+  its hits on a control set by at least ``MIN_HITS``: the control is the same
+  old-only numbers moved by the fixed factor ``CONTROL_SHIFT`` (and, like them,
+  left out where either base has them). New data repeats old numbers by chance
+  about as often as it meets the control, so the margin measures what chance does
+  not explain, in a small file as in a large one.
 
 The files are the ones git tracks under ``root`` (every file when ``root`` is not a
 git work tree). Each finding is one line, ``<path>: <why>``.
@@ -44,11 +44,10 @@ INSCALE = 1e-6
 # (one per file on 3x4, MAR-354; 3 to 8 per file on 10x7, MAR-356; 31 to 40 in a
 # 15x10 GAMS out.gdx of ~112,000 numbers, which meets 46 to 74 numbers of shifted
 # control sets, MAR-357), while a GTAP 11 file holds many (91 and more on 3x4, 8061
-# in a 10x7 out.gdx, 19,795 in a 15x10 one). A file counts when its hits are at
-# least MIN_HITS (the floor: a small file meets no control number) and RATIO times
-# its control hits.
+# in a 10x7 out.gdx, 19,795 in a 15x10 one). A file counts when its hits exceed its
+# control hits by at least MIN_HITS (a small file meets no control number, so there
+# it is a plain floor; a partial leftover in a large file still stands out).
 MIN_HITS = 30
-RATIO = 10
 CONTROL_SHIFT = 1.0000037  # moves a number off its 7-digit key, deterministically
 _NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
 
@@ -120,8 +119,8 @@ def control_values(dataset: str) -> frozenset[float]:
 
 
 def flagged(hits: int, control: int) -> bool:
-    """A file holds GTAP 11 content: past the floor and well above chance."""
-    return hits >= MIN_HITS and hits >= RATIO * control
+    """A file holds GTAP 11 content: MIN_HITS old numbers more than chance gives."""
+    return hits - control >= MIN_HITS
 
 
 def _files(root: Path) -> list[str]:
