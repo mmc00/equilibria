@@ -202,9 +202,19 @@ def test_every_element_named_exists_in_the_datasets_sets(
 
 
 # a dataset rebuilt from GTAP 10A has its runs in data/gtap6_rungtap (MAR-326):
-# its cells are checked there, on its new data
+# its cells are checked there, on its new data. gtap6_20x41 is GTAP 10A with no
+# GEMSIM run at all (MAR-358): its cells here were chosen on GTAP 11 and run nothing.
+
+
+def _on_gtap10a(dataset: str) -> bool:
+    drel = read_har(DATA_ROOT / "gtap6" / dataset / "sets.har", ["DREL"])["DREL"]
+    return any("v10A" in str(x) for x in np.ravel(drel.array))
+
+
 ON_GTAP11 = [
-    d for d in DATASETS if not (DATA_ROOT / "gtap6_rungtap" / "cmf" / d).is_dir()
+    d
+    for d in DATASETS
+    if not (DATA_ROOT / "gtap6_rungtap" / "cmf" / d).is_dir() and not _on_gtap10a(d)
 ]
 
 

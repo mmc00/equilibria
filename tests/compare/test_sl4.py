@@ -142,7 +142,7 @@ def test_un_sl4_ilegible_es_error(tmp_path):
 
 
 def test_un_sl4_grande_partido_en_registros_da_los_niveles_de_sltoht():
-    """El 20x41 (EX17): sus cabeceras grandes vienen en varios registros."""
+    """EX17 (gtap7_15x10): its large headers come in several records."""
     got = from_har(O.EX17_SL4)
     want = from_har(O.EX17_LEVELS_HAR)
     assert len(want.levels) == O.EX17_N_WITH_LEVEL

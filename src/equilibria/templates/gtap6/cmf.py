@@ -117,17 +117,12 @@ def experiments(dataset: str) -> list[str]:
 
 
 # The GEMSIM step path the parity reference uses where more than one is
-# recorded (maintainer, 2026-12-03). Gragg 2-4-6 is not accurate enough for the
-# gtap6_20x41 tariff runs' smallest cells: qxw(MeatProd,CHN) is 0.003073 at
-# 2-4-6, 0.006071 at 8-16-24 and 0.006072 at 20-40-60 in tariff_unemp (ours
-# 0.006072), and 0.000264 at 2-4-6 against 0.003254 at 20-40-60 in tariff_std
-# (ours 0.003254); the 27 tariff_unemp cells past 1e-4 against 2-4-6 (up to
-# 2.2e-3 points) are within 3.9e-7 of 20-40-60. Ours is step-stable (Richardson
-# K = 2/4 and K = 4/8 give the same values).
-REFERENCE_STEPS: dict[tuple[str, str], str] = {
-    ("gtap6_20x41", "tariff_unemp"): "20-40-60",
-    ("gtap6_20x41", "tariff_std"): "20-40-60",
-}
+# recorded (maintainer, 2026-12-03): (dataset, experiment) -> steps. The
+# gtap6_20x41 tariff runs used 20-40-60 (Gragg 2-4-6 was not accurate enough for
+# their smallest cells) until MAR-358, when 20x41 moved to GTAP 10A with no GEMSIM
+# run; no recorded run needs a finer path now (the rule is tested with a planted
+# entry, test_gtap6_cmf).
+REFERENCE_STEPS: dict[tuple[str, str], str] = {}
 
 
 def gemsim_run(dataset: str, experiment: str) -> Path:
