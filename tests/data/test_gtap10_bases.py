@@ -287,7 +287,8 @@ SWAPPED = (
     "5x5",
     "10x7",
     "15x10",
-)  # the sizes on GTAP 10A (MAR-326 PR 1, MAR-354, MAR-355, MAR-356, MAR-357)
+    "20x41",
+)  # the sizes on GTAP 10A (MAR-326 PR 1, MAR-354, MAR-355, MAR-356, MAR-357, MAR-358)
 
 
 @pytest.mark.parametrize("size", SWAPPED)

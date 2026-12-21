@@ -216,10 +216,12 @@ def test_los_fixtures_sl4levels_existentes_se_reproducen_igual(
         assert got[mod.levb_header(hid)].long_name == mod.levb_long_name(ha.long_name)
 
 
-def test_cubre_la_solucion_20x41_capfix(tmp_path: Path) -> None:
+def test_cubre_la_solucion_15x10_capfix(tmp_path: Path) -> None:
+    """The largest GEMPACK capFix solution recorded (gtap7_20x41 until MAR-358, which
+    has no GEMPACK reference on GTAP 10A)."""
     mod = _load_module()
     sl4dump = (
-        reference("gtap7_20x41", "gempack", shock=10, steps="8-16-32", closure="capFix")
+        reference("gtap7_15x10", "gempack", shock=10, steps="8-16-32", closure="capFix")
         / "sl4dump.har"
     )
     text = tmp_path / "levels.txt"
@@ -244,10 +246,10 @@ def test_cubre_la_solucion_20x41_capfix(tmp_path: Path) -> None:
         mod.levb_header(k) for k in leva
     )
     assert list(got["NOLV"].array) == []
-    # qfd [COMM, ACTS, REG] = 20x20x41: pre = 1 (indice), post = 1 + %/100
+    # qfd [COMM, ACTS, REG] = 15x15x10: pre = 1 (indice), post = 1 + %/100
     dump = read_har(str(sl4dump))
     qfd_pre = got[mod.levb_header("0002")]
-    assert qfd_pre.array.shape == (20, 20, 41)
+    assert qfd_pre.array.shape == (15, 15, 10)
     assert qfd_pre.long_name == mod.levb_long_name(dump["0002"].long_name)
     np.testing.assert_array_equal(qfd_pre.array, 1.0)
     np.testing.assert_allclose(

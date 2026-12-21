@@ -3,8 +3,9 @@
 ``scripts/data/scan_gtap_release.py`` lists, for the given dataset names, the
 tracked HAR/PRM files whose DREL is not GTAP 10A and the GDX/golden files that hold
 a number found only in the GTAP 11 base (the base committed before the swap,
-``git show d2548cad``) beyond chance: at least ``MIN_HITS`` more of them than the
-file's hits on a shifted control set. The tests that need that commit skip
+``git show d2548cad``) beyond chance: more of them than the file's hits on a
+shifted control set by ``MIN_HITS``, or by ``NOISE_K`` times the square root of the
+control hits in a large file. The tests that need that commit skip
 without it (a shallow clone).
 """
 
@@ -27,6 +28,7 @@ DATASETS_3X4 = ("gtap6_3x4", "gtap7_3x4")  # MAR-354
 DATASETS_5X5 = ("gtap6_5x5", "gtap7_5x5")  # MAR-355
 DATASETS_10X7 = ("gtap6_10x7", "gtap7_10x7")  # MAR-356
 DATASETS_15X10 = ("gtap6_15x10", "gtap7_15x10")  # MAR-357
+DATASETS_20X41 = ("gtap6_20x41", "gtap7_20x41")  # MAR-358
 
 
 def _has_old_base() -> bool:
@@ -67,14 +69,21 @@ def test_15x10_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS_15X10) == []
 
 
-def _planted_golden(tmp_path: Path, values: list[float]) -> list[str]:
+@needs_old
+def test_20x41_has_no_gtap11() -> None:
+    assert scan_mod.scan(ROOT, DATASETS_20X41) == []
+
+
+def _planted_golden(
+    tmp_path: Path, values: list[float], ds: str = "gtap7_3x3"
+) -> list[str]:
     golden = tmp_path / "tests" / "x" / "golden" / "planted_main.json.gz"
     golden.parent.mkdir(parents=True)
-    body = {"gtap7_3x3": {"levels": {f"a{i}": repr(v) for i, v in enumerate(values)}}}
+    body = {ds: {"levels": {f"a{i}": repr(v) for i, v in enumerate(values)}}}
     golden.write_bytes(gzip.compress(json.dumps(body).encode(), mtime=0))
     clean = tmp_path / "tests" / "x" / "golden" / "clean_main.json"
-    clean.write_text(json.dumps({"gtap7_3x3": {"a": "1.0"}}))
-    return scan_mod.scan(tmp_path, ["gtap7_3x3"])
+    clean.write_text(json.dumps({ds: {"a": "1.0"}}))
+    return scan_mod.scan(tmp_path, [ds])
 
 
 def _spread(values: frozenset[float], n: int) -> list[float]:
@@ -84,20 +93,28 @@ def _spread(values: frozenset[float], n: int) -> list[float]:
     return [pool[step * (i + 1)] for i in range(n)]
 
 
-def _old_values(n: int) -> list[float]:
-    return _spread(scan_mod.old_only_values("gtap7_3x3"), n)
+def _old_values(n: int, ds: str = "gtap7_3x3") -> list[float]:
+    return _spread(scan_mod.old_only_values(ds), n)
 
 
-def _control_values(n: int) -> list[float]:
-    return _spread(scan_mod.control_values("gtap7_3x3"), n)
+def _control_values(n: int, ds: str = "gtap7_3x3") -> list[float]:
+    return _spread(scan_mod.control_values(ds), n)
 
 
 def test_flagged_needs_the_margin_over_the_control() -> None:
     margin = scan_mod.MIN_HITS
     assert scan_mod.flagged(margin, 0)
     assert not scan_mod.flagged(margin - 1, 0)
-    assert scan_mod.flagged(50 + margin, 50)
-    assert not scan_mod.flagged(50 + margin - 1, 50)
+    # up to (MIN_HITS / NOISE_K)^2 = 25 control hits the floor is MIN_HITS
+    assert scan_mod.flagged(25 + margin, 25)
+    assert not scan_mod.flagged(25 + margin - 1, 25)
+    # past it the margin grows with the control's noise: 6 * sqrt(50) = 42.4
+    assert scan_mod.required_margin(50) == pytest.approx(6 * 50**0.5)
+    assert scan_mod.flagged(50 + 43, 50)
+    assert not scan_mod.flagged(50 + 42, 50)
+    # the 20x41 NLP out.gdx: 4,538 control hits need 405, chance gave at most 191
+    assert scan_mod.required_margin(4538) == pytest.approx(404.2, abs=0.1)
+    assert not scan_mod.flagged(4538 + 191, 4538)
 
 
 @needs_old
@@ -144,6 +161,27 @@ def test_a_partial_leftover_in_a_big_file_is_found(tmp_path: Path) -> None:
         and "100 numbers" in found[0]
         and "50 of the control" in found[0]
     )
+
+
+@needs_old
+def test_a_huge_file_at_chance_level_is_not_found(tmp_path: Path) -> None:
+    """A file the size of a 20x41 GAMS out.gdx meets about 4,600 control numbers
+    by chance and old ones a little more often (MAR-358: margins 75 to 191 on five
+    shifted control sets): a margin of 191 is noise there, not GTAP 11."""
+    n = 4600
+    values = _old_values(n + 191, "gtap7_10x7") + _control_values(n, "gtap7_10x7")
+    assert _planted_golden(tmp_path, values, "gtap7_10x7") == []
+
+
+@needs_old
+def test_a_partial_leftover_in_a_huge_file_is_found(tmp_path: Path) -> None:
+    """The same file with three times the required margin of GTAP 11 numbers left
+    (a GTAP 11 20x41 out.gdx holds ~165,000): found."""
+    n = 4600
+    extra = int(3 * scan_mod.required_margin(n))
+    values = _old_values(n + extra, "gtap7_10x7") + _control_values(n, "gtap7_10x7")
+    found = _planted_golden(tmp_path, values, "gtap7_10x7")
+    assert len(found) == 1 and f"{n} of the control" in found[0]
 
 
 @needs_old

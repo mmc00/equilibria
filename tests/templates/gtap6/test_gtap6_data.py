@@ -73,17 +73,18 @@ def test_datasets() -> None:
     [
         ("gtap6_3x3", 0, 8.39e-8, ("Food", "ROW", "EU_28")),
         ("gtap6_10x7", 0, -1.94e-6, ("Livestock", "USA", "SSA")),
-        ("gtap6_20x41", 61, -9.41e-5, ("Fishing", "AUS", "EU_28")),
+        ("gtap6_20x41", 4, 1.99e-5, ("Fishing", "PRY", "EU_28")),
     ],
 )
 def test_viws_identity_in_the_data(
     dataset: str, broken: int, worst: float, cell: tuple[str, str, str]
 ) -> None:
     """basedata.har's VIWS against the TABLO identity VIWS = VXWD + sum_m VTWR
-    (the levels model enforces it). gtap6_20x41's data break it by more than
-    the values tolerance (1e-5) in 61 cells, which the parity test compares
-    against GEMSIM's updated identity (parity Exception 2). If the data are
-    fixed, this fails: drop the exception with it."""
+    (the levels model enforces it). gtap6_20x41's data (GTAP 10A, MAR-358) break
+    it by more than the values tolerance (1e-5) in 4 cells, the cells parity
+    Exception 2 compares against GEMSIM's updated identity (61 on the GTAP 11
+    base; 20x41 has no GEMSIM run on GTAP 10A). If the data are fixed, this
+    fails: drop the exception with it."""
     from equilibria.templates.gtap6.parity import TOL_VALUES, value_identity_cells
 
     d = load_gtap6(dataset)
