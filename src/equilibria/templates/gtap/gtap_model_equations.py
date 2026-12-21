@@ -2051,10 +2051,10 @@ class GTAPModelEquations:
 
             xp_val = nd_val + va_val
             if xp_val > 0.0:
-                return max(xp_val, 1e-8)
+                return xp_val  # no 1e-8 floor on a tiny activity (MAR-370)
 
             val = self.params.benchmark.vom.get((r, a), 0.0)
-            return max(val, 1e-8)
+            return val if val > 0.0 else 1e-8
 
         def get_vfm_init(m, r, f, a):
             """Initialize factor demand from benchmark SAM data."""
@@ -2389,7 +2389,7 @@ class GTAPModelEquations:
                 # omega=inf: eq_x is p_rai = px (no quantity constraint), use makb
                 val = self.params.benchmark.makb.get((r, a, i), 0.0)
                 return (
-                    max(val, 1e-8)
+                    val  # MAR-370: no floor on a tiny make flow
                     if val > 0
                     else max(gx_val * get_vom_init(m, r, a), 1e-8)
                 )
@@ -2398,7 +2398,7 @@ class GTAPModelEquations:
             # x_init = gx * xp_phys * (p_rai/px)^omega (no xscale division needed here)
             xp_phys = get_vom_init(m, r, a)
             p_rai_v = get_p_rai_init(m, r, a, i)
-            return max(gx_val * xp_phys * (p_rai_v**omega), 1e-8)
+            return gx_val * xp_phys * (p_rai_v**omega)  # gx > 0: positive (MAR-370)
 
         def get_export_init(r, i):
             _, _, xet, _, _ = self.params.benchmark.get_trade_totals(self.sets, r, i)
@@ -2596,7 +2596,7 @@ class GTAPModelEquations:
             total = sum(
                 get_pfa_init(m, r, f, a) * get_vfm_init(m, r, f, a) for f in self.sets.f
             )
-            return max(total, 1e-8)
+            return total if total > 0.0 else 1e-8  # MAR-370
 
         def get_nd_init(m, r, a):
             total_intermediate = sum(
@@ -2605,7 +2605,7 @@ class GTAPModelEquations:
                 for i in self.sets.i
             )
             if total_intermediate > 0.0:
-                return max(total_intermediate, 1e-8)
+                return total_intermediate  # MAR-370
             return max(get_vom_init(m, r, a) - get_va_init(m, r, a), 1e-8)
 
         sf_set = set(getattr(self.sets, "sf", []) or [])

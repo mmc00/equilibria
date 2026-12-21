@@ -134,7 +134,12 @@ class ProductionSupplyBlock(Block):
         # only refine INIT LEVELS, which Task-5's composer re-settles).
         xp_init = np.array(
             [
-                [max(self._vom_init(r, a), PRICE_FLOOR_ABS) for a in acts]
+                # a positive level stays as it is: a floor here, times xScale, broke the
+                # check on a 26-dollar activity (MAR-370); the floor is only for zero
+                [
+                    v if (v := self._vom_init(r, a)) > 0.0 else PRICE_FLOOR_ABS
+                    for a in acts
+                ]
                 for r in regions
             ]
         )
@@ -674,10 +679,10 @@ class ProductionSupplyBlock(Block):
         makb = float(p.benchmark.makb.get((r, a, i), 0.0) or 0.0)
         if omega == float("inf"):
             return (
-                max(makb, 1e-8)
+                makb  # MAR-370: no floor on a tiny make flow
                 if makb > 0
                 else max(gx_val * self._vom_init(r, a), 1e-8)
             )
         xp_phys = self._vom_init(r, a)
         p_rai_v = self._p_rai_init(r, a, i)
-        return max(gx_val * xp_phys * (p_rai_v**omega), 1e-8)
+        return gx_val * xp_phys * (p_rai_v**omega)  # gx > 0: positive (MAR-370)
