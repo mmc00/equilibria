@@ -96,7 +96,8 @@ def _gdx_base(symbol: str) -> dict[tuple[str, ...], float]:
 
 
 def main() -> None:
-    for ds in ("gtap7_3x3", "gtap7_20x41"):
+    # the datasets with levels6 runs; gtap7_20x41 has none on GTAP 10A (MAR-358)
+    for ds in ("gtap7_3x3", "gtap7_3x4", "gtap7_5x5", "gtap7_10x7", "gtap7_15x10"):
         if not has_dataset(ds):
             print(f"{ds}: sin datos")
             continue
