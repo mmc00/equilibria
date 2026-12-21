@@ -381,7 +381,7 @@ _REF_DIRS = [
     "9x10",
     "gtap7_10x7",
     "gtap7_15x10",
-    "gtap7_20x41",
+    # gtap7_20x41 went in MAR-358: no GEMPACK reference on GTAP 10A
     "gtap7_3x3",
     "gtap7_3x4",
     "gtap7_5x5",
