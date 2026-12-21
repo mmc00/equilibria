@@ -778,7 +778,7 @@ class GTAPCalibratedShares:
             # fctts = -fbep/evfb (both already inScale-scaled by the loader).
             # fbep (HAR FBEP, "Gross factor-based subsidy payments") is genuinely
             # large and nonzero for subsidized factors — Land/Capital/labor of
-            # agricultural sectors (162 cells in 15x10 on GTAP 10A: EU/US farm & land
+            # agricultural sectors (~177 cells in 15x10: EU/US farm & land
             # subsidies). Previously hardcoded to 0 here (mirroring getData.gms's
             # own `fbep=0` default, which carries a GAMS source comment "FIX THIS
             # — inconsistency in FBEP/FTRV handling"); that zeroed fctts and

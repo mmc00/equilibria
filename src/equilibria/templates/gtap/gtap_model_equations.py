@@ -4295,10 +4295,10 @@ class GTAPModelEquations:
         #   fctts = -fbep/evfb  (factor SUBSIDY, HAR FBEP)
         # Both already inScale-scaled by the loader. fbep is genuinely large and
         # nonzero for subsidized factors (Land/Capital/labor of ag sectors — EU/US
-        # farm & land subsidies, 162 cells in 15x10 on GTAP 10A). The OLD source
-        # (taxes.rtf = evfp/evfb - 1) is the NET wedge (evfp already nets tax
-        # against subsidy); it collapses fctts into fcttx and drops the sign, so
-        # with fbep!=0 the subsidy was being ignored (fctts=0) — understating pfa→va→ytax(fs) and
+        # farm & land subsidies, ~177 cells in 15x10). The OLD source (taxes.rtf =
+        # evfp/evfb - 1) is the NET wedge (evfp already nets tax against subsidy);
+        # it collapses fctts into fcttx and drops the sign, so with fbep!=0 the
+        # subsidy was being ignored (fctts=0) — understating pfa→va→ytax(fs) and
         # producing the eq_va/eq_nd/eq_ytax residuals that made PATH/IPOPT diverge.
         # Verified: -fbep/evfb reproduces GAMS fctts (EU_28,Land,OtherCrops=0.510902)
         # and ftrv/evfb reproduces fcttx (0.026), sum == pfa/pf-1, all exact.
@@ -4629,7 +4629,7 @@ class GTAPModelEquations:
         # Quantity vars carry NO positive floor — faithful to GAMS, which lower-bounds
         # prices aggressively (see above) but never Armington/trade/factor quantities.
         # A 1e-8 floor here is UNFAITHFUL for microscopic cells whose GAMS solution
-        # falls below it (a GTAP 11 gtap7_15x10 altertax xma cell was ~3e-9 in GAMS):
+        # falls below it (gtap7_15x10 altertax: GAMS xma[CHN,Grains,MachEq]=2.89e-9):
         # the GAMS point becomes infeasible in Python, the warm-start seed gets
         # clamped (W1002), the cell sticks at the floor and its paired CES price
         # explodes (pa 1.04→18.3) — exactly the artificial state the comment above
