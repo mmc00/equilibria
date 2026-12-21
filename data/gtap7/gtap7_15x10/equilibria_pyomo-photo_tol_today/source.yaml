@@ -16,27 +16,27 @@ generated_from:
   data:
     path: gtap7/gtap7_15x10
     sha256:
-      basedata.har: 979b94b12ecffbb62d0bc4b818a6d08a94d9bc827e62731738f0e95eb745c135
-      sets.har: 98c17a64decbf2ee6c8fab761a914798b94943984e5017f7d3be32d4b293d703
-      default.prm: 1b1461e68e558b5b37033a6e3c9c69d27ac7bed66c5c2254f031e301fb732431
-      baserate.har: 853efaa312b4dee0c6f8f62c5cb57a1919d1c757c68aadabd35f4b16979697d7
+      basedata.har: 146a2d0a550920b90e43e98ab8810077c0645825284ad2ded0a5782134c74c39
+      sets.har: d7f039b036ed563fa6bef223b9999f7a007b5c88f6c1f9c7e34270ee3680029a
+      default.prm: 11741f46c6912f0e357e531262cd8a4b3a4ce78547dca3b9dede20031b876de7
+      baserate.har: 13ee8c0de8cf17d4ac9b0fdddd5938c6306f0896dcc54d8b685b65da5f523fd8
 solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_15x10
-equilibria_commit: d409d743
+equilibria_commit: b805a152
 exit:
   code: 0
 outputs:
-  002_s_check.json: c3c12e86f925890e015b2a2cf0bfa2c0847dd77f9341315dbb5a88596c965617
-  004_s_check.json: f2216a72076bbe6407c6f2285d2529bf74f1c1966f32196d5abe22af5486cb52
-  005_s_shock.json: 4af61214e71cbbe90ab760074f327a785b905babaa95bf422dd0b1c6d7fc8c1d
-  final.pkl.gz: 24a034487f7e46a5154ed5589a994dd626ffb4753883faf9b87df8693a505b16
-  model_print.json: d0e3d85bbdd6e736fdc10b3c2014c0503d4a0b0a0835a8c185e9be41cd1cac6c
-  settled.pkl.gz: c789212c035821f13baefda84ae33704321a76c8d03201933312c6b83197bada
+  002_s_check.json: 7b524ac772740f10f708ae4904b200802381413d60a09196b4201f3a539591a4
+  004_s_check.json: b88294a40fb0f9f2e21d446e25d7a9d77681413a25ef67da076344d0f3087078
+  005_s_shock.json: 1b6e73364442a73a0e535da05a117e56f012774c2a195912bdc2a262fc10326b
+  final.pkl.gz: 11a651d38772b4dcca406b7841cfd66f5d40b3c286483276b89d8f84db36fefe
+  model_print.json: 898fd53d40d806edd3f2a95d1278ec140c03ddd86b99155e007a5cf0503c49b1
+  settled.pkl.gz: d3a3aa22a8fbf95c6b1cd84ee88f05afebd259da22db0f476f11e2c0a8710e95
 run:
-  date: '2026-12-20T01:46:11-06:00'
-  duration_s: 35.921
+  date: '2026-12-20T06:30:18-06:00'
+  duration_s: 35.481
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
