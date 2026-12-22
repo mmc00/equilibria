@@ -27,6 +27,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from equilibria.family import _mumps_first  # noqa: F401  # isort: skip - before jax
 import jax
 
 _MAGIC = b"EQAOT1\n"
@@ -276,18 +277,24 @@ def _compile_fresh(lower: Callable[[], Any]) -> Any:
 
     An executable that came out of that cache serializes into one that fails to run
     in another process (``Function ... not found``), so entries are always compiled.
-    JAX latches "cache in use" after the first compile, so the flag is switched
-    in its module (private names, guarded: if they change, the first-run check in
-    ``_call`` still catches an entry that cannot run)."""
+    Up to 0.12.1 JAX latches "cache in use" after the first compile, so the flag is
+    switched in its module (private names, guarded: if they change, the first-run check
+    in ``_call`` still catches an entry that cannot run). From 0.12.2 there is no latch:
+    ``is_cache_used`` reads the public ``jax_enable_compilation_cache`` every time."""
     global _warned_internals
     saved: tuple[Any, Any] | None = None
+    enabled: bool | None = None
     cc: Any = None
     fallback = False
     try:
         from jax._src import compilation_cache as cc
 
-        saved = (cc._cache_checked, cc._cache_used)
-        cc._cache_checked, cc._cache_used = True, False
+        if not hasattr(cc, "_cache_used") and hasattr(cc, "is_cache_used"):
+            enabled = bool(jax.config.jax_enable_compilation_cache)
+            jax.config.update("jax_enable_compilation_cache", False)
+        else:
+            saved = (cc._cache_checked, cc._cache_used)
+            cc._cache_checked, cc._cache_used = True, False
     except Exception:
         saved = None
         fallback = True
@@ -296,6 +303,8 @@ def _compile_fresh(lower: Callable[[], Any]) -> Any:
     finally:
         if saved is not None:
             cc._cache_checked, cc._cache_used = saved
+        if enabled is not None:
+            jax.config.update("jax_enable_compilation_cache", enabled)
         if fallback:
             # JAX's persistent cache may have served this one: it could fail in another
             # process, so stop storing executables and let later calls take the jit path
