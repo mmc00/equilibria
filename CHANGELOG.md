@@ -9,6 +9,25 @@ commit log.
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-22
+
+A sluggish factor's price follows GEMPACK and GAMS, and unemployment closures reuse
+the compiled kernels.
+
+### Fixed
+- GTAP v7: a sluggish factor (land) keeps its CET price row instead of a plain sum of
+  quantities. On the 10x7 with tariffs up 10 %, Japan's land price was 0.21 pp off
+  GEMPACK and GAMS (MAR-369).
+- The copy of the GAMS GTAP v7 reference model divides `sigmamg` by the freight of its
+  own margin commodities, not of all of them. Results of equilibria do not change; the
+  GAMS reference did, on data with several margin commodities (MAR-372).
+
+### Changed
+- Closures built by name, such as `ClosureConfig.unemp()`, keep the disk caches on: a
+  second scenario loads the compiled kernels instead of compiling them again (MAR-362).
+- The GTAP reference datasets of the repository come from the free GTAP 10A database
+  (MAR-326).
+
 ## [0.9.0] — 2026-12-17
 
 `results()` of the GTAP v7 door reports every % variable of a GEMSIM run.
