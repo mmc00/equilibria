@@ -73,23 +73,23 @@ solver:
     restart_limit: '5'
     lemke_start: automatic
     time_limit: '3600'
-command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_3x3 --mode gtap --form mcp --ifsub 1 --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gtap7_3x3/gams_mcp_gtap_ifsub1_fbep-zero
+command: /Users/marmol/proyectos/equilibria/.venv/bin/python /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_3x3 --mode gtap --form mcp --ifsub 1 --out /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gtap7_3x3/gams_mcp_gtap_ifsub1_fbep-zero
   --fbep zero --where local
-equilibria_commit: 888b7bef
+equilibria_commit: 02fc2788
 exit:
   code: 0
 outputs:
-  model.gms: 8eb1a105bab4f27324e01c71571926e0dd247ac2991ceb7833cd7dcec272a899
+  model.gms: 996c19c77d70a019783534b8c4f31cdc2201b396881d2e24955919f7caf5e7c3
   out.gdx: 036a4ed1662bb1ddfe4614adcb2dcc26674d5b5d8e7d6547d825b350f12ab424
   path.opt: 47ab97f3f1331ab6505c79903e7febdc2beb5a253083cbfb8175b746b3f33aaf
 run:
-  date: '2026-12-17T08:50:50-06:00'
-  duration_s: 1.517
+  date: '2026-12-22T12:07:41-06:00'
+  duration_s: 1.46
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'cal.gms sha256 updated by MAR-372 (sigmamg divided by the freight of its own margin commodity, not of all of them): this dataset has one margin commodity, where both give sigmamg = esubs, so the result stands; model.gms keeps the pre-fix line. Rerun with the fix, gtap7_3x3 mcp gtap ifsub1 and nlp altertax ifsub0 match their out.gdx exactly (gdxdiff).'
+notes: ''

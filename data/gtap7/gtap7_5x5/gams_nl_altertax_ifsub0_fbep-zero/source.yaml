@@ -61,36 +61,36 @@ generated_from:
       v7_consolidated.gdx: 629e7f449590045174aeb834cb958ef20b63b6df1d1859b352e507c258059523
 solver:
   name: CONVERT
-command: /Users/marmol/orca/workspaces/equilibria/mar355/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar355/data/gtap7/gams/tools/nl_standalone.py
-  --dataset gtap7_5x5 --phase base check shock altertax --ifsub 0 --out-dir /Users/marmol/orca/workspaces/equilibria/mar355/data/gtap7/gtap7_5x5/gams_nl_altertax_ifsub0_fbep-zero
+command: /Users/marmol/proyectos/equilibria/.venv/bin/python /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gams/tools/nl_standalone.py
+  --dataset gtap7_5x5 --phase base check shock altertax --ifsub 0 --out-dir /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gtap7_5x5/gams_nl_altertax_ifsub0_fbep-zero
   --fbep zero
-equilibria_commit: 31bd67a5
+equilibria_commit: 02fc2788
 exit:
   code: 0
 outputs:
   gams_altertax.col: 300066cbfbf242a8066e0f5bccb8df05a24f313155c51320355cb9c6414bbb78
-  gams_altertax.gms: c11d55a350cbde60969e1c77f96e7eda563afa4c2a8bd900fbc167cd4cd282fd
+  gams_altertax.gms: 85de2e3243e9f595d0cbf4781e3ecbf0c731c6561aca076ec70359164d4b8726
   gams_altertax.nl: 425d59b934bbe6d545608d15d77f2c54e6a16710080383201ef7b4c2f8c20a67
   gams_altertax.row: cbb6b49894a3efc7ca38aebbe4536d443474ef7da9c435a1891ad92465ddceb0
   gams_base.col: 34d648ef8e8b5051d4ab0c97873cc2c323d4be0c47945ba5af6d96a947301157
-  gams_base.gms: f5a820e649f137a304b7a04343bc8fcec172ad082a3d6befcef6071150c17428
+  gams_base.gms: ae7e7430e375eb77e3f2d7987e3774e0296ef52d869141419dcf45d488a3f692
   gams_base.nl: 27d2e6c38c3a2b5229daf1d7b32b1cdf6c18d7cc75c746cc57fabd05f5c50f68
   gams_base.row: 4dd7f9a50c9e502e62cc73c9cd53bd3d5eb7f0f4b3d87a83fcfa689a6056e9cf
   gams_check.col: 378afcfdff68c571e38dea63201ee77846f6e301d29fd1bf3609692f57ada5a5
-  gams_check.gms: e253810a28a03986c257d911af657625c650a7a6b789cf3bedc42173971c61f5
+  gams_check.gms: 241692e4b9aecec4add296da6491c43ee507faa95b0bec9565555f08bddd2651
   gams_check.nl: c458148f245b15d87eccf04996e5e4a8e01c7787d9d86080e740cd4ca42e9bde
   gams_check.row: 736457222f48ff745fc3563833b12fd281f3f3322a00c86199b1b180e2a4992d
   gams_shock.col: e59eee4ec7f6d6572fd7c12749be36955161f45c23422cb28e80ee8e660d844b
-  gams_shock.gms: 03922139e8b0cb310a47db157930bc187981772bd0a218ed5e306eba783ff0e3
+  gams_shock.gms: 5845e2b9c39c3c7a20a03e56230429c594b49ac7d95d62fad43f704c2ea1d960
   gams_shock.nl: 50de6fd2ce4128a66bff214d664f1942cf8d37d032152599774d6a03b74211d8
   gams_shock.row: b5d406c6b2104703e8eef54464848e12f251663cfc0361ee33cf5066ad885a37
 run:
-  date: '2026-12-19T00:54:22-06:00'
-  duration_s: 3.894
+  date: '2026-12-22T11:48:43-06:00'
+  duration_s: 3.88
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'cal.gms sha256 updated by MAR-372 (sigmamg divided by the freight of its own margin commodity, not of all of them): this dataset has one margin commodity, where both give sigmamg = esubs, so the result stands; model.gms keeps the pre-fix line. Rerun with the fix, gtap7_3x3 mcp gtap ifsub1 and nlp altertax ifsub0 match their out.gdx exactly (gdxdiff).'
+notes: ''
