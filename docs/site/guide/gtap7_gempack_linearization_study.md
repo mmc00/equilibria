@@ -22,7 +22,9 @@ Datasets: `gtap7_3x3`, `gtap7_3x4`, `gtap7_5x5`, `gtap7_10x7`, `gtap7_15x10`.
 cells within **1 percentage point** (absolute pp on %-changes — GEMPACK output is
 %-change, so the comparison is |Δ(%change)| ≤ 1pp, not a relative tol).
 
-Cells read **—** where the Windows-produced GEMPACK fixture is not yet present.
+Cells read **—** where the Windows-produced GEMPACK fixture is not yet present,
+and **n/m** where the fixture is there but the row is not measured:
+`gtap7_15x10`: a Pyomo solve of it is past the 3-minute cap (ADR-0014). The datasets are the GTAP 10A aggregations (MAR-326).
 
 ## Evidence 1 — shock-size sweep (default Gragg steps)
 
@@ -41,7 +43,7 @@ does. The **non-linearity** column is |scaled match(10%) − scaled match(0.1%)|
 | `gtap7_3x4` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 0pp |
 | `gtap7_5x5` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 0pp |
 | `gtap7_10x7` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 0pp |
-| `gtap7_15x10` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 0pp |
+| `gtap7_15x10` | n/m | n/m | n/m | n/m | n/m | — |
 
 ## Evidence 2 — Gragg refinement (fixed 10% shock)
 
@@ -55,7 +57,7 @@ under the 1pp band, so what remains (one 3x3 cell) is not GEMPACK's method.
 | `gtap7_3x4` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% |
 | `gtap7_5x5` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% |
 | `gtap7_10x7` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% |
-| `gtap7_15x10` | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% | 100% / 100% |
+| `gtap7_15x10` | n/m | n/m | n/m | n/m | n/m |
 
 ## Variables compared
 

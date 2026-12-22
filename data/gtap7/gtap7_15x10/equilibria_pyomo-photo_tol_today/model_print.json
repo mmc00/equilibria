@@ -1,0 +1,16 @@
+{
+ "data": "3fd23d97ba269436dd0ac9a9",
+ "closure": "fd54b6244c666816a131b6ab",
+ "pyomo_code": "e6d6032b037f0e4dae467ba6",
+ "shared_code": "db46c8adaf6614264c3f8dc5",
+ "env": {
+  "python": "3.12.16",
+  "linsolve": "mumps",
+  "pyomo": "6.10.1",
+  "numpy": "2.5.1",
+  "scipy": "1.18.0",
+  "pandas": "3.1.1",
+  "pymumps": "0.3.2",
+  "jax": "0.12.0.1"
+ }
+}

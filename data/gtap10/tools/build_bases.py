@@ -12,7 +12,10 @@ folder (GTAP 10A, 2014). This writes what the templates read:
   (``data/gtap7/gams/tools/har_to_consolidated.py``).
 
 Every file drops the XX* headers (RunGTAP's programs stop on them) and writes an
-integer header 2-D with no set names, as GTAPAgg2 does.
+integer header 2-D with no set names, as GTAPAgg2 does. The command line builds
+both bases in a temporary folder and copies them to ``--gtap6``/``--gtap7`` only
+when saving and investment balance (``MAX_SI_GAP``): a base that fails leaves the
+repository's files as they were.
 
     uv run python data/gtap10/tools/build_bases.py <raw size folder> \
         --gtap6 data/gtap6/gtap6_3x3 --gtap7 data/gtap7/gtap7_3x3
@@ -40,6 +43,11 @@ import har_to_consolidated  # noqa: E402  # ty: ignore[import-not-found]
 
 V6_FILES = ("sets.har", "basedata.har", "baserate.har")
 V7_FILES = ("sets.har", "basedata.har", "default.prm")
+# what build() writes in each model's folder
+GTAP6_OUT = (*V6_FILES, "default.prm")
+GTAP7_OUT = (*V7_FILES, "baserate.har", "v7_consolidated.gdx")
+# |sum SAVE - sum (investment - VDEP)| / sum SAVE a base may have
+MAX_SI_GAP = 1e-6
 
 # v7 tax rates, percent: header -> (purchasers' value, basic value), as in
 # GTAP's gtpvewv7.tab (checked against the GTAP 11 base, tests/data/test_gtap10_bases.py)
@@ -165,14 +173,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gtap6", type=Path, required=True)
     ap.add_argument("--gtap7", type=Path, required=True)
     a = ap.parse_args(argv)
-    build(a.raw, a.gtap6, a.gtap7)
-    gap = saving_investment_gap(a.gtap6)
-    if gap > 1e-6:
-        print(
-            f"FAILED: saving and investment differ by {gap:.2e} (relative)",
-            file=sys.stderr,
-        )
-        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        g6, g7 = Path(tmp) / "gtap6", Path(tmp) / "gtap7"
+        build(a.raw, g6, g7)
+        gap = saving_investment_gap(g6)
+        if gap > MAX_SI_GAP:
+            print(
+                f"FAILED: saving and investment differ by {gap:.2e} (relative); "
+                f"{a.gtap6} and {a.gtap7} left as they were",
+                file=sys.stderr,
+            )
+            return 1
+        for src, dst, files in ((g6, a.gtap6, GTAP6_OUT), (g7, a.gtap7, GTAP7_OUT)):
+            dst.mkdir(parents=True, exist_ok=True)
+            for f in files:
+                shutil.copy2(src / f, dst / f)
     print(f"wrote {a.gtap6} and {a.gtap7}; S-I gap {gap:.1e}")
     return 0
 

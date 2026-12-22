@@ -8,9 +8,9 @@ over the solved path, two path lengths combined by Richardson; the base is
 our own solved ``check`` period. A cell whose base **data** is 0 (a dead flow,
 or a price of nothing: ``VFM``, ``VVA``, ``VDFM``... = 0) is not compared and
 is counted. The tolerance (``TOL_POINTS``, ``TOL_VALUES``), its documented
-exception (``value_identity_cells``) and the finer GEMSIM step path of the
-20x41 tariff runs (``cmf.REFERENCE_STEPS``) are the maintainer's, set after
-the 30-run measurement (design, Decision 3).
+exceptions (``CELL_EXCEPTIONS``, ``value_identity_cells``) and the rule for a
+finer GEMSIM step path (``cmf.REFERENCE_STEPS``, empty since MAR-358) are the
+maintainer's, set after the 30-run measurement (design, Decision 3).
 """
 
 from __future__ import annotations
@@ -40,10 +40,10 @@ CORRSENS_ADDON = frozenset({"COVERR_A", "COV_AOALL2", "COV_ESUBD2", "delunitysen
 # 11388ce2: specs/templates/gtap6/changes/archive/
 # 2026-12-03-gtap6-levels-template/measurement.md). Every compared
 # cell of a percent or Divisia variable within 1e-4 percentage points of
-# sl4dump.har (as SIMPLE); measured worst 1.67e-5 on 3x3 and 10x7, 7.3e-6 on
-# 20x41 outside the tariff runs. Every updated.har value within 1e-5 relative:
-# measured worst 3.5e-6 on 10x7, the float32 noise of the HAR (a float32 holds
-# 7 figures). Not to be loosened for a run: the exceptions below are cell
+# sl4dump.har (as SIMPLE); measured on the GTAP 11 data (before MAR-326): worst
+# 1.67e-5 on 3x3 and 10x7, 7.3e-6 on 20x41 outside the tariff runs. Every
+# updated.har value within 1e-5 relative: measured worst 3.5e-6 on 10x7 (GTAP 11),
+# the float32 noise of the HAR (a float32 holds 7 figures). Not to be loosened for a run: the exceptions below are cell
 # by cell. (change) and (linear,change) variables are compared and reported
 # but have no bound yet (the maintainer sets it).
 TOL_POINTS = 1e-4
@@ -63,9 +63,10 @@ class CellException:
 
 
 # Cells held to something other than their run's reference at TOL_POINTS.
-# Exception 1 (qxw/vxwfob(MeatProd,CHN) in the gtap6_20x41 tariff runs, GEMSIM's
-# Gragg 2-4-6 accuracy) is gone: those runs are compared against GEMSIM's
-# 20-40-60 runs instead (``cmf.REFERENCE_STEPS``, with the evidence).
+# Exception 1 (two cells of the GTAP 11 gtap6_20x41 tariff runs, GEMSIM's Gragg
+# 2-4-6 accuracy) is gone: those runs were compared against GEMSIM's 20-40-60
+# runs instead, and they went with the GTAP 11 data (MAR-358: gtap6_20x41 has no
+# GEMSIM run on GTAP 10A).
 #
 # Exception 3 (maintainer, 2026-12-19, MAR-356). qfd(Textiles,Crops,JPN) in
 # gtap6_10x7's tariff_unemp (GTAP 10A) is off the recorded reference by
@@ -98,16 +99,17 @@ def value_identity_cells(d: Gtap6Data) -> np.ndarray:
     """Exception 2 (maintainer, 2026-12-03): every VIWS cell is compared
     against GEMSIM's updated ``VXWD + sum_m VTWR`` instead of its updated VIWS;
     these are the cells where that matters (counted, and pinned by a data
-    test). The gtap6_20x41 basedata.har breaks VIWS = VXWD + sum_m VTWR by more than
-    ``TOL_VALUES`` in 61 cells (worst -9.41e-5 at (Fishing,AUS,EU_28)); none in
-    3x3 or 10x7 (worst 3.0e-6). Our model enforces the identity, so our VIWS
-    is the identity's; GEMSIM carries VIWS as given (its numeraire run scales
-    VIWS uniformly, worst deviation 4.5e-7), so our updated VIWS misses its
-    by the data's imbalance (worst -9.43e-5 relative). A cut-off on the data
-    gap alone is not enough: (FoodProd,EGY,EU_28) breaks it by 9.9e-6, under
-    the cut, and ours missed GEMSIM's VIWS there by 1.05e-5 in all 8 non-tariff
-    20x41 runs (f6a87c28). Every other header is compared against updated.har
-    as it is."""
+    test, ``test_viws_identity_in_the_data``). On GTAP 10A the gtap6_20x41
+    basedata.har breaks VIWS = VXWD + sum_m VTWR by more than ``TOL_VALUES`` in
+    4 cells and 3x3 and 10x7 in none; 20x41 has no GEMSIM run on GTAP 10A
+    (MAR-358), so no compared run meets such a cell today. Our model enforces
+    the identity, so our VIWS is the identity's; GEMSIM carries VIWS as given,
+    so our updated VIWS misses its by the data's imbalance. The evidence was
+    measured on the GTAP 11 gtap6_20x41 (61 broken cells, worst -9.41e-5; GEMSIM's
+    numeraire run scaled VIWS uniformly, worst deviation 4.5e-7), where a cut-off
+    on the data gap alone was not enough: a cell broken by 9.9e-6, under the cut,
+    had ours off GEMSIM's VIWS by 1.05e-5 in all 8 non-tariff runs (f6a87c28).
+    Every other header is compared against updated.har as it is."""
     return np.abs(viws_identity_gap(d)) > TOL_VALUES
 
 
@@ -331,8 +333,8 @@ def _compare_values(values: dict[str, tuple[np.ndarray, np.ndarray]], d: Gtap6Da
         base, growth = values[h]
         new = np.asarray(upd[h].array, dtype=np.float64)
         if h == "VIWS":  # Exception 2: every cell against the updated identity
-            # (a threshold missed (FoodProd,EGY,EU_28): data off by 9.9e-6,
-            # under TOL_VALUES, ours off GEMSIM's VIWS by 1.05e-5)
+            # (a threshold on the data gap missed a GTAP 11 20x41 cell: data off
+            # by 9.9e-6, under TOL_VALUES, ours off GEMSIM's VIWS by 1.05e-5)
             new = (np.asarray(upd["VXWD"].array, dtype=np.float64)
                    + np.asarray(upd["VTWR"].array, dtype=np.float64).sum(axis=0))  # fmt: skip
             gaps.identity_cells[h] = int(value_identity_cells(d).sum())

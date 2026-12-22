@@ -59,7 +59,10 @@ MIN_HITS = 30
 # ~165,000). NOISE_K = 6 keeps chance about twice under the bar.
 NOISE_K = 6.0
 CONTROL_SHIFT = 1.0000037  # moves a number off its 7-digit key, deterministically
-_NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
+# A number in a golden's text, with or without a decimal point or an exponent
+# ("1234", "1.5", "2e-06"), but not the digits inside a name or a hash ("gtap7_3x3",
+# "e8bff2e5"): no letter, digit, "_" or "." right before or after it.
+_NUMBER = re.compile(rb"(?<![\w.])-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w.])")
 
 
 def _key(x: float) -> float | None:

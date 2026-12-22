@@ -1,0 +1,19 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_julia_logvalue
+source: 'Calibrated point of the Julia GTAP port (log-value form) on gtap7_3x3 (GTAP
+  10A): the base dump of scripts/gtap_julia/run_from_csv.jl <csv> 1.10 <base> <shock>,
+  fed by scripts/gtap_julia/export_har_for_julia.py gtap7_3x3 <csv> at eea6a2e4 plus
+  the ETRQ mapping of this change; julia version 1.11.5, GlobalTradeAnalysisProjectModelV7.jl
+  at 8800cfa (~/proyectos, not in this repository). Replaces the GTAP 11 dump of a9d981f3
+  (MAR-326)'
+license: output of the Julia port; as the gtap7_3x3 dataset (to confirm)
+outputs:
+  julia_3x3_calibrated.csv: 5863081a3d166f9d42382c130d6e392ad8a4ebfea1b81fe871c90cd0a7a0ddf4
+status: verified
+notes: 'ETRQ override: GTAPv7-DataConv writes ETRQ = -1e-6 on the GTAP 10A data, which
+  overflows the Julia port''s gamma_qca calibration ((.)^(1/etraq)). export_har_for_julia.py
+  passes Julia -5 (the GTAP 11 value) wherever |ETRQ| < 1e-3, and refuses to unless MAKB
+  is diagonal (check_etrq_override): with one activity per commodity the CET never
+  binds, so ETRQ does not move the solution. This point is the Julia model with ETRQ
+  = -5, not with the data''s -1e-6.'

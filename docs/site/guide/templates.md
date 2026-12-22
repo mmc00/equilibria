@@ -12,7 +12,7 @@ implementation.
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
 | `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
-| `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 30 of 30 GEMSIM runs (3x3 and 10x7 in CI, 20x41 local): every percent cell within 1e-4 points, updated values within 1e-5, two documented 20x41 exceptions and one 10x7 cell held to a finer GEMSIM run; see the [GTAP 6.2 parity matrix](gtap6_parity_matrix.md) |
+| `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 20 of 20 recorded runs on GTAP 10A (3x3 and 10x7 in CI, recorded with RunGTAP's GTAP 6.2 program; `gtap6_20x41` is data only): every percent cell within 1e-4 points, updated values within 1e-5, one 10x7 cell held to a finer run; see the [GTAP 6.2 parity matrix](gtap6_parity_matrix.md) |
 | `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3, and 6 of 6 on each of 3x3 (RORDELTA = 0) and 10x10 built from public RunGTAP data, and 2 consecutive-period chains on 10x10: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception on 28x3); see the [GTAPCOUR parity matrix](gtapcour_parity_matrix.md) |
 | `equilibria.templates` (legacy PEP) | PEP-1-1 (cyipopt) | NLP | Superseded by `pep_pyomo`; to be removed |
 
@@ -145,9 +145,11 @@ Armington, bilateral imports, government, margins) are `CESTree`s over
 flattened compound sets, the household is `CDEDemand`, and the regional
 household, the global bank, the trade margins and the price wedges are
 model-specific blocks. The closure (std, or unemp with a fixed real wage in
-EU_28) and the shock come from each run's GEMSIM command file. The datasets
-with GEMSIM runs are `gtap6_3x3`, `gtap6_10x7` and `gtap6_20x41` (5 shocks x 2
-closures each).
+EU_28) and the shock come from each run's command file. The datasets with
+recorded runs are `gtap6_3x3` and `gtap6_10x7` (5 shocks x 2 closures each),
+recorded on GTAP 10A with RunGTAP's GTAP 6.2 program (CORRSENS `gtap.exe`,
+`data/gtap6_rungtap`; the tool name is still `gemsim`). `gtap6_20x41` is data
+only: RunGTAP without a GEMPACK licence cannot solve it (MAR-358).
 
 Use it through its door, `equilibria.gtap6` (step by step in the
 {doc}`GTAP 6.2 quickstart <gtap6_quickstart>`):
@@ -175,16 +177,16 @@ The Divisia report indices and the welfare decomposition are post-steps over
 the same path. Each run is compared cell by cell with GEMSIM's `sl4dump.har`
 (all 234 variables) and `updated.har`: every percent and Divisia cell within
 1e-4 points, every updated value within 1e-5 relative (the HAR is float32).
-In `gtap6_20x41` the tariff runs compare against GEMSIM at Gragg 20-40-60,
-because 2-4-6 is up to 2e-3 points off its own finer run in tiny cells (ours
-matches the finer run), and VIWS is compared against VXWD + margins, because
-the HAR breaks that identity (61 cells by more than 1e-5). `(change)` and `(linear,change)` variables are compared but have no
-bound yet. A 20x41 run takes about 14 minutes and 9 GB on Pyomo, past the
-3-minute cap (ADR-0014), so 20x41 is tested on JAX only.
+VIWS is compared against VXWD + margins, because a HAR may break that identity
+(the GTAP 10A `gtap6_20x41` does, in 4 cells by more than 1e-5; 3x3 and 10x7 do
+not). `(change)` and `(linear,change)` variables are compared but have no
+bound yet. A 20x41 run is past the 3-minute Pyomo cap (ADR-0014): about 14
+minutes and 9 GB, measured on the GTAP 11 data (before MAR-326).
 `Gtap6(backend="family")` runs the same recipes as JAX arrays with no Pyomo
-model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell, and all 10
-20x41 runs pass the GEMSIM bounds at 2.4-3.0 minutes and 2.6 GB each (local,
-`slow`; `specs/templates/gtap6/changes/archive/2026-12-04-gtap6-jax/`).
+model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell. On the GTAP 11
+data its 10 `gtap6_20x41` runs passed the GEMSIM bounds at 2.4-3.0 minutes and
+2.6 GB each (`specs/templates/gtap6/changes/archive/2026-12-04-gtap6-jax/`); on
+GTAP 10A 20x41 has no recorded run to compare with.
 The measurement and the evidence are in
 `specs/templates/gtap6/changes/archive/2026-12-03-gtap6-levels-template/measurement.md`.
 The run-by-run evidence is the {doc}`GTAP 6.2 parity matrix <gtap6_parity_matrix>`.

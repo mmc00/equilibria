@@ -1,0 +1,46 @@
+kind: result
+model: gtap7
+dataset: gtap7_15x10
+tool: equilibria-pyomo
+variant:
+  mode: gtap
+  ifsub: 1
+  savf: capFix
+  keep: gate
+  residual_region: ROW
+phases:
+- base
+- check
+- shock
+generated_from:
+  data:
+    path: gtap7/gtap7_15x10
+    sha256:
+      basedata.har: 146a2d0a550920b90e43e98ab8810077c0645825284ad2ded0a5782134c74c39
+      sets.har: d7f039b036ed563fa6bef223b9999f7a007b5c88f6c1f9c7e34270ee3680029a
+      default.prm: 11741f46c6912f0e357e531262cd8a4b3a4ce78547dca3b9dede20031b876de7
+      baserate.har: 13ee8c0de8cf17d4ac9b0fdddd5938c6306f0896dcc54d8b685b65da5f523fd8
+solver:
+  name: newton_tr
+  linsolve: mumps
+command: scripts/family/regen_photos.py --dataset gtap7_15x10
+equilibria_commit: fc332857
+exit:
+  code: 0
+outputs:
+  002_s_check.json: 6ecc6560681c96d7e278e627b81014057c34a9a63e55b55829b2a53ce576cb90
+  004_s_check.json: d3fb33e7a29afbbdaced7ded4b8fe1629ba6757d2d1c0d4f7cb15fab9ae5300e
+  005_s_shock.json: 878041adc8f38e457bf67238c687f0497dd9b2ead06f51535f3f00ab6933be68
+  final.pkl.gz: c8b2cfa524fe7c6445ca099005a43448974efb09ec06f3114c6e53364fe4dbfa
+  model_print.json: acd6df54af9f4b20b6464722ed74488103dc1f51683c990f95de4546488a3146
+  settled.pkl.gz: 50d519745028729bf41234c4ce975f6afe6b63ca8f05ca038050d6eff7056bca
+run:
+  date: '2026-12-21T16:25:28-06:00'
+  duration_s: 37.823
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: ''

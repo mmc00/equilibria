@@ -17,13 +17,18 @@ Three axes / kinds:
                    MCP reference (data/gtap7/<ds>/gams_mcp_gtap_ifsub{0,1}_fbep-header).
 
 `gap_min` is a CONSERVATIVE floor the tests assert (margin below the measured
-value); `gap_note` is the measured snapshot for humans. `gap_min is None` only
+value); `gap_note` is the measured snapshot for humans. Every gtap7_* snapshot
+below (gap_note and the measured figures in the comments) was taken on the GTAP 11
+datasets, before they moved to GTAP 10A (MAR-326): the gap_notes say "GTAP 11:" and
+are not re-measured here (the 15x10 rows would need a Pyomo run past the 3-minute
+cap, ADR-0014). The floors are unchanged; the gates re-derive the match on GTAP 10A. `gap_min is None` only
 for the .nl-only gtap7_* rows (their contract is "0 coefficient diffs", not a
 percentage). `ci_status` records honestly what runs where:
   * "ci"      runs on ubuntu CI without a solver (the .nl gate rows)
   * "local"   runs only locally (needs PATH+GAMS) — the SOLVE gate rows
-  * "blocked" cannot be verified (reference unsound — 20x41 ref violates 37 of
-              its own eqs, see validate_reference)
+  * "blocked" cannot be verified (no sound reference: gtap7_20x41 has no GAMS
+              altertax reference on GTAP 10A, MAR-358; the GTAP 11 one violated 37
+              of its own eqs, see validate_reference)
 """
 from __future__ import annotations
 
@@ -76,7 +81,8 @@ ROWS: list[Row] = [
     # --- altertax multi-period (solver gate, local-only), both ifSUB modes ---
     # gap_note = shock match% @ tol1% MEDIDO EN SU MOMENTO, con el motor de ESE
     # momento. NO es una medicion viva y NO es el contrato: el contrato es `floor`,
-    # que el gate re-deriva en cada corrida.
+    # que el gate re-deriva en cada corrida. Every gap_note here is a GTAP 11
+    # measurement (before MAR-326), marked "GTAP 11:".
     #
     # OJO AL COMPARAR: las notas fechadas 2026-06-30 se midieron contra el MONOLITO.
     # El gate MCP pasa a construir bloques (GTAPBlockMultiPeriodModel) en faa911b
@@ -85,18 +91,18 @@ ROWS: list[Row] = [
     # con la fila 10x7/ifsub1 de aqui abajo (detalle en el commit que escribe esta nota).
     #
     # La tol0.5% strict band es mas baja donde se indica (celdas micro eq_paa; ver sweep doc).
-    Row("gtap7_3x3", "altertax", 0, ("base", "check", "shock"), 98.0, "99.93% (98.88% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
-    Row("gtap7_3x3", "altertax", 1, ("base", "check", "shock"), 98.0, "99.78% (98.51% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
-    Row("gtap7_5x5", "altertax", 0, ("base", "check", "shock"), 99.5, "99.88% (98.53% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
-    Row("gtap7_5x5", "altertax", 1, ("base", "check", "shock"), 99.5, "99.81% (98.38% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
-    Row("gtap7_10x7", "altertax", 0, ("base", "check", "shock"), 98.0, "99.33% (96.83% @0.5%) [monolito 2026-06-30]", "local", "gams mcp altertax ifsub=0 fbep=header"),
+    Row("gtap7_3x3", "altertax", 0, ("base", "check", "shock"), 98.0, "GTAP 11: 99.93% (98.88% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
+    Row("gtap7_3x3", "altertax", 1, ("base", "check", "shock"), 98.0, "GTAP 11: 99.78% (98.51% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
+    Row("gtap7_5x5", "altertax", 0, ("base", "check", "shock"), 99.5, "GTAP 11: 99.88% (98.53% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
+    Row("gtap7_5x5", "altertax", 1, ("base", "check", "shock"), 99.5, "GTAP 11: 99.81% (98.38% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
+    Row("gtap7_10x7", "altertax", 0, ("base", "check", "shock"), 98.0, "GTAP 11: 99.33% (96.83% @0.5%) [monolito 2026-06-30]", "local", "gams mcp altertax ifsub=0 fbep=header"),
     # 98.97% MEDIDO sobre BLOQUES el 2026-09-21 (10349 celdas, 107 fallos, code=1/1/1).
     # Identico en cbf060f (pre-Fisher, con el fix del lector GDX backporteado): las
     # MISMAS 107 celdas, dif 6.1e-10 -- faa911b no movio esta fila. Los 107 fallos son
     # 10 pares (region importadora, sector) repetidos por agente comprador, no 107
     # errores: residual de importaciones agricolas, preexistente, de la familia del
     # residual qxs de 2026-08-21.
-    Row("gtap7_10x7", "altertax", 1, ("base", "check", "shock"), 98.0, "98.97% (bloques 2026-09-21; era 99.31% en monolito 2026-06-30)", "local", "gams mcp altertax ifsub=1 fbep=header"),
+    Row("gtap7_10x7", "altertax", 1, ("base", "check", "shock"), 98.0, "GTAP 11: 98.97% (bloques 2026-09-21; era 99.31% en monolito 2026-06-30)", "local", "gams mcp altertax ifsub=1 fbep=header"),
     # 15x10 refs REGENERATED via NEOS 2026-07-19: ONE-SHOT shock with tight path.opt
     # (convergence_tolerance 1e-10, inlined via $onecho), replacing the 2026-07-17
     # refs which VIOLATED THEIR OWN xfeq (xf[GBR,Capital,Rice,shock]=-0.0048 vs CES
@@ -106,11 +112,11 @@ ROWS: list[Row] = [
     # pinned at the ref's shock parking (the GAMS pxeq at sigmap=1 is a tautology;
     # Python's added CD-dual is deactivated by the hold). Remaining 0.5% = the JPN
     # Rice micro-import family (~6% rel on ~2e-5 quantities).
-    Row("gtap7_15x10", "altertax", 0, ("base", "check", "shock"), 99.0, "99.5% (98.02% @0.5%, CHECK 100%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
-    Row("gtap7_15x10", "altertax", 1, ("base", "check", "shock"), 99.0, "99.5% (98.03% @0.5%, CHECK 100%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
-    Row("gtap7_3x4", "altertax", 0, ("base", "check", "shock"), 99.0, "99.72% (96.79% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
-    Row("gtap7_3x4", "altertax", 1, ("base", "check", "shock"), 99.0, "99.72% (96.46% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
-    Row("gtap7_20x41", "altertax", 0, ("base",), None, "blocked: ref violates 37 own eqs", "blocked", "out_altertax_ifsub0.gdx (corrupt)"),
+    Row("gtap7_15x10", "altertax", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 99.5% (98.02% @0.5%, CHECK 100%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
+    Row("gtap7_15x10", "altertax", 1, ("base", "check", "shock"), 99.0, "GTAP 11: 99.5% (98.03% @0.5%, CHECK 100%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
+    Row("gtap7_3x4", "altertax", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 99.72% (96.79% @0.5%)", "local", "gams mcp altertax ifsub=0 fbep=header"),
+    Row("gtap7_3x4", "altertax", 1, ("base", "check", "shock"), 99.0, "GTAP 11: 99.72% (96.46% @0.5%)", "local", "gams mcp altertax ifsub=1 fbep=header"),
+    Row("gtap7_20x41", "altertax", 0, ("base",), None, "blocked: no GAMS altertax ref on GTAP 10A (MAR-358)", "blocked", "none (the GTAP 11 out_altertax_ifsub0.gdx violated 37 own eqs)"),
     # --- PURE-gtap (real-CES, non-altertax) multi-period SOLVE gate, local-only ---
     # gtap7_3x3: local GAMS (community license fits). gtap7_5x5: GAMS refs generated
     # via NEOS (job 19755905/6, PATH/MCP — exceeds the 2500-row community limit).
@@ -119,14 +125,14 @@ ROWS: list[Row] = [
     # a nonexistent xftflag Param → except:pass → froze pft against the tariff). Freeing
     # it (eq_xfteq.active guard) + deleting the 3x3-hardcoded eq_pfyeq trim (matcher
     # squares automatically) closed 5x5 ifSUB=0 64.87→100% and improved every case.
-    Row("gtap7_3x3", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
-    Row("gtap7_3x3", "gtap_solve", 1, ("base", "check", "shock"), 98.0, "99.4% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
-    Row("gtap7_5x5", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
-    Row("gtap7_5x5", "gtap_solve", 1, ("base", "check", "shock"), 99.0, "99.59% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
+    Row("gtap7_3x3", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
+    Row("gtap7_3x3", "gtap_solve", 1, ("base", "check", "shock"), 98.0, "GTAP 11: 99.4% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
+    Row("gtap7_5x5", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
+    Row("gtap7_5x5", "gtap_solve", 1, ("base", "check", "shock"), 99.0, "GTAP 11: 99.59% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
     # gtap7_10x7 ifSUB=0: NEOS ref (job 19760909, PATH, CLEAN solve). The same pft-free
     # fix generalizes — 100% with zero worst-cells (>1% count 0). Confirms the fix is not
     # dataset-specific.
-    Row("gtap7_10x7", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
+    Row("gtap7_10x7", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
     # gtap7_10x7 ifSUB=1: NEOS ref (job 19762403, PATH). The ifSUB=1 shock is NOT the soft
     # basin the ifSUB=0 shock is: with default PATH the shock DIVERGES from the check
     # warm-start (regYeq 3.2→factYeq 13.8→xfeq 43.7, stalls, →inf on eveq) and exits at
@@ -135,14 +141,14 @@ ROWS: list[Row] = [
     # perturbation + higher major/minor limits + crash pnewton) stabilises the restart →
     # '** EXIT - solution found.' → 99.5% (0.1/0.5/1% = 94.58/99.18/99.5). Faithful (solver
     # tuning, no eq change); gated ifSUB=1 in build_gtap7_pure_local_bundle.py.
-    Row("gtap7_10x7", "gtap_solve", 1, ("base", "check", "shock"), 99.0, "99.5% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
+    Row("gtap7_10x7", "gtap_solve", 1, ("base", "check", "shock"), 99.0, "GTAP 11: 99.5% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
     # gtap7_15x10 ifSUB=0: NEOS ref (job 19761766, PATH, CLEAN). The RAW GtapView GDX was
     # missing incpar/subpar (CDE params → div-by-zero), a_/c_ prefixes (acts==comm collision),
     # and carried RAW rT*/VMTS ($140). build_v7_processed_from_raw.py rebuilds the PROCESSED
     # schema (calibration from default.prm) → all fixed at once → 100% (0.1/0.5/1% = 99.99/
     # 100/100). Largest dataset (41987 rows); ref needs NEOS (teaching license has the
     # 2500-row nonlinear cap).
-    Row("gtap7_15x10", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
+    Row("gtap7_15x10", "gtap_solve", 0, ("base", "check", "shock"), 99.0, "GTAP 11: 100% (CHECK 100%)", "local", "gams mcp gtap ifsub=0 fbep=header"),
     # gtap7_15x10 ifSUB=1: NEOS ref (job 19762404, PATH + path.opt). Same non-converged
     # ref as 10x7 ifSUB=1 (default PATH diverged, iteration limit, ref violated its own
     # regYeq by 1.5); the path.opt stabilisation (proximal perturbation) converged it →
@@ -151,7 +157,7 @@ ROWS: list[Row] = [
     # USA a_VegFruit / a_ForestFish inputs, py ~1e-2..1e-5 — see
     # project_gtap7_armington_shares_bug), scale-amplified on the 42k-row dataset, NOT a
     # new equation.
-    Row("gtap7_15x10", "gtap_solve", 1, ("base", "check", "shock"), 95.0, "95.68% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
+    Row("gtap7_15x10", "gtap_solve", 1, ("base", "check", "shock"), 95.0, "GTAP 11: 95.68% (CHECK 100%)", "local", "gams mcp gtap ifsub=1 fbep=header"),
 ]
 
 
@@ -303,7 +309,8 @@ _MCP_ROWS: list[Row] = [
     # lives in the separate EV track (see docs/archive/findings/gempack_welfare_not_cellwise).
     # SUBSIDY BASIS: the gate runs va_subsidy_basis="gempack" (the data's factor wedge,
     # EVFP = EVFB + FTRV + FBEP — the gtap7_gempack basis). Measured within 1pp vs the
-    # capFix fixtures, shock/CHECK denominator (2026-10-05, ifsub 0 = ifsub 1; median pp):
+    # capFix fixtures on the GTAP 11 datasets (before MAR-326), shock/CHECK denominator
+    # (2026-10-05, ifsub 0 = ifsub 1; median pp):
     #   3x3 99.47 (0.044)  3x4 99.62 (0.032)  5x5 99.86 (0.047)  10x7 99.97 (0.063)
     #   15x10 98.37 (0.113)
     # The "gams" sign gave 98.42 / 98.49 / 98.72 / 98.07 / 93.90. Floors: 98 (97 on the

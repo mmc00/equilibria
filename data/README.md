@@ -52,7 +52,7 @@ data/
   gtap6/
     gempack_purdue62/         Purdue GTAP 6.2 gtap.tab, decomp.tab, init.cmf, unchanged (kind: model)
     gtap6_3x3/ ...            + gemsim_<shock>_<closure>/ results
-  gtap6_shocks/               tools and .cmf files that record GTAP 6.2 with GEMSIM (kind: model)
+  gtap6_rungtap/              tools and .cmf files that record GTAP 6.2 with RunGTAP's CORRSENS gtap.exe on a Windows VM (kind: model)
   gtapcour/
     gempack_rungtap375_irtsprof/  RunGTAP 3.75's GTAPCOUR (Cournot, IRTS, entry/exit): gtapcour.tab, .sti, 12 .exp, unchanged (kind: model)
     gtapcour_28x3/            Morocco-EU 28x3 data (HAR + default.prm) + gemsim_<experiment>/ results

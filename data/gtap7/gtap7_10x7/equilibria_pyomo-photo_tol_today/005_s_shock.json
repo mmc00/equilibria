@@ -1,0 +1,59 @@
+{
+ "n": 5,
+ "period": "shock",
+ "code": 1,
+ "converged": true,
+ "nit": 6,
+ "nfact": 5,
+ "residual": 2.762570136538578e-07,
+ "method": "newton_tr",
+ "linsolve": "mumps",
+ "trace_f_inf": [
+  0.9333866803029736,
+  0.4842436475605236,
+  0.07064708689212984,
+  0.009689543753975904,
+  0.00018557671839747325,
+  2.762570136538578e-07
+ ],
+ "trace_f_scaled_inf": [
+  0.78456995145615,
+  0.33372172112537435,
+  0.03981488750592594,
+  0.004867304083924407,
+  0.000185576645704095,
+  2.762569054395529e-07
+ ],
+ "tr_env": {
+  "EQUILIBRIA_GTAP_TR_DELTA0": "10.0",
+  "EQUILIBRIA_GTAP_TR_FTOL": "1e-7",
+  "EQUILIBRIA_GTAP_TR_GATE": "1",
+  "EQUILIBRIA_GTAP_TR_LINSOLVE": "mumps",
+  "EQUILIBRIA_GTAP_TR_RELTOL": "1e-6"
+ },
+ "mumps_env": {
+  "EQUILIBRIA_GTAP_GMIN": "1e-9"
+ },
+ "gmin": 1e-09,
+ "icntl": {
+  "6": 0,
+  "7": 0,
+  "8": 8,
+  "14": 100,
+  "24": 1
+ },
+ "null_pivots": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "wall_s": 0.2896677909884602,
+ "closure": {
+  "ifsub": 1,
+  "savf": "capFix",
+  "mode": "gtap",
+  "linsolve": "mumps"
+ }
+}

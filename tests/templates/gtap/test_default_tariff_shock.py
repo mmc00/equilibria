@@ -196,7 +196,8 @@ def test_altertax_moves_xw_as_gams_does(solved):
 # --- Tabla 1 del paper: el refactor no mueve la solucion ---------------------
 # Oracle: equilibria's levels of the Table 1 3x3, written by make_table1.py in
 # the oracle's folder (its source field names the commit). It replaces the
-# v0.6.1 oracle when gtap7_3x3 moved to GTAP 10A (MAR-326).
+# v0.6.1 oracle when gtap7_3x3 moved to GTAP 10A (MAR-326), so it no longer
+# holds the refactor to a release: it holds the core to itself.
 TABLE1_ORACLE = (
     dataset_dir("gtap7_3x3_equilibria_table1") / "table1_levels_gtap7_3x3.json.gz"
 )

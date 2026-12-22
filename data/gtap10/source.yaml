@@ -16,9 +16,9 @@ outputs:
   gtap10_3x3.agg: 0c20f41d55af8de29804db3d1cf40b131ac897c3264ece09180ce951d97334f8
   gtap10_3x4.agg: 1bbdd07fa1d80986b2e53ef9845fb5f7aa7281da11b15d07ad574aab12dcff5c
   gtap10_5x5.agg: 70b8701a8748984820cacf61a7e36b4d2a4a00be91ee195096b3a795ebbdedbb
-  tools/build_bases.py: 1b3931e1071be9a9885725da5315e4f389de63791d34ac6b1306792f54e81712
+  tools/build_bases.py: 89d4c3087f4851378738785ded7e2cd7215b7e492fe88b84c0f31b86acba80ec
   tools/make_agg.py: dded40742ab5e1534adeaadc160041f1e853aa4428ad9ae10a3d8c2bb3c862ca
   tools/make_maphar.py: 331c01ce912c50cb67ba8c39d0443f8ec7dc2a595c8662331a4edc6b024d509f
-  tools/runagg_vm_job.py: ffc6b01f77ce3c53e1bf555ac2ab1345566d300ce882fb0f51d9c2c437a966e5
+  tools/runagg_vm_job.py: 64eedc3450fc45d2af6b256fcc074bf369b87f8459118421156ffd9543c22d35
 status: verified
 notes: 'gtap10_20x41.agg: Malaysia is a region of its own and MENA takes one more country (MAR-326, 2026-12-17); the 20x41 bases must be re-aggregated from this mapping.'
