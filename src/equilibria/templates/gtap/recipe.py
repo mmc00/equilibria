@@ -122,6 +122,7 @@ def gtap_static(
         + (debug if solve_base else ()),
         after=after,
         solver=solver if solve_base else None,
+        check=s.check_run,
     )
 
     if copied_check:
@@ -150,6 +151,7 @@ def gtap_static(
             + debug,
             after=after,
             solver=solver,
+            check=s.check_run,
         )
 
     plans = {"calibrate": base, "replicate": check}
@@ -194,6 +196,8 @@ def gtap_static(
             after=shock_after,
             solver=shock_solver,
             strategy=strategy,
+            # one linear step does not satisfy the levels identities: that is the method
+            check=None if shock_method == "johansen" else s.check_run,
         )
         periods.append(Period("shock", "shock"))
     return Recipe(tuple(periods), plans)

@@ -100,6 +100,7 @@ tests/core/test_layering.py
 tests/core/test_model.py
 tests/core/test_period_model_contract.py
 tests/core/test_recipe.py
+tests/core/test_run_check.py
 tests/core/test_steps.py
 tests/core/test_time_cap.py
 tests/data/test_data_tree.py
@@ -130,6 +131,7 @@ tests/docs/test_docs_theme.py
 tests/docs/test_jax_backend_page.py
 tests/docs/test_translations_keep_code.py
 tests/doctor/test_dependencies.py
+tests/doctor/test_run.py
 tests/examples/test_burfisher_notebooks.py
 tests/examples/test_burfisher_notebooks_family.py
 tests/examples/test_cge_examples_run.py
@@ -434,6 +436,7 @@ tests/templates/gtap/test_rate_cut.py
 tests/templates/gtap/test_reference_snapshot_auto.py
 tests/templates/gtap/test_residual_region_auto.py
 tests/templates/gtap/test_routes_helper.py
+tests/templates/gtap/test_run_check_gtap.py
 tests/templates/gtap/test_seed_gdx_must_exist.py
 tests/templates/gtap/test_shock_instruments_mp.py
 tests/templates/gtap/test_shock_rejections.py

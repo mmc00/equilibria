@@ -16,6 +16,10 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from equilibria.core.period_model import Index, PeriodModel
+from equilibria.core.run_check import RunCheck
+
+#: Relative distance to a positive lower bound under which a variable is on it.
+FLOOR_RTOL = 1e-6
 
 
 @dataclass(frozen=True)
@@ -41,6 +45,23 @@ class Staged:
 
 
 class GTAPPeriodModel(PeriodModel, Protocol):
+    run_checks: dict[str, RunCheck]
+    """What ``check_run`` measured in each solved period."""
+
+    def walras_gap(self, period: str) -> float | None:
+        """Income minus spending of the residual region at the current point;
+        ``None`` when the backend cannot measure it."""
+        ...
+
+    def worst_row(self, period: str) -> tuple[str, float]:
+        """The row furthest from its bound and by how much; the name is ``""`` when
+        the backend only knows the size."""
+        ...
+
+    def on_floor(self, period: str) -> tuple[str, ...]:
+        """The free variables of ``period`` at a positive lower bound."""
+        ...
+
     def exogenous(self) -> frozenset[tuple[str, Index]]:
         """The instrument cells exogenous in the shock period (an ``@overwrite``
         hook may free some there; in base and check every instrument is
@@ -138,6 +159,17 @@ class GTAPPeriodModel(PeriodModel, Protocol):
         ...
 
     def debug_before_solve(self, period: str) -> None: ...
+
+
+def at_floor(level: float | None, lower: float | None) -> bool:
+    """At a positive lower bound (within ``FLOOR_RTOL``). A zero bound is left alone:
+    a quantity at zero is usually a real corner."""
+    return (
+        level is not None
+        and lower is not None
+        and lower > 0.0
+        and level <= lower * (1.0 + FLOOR_RTOL)
+    )
 
 
 def apply_reference(m: GTAPPeriodModel, ref: Reference, period: str) -> None:
