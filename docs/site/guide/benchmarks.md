@@ -9,7 +9,6 @@ files (it has no GAMS/PATH installed). Regenerate locally with:
 ```bash
 make benchmarks           # all datasets (parity + MCP wall-time)
 make benchmarks-nus333    # NUS333 only (also produces local parity + timing)
-make benchmarks-nlp       # NLP wall-time: Python IPOPT vs GAMS local IPOPT
 ```
 
 ```{warning}
@@ -19,7 +18,8 @@ single-file GTAP model. The scripts behind `make benchmarks*`
 driver no longer solves (the NLP timing bench was deleted with the old drivers),
 so they cannot regenerate the page until they move to blocks (`R-MONOLITH` in `docs/roadmap.md`). The parity of
 the block model is in the coverage matrices, which the parity gates
-regenerate.
+regenerate. The NLP wall-time rows ran on the GTAP 11 `gtap7_*` datasets, before
+they moved to the free GTAP 10A database (MAR-326); they are not re-measured.
 ```
 
 The default number of timing runs is `BENCH_RUNS=5` (override on the
@@ -90,7 +90,7 @@ Median / min / max / mean across the runs in `nus333_timing.csv`. The warm-up ru
 
 ## NLP wall-time (Python IPOPT vs GAMS local IPOPT)
 
-The MCP path uses PATH, which the GAMS community license caps at 1000 rows — so anything larger than ~NUS333 must go to NEOS and cannot be timed head-to-head locally. The **NLP path uses IPOPT, an open-source solver GAMS does *not* license-cap**, so both sides run on the same host up to `gtap7_15x10`. Python solves the full base→check→shock sequence with `EQUILIBRIA_GTAP_SOLVE_NLP=1`; GAMS runs the same bundle with `ifMCP=0` + `option nlp=ipopt`. Regenerate with `make benchmarks-nlp` (from `nlp_timing.csv`).
+The MCP path uses PATH, which the GAMS community license caps at 1000 rows — so anything larger than ~NUS333 must go to NEOS and cannot be timed head-to-head locally. The **NLP path uses IPOPT, an open-source solver GAMS does *not* license-cap**, so both sides run on the same host up to `gtap7_15x10`. Python solves the full base→check→shock sequence with `EQUILIBRIA_GTAP_SOLVE_NLP=1`; GAMS runs the same bundle with `ifMCP=0` + `option nlp=ipopt`. The bench that wrote `nlp_timing.csv` was deleted with the old drivers, so these rows are not re-measured: they ran on the GTAP 11 `gtap7_*` datasets, before they moved to the free GTAP 10A database (MAR-326).
 
 *Generated `2026-07-20T15:32:52Z` from commit `8e55b9f`. Warm-up run discarded; N timed runs per side. Lower is better.*
 

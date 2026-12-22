@@ -98,6 +98,30 @@ def test_base_balances(tmp_path: Path) -> None:
     assert build_bases.saving_investment_gap(g6) < 1e-6
 
 
+@needs_raw
+def test_main_copies_the_bases_only_when_they_balance(tmp_path: Path) -> None:
+    """The command line builds in a temporary folder: a base whose saving and
+    investment do not balance leaves the target folders as they were (MAR-361);
+    a balanced one writes every file build() makes."""
+    import dataclasses
+    import shutil
+
+    raw = tmp_path / "raw"
+    shutil.copytree(RAW, raw)
+    g6, g7 = tmp_path / "g6", tmp_path / "g7"
+    assert build_bases.main([str(raw), "--gtap6", str(g6), "--gtap7", str(g7)]) == 0
+    assert sorted(p.name for p in g6.iterdir()) == sorted(build_bases.GTAP6_OUT)
+    assert sorted(p.name for p in g7.iterdir()) == sorted(build_bases.GTAP7_OUT)
+    before = {p: p.read_bytes() for d in (g6, g7) for p in d.iterdir()}
+
+    base = read_har(raw / "basedata.har")
+    save = base["SAVE"]
+    base["SAVE"] = dataclasses.replace(save, array=save.array * 1.01)
+    write_har(raw / "basedata.har", base)
+    assert build_bases.main([str(raw), "--gtap6", str(g6), "--gtap7", str(g7)]) == 1
+    assert {p: p.read_bytes() for d in (g6, g7) for p in d.iterdir()} == before
+
+
 def test_v7_baserate_matches_old_base(tmp_path: Path) -> None:
     old = _old_base(tmp_path, ("basedata.har", "sets.har", "baserate.har"))
     ours = build_bases.v7_baserate(
@@ -256,6 +280,45 @@ def test_runagg_job_copies_every_output(monkeypatch, tmp_path: Path) -> None:
     assert sorted(
         str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
     ) == sorted([*ALL_OUT, "run.txt"])
+
+
+def test_runagg_job_clears_the_last_run_first(monkeypatch, tmp_path: Path) -> None:
+    """The last run's console and output folder are deleted before runagg runs, so
+    an old "Finished OK" or an old file is never taken for this run's (MAR-361)."""
+    import runagg_vm_job  # ty: ignore[import-not-found]
+
+    _fake_vm(monkeypatch, tmp_path, "Finished OK", ALL_OUT)
+    scripts: list[str] = []
+    monkeypatch.setattr(
+        runagg_vm_job, "_ssh", lambda host, script: scripts.append(script) or 0
+    )
+    out = tmp_path / "out"
+    assert runagg_vm_job.main(["--size", "3x3", "--host", "h", "--out", str(out)]) == 0
+    assert len(scripts) == 2 and "runagg.bat" in scripts[1]
+    assert "Remove-Item -Force 'run.txt'" in scripts[0]
+    assert "Remove-Item -Recurse -Force 'output'" in scripts[0]
+
+
+@pytest.mark.parametrize("failing", [0, 1])
+def test_runagg_job_fails_when_an_ssh_fails(
+    monkeypatch, tmp_path: Path, failing: int
+) -> None:
+    """A clean-up (0) or a run (1) whose ssh exits with an error fails the job, even
+    with a console and every file left on the VM (MAR-361)."""
+    import runagg_vm_job  # ty: ignore[import-not-found]
+
+    _fake_vm(monkeypatch, tmp_path, "Finished OK", ALL_OUT)
+    calls: list[str] = []
+
+    def ssh(host: str, script: str) -> int:
+        calls.append(script)
+        return 1 if len(calls) - 1 == failing else 0
+
+    monkeypatch.setattr(runagg_vm_job, "_ssh", ssh)
+    out = tmp_path / "out"
+    assert runagg_vm_job.main(["--size", "3x3", "--host", "h", "--out", str(out)]) == 1
+    assert len(calls) == failing + 1
+    assert not out.exists() or not any(out.rglob("*.har"))
 
 
 def test_check_slug_refuses_a_mobile_specific_factor() -> None:

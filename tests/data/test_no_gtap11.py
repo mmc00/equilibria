@@ -15,6 +15,7 @@ import gzip
 import json
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -75,7 +76,7 @@ def test_20x41_has_no_gtap11() -> None:
 
 
 def _planted_golden(
-    tmp_path: Path, values: list[float], ds: str = "gtap7_3x3"
+    tmp_path: Path, values: Sequence[float], ds: str = "gtap7_3x3"
 ) -> list[str]:
     golden = tmp_path / "tests" / "x" / "golden" / "planted_main.json.gz"
     golden.parent.mkdir(parents=True)
@@ -131,6 +132,21 @@ def test_a_golden_with_old_values_is_found(tmp_path: Path) -> None:
     control number (the margin is a plain floor)."""
     found = _planted_golden(tmp_path, _old_values(scan_mod.MIN_HITS))
     assert len(found) == 1 and "planted_main.json.gz" in found[0]
+
+
+@needs_old
+def test_a_golden_with_old_values_written_without_a_point_is_found(
+    tmp_path: Path,
+) -> None:
+    """A golden may write a number with no decimal point ("12345670" for a value
+    with no fraction at 7 digits): the same old numbers, written as integers, are
+    found too (MAR-361)."""
+    whole = frozenset(
+        k for k in scan_mod.old_only_values("gtap7_3x3") if k >= 1e6 and k == int(k)
+    )
+    values = [int(v) for v in _spread(whole, scan_mod.MIN_HITS)]
+    found = _planted_golden(tmp_path, values)
+    assert len(found) == 1 and "planted_main.json.gz" in found[0], found
 
 
 @needs_old

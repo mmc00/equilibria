@@ -1,9 +1,12 @@
 # GTAP 6.2: from zero to your own shock
 
 The `gtap6` template is Purdue's GTAP 6.2 (`gtap.tab`, the GEMPACK version)
-written in levels from equilibria's blocks. Its results match GEMSIM's in every
-percent cell and updated value of the 30 recorded runs
-({doc}`gtap6_parity_matrix`).
+written in levels from equilibria's blocks. Its results match the reference in
+every percent cell and updated value of the 20 recorded runs on 3x3 and 10x7
+({doc}`gtap6_parity_matrix`). The runs were recorded on the GTAP 10A bases with
+RunGTAP's GTAP 6.2 program (CORRSENS `gtap.exe`, `data/gtap6_rungtap`), which
+solves the TABLO as GEMSIM does; the tool name and the variable names stay
+GEMSIM's. `gtap6_20x41` is data only.
 
 This guide covers:
 
@@ -28,7 +31,7 @@ Without PyMUMPS the runs fall back to scipy's direct LU, which is fine for this
 base but may not finish on a large one; `pip` cannot install MUMPS (see
 {doc}`installation`, also for Windows).
 
-The base `gtap6_3x3` ships inside the package. The recorded GEMSIM runs (for
+The base `gtap6_3x3` ships inside the package. The recorded runs (for
 Step 5) live in the repository's `data/gtap6/` folder, so Step 5 needs a
 checkout of the repository.
 
@@ -127,10 +130,10 @@ print(round(float((one.tables["EV_ALT"] - r.tables["EV_ALT"]).abs().max().iloc[0
 ```
 
 The levels of the model are the same on any path; what moves is what is summed
-along the path. Measured over the 20 recorded runs on 3x3 and 10x7, one path
-of 4 steps stays within 1.1e-4 points of GEMSIM in every percent cell except
-in the four tariff runs, where import volumes such as `qiw` are up to 7e-3
-points off and the welfare decomposition (`EV_ALT`, `CNT*`) about 32 US$
+along the path. Measured over the 20 recorded runs on 3x3 and 10x7 (GTAP 10A,
+re-measured 2026-12-21), one path of 4 steps stays within 1.1e-4 points of the
+reference in every percent cell (worst 9.7e-5) except in the four tariff runs,
+where import volumes such as `qiw` are up to 7e-3 points off (worst 7.1e-3) and the welfare decomposition (`EV_ALT`, `CNT*`) about 32 US$
 million (3x3, the difference printed above). `results(ex)` costs one more path
 (on 3x3, 1.7 s instead of 0.9 s).
 
@@ -161,7 +164,8 @@ only these two are checked against GEMSIM.
 The solve runs on Pyomo by default. `Gtap6(..., backend="family")` runs the
 same model as JAX arrays, with no Pyomo model: it matches Pyomo within 1e-9 in
 every cell and is the way to run `gtap6_20x41` (about 3 minutes and 2.6 GB a
-run, against 14 minutes and 9 GB on Pyomo).
+run, against 14 minutes and 9 GB on Pyomo, measured on the GTAP 11 data before
+the bases moved to GTAP 10A).
 
 <!-- fragmento -->
 ```python
@@ -185,5 +189,5 @@ print(gaps.over_tolerance())  # every cell within the tolerance
 # []
 ```
 
-The 30 recorded runs, with the worst cell of each, are in
+The 20 recorded runs, with the worst cell of each, are in
 {doc}`gtap6_parity_matrix`.

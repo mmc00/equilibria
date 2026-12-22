@@ -4,10 +4,12 @@ The VM has GTAP10A_GTAP_AY.pkg unzipped in ``C:\\gtap10`` (``--root``) and the
 public GTAPAgg2 licence, so ``runagg.bat 2014 AUTO`` aggregates without the GUI.
 This writes the size's ``maphar.dat`` (``make_maphar.py`` from
 ``data/gtap10/gtap10_<size>.agg`` and the package's 2014 ``sets.har``), copies it
-to ``<root>\\work\\run``, runs ``runagg.bat 2014 AUTO`` there, and copies back the
-GTAP 6 files of ``output\\`` and the GTAP 7 files of ``output\\GTAPv7\\`` with
-the console (``run.txt``). It fails, and writes nothing to ``--out``, when the
-console has no "Finished OK" or any expected file did not come back.
+to ``<root>\\work\\run``, deletes the last run's console (``run.txt``) and
+``output\\`` there, runs ``runagg.bat 2014 AUTO``, and copies back the GTAP 6 files
+of ``output\\`` and the GTAP 7 files of ``output\\GTAPv7\\`` with the console. It
+fails, and writes nothing to ``--out``, when the clean-up or the run's ssh exits
+with an error, the console has no "Finished OK", or any expected file did not come
+back (so an old run's files are never taken for this one's).
 
     uv run python data/gtap10/tools/runagg_vm_job.py --size 3x3 \
         --host Administrator@192.168.88.59 --out ~/datos/gtap10_aggs/out/3x3
@@ -50,6 +52,17 @@ def _get(
     return r.returncode == 0
 
 
+def _clean_script(run: str) -> str:
+    """PowerShell that deletes the last run's console and output folder in ``run``;
+    it exits 1 when either is still there."""
+    return (
+        f"cd '{run}'; "
+        "Remove-Item -Force 'run.txt' -ErrorAction SilentlyContinue; "
+        "Remove-Item -Recurse -Force 'output' -ErrorAction SilentlyContinue; "
+        "if ((Test-Path 'run.txt') -or (Test-Path 'output')) { exit 1 }"
+    )
+
+
 def _maphar(agg: Path, sets: Path, out: Path) -> None:
     make_maphar.main([str(agg), str(sets), str(out)])
 
@@ -71,7 +84,14 @@ def main(argv: list[str] | None = None) -> int:
         t = Path(tmp)
         _maphar(GTAP10 / f"gtap10_{a.size}.agg", a.sets, t / "maphar.dat")
         _put([t / "maphar.dat"], a.host, run.replace("\\", "/") + "/")
-        _ssh(a.host, f"cd '{run}'; cmd /c 'runagg.bat 2014 AUTO > run.txt 2>&1'")
+        if _ssh(a.host, _clean_script(run)) != 0:
+            print(f"FAILED {a.size}: could not clear the last run on the VM",
+                  file=sys.stderr)  # fmt: skip
+            return 1
+        rc = _ssh(a.host, f"cd '{run}'; cmd /c 'runagg.bat 2014 AUTO > run.txt 2>&1'")
+        if rc != 0:
+            print(f"FAILED {a.size}: runagg's ssh exited with {rc}", file=sys.stderr)
+            return 1
         (t / "out" / "GTAPv7").mkdir(parents=True)
         wanted = ["run.txt", *V6_OUT, *(f"GTAPv7/{f}" for f in build_bases.V7_FILES)]
         # runagg.bat empties output\ first, so its console sits one level up

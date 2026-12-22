@@ -6,15 +6,13 @@ in K = 2 and K = 4 steps and combined by Richardson (the default; a single
 K = 4 pass leaves the Divisia reports 6.7e-3 points off on 10x7 tariff).
 
 VIWS is compared, every cell, against GEMSIM's updated VXWD + sum_m VTWR:
-the data break that identity on gtap6_20x41 and our model enforces it
-(``parity.value_identity_cells``, with the evidence). The gtap6_20x41 tariff
-runs compare against GEMSIM's Gragg 20-40-60 runs (``cmf.REFERENCE_STEPS``).
+data may break that identity and our model enforces it
+(``parity.value_identity_cells``, with the evidence). No run here meets a broken
+cell (3x3 and 10x7 have none on GTAP 10A).
 
-gtap6_20x41 is not run here: it takes about 14 minutes per run on Pyomo, past
-the 3-minute Pyomo cap (ADR-0014). It was measured once on Pyomo (all 30 runs,
-measurement.md) and is to be tested on JAX, the family backend (MAR-274, the
-next stage). ``test_gtap6_cmf`` pins which GEMSIM run each 20x41 tariff run
-compares against.
+gtap6_20x41 is not run here: on GTAP 10A it has no GEMSIM run (MAR-358; RunGTAP
+without a licence cannot solve it), so it is data only. Its 30 GTAP 11 runs were
+measured once on Pyomo (measurement.md).
 
 (change) and (linear,change) variables are compared but not judged: the
 maintainer has not set their bound.
@@ -36,7 +34,8 @@ from equilibria.templates.gtap6.parity import (
 from equilibria.templates.gtap6.recipe import newton_relative
 
 # Cells compared and cells excluded (zero base data) per run, from the
-# measurement at 11388ce2 (every one of the 234 sl4dump.har variables).
+# measurement at 11388ce2 on GTAP 11 (every one of the 234 sl4dump.har
+# variables); the GTAP 10A data give the same counts (MAR-326, MAR-356).
 COUNTS = {
     "gtap6_3x3": (2176, 95),
     "gtap6_10x7": (22538, 674),
