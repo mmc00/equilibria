@@ -21,6 +21,11 @@ the compiled kernels.
 - The copy of the GAMS GTAP v7 reference model divides `sigmamg` by the freight of its
   own margin commodities, not of all of them. Results of equilibria do not change; the
   GAMS reference did, on data with several margin commodities (MAR-372).
+- Windows: the `family` extra installs jax below 0.12.2 (released 2026-12-21). With
+  0.12.2 about half of the runs stopped for good, at 0 % CPU and with no error, while
+  loading MUMPS or mpi4py after JAX had started.
+- The cache of compiled programs works again with jax 0.12.2, which had turned it off
+  with a warning ("JAX's internals changed").
 
 ### Changed
 - Closures built by name, such as `ClosureConfig.unemp()`, keep the disk caches on: a
