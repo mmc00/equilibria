@@ -12,6 +12,10 @@ commit log.
 ### Fixed
 - The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records
   that no run has used for 7 days are removed when new ones are made.
+- GTAP v7: an activity with a tiny output (a GTAP filler value, such as 26 dollars) starts
+  from its own level, as in GAMS, not from a floor of 10,000 dollars; and on the JAX
+  backend an activity with no output has its prices fixed. Such a model now solves its
+  check on JAX; its shock may still fail (MAR-370).
 
 ## [0.9.1] — 2026-12-22
 

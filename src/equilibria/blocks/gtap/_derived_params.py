@@ -220,7 +220,9 @@ def va_bench_data(params: Any, sets: Any) -> dict[tuple[str, str], float]:
                 if evfb_val <= 0.0:
                     continue
                 va += evfb_val + _va_wedge(params, bm, r, f, a)
-            out[(r, a)] = max(va, 1e-8)
+            # keep a tiny benchmark level: a 1e-8 floor, times xScale, broke the
+            # check on a 26-dollar activity (MAR-370); the floor is only for zero
+            out[(r, a)] = va if va > 0.0 else 1e-8
     return out
 
 
@@ -236,7 +238,7 @@ def nd_bench_data(params: Any, sets: Any) -> dict[tuple[str, str], float]:
                 _f(bm.vdfp.get((r, i, a), 0.0)) + _f(bm.vmfp.get((r, i, a), 0.0))
                 for i in sets.i
             )
-            out[(r, a)] = max(nd, 1e-8)
+            out[(r, a)] = nd if nd > 0.0 else 1e-8  # MAR-370, as va above
     return out
 
 
