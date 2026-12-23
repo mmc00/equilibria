@@ -7,7 +7,7 @@
   sl4dump.har...) is judged by its values, as below;
 - every GDX or golden file (``*/golden/*``) that names the dataset, in its path or
   in its text, and holds a number found only in the GTAP 11 base: a value of the
-  base committed before the swap (``git show d2548cad``), or that value times 1e-6
+  base the swap replaced (a private copy, ``gtap11_private.py``), or that value times 1e-6
   (the models' inScale), that the GTAP 10A base does not have, compared at 7
   significant digits. A file is listed when its distinct such numbers (hits) exceed
   its hits on a control set by at least ``MIN_HITS`` and by ``NOISE_K`` times the
@@ -30,15 +30,16 @@ import math
 import re
 import subprocess
 import sys
-import tempfile
 from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gtap11_private  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-OLD = "d2548cad"
 RELEASE = "v10A_2014_Jan2020"
 INSCALE = 1e-6
 # New data repeats an old number at 7 digits by chance, more often in a larger file
@@ -100,15 +101,7 @@ def _bases(dataset: str) -> tuple[frozenset[float], frozenset[float]]:
     GTAP 10A base, both with their inScale copies."""
     model = dataset.split("_")[0]
     rel = f"data/{model}/{dataset}/basedata.har"
-    blob = subprocess.run(
-        ["git", "-C", str(REPO), "show", f"{OLD}:{rel}"],
-        capture_output=True,
-        check=True,
-    ).stdout
-    with tempfile.TemporaryDirectory() as tmp:
-        old_path = Path(tmp) / "basedata.har"
-        old_path.write_bytes(blob)
-        old = _keys(_har_numbers(old_path), floor=1.0)
+    old = _keys(_har_numbers(gtap11_private.base(dataset)), floor=1.0)
     new = _keys(_har_numbers(REPO / rel))
     return frozenset(old), frozenset(new)
 
@@ -228,6 +221,19 @@ def scan(root: Path, datasets: Iterable[str]) -> list[str]:
                     f"{rel}: {len(hits)} numbers of the GTAP 11 {ds} base, "
                     f"{chance} of the control (e.g. {sorted(hits)[0]!r})"
                 )
+    return found
+
+
+def gtap11_releases(root: Path) -> list[str]:
+    """Every HAR/PRM file under ``root``, of any dataset, whose DREL header names a
+    GTAP 11 release. Needs no private copy, so CI runs it."""
+    root = Path(root)
+    found = []
+    for rel in _files(root):
+        if rel.endswith((".har", ".prm")):
+            drel = _drel(root / rel)
+            if drel is not None and "v11" in drel:
+                found.append(f"{rel}: DREL {drel}")
     return found
 
 
