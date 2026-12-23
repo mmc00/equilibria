@@ -72,7 +72,8 @@ Which solver a run uses:
 - GTAP 7's JAX road reads `EQUILIBRIA_GTAP_TR_LINSOLVE`: `mumps`, or `direct`
   when the variable is unset ({doc}`jax_backend`).
 
-`equilibria doctor` says whether PyMUMPS is installed.
+`equilibria doctor` says whether PyMUMPS is installed. To check a run instead of the
+installation, call `equilibria.doctor.diagnose(ex)` ({doc}`gtap_quickstart`).
 
 ## Logging
 

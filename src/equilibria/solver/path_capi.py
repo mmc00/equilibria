@@ -715,6 +715,23 @@ def _build_xi_block_diagnostics(
 _GAMS_HARD_PAIR_EQS = ("eq_pfeq", "eq_pfyeq", "eq_pdeq")
 
 
+def _is_unpaired_fixed_factor(model, idx) -> bool:
+    """Whether the demand row of factor cell ``idx`` must be paired with ``pf``.
+
+    GAMS keeps ``xf`` free and pairs ``xfeq.xf`` and ``pfeq.pf``. A sector-specific
+    factor has ``xf`` fixed and no active ``eq_pfeq`` here, so ``eq_xfeq`` and ``pf`` are
+    both left without a partner. Without this pair the matching gives them other
+    partners and ``eq_pvaeq`` ends up with ``pfa``: at its floor PATH then accepts a
+    violated value added price row (MAR-371, 40x10: 1.095 off)."""
+    xf, pf = getattr(model, "xf", None), getattr(model, "pf", None)
+    if xf is None or pf is None or idx not in xf or idx not in pf:
+        return False
+    supply = getattr(model, "eq_pfeq", None)
+    if supply is not None and idx in supply and supply[idx].active:
+        return False
+    return xf[idx].fixed and not pf[idx].fixed
+
+
 def _relative_floor_vars(*, gtap_mode: bool) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """(precios, niveles) que reciben piso 0.001*valor antes de PATH.
 
@@ -1278,6 +1295,13 @@ def _run_path_capi_nonlinear_full(
                         _parts = _parts + ["shock"]
                     _idx_str = ",".join(str(x) for x in _parts)
                     _var_name = f"{_var_comp}[{_idx_str}]"
+                    if (
+                        _gtap_mode
+                        and _eq_comp == "eq_xfeq"
+                        and _is_unpaired_fixed_factor(model, _idx)
+                    ):
+                        _gams_pairs.append((_con.name, f"pf[{_idx_str}]", True))
+                        continue
                     _gams_pairs.append(
                         (_con.name, _var_name, True)
                         if _gtap_mode and _eq_comp in _GAMS_HARD_PAIR_EQS

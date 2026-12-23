@@ -55,6 +55,11 @@ Solve from a start jittered by 5 to 30 % and, if available, with a second solver
 IPOPT). The same point to 1e-13 means the levels solution is unique; an "infeasible" from a
 far start is a far start, not a second root.
 
+Two different points that both "solve" are not two roots until, at each one, price x quantity
+equals the sum of the parts in every price nest and the residuals hold relative to each row's
+own terms. A CES price row with a large elasticity is about 1e-12 on both sides and accepts a
+wrong price (MAR-371: gas, sigma 34.4).
+
 ## Reading the result
 
 | Result | Owner of the gap |

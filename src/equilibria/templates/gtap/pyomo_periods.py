@@ -11,9 +11,17 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from equilibria.backends.pyomo_periods import PyomoPeriodModel
+import pyomo.environ as pyo
+
+from equilibria.backends.pyomo_periods import PyomoPeriodModel, worst_row
+from equilibria.core.run_check import RunCheck
 from equilibria.templates.gtap.instruments import exogenous_test
-from equilibria.templates.gtap.period_model import Reference, Staged, freeze_by_cells
+from equilibria.templates.gtap.period_model import (
+    Reference,
+    Staged,
+    at_floor,
+    freeze_by_cells,
+)
 from equilibria.templates.gtap.pyomo_ops import (
     mp_index,
     recalibrate_and_ava,
@@ -43,6 +51,7 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
         self._preparer: Any = None
         self.last_solve: dict[str, Any] | None = None
         self._solved_period: str | None = None
+        self.run_checks: dict[str, RunCheck] = {}
 
     # ── exogeneity ─────────────────────────────────────────────────────────
 
@@ -100,6 +109,32 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
             return math.nan
         r = self.last_solve.get("residual")
         return math.inf if r is None else float(r)
+
+    # ── the solved point ───────────────────────────────────────────────────
+
+    def walras_gap(self, period: str) -> float | None:
+        """Read from ``eq_walras``, not from ``walras``: altertax fixes the variable
+        at 0 and drops the row, so the variable says 0 at any point. The row is
+        ``walras == gap``, so with ``walras`` at 0 its distance is the gap."""
+        row = self._row("eq_walras", period)[()]
+        walras = self._cell("walras", (), period)
+        level = walras.value
+        walras.set_value(0.0, skip_validation=True)
+        try:
+            return abs(pyo.value(row.body) - pyo.value(row.upper))
+        finally:
+            walras.set_value(level, skip_validation=True)
+
+    def worst_row(self, period: str) -> tuple[str, float]:
+        return worst_row(self.pyomo, period)
+
+    def on_floor(self, period: str) -> tuple[str, ...]:
+        return tuple(
+            c.name
+            for name in self.var_names()
+            for c in self._var(name, period).values()
+            if not c.fixed and at_floor(c.value, c.lb)
+        )
 
     def sp_reference(
         self, closure: Any, params: Any, period: str, *, fresh: bool

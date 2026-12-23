@@ -80,8 +80,9 @@ def _newton_mumps() -> dict[str, str]:
     return dict(mod.NEWTON_MUMPS)
 
 
-def child_env(base: Mapping[str, str]) -> dict[str, str]:
+def child_env(base: Mapping[str, str], dataset: str = "") -> dict[str, str]:
     """The environment of one photo run: ``base`` with the photos' solver settings
+    (``photos.TIGHT_NEWTON`` for a ``dataset`` that needs a tighter stop)
     and both disk caches off (a seed-cache hit would skip the settle). The settings
     the family refuses are dropped (a photo on another route is no photo), and the
     large-Pyomo opt-in and the gates skip of the perf settings are not inherited:
@@ -94,6 +95,7 @@ def child_env(base: Mapping[str, str]) -> dict[str, str]:
     env = {
         **base,
         **newton,
+        **photos.TIGHT_NEWTON.get(dataset, {}),
         "EQUILIBRIA_GTAP_TR_LINSOLVE": photos.LINSOLVE,
         "EQUILIBRIA_SEED_CACHE_DISABLE": "1",
     }
@@ -132,7 +134,7 @@ def capture(
     )
     p = subprocess.run(
         [sys.executable, "-c", code],
-        env=child_env(os.environ),
+        env=child_env(os.environ, dataset),
         capture_output=True,
         text=True,
     )

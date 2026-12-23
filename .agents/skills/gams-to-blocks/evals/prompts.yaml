@@ -101,3 +101,7 @@
   kind: author
   prompt: "The GAMS model fits its household CDE parameters with a calibration solve. Should I port that fit to Python now so the template does not need GAMS's calibrated GDX?"
   expect: "no: read GAMS's calibrated values first and test the blocks against them; the calibration port is a planned follow-up with a ticket, not skipped, and the owner decides"
+- id: false-second-root
+  kind: golden
+  prompt: "On a large dataset my Pyomo port and the reference give different shock results. Every row holds to 1e-10 at my point, and GAMS started from my point also reports Optimal there. walras is -0.298 at my point and about 1e-7 at the reference's. The model has two equilibria, right? Can I write that in the PR?"
+  expect: "no: neither fact proves a second root, since GAMS writes the row the same way and an absolute residual is blind to a row whose two sides are tiny; walras at -0.298 says some row does not really hold; checks the value identities (price x quantity equals the sum of the parts) in every price nest and the residuals relative to each row's own terms, at both points; suspects a CES price row with a large elasticity and writes it relative to its price; calls it a second root only if every check passes at both points"
