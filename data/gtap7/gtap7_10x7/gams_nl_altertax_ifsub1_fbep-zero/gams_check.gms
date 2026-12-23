@@ -10376,7 +10376,8 @@ loop(t$t0(t),
 Loop(t0,
    work = sum((r,rp,m0,i0), VTWR(m0,i0,r,rp)) ;
    sigmamg(m)$(sigmamg(m) eq na and work)
-      = sum((r,rp,m0,i0)$mapi0(m0,m), VTWR(m0,i0,r,rp)*esubs(m0)) / work ;
+      = [sum((r,rp,m0,i0)$mapi0(m0,m), VTWR(m0,i0,r,rp)*esubs(m0))
+      /  sum((r,rp,m0,i0)$mapi0(m0,m), VTWR(m0,i0,r,rp))]$sum((r,rp,m0,i0)$mapi0(m0,m), VTWR(m0,i0,r,rp)) ;
 ) ;
 
 sigmamg(m)$(sigmamg(m) eq 1) = 1.01 ;
