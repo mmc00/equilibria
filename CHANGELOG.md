@@ -9,6 +9,12 @@ commit log.
 
 ## [Unreleased]
 
+### Added
+- `equilibria doctor --gtap DATA` (`equilibria.doctor.check_gtap`) checks the GTAP v7
+  model on any dataset, yours included, with no other program: the data are an
+  equilibrium before any solve, the equations hold after a shock, the market left out
+  clears (Walras) and prices scale with the numeraire while quantities stay.
+
 ### Fixed
 - The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records
   that no run has used for 7 days are removed when new ones are made.

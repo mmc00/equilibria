@@ -118,6 +118,23 @@ from equilibria.doctor import diagnose
 diagnose(ex)  # solver, Walras, unmet equations and prices on their floor
 ```
 
+To check the model on your own data before trusting a result, run `equilibria doctor
+--gtap DATA`, with a bundled base (`nus333`) or a folder that holds `basedata.har`,
+`sets.har` and `default.prm`. It needs the JAX backend ({doc}`jax_backend`) and no
+other program. It solves two shocks and looks at four things:
+
+| Check | What must be true | If it fails |
+|---|---|---|
+| calibration | the data are an equilibrium before any solve, and solving moves nothing | the data do not balance; it names the equation |
+| solution | every equation holds after raising all tariffs 10 % | try the shock in steps |
+| walras | the market the system leaves out clears too | do not use the results |
+| homogeneity | raising the numeraire 10 % raises every price and value 10 % and moves no quantity | an equation holds a fixed amount of money; it names the variable |
+
+The command exits with 1 if one fails. `equilibria.doctor.check_gtap(data, closure)`
+returns the same list, on your closure. The four say the model agrees with its data and
+with itself; that its equations are GTAP's is what the comparisons with GEMPACK and
+GAMS show.
+
 To see how well the
 equations hold, `summary` prints a panel for the period: the code, Walras, the
 largest, mean and median residual, and the equations with the largest
