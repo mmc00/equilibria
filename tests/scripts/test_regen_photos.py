@@ -42,6 +42,15 @@ def test_child_env_keeps_the_large_pyomo_opt_in_to_the_caller() -> None:
     assert env["EQUILIBRIA_ALLOW_LARGE_PYOMO"] == "1"
 
 
+def test_the_largest_photo_is_solved_tighter() -> None:
+    """At the default tolerance 20x41 stops one Newton step early, 4e-5 off."""
+    names = ("EQUILIBRIA_GTAP_TR_RELTOL", "EQUILIBRIA_GTAP_TR_FTOL")
+    env = _script().child_env({}, "gtap7_20x41")
+    assert [float(env[n]) for n in names] == [1e-9, 1e-10]
+    env = _script().child_env({}, "gtap7_3x3")
+    assert [float(env[n]) for n in names] == [1e-6, 1e-7]
+
+
 def test_child_env_drops_the_settings_the_family_refuses() -> None:
     from equilibria.family.run_setup import _UNSUPPORTED_ENV
 
