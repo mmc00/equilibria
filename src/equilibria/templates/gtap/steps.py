@@ -21,6 +21,7 @@ from collections.abc import Mapping
 from typing import Any, cast
 
 from equilibria.core.recipe import Step, StepContext
+from equilibria.core.run_check import ROW_TOL, RunCheck
 from equilibria.templates.gtap.period_model import GTAPPeriodModel
 from equilibria.templates.gtap.period_rules import (
     F35_DERIVED_DEMAND,
@@ -525,6 +526,36 @@ def recompute_ifsub_report_vars(ctx: StepContext) -> None:
         )
 
 
+def check_run(ctx: StepContext) -> str | None:
+    """The plan's ``check``: measure the solved point, keep it on
+    ``model.run_checks`` (``equilibria.doctor.check_run`` reads it) and return why it
+    is not an answer. An unmet row or a price on its floor is only logged."""
+    m, period = _gm(ctx), ctx.period.name
+    row, off = m.worst_row(period)
+    region = (m.residual_region,)
+    found = RunCheck(
+        period,
+        gap=m.walras_gap(period),
+        income=m.value("yi", region, period),
+        worst_row=row,
+        worst_residual=off,
+        on_floor=m.on_floor(period),
+    )
+    m.run_checks[period] = found
+    if off > ROW_TOL:
+        _log.warning(
+            "%s period: row %s is off by %.1e", period, row or "(unnamed)", off
+        )
+    if found.on_floor:
+        _log.warning(
+            "%s period: %d variables on their floor: %s",
+            period,
+            len(found.on_floor),
+            ", ".join(found.on_floor[:5]),
+        )
+    return found.problem
+
+
 def check_endowment(ctx: StepContext) -> None:
     """After a converged solve: an endowment shock must reach the solution."""
     if ctx.status == "optimal":
@@ -543,6 +574,7 @@ def after_shock_point(model: Any) -> None:
 
 __all__ = [
     "after_shock_point",
+    "check_run",
     "check_endowment",
     "check_model_flags",
     "collapse_pft",

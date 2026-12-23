@@ -9,6 +9,6 @@ source: 'equilibria golden snapshots of the no-shock system (point and row resid
 license: equilibria output (MIT, as the package)
 outputs:
   no_shock_point_3f3fe5f.json.gz: 6cdad88ab2664de2cd0f48a3a4fcd4702805a6206ee08b48a6eaf78df161f1f2
-  no_shock_residuals_3f3fe5f.json.gz: d72a68efce4254542515098574546d24759836f1436362abee28a3c6c6fbca83
+  no_shock_residuals_3f3fe5f.json.gz: f162a90f62241587d42e2480a5052c43d38c1d4ee5c7de053778d4135ee6509e
 status: verified
 notes: ''

@@ -148,7 +148,13 @@ def reflect(sp: Any, periods: Sequence[str]) -> Any:
 
 def period_residual(m: Any, period: str) -> float:
     """Largest ``|body - bound|`` over the active equation cells of ``period``."""
-    worst = 0.0
+    return worst_row(m, period)[1]
+
+
+def worst_row(m: Any, period: str) -> tuple[str, float]:
+    """The active equation cell of ``period`` furthest from its bound (``""`` when
+    every one holds exactly) and its ``|body - bound|``."""
+    name, worst = "", 0.0
     for con in m.component_objects(pyo.Constraint, active=True):
         for k in con:
             cell = con[k]
@@ -163,8 +169,9 @@ def period_residual(m: Any, period: str) -> float:
                 gap = max(gap, body - ub)
             if lb is not None and ub is not None and lb == ub:
                 gap = abs(body - lb)
-            worst = max(worst, gap)
-    return worst
+            if gap > worst:
+                name, worst = cell.name, gap
+    return name, worst
 
 
 class PyomoPeriodModel:

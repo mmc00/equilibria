@@ -142,6 +142,11 @@ def _fly_period(
     residual = _residual(model, p.name)
     _camera.shoot("solved", model, p.name)
     ctx.status = code
+    if code == "optimal" and plan.check is not None:
+        problem = plan.check(ctx)
+        if problem is not None:
+            _log.warning("period %s: the solver said optimal, but %s", p.name, problem)
+            ctx.status = code = problem
     for step in plan.after:
         time_cap.check(f"period {p.name}, before {_name(step)}")
         timed(step)

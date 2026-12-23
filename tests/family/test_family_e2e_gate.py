@@ -36,6 +36,7 @@ def test_family_run_equals_the_gate_photo(dataset, monkeypatch):
     reference = capture_dir(dataset, photos.LINSOLVE)
     for k, v in {
         **_newton_mumps(),
+        **photos.TIGHT_NEWTON.get(dataset, {}),
         "EQUILIBRIA_GTAP_TR_LINSOLVE": photos.LINSOLVE,
     }.items():
         monkeypatch.setenv(k, v)
