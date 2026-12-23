@@ -21,7 +21,7 @@ generated_from:
       GFTLnd.gms: f840b28b8ce0337fc9f959ebf7881d555f27bdd84bda817c4520989c19180912
       altertax_config.gms: 98d7edcdb4985dce6fa310b7176d1b526a7f156f198dcf15c71cb6c2f430c4fb
       altertax_postmodel.gms: ea7a0c2049b204b44cbd20c3b04939e7aef23fa682f761ea030451d18384f497
-      cal.gms: 27c3e32da7a9a7c3d0e27fabd97247d83f1e1dd22b97b980ded923e03d7ac5c5
+      cal.gms: 2c6dc36fdabd7b29f7d6238e403266e49bacad7487e3cc7a89a455284b71a6db
       cal_dump.gms: c1c7a51f4412ee668ca3ecc36940901c91552243a67d04c3cd2b6d7a6193d4ef
       cal_dump_neos.gms: 97b4ac52a749eb5e4c92cea3eddf5c79361ba74eef3451a2cb14fef5efdf7a8a
       comp.gms: 46a7d0375b7009f5aa3c53954363b263200c1940d477fc4be4fb7bf6e89a4801
@@ -50,33 +50,32 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: 5a22598c5f958181d9bba1c2f5ef1b306acc1a8f0b7764be8a59d8fe5972bb8e
   data:
     path: gtap7/gtap7_15x10
     sha256:
-      basedata.har: 979b94b12ecffbb62d0bc4b818a6d08a94d9bc827e62731738f0e95eb745c135
-      baserate.har: 853efaa312b4dee0c6f8f62c5cb57a1919d1c757c68aadabd35f4b16979697d7
-      default.prm: 1b1461e68e558b5b37033a6e3c9c69d27ac7bed66c5c2254f031e301fb732431
-      sets.har: 98c17a64decbf2ee6c8fab761a914798b94943984e5017f7d3be32d4b293d703
-      v7_consolidated.gdx: 608d27bfffe0f8abfbb3176611c99ee9ff9a86ccf6d8363c50b6dedde1f2ca19
+      basedata.har: 146a2d0a550920b90e43e98ab8810077c0645825284ad2ded0a5782134c74c39
+      baserate.har: 13ee8c0de8cf17d4ac9b0fdddd5938c6306f0896dcc54d8b685b65da5f523fd8
+      default.prm: 11741f46c6912f0e357e531262cd8a4b3a4ce78547dca3b9dede20031b876de7
+      sets.har: d7f039b036ed563fa6bef223b9999f7a007b5c88f6c1f9c7e34270ee3680029a
+      v7_consolidated.gdx: 1ecd2badb397b8a893d7e71b5b14e828814403881566872b341cc3092cf38eae
 solver:
   name: IPOPT
-command: /Users/marmol/proyectos/Pedro/.venv/bin/python /Users/marmol/proyectos/equilibria-wt-tp/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_15x10 --mode gtap --form nlp --ifsub 0 --out /Users/marmol/proyectos/equilibria-wt-tp/data/gtap7/gtap7_15x10/gams_nlp_gtap_ifsub0_fbep-header
+command: /Users/marmol/orca/workspaces/equilibria/mar357/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar357/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_15x10 --mode gtap --form nlp --ifsub 0 --out /Users/marmol/orca/workspaces/equilibria/mar357/data/gtap7/gtap7_15x10/gams_nlp_gtap_ifsub0_fbep-header
   --fbep header --where local
-equilibria_commit: 0ee4c1c4
+equilibria_commit: 6cc21f0a
 exit:
   code: 0
 outputs:
-  model.gms: a1222ecd38be602749c03a79784f36ff0883883115ee698d72c6cb3037f33131
-  out.gdx: 312d478ff15c9b1e94504eba823b71628e479454d33e56ceeb9f9396bb649c9b
+  model.gms: 7214c11fc12d66d33b47b5c2d5b68d1dcaf18a777f8f7fa7f5232b60285a0325
+  out.gdx: e4cab6a61ab2c4d5eba68becdecae833df12ec5758fb20e3b44387fbe171152d
 run:
-  date: '2026-11-06T22:04:27-06:00'
-  duration_s: 164.94
+  date: '2026-12-20T00:09:03-06:00'
+  duration_s: 205.662
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: ''
+notes: 'cal.gms sha256 updated by MAR-372 (sigmamg divided by the freight of its own margin commodity, not of all of them): this dataset has one margin commodity, where both give sigmamg = esubs, so the result stands; model.gms keeps the pre-fix line. Rerun with the fix, gtap7_3x3 mcp gtap ifsub1 and nlp altertax ifsub0 match their out.gdx exactly (gdxdiff).'

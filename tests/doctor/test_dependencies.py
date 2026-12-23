@@ -106,6 +106,78 @@ def test_a_missing_required_package_is_an_error(monkeypatch, no_path_env):
     assert "equilibria[path]" in c.fix
 
 
+@pytest.fixture(autouse=True)
+def _keep_mumps_module():
+    """A fake ``mumps`` imported here must not outlive its test: when the real one was
+    not imported yet, ``monkeypatch.delitem`` has nothing to restore and the fake stays
+    in ``sys.modules``, where the family backend would pick it (CI, PR #361)."""
+    before = sys.modules.get("mumps")
+    yield
+    if before is None:
+        sys.modules.pop("mumps", None)
+    else:
+        sys.modules["mumps"] = before
+
+
+def _fake_mumps(tmp_path, monkeypatch, run_body: str) -> None:
+    """A ``mumps`` that imports fine and whose factorization runs ``run_body``."""
+    pkgs = tmp_path / "pkgs"
+    pkgs.mkdir()
+    (pkgs / "mumps.py").write_text(
+        "import os\n"
+        "import numpy as np\n"
+        "class DMumpsContext:\n"
+        "    def __init__(self, **kw): pass\n"
+        "    def set_silent(self): pass\n"
+        "    def set_centralized_sparse(self, a): self.a = a\n"
+        "    def set_rhs(self, x): self.x = x\n"
+        f"    def run(self, job):\n        {run_body}\n"
+        "    def destroy(self): pass\n"
+    )
+    monkeypatch.syspath_prepend(str(pkgs))
+    monkeypatch.delitem(sys.modules, "mumps", raising=False)
+
+
+def test_mumps_that_imports_but_dies_when_factoring_is_a_warning(
+    monkeypatch, tmp_path, no_path_env
+):
+    # Windows without the conda env's Library\bin on PATH: the import works, the
+    # numeric factorization hits a delay-loaded Fortran DLL and the process dies
+    # (0xC06D007F) with no traceback, so it is probed in a child process.
+    _fake_mumps(tmp_path, monkeypatch, "os._exit(3)")
+
+    c = _by_name(check_dependencies())["pymumps"]
+
+    assert c.status == WARN
+    assert "factoriz" in c.detail
+    assert c.fix
+
+
+def test_mumps_without_its_compiled_part_is_a_warning(
+    monkeypatch, tmp_path, no_path_env
+):
+    # pymumps imports with a warning and no DMumpsContext when _dmumps cannot load
+    (tmp_path / "pkgs").mkdir()
+    (tmp_path / "pkgs" / "mumps.py").write_text("__version__ = '0.4.0'\n")
+    monkeypatch.syspath_prepend(str(tmp_path / "pkgs"))
+    monkeypatch.delitem(sys.modules, "mumps", raising=False)
+
+    c = _by_name(check_dependencies())["pymumps"]
+
+    assert c.status == WARN
+    assert "DMumpsContext" in c.detail
+
+
+def test_mumps_that_solves_is_ok(monkeypatch, tmp_path, no_path_env):
+    _fake_mumps(
+        tmp_path, monkeypatch, "self.x[:] = np.linalg.solve(self.a.toarray(), self.x)"
+    )
+
+    c = _by_name(check_dependencies())["pymumps"]
+
+    assert c.status == OK
+
+
 def test_present_packages_report_their_version(no_path_env):
     c = _by_name(check_dependencies())["Pyomo"]
 

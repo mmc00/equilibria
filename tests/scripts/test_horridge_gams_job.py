@@ -18,7 +18,7 @@ from equilibria.sources import DATA_ROOT, load_source
 
 MODEL = DATA_ROOT / "horridge_simple"
 sys.path.insert(0, str(MODEL / "tools"))
-import gams_job  # noqa: E402  # ty: ignore[unresolved-import]
+import gams_job  # noqa: E402  # ty: ignore[import-not-found]
 
 OK_LST = """GAMS 53.5.0  5dc151ca May 5, 2026  DAX-DAC arm 64bit/macOS
 **** SOLVER STATUS     1 Normal Completion

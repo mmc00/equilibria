@@ -125,8 +125,10 @@ def _start(run_dir: Path) -> dict[str, dict[tuple[str, ...], float]]:
 
 def test_start_point_matches_convert(model, run_dir: Path) -> None:  # noqa: ANN001
     """Every free 2015 cell starts at GAMS's start (``gha2015_scalar.gms``),
-    the upstream quirks included: ``tPaf`` of the goods GHA does not export
-    starts at 0 (``resLastYear.inc:393`` copies only ``iExp``)."""
+    the reporting columns included, and the upstream quirks with them:
+    ``tPaf`` of the goods GHA does not export starts at 0
+    (``resLastYear.inc:393`` copies only ``iExp``), and so does
+    ``nshrGDP(h-hhold)`` (``:275`` copies ``nshrGDP`` only over ``f``)."""
     start = _start(run_dir)
     wrong, missing, checked = [], [], 0
     for name in model.var_names():
@@ -144,9 +146,16 @@ def test_start_point_matches_convert(model, run_dir: Path) -> None:  # noqa: ANN
             if not _close(got, cells[gkey]):
                 wrong.append((name, key, got, cells[gkey]))
     assert missing == [], missing[:10]
-    assert checked == 8843
+    assert checked == 9452
     assert wrong == [], wrong[:10]
     assert model.value("tPaf", ("c-coa", "a-i_s"), YEAR) == 0.0
+    assert not model.is_fixed("nshrGDP", ("h-hhold",), YEAR)
+    assert model.value("nshrGDP", ("h-hhold",), "2014") > 0.5
+    assert model.value("nshrGDP", ("h-hhold",), YEAR) == 0.0
+    for f in ("g-govt", "i-CGDS"):  # over f: last year's level
+        assert model.value("nshrGDP", (f,), YEAR) == model.value(
+            "nshrGDP", (f,), "2014"
+        )
 
 
 def test_start_rows_are_gams_rows(model, template, run_dir: Path) -> None:  # noqa: ANN001

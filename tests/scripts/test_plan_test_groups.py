@@ -111,3 +111,25 @@ def test_matrix_json_shape(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     )
     assert {item["split"] for item in include} == {"", "1 3", "2 3", "3 3"}
     assert any(item["paths"] == "tests/a.py tests/b.py" for item in include)
+
+
+def test_matrix_starts_with_the_longest_group(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # GitHub runs about 20 jobs at once and starts them in matrix order: the
+    # longest predicted group goes first so it does not wait in the queue
+    durations = tmp_path / "d.json"
+    durations.write_text(
+        json.dumps(
+            {"tests/a.py::t": 10.0, "tests/b.py::t": 300.0, "tests/big.py::t": 500.0}
+        )
+    )
+    listing = tmp_path / "files.txt"
+    listing.write_text("tests/a.py\ntests/b.py\ntests/big.py\n")
+    rc = _module().main(["--durations", str(durations), "--files-list", str(listing),
+                         "--budget", "300", "--max-groups", "10"])  # fmt: skip
+    assert rc == 0
+    include = json.loads(capsys.readouterr().out)["include"]
+    assert [g["paths"] for g in include] == [
+        "tests/b.py", "tests/big.py", "tests/big.py", "tests/a.py"
+    ]  # fmt: skip

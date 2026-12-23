@@ -509,7 +509,7 @@ class FactorBlock(Block):
         # Un hook @overwrite cambia el settle y no esta en la clave: sin cache.
         key = (
             None
-            if overwrite.active()
+            if overwrite.unkeyed_active()
             else seed_cache.cache_key(
                 _label, closure, str(residual_region), params, ref_gdx=ref_gdx
             )
@@ -549,6 +549,9 @@ class FactorBlock(Block):
                     template=gtap,
                 )
             settled = self._settled_check_point(m)
+            from equilibria.core import camera
+
+            camera.shoot("settled", None, "check", settled=settled)
         finally:
             if estado is not None:
                 model_state.restore(m, estado)

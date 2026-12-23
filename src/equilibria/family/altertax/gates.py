@@ -129,11 +129,19 @@ def read_sl4(path: Path):
 
 def worst_gap(a: Any, b: Any) -> tuple[float, tuple]:
     """Max of ``rel_diff(a, b, ref=b, ABS_FLOOR)`` over the cells, and its index."""
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    d = np.vectorize(lambda x, y: rel_diff(x, y, y, ABS_FLOOR))(a, b)
+    d = _rel_gaps(a, b)
     i = np.unravel_index(int(np.nanargmax(d)), d.shape) if d.size else ()
     return float(d[i]) if d.size else 0.0, i
+
+
+def _rel_gaps(a: Any, b: Any) -> np.ndarray:
+    """``rel_diff(a, b, ref=b, ABS_FLOOR)`` of every cell, as array arithmetic: the same
+    float operations, with Python's ``max`` (``max(x, f)`` is ``f`` only when ``f > x``,
+    so a NaN ``|b|`` stays NaN)."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    ab = np.abs(b)
+    return np.abs(a - b) / np.where(ab < ABS_FLOOR, ABS_FLOOR, ab)
 
 
 def gaps_by_header(
@@ -148,15 +156,24 @@ def worst_cells(
     names: Iterable[str],
     n: int = 10,
 ) -> list[dict]:
-    """The ``n`` cells with the largest relative gap over ``names``."""
-    rows = []
+    """The ``n`` cells with the largest relative gap over ``names`` (NaN gaps first;
+    among equal gaps, header order then C order)."""
+    tables = []
     for name in names:
         a = np.asarray(ours[name].array, dtype=float)
         b = np.asarray(gem[name].array, dtype=float)
-        for ix in np.ndindex(a.shape):
-            rows.append(
-                (rel_diff(a[ix], b[ix], b[ix], ABS_FLOOR), name, ix, a[ix], b[ix])
-            )
+        tables.append((name, a, b, _rel_gaps(a, b)))
+    flat = np.concatenate([d.ravel() for *_, d in tables]) if tables else np.zeros(0)
+    if n <= 0 or flat.size == 0:
+        return []
+    real = flat[flat == flat]
+    # the n-th largest non-NaN gap: every cell at or above it (and every NaN) is a
+    # candidate, so the sort below sees all ties at the cut
+    cut = np.sort(real)[-n] if len(real) >= n else -np.inf
+    rows = []
+    for name, a, b, d in tables:
+        for ix in _cells((d != d) | (d >= cut)):
+            rows.append((d[ix], name, ix, a[ix], b[ix]))
     rows.sort(key=lambda r: (r[0] != r[0], r[0]), reverse=True)
     return [_cell(h, ix, m, g, d) for d, h, ix, m, g in rows[:n]]
 
@@ -235,7 +252,7 @@ def report_updated(ours, gem, labels: bool = True) -> dict:
     gaps = gaps_by_header(ours, gem, names)
     bad_struct = structure_problems(ours, gem, UPDATED_HEADERS, labels=labels)
     mx = max((g[0] for g in gaps.values()), default=0.0)
-    ok = not updated_failures(ours, gem) and not bad_struct
+    ok = all(g[0] <= TOL_UPDATED for g in gaps.values()) and not bad_struct
     return _record(
         "updated",
         {"TOL_UPDATED": TOL_UPDATED},
@@ -402,35 +419,67 @@ def change_scan(
     name: str,
     ours: Any,
     gem: Any,
-    thr: Callable[[tuple], float],
+    thr: Any,
     *,
-    level_cols: Callable[[tuple], bool] | None = None,
+    level_cols: Any = None,
 ) -> tuple[list[tuple], list[tuple]]:
-    """Cells of a change table above their noise threshold ``thr(ix)`` on either side are
+    """Cells of a change table above their noise threshold ``thr`` on either side are
     compared relatively (same sign, ``TOL_CHANGE``); the rest must agree in absolute terms
-    within the threshold itself. ``level_cols(ix)`` marks a cell that is a level (compared
+    within the threshold itself. ``level_cols`` marks a cell that is a level (compared
     relatively, no threshold). Returns ``(above, abs_bad)``; ``above`` holds
-    ``(name, ix, ours, gem, rel, ok)``."""
+    ``(name, ix, ours, gem, rel, ok)``, cells in C order.
+
+    ``thr`` is an array (or a scalar) broadcast to the table's shape, or a function of
+    the cell index; ``level_cols`` a boolean array or such a function. The scan is
+    array arithmetic: the float operations of ``rel_diff`` and Python's ``max`` cell by
+    cell, NaN included."""
     ours = np.asarray(ours, dtype=np.float64)
     gem = np.asarray(gem, dtype=np.float64)
-    above, abs_bad = [], []
-    for ix in np.ndindex(ours.shape):
-        m, g = float(ours[ix]), float(gem[ix])
-        t = thr(ix)
-        d = rel_diff(m, g, g, ABS_FLOOR)
-        if level_cols is not None and level_cols(ix):
-            above.append((name, ix, m, g, d, d <= TOL_CHANGE))
-        elif max(abs(m), abs(g)) > t:
-            above.append((name, ix, m, g, d, m * g > 0 and d <= TOL_CHANGE))
-        elif abs(m - g) > t:
-            abs_bad.append((name, ix, m, g, t))
+    shape = ours.shape
+    if callable(thr):
+        t = np.empty(shape, dtype=np.float64)
+        for ix in np.ndindex(shape):
+            t[ix] = thr(ix)
+    else:
+        t = np.broadcast_to(np.asarray(thr, dtype=np.float64), shape)
+    if level_cols is None:
+        lev = np.zeros(shape, dtype=bool)
+    elif callable(level_cols):
+        lev = np.zeros(shape, dtype=bool)
+        for ix in np.ndindex(shape):
+            lev[ix] = bool(level_cols(ix))
+    else:
+        lev = np.broadcast_to(np.asarray(level_cols, dtype=bool), shape)
+    am, ag = np.abs(ours), np.abs(gem)
+    # rel_diff(m, g, g, ABS_FLOOR) = |m - g| / max(|g|, ABS_FLOOR), Python's max:
+    # max(a, b) is b only when b > a (so a NaN first argument is kept)
+    d = np.abs(ours - gem) / np.where(ag < ABS_FLOOR, ABS_FLOOR, ag)
+    big = np.where(ag > am, ag, am) > t
+    is_above = lev | big
+    ok = np.where(lev, d <= TOL_CHANGE, (ours * gem > 0) & (d <= TOL_CHANGE))
+    is_abs_bad = ~is_above & (np.abs(ours - gem) > t)
+    above = [
+        (name, ix, float(ours[ix]), float(gem[ix]), float(d[ix]), bool(ok[ix]))
+        for ix in _cells(is_above)
+    ]
+    abs_bad = [
+        (name, ix, float(ours[ix]), float(gem[ix]), float(t[ix]))
+        for ix in _cells(is_abs_bad)
+    ]
     return above, abs_bad
+
+
+def _cells(mask: np.ndarray) -> list[tuple]:
+    """Indices of the true cells of ``mask`` in C order, as tuples of ints."""
+    if mask.ndim == 0:
+        return [()] if bool(mask) else []
+    return list(zip(*(a.tolist() for a in np.nonzero(mask)), strict=True))
 
 
 def volume_compare(name, ours, gem, level):
     """(cells above threshold, relative failures, absolute failures below it)."""
     thr = THRESHOLD_ULPS * ulp32(level)
-    above, abs_bad = change_scan(name, ours, gem, lambda ix: float(thr[ix]))
+    above, abs_bad = change_scan(name, ours, gem, thr)
     rel_bad = [(n, ix, m, g, d) for n, ix, m, g, d, ok in above if not ok]
     return len(above), rel_bad, abs_bad
 
@@ -440,9 +489,7 @@ def report_volume(run: AltertaxRun, ours, gem, labels: bool = True) -> dict:
     above, abs_bad = [], []
     for name in VOLUME_HEADERS:
         thr = THRESHOLD_ULPS * ulp32(bases[name])
-        a, b = change_scan(
-            name, ours[name].array, gem[name].array, lambda ix: float(thr[ix])
-        )
+        a, b = change_scan(name, ours[name].array, gem[name].array, thr)
         above += a
         abs_bad += b
     bad = [c for c in above if not c[5]]
@@ -477,23 +524,32 @@ def region_scale(ha, ix, scale):
     return max(scale[ix[i]] for i in pos) if pos else scale.max()
 
 
+def decomp_thresholds(ha, shape: tuple, scale: np.ndarray) -> np.ndarray:
+    """``NOISE * region_scale(ha, ix, scale)`` of every cell of a table of ``shape``."""
+    pos = [i for i, n in enumerate(ha.set_names) if n == "REG"]
+    if not pos:
+        return np.full(shape, NOISE * scale.max())
+    out = None
+    for i in pos:  # the largest scale of the regions a cell is indexed by
+        s = np.reshape(scale, [len(scale) if k == i else 1 for k in range(len(shape))])
+        out = s if out is None else np.where(s > out, s, out)
+    assert out is not None  # pos is not empty
+    return NOISE * np.broadcast_to(out, shape)
+
+
 def decomp_compare(name, ours_ha, gem_ha, scale):
     """(cells above the noise threshold, relative failures, absolute failures)."""
-    last = gem_ha.set_elements[-1] if gem_ha.set_names else []
-
-    def is_rate(ix):
-        return (
-            bool(gem_ha.set_names)
-            and gem_ha.set_names[-1] == "COL"
-            and last[ix[-1]] in RATE_COLS
-        )
-
+    shape = np.shape(gem_ha.array)
+    rate = np.zeros(shape, dtype=bool)
+    if gem_ha.set_names and gem_ha.set_names[-1] == "COL":
+        last = gem_ha.set_elements[-1]
+        rate[...] = np.array([c in RATE_COLS for c in last], dtype=bool)
     above, abs_bad = change_scan(
         name,
         ours_ha.array,
         gem_ha.array,
-        lambda ix: NOISE * region_scale(gem_ha, ix, scale),
-        level_cols=is_rate,
+        decomp_thresholds(gem_ha, shape, scale),
+        level_cols=rate,
     )
     rel_bad = [(n, ix, m, g, d) for n, ix, m, g, d, ok in above if not ok]
     return len(above), rel_bad, abs_bad
@@ -788,12 +844,9 @@ def report_levels_from_pct(run: AltertaxRun, gem_pct) -> dict:
     GEMPACK % change is covered, in equilibria's own units; zero-base cells are excluded
     as in the pct gate. This is the pct gate restated in levels, not an independent
     measurement of GEMPACK's levels."""
-    from equilibria.blocks.gtap._derived_params import xscale_data
-    from equilibria.compare.gtap7_side import EQ_VARS, equilibria_side
     from equilibria.family.altertax import pct as _pct
 
-    lv = _levels.family_levels(run.result.mp, EQ_VARS)
-    side = equilibria_side(lv, dict(xscale_data(run.params, run.params.sets)))
+    side = _pct.equilibria_side_of(run)
     gem = _pct.gempack_changes(gem_pct)
     zero = zero_base_cells(run)
     rows = _pct.gtap7_rows()
@@ -926,6 +979,8 @@ def compare_all(
     basedata = Path(run.dataset_dir) / "basedata.har"
     sl4 = read_sl4(files["pct (solution.sl4)"])
     waivers = waivers_for(run.dataset_dir, sl4)
+    # first: the % changes keep the zero-base cells the levels gate reads
+    pct = pct_changes(run)
     outputs = [
         report_levels(run, gempack_dir, basedata),
         report_updated(updated_headers(run), read_har(str(files["updated"])), labels),
@@ -940,7 +995,7 @@ def compare_all(
         ),
         report_volume(run, volume_headers(run), read_har(str(files["volume"])), labels),
         report_decomp_of(run, read_har(str(files["decomp"])), waivers, labels),
-        report_pct(run, pct_changes(run), gempack_changes(sl4), waivers),
+        report_pct(run, pct, gempack_changes(sl4), waivers),
     ]
     solves = run.solve_records() if hasattr(run, "solve_records") else []
     solves_pass = all(int(r["code"]) == 1 for r in solves)

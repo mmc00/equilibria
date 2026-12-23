@@ -14,14 +14,18 @@ The function bodies are unchanged — only the module-level names they read
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import logging
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from equilibria._local_refs import path_capi_libs, path_capi_src
+from equilibria.core import time_cap
+from equilibria.solver.capped import capped_solve
 from equilibria.templates.gtap import GTAPParameters, GTAPSolver
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 from equilibria.templates.gtap.gtap_parameters import (
@@ -711,6 +715,23 @@ def _build_xi_block_diagnostics(
 _GAMS_HARD_PAIR_EQS = ("eq_pfeq", "eq_pfyeq", "eq_pdeq")
 
 
+def _is_unpaired_fixed_factor(model, idx) -> bool:
+    """Whether the demand row of factor cell ``idx`` must be paired with ``pf``.
+
+    GAMS keeps ``xf`` free and pairs ``xfeq.xf`` and ``pfeq.pf``. A sector-specific
+    factor has ``xf`` fixed and no active ``eq_pfeq`` here, so ``eq_xfeq`` and ``pf`` are
+    both left without a partner. Without this pair the matching gives them other
+    partners and ``eq_pvaeq`` ends up with ``pfa``: at its floor PATH then accepts a
+    violated value added price row (MAR-371, 40x10: 1.095 off)."""
+    xf, pf = getattr(model, "xf", None), getattr(model, "pf", None)
+    if xf is None or pf is None or idx not in xf or idx not in pf:
+        return False
+    supply = getattr(model, "eq_pfeq", None)
+    if supply is not None and idx in supply and supply[idx].active:
+        return False
+    return xf[idx].fixed and not pf[idx].fixed
+
+
 def _relative_floor_vars(*, gtap_mode: bool) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """(precios, niveles) que reciben piso 0.001*valor antes de PATH.
 
@@ -751,6 +772,49 @@ def _merged_path_options(
     return "\n".join(option_lines)
 
 
+# PATH's termination code when it stopped on its ``time_limit`` option.
+PATH_CODE_TIME_LIMIT = 5
+
+
+def _with_time_limit(options: str) -> str:
+    """``options`` plus a PATH ``time_limit`` of the Pyomo time cap's time left
+    (ADR-0014), lowered to it when the options already set a larger one; no
+    change without an open clock."""
+    left = time_cap.remaining()
+    if left is None:
+        return options
+    left = max(left, 1.0)
+    lines = [line for line in options.splitlines() if line.strip()]
+    kept: list[str] = []
+    for line in lines:
+        words = line.split()
+        if words[0].lower() == "time_limit":
+            try:
+                left = min(left, float(words[1]))
+            except (IndexError, ValueError):
+                pass
+            continue
+        kept.append(line)
+    kept.append(f"time_limit {left:.3f}")
+    return "\n".join(kept)
+
+
+def _capped(fn):
+    """Hold the Pyomo time cap over the whole PATH/NLP solve (ADR-0014): the
+    run's clock when an exercise opened one, else a clock for this solve."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with time_cap.pyomo_run("the PATH C API / NLP solve"):
+            time_cap.check("the start of the PATH C API / NLP solve")
+            out = fn(*args, **kwargs)
+            time_cap.check("the end of the PATH C API / NLP solve")
+            return out
+
+    return wrapper
+
+
+@_capped
 def _run_path_capi_nonlinear_full(
     model,
     params: GTAPParameters,
@@ -1231,6 +1295,13 @@ def _run_path_capi_nonlinear_full(
                         _parts = _parts + ["shock"]
                     _idx_str = ",".join(str(x) for x in _parts)
                     _var_name = f"{_var_comp}[{_idx_str}]"
+                    if (
+                        _gtap_mode
+                        and _eq_comp == "eq_xfeq"
+                        and _is_unpaired_fixed_factor(model, _idx)
+                    ):
+                        _gams_pairs.append((_con.name, f"pf[{_idx_str}]", True))
+                        continue
                     _gams_pairs.append(
                         (_con.name, _var_name, True)
                         if _gtap_mode and _eq_comp in _GAMS_HARD_PAIR_EQS
@@ -1592,6 +1663,26 @@ def _run_path_capi_nonlinear_full(
             f"fixed {_n_fixed} extra vars (matching the real squared system)",
             file=sys.stderr,
         )
+        from equilibria.core import camera as _camera
+
+        if _camera.current() is not None:
+            # the squared system PyomoNLP is about to receive (photo B, MAR-218)
+            _sq_periods = Counter(
+                c.index()[-1] if isinstance(c.index(), tuple) else c.index()
+                for c in constraints
+                if c.index() is not None
+            )
+            _camera.shoot(
+                "squared",
+                None,
+                _sq_periods.most_common(1)[0][0],
+                pyomo=model,
+                constraints=constraints,
+                free_variables=free_variables,
+                n_deact=_n_deact,
+                n_fixed=_n_fixed,
+                forced=locals().get("_gams_pairs", ()),
+            )
         _eq_walras_sq = getattr(model, "eq_walras", None)
         _walras_var_sq = getattr(model, "walras", None)
         if _eq_walras_sq is None or _walras_var_sq is None:
@@ -2389,6 +2480,7 @@ def _run_path_capi_nonlinear_full(
                 _r0_p = _rprev_p
                 _conv_p = False
                 for _k_p in range(_maxit_sr):
+                    time_cap.check(f"PTC step {_k_p}")  # ADR-0014
                     _rc_p = float(
                         _np_sr.linalg.norm(_np_sr.abs(_F_sr(_x_p)), _np_sr.inf)
                     )
@@ -2707,6 +2799,26 @@ def _run_path_capi_nonlinear_full(
             # (res.solver.status / termination_condition) works. Success = converged AND
             # residual within tolerance (fatol was 1e-7; accept ||F||<1e-5).
             _ok_sr = bool(_sol_sr.success) and _rf_sr < 1e-5
+            from equilibria.core import camera as _camera
+
+            # the solve that just wrote its solution back (photos P and S, MAR-218)
+            _camera.shoot(
+                "solve_record",
+                None,
+                None,
+                pyomo=model,
+                code=1 if _ok_sr else 2,
+                nit=int(getattr(_sol_sr, "nit", 0)),
+                nfact=getattr(_sol_sr, "nfact", None),
+                trace=getattr(_sol_sr, "trace", None),
+                residual=_rf_sr,
+                method=_method,
+                linsolve=getattr(_sol_sr, "linsolve", None),
+                cfg=getattr(_sol_sr, "cfg", None),
+                null_pivots=getattr(_sol_sr, "null_pivots", None),
+                converged=bool(_sol_sr.success),
+                wall=_dt_sr,
+            )
 
             class _R:  # minimal Pyomo-results shim
                 class solver:
@@ -2785,8 +2897,12 @@ def _run_path_capi_nonlinear_full(
             _tee_nlp = (not _nlp_solve_mode) or os.environ.get(
                 "EQUILIBRIA_GTAP_IPOPT_TEE"
             ) == "1"
+            # Under the Pyomo time cap (ADR-0014): IPOPT gets max_wall_time, and
+            # PyomoTimeCapExceeded (a BaseException) skips the retry below.
             try:
-                res = opt.solve(_solve_target, tee=_tee_nlp)
+                res = capped_solve(
+                    opt, _solve_target, what="IPOPT (NLP-square)", tee=_tee_nlp
+                )
             except Exception as _e_nlp:
                 if not _nlp_solve_mode:
                     raise
@@ -2795,7 +2911,13 @@ def _run_path_capi_nonlinear_full(
                     f"load_solutions=False",
                     file=sys.stderr,
                 )
-                res = opt.solve(_solve_target, tee=False, load_solutions=False)
+                res = capped_solve(
+                    opt,
+                    _solve_target,
+                    what="IPOPT (NLP-square)",
+                    tee=False,
+                    load_solutions=False,
+                )
                 try:
                     if res.solution and len(res.solution) > 0:
                         _solve_target.solutions.load_from(res)
@@ -3037,6 +3159,7 @@ def _run_path_capi_nonlinear_full(
         convergence_tol=path_capi_convergence_tol,
     )
 
+    merged_path_options = _with_time_limit(merged_path_options)
     if merged_path_options:
         os.environ["PATH_CAPI_OPTIONS"] = merged_path_options
     else:
@@ -3125,6 +3248,11 @@ def _run_path_capi_nonlinear_full(
             os.environ.pop("PATH_CAPI_OPTIONS", None)
         else:
             os.environ["PATH_CAPI_OPTIONS"] = path_options_original
+    if (
+        result.termination_code == PATH_CODE_TIME_LIMIT
+        and time_cap.remaining() is not None
+    ):
+        time_cap.stop("PATH (it stopped on its time_limit)")
 
     residual_tol = float(path_capi_convergence_tol)
     success = (

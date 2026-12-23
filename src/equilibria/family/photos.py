@@ -6,9 +6,8 @@ A photo is a Pyomo run of one dataset and closure, committed under
 ``model_print.json`` (``fingerprint.ModelPrint``) says what it was made from, so a
 change in the Pyomo-only code makes it stale (see ``freshness``).
 
-The photos are frozen: the capture that made them ran inside the old Pyomo
-multiperiod driver, deleted in PR 4 of gtap-on-core. Regenerating one needs that
-capture ported to the core first (Linear MAR-218).
+A photo is retaken with ``scripts/family/regen_photos.py`` (a run on the core
+driver with a ``PhotoCamera``, MAR-218), in the MUMPS env.
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from equilibria.sources import DATA_ROOT
 
@@ -24,7 +23,20 @@ PHOTO_FOLDER = "equilibria_pyomo-photo"
 # the dataset files a photo's data print covers (the inputs _solve_shock loads)
 DATA_FILES = ("basedata.har", "sets.har", "default.prm", "baserate.har")
 LINSOLVE = "mumps"  # every photo is made with MUMPS (20x41 needs it)
-FROZEN = "the photos are frozen; regenerating one needs the capture ported to the core (MAR-218)"
+REGEN = (
+    "retake it with scripts/family/regen_photos.py --dataset <dataset> "
+    "(the MUMPS env, EQUILIBRIA_GTAP_TR_LINSOLVE=mumps)"
+)
+
+# Newton's stopping test for the photos the usual one leaves short; the family run
+# compared with the photo must use the same. On 20x41 the usual 1e-6 is met one step
+# early: 7 cells of SAU ForestryW end 4e-5 off a 1e-10 solve (MAR-371).
+TIGHT_NEWTON: dict[str, dict[str, str]] = {
+    "gtap7_20x41": {
+        "EQUILIBRIA_GTAP_TR_RELTOL": "1e-9",
+        "EQUILIBRIA_GTAP_TR_FTOL": "1e-10",
+    },
+}
 
 # (dataset, ifsub, savf, mode, keep): "all" keeps the per-step photos the prep tests
 # read, "gate" only final.pkl, settled.pkl and the solve records.
@@ -57,9 +69,12 @@ def photo_dir(
     return root / family / dataset / f"{PHOTO_FOLDER}_{closure_tag(ifsub, savf, mode)}"
 
 
+Savf = Literal["capFix", "capSFix", "capShrFix", "capFlex", "capFixDp"]
+
+
 def photo_closure(
     ifsub: int,
-    savf: Literal["capFix", "capSFix", "capShrFix", "capFlex", "capFixDp"],
+    savf: Savf,
     unit_sigma: Literal["gams", "gempack"] = "gams",
 ):
     """The closure ``_solve_shock`` (the photos' Pyomo run) solves with."""
@@ -103,7 +118,7 @@ def plain_name(stored: str) -> str:
 
 
 def _regen_hint(dataset: str) -> str:
-    return f"{dataset}: {FROZEN}"
+    return REGEN.replace("<dataset>", dataset)
 
 
 def _record(folder: Path, dataset: str) -> Mapping[str, Any]:
@@ -211,7 +226,7 @@ def freshness(
     saved = ModelPrint.from_dict(json.loads((folder / "model_print.json").read_text()))
     now = model_print(
         data_files=[dataset_dir(dataset) / f for f in DATA_FILES],
-        closure=photo_closure(ifsub, savf),  # type: ignore[arg-type]
+        closure=photo_closure(ifsub, cast("Savf", savf)),
         residual_region=rec["variant"]["residual_region"],
         linsolve=LINSOLVE,
     )

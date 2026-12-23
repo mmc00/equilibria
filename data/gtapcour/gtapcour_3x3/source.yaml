@@ -1,0 +1,24 @@
+kind: data
+model: gtapcour
+dataset: gtapcour_3x3
+source: 'RunGTAP 3.75 version BOOK3X3 (rungtap_v375_202205.zip): 3 commodities (food,
+  mnfcs, svces) and 3 regions (USA, EU, ROW), Hertel''s book Chapter 2; mnfcs is the
+  oligopoly sector. GTAPCOUR''s three Cournot headers added by build_data.py (maintainer,
+  2026-12-11): OLIG in default.prm, CVR and SCAL in basedata.har copied from analogue
+  cells of gtapcour_28x3 (test values, not estimates); ESBD set to ESBM as IRTSPROF
+  has it; the creation headers (XX*) dropped; every other header unchanged, sets.har
+  and baserate.har copied'
+license: not stated by the source; to confirm
+external:
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+outputs:
+  basedata.har: 16bfe3810d21fd2010dd0a9d671086a53308fed4eab80365a50ceeebffdea4a2
+  baserate.har: 80496420644200afac62490b5c798b4aee8b634ec95a2b75e6b043403827c3bc
+  default.prm: 1b376f4a5a070d929ddbde091c5e4b9e87e14855f50baaccc6b467e1da2189f9
+  sets.har: 9ab10b2250913afca9fddcbdf2be7f088dfd74626ab992285369cdc5188ef67a
+status: verified
+notes: Built by data/gtapcour_datasets/tools/build_data.py --rungtap-zip <zip> --only
+  gtapcour_3x3

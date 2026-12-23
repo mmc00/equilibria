@@ -2,7 +2,7 @@ kind: result
 model: gtap7
 dataset: gtap7_3x4
 tool: gams
-tool_version: 53.5.1
+tool_version: 54.7.0
 variant:
   form: mcp
   mode: gtap
@@ -21,7 +21,7 @@ generated_from:
       GFTLnd.gms: f840b28b8ce0337fc9f959ebf7881d555f27bdd84bda817c4520989c19180912
       altertax_config.gms: 98d7edcdb4985dce6fa310b7176d1b526a7f156f198dcf15c71cb6c2f430c4fb
       altertax_postmodel.gms: ea7a0c2049b204b44cbd20c3b04939e7aef23fa682f761ea030451d18384f497
-      cal.gms: 27c3e32da7a9a7c3d0e27fabd97247d83f1e1dd22b97b980ded923e03d7ac5c5
+      cal.gms: 2c6dc36fdabd7b29f7d6238e403266e49bacad7487e3cc7a89a455284b71a6db
       cal_dump.gms: c1c7a51f4412ee668ca3ecc36940901c91552243a67d04c3cd2b6d7a6193d4ef
       cal_dump_neos.gms: 97b4ac52a749eb5e4c92cea3eddf5c79361ba74eef3451a2cb14fef5efdf7a8a
       comp.gms: 46a7d0375b7009f5aa3c53954363b263200c1940d477fc4be4fb7bf6e89a4801
@@ -53,41 +53,41 @@ generated_from:
   data:
     path: gtap7/gtap7_3x4
     sha256:
-      basedata.har: f85dd979418b55f314bfc58a38a8f831bb592a76fda8ed1adc6ede9dfafdae20
-      baserate.har: dad179a59d1045a722e15269190ecd1e8f189ac0f6f9f998f842104829328831
-      default.prm: af0d650f3fe04dae4a80c896eb8299a9bf85dc76cc844f726564765362f7ae59
-      sets.har: 6541995dfcadff172239babf2d59451bac4ab02f416f70e3168da8f2331b82a6
-      v7_consolidated.gdx: af2eac870586075c9d9ec1ebd07b6f2da6327680b8e61f9aa35d7b873b1abc01
+      basedata.har: 96bf458f01ced6967c9f497c08b27b26f4ab75e54834a8f499a35e016c094225
+      baserate.har: 6f499989f1135fedcc243910ae0efa7941987190844b663b0b2fafcebd798b16
+      default.prm: 083831962bdc4a30b8871bd657f11698981684825175a51efa5951f3b646285b
+      sets.har: d34079d86ee8304c0e2cc8b7b7d25ae546688f81eaaae6bd5a1c36342f4d876f
+      v7_consolidated.gdx: 7bd352101c391c345bc3acb974e9362a30536e7e339e7fccf0c9cea82a1bfbf7
 solver:
   name: PATH
-command: /Users/marmol/proyectos/Pedro/.venv/bin/python /Users/marmol/proyectos/equilibria-wt-cifast/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_3x4 --mode gtap --form mcp --ifsub 0 --out /Users/marmol/proyectos/equilibria-wt-cifast/data/gtap7/gtap7_3x4/gams_mcp_gtap_ifsub0_fbep-zero
+command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_3x4 --mode gtap --form mcp --ifsub 0 --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gtap7_3x4/gams_mcp_gtap_ifsub0_fbep-zero
   --fbep zero --where neos
-equilibria_commit: 06b070f0
+equilibria_commit: 02d9498a
 exit:
   code: 0
 outputs:
-  model.gms: 88160b3c44e679cda956fb182deb84e8b86d0faabcb04b999fa4e20c689b44b9
-  model.lst: e0b87dc9d05bb12dd951783f642c6a70ae9012cfd1b2c0f51ed2812f5aaf5296
-  neos.log: b24eb5349cdf13c3d387dbfb9e5e721b226b75e709de2504088df10a546bee02
-  neos_job.json: 7cf53235b49a5946bbc652e50befbc719cb7977f82c1f0513ce731a1feff9d4e
-  out.gdx: 3e19b2a69ebaf11248b71acf407e544c3340e1b2c3a99f270cc140bd4d34d84b
+  model.gms: d0cd3d356192376aa52a404338b3c047eb1ee230ce5c96ddee224c369018a1f5
+  model.lst: cb8772de6c9f08fd5c817619ff294fe5d70b1feae3112dde617a1b62d232daaa
+  neos.log: 1309146758334d9ad4132c0d526caa2f75fa81fa15c228ebf7e57e59d9b3df0c
+  neos_job.json: 07d53df67963214119a51bbbbf9e3a70aed345c5d13965ad4bae0e7c3626f860
+  out.gdx: 66778de5920b9c2b3da42e2c3c8869d3d449d882be31c050ddc8f723a432370e
 run:
-  date: '2026-11-10T21:11:22+00:00'
-  duration_s: 20.988
+  date: '2026-12-18T20:12:29+00:00'
+  duration_s: 18.969
   machine:
     os: NEOS server
     cpu: ''
     cores: null
     ram_gb: null
 neos:
-  job: 24564044
-  submitted_utc: '2026-11-10T21:11:06+00:00'
-  finished_utc: '2026-11-10T21:11:22+00:00'
+  job: 25569364
+  submitted_utc: '2026-12-18T20:12:13+00:00'
+  finished_utc: '2026-12-18T20:12:29+00:00'
   category: cp
   solver: PATH
   input_method: GAMS
   options: ''
-  sent_sha256: 88160b3c44e679cda956fb182deb84e8b86d0faabcb04b999fa4e20c689b44b9
+  sent_sha256: d0cd3d356192376aa52a404338b3c047eb1ee230ce5c96ddee224c369018a1f5
 status: verified
-notes: ''
+notes: 'cal.gms sha256 updated by MAR-372 (sigmamg divided by the freight of its own margin commodity, not of all of them): this dataset has one margin commodity, where both give sigmamg = esubs, so the result stands; model.gms keeps the pre-fix line. Rerun with the fix, gtap7_3x3 mcp gtap ifsub1 and nlp altertax ifsub0 match their out.gdx exactly (gdxdiff).'

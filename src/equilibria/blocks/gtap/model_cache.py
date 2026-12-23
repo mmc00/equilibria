@@ -69,7 +69,7 @@ def cache_key(
     from equilibria.blocks.gtap.overwrite import overwrite
 
     # Un hook @overwrite del notebook cambia el modelo y no esta en la clave.
-    if overwrite.active():
+    if overwrite.unkeyed_active():
         return None
     # The ref GDX only seeds, but its values land in the built model: key on its
     # CONTENT (two different GDX at one path, or one GDX at two paths).
@@ -118,7 +118,7 @@ def save(key: str, model) -> None:
     if not enabled():
         return
     try:
-        import cloudpickle  # ty: ignore[unresolved-import]  (optional dep)
+        import cloudpickle  # ty: ignore[import-not-found]  (optional dep)
     except ImportError:
         _log.warning(
             "model cache: cloudpickle not installed — cannot save "

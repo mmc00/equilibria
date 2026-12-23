@@ -6,7 +6,7 @@ explanatory text stores the text's number as a value token (0x06 for text 1, or
 0x0A and an 8-byte double), not the one-byte 0x05 of an element without text;
 the decoder skipped one byte and lost the rest of the set (MANAGE ``g``: 1 of 16
 elements; every GTAP ``out.gdx``: 8 sets). Sets written by equilibria's own
-writer may repeat an element (``v7_consolidated.gdx``, ``MCOM``: 65 records, 3
+writer may repeat an element (``MCOM`` of a GTAP 6 ``sets.har``: 65 records, 3
 distinct), and the reader keeps them as written.
 """
 
@@ -66,8 +66,20 @@ def test_texted_sets_of_manage() -> None:
     assert len(read_set_elements(data, "l")) == 19
 
 
-def test_repeated_elements_are_kept() -> None:
-    data = read_gdx(CASES["gtap7_3x4_consolidated"]())
+def test_repeated_elements_are_kept(tmp_path: Path) -> None:
+    """MCOM (GTAP commodity of each database commodity: 65 records, 3 distinct)
+    from gtap6_3x4's sets.har, written by equilibria's writer as one 1-D set."""
+    from equilibria.babel.gdx.symbols import Set
+    from equilibria.babel.gdx.writer import write_gdx
+    from equilibria.babel.har.reader import read_har
+
+    labels = read_har(dataset_dir("gtap6_3x4") / "sets.har")["MCOM"].array
+    gdx = tmp_path / "mcom.gdx"
+    elements = [[str(e).strip()] for e in labels]
+    write_gdx(
+        str(gdx), [Set(name="MCOM", dimensions=1, domain=["*"], elements=elements)]
+    )
+    data = read_gdx(gdx)
     mcom = read_set_elements(data, "MCOM")
     assert len(mcom) == 65
     assert len(set(mcom)) == 3

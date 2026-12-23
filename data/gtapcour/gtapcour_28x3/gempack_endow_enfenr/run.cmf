@@ -1,0 +1,84 @@
+! endow_enfenr.cmf: GTAPCOUR (IRTSPROF), written by data/gtapcour_shocks/tools/make_cmf.py
+! the closure of ftenfenr.exp of RunGTAP 3.75, shock endow; Gragg 20-40-60
+
+auxiliary files = gtapcour;
+method = gragg;
+steps = 20 40 60;
+harwell parameter = 0.1;
+nrp = yes;  ! Don't reuse pivots.
+check-on-read all = no;
+
+file gtapsets = sets.har;
+file gtapdata = basedata.har;
+file gtapparm = default.prm;
+
+iz1 = no ;
+NDS = yes; ! no displays
+Extrapolation accuracy file = NO ;
+CPU = yes;
+
+xset MOR_REG # Morocco # (MOR);
+xsubset MOR_REG is subset of REG;
+xset NMOR_REG # Non-Morocco # = REG - MOR_REG;
+xset EU_REG # EU # (EU);
+xsubset EU_REG is subset of REG;
+xset NEU_REG # Non-EU # = REG - EU_REG;
+
+xset MNFC_COMM # non-food mnfcs # (txt,wal,wdp,pap,chm,mmp,mvt,lmn,omn);
+xsubset MNFC_COMM is subset of TRAD_COMM;
+xset NMNF_COMM # Non-manufacturing sectors  # = TRAD_COMM - MNFC_COMM;
+xset PFOD_COMM # food mnfcs # (mtp,vof,drp,sgp,ofp,btp);
+xsubset PFOD_COMM is subset of TRAD_COMM;
+
+xset USKL_COMM # unskilled labor # (Unsklab);
+xsubset USKL_COMM is subset of ENDW_COMM; 
+xset NUSK_COMM # other endowments # = ENDW_COMM - USKL_COMM;
+
+
+
+
+Exogenous
+! Start with the standard closure items
+          pop
+          psaveslack pfactwld
+          profitslack incomeslack endwslack
+          cgdslack tradslack
+          ams atm atf ats atd
+          aosec aoreg avasec avareg
+          afcom afsec afreg afecom afesec afereg
+          afall afeall
+          au dppriv dpgov dpsave
+          to tm tms tx txs
+! Given IRTS, the output augmenting technical change for OLIG_COMM is
+! endogenized (and oscale exogenized)
+          oscale(OLIG_COMM,REG)
+          aoall(NOLI_SECT,REG)
+!
+          qo(ENDW_COMM,REG)
+! for FIXED WAGE CLOSURE: endogenize unskilled labor endowment and fix real wage
+!         qo(ENDW_COMM,NMOR_REG)
+!         qo(NUSK_COMM,MOR_REG)
+!         pfactreal(USKL_COMM,MOR_REG)
+!
+! ENTRY AND EXIT ASSUMPTIONS OF IC FIRMS:
+! With entry and exit we endogenize the number of firms and exogenize entryslack
+!          firms
+           entryslack
+!
+! For CALIBRATION purposes, swap mkupslack with c_CV_RATIO to fix the latter
+          mkupslack
+!         c_CV_RATIO
+!
+! FISCAL NEUTRALITY ASSUMPTIONS: endogenize consumption tax and fix the ratio 
+! of tax revenue to net national income 
+          tp
+!         del_ttaxr
+!
+;
+Rest Endogenous ;
+
+shock qo("Capital","MOR") = 5;
+
+verbal description = Capital endowment of MOR +5 %;
+
+updated file gtapdata = <cmf>_data.har;

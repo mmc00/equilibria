@@ -101,21 +101,23 @@ from nl_compare import WRITTEN_FORM_EQUIVALENT as _WRITTEN_FORM_EQUIVALENT  # no
 # eq_pwmg / eq_xmgm — #188.  amgm = VTWR/sum(VTWR) in Python, VTWR/(VCIF-VFOB)
 #   in GAMS.  One diff per route where the two differ by more than 1e-4.
 #
-# eq_pfa (#187): one diff per subsidised factor cell, while Python booked the
-# subsidy as -FBEP/EVFB against the .nl reference's official net wedge EVFP/EVFB.
+# eq_pfa (#187): one diff per subsidised factor cell whose gap, 2|FBEP|/EVFB,
+# passes the compare's 1e-4 (tiny subsidies stay under it: gtap7_10x7's SSA Rice
+# UnSkLab/SkLab/Capital, 2.8e-6 to 2.2e-5), while Python booked the subsidy as
+# -FBEP/EVFB against the .nl reference's official net wedge EVFP/EVFB.
 # The blocks (test_blocks_nl_parity) close it: their default "gams" basis is that
 # net wedge (#191, #193).  The deprecated monolith this gate builds through
 # nl_compare keeps the old sign (R-MONOLITH retires it), so the gap stays here.
 _KNOWN_GAPS: dict[str, dict[str, int]] = {
-    "gtap7_10x7": {"eq_pwmg": 1, "eq_xmgm": 1},
-    "gtap7_15x10": {"eq_pwmg": 15, "eq_xmgm": 15},
+    "gtap7_10x7": {"eq_pwmg": 4, "eq_xmgm": 4},
+    "gtap7_15x10": {"eq_pwmg": 4, "eq_xmgm": 4},
 }
 _MONOLITH_EQ_PFA = {
     "gtap7_3x3": 12,
     "gtap7_3x4": 12,
     "gtap7_5x5": 20,
-    "gtap7_10x7": 78,
-    "gtap7_15x10": 177,
+    "gtap7_10x7": 69,
+    "gtap7_15x10": 162,
 }
 
 

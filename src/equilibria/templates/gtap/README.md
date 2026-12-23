@@ -16,7 +16,12 @@ This template provides a full multi-regional CGE model based on the GTAP (Global
 ## Quick Start
 
 ```python
-from equilibria.templates.gtap import GTAPSets, GTAPParameters, GTAPModelEquations, GTAPSolver
+from equilibria.templates.gtap import (
+    GTAPSets,
+    GTAPParameters,
+    GTAPModelEquations,
+    GTAPSolver,
+)
 from equilibria.templates.gtap import build_gtap_contract
 
 # Load data from Standard GTAP 7 9x10 database
@@ -156,7 +161,7 @@ Apply shocks to exogenous variables:
 shock = {
     "variable": "rtms",
     "index": ("USA", "agr", "EUR"),
-    "value": 0.10  # 10% tariff
+    "value": 0.10,  # 10% tariff
 }
 solver.apply_shock(shock)
 
@@ -164,7 +169,7 @@ solver.apply_shock(shock)
 shock = {
     "variable": "axp",
     "index": ("USA", "agr"),
-    "value": 1.05  # 5% productivity increase
+    "value": 1.05,  # 5% productivity increase
 }
 solver.apply_shock(shock)
 ```
@@ -186,15 +191,19 @@ from equilibria.templates.gtap.welfare_decomp import (
 
 # Single-step (residual ~1–3% vs RunGTAP)
 welfare = compute_welfare_decomposition(
-    base_params=base_params, base_model=baseline_model,
-    shock_params=shocked_params, shock_model=shock_model,
+    base_params=base_params,
+    base_model=baseline_model,
+    shock_params=shocked_params,
+    shock_model=shock_model,
 )
 print(welfare["Oceania"].EV, welfare["Oceania"].A_total, welfare["Oceania"].T)
 
 # Homotopy (residual <0.01% — exact RunGTAP equivalence)
 welfare = compute_welfare_decomposition_homotopy(
-    base_params=base_params, base_model=baseline_model,
-    step_params=step_params, step_models=step_models,
+    base_params=base_params,
+    base_model=baseline_model,
+    step_params=step_params,
+    step_models=step_models,
 )
 ```
 

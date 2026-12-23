@@ -266,7 +266,7 @@ def test_el_declarador_vive_en_un_solo_sitio():
                     return "<lambda>"
             return "<modulo>"
 
-        nombres = set()
+        nombres: set[str] = set()
         sin_nombre: dict[str, int] = {}
         llamadas = [
             n
@@ -283,6 +283,7 @@ def test_el_declarador_vive_en_un_solo_sitio():
                 None,
             )
             if literal is not None:
+                assert isinstance(literal, str)
                 nombres.add(literal)
                 continue
             fn = _funcion(n)

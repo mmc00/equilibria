@@ -36,6 +36,9 @@ PAGINAS = sorted((ROOT / "docs" / "site" / "guide").glob("*.md")) + [ROOT / "REA
 REQUIERE: dict[str, tuple[str, ...]] = {
     "gtap_closures.md": ("needs_path", "needs_asl"),
     "gtap_quickstart.md": ("needs_path", "needs_asl"),
+    "gtap6_quickstart.md": ("needs_asl", "needs_mumps"),
+    "gtapcour_quickstart.md": ("needs_asl", "needs_mumps"),
+    "manage_quickstart.md": ("needs_ipopt",),
     "welfare_decomposition.md": ("needs_path", "needs_asl"),
     "pep_quickstart.md": ("needs_path", "needs_asl", "needs_ipopt"),
     "README.md": ("needs_path", "needs_asl", "needs_ipopt"),
@@ -75,6 +78,7 @@ def test_gtap_pages_pin_what_they_print() -> None:
     """Every GTAP guide that solves has its printed output in the golden: the numbers
     its comments show cannot drift without a failing test."""
     gtap = {n for n in REQUIERE if n.startswith(("gtap_", "welfare_"))}
+    gtap.add("gtapcour_quickstart.md")
     assert gtap <= set(GOLDEN["docs"]), sorted(gtap - set(GOLDEN["docs"]))
 
 

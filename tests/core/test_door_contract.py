@@ -18,6 +18,16 @@ def test_every_door_keeps_the_contract(spec: DoorSpec) -> None:
     assert check_door(spec) == []
 
 
+def test_gtapcour_is_a_door() -> None:
+    assert (
+        DoorSpec("equilibria.gtapcour", "Gtapcour", "gtapcour_path", "enfenr") in DOORS
+    )
+
+
+def test_gtap6_is_a_door() -> None:
+    assert DoorSpec("equilibria.gtap6", "Gtap6", "gtap6_path", "std") in DOORS
+
+
 def test_gtap_is_a_door() -> None:
     assert DoorSpec("equilibria.gtap", "GTAP", "gtap_static", "gtap_default") in DOORS
 
@@ -118,6 +128,9 @@ def test_find_templates_in_the_package() -> None:
 
     assert find_templates(package_root()) == {
         "equilibria.templates.gtap.template.GTAP",
+        "equilibria.templates.horridge_simple.template.HorridgeSimple",
+        "equilibria.templates.gtap6.template.Gtap6",
+        "equilibria.templates.gtapcour.template.Gtapcour",
         "equilibria.templates.manage.template.ManageTemplate",
         "equilibria.templates.simple_open.template.SimpleOpenEconomy",
     }
@@ -176,7 +189,7 @@ def test_a_door_without_an_api_page_fails(tmp_path) -> None:
     from equilibria.core.door import DOORS, api_page_problems
 
     (tmp_path / "other.md").write_text(".. automodule:: equilibria.core\n")
-    msgs = api_page_problems(tmp_path, DOORS)
+    msgs = api_page_problems(tmp_path, DOORS[:1])
     assert msgs == [
         f"{DOORS[0].module} has no API page (an `.. automodule:: {DOORS[0].module}` "
         f"in {tmp_path})"
@@ -218,4 +231,4 @@ def test_a_myst_automodule_fence_counts_as_a_page(tmp_path) -> None:
 
     m = DOORS[0].module
     (tmp_path / "p.md").write_text(f"```{{automodule}} {m}\n```\n", encoding="utf-8")
-    assert api_page_problems(tmp_path, DOORS) == []
+    assert api_page_problems(tmp_path, DOORS[:1]) == []

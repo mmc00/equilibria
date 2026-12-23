@@ -16,6 +16,7 @@ import numpy as np
 
 from equilibria.backends.base import Backend, Solution
 from equilibria.solver import pyomo_results
+from equilibria.solver.capped import capped_solve
 
 logger = logging.getLogger(__name__)
 
@@ -439,7 +440,9 @@ class PyomoBackend(Backend):
 
         # Solve
         start_time = time.time()
-        results = solver.solve(self.pyomo_model, tee=False)
+        results = capped_solve(
+            solver, self.pyomo_model, what=f"{self.solver} on Pyomo", tee=False
+        )
         solve_time = time.time() - start_time
 
         # Store results

@@ -1,8 +1,9 @@
-"""The frozen two-photo capture of the Pyomo period preparation (reader only).
+"""The records of the Pyomo photos and their readers.
 
-The photos were written per solve call of the old Pyomo multiperiod driver, the
-oracle for the array port; they are frozen now (MAR-218) and this module only
-reads them:
+A photo is the Pyomo period preparation at fixed points of one run, the oracle for
+the array port. :class:`equilibria.family.photo_camera.PhotoCamera` writes them
+from a run on the core driver (``scripts/family/regen_photos.py``, MAR-218); this
+module holds the records and reads them:
 
 * **A** — the whole multiperiod state at entry of the old Pyomo period recipe for
   period ``t`` (every Var cell of every period: value, fixed, lb, ub; every

@@ -1,0 +1,24 @@
+kind: model
+model: gtap10
+source: 'equilibria''s GTAP 10A aggregation (MAR-326): the six GTAPAgg2 mappings gtap10_<size>.agg
+  (written by tools/make_agg.py from the 2014 default.agg of GTAP10A_GTAP_AY.pkg),
+  tools/make_maphar.py (their maphar.dat for runagg.bat), tools/runagg_vm_job.py (runagg.bat
+  2014 AUTO on the Windows VM, no GUI) and tools/build_bases.py (the gtap6_<size>
+  and gtap7_<size> bases from its output). Database: Aguiar, A., Chepeliev, M., Corong,
+  E., McDougall, R. and van der Mensbrugghe, D. (2019), The GTAP Data Base: Version
+  10, Journal of Global Economic Analysis 4(1), 1-27. GTAP10A_GTAP_AY.pkg sha256 fb6280946003e3e7dbc2842a5772eb133c5026455ed19e69eea3f801ff4b5f0f;
+  GTAPAgg2 (gtapagg2s.zip) sha256 ab2162fa1888593840e4225c373c1c54496c62bf94d56662c81db1a29ff4ea67,
+  with the GTAPAgg v10 public licence. Neither is redistributed here.'
+outputs:
+  gtap10_10x7.agg: 2d80a94e83431107a0dba1324b5f4d2922971c4649a79f70c25e58b68f920041
+  gtap10_15x10.agg: 99299bb6b6f4fde5164ca36b28c421d3f053acb2512c9ee0963b033d5a9f8b06
+  gtap10_20x41.agg: d16dada5c19a4cf27d480212174741387f961ac3e9e5f98af8c53b337e290ebb
+  gtap10_3x3.agg: 0c20f41d55af8de29804db3d1cf40b131ac897c3264ece09180ce951d97334f8
+  gtap10_3x4.agg: 1bbdd07fa1d80986b2e53ef9845fb5f7aa7281da11b15d07ad574aab12dcff5c
+  gtap10_5x5.agg: 70b8701a8748984820cacf61a7e36b4d2a4a00be91ee195096b3a795ebbdedbb
+  tools/build_bases.py: 89d4c3087f4851378738785ded7e2cd7215b7e492fe88b84c0f31b86acba80ec
+  tools/make_agg.py: dded40742ab5e1534adeaadc160041f1e853aa4428ad9ae10a3d8c2bb3c862ca
+  tools/make_maphar.py: 331c01ce912c50cb67ba8c39d0443f8ec7dc2a595c8662331a4edc6b024d509f
+  tools/runagg_vm_job.py: 64eedc3450fc45d2af6b256fcc074bf369b87f8459118421156ffd9543c22d35
+status: verified
+notes: 'gtap10_20x41.agg: Malaysia is a region of its own and MENA takes one more country (MAR-326, 2026-12-17); the 20x41 bases must be re-aggregated from this mapping.'

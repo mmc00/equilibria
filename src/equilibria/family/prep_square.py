@@ -97,27 +97,25 @@ _REQUIRED_ROWS = ("eq_va", "eq_xfteq")
 # ── Key lookups (cached on the arrays: keys never change) ───────────────────
 
 
-def _grid(obj: VarArr | RowArr) -> np.ndarray:
-    """The keys as a (cells, dims) string array."""
-    c = obj.__dict__.setdefault("_kgrid", [])
-    if not c:
-        c.append(np.array(obj.keys, dtype=str).reshape(len(obj.keys), -1))
-    return c[0]
-
-
 def _codes(obj: VarArr | RowArr, j: int) -> tuple[np.ndarray, dict[str, int]]:
-    """Integer code of each cell's j-th key element, and the element -> code map."""
+    """Integer code of each cell's j-th key element (as a string), and the element ->
+    code map; codes in order of first appearance."""
     cache = obj.__dict__.setdefault("_kcodes", {})
     if j not in cache:
-        vocab, inv = np.unique(_grid(obj)[:, j], return_inverse=True)
-        cache[j] = (inv.astype(np.int64), {str(s): i for i, s in enumerate(vocab)})
+        vocab: dict[str, int] = {}
+        inv = np.fromiter(
+            (vocab.setdefault(str(k[j]), len(vocab)) for k in obj.keys),
+            dtype=np.int64,
+            count=len(obj.keys),
+        )
+        cache[j] = (inv, vocab)
     return cache[j]
 
 
 def _in_set(obj: VarArr | RowArr, flags: set[tuple], ndim: int) -> np.ndarray:
     """Cells whose first ``ndim`` key elements are in ``flags`` (tuples of that size)."""
     out = np.zeros(len(obj.keys), dtype=bool)
-    if not flags or _grid(obj).shape[1] < ndim:
+    if not flags or not obj.keys or len(obj.keys[0]) < ndim:
         return out
     code = np.zeros(len(obj.keys), dtype=np.int64)
     maps = []
@@ -127,11 +125,18 @@ def _in_set(obj: VarArr | RowArr, flags: set[tuple], ndim: int) -> np.ndarray:
         code += inv * stride
         maps.append((vocab, stride))
         stride *= max(len(vocab), 1)
-    want = []
-    for f in flags:
-        if all(f[j] in maps[j][0] for j in range(ndim)):
-            want.append(sum(maps[j][0][f[j]] * maps[j][1] for j in range(ndim)))
-    return np.isin(code, np.array(want, dtype=np.int64)) if want else out
+    # code of each flag, as arrays over the flags; -1 marks an element outside the vocab
+    fl = list(flags)
+    n = len(fl)
+    want = np.zeros(n, dtype=np.int64)
+    known = np.ones(n, dtype=bool)
+    for j in range(ndim):
+        vocab, step = maps[j]
+        c = np.fromiter((vocab.get(f[j], -1) for f in fl), dtype=np.int64, count=n)
+        known &= c >= 0
+        want += c * step
+    want = want[known]
+    return np.isin(code, want) if len(want) else out
 
 
 def _pos_map(obj: VarArr | RowArr) -> dict[tuple, int]:
@@ -166,6 +171,12 @@ def _fix_zero(v: VarArr, sel: np.ndarray) -> None:
 
 def _positive(d: dict) -> set[tuple]:
     return {k for k, x in d.items() if x is not None and float(x) > 0}
+
+
+def _xf_flag(params: Any) -> set[tuple]:
+    from equilibria.blocks.gtap._derived_params import xfflag_data
+
+    return {k for k, v in xfflag_data(params, params.sets).items() if v > 0.0}
 
 
 def _trade_params(params: Any) -> tuple[set[tuple], set[tuple], set[tuple]]:
@@ -267,6 +278,11 @@ class ConditionalMasks:
     OUTSIDE_TMARG = ("xwmg", "pwmg")
     OUTSIDE_XF = ("xf", "pf", "pfa", "pfy")
     OUTSIDE_X_FLAG = ("xp", "va", "nd")
+    # prices GAMS fixes with their quantities (model.gms: pnd / pva by ndFlag / vaFlag,
+    # ps by xsFlag, pet by xetFlag); free with no row they are an MCP gap (MAR-370)
+    PRICES_X_FLAG = ("pnd", "pva")
+    PRICES_XS = ("ps",)
+    PRICES_XET = ("pet",)
     OUTSIDE_X_RAI = ("x", "p_rai", "pp_rai")
 
     def __init__(self, outside: dict[str, np.ndarray], keys: dict[str, list]):
@@ -280,9 +296,13 @@ class ConditionalMasks:
     @classmethod
     def from_params(cls, params: Any, mp: MPArrays) -> ConditionalMasks:
         xw_flag, tmarg_pos, amgm_pos = _trade_params(params)
-        xf_flag = _positive(getattr(params.benchmark, "vfm", {}))
+        # xfflag's rule (|EVFB, else VFM| > 1e-12), the one eq_pfaeq / eq_pfyeq use:
+        # ``vfm > 0`` left a cell below 1e-12 free with no row (MAR-331)
+        xf_flag = _xf_flag(params)
         x_flag, x_rai = _output_flags(params)
         regions = {(r,) for (r, _a) in x_flag}
+        xs_flag = {(r, i) for (r, _a, i) in x_rai}  # a domestic maker of i in r
+        xet_flag = {(r, i) for (r, i, _rp) in xw_flag}  # i exported from r
 
         out: dict[str, np.ndarray] = {}
         keys: dict[str, list] = {}
@@ -292,6 +312,9 @@ class ConditionalMasks:
             (("xmgm",), amgm_pos, 4),
             (cls.OUTSIDE_XF, xf_flag, 3),
             (cls.OUTSIDE_X_FLAG, x_flag, 2),
+            (cls.PRICES_X_FLAG, x_flag, 2),
+            (cls.PRICES_XS, xs_flag, 2),
+            (cls.PRICES_XET, xet_flag, 2),
             (cls.OUTSIDE_X_RAI, x_rai, 3),
             (("pabs",), regions, 1),
         ):
@@ -300,6 +323,20 @@ class ConditionalMasks:
                 out[name] = ~_in_set(v, flags, ndim)
                 keys[name] = v.keys
         return cls(out, keys)
+
+    @classmethod
+    def bound(
+        cls, outside: dict[str, np.ndarray], mp: MPArrays
+    ) -> ConditionalMasks | None:
+        """Masks built earlier for ``mp``'s keys (``outside`` as kept on disk), bound to
+        its key lists; ``None`` when a component is missing or has another size."""
+        keys: dict[str, list] = {}
+        for name, m in outside.items():
+            v = mp.vars.get(name)
+            if v is None or len(v.keys) != len(m):
+                return None
+            keys[name] = v.keys
+        return cls(outside, keys)
 
     def get(self, mp: MPArrays, name: str) -> np.ndarray:
         """The mask of ``name``; raises if ``mp`` has other keys (size or order).
@@ -345,6 +382,8 @@ def _conditional_fixing(mp: MPArrays, masks: ConditionalMasks) -> None:
         _fix(mp.var(name), outside(name), 1.0)
     for name in ("xp", "va", "nd"):
         _fix_zero(mp.var(name), outside(name))
+    for name in ("pnd", "pva", "ps", "pet"):
+        _fix(mp.var(name), outside(name), 1.0)
     _fix_zero(mp.var("x"), outside("x"))
     for name in ("p_rai", "pp_rai"):
         _fix(mp.var(name), outside(name))
@@ -434,6 +473,19 @@ def _active_keys(row: RowArr) -> list[tuple]:
     return [row.keys[i] for i in np.flatnonzero(row.active)]
 
 
+def _unpaired_fixed_factors(mp: MPArrays) -> set[tuple]:
+    """Factor cells whose ``eq_xfeq`` is paired with ``pf`` (path_capi
+    ``_is_unpaired_fixed_factor``): ``xf`` fixed, ``pf`` free, no active ``eq_pfeq``."""
+    row, xf, pf = mp.rows.get("eq_xfeq"), mp.vars.get("xf"), mp.vars.get("pf")
+    if row is None or xf is None or pf is None:
+        return set()
+    supply = mp.rows.get("eq_pfeq")
+    fixed = {xf.keys[i] for i in np.flatnonzero(xf.fixed).tolist()}
+    free = {pf.keys[i] for i in np.flatnonzero(~pf.fixed).tolist()}
+    own = set(_active_keys(supply)) if supply is not None else set()
+    return (set(_active_keys(row)) & fixed & free) - own
+
+
 def gams_pairs(
     mp: MPArrays, *, params: Any, mode: str = "gtap"
 ) -> list[tuple[str, str, bool]]:
@@ -450,6 +502,10 @@ def gams_pairs(
         hard = eq in _GAMS_HARD_PAIR_EQS
         suffix = ("shock",) if eq in _PERIODIC_SHOCK_EQS else ()
         keys = _active_keys(row)
+        if eq == "eq_xfeq" and (swap := _unpaired_fixed_factors(mp)):
+            moved = [k for k in keys if k in swap]
+            keys = [k for k in keys if k not in swap]
+            out += zip(_names(eq, moved), _names("pf", moved), itertools.repeat(True))
         out += zip(
             _names(eq, keys),
             _names(var, [k + suffix for k in keys]),
@@ -553,6 +609,10 @@ def _gams_pair_ids(
             continue
         suffix = ("shock",) if eq in _PERIODIC_SHOCK_EQS else ()
         act = np.flatnonzero(row.active).tolist()
+        if eq == "eq_xfeq" and (swap := _unpaired_fixed_factors(mp)):
+            moved = [i for i in act if row.keys[i] in swap]
+            act = [i for i in act if row.keys[i] not in swap]
+            add(eq, "pf", moved, [row.keys[i] for i in moved], True)
         add(
             eq,
             var,

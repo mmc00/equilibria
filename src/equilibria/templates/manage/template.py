@@ -4,15 +4,18 @@
 inventory (production, make matrix and trade, final demand, factor markets,
 institutions, government and funds, capital, macro and demography) and the
 fixed variables no group declares (``ManageInstruments``) into one
-single-period model, in GAMS's solve units (GDP = 1e5). The calibration is
-GAMS's own, read from ``GHA_BaU.gdx`` (``data.load_bau``, ``calibration``).
+single-period model, in GAMS's solve units (GDP = 1e5), and with
+``include_reporting`` (the default) the reporting groups: emissions, land cover
+and the reporting identities (groups L and M). The calibration is GAMS's own,
+read from ``GHA_BaU.gdx`` (``data.load_bau``, ``calibration``).
 
 The closure is in the free masks (``<var>_free``, GAMS's 2015 bounds), not in
 the blocks. A cell no row reads is not a column of GAMS's model (CONVERT lists
 only the variables that enter a row); ``period_model`` fixes it at its start,
-so the free cells the rows read are exactly the 8,843 core columns of
-``gha2015_dict.txt`` (the reporting families of groups L and M, 609 more, are
-Task 10: ``include_reporting``).
+so the free cells the rows read are exactly the 9,452 columns of
+``gha2015_dict.txt`` (the 8,843 core columns without ``include_reporting``:
+the reporting families of groups L and M are 609 rows and columns that no core
+row reads, so the core alone is square too).
 
 ``default_recipe`` is ``manage_one_year``: 2014 calibrated, not solved; 2015
 solved after ``advance_year``, ``start_from_last_year`` and
@@ -22,12 +25,14 @@ solved after ``advance_year``, ``start_from_last_year`` and
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any, Literal, cast
 
+import numpy as np
 import pyomo.environ as pyo
-from pydantic import Field, PrivateAttr
+from pydantic import Field, PrivateAttr, model_validator
 from pyomo.core.expr.visitor import identify_variables
 
 from equilibria.backends.pyomo_backend import PyomoBackend
@@ -42,17 +47,26 @@ from equilibria.templates.manage.blocks import (
     INSTITUTION_FAMILIES,
     MACRO_GROUP_FAMILIES,
     PRODUCTION_FAMILIES,
+    REPORTING_GROUP_FAMILIES,
     TRADE_FAMILIES,
     factor_group,
     final_demand_group,
     institution_group,
     macro_group,
     production_group,
+    reporting_group,
     trade_group,
 )
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
-from equilibria.templates.manage.calibration import Calibration, calibrate, gams_cell
-from equilibria.templates.manage.data import ManageData, load_bau
+from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
+from equilibria.templates.manage.calibration import (
+    SOLVE_YEAR,
+    Calibration,
+    calibrate,
+    gams_cell,
+)
+from equilibria.templates.manage.closure import ManageClosureConfig
+from equilibria.templates.manage.data import ManageData, bundled_gdx, load_bau
 from equilibria.templates.manage.recipe import manage_one_year
 
 Cell = tuple[str, tuple]
@@ -68,17 +82,8 @@ CORE_FAMILIES: tuple[str, ...] = (
 )
 
 # Groups L and M of the design (emissions and land cover, reporting
-# identities): 26 families, 583 + 26 = 609 rows of the 9,452. Task 10.
-REPORTING_FAMILIES: frozenset[str] = frozenset(
-    {
-        "e_emiComm", "e_emiFact", "e_emiProd", "e_emiSecA", "e_emiTot", "e_emiGHG",
-        "e_emiInv", "e_emiInt", "e_dCarbon", "e_lCovArea", "e_builtUpArea",
-        "e_nrgInt", "e_elyInt",
-        "e_rgdppc", "e_ggdppc", "e_gdpfc", "e_rgdpfc", "e_pgdpfc", "e_rshrGDP",
-        "e_nshrGDP", "e_GdpCompShr", "e_GdpCompShrX", "e_GdpCompShrM", "e_SectTot",
-        "e_SectShr", "e_dummy",
-    }
-)  # fmt: skip
+# identities): 26 families, 583 + 26 = 609 rows of the 9,452.
+REPORTING_FAMILIES: frozenset[str] = frozenset(REPORTING_GROUP_FAMILIES)
 # ... and the column families they pair with (design, "Why 167 equation blocks
 # fill 136 variable blocks": e_emiProd.emiXP, e_builtUpArea.lCovArea).
 REPORTING_COLUMNS: frozenset[str] = frozenset(
@@ -92,23 +97,36 @@ REPORTING_COLUMNS: frozenset[str] = frozenset(
 
 
 def _default_bau() -> Path:
-    from equilibria.sources import reference
+    """The bundled base's baseline GDX (the wheel's copy, else ``data/``)."""
+    return bundled_gdx("gha_gtap9")
 
-    run = reference(
-        "gha_gtap9", "gams", form="mcp", task="baseline", year=2015,
-        mcp_solver="nlpec-ipopt",
-    )  # fmt: skip
-    return run / "GHA_BaU.gdx"
+
+Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 @cache
-def _data(path: Path) -> ManageData:
-    return load_bau(path)
+def _data(path: Path, hold: Hold = ()) -> ManageData:
+    data = load_bau(path)
+    return _held(data, hold) if hold else data
 
 
 @cache
-def _calibration(path: Path) -> Calibration:
-    return calibrate(_data(path))
+def _calibration(path: Path, hold: Hold = ()) -> Calibration:
+    return calibrate(_data(path, hold))
+
+
+def _held(data: ManageData, hold: Hold) -> ManageData:
+    """``data`` with the ``hold`` cells (``(var, key)``, Python's key) fixed in
+    the solve year, at their base level: a shock file's ``.fx`` on a cell the
+    baseline leaves free. The level is a placeholder; the year steps set it."""
+    by_lower = {k.lower(): k for k in data.fixed}
+    fixed = {k: dict(v) for k, v in data.fixed.items()}
+    for var, key in hold:
+        name = by_lower.get(var.lower(), var)
+        cells = fixed.setdefault(name, {})
+        gkey = gams_cell(var, key)
+        cells[(*gkey, SOLVE_YEAR)] = data.base.get(name, {}).get(gkey, 0.0)
+    return replace(data, fixed=fixed)
 
 
 def _overwritten(blocks: Sequence[Block], overwrite: Sequence[Block]) -> list[Block]:
@@ -152,28 +170,60 @@ class ManageTemplate(ModelTemplate):
     description: str = Field(default="MANAGE-WB, Ghana one-year baseline (GTAP 9)")
     bau_path: Path = Field(default_factory=_default_bau)
     include_reporting: bool = Field(
-        default=False, description="the reporting rows of groups L and M (Task 10)"
+        default=True, description="the reporting rows of groups L and M"
+    )
+    hold: Hold = Field(
+        default=(),
+        description="cells fixed in the solve year that GAMS's baseline leaves "
+        "free, (var, key): a shock's closure (shocks.hold_cells)",
     )
     backend: Literal["pyomo"] = Field(default="pyomo")
+    dataset: ManageData | None = Field(
+        default=None, description="loaded data (load_manage): its GDX is bau_path"
+    )
+    closure: ManageClosureConfig | None = Field(
+        default=None, description="the baseline, holding a shock's cells (its hold)"
+    )
 
     _unread: frozenset[Cell] | None = PrivateAttr(default=None)
 
+    @model_validator(mode="after")
+    def _one_source_each(self) -> ManageTemplate:
+        if self.dataset is not None:
+            if self.dataset.path is None:
+                raise ValueError(
+                    "ManageTemplate(dataset=...): data without its GDX path (use load_manage)"
+                )
+            self.bau_path = self.dataset.path
+        if self.closure is not None and self.closure.hold and self.hold:
+            raise ValueError(
+                "ManageTemplate: hold= and a closure that holds cells were both given; "
+                "pass the closure only (ClosureConfig.baseline().holding(shock, data))"
+            )
+        return self
+
+    def held(self) -> Hold:
+        """The cells held in the solve year: the closure's, else ``hold``."""
+        if self.closure is not None and self.closure.hold:
+            return tuple(self.closure.hold)
+        return tuple(self.hold)
+
     def data(self) -> ManageData:
         """GAMS's run, read once per file (solve units)."""
-        return _data(Path(self.bau_path))
+        return _data(Path(self.bau_path), self.held())
 
     def calibration(self) -> Calibration:
-        return _calibration(Path(self.bau_path))
+        return _calibration(Path(self.bau_path), self.held())
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""
+        if self.include_reporting:
+            return (*CORE_FAMILIES, *REPORTING_GROUP_FAMILIES)
         return CORE_FAMILIES
 
     def create_model(
         self, calibration: Calibration | None = None, overwrite: Sequence[Block] = ()
     ) -> Model:
-        if self.include_reporting:
-            raise NotImplementedError("the reporting rows (groups L, M) are Task 10")
         cal = calibration or self.calibration()
         model = Model(name=self.name, description=self.description)
         model.add_sets([ESet(name=k, elements=v) for k, v in cal.sets.items()])
@@ -185,9 +235,18 @@ class ManageTemplate(ModelTemplate):
             *factor_group(cal),
             *institution_group(cal),
             *macro_group(cal),
+            *(reporting_group(cal) if self.include_reporting else ()),
             ManageInstruments(values=inputs["values"], start=inputs["start"]),
         )
-        for block in _overwritten(blocks, overwrite):
+        # a closure that fixes every government share drops e_rshrGDPGov, as
+        # GAMS drops a row whose .range is 0 (model.inc:3328); a user's
+        # overwrite of ManageMacro still wins
+        auto: tuple[Block, ...] = ()
+        if not np.any(inputs["values"]["rshrGDPGov_rows"]):
+            auto = (
+                ManageMacroNoGovShare(values=inputs["values"], start=inputs["start"]),
+            )
+        for block in _overwritten(blocks, (*auto, *overwrite)):
             model.add_block(block)
         model.check_uses()
         return model
@@ -237,7 +296,7 @@ class ManageTemplate(ModelTemplate):
         for var in pm.component_objects(pyo.Var, active=True):
             cells = fixed.get(var.name.lower(), {})
             for index in var:
-                cell = cast("Any", var[index])
+                cell = var[index]
                 if cell.fixed:
                     continue
                 key = tuple(str(k) for k in _key(index))

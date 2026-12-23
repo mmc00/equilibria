@@ -3,7 +3,10 @@ gtap-on-core) and still gives main's settled seed, to 1e-12 relative (another
 machine moves the golden's last bits).
 
 The oracle (``golden/calibrate_base_main.json``) was recorded on main before the
-switch by ``scripts/dev/record_calibrate_base.py``."""
+switch by ``scripts/dev/record_calibrate_base.py``. MAR-326 (gtap7_3x3 on GTAP 10A
+data) re-recorded the two ``gtap7_3x3`` cases with the same recorder on the core route
+(dde98196, two byte-identical runs): they now hold the core to itself. ``nus333-ifsub0``
+is still the case recorded before the switch."""
 
 from __future__ import annotations
 

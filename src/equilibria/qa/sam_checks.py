@@ -52,7 +52,8 @@ def _build_sam_data_from_excel(filepath: Path | str) -> dict[str, Any]:
     for keys, value in sam4d.to_gdx_records():
         if len(keys) != 4:
             continue
-        key: SAMKey = tuple(_to_upper(k) for k in keys)  # type: ignore[assignment]
+        k0, k1, k2, k3 = (_to_upper(k) for k in keys)
+        key: SAMKey = (k0, k1, k2, k3)
         val = float(value)
         sam_matrix[key] = sam_matrix.get(key, 0.0) + val
         records.append({"indices": list(key), "value": val})
@@ -747,22 +748,26 @@ def run_sam_data_contracts(
                     matrix,
                     specs["STR001"],
                     max_samples,
-                    predicate=lambda key: ("MARG", "MARG")
-                    in {
-                        (key[0], key[1]),
-                        (key[2], key[3]),
-                    },
+                    predicate=lambda key: (
+                        ("MARG", "MARG")
+                        in {
+                            (key[0], key[1]),
+                            (key[2], key[3]),
+                        }
+                    ),
                     reason="explicit_marg_account_is_active",
                 ),
                 _check_no_active_entries(
                     matrix,
                     specs["STR002"],
                     max_samples,
-                    predicate=lambda key: ("AG", "TX")
-                    in {
-                        (key[0], key[1]),
-                        (key[2], key[3]),
-                    },
+                    predicate=lambda key: (
+                        ("AG", "TX")
+                        in {
+                            (key[0], key[1]),
+                            (key[2], key[3]),
+                        }
+                    ),
                     reason="explicit_ag_tx_account_is_active",
                 ),
                 _check_unsupported_commodity_inflows(

@@ -1,0 +1,4 @@
+! Shocks for global free trade
+!
+Shock tms(TRAD_COMM,REG,REG) = select from file tms.shk;
+Shock txs(TRAD_COMM,REG,REG) = select from file txs.shk;

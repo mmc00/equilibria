@@ -16,31 +16,31 @@ generated_from:
   data:
     path: gtap7/gtap7_15x10
     sha256:
-      basedata.har: 979b94b12ecffbb62d0bc4b818a6d08a94d9bc827e62731738f0e95eb745c135
-      sets.har: 98c17a64decbf2ee6c8fab761a914798b94943984e5017f7d3be32d4b293d703
-      default.prm: 1b1461e68e558b5b37033a6e3c9c69d27ac7bed66c5c2254f031e301fb732431
-      baserate.har: 853efaa312b4dee0c6f8f62c5cb57a1919d1c757c68aadabd35f4b16979697d7
+      basedata.har: 146a2d0a550920b90e43e98ab8810077c0645825284ad2ded0a5782134c74c39
+      sets.har: d7f039b036ed563fa6bef223b9999f7a007b5c88f6c1f9c7e34270ee3680029a
+      default.prm: 11741f46c6912f0e357e531262cd8a4b3a4ce78547dca3b9dede20031b876de7
+      baserate.har: 13ee8c0de8cf17d4ac9b0fdddd5938c6306f0896dcc54d8b685b65da5f523fd8
 solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_15x10
-equilibria_commit: 8bbd2c50
+equilibria_commit: 10e274de
 exit:
   code: 0
 outputs:
-  002_s_check.json: 908314d7fb5b79cdf452bbfdf8c798c72b036a69d9f4dbb4edd0b6f64a284bbe
-  004_s_check.json: b1390f126c4ff6708f4768fae2f32b34a4fd0c55ed32c03657a3c3771bdb6cc7
-  005_s_shock.json: ed84531747c142ac788c0c82d5968b7c25a4a10a3de40e95a6d3b47c709fcd02
-  final.pkl.gz: 74bf5dcf0b57828df51cdbce2a85d779b486b2eb4fa5cd4b2e5faf7ff8833514
-  model_print.json: edd84b3ae919dd3c55ccc8e49dd74c4ac7a7175d2a102474d76f77996860c0f0
-  settled.pkl.gz: 30a74c168e09bccac59b93b8291be3a5596440625054a37b57717cec1c1a757a
+  002_s_check.json: 6c627717ebc168da0671b9b1e3904f373f3cc14511c6a371311c27939c085f8a
+  004_s_check.json: 896c5c197f11a362da85f39ea9e4e27d1ffc9fa1380a75f19c09552ce534bdc4
+  005_s_shock.json: 38e76da42578c4613ce9014884d7778be5f4fe2d71ba7a44cfea754abb054180
+  final.pkl.gz: 1b28ab718e9b31f1451fa2087fa09f078582d21f0e4d0b4277f6baf7d5c31f5b
+  model_print.json: 352ecba7ae6961391e877be189b711e4c453e1599496b57f8408c059b8d25029
+  settled.pkl.gz: ddf005ab979d3767d7b419628b0a32a1b3346ecfb62cdd8876c8a7d9dfe9f43e
 run:
-  date: '2026-11-16T22:58:29-06:00'
-  duration_s: 35.13
+  date: '2026-12-22T17:50:39-06:00'
+  duration_s: 38.679
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'FROZEN (MAR-218): its generator, scripts/family/regen_photos.py, ran inside the old Pyomo multiperiod driver and was deleted by PR 4 of gtap-on-core; it can be read with git show 2c0d882a:scripts/family/regen_photos.py. pyomo_code re-stamped by PR 4 of gtap-on-core (61ef31a1 -> 425a15e8): the Pyomo-only change was comments (identical AST in gtap_model_multiperiod.py and gtap_model_equations.py) and the removal of two no-op capture hooks in path_capi.py; the photo itself is unchanged. Re-stamped again 425a15e8 -> d78bbe8c: comments only (identical AST in path_capi.py, gtap_model_multiperiod.py, period_debug.py). Re-stamped again d78bbe8c -> 2bdcaebc (MAR-163): seed_all_periods in gtap_model_multiperiod.py now raises on a missing or unreadable seed GDX; with a readable GDX it seeds the same values, so the photo itself is unchanged. Re-stamped again 2bdcaebc -> c597961a (MAR-219): seed_all_periods in gtap_model_multiperiod.py now also returns the {period: (exported, placed)} cell counts; it seeds the same values, so the photo itself is unchanged.'
+notes: ''

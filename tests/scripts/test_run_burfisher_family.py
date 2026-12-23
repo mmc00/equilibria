@@ -135,3 +135,39 @@ def test_family_against_gempack_gives_pyomos_report(exp: str) -> None:
         p.overall["max_cell"],
     )
     assert not f.unmatched
+
+
+# The exercises the EV gate holds against GEMPACK (test_nus333_ev_regional); TBL45C has
+# Cobb-Douglas utility (eq_uh reads the household quantities).
+EV_EXERCISES = [
+    "TBL46A" if e == "TBL46A" else pytest.param(e, marks=pytest.mark.slow)
+    for e in ("TBL46A", "TBL62A", "TBL45C", "TBL63A", "ME7A")
+]
+
+
+@pytest.mark.parametrize("exp", EV_EXERCISES)
+def test_family_regional_ev_equals_pyomo(exp: str, tmp_path) -> None:
+    """``results()`` on family gives the regional EV Pyomo's ``regional_ev`` gives
+    (both backends on the same solver), and leaves the family levels as they were.
+
+    The EV is a small difference of incomes, so the gap is measured against the check
+    income ``regy`` (as the GEMPACK EV gate does). Measured 2026-11-29: <= 1.1e-11 on
+    the nonlinear exercises, 3.3e-9 on TBL45C (Johansen levels)."""
+    import numpy as np
+
+    from equilibria.gtap import results
+    from equilibria.templates.gtap.welfare_regional import regional_ev
+
+    _, p = _solve(exp, "pyomo", tmp_path)
+    _, f = _solve(exp, "family", tmp_path)
+    mp = f.model.mp
+    before = {n: v.value.copy() for n, v in mp.vars.items()}
+    got = results(f).ev
+    for n, v in before.items():
+        np.testing.assert_array_equal(mp.vars[n].value, v, err_msg=n)
+    want = regional_ev(p.model.pyomo, "shock", "check")
+    rel = REL_JOHANSEN if exp in JOHANSEN else REL
+    assert set(got.index) == set(want)
+    m = p.model.pyomo
+    gaps = {r: abs(got[r] - x) / m.regy[r, "check"].value for r, x in want.items()}
+    assert max(gaps.values()) <= rel, (exp, gaps)

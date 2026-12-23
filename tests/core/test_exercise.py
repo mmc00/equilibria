@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Sequence
 from typing import Any
 
 import pytest
@@ -74,7 +74,7 @@ class ScopedTemplate(FakeTemplate):
         self.log: list[str] = []
 
     @contextlib.contextmanager
-    def run_scope(self) -> Iterator[None]:
+    def run_scope(self) -> Generator[None]:
         self.log.append(f"enter after {len(self.builds)} build")
         try:
             yield
@@ -116,3 +116,40 @@ def test_overwrite_reaches_the_template_build() -> None:
     template = FakeTemplate()
     Exercise(template, overwrite=["my_block"]).run()
     assert template.builds == [(("base", "check", "shock"), ("my_block",))]
+
+
+def _recipe(shock_code: str) -> Recipe:
+    """The static recipe with a check that solves and a shock that ends in ``shock_code``."""
+    return Recipe(
+        STATIC.periods,
+        {
+            "calibrate": KindPlan(),
+            "replicate": KindPlan(solver=lambda m: "optimal"),
+            "shock": KindPlan(solver=lambda m: shock_code),
+        },
+    )
+
+
+def test_require_solved_passes_when_every_solved_period_is_optimal() -> None:
+    ex = Exercise(FakeTemplate(), recipe=_recipe("optimal"))
+    ex.run()
+    ex.require_solved()  # base has no solver ("not solved"): it does not count
+
+
+@pytest.mark.parametrize(
+    "code", ["code 2", "error: RuntimeError: Unable to import path_capi_python"]
+)
+def test_require_solved_names_each_period_that_did_not_solve(code: str) -> None:
+    # PATH missing on the Pyomo route: the shock's code is an error, its levels are
+    # the starting point, and results() used to turn them into 0 % changes.
+    ex = Exercise(FakeTemplate(), recipe=_recipe(code))
+    ex.run()
+    with pytest.raises(RuntimeError, match="shock") as err:
+        ex.require_solved()
+    assert code in str(err.value)
+    assert "check (" not in str(err.value)
+
+
+def test_require_solved_before_a_run_says_to_run_it() -> None:
+    with pytest.raises(RuntimeError, match=r"ex\.run\(\)"):
+        Exercise(FakeTemplate()).require_solved()

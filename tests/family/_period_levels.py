@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 import os
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
@@ -14,7 +14,7 @@ Cell = tuple[str, tuple, str]
 
 
 @contextmanager
-def solver_env(extra: Mapping[str, str] | None = None) -> Iterator[None]:
+def solver_env(extra: Mapping[str, str] | None = None) -> Generator[None]:
     """The Newton-TR + MUMPS settings the family route requires, NLP-square on, for
     both backends (so both solve the same system)."""
     from tests.family._prep import _newton_mumps

@@ -65,3 +65,25 @@ def test_seed_without_prior_does_nothing() -> None:
     m.x["a", "base"].set_value(5.0)
     seed_from_prior(ctx_for(m, 0))
     assert m.x["a", "base"].value == 5.0
+
+
+def test_freeze_works_a_variable_at_a_time() -> None:
+    """One ``fix_all`` or ``unfix_all`` per variable and period, never a call
+    per cell: a 44-region GTAPCOUR period has 436 000 cells and the cell loop
+    cost about 30 s a period."""
+    m = reflect(single_period(), RECIPE.names)
+    model = PyomoPeriodModel(m)
+    calls: dict[str, int] = {}
+    for op in ("fix", "unfix", "is_fixed"):
+        real = getattr(model, op)
+
+        def spy(*a: Any, _op: str = op, _real: Any = real, **k: Any) -> Any:
+            calls[_op] = calls.get(_op, 0) + 1
+            return _real(*a, **k)
+
+        setattr(model, op, spy)
+    ctx = StepContext(model=model, template=None, recipe=RECIPE, period=PERIODS[1],
+                      prior=RECIPE.prior(PERIODS[1]))  # fmt: skip
+    freeze_other_periods(ctx)
+    assert calls == {}
+    assert m.x["a", "base"].fixed and not m.x["a", "check"].fixed

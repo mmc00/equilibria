@@ -1,0 +1,71 @@
+kind: result
+model: horridge_simple_d050
+dataset: horridge_simple_d050
+tool: gemsim
+tool_version: 11.3.004
+variant:
+  experiment: pfimp_fixcap
+phases:
+- shock
+generated_from:
+  model:
+    path: horridge_shocks
+    sha256:
+      tools/make_cmf.py: ba9eee9ec0dff12564b586370dada56eba84602b556cfcfa74904fce87b24d4c
+      tools/regenerate.py: bcc9cf2c1fc5a759f71ec23293b429785993f4369d72303cca55373f0ecaeb77
+      tools/shocks_job.py: bf77cf8b07b760c712b35f95ea44542352dc6c9c841870c71a59746e41f2e97f
+  data:
+    path: horridge_simple_d050
+    sha256:
+      fqexp_fixcap.cmf: e27a15707e108ef47b8fc01c8123430b7d549ceda0722fa1de6326ddf7af6ad2
+      fqexp_mobcap.cmf: 847322208c327ddd79ef04aaba860867c049751962a2732a06ad9ad040b64e5a
+      ftot_fixcap.cmf: e47f73c3c884c27f82c63fb5a045a4102b5a7bc89ad991dd2e8e1e0a79c55ef3
+      ftot_mobcap.cmf: 79e86e9f2c15117fd709051f75abf272a5a1e2728065a2d51f9667bf56e43973
+      hugeD050.har: 907890a23d86f6fb8ed968bce972d3cc868e0d84085593436b17dd3f7ecd34b2
+      pfimp_fixcap.cmf: 9f186938ea218300c02fb91aeac7b9b68618fb50053165b877ca5e515d52f4ba
+      pfimp_mobcap.cmf: 53f9131be59f10a7a2ac6caa72c1fe674739cc1ed088fe1b322263c8026cf3ea
+      prod_fixcap.cmf: 3397628a86ac760093c10d2b1965a4960695cc4e89ba55433dfad304acc9bdae
+      prod_mobcap.cmf: b7282c0a7de2a599af7686e47c673db0f2b799f8d6293c0c5cb83680c645ab8e
+      simple.tab: 15db822917d43684bdaca9c21afd450cabc67bdd115d472ef5665ed2092d9bcc
+external:
+  tablo.exe:
+    path: C:\GP\tablo.exe
+    sha256: 68d033bdc7d2aeeec18fc4a4321c6d8cf4d94a0b4e5dc2609716c2c81ea7b94e
+    release: 11.3.004
+  gemsim.exe:
+    path: C:\GP\gemsim.exe
+    sha256: 15efc8a74164317e6c8139623fabdb3d45ef105b0bac536649f2bdcd1a821851
+    release: 11.3.004
+  sltoht.exe:
+    path: C:\GP\sltoht.exe
+    sha256: 8f9b37c53d42cae5272fc70576abb0f5bd4c62ea0fa97896c25e8d6f02a91d20
+    release: 11.3.004
+solver:
+  name: gemsim
+command: '''c:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\horridge_shocks\tools\shocks_job.py''
+  --experiment pfimp_fixcap --model-dir ''C:\Documentos\proyectos\equilibria\data\horridge_simple_d050''
+  --har hugeD050.har --tablo ''C:\GP\tablo.exe'' --gemsim ''C:\GP\gemsim.exe'' --sltoht
+  ''C:\GP\sltoht.exe'' --out ''C:\Documentos\proyectos\equilibria\data\horridge_simple_d050\gemsim_pfimp_fixcap''
+  --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
+  --release tablo.exe=11.3.004 --release gemsim.exe=11.3.004 --release sltoht.exe=11.3.004'
+equilibria_commit: 758b5476
+exit:
+  code: 0
+outputs:
+  gemsim_console.txt: 8bdade94e4328efd392d2c6cf4e637e7d49c0318b1eef4075724003de68abda8
+  run.cmf: 9f186938ea218300c02fb91aeac7b9b68618fb50053165b877ca5e515d52f4ba
+  sl4dump.har: 29eaf24f455293586a36007acc07fa08ed07586a545c7c6b096843b8b8825c8b
+  sltoht_console.txt: 7132b10a46f121d8fd1d369fe588952bb2b07aa4ff24db85686d0759d64432f1
+  solution.sl4: 9b1ab3d69766e14e262b7540b8dc16a0836ced49315abaf7be8ea4bdc735e7ee
+  tablo_console.txt: a600597ffad6ad608021cd3d5658e8b65a4ff99e61fd672419badb65b6d892dc
+  updated.har: 226e303e18210e80b6b97f5f4221268d03e33523b286ac57ee55d9d21d2fdd6f
+run:
+  date: '2026-11-30T14:45:00-06:00'
+  duration_s: 7.958
+  machine:
+    os: Windows 11 (10.0.26200)
+    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
+    cores: 10
+    ram_gb: 31.4
+status: verified
+notes: ''

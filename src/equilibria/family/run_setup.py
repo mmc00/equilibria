@@ -20,7 +20,7 @@ import numpy as np
 from equilibria.family.capflex import stamp_capflex_risk
 from equilibria.family.disk_cache import _family_code_digest
 from equilibria.family.mp_arrays import MPArrays
-from equilibria.family.period_newton import ICNTL6_FAMILY
+from equilibria.family.period_newton import ICNTL6_FAMILY, family_linsolve
 from equilibria.family.phases import phase
 from equilibria.solver.gc_tuning import (
     _gc_freeze_now,
@@ -75,16 +75,16 @@ def check_supported(
         refuse("mute_welfare=False")
     if not solve_check:
         refuse("solve_check=False (the route runs base, check and shock)")
-    if env.get("EQUILIBRIA_GTAP_SOLVER") != "scipy_newton_tr":
-        refuse(
-            f"EQUILIBRIA_GTAP_SOLVER={env.get('EQUILIBRIA_GTAP_SOLVER')!r} "
-            "(only 'scipy_newton_tr')"
-        )
-    linsolve = env.get("EQUILIBRIA_GTAP_TR_LINSOLVE", "direct").lower()
+    # The family route always is Newton-TR on the NLP-square system, so these need
+    # not be set (MAR-341); a value other than the route's, empty included, is refused.
+    solver = env.get("EQUILIBRIA_GTAP_SOLVER")
+    if solver is not None and solver != "scipy_newton_tr":
+        refuse(f"EQUILIBRIA_GTAP_SOLVER={solver!r} (only 'scipy_newton_tr')")
+    linsolve = family_linsolve(env)
     if linsolve not in ("mumps", "direct"):
         refuse(f"EQUILIBRIA_GTAP_TR_LINSOLVE={linsolve!r} (only 'mumps' or 'direct')")
-    if not env.get("EQUILIBRIA_GTAP_SOLVE_NLP"):
-        refuse("EQUILIBRIA_GTAP_SOLVE_NLP unset (the NLP-square route is required)")
+    if env.get("EQUILIBRIA_GTAP_SOLVE_NLP") == "":
+        refuse("EQUILIBRIA_GTAP_SOLVE_NLP='' (the NLP-square route is required)")
     if env.get("EQUILIBRIA_GTAP_MUMPS_ICNTL6"):
         refuse(
             "EQUILIBRIA_GTAP_MUMPS_ICNTL6 (the family route fixes MUMPS "
@@ -167,7 +167,7 @@ class FamilyRun:
     # ``ref`` as the core route's ``Reference`` (``GTAPFamilyPeriodModel.sp_reference``),
     # built by its first call and shared by every model of the run
     sp_reference: Any = field(default=None, repr=False)
-    # {(variable, period): (reference positions, period positions)} of ``ref``'s cells
+    # {period: {variable: (reference positions, period positions)}} of ``ref``'s cells
     # (``GTAPFamilyPeriodModel.replicate_reference``); the keys never change in a run
     ref_positions: dict = field(default_factory=dict, repr=False)
 
@@ -210,8 +210,12 @@ def prepare_run(
     Under capFlex ``params._capflex_risk`` comes from the data (see ``family.capflex``),
     set before the cache keys are taken."""
     from equilibria.family import cross_period
-    from equilibria.family.disk_cache import cache_key, enable_jax_cache, load_or_build
-    from equilibria.family.prep_square import ConditionalMasks
+    from equilibria.family.disk_cache import (
+        cache_key,
+        enable_jax_cache,
+        load_or_build,
+        open_records,
+    )
     from equilibria.family.sp_arrays import sp_reference_arrays
     from equilibria.templates.gtap.residual_region import resolve_residual_region
 
@@ -224,14 +228,24 @@ def prepare_run(
     from equilibria.blocks.gtap.overwrite import overwrite
 
     root = Path(cache_root) if cache_root is not None else default_cache_root()
-    # under @overwrite hooks nothing is cached (they change the equations and are in
-    # no key): no records, pairings or settle (their keys are None), no JAX programs
-    if jax_cache and not overwrite.active():
+    # under @overwrite hooks no key covers nothing is cached (they change the equations):
+    # no records, pairings or settle (their keys are None), no JAX programs. A named
+    # closure's hooks are covered by the closure in the key (MAR-362)
+    if jax_cache and not overwrite.unkeyed_active():
         with phase("jax_cache_setup"):
             enable_jax_cache(root)
     # one key for the single- and cross-period records (and the pairings next to them)
     with phase("sp_cache_key"):
         key = cache_key(params, closure, residual_region)
+    open_records(root, key)
+    from equilibria.family import aot_cache
+
+    aot_dir = aot_cache.get_dir()
+    if key is not None and aot_dir is not None:
+        # the executables this key's last run used, deserialized while the records
+        # load and the model is put together (``aot_cache.prefetch``)
+        with phase("aot_prefetch_start"):
+            aot_cache.prefetch(aot_dir / f"manifest-{key}.txt")
     backend, state = load_or_build(params, closure, residual_region, root, key=key)
     cross = cross_period.load_or_record(
         params,
@@ -249,8 +263,9 @@ def prepare_run(
         mp = MPArrays.build(state, backend, cross, params=params, base_calibrated=False)
     with phase("sp_reference"):
         ref = sp_reference_arrays(params, closure, residual_region, state=state)
+    records_dir = None if key is None else root / key
     with phase("masks"):
-        masks = ConditionalMasks.from_params(params, mp)
+        masks, cell_index = _scaffold(params, mp, records_dir, (backend, cross))
     run = FamilyRun(
         params=params,
         closure=_driver_closure(closure),
@@ -266,9 +281,37 @@ def prepare_run(
         settle_key=_settle_base_key(
             params, closure, residual_region, ref_gdx, newton_tol
         ),
-        records_dir=None if key is None else root / key,
+        records_dir=records_dir,
+        cell_index=cell_index,
     )
     return run, mp
+
+
+def _scaffold(
+    params: Any, mp: MPArrays, folder: Path | None, recordings: tuple = ()
+) -> tuple[Any, Any]:
+    """``(ConditionalMasks, CellIndex)`` of ``mp``: from ``folder/scaffold.pkl`` when it
+    fits ``mp``'s keys, else built (and saved there). Both depend on the params and the
+    keys only, which the records' key covers. The index keeps the derived tables of
+    ``recordings`` (the run's) in ``folder`` too (``CellIndex.table``)."""
+    from equilibria.family.cell_index import CellIndex
+    from equilibria.family.disk_cache import _load_pickle, _save_pickle
+    from equilibria.family.prep_square import ConditionalMasks
+
+    path = None if folder is None else folder / "scaffold.pkl"
+    data = _load_pickle(path) if path is not None and path.exists() else None
+    if isinstance(data, dict):
+        masks = ConditionalMasks.bound(data.get("masks", {}), mp)
+        index = CellIndex.from_disk(data["index"], mp) if "index" in data else None
+        if masks is not None and index is not None:
+            index.bind_store(folder, *recordings)
+            return masks, index
+    masks = ConditionalMasks.from_params(params, mp)
+    index = CellIndex(mp)
+    if path is not None:
+        _save_pickle({"masks": masks.outside, "index": index.to_disk()}, path)
+    index.bind_store(folder, *recordings)
+    return masks, index
 
 
 SETTLE_CACHE_ENV = "EQUILIBRIA_FAMILY_SETTLE_CACHE"
@@ -294,13 +337,13 @@ def _settle_base_key(
     build + solve code (``blocks/gtap/fingerprint``) and ``equilibria/family``, the
     Newton tolerances and every ``EQUILIBRIA_*`` variable (linear solver, tolerances,
     ...). ``None`` unless ``EQUILIBRIA_FAMILY_SETTLE_CACHE=1``, under an @overwrite
-    hook, or when an input cannot be covered."""
+    hook no key covers, or when an input cannot be covered."""
     if os.environ.get(SETTLE_CACHE_ENV) != "1":
         return None
     from equilibria.blocks.gtap.fingerprint import file_digest, fingerprint
     from equilibria.blocks.gtap.overwrite import overwrite
 
-    if overwrite.active():
+    if overwrite.unkeyed_active():
         return None
     gdx = "nogdx"
     if ref_gdx is not None:

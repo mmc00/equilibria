@@ -11,7 +11,7 @@ by period (the base is not solved). The run builds no Pyomo model (the spies of
 from __future__ import annotations
 
 import dataclasses
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -136,5 +136,5 @@ def test_same_arrays_as_the_old_family_driver(
     assert old["base_skipped"] and new["base"]["code"] == "not solved"
     for period in ("check", "shock"):
         assert (old["codes"][period] == 1) == (new[period]["code"] == "optimal"), period
-    diffs = mp_mismatches(ex.model.mp, old["mp"])  # type: ignore[union-attr]
+    diffs = mp_mismatches(cast("Any", ex.model).mp, old["mp"])
     assert not diffs, "\n".join(diffs[:20])

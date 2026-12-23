@@ -1,5 +1,7 @@
 """``newton_tr``: the standalone Newton trust-region solver shared by both paths."""
 
+from typing import Any
+
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -35,7 +37,7 @@ def test_solves_and_reports(pairing, monkeypatch):
     perm = np.asarray(
         (np.arange(n) + 1) % n
     )  # column i+1 sits on the diagonal of row i
-    kw = {}
+    kw: dict[str, Any] = {}
     if pairing == "array":
         kw["colperm"] = perm
     elif pairing == "hook":

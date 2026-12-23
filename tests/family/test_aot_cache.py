@@ -200,6 +200,24 @@ def test_environment_key_covers_xla_flags_config_and_cpu(aot, monkeypatch):
         cache._env = None
 
 
+def test_environment_key_covers_cpu_features(aot, monkeypatch):
+    """Two hosts with the same CPU brand but different instruction sets (AVX-512 on
+    or masked) must not share an entry: loading one built for the other dies with
+    SIGILL, which no except can catch (MAR-327)."""
+    cache, _ = aot
+    cache._env = None
+    assert isinstance(cache.environment()["cpu_flags"], str)
+    try:
+        monkeypatch.setattr(cache, "_cpu_flags", lambda: "fpu sse2 avx2")
+        cache._env = None
+        name0 = cache._name("eval", ("s",))
+        monkeypatch.setattr(cache, "_cpu_flags", lambda: "fpu sse2 avx2 avx512f")
+        cache._env = None
+        assert cache._name("eval", ("s",)) != name0
+    finally:
+        cache._env = None
+
+
 def test_compile_fresh_without_jax_internals_warns_once_and_disables(aot, monkeypatch):
     import types
 
@@ -287,3 +305,105 @@ def test_name_is_hashed_once_per_spec_and_environment(aot, monkeypatch):
     finally:
         jax.config.update("jax_default_matmul_precision", before)
     assert cache._name("f", ("spec",)) == name0
+
+
+# --- prefetch: the run's executables loaded in a background thread ------------------
+
+
+def _entries(cache, root, tmp_path):
+    """A 3x3 system whose executables are on disk, recorded in a manifest; the cache
+    then reset as a new process sees it. Returns ``(system, z, manifest, F, J)``."""
+    sysm, z = _system("gtap7_3x3")
+    cache.set_dir(root)
+    manifest = tmp_path / "manifest.txt"
+    cache.prefetch(manifest)  # nothing listed yet: records what the run loads
+    F, J = sysm.F(z), sysm.jac(z)
+    cache.reset()
+    cache.set_dir(root)
+    return sysm, z, manifest, F, J
+
+
+def test_manifest_lists_each_executable_of_the_run_once(aot, tmp_path):
+    cache, root = aot
+    sysm, z, manifest, _, _ = _entries(cache, root, tmp_path)
+    names = manifest.read_text().split()
+    assert names and len(names) == len(set(names))
+    assert set(names) == {p.name for p in root.glob("*.aot")}
+    cache.prefetch(manifest)
+    sysm.F(z), sysm.jac(z)  # the same executables: nothing appended
+    assert manifest.read_text().split() == names
+
+
+def test_prefetch_loads_the_listed_executables_off_the_main_thread(
+    aot, tmp_path, monkeypatch
+):
+    cache, root = aot
+    sysm, z, manifest, F0, J0 = _entries(cache, root, tmp_path)
+    n = len(manifest.read_text().split())
+    worker = cache.prefetch(manifest)
+    assert worker is not None
+    worker.join()
+    assert cache.stats["prefetched"] == n
+
+    def no_read(path):
+        raise AssertionError(f"{path.name} read on the main thread")
+
+    monkeypatch.setattr(cache, "_read", no_read)
+    F1, J1 = sysm.F(z), sysm.jac(z)
+    assert np.array_equal(F0, F1)
+    _same(J0, J1)
+    assert cache.stats["hit"] == n and cache.stats["miss"] == 0
+
+
+def test_a_damaged_listed_entry_is_left_to_the_main_thread(aot, tmp_path):
+    cache, root = aot
+    sysm, z, manifest, F0, _ = _entries(cache, root, tmp_path)
+    bad = root / manifest.read_text().split()[0]
+    bad.write_bytes(bad.read_bytes()[:-10])
+    worker = cache.prefetch(manifest)
+    assert worker is not None
+    worker.join()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        F1 = sysm.F(z)
+        sysm.jac(z)
+    assert np.array_equal(F0, F1)
+    assert cache.stats["corrupt"] == 1
+    assert any("unusable" in str(w.message) for w in caught)
+
+
+def test_reset_stops_using_the_manifest(aot, tmp_path):
+    cache, root = aot
+    sysm, z, manifest, _, _ = _entries(cache, root, tmp_path)
+    names = manifest.read_text()
+    for p in root.glob("*.aot"):
+        p.unlink()  # every executable compiled again, none of them noted
+    sysm.F(z)
+    assert manifest.read_text() == names
+
+
+def test_compile_fresh_bypasses_the_persistent_cache_and_keeps_the_aot_one(aot):
+    """With the installed JAX (the latch up to 0.12.1, the public switch from 0.12.2):
+    no warning, the cache stays on and JAX's own setting comes back."""
+    import jax
+    import jax.numpy as jnp
+    from jax._src import compilation_cache as cc
+
+    cache, root = aot
+    cache.set_dir(root)
+    before = jax.config.jax_enable_compilation_cache
+    f = jax.jit(lambda x: x * 3.0)
+    x = jnp.ones(3)
+    used = []
+
+    def lower():
+        used.append(cc.is_cache_used(jax.devices()[0].client))
+        return f.lower(x)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = cache._compile_fresh(lower)
+    assert np.array_equal(out(x), np.full(3, 3.0))
+    assert used == [False]
+    assert cache.get_dir() is not None
+    assert jax.config.jax_enable_compilation_cache == before

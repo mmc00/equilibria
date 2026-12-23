@@ -8,7 +8,8 @@
 # {gams: xfac, equilibria: xfac}.
 #
 # Until a block declares a family, its row is GAMS-only, with the plan's task
-# (specs/2026-11-27-manage-template-plan.md) in its why. Groups as in the design's
+# (specs/2026-11-27-manage-template-plan.md) in its why; since Task 10 (groups
+# L and M) every family is paired. Groups as in the design's
 # equation inventory (specs/templates/manage/changes/manage-template/design.md).
 model: manage
 
@@ -109,8 +110,8 @@ equations:
   - {gams: e_xm, equilibria: e_xm}
   - {gams: e_pa, equilibria: e_pa}
   - {gams: e_paf, equilibria: e_paf}
-  - {gams: e_nrgInt, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_elyInt, why: "pending: Task 10 (emissions and land)"}
+  - {gams: e_nrgInt, equilibria: e_nrgInt}
+  - {gams: e_elyInt, equilibria: e_elyInt}
   - {gams: e_ps, equilibria: e_ps}
   - {gams: e_xds, equilibria: e_xds}
   - {gams: e_eds, equilibria: e_eds}
@@ -136,33 +137,33 @@ equations:
   - {gams: e_gdpmp, equilibria: e_gdpmp}
   - {gams: e_pgdpmp, equilibria: e_pgdpmp}
   - {gams: e_savf, equilibria: e_savf}
-  - {gams: e_rgdppc, why: "pending: Task 10 (reporting)"}
-  - {gams: e_gdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: e_rgdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: e_pgdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: e_rshrGDP, why: "pending: Task 10 (reporting)"}
+  - {gams: e_rgdppc, equilibria: e_rgdppc}
+  - {gams: e_gdpfc, equilibria: e_gdpfc}
+  - {gams: e_rgdpfc, equilibria: e_rgdpfc}
+  - {gams: e_pgdpfc, equilibria: e_pgdpfc}
+  - {gams: e_rshrGDP, equilibria: e_rshrGDP}
   - {gams: e_rshrGDPGov, equilibria: e_rshrGDPGov}
-  - {gams: e_nshrGDP, why: "pending: Task 10 (reporting)"}
-  - {gams: e_GdpCompShr, why: "pending: Task 10 (reporting)"}
-  - {gams: e_GdpCompShrX, why: "pending: Task 10 (reporting)"}
-  - {gams: e_GdpCompShrM, why: "pending: Task 10 (reporting)"}
+  - {gams: e_nshrGDP, equilibria: e_nshrGDP}
+  - {gams: e_GdpCompShr, equilibria: e_GdpCompShr}
+  - {gams: e_GdpCompShrX, equilibria: e_GdpCompShrX}
+  - {gams: e_GdpCompShrM, equilibria: e_GdpCompShrM}
   - {gams: e_cpi, equilibria: e_cpi}
   - {gams: e_kaps, equilibria: e_kaps}
   - {gams: e_depr, equilibria: e_depr}
   - {gams: e_prodInv, equilibria: e_prodInv}
   - {gams: e_kstock, equilibria: e_kstock}
-  - {gams: e_emiComm, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiFact, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiProd, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiTot, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiGHG, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiInv, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiInt, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_emiSecA, why: "pending: Task 10 (emissions and land)"}
+  - {gams: e_emiComm, equilibria: e_emiComm}
+  - {gams: e_emiFact, equilibria: e_emiFact}
+  - {gams: e_emiProd, equilibria: e_emiProd}
+  - {gams: e_emiTot, equilibria: e_emiTot}
+  - {gams: e_emiGHG, equilibria: e_emiGHG}
+  - {gams: e_emiInv, equilibria: e_emiInv}
+  - {gams: e_emiInt, equilibria: e_emiInt}
+  - {gams: e_emiSecA, equilibria: e_emiSecA}
   - {gams: e_debtGDP, equilibria: e_debtGDP}
-  - {gams: e_dCarbon, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_lCovArea, why: "pending: Task 10 (emissions and land)"}
-  - {gams: e_builtUpArea, why: "pending: Task 10 (emissions and land)"}
+  - {gams: e_dCarbon, equilibria: e_dCarbon}
+  - {gams: e_lCovArea, equilibria: e_lCovArea}
+  - {gams: e_builtUpArea, equilibria: e_builtUpArea}
   - {gams: e_avgDebtInt, equilibria: e_avgDebtInt}
   - {gams: e_DebtStk, equilibria: e_DebtStk}
   - {gams: e_debtPay, equilibria: e_debtPay}
@@ -175,11 +176,11 @@ equations:
   - {gams: e_BOT, equilibria: e_BOT}
   - {gams: e_BOTGdp, equilibria: e_BOTGdp}
   - {gams: e_ElecMix, equilibria: e_ElecMix}
-  - {gams: e_SectTot, why: "pending: Task 10 (reporting)"}
+  - {gams: e_SectTot, equilibria: e_SectTot}
   - {gams: e_rgdpmp, equilibria: e_rgdpmp}
-  - {gams: e_ggdppc, why: "pending: Task 10 (reporting)"}
-  - {gams: e_SectShr, why: "pending: Task 10 (reporting)"}
-  - {gams: e_dummy, why: "pending: Task 10 (reporting)"}
+  - {gams: e_ggdppc, equilibria: e_ggdppc}
+  - {gams: e_SectShr, equilibria: e_SectShr}
+  - {gams: e_dummy, equilibria: e_dummy}
 
 variables:
   - {gams: xfac, equilibria: xfac}
@@ -280,18 +281,18 @@ variables:
   - {gams: unemp, equilibria: unemp}
   - {gams: deprate, equilibria: deprate}
   - {gams: popAge, equilibria: popAge}
-  - {gams: emiComm, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiFact, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiXP, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiTot, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiGHG, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiInv, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiInt, why: "pending: Task 10 (emissions and land)"}
-  - {gams: emiSecA, why: "pending: Task 10 (emissions and land)"}
-  - {gams: elyInt, why: "pending: Task 10 (emissions and land)"}
-  - {gams: nrgInt, why: "pending: Task 10 (emissions and land)"}
-  - {gams: dCarbon, why: "pending: Task 10 (emissions and land)"}
-  - {gams: lCovArea, why: "pending: Task 10 (emissions and land)"}
+  - {gams: emiComm, equilibria: emiComm, why: "domain differs: equilibria declares it over (em, emSrc, aa), GAMS over (em, i, aa) (the cells of emiCommFlag are the same)"}
+  - {gams: emiFact, equilibria: emiFact, why: "domain differs: equilibria declares it over (em, actFp, a), GAMS over (em, fpNest, a) (the cells of p_rhoEmiFac are the same)"}
+  - {gams: emiXP, equilibria: emiXP}
+  - {gams: emiTot, equilibria: emiTot}
+  - {gams: emiGHG, equilibria: emiGHG}
+  - {gams: emiInv, equilibria: emiInv}
+  - {gams: emiInt, equilibria: emiInt}
+  - {gams: emiSecA, equilibria: emiSecA}
+  - {gams: elyInt, equilibria: elyInt}
+  - {gams: nrgInt, equilibria: nrgInt}
+  - {gams: dCarbon, equilibria: dCarbon}
+  - {gams: lCovArea, equilibria: lCovArea}
   - {gams: totExp, equilibria: totExp}
   - {gams: rTotExp, equilibria: rTotExp}
   - {gams: pexp, equilibria: pexp}
@@ -300,14 +301,14 @@ variables:
   - {gams: pimp, equilibria: pimp}
   - {gams: pgdpmp, equilibria: pgdpmp}
   - {gams: gdpmp, equilibria: gdpmp}
-  - {gams: rgdppc, why: "pending: Task 10 (reporting)"}
-  - {gams: ggdppc, why: "pending: Task 10 (reporting)"}
-  - {gams: pgdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: gdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: rgdpfc, why: "pending: Task 10 (reporting)"}
-  - {gams: rshrGDP, why: "pending: Task 10 (reporting)"}
-  - {gams: nshrGDP, why: "pending: Task 10 (reporting)"}
-  - {gams: GdpCompShr, why: "pending: Task 10 (reporting)"}
+  - {gams: rgdppc, equilibria: rgdppc}
+  - {gams: ggdppc, equilibria: ggdppc}
+  - {gams: pgdpfc, equilibria: pgdpfc}
+  - {gams: gdpfc, equilibria: gdpfc}
+  - {gams: rgdpfc, equilibria: rgdpfc}
+  - {gams: rshrGDP, equilibria: rshrGDP}
+  - {gams: nshrGDP, equilibria: nshrGDP}
+  - {gams: GdpCompShr, equilibria: GdpCompShr}
   - {gams: cpi, equilibria: cpi}
   - {gams: walras, equilibria: walras}
   - {gams: chixFacL, equilibria: chixFacL}
@@ -315,6 +316,6 @@ variables:
   - {gams: tPIT, equilibria: tPIT}
   - {gams: tCIT, equilibria: tCIT}
   - {gams: tPaf, equilibria: tPaf}
-  - {gams: SectTot, why: "pending: Task 10 (reporting)"}
-  - {gams: SectShr, why: "pending: Task 10 (reporting)"}
-  - {gams: dummy, why: "pending: Task 10 (reporting)"}
+  - {gams: SectTot, equilibria: SectTot}
+  - {gams: SectShr, equilibria: SectShr}
+  - {gams: dummy, equilibria: dummy}

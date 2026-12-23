@@ -1,0 +1,12 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_equilibria_prep_snapshot
+source: 'equilibria prep snapshot of gtap (equilibria.backends.prep_snapshot, MAR-218):
+  the hash of every Pyomo component before each solve and at the end of a run with
+  no solver, per case of tests.templates.gtap._period_snapshot. Retake on purpose
+  with: uv run python scripts/dev/regen_prep_snapshot.py --template gtap'
+license: equilibria output (MIT, as the package)
+outputs:
+  prep_snapshot.json: e93ff62637c078971ec486859e18ba9edfe54a5e53599bbb322a4852f963342f
+status: verified
+notes: ''

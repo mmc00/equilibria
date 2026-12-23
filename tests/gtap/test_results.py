@@ -7,13 +7,17 @@ on Burfisher): ``results`` adds no translation of its own.
 
 from __future__ import annotations
 
+import copy
 import logging
 from types import SimpleNamespace
+from typing import Any, cast
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from equilibria.blocks.gtap._derived_params import xscale_data
+from equilibria.compare.gtap7_report import REPORT_DIMS
 from equilibria.compare.gtap7_side import gempack_pct, model_levels
 from equilibria.gtap import load, results
 from equilibria.gtap._results import GTAPResults
@@ -54,7 +58,9 @@ pytestmark = [pytest.mark.needs_path, pytest.mark.needs_asl]
 
 def test_tables_equal_gempack_pct(ex, res) -> None:
     want = _want(ex)
-    assert set(res.tables) == set(want)
+    # the rest are gtap7_report's (tests/gtap/test_results_every_variable.py)
+    assert set(res.tables) - set(want) <= set(REPORT_DIMS)
+    assert set(want) <= set(res.tables)
     for var, cells in want.items():
         t = res.tables[var]
         assert list(t.columns) == ["pct"]
@@ -131,14 +137,17 @@ def test_exercise_keeps_its_codes(ex) -> None:
     assert ex.codes["shock"]["code"] == "optimal"
 
 
-def test_post_not_optimal_warns(ex, caplog) -> None:
-    codes = {**ex.codes, "shock": {"code": "infeasible", "residual": 1.0}}
-    bad = SimpleNamespace(
-        model=ex.model, codes=codes, template=ex.template, recipe=ex.recipe
-    )
-    with caplog.at_level(logging.WARNING, logger="equilibria.gtap._results"):
+@pytest.mark.parametrize(
+    "code", ["infeasible", "error: RuntimeError: Unable to import path_capi_python"]
+)
+def test_a_period_that_did_not_solve_raises(ex, code) -> None:
+    """Without PATH the Pyomo route's shock is an error and its levels are the
+    check's: results() used to log a WARNING and return 0 % everywhere (MAR-341)."""
+    bad = copy.copy(ex)
+    bad.codes = {**ex.codes, "shock": {"code": code, "residual": 1.0}}
+    with pytest.raises(RuntimeError, match=r"shock \(") as err:
         results(bad)
-    assert any("infeasible" in r.getMessage() for r in caplog.records)
+    assert code in str(err.value)
 
 
 @pytest.fixture(scope="module")
@@ -172,26 +181,66 @@ def test_johansen_uses_the_linear_translation(johansen_ex) -> None:
     assert got == want["pr"]
 
 
-def test_family_tables_without_ev_warn(ex, res, caplog) -> None:
-    """On the family backend the tables come from ``family_levels`` and there is no EV
-    (MAR-251): an empty Series and one WARNING, never another quantity as EV."""
-    levels = model_levels(ex.model.pyomo)
-    mp = SimpleNamespace(
-        vars={
-            n: SimpleNamespace(keys=list(c), value=list(c.values()))
-            for n, c in levels.items()
-        }
-    )
-    fam = SimpleNamespace(
-        model=SimpleNamespace(mp=mp),
-        codes=ex.codes,
-        recipe=ex.recipe,
-        template=SimpleNamespace(backend="family", params=ex.template.params),
-    )
+@pytest.fixture(scope="module")
+def family_ex(tmp_path_factory):
+    from equilibria.core.exercise import Exercise
+    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
+    from equilibria.templates.gtap.recipe import gtap_static
+    from equilibria.templates.gtap.template import GTAP
+    from tests.family._period_levels import solver_env
+
+    with solver_env({"EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr"}):
+        e = Exercise(
+            GTAP(
+                load("nus333"),
+                GTAPClosureConfig.gtap_default(),
+                residual_region="ROW",
+                backend="family",
+                cache_root=tmp_path_factory.mktemp("records"),
+                jax_cache=False,
+            ),
+            gtap_static("gtap", solve_check=True),
+            shock={"imptx": {ROUTE: 10.0}},
+        )
+        codes = e.run()
+    assert codes["shock"]["code"] == "optimal"
+    return e
+
+
+def _load_levels(m, mp) -> None:
+    """Every cell of the family arrays into the Pyomo model ``m`` (same names)."""
+    for name, v in mp.vars.items():
+        comp = getattr(m, name, None)
+        if comp is None:
+            continue
+        for k, x in zip(v.keys, v.value, strict=True):
+            key = k if len(k) > 1 else k[0]
+            if key in comp:
+                comp[key].set_value(float(x), skip_validation=True)
+
+
+def test_family_ev_equals_regional_ev(ex, res, family_ex, caplog) -> None:
+    """On the family backend the tables come from ``family_levels`` and the EV from
+    ``family_regional_ev``: no WARNING, the family arrays left as they were, and the EV
+    Pyomo's ``regional_ev`` gives on the same levels (a fresh Pyomo model, so the PATH
+    levels of ``ex`` stay for the other tests; the two solvers alone differ ~1e-7)."""
+    from equilibria.core.exercise import Exercise
+
+    mp = family_ex.model.mp
+    before = {n: mp.vars[n].value.copy() for n in ("regy", "u", "pa", "xaa")}
     with caplog.at_level(logging.WARNING, logger="equilibria.gtap._results"):
-        r = results(fam)
-    assert [x.levelno for x in caplog.records] == [logging.WARNING]
-    assert r.ev.empty
+        r = results(family_ex)
+    assert not caplog.records
+    for n, v in before.items():
+        np.testing.assert_array_equal(mp.vars[n].value, v)
+    same = Exercise(ex.template, ex.recipe, shock={"imptx": {ROUTE: 10.0}})
+    same.run()
+    m = cast(Any, same.model).pyomo
+    _load_levels(m, mp)
+    want = regional_ev(m, "shock", "check")
+    assert set(r.ev.index) == set(want)
+    for reg, x in want.items():
+        assert r.ev[reg] == pytest.approx(x, rel=1e-12, abs=1e-15), reg
+    on_pyomo = results(same)
     for var in res.tables:
-        pd.testing.assert_frame_equal(r.tables[var], res.tables[var])
-    assert r.summary["EV"].isna().all()
+        pd.testing.assert_frame_equal(r.tables[var], on_pyomo.tables[var], rtol=1e-12)

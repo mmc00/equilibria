@@ -196,3 +196,87 @@ What to expect:
   (`CNTendwr`, `CNTendw` in October); the run still counts. `levels` and
   `swap-sltoht` must match the recorded `sl4dump.har` exactly, or nothing is
   recorded.
+
+## MAR-274: Horridge's SIMPLE with four shocks, two closures, three datasets
+
+`data/horridge_shocks/tools/regenerate.py` runs 24 GEMSIM jobs: the shocks `prod`
+(`afac("Labor", S)`), `pfimp`, `fqexp` and `ftot` (`ftot("Gov")`), each under
+`fixcap` and `mobcap`, on `data/horridge_simple/` (5 sectors) and the
+`hugeD050`/`hugeD100` datasets of the same archive (`data/horridge_simple_d050/`,
+`data/horridge_simple_d100/`, 50 and 100 sectors, `start with mmnz = 4000000`).
+Each result is `<dataset folder>/gemsim_<shock>_<closure>/`. The 24 `.cmf` files
+are written by `data/horridge_shocks/tools/make_cmf.py` from Horridge's
+`fixcap.cmf` and `mobcap.cmf` (`--check` compares them with the committed ones).
+
+The runner lives in its own folder, not in `data/gtap7/gempack/tools/`: every
+GEMPACK record hashes that one, so a change there would make them all stale.
+Only the 24 new records hash `data/horridge_shocks/`. It needs RunGTAP's GEMPACK
+only for `tablo`, `gemsim` and `sltoht` in `C:\GP` (else `--gp`); programs run in
+`runs/gempack_work/` (git-ignored).
+
+From the repo root:
+
+```powershell
+git fetch origin
+git switch data/horridge-shocks
+git pull
+uv sync --frozen
+$t = "data/horridge_shocks/tools/regenerate.py"
+
+# 1. what would run (24 jobs), nothing is solved
+uv run python $t --gp-release 11.3.004 --dry-run
+
+# 2. one small job first
+uv run python $t --gp-release 11.3.004 --datasets horridge_simple --only gemsim_ftot_fixcap
+
+# 3. the whole set, small dataset first; rerun until it prints "recorded 24/24"
+uv run python $t --gp-release 11.3.004
+
+# 4. commit only with a clean tree
+uv run python -c "from equilibria.sources import check_tree; print(check_tree())"   # must print []
+git add data/horridge_simple data/horridge_simple_d050 data/horridge_simple_d100
+git commit -m "data(horridge): GEMSIM results of the four shocks, two closures and three datasets (MAR-274)"
+git push -u origin data/horridge-shocks
+```
+
+## GTAPCOUR: our time beside GEMPACK's on the same machine
+
+`scripts/gtapcour/time_run.py` runs one GTAPCOUR Command file on a database
+folder (`sets.har`, `basedata.har`, `default.prm`, the `.cmf` and any HAR file it
+shocks from) on JAX, one Hermite path of 8 nodes, and prints the minutes, the
+peak memory and the linear solver. It writes nothing and prints nothing from the
+folder, so a private database stays private.
+
+The run needs MUMPS: on a large database scipy's direct LU spends many times
+MUMPS's time in its fill, so the time is not comparable. `uv` cannot install
+MUMPS on Windows; conda-forge can
+(PyMUMPS 0.4.0 with `mumps-seq` 5.8.2 built with Intel Fortran, the environment
+the `jax-win` VM ran `gtap7_20x41` on; the default `flang` build is about 4
+times slower, see the installation guide). With [Miniforge](https://github.com/conda-forge/miniforge)
+installed, from the repo root in PowerShell:
+
+```powershell
+git fetch origin
+git switch main
+git pull
+
+# 1. one conda environment with MUMPS (once, 15 minutes or more)
+conda create -y -p C:\eq\env_ifx -c conda-forge python=3.12 "mumps-seq=5.8.2=ifx*" pymumps mpi4py
+conda install -y -p C:\eq\env_ifx -c conda-forge intel-fortran-rt
+$env:PATH = "C:\eq\env_ifx;C:\eq\env_ifx\Library\bin;C:\eq\env_ifx\Scripts;$env:PATH"
+python -m pip install -e ".[family]"
+python -c "import jax, mumps, equilibria; print('jax', jax.__version__, 'ok')"
+conda list -p C:\eq\env_ifx mumps-seq   # the build must start with ifx
+
+# 2. the timed run; the folder is the one GEMPACK ran from, the reference folder
+#    holds GEMPACK's sl4dump.har and updated.har of the same Command file
+python scripts/gtapcour/time_run.py C:\path\to\the\case --cmf the_run.cmf `
+    --reference C:\path\to\the\case\fine
+```
+
+The output must say `"linsolve": "mumps"`; with `direct` the time is not
+comparable. A time counts only if the solution matches: `--reference` prints
+the cells compared and every cell past the parity tolerance, and that list must
+hold only the cells the parity tests already except for that run. The first run
+after a reboot reads the database from a cold disk; time a second run too. Set `minutes` beside GEMPACK's time for the same Command file on the
+same machine (its `.log` gives the elapsed time).

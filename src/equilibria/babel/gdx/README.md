@@ -81,11 +81,11 @@ from equilibria.babel.gdx.reader import read_gdx
 gdx_data = read_gdx("model.gdx")
 
 # Acceder a símbolos
-for sym in gdx_data['symbols']:
+for sym in gdx_data["symbols"]:
     print(f"{sym['name']}: {sym['type_name']}")
 
 # Ver elementos únicos
-print(gdx_data['elements'])
+print(gdx_data["elements"])
 ```
 
 ### Filtrado por tipo
@@ -96,7 +96,7 @@ from equilibria.babel.gdx.reader import (
     get_sets,
     get_parameters,
     get_variables,
-    get_equations
+    get_equations,
 )
 
 gdx_data = read_gdx("model.gdx")
@@ -115,7 +115,7 @@ from equilibria.babel.gdx.reader import (
     read_parameter_values,
     read_variable_values,
     read_equation_values,
-    read_set_elements
+    read_set_elements,
 )
 
 gdx_data = read_gdx("results.gdx")

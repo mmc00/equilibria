@@ -78,6 +78,9 @@ def test_model_print_sees_data_and_closure(tmp_path):
         residual_region="USA",
         linsolve="mumps",
     )
+    assert a is not None
+    assert other_closure is not None
+    assert other_region is not None
     assert a.closure != other_closure.closure
     assert a.closure != other_region.closure
     assert a.data == other_closure.data
@@ -88,6 +91,7 @@ def test_model_print_sees_data_and_closure(tmp_path):
         residual_region="ROW",
         linsolve="mumps",
     )
+    assert other_data is not None
     assert other_data.data != a.data
 
 
@@ -107,3 +111,21 @@ def test_no_family_module_imports_pyomo_only_files():
                 names = [a.name for a in node.names]
             hits += [(src.name, n) for n in names if n in pyomo]
     assert hits == []
+
+
+def test_an_empty_later_field_keeps_the_closure_print() -> None:
+    """fixed_real_wage came after the committed photos: left empty it must not change
+    the print of a closure (the frozen photos would all go stale), set it must."""
+    import hashlib
+
+    from equilibria.blocks.gtap.fingerprint import _closure_digest, _feed
+    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
+
+    c = GTAPClosureConfig.gtap_default()
+    before = c.model_dump()
+    del before["fixed_real_wage"]
+    h = hashlib.sha256()
+    _feed(h, before, numeric=False)
+    assert _closure_digest(c) == h.hexdigest()[:24]
+    u = GTAPClosureConfig.gtap_default(fixed_real_wage={"LABOR": ("USA",)})
+    assert _closure_digest(u) != _closure_digest(c)

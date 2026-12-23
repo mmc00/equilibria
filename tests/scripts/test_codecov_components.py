@@ -17,8 +17,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "dev"))
-import codecov_components  # noqa: E402  # ty: ignore[unresolved-import]
-import spec_tools  # noqa: E402  # ty: ignore[unresolved-import]
+import codecov_components  # noqa: E402  # ty: ignore[import-not-found]
+import spec_tools  # noqa: E402  # ty: ignore[import-not-found]
 
 AREAS = spec_tools.load_areas(ROOT / "specs" / "areas.toml")
 CONFIG = ROOT / ".github" / "codecov.yml"
@@ -115,7 +115,7 @@ def test_coverage_runs_on_main_with_sysmon() -> None:
 
 def test_coverage_counts_lines_not_branches() -> None:
     """sys.monitoring traces branches only from Python 3.14 on."""
-    import tomllib  # ty: ignore[unresolved-import]  (3.11+; CI runs 3.11)
+    import tomllib  # ty: ignore[import-not-found]  (3.11+; CI runs 3.11)
 
     run = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["coverage"][
         "run"

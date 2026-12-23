@@ -36,6 +36,11 @@ DEFAULT_DATA_ROOT = ROOT / "data"
 DEFAULT_OUT = ROOT / "docs/site/guide/gtap7_gempack_linearization_study.md"
 # the closure of the GEMPACK fixtures (RORDELTA=1); Python solves with the same one
 FIXTURE_CLOSURE = "capFlex"
+# Datasets whose row is not measured, with why: the Python side is a Pyomo solve,
+# and a Pyomo run of gtap7_15x10 is past the 3-minute cap (ADR-0014).
+NOT_MEASURED = {
+    "gtap7_15x10": "a Pyomo solve of it is past the 3-minute cap (ADR-0014)",
+}
 
 
 def _config_tag(shock_pct: str, steps: str) -> str:
@@ -95,6 +100,8 @@ def _match_cell(data_root: Path, dataset: str, shock_pct: str, steps: str) -> st
     sl4 = _sl4_fixture(data_root, dataset, shock_pct, steps)
     if sl4 is None:
         return "—"
+    if dataset in NOT_MEASURED:
+        return "n/m"
     # Python needs the shock GDX to seed the multiperiod solve; without it the
     # solve runs unseeded and returns a spurious number — report "—" instead.
     if _seed_gdx(dataset) is None:
@@ -235,7 +242,11 @@ Datasets: `gtap7_3x3`, `gtap7_3x4`, `gtap7_5x5`, `gtap7_10x7`, `gtap7_15x10`.
 cells within **1 percentage point** (absolute pp on %-changes — GEMPACK output is
 %-change, so the comparison is |Δ(%change)| ≤ 1pp, not a relative tol).
 
-Cells read **—** where the Windows-produced GEMPACK fixture is not yet present.
+Cells read **—** where the Windows-produced GEMPACK fixture is not yet present,
+and **n/m** where the fixture is there but the row is not measured:
+"""
+        + "".join(f"`{ds}`: {why}. " for ds, why in NOT_MEASURED.items())
+        + f"""The datasets are the GTAP 10A aggregations (MAR-326).
 
 ## Evidence 1 — shock-size sweep (default Gragg steps)
 

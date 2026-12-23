@@ -34,6 +34,43 @@ _NEWTON_TOL: ContextVar[tuple[float, float] | None] = ContextVar(
 # the run's ``mumps`` dict for the solve in progress; set with ``_NEWTON_TOL``
 _MUMPS_KEEP: ContextVar[dict | None] = ContextVar("_MUMPS_KEEP", default=None)
 
+LINSOLVE_ENV = "EQUILIBRIA_GTAP_TR_LINSOLVE"
+_warned_no_mumps = False
+
+
+def family_linsolve(env: Mapping[str, str] | None = None) -> str:
+    """The family route's linear solver: ``EQUILIBRIA_GTAP_TR_LINSOLVE`` when set, else
+    ``"mumps"`` when pymumps is installed with its compiled part (``DMumpsContext``)
+    and ``"direct"`` (SuperLU) when not, with a WARNING once: SuperLU runs out of memory on the 20x41 (MAR-235). The Pyomo route
+    keeps its own default (``"direct"``); the family one needs no variable (MAR-341)."""
+    global _warned_no_mumps
+    import importlib
+    import importlib.util
+    import logging
+
+    env = os.environ if env is None else env
+    if env.get(LINSOLVE_ENV) is not None:
+        return env[LINSOLVE_ENV].lower()
+    if importlib.util.find_spec("mumps") is not None:
+        try:
+            mumps = importlib.import_module("mumps")
+            if hasattr(mumps, "DMumpsContext"):
+                return "mumps"
+            why = "imports without DMumpsContext (its compiled part did not load)"
+        except Exception as exc:  # noqa: BLE001 - any failure means: not usable
+            why = f"does not import ({exc})"
+    else:
+        why = "is not installed"
+    if not _warned_no_mumps:
+        _warned_no_mumps = True
+        logging.getLogger(__name__).warning(
+            "family backend: pymumps %s, so Newton factorizes with SuperLU, which "
+            "runs out of memory on large datasets (20x41); install it with: "
+            "conda install -c conda-forge pymumps (equilibria doctor checks it)",
+            why,
+        )
+    return "direct"
+
 
 def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
     """Newton-TR on the squared system: ``(NewtonResult, ||F||_inf, code)``.
@@ -51,7 +88,7 @@ def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
     pattern is the same."""
     from equilibria.solver.newton_tr import newton_tr
 
-    linsolve = os.environ.get("EQUILIBRIA_GTAP_TR_LINSOLVE", "direct").lower()
+    linsolve = family_linsolve()
     lb = np.array([sq.cells[c][2] for c in sq.col_names], dtype=float)
     ub = np.array([sq.cells[c][3] for c in sq.col_names], dtype=float)
     F, x0 = ss.F, np.asarray(ss.x0, dtype=float)

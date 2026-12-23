@@ -1,7 +1,10 @@
 """The scripts moved by PR 3b of gtap-on-core run on the core driver (``Exercise``)
 and solve to the same point as on main. Oracle:
 ``tests/scripts/golden/pr3b_scripts_main.json.gz`` (recorded on main before the move;
-its recorder was deleted by PR 4)."""
+its recorder was deleted by PR 4). On GTAP 10A data (MAR-326) the five ``gtap7_3x3``
+cases of ``RUN`` were re-recorded from the core route with this file's own runners (two
+identical runs): they now hold the core to itself. ``demo_gtap[nus333]`` is unchanged;
+the unread ``dump_py[gtap7_3x3]`` case (GTAP 11) was dropped."""
 
 from __future__ import annotations
 
@@ -145,8 +148,8 @@ def test_seed_and_solve_gtap_builds_twice(monkeypatch) -> None:
 @pytest.mark.needs_gdxdump
 def test_dump_py_refuses_its_missing_gdx() -> None:
     """The script seeds from output/<dataset>_pure_local_bundle/, absent outside the
-    machine that made it. It was recorded solving unseeded (the golden's
-    "dump_py[gtap7_3x3]"); since MAR-163 the seed refuses a missing GDX."""
+    machine that made it. It was recorded solving unseeded (a golden case dropped
+    with the GTAP 11 data, MAR-326); since MAR-163 the seed refuses a missing GDX."""
     _needs_data()
     with pytest.raises(FileNotFoundError, match="pure_local_bundle"):
         _script("dump_py_solution_gdx").solve("gtap7_3x3")

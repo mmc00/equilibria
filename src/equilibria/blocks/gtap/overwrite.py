@@ -47,7 +47,7 @@ from __future__ import annotations
 
 import contextlib
 import warnings
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator, Mapping
 from typing import Any, NamedTuple
 
 from equilibria.blocks.base import Block
@@ -63,6 +63,10 @@ _HOOKS: dict[type, dict[str, Hook]] = {}
 # A hook stamped before the last build belongs to an earlier exercise or is reused
 # on purpose; building() warns about it (#214).
 _STAMPS: dict[tuple[type, str], int] = {}
+# (block class, hook name) of the hooks a named closure registered (``scoped(keyed=True)``):
+# they come from the closure's own fields, which every cache key covers, so they do not
+# turn the caches off (MAR-362). A notebook's hooks are in no key and do.
+_KEYED: set[tuple[type, str]] = set()
 _BUILDS = 0
 _DEPTH = 0
 
@@ -145,6 +149,7 @@ class _Overwrite:
             name = getattr(fn, "__name__", repr(fn))
             _HOOKS.setdefault(cls, {})[name] = fn
             _STAMPS[(cls, name)] = _BUILDS
+            _KEYED.discard((cls, name))
             return fn
 
         return deco
@@ -152,9 +157,10 @@ class _Overwrite:
     def clear(self) -> None:
         _HOOKS.clear()
         _STAMPS.clear()
+        _KEYED.clear()
 
     @contextlib.contextmanager
-    def building(self) -> Iterator[None]:
+    def building(self) -> Generator[None]:
         """Mark one top-level model build (``build_block_model``).
 
         Re-entrant: the builds made inside it (the settle of ``base_calibrated``,
@@ -184,11 +190,63 @@ class _Overwrite:
         finally:
             _DEPTH -= 1
 
+    @contextlib.contextmanager
+    def scoped(
+        self, hooks: Mapping[type, Mapping[str, Hook]], *, keyed: bool = False
+    ) -> Generator[None]:
+        """Register ``hooks`` ({block class: {name: hook}}) for the ``with`` body only.
+
+        On the way out (also on an exception) exactly those names are removed and any
+        hook of the same class and name they replaced comes back; every other hook
+        stays. A named closure (``ClosureConfig.unemp``) uses it so its hooks never
+        leak into the next exercise, with ``keyed=True``: its hooks are made from the
+        closure's fields, which every cache key covers, so they leave the caches on
+        (``unkeyed_active``)."""
+        saved = {
+            (cls, name): (
+                _HOOKS.get(cls, {}).get(name),
+                _STAMPS.get((cls, name)),
+                (cls, name) in _KEYED,
+            )
+            for cls, named in hooks.items()
+            for name in named
+        }
+        for cls, named in hooks.items():
+            for name, fn in named.items():
+                _HOOKS.setdefault(cls, {})[name] = fn
+                _STAMPS[(cls, name)] = _BUILDS
+                if keyed:
+                    _KEYED.add((cls, name))
+                else:
+                    _KEYED.discard((cls, name))
+        try:
+            yield
+        finally:
+            for (cls, name), (fn, stamp, was_keyed) in saved.items():
+                _KEYED.discard((cls, name))
+                if was_keyed:
+                    _KEYED.add((cls, name))
+                if fn is None:
+                    _HOOKS.get(cls, {}).pop(name, None)
+                    _STAMPS.pop((cls, name), None)
+                    if cls in _HOOKS and not _HOOKS[cls]:
+                        del _HOOKS[cls]
+                else:
+                    _HOOKS[cls][name] = fn
+                    _STAMPS[(cls, name)] = stamp if stamp is not None else _BUILDS
+
     def registered(self, cls: type) -> list[str]:
         return list(_HOOKS.get(cls, {}))
 
     def active(self) -> bool:
         return any(_HOOKS.values())
+
+    def unkeyed_active(self) -> bool:
+        """A hook no cache key covers is registered (any but a named closure's): the
+        caches must be skipped."""
+        return any(
+            (cls, name) not in _KEYED for cls, named in _HOOKS.items() for name in named
+        )
 
 
 overwrite = _Overwrite()

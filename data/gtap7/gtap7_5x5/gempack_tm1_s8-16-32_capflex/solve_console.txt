@@ -5,30 +5,21 @@
   
  Licence file: C:\GP\licen.gem
   
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
  
+  (Licence file "C:\GP\licen.gem" not found - model size limited.)
+  
  
      << COPYRIGHT 1987-2018: CoPS/Impact and KPSOFT >>
  
   Current directory is: <work>
   
  
-  Full path name of running EXE is: C:\runGTAP375\gtapv7.exe
+  Full path name of running EXE is: C:\rungtap375\gtapv7.exe
   Fortran compiler = GF64   version 6.4.0 64 bit
   BLAS library: OpenBlas
-  OPENMP number of threads: 10
+  OPENMP number of threads: 8
   Gempack source corresponds to revision 1156.
-"wmic" no se reconoce como un comando interno o externo,
-programa o archivo por lotes ejecutable.
-  Operating System is Unknwon/ Error retrieving info
+  Operating System is Microsoft Windows Server 2022 Standard Evaluation
  
  
   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -71,7 +62,7 @@ programa o archivo por lotes ejecutable.
  ! gtap7_5x5 uniform 1% shock to import tariff power (tm) - GEMPACK / GTAPv7
  ! STANDARD GTAP closure (GEMPACK gtapv7.cmf): dpsave EXOGENOUS, no swaps. Capital-account
  ! variant: capflex (RORDELTA=1). capFix (RORDELTA=0) returns differ; capFlex (RORDELTA=1) equalize.
- Auxiliary files = C:\runGTAP375\gtapv7 ;
+ Auxiliary files = gtapv7 ;
  
  file GTAPSETS = sets.har ;
  file GTAPDATA = basedata.har ;
@@ -118,11 +109,11 @@ programa o archivo por lotes ejecutable.
  
   Auxiliary Statement File
   ---------------------
- (Opened, as binary, existing file 'C:\runGTAP375\gtapv7.axs'.)
+ (Opened, as binary, existing file 'C:\rungtap375\gtapv7.axs'.)
  
   Auxiliary Table File
   -----------------
- (Opened, as header, existing file 'C:\runGTAP375\gtapv7.axt'.)
+ (Opened, as header, existing file 'C:\rungtap375\gtapv7.axt'.)
  
   !  This file was created at 13:49:08 on 09-SEP-2020 by the program
   !    <TABLO  Version 7.0   August 2018>
@@ -190,31 +181,19 @@ programa o archivo por lotes ejecutable.
   (Data file with logical name 'GTAPSETS')
  (Opened, as header, existing file 'sets.har'.)
  
-  !  This file was created at 17:20:45 on 22-MAY-2026 by the program
-  !    <aggpar.for 07-MAY-2023> [aggpar.tab]
-  !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 12.1.003   January 2020>
-  !  [The program which created this file was compiled with GF64.]
+  !  (There is no CREATION information on this file.)
   
  
   (Data file with logical name 'GTAPDATA')
  (Opened, as header, existing file 'basedata.har'.)
  
-  !  This file was created at 17:20:38 on 22-MAY-2026 by the program
-  !    <aggdat.for 07-MAY-2023> [aggdat.tab]
-  !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 12.1.003   January 2020>
-  !  [The program which created this file was compiled with GF64.]
+  !  (There is no CREATION information on this file.)
   
  
   (Data file with logical name 'GTAPPARM')
  (Opened, as header, existing file 'default_tm1_s8-16-32_capflex.prm'.)
  
-  !  This file was created at 17:20:45 on 22-MAY-2026 by the program
-  !    <aggpar.for 07-MAY-2023> [aggpar.tab]
-  !  which accesses some of the routines in the GEMPACK software release
-  !    <GEMPACK Release 12.1.003   January 2020>
-  !  [The program which created this file was compiled with GF64.]
+  !  (There is no CREATION information on this file.)
   
  
   (Data file with logical name 'GTAPSUM')
@@ -325,7 +304,7 @@ programa o archivo por lotes ejecutable.
  Set 'S@IndTaxes'
    [Set has size 1.]
  'S@IndTaxes' as a subset of 'GDPIN'
- [CPU for reads, formulas etc is 0.03 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   ------- MODEL REPORT ------
@@ -1028,7 +1007,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'C00487'
   Formula for 'C00488'
   Formula for 'C00489'
- [CPU for reads, formulas etc is 0.16 seconds.]
+ [CPU for reads, formulas etc is 0.03 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
@@ -1605,25 +1584,25 @@ programa o archivo por lotes ejecutable.
  
   Equation 'E_del_taxrgc'
      Submatrix for variable 'pds'
-     (Number of nonzeros is 14, all on the LHS.)
+     (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'pms'
      (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'y'
-     (Number of nonzeros is 5, all on the LHS.)
+     (Number of nonzeros is 4, all on the LHS.)
      Submatrix for variable 'pga'
-     (Number of nonzeros is 14, all on the LHS.)
+     (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'qga'
-     (Number of nonzeros is 14, all on the LHS.)
+     (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'del_taxrgc'
      (Number of nonzeros is 5, all on the LHS.)
  
   Equation 'E_del_taxric'
      Submatrix for variable 'pds'
-     (Number of nonzeros is 17, all on the LHS.)
+     (Number of nonzeros is 16, all on the LHS.)
      Submatrix for variable 'pms'
      (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'pid'
-     (Number of nonzeros is 17, all on the LHS.)
+     (Number of nonzeros is 16, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'y'
@@ -2197,9 +2176,9 @@ programa o archivo por lotes ejecutable.
      Submatrix for variable 'qes'
      (Number of nonzeros is 95, all on the LHS.)
      Submatrix for variable 'peb'
-     (Number of nonzeros is 95, all on the LHS.)
+     (Number of nonzeros is 94, all on the LHS.)
      Submatrix for variable 'pid'
-     (Number of nonzeros is 17, all on the LHS.)
+     (Number of nonzeros is 16, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'psave'
@@ -2225,9 +2204,9 @@ programa o archivo por lotes ejecutable.
      Submatrix for variable 'qpa'
      (Number of nonzeros is 25, all on the LHS.)
      Submatrix for variable 'pga'
-     (Number of nonzeros is 14, all on the LHS.)
+     (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'qga'
-     (Number of nonzeros is 14, all on the LHS.)
+     (Number of nonzeros is 13, all on the LHS.)
      Submatrix for variable 'pia'
      (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'qinv'
@@ -2275,7 +2254,7 @@ programa o archivo por lotes ejecutable.
  
   Equation 'E_CNTqfer'
      Submatrix for variable 'peb'
-     (Number of nonzeros is 95, all on the LHS.)
+     (Number of nonzeros is 94, all on the LHS.)
      Submatrix for variable 'po'
      (Number of nonzeros is 0.)
      Submatrix for variable 'qo'
@@ -2305,11 +2284,11 @@ programa o archivo por lotes ejecutable.
  
   Equation 'E_CNTqia'
      Submatrix for variable 'pid'
-     (Number of nonzeros is 17, all on the LHS.)
+     (Number of nonzeros is 16, all on the LHS.)
      Submatrix for variable 'pim'
      (Number of nonzeros is 17, all on the LHS.)
      Submatrix for variable 'pia'
-     (Number of nonzeros is 34, all on the LHS.)
+     (Number of nonzeros is 33, all on the LHS.)
      Submatrix for variable 'qinv'
      (Number of nonzeros is 10, all on the LHS.)
      Submatrix for variable 'CNTqia'
@@ -2362,7 +2341,7 @@ programa o archivo por lotes ejecutable.
      (Number of nonzeros is 5, all on the LHS.)
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.19 seconds.]
+ [CPU for formulas and equations is 0.06 seconds.]
  Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
@@ -2389,20 +2368,20 @@ programa o archivo por lotes ejecutable.
  
    (Total number of endogenous variables is 1714.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13511.)
+    in the left hand side matrix is 13498.)
   [KSTEPA=1, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Karp-Sipser Initialization matched 1703 rows corresponding to 99.36%
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28980.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28509.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -2411,7 +2390,7 @@ programa o archivo por lotes ejecutable.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Third cumulative solution obtained.)
- [CPU for simulation is 0.05 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  Elapsed time to do up to first solve (this subinterval) is
    less than one second.
@@ -2538,8 +2517,8 @@ programa o archivo por lotes ejecutable.
  Update of "UTILELASEV"
  
   (Writing the Data Work file.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 1 is 0.25 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 1 is 0.09 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -2553,27 +2532,27 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 2 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=2, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 52 for pivot 74 out of 763
-     The pivot elements stability of 0.01382 is less than GPLUHarwellReuseU
+  Failed Reusing pivots in subblock 52 for pivot 99 out of 762
+     The pivot elements stability of 0.02143 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.00 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28870.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -2602,31 +2581,33 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 3 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=3, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
+  Failed Reusing pivots in subblock 52 for pivot 173 out of 762
+     The pivot elements stability of 0.06305 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29188.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
+  [CPU time for solution accuracy check is 0.02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 9-pass calculation.)
@@ -2635,7 +2616,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.00 seconds.]
+  [CPU for step 3 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -2645,29 +2626,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 4 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=4, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
+  Failed Reusing pivots in subblock 52 for pivot 236 out of 762
+     The pivot elements stability of 0.09494 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28738.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -2682,7 +2665,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 4 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.03 seconds.]
+  [CPU for step 4 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -2696,13 +2679,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 5 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=5, NPASSA=9]
  
   (Calculating the LU decomposition.)
@@ -2714,13 +2697,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28738.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 9-pass calculation.)
@@ -2729,7 +2712,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 5 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.02 seconds.]
+  [CPU for step 5 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
@@ -2743,26 +2726,26 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 6 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=6, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 28736.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
@@ -2771,12 +2754,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.03 seconds.]
+  [CPU for step 6 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -2790,25 +2773,27 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 7 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=7, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
+  Failed Reusing pivots in subblock 52 for pivot 235 out of 762
+     The pivot elements stability of 0.09666 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
    [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -2818,12 +2803,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 7 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 7 is 0.03 seconds.]
+  [CPU for step 7 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  
@@ -2837,13 +2822,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13658 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 8 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13658.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=8, NPASSA=9]
  
   (Calculating the LU decomposition.)
@@ -2855,13 +2840,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29083.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 9-pass calculation.)
@@ -2884,47 +2869,47 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=9, NPASSA=9]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 9-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 9 of this 9-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.05 seconds.]
-  [CPU for step 9 is 0.06 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 9 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 9-pass calculation is: less than one second.
- [CPU for all of this 8-step calculation is 0.50 seconds.]
+ [CPU for all of this 8-step calculation is 0.20 seconds.]
  Elapsed time for all this 8-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 17-pass calculation.
@@ -2934,14 +2919,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 17-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.09 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 0.06 seconds.]
+  Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.09 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is:  1 seconds.
+  [CPU for step 1 is 0.06 seconds.]
+  Elapsed time for update is: less than one second.
+  Elapsed time for step 1 is: less than one second.
  
   --->  Beginning pass number 2 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2949,17 +2934,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 2 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=2, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -2971,7 +2956,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -2986,7 +2971,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 2 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.03 seconds.]
+  [CPU for step 2 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -3000,35 +2985,35 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 3 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=3, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 17-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 3 of this 17-pass calculation.)
@@ -3043,17 +3028,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 4 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=4, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3065,7 +3050,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3075,12 +3060,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.03 seconds.]
+  [CPU for step 4 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -3090,17 +3075,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 5 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=5, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3112,13 +3097,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 17-pass calculation.)
@@ -3141,31 +3126,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 6 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=6, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 17-pass calculation.)
@@ -3173,7 +3158,7 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 17-pass calculation.)
-  [CPU for update is 0.02 seconds.]
+  [CPU for update is 0.00 seconds.]
   [CPU for step 6 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
@@ -3188,13 +3173,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 7 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=7, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3206,7 +3191,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3235,13 +3220,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13658 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 8 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13658.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=8, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3253,13 +3238,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29083.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 17-pass calculation.)
@@ -3268,7 +3253,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 8 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 8 is 0.02 seconds.]
+  [CPU for step 8 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 8 is: less than one second.
  
@@ -3278,44 +3263,44 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13658 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13658.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=9, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29083.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 9 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 9 is 0.03 seconds.]
+  [CPU for step 9 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  
@@ -3329,31 +3314,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 10 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=10, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 10 of this 17-pass calculation.)
@@ -3376,35 +3361,35 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 11 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=11, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 17-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 11 of this 17-pass calculation.)
@@ -3423,13 +3408,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 12 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=12, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3441,7 +3426,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3456,54 +3441,54 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 12 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.02 seconds.]
+  [CPU for step 12 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 12 is: less than one second.
  
   --->  Beginning pass number 13 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.00 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 13 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=13, NPASSA=17]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 13 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 13 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.03 seconds.]
+  [CPU for step 13 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -3517,13 +3502,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 14 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=14, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3533,15 +3518,15 @@ programa o archivo por lotes ejecutable.
    [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.03 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.03 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 14 of this 17-pass calculation.)
@@ -3550,27 +3535,27 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 14 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.03 seconds.]
+  [CPU for step 14 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
   --->  Beginning pass number 15 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13644 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 15 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13644.)
   [KSTEPA=15, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3582,13 +3567,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29218.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 15 of this 17-pass calculation.)
@@ -3611,13 +3596,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 16 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=16, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3629,7 +3614,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3639,12 +3624,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 16 of this 17-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 16 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 16 is 0.00 seconds.]
+  [CPU for step 16 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 16 is: less than one second.
  
@@ -3654,17 +3639,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 17 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=17, NPASSA=17]
  
   (Calculating the LU decomposition.)
@@ -3676,7 +3661,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3686,20 +3671,20 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 17 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 17 of this 17-pass calculation.)
  
   (Writing the UC5/6/7 file.)
   [CPU for update is 0.02 seconds.]
-  [CPU for step 17 is 0.05 seconds.]
+  [CPU for step 17 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 17 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 17-pass calculation is:  1 seconds.
- [CPU for all of this 16-step calculation is 0.44 seconds.]
- Elapsed time for all this 16-step calculation is:  1 seconds.
+  of this 17-pass calculation is: less than one second.
+ [CPU for all of this 16-step calculation is 0.27 seconds.]
+ Elapsed time for all this 16-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 33-pass calculation.
  [CPU for simulation is 0.00 seconds.]
@@ -3708,12 +3693,12 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 33-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.12 seconds.]
+  [CPU for backsolve is 0.06 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.12 seconds.]
+  [CPU for step 1 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -3727,28 +3712,28 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 2 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=2, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
  [CPU for simulation is 0.02 seconds.]
@@ -3774,31 +3759,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 3 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=3, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 33-pass calculation.)
@@ -3807,7 +3792,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.03 seconds.]
+  [CPU for step 3 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -3821,13 +3806,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 4 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=4, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -3839,13 +3824,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 33-pass calculation.)
@@ -3854,7 +3839,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 4 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.02 seconds.]
+  [CPU for step 4 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -3868,13 +3853,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 5 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=5, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -3886,7 +3871,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -3911,17 +3896,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13658 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 6 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13658.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=6, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -3933,22 +3918,22 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29083.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.03 seconds.]
+  [CPU for step 6 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -3962,13 +3947,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 7 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=7, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -3980,17 +3965,17 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 7 of this 33-pass calculation.)
@@ -4009,31 +3994,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 8 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=8, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 33-pass calculation.)
@@ -4041,8 +4026,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 8 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 8 is 0.03 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 8 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 8 is: less than one second.
  
@@ -4056,31 +4041,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13656 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13656.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=9, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29081.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 33-pass calculation.)
@@ -4103,25 +4088,25 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 10 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=10, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.00 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4146,44 +4131,44 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 11 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=11, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 11 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 11 is 0.03 seconds.]
+  [CPU for step 11 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 11 is: less than one second.
  
@@ -4197,13 +4182,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 12 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=12, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4215,13 +4200,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
+  [CPU time for solution accuracy check is 0.02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 12 of this 33-pass calculation.)
@@ -4230,7 +4215,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 12 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.00 seconds.]
+  [CPU for step 12 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 12 is: less than one second.
  
@@ -4240,17 +4225,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 13 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=13, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4262,7 +4247,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4277,7 +4262,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 13 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.03 seconds.]
+  [CPU for step 13 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -4291,13 +4276,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 14 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=14, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4307,15 +4292,15 @@ programa o archivo por lotes ejecutable.
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 14 of this 33-pass calculation.)
@@ -4324,7 +4309,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 14 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.02 seconds.]
+  [CPU for step 14 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
@@ -4338,13 +4323,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 15 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=15, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4356,7 +4341,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4366,12 +4351,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 15 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 15 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 15 is 0.03 seconds.]
+  [CPU for step 15 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 15 is: less than one second.
  
@@ -4385,28 +4370,28 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 16 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=16, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
  [CPU for simulation is 0.02 seconds.]
@@ -4432,13 +4417,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 17 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=17, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4450,7 +4435,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4460,12 +4445,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 17 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 17 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 17 is 0.03 seconds.]
+  [CPU for step 17 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 17 is: less than one second.
  
@@ -4479,13 +4464,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 18 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=18, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4497,7 +4482,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4512,7 +4497,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 18 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 18 is 0.00 seconds.]
+  [CPU for step 18 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 18 is: less than one second.
  
@@ -4526,31 +4511,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 19 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=19, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 19 of this 33-pass calculation.)
@@ -4573,42 +4558,42 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 20 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=20, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.00 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.00 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.00 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 20 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 20 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 20 is 0.03 seconds.]
+  [CPU for step 20 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 20 is:  1 seconds.
+  Elapsed time for step 20 is: less than one second.
  
   --->  Beginning pass number 21 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4620,42 +4605,42 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13655 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 21 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13655.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=21, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29080.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 21 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 0.02 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
  
   (Beginning the update after pass 21 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 21 is 0.03 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 21 is: less than one second.
+  [CPU for step 21 is 0.02 seconds.]
+  Elapsed time for update is:  1 seconds.
+  Elapsed time for step 21 is:  1 seconds.
  
   --->  Beginning pass number 22 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4667,13 +4652,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 22 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=22, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4685,7 +4670,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4700,7 +4685,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 22 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 22 is 0.02 seconds.]
+  [CPU for step 22 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 22 is: less than one second.
  
@@ -4714,13 +4699,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 23 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=23, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4732,7 +4717,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4757,35 +4742,35 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13657 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 24 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13657.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=24, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29082.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 24 of this 33-pass calculation.)
@@ -4808,31 +4793,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 25 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=25, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 25 of this 33-pass calculation.)
@@ -4851,17 +4836,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13646 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 26 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13646.)
   [KSTEPA=26, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -4873,7 +4858,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29220.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -4888,45 +4873,45 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 26 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 26 is 0.02 seconds.]
+  [CPU for step 26 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 26 is: less than one second.
  
   --->  Beginning pass number 27 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.00 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 27 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=27, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 27 of this 33-pass calculation.)
@@ -4945,44 +4930,44 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 28 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=28, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 28 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 28 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 28 is 0.03 seconds.]
+  [CPU for step 28 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 28 is: less than one second.
  
@@ -4992,17 +4977,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 29 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=29, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -5014,13 +4999,13 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 29 of this 33-pass calculation.)
@@ -5043,13 +5028,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 30 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=30, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -5061,7 +5046,7 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
   [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
@@ -5082,21 +5067,21 @@ programa o archivo por lotes ejecutable.
  
   --->  Beginning pass number 31 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 31 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=31, NPASSA=33]
  
   (Calculating the LU decomposition.)
@@ -5108,22 +5093,22 @@ programa o archivo por lotes ejecutable.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 31 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 31 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 31 is 0.03 seconds.]
+  [CPU for step 31 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 31 is: less than one second.
  
@@ -5137,35 +5122,35 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13648 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 32 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13648.)
   [KSTEPA=32, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29222.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 32 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 32 of this 33-pass calculation.)
@@ -5184,31 +5169,31 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 13659 nonzeros in those parts of
+  (There are now 13647 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 33 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 13659.)
+    in the left hand side matrix is 13647.)
   [KSTEPA=33, NPASSA=33]
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29084.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 29221.)
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 33 of this 33-pass calculation.)
@@ -5218,13 +5203,13 @@ programa o archivo por lotes ejecutable.
   (Beginning the update after pass 33 of this 33-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 33 is 0.05 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 33 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 33 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 33-pass calculation is:  1 seconds.
- [CPU for all of this 32-step calculation is 0.80 seconds.]
+ [CPU for all of this 32-step calculation is 0.48 seconds.]
  Elapsed time for all this 32-step calculation is:  1 seconds.
  
   ---> Beginning the extrapolation.
@@ -5233,40 +5218,39 @@ programa o archivo por lotes ejecutable.
  
         SUMMARY OF CONVERGENCE RESULTS                  Number   Min Figs Agree
         ------------------------------                  ------   --------------
-   XMA  Three extrapolations equal to machine accuracy    5604         6
-   C0   Confidence that the result is zero                  39
-   FC0  Fair confidence that the result is zero             41
-   CX   Confidence in the extrapolated result              177         4
-   FCX  Fair confidence in the extrapolated result          69         4
-   MVC  Monotonic, results very close together             230         5
-   MN0  Monotonic, results near zero                         2         0
-   MC?  Monotonic, appears to be converging                 43         0
-   MD?  Monotonic, but may be diverging                      5         3
-   MD!  Monotonic, but appears to be diverging              15         2
-   OVC  Oscillating, but results very close together       239         5
-   ON0  Oscillating, but results near zero                  12         0
-   OC?  Oscillating, but appears to be converging           52         0
-   OD?  Oscillating and may be diverging                    34         0
-   OD!  Oscillating and appears to be diverging             27         3
+   XMA  Three extrapolations equal to machine accuracy    5672         6
+   C0   Confidence that the result is zero                  41
+   FC0  Fair confidence that the result is zero             39
+   CX   Confidence in the extrapolated result               96         2
+   FCX  Fair confidence in the extrapolated result          59         3
+   MVC  Monotonic, results very close together             165         5
+   MN0  Monotonic, results near zero                         7         0
+   MC?  Monotonic, appears to be converging                 98         0
+   MD?  Monotonic, but may be diverging                     10         0
+   MD!  Monotonic, but appears to be diverging              13         3
+   OVC  Oscillating, but results very close together       237         5
+   ON0  Oscillating, but results near zero                  23         0
+   OC?  Oscillating, but appears to be converging           69         0
+   OD?  Oscillating and may be diverging                    26         3
+   OD!  Oscillating and appears to be diverging             34         0
  
-   23 results are judged accurate to 0 figures.
-   2 results are judged accurate to 1 figures.
-   4 results are judged accurate to 2 figures.
-   21 results are judged accurate to 3 figures.
-   95 results are judged accurate to 4 figures.
-   646 results are judged accurate to 5 figures.
-   5718 results are judged accurate to 6 figures.
+   37 results are judged accurate to 0 figures.
+   3 results are judged accurate to 1 figures.
+   8 results are judged accurate to 2 figures.
+   23 results are judged accurate to 3 figures.
+   131 results are judged accurate to 4 figures.
+   449 results are judged accurate to 5 figures.
+   5858 results are judged accurate to 6 figures.
  
   Above is for linearised variables.
   Below are for levels values of percent-change and change results.
   
-   12 results are judged accurate to 0 figures.
-   1 results are judged accurate to 1 figures.
-   6 results are judged accurate to 2 figures.
-   24 results are judged accurate to 3 figures.
-   119 results are judged accurate to 4 figures.
-   443 results are judged accurate to 5 figures.
-   5984 results are judged accurate to 6 figures.
+   10 results are judged accurate to 0 figures.
+   8 results are judged accurate to 2 figures.
+   28 results are judged accurate to 3 figures.
+   127 results are judged accurate to 4 figures.
+   437 results are judged accurate to 5 figures.
+   5979 results are judged accurate to 6 figures.
  
   (The summary above covers all endogenous variables.)
   
@@ -5281,7 +5265,7 @@ programa o archivo por lotes ejecutable.
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
  
   (Final cumulative solution written to Solution file.)
- [CPU for extrapolation is 0.03 seconds.]
+ [CPU for extrapolation is 0.02 seconds.]
  Elapsed time for extrapolation is: less than one second.
  
   NEXT SUMMARY IS FOR ALL UPDATED DATA
@@ -5290,10 +5274,9 @@ programa o archivo por lotes ejecutable.
         SUMMARY OF CONVERGENCE RESULTS                  Number   Min Figs Agree
         ------------------------------                  ------   --------------
    XMA  Three extrapolations equal to machine accuracy    2155         6
-   OVC  Oscillating, but results very close together         1         5
+   MVC  Monotonic, results very close together               1         6
  
-   1 results are judged accurate to 5 figures.
-   2155 results are judged accurate to 6 figures.
+   2156 results are judged accurate to 6 figures.
  
  
   Variable accuracy "face" number is 9 (out of 10).
@@ -5741,17 +5724,17 @@ programa o archivo por lotes ejecutable.
  (Written real array, size 5x5, header "MPCQ".)
  Writing VOSCHK(COMM,ACTS,REG)
  (Written real array, size 5x5x5, header "VOCQ".)
- [CPU for reads, formulas etc is 0.06 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Completing the Solution Coefficients (SLC) file.)
  
   [Finished the Post-sim Job.]
   
-  [Total CPU is 2.36 seconds.]
+  [Total CPU is 1.09 seconds.]
  
   (Minimum values for successful completion seem to be:
-    MMNZ=29084, MMNZ1=29084, MMNZ2=29084.)
+    MMNZ=29222, MMNZ1=29222, MMNZ2=29222.)
  
   Total memory currently used for all arrays is approximately 0.88 megabytes.
   [This does NOT include memory related to MMNZ, MMNZ1 and MMNZ2. The
@@ -5763,7 +5746,7 @@ programa o archivo por lotes ejecutable.
     been reported earlier - search for "most memory".]
   
  
-  Maximum residual ratio across whole simulation is 9.3383107E-08
+  Maximum residual ratio across whole simulation is 9.2723553E-08
   
  (Solution file is 'tm1_s8-16-32_capflex.sl4'.)
  (Opened, as binary, existing file 'tm1_s8-16-32_capflex.cdk'.)
@@ -5773,5 +5756,5 @@ programa o archivo por lotes ejecutable.
   (The program has completed without error.)
   (The program has completed without warnings.)
   
-  Total elapsed time is:  4 seconds.
+  Total elapsed time is:  5 seconds.
  (Output has also been written to log file 'tm1_s8-16-32_capflex.log'.)

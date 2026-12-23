@@ -22,7 +22,7 @@ generated_from:
       GFTLnd.gms: f840b28b8ce0337fc9f959ebf7881d555f27bdd84bda817c4520989c19180912
       altertax_config.gms: 98d7edcdb4985dce6fa310b7176d1b526a7f156f198dcf15c71cb6c2f430c4fb
       altertax_postmodel.gms: ea7a0c2049b204b44cbd20c3b04939e7aef23fa682f761ea030451d18384f497
-      cal.gms: 27c3e32da7a9a7c3d0e27fabd97247d83f1e1dd22b97b980ded923e03d7ac5c5
+      cal.gms: 2c6dc36fdabd7b29f7d6238e403266e49bacad7487e3cc7a89a455284b71a6db
       cal_dump.gms: c1c7a51f4412ee668ca3ecc36940901c91552243a67d04c3cd2b6d7a6193d4ef
       cal_dump_neos.gms: 97b4ac52a749eb5e4c92cea3eddf5c79361ba74eef3451a2cb14fef5efdf7a8a
       comp.gms: 46a7d0375b7009f5aa3c53954363b263200c1940d477fc4be4fb7bf6e89a4801
@@ -51,43 +51,42 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: f08ebf23befbbc1003f143afcd714b9cb92f880cee334288b2b6984a5844e4e3
   data:
     path: gtap7/gtap7_10x7
     sha256:
-      basedata.har: 628bc67fdbcfdbbc7c6ecf0f1f51549f593ab72bc6f8f611266a894172248945
-      baserate.har: b186cd0eccf588b8deaacd98135682e69a6c467d722a0325e97f50cc8c3f8305
-      default.prm: f9e2934f534ad994f45b0e06c2d5226290a76b93f23a314610ffcef42911e72a
-      sets.har: edc8c0f477aa7db3d1ad99b54674d06d927fadb7000b4bd2aab9fda567611ecc
-      v7_consolidated.gdx: 23d4ee7e4531a057623e5f942dc7699bfc0e3dd604d22ebbe0c5ed6702466e45
+      basedata.har: b8ed46b07376aff46da2ae66c6348318fe136456d0aa90beaee9cccaa026d101
+      baserate.har: 87900d4769626f3187f9bdd9478de2dce86a3f47c9603edc58d0afde262ac97a
+      default.prm: 4e2ffc337bb1270f64d04bef2e84d6acd9b7d1ae48c90101627bb5ad5b935001
+      sets.har: 6367e300f074b853d3860b3a91bf545bd91aa23ef0820561861a218dcf2511c5
+      v7_consolidated.gdx: d4b034ddde2e14b4cbed7128ee56071563b7389463ca324cc6654069f1c22e22
 solver:
   name: CONVERT
-command: /Users/marmol/proyectos/equilibria-phase2b/.venv/bin/python /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gams/tools/nl_standalone.py
-  --dataset gtap7_10x7 --phase base check shock altertax --ifsub 0 --out-dir /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gtap7_10x7/gams_nl_altertax_ifsub0_fbep-zero
+command: /Users/marmol/proyectos/equilibria/.venv/bin/python /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gams/tools/nl_standalone.py
+  --dataset gtap7_10x7 --phase base check shock altertax --ifsub 0 --out-dir /Users/marmol/proyectos/equilibria.worktrees/mar-372-sigmamg/data/gtap7/gtap7_10x7/gams_nl_altertax_ifsub0_fbep-zero
   --fbep zero
-equilibria_commit: 7c3c9fa3
+equilibria_commit: 02fc2788
 exit:
   code: 0
 outputs:
-  gams_altertax.col: efc8739e87edae118f36f2ce99ebdb6537c813b2f5a0c770986ccc1de1455029
-  gams_altertax.gms: af606be6f4aa07770fe19574ad9d67792c5d2a6857513d9ca73d418cfee87b8d
-  gams_altertax.nl: 0e108dec6eac83d66713cb3fe11616b330554315d57b9b2fb4e391f325055fa1
-  gams_altertax.row: 970f3e687e442cc6162d5a6f149dd919fd164152018072de1518e15ecee9bee4
-  gams_base.col: 5c106c95b5b725dc3435dbebf77795523f44011c33073977ecb59a6722e86567
-  gams_base.gms: 447e4ab762928762e213bba9a03be62e7dd0fbef53b99e57634ca404151a9e5b
-  gams_base.nl: 54db865574abd2d9f5aecb967d339473742f72b61a9d1bf2b7557a6309763256
-  gams_base.row: e301dfb8e443c11b931ef8d0acb7f241397732e6a317560ad91b58ef894ed25d
-  gams_check.col: 69fe48c895d29b9c4cce730f01b430ceb07882aa9b69868d9b4aff348c5fd0ee
-  gams_check.gms: 50c12c73a495d2948b594264950f5fc7644360c66298ecfdd2fa75a1e2d1cefe
-  gams_check.nl: 2b21b3285e74431fd9adda34df06685998ac8b3ff9172c9acd0234b46702e398
-  gams_check.row: afa60953ffb00a3a45e60ea5be3db3ca5a7bd2ac18ed5b16d511c21abc631c8b
-  gams_shock.col: db3b0027cf02b671b55a29a5b90cc0495a53ec319fa4b9f37fbd0ecd610d20ac
-  gams_shock.gms: d3dde1d3d21248484353b5eb6d60105da46c3316ccb9f646ad0a1f7e247c63cb
-  gams_shock.nl: 287cdff70c72c1b31d58413478981ff0228e926f940df2a773188cc7a9b68370
-  gams_shock.row: 15bf70a0cae2918c8463967443a419dd3aad533eef7cd8c892d0a64105f88839
+  gams_altertax.col: fb7f64ad0dd13eadad6502cff559b06d3cbe0d53561a9f4ea73bf4f82fb333a2
+  gams_altertax.gms: 4fa8bb53f4ded9cc88708fe968fb9f71ddf3f30bb63ce235308e25dc0221a8b4
+  gams_altertax.nl: e2f991ec863da34caea9a1d8fdcde6ea064942fb182ca0ba611aa74dbdb5989e
+  gams_altertax.row: 3bb774087bb94dc04408ef9f43afad210b1ef0c0986dcb7aada661ce0c58ef64
+  gams_base.col: bd88234b5d93dfdc038ee2edeed357c992cb6861b8aa0d23fb510a5d2e687124
+  gams_base.gms: d65eac5bcc3550e5ec3361fe1d743af4e6b9c2cfdabaebdecf3e4b78b46a242a
+  gams_base.nl: 257d7486499fc74e017b1e9f8de9041e90a7fb16b46b45b4b19fb4c18fcd9a1b
+  gams_base.row: b5bf5f4840cd7fad6b6a7e5bb92613c31bf0a548e3b47b8d1ff2ebeb2aae0f97
+  gams_check.col: 3a1c72805793d1408e77ed04a6309b38023a6719a2eb2e5a56ab0a988c9b039f
+  gams_check.gms: 0c89519f2d2facb559c27993afdb012778a4e2236ac19cf360afaedb333b0b89
+  gams_check.nl: 73d204a382cb26ff41e30eb6da7378a005e276a871fba8e3c9f2f1d9a7cb7540
+  gams_check.row: 6d79e175c99e0f74596d34540e7660ea664e804c471e07dba98dc14b0594d471
+  gams_shock.col: c3a19eba0086ffcd8d99591b9c2cb8b9f788fd0b348dc6eef0eeba31cb05f008
+  gams_shock.gms: c0136b0ac8cdb66fa97c05e5c0cb941c39f8649b73b767dd78a57f9c3a35331f
+  gams_shock.nl: 1238fede038e69909052c56c27dbbf1eebe132dd237cc10ecf4ca22d74743632
+  gams_shock.row: 2330f361e5eb72dcb7eb5175712cb6957b28763ca4ff489544c328a0914538bb
 run:
-  date: '2026-11-02T19:34:01-06:00'
-  duration_s: 4.766
+  date: '2026-12-22T11:48:44-06:00'
+  duration_s: 5.108
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro

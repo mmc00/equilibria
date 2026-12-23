@@ -280,6 +280,7 @@ scripts/gtap/*
 !scripts/gtap/coverage_matrix.py
 !scripts/gtap/gen_coverage_doc.py
 !scripts/gtap/gen_gempack_doc.py
+!scripts/gtap/gen_corong_doc.py
 !scripts/gtap/gen_nlp_matrix_page.py
 !scripts/gtap/gempack_reference.py
 !scripts/gtap/inspect_updated_har.py
@@ -366,6 +367,8 @@ docs/GTAP_*.md
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/port-to-jax
+!/.claude/skills/gempack-to-blocks
+!/.claude/skills/gams-to-blocks
 .superpowers/
 docs/superpowers/
 
@@ -392,6 +395,8 @@ data/gtap*/*/metadata.har
 data/gtap*/*/CMFSTART
 data/gtap*/*.agg
 data/gtap*/*/*.agg
+# except the GTAP 10A mappings the datasets are made from (MAR-326)
+!data/gtap10/*.agg
 
 # Herramientas personales montadas por stow (dev-tools): viven fuera del repo,
 # asi que versionarlas dejaba symlinks rotos para quien clonara.
@@ -415,10 +420,11 @@ gtap7_status_sweep_*.md
 !data/**/gams_*/model.lst
 !data/**/gams_*/neos.log
 # MANAGE-WB (data/manage/): the model's inc/output/ include folder (not an
-# output folder) and the local result's listing and log, listed as outputs.
+# output folder) and the local results' listings and logs, listed as outputs.
 !data/manage/**/inc/output/
 !data/manage/**/gams_*/baseline.lst
 !data/manage/**/gams_*/baseline.log
+!data/manage/**/gams_*/run.log
 
 # MANAGE parity measurement, written by test_manage_gams_parity.py
 tests/templates/manage/_measured.txt

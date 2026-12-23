@@ -1,11 +1,11 @@
 {
-  "job": 24357066,
-  "submitted_utc": "2026-11-03T02:23:09+00:00",
-  "finished_utc": "2026-11-03T02:23:25+00:00",
+  "job": 25577799,
+  "submitted_utc": "2026-12-20T00:00:08+00:00",
+  "finished_utc": "2026-12-20T00:00:25+00:00",
   "category": "cp",
   "solver": "PATH",
   "input_method": "GAMS",
   "options": "",
-  "gams_version": "53.5.1",
-  "sent_sha256": "0eb3d22bd626ae945e3f7bed63308f643a4f4a63fa17afc8eda2355f33f3148a"
+  "gams_version": "54.7.0",
+  "sent_sha256": "80b4c3424f46f14c54ff028699d2ec62bd039b59ae667e215fcd9532e8164add"
 }

@@ -542,3 +542,55 @@ def test_ces_tree_refuses_a_top_shifter_with_leaves() -> None:
     with pytest.raises(NotImplementedError, match="top shifter"):
         model.add_block(block)
         PyomoBackend().build(model)
+
+
+def _cd_point(sigma: float) -> tuple[Any, dict[str, dict]]:
+    """One parent ``v`` over ``k``, ``l``, value shares summing to 1, every row
+    holding by construction: ``P = prod (p/lam)^alpha`` at sigma = 1."""
+    nodes, parents = ("v", "k", "l"), ("v",)
+    share = {"k": 0.35, "l": 0.65}
+    alpha = {(c, "v", o): share[c] for c in ("k", "l") for o in OWNERS}
+    block = _tree_block(nodes, parents, alpha, {("v", o): sigma for o in OWNERS})
+    pm = _build(block, nodes, parents)
+    p = {("k", "o1"): 1.3, ("l", "o1"): 0.7, ("k", "o2"): 0.9, ("l", "o2"): 1.4}
+    lam = {(n, o): 1.0 + 0.1 * i + 0.05 * j for i, n in enumerate(nodes)
+           for j, o in enumerate(OWNERS)}  # fmt: skip
+    x: dict[tuple[str, str], float] = {}
+    for o in OWNERS:
+        p[("v", o)] = float(
+            np.prod([(p[(c, o)] / lam[(c, o)]) ** share[c] for c in ("k", "l")])
+        )
+        x[("v", o)] = 5.0
+        for c in ("k", "l"):
+            x[(c, o)] = share[c] * x[("v", o)] * p[("v", o)] / p[(c, o)]
+    point = {"xfac": x, "pxfac": p, "lambdaxfac": lam}
+    for name, cells in point.items():
+        _put(pm, name, cells)
+    return pm, point
+
+
+def test_ces_tree_cobb_douglas_parent() -> None:
+    """sigma = 1: the dual price is ``P·λ_top = prod (p/λ)^alpha`` (the CES dual's
+    limit when the shares sum to 1) and the demand ``x = alpha·q·P/p``."""
+    pm, _ = _cd_point(1.0)
+    assert _worst(pm) < 1e-12
+
+
+def test_ces_tree_cobb_douglas_is_the_ces_limit() -> None:
+    """The sigma = 1 rows are the limit of the CES rows: at sigma = 1 +- 1e-6
+    the CD point leaves residuals of order 1e-6."""
+    for s in (1 - 1e-6, 1 + 1e-6):
+        pm, _ = _cd_point(1.0)
+        near, _ = _cd_point(s)
+        for name in ("xfac", "pxfac", "lambdaxfac"):
+            for key in getattr(pm, name):
+                getattr(near, name)[key].value = getattr(pm, name)[key].value
+        assert 0 < _worst(near) < 1e-5
+
+
+def test_ces_tree_cobb_douglas_needs_shares_summing_to_one() -> None:
+    nodes, parents = ("v", "k", "l"), ("v",)
+    alpha = {(c, "v", o): 0.4 for c in ("k", "l") for o in OWNERS}
+    block = _tree_block(nodes, parents, alpha, {("v", o): 1.0 for o in OWNERS})
+    with pytest.raises(ValueError, match="sum to 1"):
+        _build(block, nodes, parents)

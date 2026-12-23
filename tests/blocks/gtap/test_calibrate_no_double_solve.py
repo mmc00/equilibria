@@ -11,7 +11,7 @@ import gzip
 import hashlib
 import json
 import os
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -81,7 +81,10 @@ BASELINE_COUNT = 20194
 # keeps their start value. Against the fixture before: same 20194 keys, 630 cells
 # move, ALL p_rai on those cells (e.g. p_rai[JPN,Energy,Crops] 0.8899 -> 1); the rest
 # within 1e-9.
-BASELINE_SIG = "0f84139e67b50cd2"
+#
+# Recaptured 2026-12-19 (MAR-356): gtap7_10x7 is the GTAP 10A aggregation. Same 20194
+# keys, 12347 cells move past 1e-9 (new data); two captures identical.
+BASELINE_SIG = "15330d3763b4946e"
 
 
 def _load_params():
@@ -272,7 +275,8 @@ def _sparse_solution(force_full_settle):
     ex = Exercise(gtap, gtap.default_recipe())
     with patch:
         ex.run()
-    m = ex.model.pyomo  # type: ignore[union-attr]
+    assert ex.model is not None
+    m = cast("Any", ex.model).pyomo
     # the forced full settle must have run, or both solutions are the cut one
     assert bool(calls) == force_full_settle
     out = {}

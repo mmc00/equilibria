@@ -28,7 +28,8 @@ OLD = {
     "make_levels_tab.py": ROOT / "scripts" / "gtap",
     "export_sl4_levels.py": ROOT / "scripts" / "gtap",
 }
-MATRIX_DATASETS = ("3x3", "3x4", "5x5", "10x7", "15x10", "20x41")
+# 20x41 has no GEMPACK reference on GTAP 10A (MAR-358): its 11 matrix records went
+MATRIX_DATASETS = ("3x3", "3x4", "5x5", "10x7", "15x10")
 
 
 def test_gempack_model_folder() -> None:
@@ -68,7 +69,7 @@ def test_pycache_is_not_part_of_a_record(tmp_path: Path) -> None:
 
 
 def test_matrix_tools_are_frozen() -> None:
-    """The 66 matrix records list both 3a-1 tools: editing either makes all 66 stale."""
+    """The 55 matrix records list both 3a-1 tools: editing either makes all 55 stale."""
     from equilibria.sources import GEMPACK_MODEL_DIR
 
     matrix = [
@@ -79,10 +80,20 @@ def test_matrix_tools_are_frozen() -> None:
         and r.dataset in {f"gtap7_{d}" for d in MATRIX_DATASETS}
         and r.variant.get("closure") in ("capFlex", "capFix")
     ]
-    assert len(matrix) == 66
+    assert len(matrix) == 55
+    # the GTAP 10A datasets' records are made by data/gtap7_rungtap (MAR-326)
+    old = [
+        r for r in matrix if r.raw["generated_from"]["model"]["path"] == "gtap7/gempack"
+    ]
+    new = [
+        r
+        for r in matrix
+        if r.raw["generated_from"]["model"]["path"] == "gtap7/gempack_rungtap375"
+    ]
+    assert len(old) + len(new) == 55
     for name in TOOLS:
         now = sha256_file(GEMPACK_MODEL_DIR / "tools" / name)
-        for rec in matrix:
-            model = rec.raw["generated_from"]["model"]
-            assert model["path"] == "gtap7/gempack"
-            assert model["sha256"][f"tools/{name}"] == now, (rec.path, name)
+        for rec in old:
+            assert (
+                rec.raw["generated_from"]["model"]["sha256"][f"tools/{name}"] == now
+            ), (rec.path, name)

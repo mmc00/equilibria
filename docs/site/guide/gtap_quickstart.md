@@ -12,6 +12,7 @@ This guide covers:
 3. Reading the welfare effect.
 4. Reading the results in GEMPACK's names.
 5. Checking the result against GAMS.
+6. Replicating a recorded GEMSIM run.
 
 ## Prerequisites
 
@@ -103,7 +104,21 @@ for t in ("check", "shock"):
 `check` that moves means the model does not reproduce its own data. `shock`
 is the counterfactual.
 
-A code `"optimal"` says the solver converged. To see how well the
+A code `"optimal"` says the solver converged and Walras' law holds at the point it
+left. A solver can stop at a wrong point and still report success, so after each solve
+the run measures the Walras gap; above 1e-5 of the residual region's income the code
+says so instead (`"walras 8.1e-03, should be 0; worst row ..."`) and `results(ex)`
+refuses the run. The levels stay on `ex.model`. A Johansen shock is not checked: one
+linear step does not satisfy the levels equations. To list what was measured in every
+period, with what to do about it:
+
+```python
+from equilibria.doctor import diagnose
+
+diagnose(ex)  # solver, Walras, unmet equations and prices on their floor
+```
+
+To see how well the
 equations hold, `summary` prints a panel for the period: the code, Walras, the
 largest, mean and median residual, and the equations with the largest
 residuals. It also warns when a variable rests on its floor: prices carry a
@@ -152,9 +167,37 @@ It takes every `shock` cell of the instrument that a live equation reads, the
 cells the default tariff takes, so in `mode="gtap"` `uniform(10)` on `imptx` is
 that default. It is a percentage: `apply_shock(..., levels=True)` refuses it.
 
-An exercise that needs a different closure (a real-wage target, a quantity
-target) changes one block in the shock period with `@overwrite`; see
-{doc}`architecture`. Hooks last for the whole Python process: call
+The same shock can be written in GEMPACK's names. `shock` translates it
+(`tms(i,s,d)` is `imptx(s,i,d)`, `to` is `prdtx_rai`, `qe` is `aft`...) and checks
+it before any build: an unknown variable, a label outside its set (any case is
+fine) or a cell the closure leaves free raises `ValueError` and names it. A
+variable over fewer sets than its instrument (`tm(i,d)`, `atd(d)`) reaches every
+route of the data with a flow.
+
+```python
+from equilibria.gtap import rate_cut, shock
+
+print(shock({"tms": {("MFG", "USA", "ROW"): 10.0}}, params, closure))
+# {'imptx': {('USA', 'MFG', 'ROW'): 10.0}}
+```
+
+RunGTAP's `Shock tms = rate% X` changes the tariff RATE by X %; `rate_cut` writes
+it out as the `tms` cells of the power, `100 [(1 + (1 + X/100) t) / (1 + t) - 1]`
+with `t = VMSB/VCIF - 1`, on the `(exporter, importer)` pairs you give. Routes
+with no trade or no tariff are left out:
+
+```python
+print(rate_cut(params, [("ROW", "USA")], -30.0))  # cut ROW's tariffs into USA 30 %
+# {('AGR', 'ROW', 'USA'): -0.4618..., ('MFG', 'ROW', 'USA'): -0.3644...}
+```
+
+Pass it as `shock({"tms": rate_cut(...)}, params, closure)`; cuts of different
+sizes go in one dict, `{**rate_cut(...), **rate_cut(...)}`.
+
+Unemployment (GEMPACK's `swap qe(f,r) = pebfactreal(f,r)`) is a closure with a
+name, `ClosureConfig.unemp({"LABOR": ["USA"]})`; see {doc}`gtap_closures`.
+An exercise that needs a closure with no name (a quantity target) changes one
+block in the shock period with `@overwrite`; see {doc}`architecture`. Hooks last for the whole Python process: call
 `overwrite.clear()` before registering the hooks of a new exercise (equilibria
 warns when it builds a model with hooks left from a previous build).
 
@@ -181,11 +224,15 @@ allocative, terms-of-trade and other contributions is in
 ## Step 4: Read the results in GEMPACK's names
 
 `results(ex)` turns the solved exercise into the % changes a GEMPACK user
-reads in a `.sl4`: one `pandas.DataFrame` per GEMPACK variable (`qo`, `qxs`,
-`pm`, `qgdp`, ...), indexed by GEMPACK's sets in GEMPACK's order, and a
-one-screen summary by region (EV, real GDP, exports and imports). It uses the
-same translation as the GEMPACK comparisons of the paper
-(`compare/maps/gtap7.yaml`), so a number here is the number those gates check.
+reads in a `.sl4`: one `pandas.DataFrame` per % variable of GTAP v7 (`qo`,
+`qxs`, `ppd`, `tot`, `yev`, ...), indexed by GEMPACK's sets in GEMPACK's order,
+and a one-screen summary by region (EV, real GDP, exports and imports). Each
+variable comes from the equation that defines it in `gtapv7.tab`
+(`compare/maps/gtap7.yaml` and `compare/gtap7_report.py`); the share-weighted
+indices (`ppriv`, `pxwreg`, `psw`...) are Divisia indices along GEMPACK's path,
+integrated here between the two solved points. `gtap7_report.excluded()` lists
+what is not reported and why: the policy instruments (the inputs of a run) and
+the terms-of-trade decomposition.
 
 ```python
 from equilibria.gtap import results
@@ -205,7 +252,9 @@ print(r.tables["qxs"].loc[("MFG", "USA", "ROW"), "pct"])  # % change of the taxe
 `r.summary` is the summary as a `DataFrame` and `r.ev` the EV by region (the
 same numbers as `regional_ev`). `exports` and `imports` are the % change of the
 sum of the region's bilateral flows `xw`; `qxw` in `r.tables` has the
-GEMPACK aggregate at FOB weights. A cell whose `check` value is 0 reports 0.
+GEMPACK aggregate at FOB weights. A cell whose `check` value is 0 has no %
+change: `r.undefined[var]` lists those cells (the 32 variables of `gtap7.yaml`
+report 0 there, the rest leave them out).
 
 ## Step 5: Check the result against GAMS
 
@@ -258,6 +307,23 @@ against GEMPACK) runs with:
 ```bash
 uv run python scripts/gtap/run_parity_gates.py --quick
 ```
+
+## Step 6: Replicate a recorded GEMSIM run
+
+In a checkout, the repository's `data/` folder holds GEMSIM runs of Burfisher's
+exercises on `nus333` (Gragg 2-4-6, with their levels). `experiments` lists them;
+`replicate` reads one's `run.cmf` (parameter file, closure, shock), runs it and
+compares every cell in levels with GEMSIM's (the map `compare/maps/gtap7.yaml`):
+
+```python
+from equilibria.gtap import experiments, replicate
+
+print(len(experiments("nus333")))  # 43
+print(replicate("nus333", "tbl46a").over_tolerance())  # [] = replicates GEMSIM
+```
+
+A run whose command file the door cannot express (another swap, another
+`Exogenous` list, a `target%` line) raises `NotImplementedError` naming it.
 
 ## Conventions
 

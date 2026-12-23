@@ -1,14 +1,12 @@
 kind: data
 model: gtap7
 dataset: gtap7_3x3_equilibria_levels
-source: 'equilibria levels of gtap7_3x3 solved with the default GEMPACK-fixture closure
-  (capFlex, PATH), written by make_eq_gtap7_levels.py (in this folder). Moved byte
-  for byte from tests/compare/fixtures at 4e91d12a. Regenerated on that commit: 1348
-  values, max relative difference 2.9e-7 (xda; PATH convergence), against a comparator
-  tolerance of 1e-3; the committed bytes are kept so the tests read the same numbers'
+source: 'equilibria levels of gtap7_3x3 (GTAP 10A) solved with the default GEMPACK-fixture
+  closure (capFlex, PATH), written at 43093154 by: PYTHONPATH=. uv run python data/gtap7/gtap7_3x3/equilibria_levels/make_eq_gtap7_levels.py
+  gtap7_3x3 (in this folder). Replaces the GTAP 11 file of d2548cad (MAR-326)'
 license: equilibria output (MIT, as the package)
 outputs:
-  eq_gtap7_3x3_levels.json.gz: 770a652724614af83412c996224dc41f479fc9e59950e3c8a50b71c582cf97ee
-  make_eq_gtap7_levels.py: fb9441fc236b13986e73e2f87a39868eba4d1d2b6b9205496d61cb962e0777f4
+  eq_gtap7_3x3_levels.json.gz: 23d2e4cf2b432d077525c8c88665c14fec6bf8ae988aeba69471b18944565d37
+  make_eq_gtap7_levels.py: e2b0801f4efc3316b1414f88f7b10b5716ab66dff9e182df453f571963ef7730
 status: verified
 notes: ''

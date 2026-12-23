@@ -5,7 +5,9 @@ description: Use when moving an equilibria CGE model (a blocks template, or an o
 
 # Port a model to the JAX (family) backend
 
-Two stretches: (1) original GAMS/GEMPACK code to equilibria blocks, with parity against the original; (2) blocks to JAX. Stretch 2 is generic code that already exists: do not write a new period model, array builder or Newton. The worked example is `simple_open` (`src/equilibria/templates/simple_open/template.py`, `tests/family/test_simple_open_*.py`). Not for GTAP, which has its own route (`family/gtap_periods.py`, `family/run_setup.py`, `solver/newton_gtap.py`).
+A Pyomo run stops at 3 minutes (ADR-0014): debug on Pyomo with the small datasets, and measure a large dataset only here, on JAX (`backend="family"`, never capped).
+
+Two stretches: (1) original GAMS/GEMPACK code to equilibria blocks, with parity against the original (the `gams-to-blocks` skill for GAMS, `gempack-to-blocks` for GEMPACK); (2) blocks to JAX (this skill). Stretch 2 is generic code that already exists: do not write a new period model, array builder or Newton. The worked example is `simple_open` (`src/equilibria/templates/simple_open/template.py`, `tests/family/test_simple_open_*.py`). Not for GTAP, which has its own route (`family/gtap_periods.py`, `family/run_setup.py`, `solver/newton_gtap.py`).
 
 Reference: [the three generic pieces and the template wiring](references/pieces.md).
 
@@ -15,7 +17,7 @@ Reference: [the three generic pieces and the template wiring](references/pieces.
    ```bash
    uv run pytest -q -p no:cacheprovider -o addopts= tests/templates/simple_open/test_gams_parity.py
    ```
-   (Use the template's own parity test; it reads the reference through `equilibria.sources.reference(...)` and `Mapping.builtin(<model>)`, never by path.) Check: it passes. If the template has no reference data or no Pyomo parity, stop: that is stretch 1 (`## Stretch 1` below), not this skill.
+   (Use the template's own parity test; it reads the reference through `equilibria.sources.reference(...)` and `Mapping.builtin(<model>)`, never by path.) Check: it passes. If the template has no reference data or no Pyomo parity, stop: that is stretch 1 (`gams-to-blocks` or `gempack-to-blocks`, see `## Stretch 1` below), not this skill.
 
 2. Plan the shocks with the model owner before writing any test. One shock is not parity: agree a list of at least three, each on a different instrument (for example a trade tax, a domestic tax, a world price or productivity), and list the reference runs that exist for the dataset.
    ```bash
@@ -107,11 +109,12 @@ Reference: [the three generic pieces and the template wiring](references/pieces.
 | Family tests all skip and pytest exits 0, or `import jax` fails | jax is the `family` extra, not in `uv sync --dev`. Run `uv sync --dev --extra family` and check the line says `passed`, not `skipped`. |
 | Tests import old code | You ran a Python from another checkout. Run through `uv run` from the worktree root. |
 | `--refresh-files` removes test files from `.github/test_files_python.txt` | It collects the tests and a file that skips drops out: `tests/family/` files without jax (22 files), and those with `pytest.importorskip("mumps")` (`test_altertax_on_core.py`, `test_mar246_headers_golden.py`, `tests/compare/test_gtap7_side_golden.py`: no pymumps in the local venv, CI installs it). It also ignores `--suite` and rewrites both lists. Undo it with `git checkout` and add your lines by hand (step 12). |
+| `PyomoTimeCapExceeded: The Pyomo run passed its time cap` | The large dataset ran on Pyomo (ADR-0014). Run it with `backend="family"`; keep Pyomo for the small datasets (step 9 measures the large ones on the family backend only). `EQUILIBRIA_ALLOW_LARGE_PYOMO=1` only for an exception the owner approved; never raise `EQUILIBRIA_PYOMO_MAX_MINUTES` to make a run pass. |
 | Commit fails once | pre-commit runs `ruff --fix` and `ty`: re-add and commit again after reading what it changed; guard `Optional` attributes in tests. |
 
-## Stretch 1: original code to blocks (pending)
+## Stretch 1: original code to blocks
 
-Not yet written from a real case; it will be filled from the GTAP dynamic port. Until then: build the template from blocks in `equilibria.blocks.*` (a model-specific block only where no shared one fits, as `StdcgeInvestment` in `src/equilibria/templates/simple_open/blocks.py`), calibrate from the SAM, and reach cell parity with the original on Pyomo first (see the `equilibria-parity-debug` and `xmodel-parity` skills); then do the steps above.
+Use the `gams-to-blocks` skill (`.agents/skills/gams-to-blocks/SKILL.md`): it builds the template from blocks on Pyomo and reaches cell parity with the original GAMS run, for the baseline and several shocks, with the owner's tolerances. For a GEMPACK model (a linearised TABLO, HAR data, Command files) use `gempack-to-blocks` (`.agents/skills/gempack-to-blocks/SKILL.md`): the same parity, against the recorded GEMSIM runs in every closure. Each hands the template back here. Start at step 1 above once its parity tests pass; for a parity gap on a GTAP or other template see `equilibria-parity-debug` and `xmodel-parity`.
 
 ## Claude Code tips
 

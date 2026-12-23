@@ -1,0 +1,23 @@
+iz1 = no ;
+NDS = yes; ! no displays
+Extrapolation accuracy file = NO ;
+CPU = yes;
+
+xset MOR_REG # Morocco # (MOR);
+xsubset MOR_REG is subset of REG;
+xset NMOR_REG # Non-Morocco # = REG - MOR_REG;
+xset EU_REG # EU # (EU);
+xsubset EU_REG is subset of REG;
+xset NEU_REG # Non-EU # = REG - EU_REG;
+
+xset MNFC_COMM # non-food mnfcs # (txt,wal,wdp,pap,chm,mmp,mvt,lmn,omn);
+xsubset MNFC_COMM is subset of TRAD_COMM;
+xset NMNF_COMM # Non-manufacturing sectors  # = TRAD_COMM - MNFC_COMM;
+xset PFOD_COMM # food mnfcs # (mtp,vof,drp,sgp,ofp,btp);
+xsubset PFOD_COMM is subset of TRAD_COMM;
+
+xset USKL_COMM # unskilled labor # (Unsklab);
+xsubset USKL_COMM is subset of ENDW_COMM; 
+xset NUSK_COMM # other endowments # = ENDW_COMM - USKL_COMM;
+
+

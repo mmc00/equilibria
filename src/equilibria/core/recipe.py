@@ -49,6 +49,9 @@ Step = Callable[[StepContext], None]
 Solver = Callable[[PeriodModel], str]
 # A solve strategy wraps the solve (in one go, in steps, Johansen...).
 Strategy = Callable[[PeriodModel, Solver], str]
+# Looks at the point an "optimal" solve left; returns why it is not an answer, which
+# becomes the period's status, or None.
+Check = Callable[[StepContext], str | None]
 
 
 def solve_once(model: PeriodModel, solver: Solver) -> str:
@@ -59,12 +62,14 @@ def solve_once(model: PeriodModel, solver: Solver) -> str:
 @dataclass(frozen=True)
 class KindPlan:
     """What the driver does in every period of one kind. ``solver=None``: the
-    period is not solved (its residual is still measured)."""
+    period is not solved (its residual is still measured). ``check`` looks at the
+    point right after a solve that ended ``"optimal"``, before the steps after it."""
 
     before: tuple[Step, ...] = ()
     after: tuple[Step, ...] = ()
     solver: Solver | None = None
     strategy: Strategy = solve_once
+    check: Check | None = None
 
 
 @dataclass(frozen=True)

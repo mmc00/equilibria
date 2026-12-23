@@ -55,7 +55,7 @@ Writer validated by:
 ```python
 from equilibria.babel.har import read_har
 
-data = read_har("basedata.har")          # dict[name -> HeaderArray]
+data = read_har("basedata.har")  # dict[name -> HeaderArray]
 ha = data["VDFB"]
 print(ha.long_name, ha.array.shape, ha.set_names)
 ```
@@ -66,7 +66,7 @@ print(ha.long_name, ha.array.shape, ha.set_names)
 from equilibria.babel.har import read_har, write_har
 
 data = read_har("baserate.har")
-data["rTMS"].array[...] *= 1.10        # 10% bilateral import-tariff shock
+data["rTMS"].array[...] *= 1.10  # 10% bilateral import-tariff shock
 write_har("baserate_shocked.har", data)
 ```
 
@@ -83,7 +83,7 @@ from equilibria.babel.har import HarWriter
 
 with HarWriter("synthetic.har") as w:
     # Sets first (auto-registered for any later add_array reference)
-    w.add_set("REG",  ["USA", "ROW"])
+    w.add_set("REG", ["USA", "ROW"])
     w.add_set("COMM", ["AGR", "MFG"])
 
     # numpy array
@@ -111,10 +111,10 @@ points to a known set.
 
 ```python
 from equilibria.babel.har import (
-    read_har,         # path  -> dict[name, HeaderArray]
-    write_har,        # path, dict[name, HeaderArray] -> None
-    HarWriter,        # builder with add_set / add_array / add_dataframe
-    HeaderArray,      # the value type
+    read_har,  # path  -> dict[name, HeaderArray]
+    write_har,  # path, dict[name, HeaderArray] -> None
+    HarWriter,  # builder with add_set / add_array / add_dataframe
+    HeaderArray,  # the value type
 )
 ```
 

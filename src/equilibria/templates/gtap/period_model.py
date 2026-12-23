@@ -16,6 +16,10 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from equilibria.core.period_model import Index, PeriodModel
+from equilibria.core.run_check import RunCheck
+
+#: Relative distance to a positive lower bound under which a variable is on it.
+FLOOR_RTOL = 1e-6
 
 
 @dataclass(frozen=True)
@@ -41,6 +45,23 @@ class Staged:
 
 
 class GTAPPeriodModel(PeriodModel, Protocol):
+    run_checks: dict[str, RunCheck]
+    """What ``check_run`` measured in each solved period."""
+
+    def walras_gap(self, period: str) -> float | None:
+        """Income minus spending of the residual region at the current point;
+        ``None`` when the backend cannot measure it."""
+        ...
+
+    def worst_row(self, period: str) -> tuple[str, float]:
+        """The row furthest from its bound and by how much; the name is ``""`` when
+        the backend only knows the size."""
+        ...
+
+    def on_floor(self, period: str) -> tuple[str, ...]:
+        """The free variables of ``period`` at a positive lower bound."""
+        ...
+
     def exogenous(self) -> frozenset[tuple[str, Index]]:
         """The instrument cells exogenous in the shock period (an ``@overwrite``
         hook may free some there; in base and check every instrument is
@@ -50,6 +71,12 @@ class GTAPPeriodModel(PeriodModel, Protocol):
     def exogenous_cells(self, name: str, period: str) -> frozenset[Index]:
         """The cells of ``name`` that are exogenous instruments in ``period``:
         never freed, re-seeded or re-bounded by a step."""
+        ...
+
+    def freeze_inactive(self, period: str) -> None:
+        """Only ``period`` is free: its cells unfixed and its rows on; every other
+        period's cells fixed at their level and its rows off. The exogenous cells
+        (``exogenous_cells``) are left as they are (``freeze_by_cells``)."""
         ...
 
     @property
@@ -134,6 +161,17 @@ class GTAPPeriodModel(PeriodModel, Protocol):
     def debug_before_solve(self, period: str) -> None: ...
 
 
+def at_floor(level: float | None, lower: float | None) -> bool:
+    """At a positive lower bound (within ``FLOOR_RTOL``). A zero bound is left alone:
+    a quantity at zero is usually a real corner."""
+    return (
+        level is not None
+        and lower is not None
+        and lower > 0.0
+        and level <= lower * (1.0 + FLOOR_RTOL)
+    )
+
+
 def apply_reference(m: GTAPPeriodModel, ref: Reference, period: str) -> None:
     """``replicate_reference`` cell by cell: fix ``ref.fixed`` where this period
     has the cell and it is not fixed yet, then set ``ref.bounds`` where it has it."""
@@ -152,3 +190,18 @@ def apply_reference(m: GTAPPeriodModel, ref: Reference, period: str) -> None:
             continue
         here = set(m.var_cells(name, period))
         m.set_bounds(name, period, {k: b for k, b in cells.items() if k in here})
+
+
+def freeze_by_cells(m: GTAPPeriodModel, period: str) -> None:
+    """``GTAPPeriodModel.freeze_inactive`` through the cell operations of any
+    ``PeriodModel``."""
+    for name in m.var_names():
+        for t in m.periods:
+            exo = m.exogenous_cells(name, t)
+            if t == period:
+                m.unfix_all(name, t, keep=exo)
+            else:
+                m.fix_all(name, t, keep=exo)
+    for name in m.row_names():
+        for t in m.periods:
+            m.set_all_rows_active(name, t, t == period)

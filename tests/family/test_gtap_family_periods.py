@@ -138,3 +138,33 @@ def test_replicate_reference_same_arrays_as_cell_by_cell(prepared, period) -> No
     m.replicate_reference(None, None, period, fresh=False)
     apply_reference(old, old.sp_reference(None, None, period, fresh=False), period)
     _same_arrays(m.mp, old.mp)
+
+
+@pytest.mark.parametrize("freed", [False, True])
+@pytest.mark.parametrize("period", ["base", "check", "shock"])
+def test_freeze_inactive_on_arrays_is_the_cell_by_cell_one(prepared, period, freed):
+    """``GTAPFamilyPeriodModel.freeze_inactive`` (arrays) against ``freeze_by_cells``:
+    Same fixed cells and active rows as the cell-by-cell freeze, from a state
+    with cells of every period fixed and freed at random, with (``freed``) or without
+    an instrument cell an ``@overwrite`` hook freed in the shock."""
+    from equilibria.templates.gtap.period_model import freeze_by_cells
+
+    a, b = _model(prepared), _model(prepared)
+    for m in (a, b):
+        rng = np.random.default_rng(1)
+        for v in m.mp.vars.values():
+            v.fixed[:] = rng.random(len(v.fixed)) < 0.5
+        for r in m.mp.rows.values():
+            r.active[:] = rng.random(len(r.active)) < 0.5
+    if freed:
+        name = sorted(a.mp.exogenous & set(a.mp.vars))[0]
+        v = a.mp.vars[name]
+        cell = next(k[:-1] for k in v.keys if k[-1] == "shock")
+        for m in (a, b):
+            m.mp.endogenous_instrument_cells[name] = frozenset({cell})
+    a.freeze_inactive(period)
+    freeze_by_cells(b, period)
+    for name, v in a.mp.vars.items():
+        assert np.array_equal(v.fixed, b.mp.vars[name].fixed), name
+    for name, r in a.mp.rows.items():
+        assert np.array_equal(r.active, b.mp.rows[name].active), name

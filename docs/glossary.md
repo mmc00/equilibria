@@ -53,6 +53,69 @@ A small function with one job that a recipe runs before or after a period's
 solve; it changes the model in place and returns nothing.
 _Avoid_: stage, action
 
+**Camera**:
+Something a run calls at named points to look at its model: the driver shoots
+`start`, `prepared` and `solved` in every period and `final` at the end, and a
+solver may shoot its own points (`core/camera.py`). A run without one is
+unchanged. The photo camera and the prep snapshot are cameras.
+_Avoid_: hook, probe, capture
+
+**Photo**:
+A Pyomo run of one dataset and closure saved under
+`data/gtap7/<dataset>/equilibria_pyomo-photo_<closure>/`, which the JAX tests
+compare against instead of solving Pyomo. Retaken with
+`scripts/family/regen_photos.py`.
+_Avoid_: fixture, golden
+
+**Prep snapshot**:
+The hash of every Pyomo component before each solve and at the end of a run
+with no solver, saved as `equilibria_prep_snapshot/prep_snapshot.json`: a test
+then names each component a change moved, and in which call.
+_Avoid_: period snapshot
+
+**CDE**:
+Constant difference of elasticities, the household demand system of GTAP and
+MANAGE: the shares of the consumption bundles move with income and prices through
+a utility level that solves one implicit equation. MANAGE splits it into rows
+(`e_cdeInt`, `e_uh`).
+_Avoid_: LES, AIDS (other demand systems)
+
+**Cournot oligopoly**:
+Firms of a (sector, region) cell that each choose output, taking the others'
+response as given (the conjectural variation). With a fixed cost per firm they
+price over average cost by a markup; with free entry the number of firms
+adjusts. GTAPCOUR's block is `Cournot` (`equilibria.blocks.competition`).
+_Avoid_: monopolistic competition (a different market form)
+
+**Conjectural variation**:
+How much a Cournot firm believes total output of its cell moves when its own
+output moves. In GTAPCOUR it is `CV`, with `CV FIRMS = CV0`: it falls as
+firms enter.
+_Avoid_: reaction coefficient
+
+**Markup**:
+Price over cost in a Cournot cell: over marginal cost (`MC_MARKUP`, the
+Lerner markup `1/(1 - CV/ε)`, with `ε` the perceived demand elasticity) or
+over average cost (`AC_MARKUP`, held at its base under free entry).
+_Avoid_: margin (a trade margin is something else)
+
+**CDR**:
+Cost disadvantage ratio: the fixed cost's share of average cost,
+`1 - MC/AC = SCALE/(1 + SCALE)` with `SCALE` the fixed cost over the variable
+cost. It falls as output per firm grows (increasing returns).
+_Avoid_: scale elasticity
+
+**Nest table**:
+The data that gives a CES tree: for each child, its parent, its share and the
+elasticity of each parent. A block reads the tree from it, so a wrong row moves
+the numbers and fails no solve (`CESTree`; ADR-0013).
+_Avoid_: tree file
+
+**Solve units**:
+The scale GAMS solves a model in (MANAGE: GDP = 1e5), which is not the scale of
+its reported GDX. Python solves in the same units, and every comparison converts.
+_Avoid_: scaled units
+
 ## Closures and shocks
 
 **Closure**:
@@ -82,6 +145,18 @@ own copy of the built model, so nothing it changes reaches the next exercise
 (ADR-0011).
 _Avoid_: run
 
+**Pin row**:
+An equation that holds only its own variable and fixes it to a number in the
+solved year (MANAGE: `e_tVat`, `e_pwm`). It adds a column and a row to a square
+system and no economics.
+_Avoid_: dummy equation
+
+**Lag cell**:
+A variable `<var>_lag`, fixed at the previous year's level, that stands for
+`x.l(t-1)` of a GAMS model. Blocks do not know periods, so the step that advances
+the year sets it (ADR-0006).
+_Avoid_: previous-period variable
+
 ## Periods and solving
 
 **Period**:
@@ -92,6 +167,17 @@ _Avoid_: step, stage
 **Base**:
 The period that holds the calibrated benchmark levels.
 _Avoid_: benchmark period, t0
+
+**Updated database**:
+The database at the end of a run (GEMPACK's `updated.har`): the value headers
+at the solution, plus any parameter the model updates with the data (GTAPCOUR's
+`CVR` and `SCAL`). A chain reads it as its next base.
+_Avoid_: post-shock SAM, new benchmark
+
+**Chain**:
+Consecutive shocks, each run on the updated database the one before it left
+and calibrated again on it, as RunGTAP chains runs (`gtapcour.periods`).
+_Avoid_: multi-shock run, recursive dynamics
 
 **Check**:
 The period between base and shock, solved with the standard closure; the shock
@@ -108,6 +194,33 @@ The mode in which the base starts from a point the model itself has settled to,
 rather than from the reference levels; required to match GEMPACK.
 _Avoid_: settled base, self-calibrated
 
+**Step path**:
+A shock walked in K equal step periods (`step_1 ... step_K`) after `check`,
+each solved from the previous one, so a row that needs the previous period (a
+Divisia increment) has it. GTAP 6.2 walks every shock this way.
+_Avoid_: substeps, homotopy
+
+**Richardson extrapolation**:
+Combining a K-step and a 2K-step path as `(4 X_2K - X_K) / 3`, which removes
+the trapezoid error of a Divisia chain (it falls 4x per doubling of K). GTAP
+6.2's default compares GEMSIM with the K = 2 and 4 paths combined this way.
+_Avoid_: extrapolated path, averaging
+
+**Hermite path**:
+A step path whose reports come from a few nodes (8 by default): each node's
+derivative from its neighbours (five-point differences), the path between nodes
+by cubic Hermite interpolation, the Divisia levels and every report integrated
+on that filled path and combined by Romberg. GTAPCOUR walks every shock this way
+on the family backend; it replaces the two Richardson paths there.
+_Avoid_: spline path, few-step Richardson
+
+**Fisher variant**:
+GTAP 6.2's end-point alternative to the step path: one solve of the shock, each
+Divisia row replaced by a Fisher index (the geometric mean of the Laspeyres and
+Paasche forms between `check` and the shock). A template flag, measured but not
+held to the parity tolerance.
+_Avoid_: one-step mode, Fisher closure
+
 ## Data
 
 **SAM**:
@@ -121,6 +234,32 @@ GEMPACK's header array file format, which holds GTAP data and parameters.
 GEMPACK solutions (`.sl4`) are a separate format with the same structure.
 _Avoid_: header file
 
+**ID01 guard**:
+A TABLO factor `ID01[V]` that is 1 where the data `V` is 0, so a percent change
+of a zero flow is pinned to 0. In a levels template the cell has no row and is
+fixed at its base, and the comparison leaves it out.
+_Avoid_: zero guard, dummy
+
+**(change) variable**:
+A TABLO variable declared `(change)`: its result is an ordinary change, not a
+percent change (SIMPLE's `delB`). Its levels counterpart is compared as a
+difference between periods.
+_Avoid_: delta variable, absolute variable
+
+**(linear,change) variable**:
+A TABLO variable declared `(linear,change)` with no levels counterpart (GTAP's
+EV decomposition `CNT*`, `EV_ALT`): its result is the path sum of its
+linearised right-hand side, which a levels template takes as the trapezoid sum
+over a step path.
+_Avoid_: change variable (that is the `(change)` kind), welfare variable
+
+**Divisia index**:
+An index whose log change is the value-weighted mean of its components' log
+changes, with weights that move along the shock (SIMPLE's `xgdp`). It has no
+formula in the end point; a template computes it as a chain (Tornqvist) over
+solves along the shock.
+_Avoid_: Laspeyres, real GDP (when the index meant is the chained one)
+
 ## Validation
 
 **Oracle**:
@@ -132,6 +271,14 @@ _Avoid_: ground truth, golden file
 A test that compares a template against its oracle and fails below a fixed
 floor; the GTAP gates must pass before a push that touches GTAP.
 _Avoid_: parity test, regression test
+
+**Gragg's method**:
+The solution method GEMSIM uses here: the linearised system is integrated with
+Gragg's modified midpoint rule in N, 2N and 3N steps (written `2-4-6`,
+`8-16-24`) and the three results are extrapolated. Its
+accuracy on a cell is what a finer run (more steps) moves; a gap that moves to
+ours under a finer Gragg run is GEMSIM's, not ours.
+_Avoid_: Euler, multistep (GEMSIM's other methods)
 
 ## Specs
 

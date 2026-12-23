@@ -62,7 +62,7 @@ def _reflect_vars(sp: Any, m: Any, periods: list[str]) -> set[tuple[str, tuple]]
             if cell.fixed:
                 fixed.add((v.name, k))
             for t in periods:
-                target = cast("Any", new[(*k, t)])
+                target = new[(*k, t)]
                 target.domain = cell.domain
                 target.setlb(cell.lb)
                 target.setub(cell.ub)
@@ -148,7 +148,13 @@ def reflect(sp: Any, periods: Sequence[str]) -> Any:
 
 def period_residual(m: Any, period: str) -> float:
     """Largest ``|body - bound|`` over the active equation cells of ``period``."""
-    worst = 0.0
+    return worst_row(m, period)[1]
+
+
+def worst_row(m: Any, period: str) -> tuple[str, float]:
+    """The active equation cell of ``period`` furthest from its bound (``""`` when
+    every one holds exactly) and its ``|body - bound|``."""
+    name, worst = "", 0.0
     for con in m.component_objects(pyo.Constraint, active=True):
         for k in con:
             cell = con[k]
@@ -163,8 +169,9 @@ def period_residual(m: Any, period: str) -> float:
                 gap = max(gap, body - ub)
             if lb is not None and ub is not None and lb == ub:
                 gap = abs(body - lb)
-            worst = max(worst, gap)
-    return worst
+            if gap > worst:
+                name, worst = cell.name, gap
+    return name, worst
 
 
 class PyomoPeriodModel:
@@ -183,7 +190,7 @@ class PyomoPeriodModel:
         return exogenous(self.pyomo)
 
     def _cell(self, name: str, index: tuple, period: str) -> Any:
-        return cast("Any", self.pyomo.component(name))[(*index, period)]
+        return self.pyomo.component(name)[(*index, period)]
 
     def cells(self, period: str) -> Iterator[tuple[str, tuple]]:
         for v in self.pyomo.component_objects(pyo.Var, active=True):
@@ -216,7 +223,7 @@ class PyomoPeriodModel:
     def activate_rows(self, period: str) -> None:
         for con in self.pyomo.component_objects(pyo.Constraint):
             for k in con:
-                row = cast("Any", con[k])
+                row = con[k]
                 if period_of(k) == period:
                     row.activate()
                 else:

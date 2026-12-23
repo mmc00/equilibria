@@ -138,6 +138,13 @@ def test_measure_passes_and_lists_solves_when_all_converge(
     steps = out["decomp_path"]["step_records"]
     assert steps and all({"null_pivots", "code"} <= set(s) for s in steps)
     assert "overall PASS" in printed
+    # the exercise by phase: the run's, the recipe steps', the path's, and the rest
+    ph = out["phases"]
+    assert any(k.startswith("check.step.") for k in ph)
+    assert "settle" in ph and "path.untimed" in ph and "untimed" in ph
+    assert sum(ph.values()) == pytest.approx(out["seconds"]["exercise"], abs=1e-6)
+    assert list(ph.values()) == sorted(ph.values(), reverse=True)
+    assert f"phase {next(iter(ph))} " in printed
 
 
 def test_run_altertax_reports_a_failed_solve(cache, monkeypatch, tmp_path, capsys):

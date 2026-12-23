@@ -14,7 +14,7 @@ GTAP-only cross-period rows.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Iterator, Sequence
 from typing import Any
 
 from equilibria.core.recipe import Recipe
@@ -77,6 +77,7 @@ class GTAP:
             raise ValueError(
                 f"GTAP builds the periods base, check, shock; got {tuple(periods)}"
             )
+        self._refuse_unscoped_closure()
         if overwrite:
             raise NotImplementedError(
                 "pass GTAP @overwrite hooks through their registry (@overwrite) "
@@ -120,6 +121,7 @@ class GTAP:
 
         from equilibria.family import run_setup as fd
         from equilibria.family.gtap_periods import GTAPFamilyPeriodModel
+        from equilibria.family.phases import phase
         from equilibria.solver.gc_tuning import (
             _gc_family_scope,
             _gc_freeze_from_env,
@@ -141,20 +143,23 @@ class GTAP:
         rr = self.residual_region or list(self.params.sets.r)[-1]
         # as the old family driver: the load and the settle under one GC setup; the
         # loaded records frozen as soon as they are in
+        # the phases keep what their inner phases leave untimed (``family.phases``)
         with _gc_family_scope():
-            run, mp = fd.prepare_run(
-                self.params,
-                self.closure,
-                rr,
-                cache_root=self.cache_root,
-                jax_cache=self.jax_cache,
-                freeze=_gc_freeze_from_env(),
-                ref_gdx=self.ref_gdx,
-                newton_tol=self.newton_tol,
-            )
-            _gc_freeze_now(_gc_freeze_from_env())
+            with phase("prepare_run"):
+                run, mp = fd.prepare_run(
+                    self.params,
+                    self.closure,
+                    rr,
+                    cache_root=self.cache_root,
+                    jax_cache=self.jax_cache,
+                    freeze=_gc_freeze_from_env(),
+                    ref_gdx=self.ref_gdx,
+                    newton_tol=self.newton_tol,
+                )
+                _gc_freeze_now(_gc_freeze_from_env())
             if self.base_calibrated:
-                settled = self._settle_family(run, mp)
+                with phase("settle"):
+                    settled = self._settle_family(run, mp)
                 mp = dataclasses.replace(mp, settled_seed=settled, base_calibrated=True)
         self._family_run = run
         return GTAPFamilyPeriodModel(run, mp)
@@ -189,7 +194,7 @@ class GTAP:
         return settled
 
     @contextlib.contextmanager
-    def run_scope(self) -> Iterator[None]:
+    def run_scope(self) -> Generator[None]:
         """The GC setup of the whole run, as the old Pyomo multiperiod driver held it: the
         built model frozen once over base, check and shock. A solve inside it
         leaves it alone (``_gc_family_scope`` is reentrant); freezing per solve
@@ -208,6 +213,36 @@ class GTAP:
         finally:
             if family and self._family_run is not None:
                 self._family_run.mumps.clear()
+
+    @contextlib.contextmanager
+    def closure_scope(self) -> Generator[None]:
+        """The ``@overwrite`` hooks of a named closure, registered for one run
+        (``Exercise.run`` holds it over build and run): ``ClosureConfig.unemp``'s two
+        (``templates/gtap/unemployment.py``). Nothing for any other closure."""
+        wage = getattr(self.closure, "fixed_real_wage", None)
+        if not wage:
+            yield
+            return
+        from equilibria.blocks.gtap.overwrite import overwrite
+        from equilibria.templates.gtap.unemployment import unemployment_hooks
+
+        # keyed: the hooks are made from fixed_real_wage, which the cache keys cover
+        with overwrite.scoped(unemployment_hooks(wage, self.params), keyed=True):
+            yield
+
+    def _refuse_unscoped_closure(self) -> None:
+        """A named closure's hooks live in ``closure_scope``: a build outside it would
+        build the standard closure under that name, so it is an error."""
+        if not getattr(self.closure, "fixed_real_wage", None):
+            return
+        from equilibria.blocks.gtap import ShockBlock
+        from equilibria.blocks.gtap.overwrite import overwrite
+
+        if "unemp_free_endowment" not in overwrite.registered(ShockBlock):
+            raise RuntimeError(
+                f"the {self.closure.name} closure needs its hooks: build it through "
+                "Exercise.run, or inside `with template.closure_scope():`"
+            )
 
     def default_recipe(self) -> Recipe:
         from equilibria.templates.gtap.recipe import gtap_static

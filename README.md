@@ -41,7 +41,9 @@ checked against them cell by cell.
 | 🌐 **Native data I/O** | A pure-Python reader and writer for GEMPACK HAR files, a GDX reader, and SAM tools (audit, balancing, MIP → SAM). |
 
 Templates today: **GTAP Standard 7** (multi-period, both `ifSUB` modes),
-**PEP-1-1 v2.1** (`pep_pyomo`) and a didactic **simple open economy**.
+**GTAP 6.2**, **GTAPCOUR** (GTAP 6.1 with Cournot oligopoly), **MANAGE-WB**
+(the World Bank's model, Ghana), **PEP-1-1 v2.1** (`pep_pyomo`) and a didactic
+**simple open economy**.
 
 ---
 
@@ -51,7 +53,7 @@ Templates today: **GTAP Standard 7** (multi-period, both `ifSUB` modes),
 pip install "equilibria[path]"
 ```
 
-The release on PyPI is `0.6.2`, an alpha: the API can still change before 1.0.
+The release on PyPI is `0.9.1`, an alpha: the API can still change before 1.0.
 
 The `path` extra installs [`path-capi-python`](https://pypi.org/project/path-capi-python/),
 which MCP solves use. The PATH solver itself is not on PyPI; get it from its authors:
@@ -81,8 +83,11 @@ equilibria doctor
 It lists PATH, its license and the solver packages, each with how to get it,
 and exits with 1 when something an MCP solve needs is missing.
 
-Other extras: `excel`, `viz` (matplotlib, plotly), `poi` (PyOptInterface),
-`modelcache` (cloudpickle), `docs`, `all`.
+Other extras: `family` (JAX, for `backend="family"`: the same models as JAX arrays,
+with no Pyomo model), `excel`, `viz` (matplotlib, plotly), `poi` (PyOptInterface),
+`modelcache` (cloudpickle), `docs`, `all`. The `family` backend needs MUMPS for
+large datasets, which comes from conda-forge, not pip (`conda install -c
+conda-forge pymumps`; see the installation guide, Windows included).
 
 To work on equilibria itself, install from source:
 
@@ -229,9 +234,21 @@ archived releases are on Zenodo:
 
 ---
 
+## Getting help and reporting problems
+
+Questions, bugs and wrong numbers go to
+[GitHub Issues](https://github.com/mmc00/equilibria/issues). For a bug, include the
+equilibria version (`python -c "import equilibria; print(equilibria.__version__)"`),
+the output of `equilibria doctor`, and the smallest code that reproduces it. For a
+number that differs from GAMS or GEMPACK, say which model, dataset, closure and
+shock, and which cell.
+
+---
+
 ## Contributing
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### Dev quickstart
 
@@ -258,9 +275,6 @@ large models need.
 
 The software is free; the data are not always: GTAP models need a GTAP Data Base
 license from the [Center for Global Trade Analysis](https://www.gtap.agecon.purdue.edu/).
-
-If your team needs a CGE model built, adapted or validated, consulting is also
-available: write through the [Sponsors profile](https://github.com/sponsors/mmc00).
 
 ---
 

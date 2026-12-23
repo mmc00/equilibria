@@ -226,6 +226,10 @@ jobs:
             2>&1 | tee diag/log_gtap7_10x7.txt
 
       - name: Phase times (${{ inputs.dataset }})
+        env:
+          # An approved exception to the 3-minute Pyomo cap (ADR-0014): this
+          # manual diagnostic times the Pyomo phases of a large dataset (7-35 min).
+          EQUILIBRIA_ALLOW_LARGE_PYOMO: "1"
         run: |
           set -euo pipefail
           mkdir -p diag

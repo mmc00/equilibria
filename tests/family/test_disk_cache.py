@@ -93,8 +93,23 @@ def test_no_key_under_overwrite_hooks(monkeypatch):
     from equilibria.blocks.gtap.overwrite import overwrite
     from equilibria.family.disk_cache import cache_key
 
-    monkeypatch.setattr(type(overwrite), "active", lambda self: True)
+    monkeypatch.setattr(type(overwrite), "unkeyed_active", lambda self: True)
     assert cache_key(load_params(DATASET), comp_stat_closure(), "ROW") is None
+
+
+def test_the_unemployment_closure_hooks_keep_a_key():
+    """MAR-362: ``ClosureConfig.unemp`` registers its hooks keyed (they come from the
+    closure, which is in the key): CEPAL's scenarios reuse the compiled programs."""
+    from equilibria.blocks.gtap.overwrite import overwrite
+    from equilibria.family.disk_cache import cache_key
+    from equilibria.templates.gtap.unemployment import unemployment_hooks
+
+    p = load_params(DATASET)
+    base = comp_stat_closure()
+    unemp = base.model_copy(update={"fixed_real_wage": {"UnSkLab": ("USA",)}})
+    with overwrite.scoped(unemployment_hooks(unemp.fixed_real_wage, p), keyed=True):
+        key = cache_key(p, unemp, "ROW")
+    assert key is not None and key != cache_key(p, base, "ROW")
 
 
 def test_interleaved_saves_leave_a_whole_file(tmp_path, monkeypatch):

@@ -1,14 +1,27 @@
 kind: data
 model: gtap7
 dataset: gtap7_20x41
-source: GTAP aggregation committed in 4ad8e06 (2026-06-10); upstream database and
-  aggregation tool not recorded
-license: not stated by the source; to confirm
+source: 'GTAP 10A (DREL v10A_2014_Jan2020), reference year 2014, aggregated to 41
+  regions x 20 commodities with data/gtap10/gtap10_20x41.agg by GTAPAgg2 (runagg.bat
+  2014 AUTO, data/gtap10/tools/runagg_vm_job.py --size 20x41), then: uv run python
+  data/gtap10/tools/build_bases.py <runagg output> --gtap6 data/gtap6/gtap6_20x41
+  --gtap7 data/gtap7/gtap7_20x41'
+license: 'GTAP 10A, an archive release of the GTAP Data Base (archive releases are
+  free to download); aggregated by equilibria with GTAPAgg2 (data/gtap10). Cite: Aguiar,
+  A., Chepeliev, M., Corong, E., McDougall, R. and van der Mensbrugghe, D. (2019),
+  The GTAP Data Base: Version 10, Journal of Global Economic Analysis 4(1), 1-27.'
+external:
+  basedata_raw.har:
+    path: /Users/marmol/datos/gtap10_aggs/out/20x41/GTAPv7/basedata.har
+    sha256: c6701a0a5ae2f51a9bb404a9602f1ada559e96a70ff2a06aea2340e1c60876f3
+  default_raw.prm:
+    path: /Users/marmol/datos/gtap10_aggs/out/20x41/GTAPv7/default.prm
+    sha256: d3b32ca68e30577a7ec75fc2b95a047756eb43849859bab4f04b11066145ff3a
 outputs:
-  basedata.har: b3fde39c79155ba7c2c89cc2a277298e9c36b68257e3fda544d7dc881e512f1d
-  baserate.har: 6f172e398edf06b94d1a6e289ee54fb77a848c77c241324e8a546b867620d082
-  default.prm: 751a81f7ec77c6a230606734151d45d55c42f8e2e669810f915e2a927833159b
-  sets.har: 488823c4aace83c5407d53163c94a9639edc19c02179a18ad9000c9ce498dea8
-  v7_consolidated.gdx: 95056566164f938dc61a0eaf9b0450cec0f80d9854ae712acb083af4d0ef0c0c
+  basedata.har: 6cb3604dc17122c93fa4a03191b2f1cd2314de81a51c0b22d302d6a193a176f4
+  baserate.har: 11d4e7bf9d1f83a352e179b018d96a06512bc754418ea255e788bfc6f96a6742
+  default.prm: 61c276fe99d20a0c1178e7dcf940c54f46dd99d4d8f14d12f9f35b56ebbf306f
+  sets.har: b8230fdee912810038a61c05cf5bf11edd1261edf2a8c334ca40eab90663db5a
+  v7_consolidated.gdx: 3ee390230e1ed99d195fa123e3acd4fc5fa7a3d6037cb5c8badbef141b8569a7
 status: verified
 notes: ''

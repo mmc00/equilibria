@@ -1,0 +1,13 @@
+kind: model
+model: horridge_shocks
+source: 'Tools of this repo (MAR-274) that record Horridge''s SIMPLE with four shocks,
+  two closures and three datasets: make_cmf.py writes the 24 .cmf files from Horridge''s
+  fixcap.cmf and mobcap.cmf, shocks_job.py solves one job with GEMSIM, regenerate.py
+  lists the 24 jobs and records each under write_source. Kept apart from data/gtap7/gempack/tools,
+  which every GEMPACK record hashes.'
+outputs:
+  tools/make_cmf.py: ba9eee9ec0dff12564b586370dada56eba84602b556cfcfa74904fce87b24d4c
+  tools/regenerate.py: bcc9cf2c1fc5a759f71ec23293b429785993f4369d72303cca55373f0ecaeb77
+  tools/shocks_job.py: bf77cf8b07b760c712b35f95ea44542352dc6c9c841870c71a59746e41f2e97f
+status: verified
+notes: ''

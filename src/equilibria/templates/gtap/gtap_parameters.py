@@ -778,14 +778,16 @@ class GTAPCalibratedShares:
             # fctts = -fbep/evfb (both already inScale-scaled by the loader).
             # fbep (HAR FBEP, "Gross factor-based subsidy payments") is genuinely
             # large and nonzero for subsidized factors — Land/Capital/labor of
-            # agricultural sectors (~177 cells in 15x10: EU/US farm & land
-            # subsidies). Previously hardcoded to 0 here (mirroring getData.gms's
+            # agricultural sectors (162 cells in gtap7_15x10 on GTAP 10A, ~177 on
+            # the GTAP 11 data: EU/US farm & land subsidies). Previously
+            # hardcoded to 0 here (mirroring getData.gms's
             # own `fbep=0` default, which carries a GAMS source comment "FIX THIS
             # — inconsistency in FBEP/FTRV handling"); that zeroed fctts and
             # understated pfa→va→xp→gx for ag factors, producing the
             # eq_po/eq_nd/eq_va/eq_xfeq residuals (~0.1-0.24 at the GAMS seed)
-            # that made PATH/IPOPT diverge on gtap7_15x10. Verified: -fbep/evfb
-            # reproduces GAMS's fctts (EU_28,Land,OtherCrops=0.510902) exactly.
+            # that made PATH/IPOPT diverge on gtap7_15x10 (GTAP 11). Verified on
+            # the GTAP 11 15x10: -fbep/evfb reproduced GAMS's fctts
+            # (EU_28,Land,OtherCrops=0.510902) exactly.
             # Con gtap7_gempack, fctts = +fbep/evfb (la cuna de los datos).
             # One definition (blocks/gtap/factor_wedge.pfa_bench): the exact CD
             # price dual of the VA nest takes its constant from the same price.
@@ -817,8 +819,9 @@ class GTAPCalibratedShares:
                 # (pf*xf=evfb, pfa=pf*(1+fctts+fcttx)). MUST include fctts (factor
                 # subsidy = -fbep/evfb) — it is large for ag Land/Capital/labor
                 # and dropping it understated va→xp→gx (gx≈1 instead of 0.724 for
-                # EU_28,OtherCrops), the root of gtap7_15x10's ag-sector
-                # eq_po/eq_nd/eq_va residuals. Same fbep/evfb term as _pfa_bench.
+                # EU_28,OtherCrops on the GTAP 11 15x10), the root of gtap7_15x10's
+                # ag-sector eq_po/eq_nd/eq_va residuals there. Same fbep/evfb term
+                # as _pfa_bench.
                 va_val = 0.0
                 for f in sets.f:
                     evfb_val = float(

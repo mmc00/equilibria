@@ -16,47 +16,47 @@ generated_from:
   data:
     path: gtap7/gtap7_10x7
     sha256:
-      basedata.har: 628bc67fdbcfdbbc7c6ecf0f1f51549f593ab72bc6f8f611266a894172248945
-      sets.har: edc8c0f477aa7db3d1ad99b54674d06d927fadb7000b4bd2aab9fda567611ecc
-      default.prm: f9e2934f534ad994f45b0e06c2d5226290a76b93f23a314610ffcef42911e72a
-      baserate.har: b186cd0eccf588b8deaacd98135682e69a6c467d722a0325e97f50cc8c3f8305
+      basedata.har: b8ed46b07376aff46da2ae66c6348318fe136456d0aa90beaee9cccaa026d101
+      sets.har: 6367e300f074b853d3860b3a91bf545bd91aa23ef0820561861a218dcf2511c5
+      default.prm: 4e2ffc337bb1270f64d04bef2e84d6acd9b7d1ae48c90101627bb5ad5b935001
+      baserate.har: 87900d4769626f3187f9bdd9478de2dce86a3f47c9603edc58d0afde262ac97a
 solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_10x7
-equilibria_commit: 8bbd2c50
+equilibria_commit: e6c0091c
 exit:
   code: 0
 outputs:
-  001_a2_base.pkl.gz: 21683ffaa80ed57d0130a29b143fdbcb6a62998b7e104b7f76844033e42e6e7d
-  001_a_base.pkl.gz: 8755ab4987042741fc383cf228dc51a50035e0e5f756ed20c3d2a5b0e3a79cd3
-  002_a2_check.pkl.gz: a2e8537d7226a72aa057432981afb7fbfffa014ef12ac2343b429f9705239159
-  002_a_check.pkl.gz: 36fd41932e4fadb784b0aa372a291c48fb6d426ef6ee89b2779c799205cc463a
-  002_b_check.pkl.gz: a5335571914373b0c8bef7ad8c2ea32af5f49a62609a7d1b9c4f87548f30881a
-  002_p_check.pkl.gz: c96ef53aba7f4b0ddff71bd2194c3ff6fd94382a5fdf6f696b8d39cfa154b3e1
-  002_s_check.json: 251f2327b62e25af40ae5f566b283f50fd23568cdbc8c531e161077c80c28230
-  003_a2_base.pkl.gz: cbc79e14aa351d133bb4454e974cde0a047689316b096195f03d41dfd758d6e1
-  003_a_base.pkl.gz: a8e58e64de93ac643b590f375e51b82c8e05a0e4783fb3b5c4ff8375130a1b36
-  004_a2_check.pkl.gz: 1b6e42246d4f35a6bf4ded3353589b0ff63e52743f756c84e4673ed05154c7e9
-  004_a_check.pkl.gz: 7f021108bcb40655a148416b75a6b8372734abf4e6079ee4ec18ea258e327897
-  004_b_check.pkl.gz: f3595d3c6d2dfff15ad1d54c6254e182a21f357a73cfb342c7c4d592f3a30ccd
-  004_p_check.pkl.gz: d406c544ef0442af39cffd178525b6e533d371ae95a7d82a9e2e38de6d36297b
-  004_s_check.json: 8574fae386cc479c4a736cf35d8e92396691f0d1979b8ff756fc57a2a497b58d
-  005_a2_shock.pkl.gz: 577bb0837aff518c2fe229d2b7b0b3b0bc87f4b739e61b1a3fe6ab5c97493b50
-  005_a_shock.pkl.gz: 68ad03f52bf27a8d0bdf2027f1389cf95745e0bd8636e348fcf8c646b5f9065f
-  005_b_shock.pkl.gz: cd95eafb14fae05f783e46d767cea01eab17b6628350afd7acbbc8965ff9704c
-  005_p_shock.pkl.gz: 116da06315df5c0d5a55cd9c221650d5f3f3345fee9410d57f63c06f3465ea84
-  005_s_shock.json: 16eed431aba0a379cb3ea3790702397e871f752b4e01ac40fae74574df534ec2
-  final.pkl.gz: 805e964ab01baef0b029c9ce578f10e42b674f29f0b272a93f262af792b9fe3b
-  model_print.json: ad3b4b1aa2cce7da69f2a1d21043a7b281f1cbbb73e15625a1fd64848f54c513
-  settled.pkl.gz: 2cb64150edde2e7b002f285bc8d98e3bd471380c51142e7367469a1acff61487
+  001_a2_base.pkl.gz: 437ac8467a4132b8c8419cf1d0158d14abc9a32e3045e1b6dee0620744609717
+  001_a_base.pkl.gz: 8826876a609ee704816a32381dac13d2de6db4950674a205fc01e3d21193062c
+  002_a2_check.pkl.gz: 110f7baddf1a190f51799ee29092dd0446841c9ac3b2eedbfc0fd7288e7fe78f
+  002_a_check.pkl.gz: fc95d05b2f1010a938bff6b710bd9babae01588a7fc21b8f0ccf738b5a18d16d
+  002_b_check.pkl.gz: ea95d6fcc74fb5502677f4942a20bfb3372f73e93fffdda3d408683796dcd5d2
+  002_p_check.pkl.gz: f38bf2a13c9b766c03c1a8c2e50d79dcc2c36da25a5fba0e4c2dba319c8271b3
+  002_s_check.json: 5639a66526fb9dd3c822c761e23128843c0e634704ed5596e6402d6a389915c4
+  003_a2_base.pkl.gz: a96a028adff3990478ca56698df42a82824205cad132618a3a5e31daa8f09501
+  003_a_base.pkl.gz: f80486aaab4824e38372529b4340fda98857c10dd1f6de13b545ad82b4f1d8c7
+  004_a2_check.pkl.gz: 27cd5332c7308f5ce3fd6a7afbc4673bb9fcc3097963bbaa773f18825ba7b704
+  004_a_check.pkl.gz: 5befde6e10a33a07d17698693c682b075c0f209e30d0b82168724da9aa21b82e
+  004_b_check.pkl.gz: 2211e2e10f6e526067b1c4e430bbab1acbf6d54eeb8e7b7460a83374278e628d
+  004_p_check.pkl.gz: e2ecf3eb789250ac7e8a6bff3c1704b8bff8d31f34aa2adfcbd26d630c99f586
+  004_s_check.json: 471d9d0f768fd19ba64af929e5fbaf09298ebc25948412a95e33203ee0b724d1
+  005_a2_shock.pkl.gz: 42e55acde1d8e0934a94b89bbc4c3a054162783ee42a06a796fc8f2ad14b9445
+  005_a_shock.pkl.gz: 8882e59210280d6ce79383a481d6b0d251372017f0d77d30f5278bceca5f0e5b
+  005_b_shock.pkl.gz: c6f20325324ba8c8346001a149584ecb1d7cbee25f96cd4818f5a8fcd2a6e073
+  005_p_shock.pkl.gz: 392afd25b8f102683daf2c86eb97faad7c8be1d82a58f4d67d6a9c0d5a1cd47e
+  005_s_shock.json: 900b9f2f5999b7ec81a71ad13fb9dce533ac986b91fc46819747f921c98d01ab
+  final.pkl.gz: dc8b6c6690870a7ffbda97e7b5b24b1e329036b2551db38884992514506c9123
+  model_print.json: 207bdd3dc801766277806d3d31816a17fc57dd170da7e43b4aafec9beeb31dbc
+  settled.pkl.gz: 95e9d9ce6313e7e33473d5adc75ee6e96d9137c1a2c951db37dd3bc1dd753067
 run:
-  date: '2026-11-16T22:58:17-06:00'
-  duration_s: 11.164
+  date: '2026-12-22T17:27:50-06:00'
+  duration_s: 12.422
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
     cores: 11
     ram_gb: 18.0
 status: verified
-notes: 'FROZEN (MAR-218): its generator, scripts/family/regen_photos.py, ran inside the old Pyomo multiperiod driver and was deleted by PR 4 of gtap-on-core; it can be read with git show 2c0d882a:scripts/family/regen_photos.py. pyomo_code re-stamped by PR 4 of gtap-on-core (61ef31a1 -> 425a15e8): the Pyomo-only change was comments (identical AST in gtap_model_multiperiod.py and gtap_model_equations.py) and the removal of two no-op capture hooks in path_capi.py; the photo itself is unchanged. Re-stamped again 425a15e8 -> d78bbe8c: comments only (identical AST in path_capi.py, gtap_model_multiperiod.py, period_debug.py). Re-stamped again d78bbe8c -> 2bdcaebc (MAR-163): seed_all_periods in gtap_model_multiperiod.py now raises on a missing or unreadable seed GDX; with a readable GDX it seeds the same values, so the photo itself is unchanged. Re-stamped again 2bdcaebc -> c597961a (MAR-219): seed_all_periods in gtap_model_multiperiod.py now also returns the {period: (exported, placed)} cell counts; it seeds the same values, so the photo itself is unchanged.'
+notes: ''

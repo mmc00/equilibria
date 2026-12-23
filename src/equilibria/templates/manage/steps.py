@@ -33,7 +33,7 @@ def _param(data: Any, name: str) -> dict[tuple[str, ...], float]:
     return {tuple(e.lower() for e in k): v for k, v in cells.items()}
 
 
-def _members(data: Any, name: str) -> frozenset[str]:
+def members(data: Any, name: str) -> frozenset[str]:
     cells = next((v for k, v in data.sets.items() if k.lower() == name.lower()), None)
     if cells is None:
         raise KeyError(f"set {name!r} is not in the GDX")
@@ -51,7 +51,7 @@ def _years(ctx: StepContext) -> tuple[str, str]:
     return ctx.period.name, ctx.prior.name
 
 
-def _move_fixed(m: Any, name: str, period: str, levels: Mapping[tuple, float]) -> None:
+def move_fixed(m: Any, name: str, period: str, levels: Mapping[tuple, float]) -> None:
     m.set_bounds(name, period, {k: (v, v) for k, v in levels.items()})
     m.fix_cells(name, period, dict(levels))
 
@@ -77,7 +77,7 @@ def advance_year(ctx: StepContext) -> None:
     m, t, prior = ctx.model, ctx.period.name, ctx.prior.name
     data = ctx.template.data()
     gdp, pop = _param(data, "p_GDP"), _param(data, "p_popT")
-    labour = _members(data, "l")
+    labour = members(data, "l")
     by_pop = _param(data, "ifRowTransfersPop")[()] != 0
     tl, pl = t.lower(), prior.lower()
     growth = {
@@ -105,10 +105,10 @@ def advance_year(ctx: StepContext) -> None:
             continue
         if name.endswith("_lag"):
             source = m.values(name.removesuffix("_lag"), prior)
-            _move_fixed(m, name, t, {k: source[k] for k in held})
+            move_fixed(m, name, t, {k: source[k] for k in held})
             continue
         last = m.values(name, prior)
-        _move_fixed(m, name, t, {k: level(name, k, last[k]) for k in held})
+        move_fixed(m, name, t, {k: level(name, k, last[k]) for k in held})
 
 
 # ── start_from_last_year: resLastYear.inc ───────────────────────────────────
@@ -134,6 +134,11 @@ FLAT = frozenset(
         "tVatD1", "tVatD2", "tVatM0", "tVatM1", "tVatM2", "tPIT", "tPIT0", "tPITD0",
         "tPITD1", "tPITM0", "tPITM1", "tCIT", "tCIT0", "tCITD0", "tCITD1", "tCITM0",
         "tCITM1", "tDr", "tmAll", "tPafD0", "tPafD2", "tPafM0", "tPafM2",  # :298-398
+        "SectShr", "nrgInt", "emiInt", "chiEmi", "chiEmiFac",  # :114-233, 435
+        "lCovArea", "elyInt", "pgdpfc", "rshrGDP", "GdpCompShr",  # :239-276
+        # :240 copies dCarbon, and :470 sets it to carbCnt times the change of
+        # lCovArea since t0, which :239 copied flat: 0, its 2014 level (none)
+        "dCarbon",
     }
 )  # fmt: skip
 VOLUME = frozenset(
@@ -144,6 +149,8 @@ VOLUME = frozenset(
         "debtNew", "debtNewT",  # :129-136
         "xak", "unemp", "xa", "xat", "xd", "xe", "xm", "kaps",  # :149-197
         "totExp", "rTotExp", "totimp", "rtotimp", "rgdpmp",  # :254-263
+        "emiComm", "emiFact", "emiXP", "emiSecA", "emiTot", "emiGHG", "emiInv",  # :218-226
+        "gdpfc", "rgdpfc", "SectTot",  # :269-270, 434
     }
 )  # fmt: skip
 VALUE = frozenset(
@@ -173,6 +180,11 @@ EXPORTED_ONLY = {"tPaf": "flat", "tPaf0": "flat", "tPafD1": "flat",
                  "tPafM1": "flat", "chiP": "flat", "ygPaf": "value"}  # fmt: skip
 # tPaf, tPaf0 and the goods-first families are indexed (i, ...); chiP (a, i)
 GOOD_AT = {"chiP": 1}
+# resLastYear.inc:275 copies nshrGDP over f (gov, inv, ginv) only: the
+# household's share starts at 0 (design, the upstream quirks; ADR-0008)
+OVER_F = frozenset({"nshrGDP"})
+# not in resLastYear.inc: the level before it, GAMS's default 0 (no record)
+NOT_IN_FILE = frozenset({"dummy"})
 # The sets resLastYear.inc writes a family over (its first index, :60-189): a
 # cell outside them keeps the level it had before the file ran. Inside the
 # rows' domains this changes nothing; it matters for the cells GAMS leaves free
@@ -216,8 +228,9 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     data = ctx.template.data()
     gdp, pop = _param(data, "p_GDP"), _param(data, "p_popT")
     pop_age = _param(data, "p_popAge0")
-    exported = _members(data, "iExp")
-    over = {name: _members(data, sets) for name, sets in OVER.items()}
+    exported = members(data, "iExp")
+    demanders = members(data, "f")
+    over = {name: members(data, sets) for name, sets in OVER.items()}
     # the level a cell has before resLastYear.inc runs: inical.inc sets the
     # base year only, so 0, but for the supply price of an energy good (mtoe
     # in its SAM row): iniEmis.inc:640 sets ps over ttCal (both years) to the
@@ -266,8 +279,14 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
         if name in EXPORTED_ONLY:
             f, at = factor[EXPORTED_ONLY[name]], GOOD_AT.get(name, 0)
             return lambda k, x: x * f if k[at] in exported else 0.0
-        if name in ("uh", "mmuh"):  # :160-161, per capita: GDP over population
+        if name in ("uh", "mmuh", "rgdppc"):  # :160-161, 265, per capita
             return lambda _k, x: x * gdp_growth / pop_growth
+        if name == "ggdppc":  # :266, rgdppc.l(t)/rgdppc.l(t-1) - 1 after :265
+            return lambda _k, _x: gdp_growth / pop_growth - 1
+        if name in OVER_F:
+            return lambda k, x: x if k[0] in demanders else 0.0
+        if name in NOT_IN_FILE:
+            return lambda _k, _x: 0.0
         if name == "hpop":  # :212
             return lambda _k, x: x * pop_growth
         if name == "pop":  # iterloop.inc:165, before resLastYear: UN population
@@ -312,4 +331,4 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
 
         m.set_values(name, t, {k: start(k) for k in free})
         if pinned:
-            _move_fixed(m, name, t, {k: start(k) for k in pinned})
+            move_fixed(m, name, t, {k: start(k) for k in pinned})

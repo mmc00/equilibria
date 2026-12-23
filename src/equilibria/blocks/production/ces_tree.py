@@ -17,7 +17,10 @@ are MANAGE-WB's (``data/manage/gams/inc/model.inc``):
   with a child: the dual price,
   ``P(parent)·λ(top) = (Σ alpha·λ(child)^e·p(child)^(1-σ))^(1/(1-σ))`` (with
   ``-σ`` for ``1-σ`` under an additive parent), or ``Σ alpha·p(child)/λ(child)``
-  when ``σ = 0``.
+  when ``σ = 0``, or ``Π (p(child)/λ(child))^alpha`` when ``σ = 1`` (the
+  Cobb-Douglas limit of the CES dual, which exists only when the parent's
+  shares sum to 1; checked at build). MANAGE has no ``σ = 1`` parent; SIMPLE
+  (``templates/horridge_simple``) has them in its data.
 - ``e_<prefix><index_price>(parent, owner)`` (``e_pxfacInd``, :1361), for every
   additive parent: ``p(parent) = Σ alpha·p(child)^(1-σ)·λ(child)^(-σ) ·
   P(parent)^σ``.
@@ -194,6 +197,18 @@ class CESTree(LevelBlock):
         sig = {(p, o): float(sigma[ip, io]) for ip, p in enumerate(parents)
                for io, o in enumerate(owners)}  # fmt: skip
         is_add = {p: bool(additive[i]) for i, p in enumerate(parents)}
+        # a Cobb-Douglas parent's dual price is the CES limit only when its
+        # shares (node and leaf) sum to 1
+        for ip, p in enumerate(parents):
+            for io, o in enumerate(owners):
+                if sigma[ip, io] != 1 or additive[ip]:
+                    continue
+                tot = alpha[:, ip, io].sum() + leaf_alpha[:, ip, io].sum()
+                if tot > 0 and abs(tot - 1) > 1e-9:
+                    raise ValueError(
+                        f"CESTree {self.name}: sigma({p},{o}) = 1 needs shares "
+                        f"that sum to 1, they sum to {tot}"
+                    )
         is_top = {p: bool(top[i]) for i, p in enumerate(parents)}
 
         def key(n: str, o: str) -> tuple[str, str]:
@@ -325,6 +340,11 @@ class CESTree(LevelBlock):
             kids = kids_of(m, p, o)
             if sig[(p, o)] == 0:  # Leontief, model.inc:1342-1355, 2326-2330
                 return lhs == sum(share(m, c, p, o) * pc / lc for c, pc, lc in kids)
+            if sig[(p, o)] == 1 and not is_add[p]:  # Cobb-Douglas
+                rhs = 1.0
+                for c, pc, lc in kids:
+                    rhs = rhs * (pc / lc) ** share(m, c, p, o)
+                return lhs == rhs
             power = -s if is_add[p] else 1 - s
             terms = []
             for c, pc, lc in kids:

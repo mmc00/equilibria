@@ -1,0 +1,21 @@
+kind: model
+model: gtapcour_steps
+source: Tools of this repo (MAR-274) that record the five GTAPCOUR FTA jobs (ftenfenr
+  ftenfetr ftnefenr ftnefetr ftneuntr) at Gragg 40-80-120 with RunGTAP 3.75's own
+  IRTSPROF/gtapcour.exe on a Windows VM. make_cmf.py writes cmf/gtapcour_28x3/<experiment>.cmf
+  from gtapcour_shocks's .cmf with only the steps line changed; record_vm.py solves
+  each with gtapcour_rungtap's rungtap_vm_job.py and records it under write_source
+  as tool gempack in data/gtapcour/gtapcour_28x3/gempack_<experiment>_gragg40/. The
+  FTA runs move qxs(sgp,EU,MOR) by +3714 %, where GEMPACK's own 20-40-60 step error
+  (5.4e-3 points) is larger than the levels template's gap. Kept apart from gtapcour_shocks
+  and gtapcour_rungtap so that no existing record goes stale.
+outputs:
+  cmf/gtapcour_28x3/ftenfenr.cmf: a90b1ef61675447ed69f9ac9b5a04e1a5d287b3b5731834fb43f58f9d9e95ceb
+  cmf/gtapcour_28x3/ftenfetr.cmf: 56de11b78769dd2c68d001b0cf50fa78f9f56dbf65904be048ef8a78581d4441
+  cmf/gtapcour_28x3/ftnefenr.cmf: 3f5de6ff39ecabca864a9e8aee0b4ff28f8f639d21606d7efa288450f96a5f54
+  cmf/gtapcour_28x3/ftnefetr.cmf: 5f6f05dc9613e751dd8b1ac2e430f9266db110d12ca8cbc74f4a000c4b9a8712
+  cmf/gtapcour_28x3/ftneuntr.cmf: ab54d3438b1c391bb4d989934d5ac5a427448d9fd21f81e0a877e7ddbb6e2799
+  tools/make_cmf.py: ff722df1c055e8a348f6d62902a81109c3d5de7995095171597d8ec7e49461d5
+  tools/record_vm.py: 12fc0450e7a1064b329a848f765962ecaf46bf31cc3fab61093513e32c8a5004
+status: verified
+notes: ''

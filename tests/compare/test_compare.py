@@ -212,7 +212,8 @@ def test_celda_ausente_de_un_gdx_vale_cero_si_la_variable_tiene_ese_periodo():
     periodo, o si la fuente que no la tiene es un dict, sigue sin pareja."""
     from equilibria.compare import Solution
 
-    a = Solution(O.EX6_A_LEVELS, O.EX6_A_NDIM, "gdx a mano", absent_is_zero=True)
+    levels = cast("dict[str, dict[tuple[str, tuple[str, ...]], float]]", O.EX6_A_LEVELS)
+    a = Solution(levels, O.EX6_A_NDIM, "gdx a mano", absent_is_zero=True)
     r = compare(a, from_dict(O.EX6_B, period_dim=-1), Mapping.from_dict(O.EX6_MAP))
     got = _pairs(r, "w")
     assert set(got) == set(O.EX6_PAIRS)

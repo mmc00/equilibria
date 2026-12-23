@@ -60,7 +60,7 @@ def capture_dir(
         return ref
     raise photos.PhotoError(
         f"{dataset} ifsub={ifsub} {savf}: no committed photo and no saved reference "
-        f"at {ref}; {photos.FROZEN}"
+        f"at {ref}; {photos.REGEN}"
     )
 
 

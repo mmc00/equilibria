@@ -20,7 +20,7 @@ inline forms stay identical across every consumer (no per-block drift).
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextvars import ContextVar
 from typing import Any
 
@@ -32,7 +32,7 @@ _SHARED: ContextVar[dict | None] = ContextVar("_ifsub_shared", default=None)
 
 
 @contextlib.contextmanager
-def sharing() -> Iterator[dict]:
+def sharing() -> Generator[dict]:
     """Abre el registro de instancias compartidas; lo devuelve para la copia."""
     memo: dict = {}
     token = _SHARED.set(memo)

@@ -15,9 +15,10 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.core.run_check import RunCheck
 from equilibria.family.mp_arrays import MPArrays
 from equilibria.family.periods import PERIODS, FamilyPeriodModel, positions
-from equilibria.templates.gtap.period_model import Reference, Staged
+from equilibria.templates.gtap.period_model import FLOOR_RTOL, Reference, Staged
 
 
 class GTAPFamilyPeriodModel(FamilyPeriodModel):
@@ -31,6 +32,7 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         self._staged: Staged | None = None
         self.last_solve: dict[str, Any] | None = None
         self._solved_period: str | None = None
+        self.run_checks: dict[str, RunCheck] = {}
 
     # ── exogeneity ─────────────────────────────────────────────────────────
 
@@ -44,6 +46,30 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         from equilibria.templates.gtap.instruments import is_free_cell
 
         return frozenset(k for k in cells if not is_free_cell((*k, period), libres))
+
+    def freeze_inactive(self, period: str) -> None:
+        """``freeze_by_cells`` on the arrays: a mask per variable instead of a set of
+        cells per (variable, period), so no ``positions`` table is built (on 20x41 the
+        first call built 651 of them, 3.6 s of 4.4 on a Windows VM)."""
+        mp = self.mp
+        for name, v in mp.vars.items():
+            exo = np.zeros(len(v.keys), dtype=bool)
+            if name in mp.exogenous:
+                exo[:] = True
+                libres = mp.endogenous_instrument_cells.get(name)
+                if libres:
+                    from equilibria.templates.gtap.instruments import is_free_cell
+
+                    exo &= ~np.fromiter(
+                        (is_free_cell(k, libres) for k in v.keys),
+                        dtype=bool,
+                        count=len(v.keys),
+                    )
+            for t in self.periods:
+                v.fixed[(v.period == t) & ~exo] = t != period
+        for r in mp.rows.values():
+            for t in self.periods:
+                r.active[r.period == t] = t == period
 
     def exogenous(self) -> frozenset[tuple[str, tuple]]:
         return frozenset(
@@ -86,6 +112,27 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         r = self.last_solve.get("residual")
         return math.inf if r is None else float(r)
 
+    # ── the solved point ───────────────────────────────────────────────────
+
+    def walras_gap(self, period: str) -> float | None:
+        """The level of ``walras``: this route keeps ``eq_walras`` in every solve (it
+        refuses altertax), so the variable is the gap."""
+        return self.value("walras", (), period)
+
+    def worst_row(self, period: str) -> tuple[str, float]:
+        """Newton solves the rows as equalities, so its residual is the worst row's;
+        it keeps no name."""
+        r = self.residual(period)
+        return "", 0.0 if math.isnan(r) else r
+
+    def on_floor(self, period: str) -> tuple[str, ...]:
+        out = []
+        for name, v in self.mp.vars.items():
+            at = (v.period == period) & ~v.fixed & np.isfinite(v.lb) & (v.lb > 0.0)
+            at &= v.value <= v.lb * (1.0 + FLOOR_RTOL)
+            out += [f"{name}[{','.join(v.keys[i])}]" for i in np.flatnonzero(at)]
+        return tuple(out)
+
     def sp_reference(
         self, closure: Any, params: Any, period: str, *, fresh: bool
     ) -> Reference:
@@ -119,11 +166,12 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         """``apply_reference`` on the arrays: ``run.ref`` and the period's cells are
         matched once per variable and period (``run.ref_positions``), then fixed
         and bounded by masks."""
+        table = self._ref_table(period)
         for name, sp in self.run.ref.vars.items():
             v = self.mp.vars.get(name)
-            if v is None:
+            if v is None or name not in table:
                 continue
-            src, dst = self._ref_positions(name, sp, v, period)
+            src, dst = table[name]
             new = sp.fixed[src] & ~v.fixed[dst]
             v.value[dst[new]] = sp.value[src[new]]
             v.fixed[dst[new]] = True
@@ -131,18 +179,38 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
             v.lb[dst[lo]] = sp.lb[src[lo]]
             v.ub[dst[hi]] = sp.ub[src[hi]]
 
-    def _ref_positions(
-        self, name: str, sp: Any, v: Any, period: str
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Reference cells this period has (``src``) and their positions (``dst``)."""
+    def _ref_table(self, period: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        """``{variable: (src, dst)}``: the reference cells this period has (``src``)
+        and their positions (``dst``). Built once per run (``run.ref_positions``);
+        with the run's ``CellIndex`` bound to the records' folder, kept there too
+        (``table-ref-<period>.pkl``): the records' key covers the reference and the
+        arrays' keys, so a warm run reads it."""
         cache = self.run.ref_positions
-        if (name, period) not in cache:
+        if period not in cache:
+            index = self.run.cell_index
+            if index is None:
+                cache[period] = self._build_ref_table(period)
+            else:
+                cache[period] = index.table(
+                    self.run.backend,
+                    ("ref_positions", period),
+                    lambda: self._build_ref_table(period),
+                    disk=f"ref-{period}",
+                )
+        return cache[period]
+
+    def _build_ref_table(self, period: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        out = {}
+        for name, sp in self.run.ref.vars.items():
+            v = self.mp.vars.get(name)
+            if v is None:
+                continue
             table = positions(v, period)
             n = len(sp.keys)
             at = np.fromiter(map(table.get, sp.keys, repeat(-1, n)), np.intp, count=n)
             src = np.flatnonzero(at >= 0)
-            cache[name, period] = (src, at[src])
-        return cache[name, period]
+            out[name] = (src, at[src])
+        return out
 
     # ── GTAP operations that are not cell edits ────────────────────────────
 

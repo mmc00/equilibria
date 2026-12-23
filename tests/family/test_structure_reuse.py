@@ -97,8 +97,12 @@ def _fscale_by_names(ss) -> np.ndarray:
 
     pos = {r: k for k, r in enumerate(ss._row_names)}
     out = np.ones(len(ss.x0))
-    for records, values, free, _k, row_name, single in ss._fscale_ctx:
-        recs = {f: r for f, r in records.items() if not (single and is_cross_period(f))}
+    for owner, values, free, _k, row_name, single in ss._fscale_ctx:
+        recs = {
+            f: r
+            for f, r in owner.records.items()
+            if not (single and is_cross_period(f))
+        }
         names = record_fscale(
             recs, values, free, keep=lambda n, rn=row_name: rn(n) in pos
         )

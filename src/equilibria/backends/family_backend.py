@@ -12,7 +12,7 @@ variable layout (free columns, fixed values) afterwards.
 from __future__ import annotations
 
 import sys
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -28,7 +28,7 @@ _INTRINSICS = ("sqrt", "log", "exp")
 
 
 @contextmanager
-def _recording_intrinsics() -> Iterator[None]:
+def _recording_intrinsics() -> Generator[None]:
     """Swap pyomo's sqrt/log/exp for recording versions, in pyomo.environ (for imports
     inside functions) and in every loaded equilibria module that imported them."""
     import pyomo.environ as pe
@@ -85,6 +85,9 @@ class FamilyBackend:
                         cells.append((tuple(idx), res))
                 if cells:
                     self.records[name] = cells
+        for n, recs in self.records.items():  # saved with the records (see save)
+            self._term_table(n, recs)
+        self.row_leaves()
 
     _SAVED = ("records", "var_domains", "param_domains", "sets")
 
@@ -101,7 +104,18 @@ class FamilyBackend:
         fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
         try:
             with os.fdopen(fd, "wb") as fh:
-                pickle.dump({k: getattr(self, k) for k in self._SAVED}, fh, protocol=5)
+                data = {k: getattr(self, k) for k in self._SAVED}
+                # the term tables too: a warm run then skips their DFS over every term
+                data["_term_tables"] = {
+                    n: hit
+                    for n, hit in self.__dict__.get("_term_tables", {}).items()
+                    if self.records.get(n) is hit[0]
+                }
+                # and the leaves of every row, when built: a warm run walks no tree
+                leaves = self.__dict__.get("_row_leaves")
+                if leaves is not None and leaves[0] is self.records:
+                    data["_row_leaves"] = leaves[1]
+                pickle.dump(data, fh, protocol=5)
                 fh.flush()
                 os.fsync(fh.fileno())
             os.replace(tmp, path)  # never leave a half-written cache behind
@@ -121,7 +135,21 @@ class FamilyBackend:
         backend = cls()
         for k in cls._SAVED:
             setattr(backend, k, data[k])
+        if "_term_tables" in data:  # same pickle: each table's records are ours
+            backend.__dict__["_term_tables"] = data["_term_tables"]
+        if "_row_leaves" in data:
+            backend.__dict__["_row_leaves"] = (backend.records, data["_row_leaves"])
         return backend
+
+    def row_leaves(self) -> Any:
+        """The :class:`~equilibria.family.fscale.RowLeaves` of the records, built once
+        per records object (and saved with them)."""
+        from equilibria.family.fscale import RowLeaves
+
+        hit = self.__dict__.get("_row_leaves")
+        if hit is None or hit[0] is not self.records:
+            hit = self.__dict__["_row_leaves"] = (self.records, RowLeaves(self.records))
+        return hit[1]
 
     def layout(self, state: Any) -> Any:
         """Variable layout from a ``StateModel``: free cells are columns; fixed cells and
@@ -138,15 +166,19 @@ class FamilyBackend:
         domains = {**self.var_domains, **self.param_domains}
         return VarLayout.from_state(state.sets, domains, values, free)
 
-    def families(self, layout: Any) -> list[CompiledFamily]:
+    def _term_table(self, name: str, recs: Any) -> TermTable:
+        """The ``TermTable`` of family ``name``, built once per records object."""
         tables = self.__dict__.setdefault("_term_tables", {})
-        out = []
-        for n, recs in self.records.items():
-            hit = tables.get(n)
-            if hit is None or hit[0] is not recs:
-                hit = tables[n] = (recs, TermTable(recs))
-            out.append(compile_family(n, recs, layout, hit[1]))
-        return out
+        hit = tables.get(name)
+        if hit is None or hit[0] is not recs:
+            hit = tables[name] = (recs, TermTable(recs))
+        return hit[1]
+
+    def families(self, layout: Any) -> list[CompiledFamily]:
+        return [
+            compile_family(n, recs, layout, self._term_table(n, recs))
+            for n, recs in self.records.items()
+        ]
 
     def system(self, layout: Any) -> FamilySystem:
         return FamilySystem.from_families(self.families(layout), layout)

@@ -49,7 +49,22 @@ data/
       gempack_tm<k>_s8-16-32_dpsaveswap/     tm 1-10 with the retired swap closure
     9x10/ ...
   horridge_simple/            Horridge's SIMPLE (kind: model) and its gemsim_<experiment>/ results
-  gtap6/ ...
+  gtap6/
+    gempack_purdue62/         Purdue GTAP 6.2 gtap.tab, decomp.tab, init.cmf, unchanged (kind: model)
+    gtap6_3x3/ ...            + gemsim_<shock>_<closure>/ results
+  gtap6_rungtap/              tools and .cmf files that record GTAP 6.2 with RunGTAP's CORRSENS gtap.exe on a Windows VM (kind: model)
+  gtapcour/
+    gempack_rungtap375_irtsprof/  RunGTAP 3.75's GTAPCOUR (Cournot, IRTS, entry/exit): gtapcour.tab, .sti, 12 .exp, unchanged (kind: model)
+    gtapcour_28x3/            Morocco-EU 28x3 data (HAR + default.prm) + gemsim_<experiment>/ results
+  gtapcour_shocks/            tools and .cmf files that record GTAPCOUR with GEMSIM, 17 experiments (kind: model)
+  gtapcour_rungtap/           tools that record the same jobs with RunGTAP's gtapcour.exe on a Windows VM (kind: model)
+  gtapcour_steps/             tools that record the five FTA jobs at Gragg 40-80-120 with the same program, into gempack_<experiment>_gragg40/ (kind: model)
+  gtapcour_steps_fine/        the same five jobs at Gragg 80-160-240 and 160-320-480, into gempack_<experiment>_gragg80/ and _gragg160/ (kind: model)
+  gtaptp14/
+    gempack_rungtap375_tp14/  RunGTAP 3.75's GTAPTP14 (Francois, imperfect competition and scale economies): gtaptp14.tab, .sti, .exp, .shf, .shk, unchanged (kind: model)
+    gtaptp14_3x2/             Japan-ROW 3x2 data (HAR + default.prm) + gemsim_<experiment>/ results
+  gtaptp14_shocks/            tools and .cmf files that record GTAPTP14 with GEMSIM, 2 shocks x Gragg and Euler (kind: model)
+  gtaptp14_rungtap/           tools that record the same jobs with RunGTAP's GTAPTP14.exe on a Windows VM (kind: model)
   pep/ ...
   gdx_tests/                  GDX format specimens for the reader tests (specimens/: one folder per generator)
   solver_tests/               solver output files (.sol) for the backend tests

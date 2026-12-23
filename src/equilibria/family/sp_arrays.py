@@ -71,9 +71,8 @@ def sp_reference_arrays(params, closure, residual_region, *, state=None) -> SPRe
 
 
 def period_table(obj: VarArr | RowArr, period: str) -> dict[tuple, int]:
-    """Position of each cell of ``period``, by its key without the period."""
-    cache = obj.__dict__.setdefault("period_table", {})
-    if period not in cache:
-        sel = np.flatnonzero(obj.period == period)
-        cache[period] = {obj.keys[i][:-1]: int(i) for i in sel}
-    return cache[period]
+    """Position of each cell of ``period``, by its key without the period: the table
+    of ``periods.positions``, so both share one cache (kept across ``MPArrays.copy``)."""
+    from equilibria.family.periods import positions
+
+    return positions(obj, period)

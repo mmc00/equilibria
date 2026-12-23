@@ -83,8 +83,15 @@ def _solve_shadow(rows: list, free: list, tol: float = 1e-12, maxit: int = 50) -
     )
 
 
-def regional_ev(m: Any, period: str = "shock", ref: str = "check") -> dict[str, float]:
-    """EV del hogar regional de ``period`` a precios de ``ref``, en unidades de ``regy``."""
+def regional_ev(
+    m: Any, period: str = "shock", ref: str = "check", shadow: dict | None = None
+) -> dict[str, float]:
+    """EV del hogar regional de ``period`` a precios de ``ref``, en unidades de ``regy``.
+
+    ``shadow``: a dict that receives the shadow system's solution,
+    ``shadow[var][index] = (level at ref, shadow level)`` for every unknown of
+    ``_FREE`` (index without the period): GEMPACK's EV variables (``yev`` = ``regy``,
+    ``ypev`` = ``yc``, ``qpev`` = ``xaa`` of ``hhd``...)."""
     from pyomo.core.expr.visitor import identify_variables
     from pyomo.environ import value
 
@@ -108,6 +115,15 @@ def regional_ev(m: Any, period: str = "shock", ref: str = "check") -> dict[str, 
                 v.unfix()
             _solve_shadow(rows, free)
             out[r] = value(m.regy[r, period]) - value(m.regy[r, ref])
+            if shadow is not None:
+                for v in free:
+                    comp, idx = v.parent_component(), v.index()
+                    idx = idx if isinstance(idx, tuple) else (idx,)
+                    at_ref = value(comp[(*idx[:-1], ref)])
+                    shadow.setdefault(comp.local_name, {})[idx[:-1]] = (
+                        at_ref,
+                        value(v),
+                    )
         finally:
             for v, val, fixed in saved.values():
                 v.set_value(val, skip_validation=True)

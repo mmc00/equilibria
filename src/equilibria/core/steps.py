@@ -18,15 +18,18 @@ def freeze_other_periods(ctx: StepContext) -> None:
     inactive. An exogenous cell (fixed in the single-period model) is never
     touched. Run it before any step that fixes a cell of the period."""
     m, period = ctx.model, ctx.period.name
-    exo = m.exogenous()
-    for t in m.periods:
-        for name, index in m.cells(t):
-            if (name, index) in exo:
-                continue
+    exo: dict[str, set] = {}
+    for name, index in m.exogenous():
+        exo.setdefault(name, set()).add(index)
+    # a variable at a time (``fix_all``/``unfix_all``): a cell loop cost about
+    # 30 s a period on a 44-region GTAPCOUR (436 000 cells)
+    for name in m.var_names():
+        keep = frozenset(exo.get(name, ()))
+        for t in m.periods:
             if t == period:
-                m.unfix(name, index, t)
-            elif not m.is_fixed(name, index, t):
-                m.fix(name, index, t)
+                m.unfix_all(name, t, keep=keep)
+            else:
+                m.fix_all(name, t, keep=keep)
     m.activate_rows(period)
 
 

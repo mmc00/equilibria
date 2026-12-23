@@ -125,3 +125,19 @@ def test_nonlinearity_reads_the_scaled_numbers():
 
     assert g._nonlinearity(["99% / 90%", "—", "—", "—", "100% / 98%"]) == "8pp"
     assert g._nonlinearity(["99% / 90%", "—", "—", "—", "—"]) == "—"
+
+
+def test_a_dataset_past_the_pyomo_cap_reads_not_measured(monkeypatch, tmp_path):
+    """gtap7_15x10 has its GEMPACK fixtures, but its Python side would be a Pyomo
+    solve past the 3-minute cap (ADR-0014): its cells read n/m and nothing is
+    solved (MAR-361)."""
+    import gen_linearization_study as g
+
+    assert "gtap7_15x10" in g.NOT_MEASURED
+    monkeypatch.setattr(g, "_sl4_fixture", lambda *a: tmp_path / "sl4dump.har")
+
+    def boom(*a, **k):
+        raise AssertionError("a NOT_MEASURED dataset must not be solved")
+
+    monkeypatch.setattr(g, "_measure_within_pp", boom)
+    assert g._match_cell(tmp_path, "gtap7_15x10", "10", "8 16 32") == "n/m"

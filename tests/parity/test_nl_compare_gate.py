@@ -16,7 +16,7 @@ from equilibria.sources import find_reference
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "gtap"))
 
-import nl_compare as NC  # noqa: E402  # ty: ignore[unresolved-import]
+import nl_compare as NC  # noqa: E402  # ty: ignore[import-not-found]
 
 _NL = find_reference(
     "gtap7_3x3", "gams", form="nl", mode="altertax", ifsub=0, fbep="header"
@@ -33,7 +33,7 @@ def test_written_form_families_are_left_out_and_counted():
 def test_not_gams_cells_are_dropped_before_the_per_family_cap():
     """More amgm cells than cell_cap must not push a real diff of the same family
     past the cap, and the family count must leave them out (review of #275)."""
-    from _nl_parser import NLModel  # ty: ignore[unresolved-import]
+    from _nl_parser import NLModel  # ty: ignore[import-not-found]
 
     def model(gams: bool) -> NLModel:
         m = NLModel()

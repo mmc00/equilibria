@@ -52,6 +52,9 @@ class DoorSpec:
 #: The public model doors; ``check_door`` runs on each.
 DOORS: tuple[DoorSpec, ...] = (
     DoorSpec("equilibria.gtap", "GTAP", "gtap_static", "gtap_default"),
+    DoorSpec("equilibria.gtap6", "Gtap6", "gtap6_path", "std"),
+    DoorSpec("equilibria.gtapcour", "Gtapcour", "gtapcour_path", "enfenr"),
+    DoorSpec("equilibria.manage", "ManageTemplate", "manage_one_year", "baseline"),
 )
 
 #: Template classes without a door yet, and why (what unblocks it).
@@ -60,8 +63,10 @@ PENDING: dict[str, str] = {
         "no closure class of its own (no ModelClosureConfig subclass) yet; its "
         "door equilibria.simple_open comes after MAR-249"
     ),
-    "equilibria.templates.manage.template.ManageTemplate": (
-        "no door yet; its door equilibria.manage comes with MAR-258 Task 11"
+    "equilibria.templates.horridge_simple.template.HorridgeSimple": (
+        "no closure class of its own (no ModelClosureConfig subclass; the closure "
+        "comes from a GEMSIM run.cmf) and no load/results functions yet; its door "
+        "equilibria.horridge_simple comes after the MAR-274 port"
     ),
 }
 

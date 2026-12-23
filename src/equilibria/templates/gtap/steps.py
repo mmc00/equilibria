@@ -21,6 +21,7 @@ from collections.abc import Mapping
 from typing import Any, cast
 
 from equilibria.core.recipe import Step, StepContext
+from equilibria.core.run_check import ROW_TOL, RunCheck
 from equilibria.templates.gtap.period_model import GTAPPeriodModel
 from equilibria.templates.gtap.period_rules import (
     F35_DERIVED_DEMAND,
@@ -150,17 +151,7 @@ def freeze_inactive(ctx: StepContext) -> None:
     """Only this period is free: its cells unfixed and its rows on; every other
     period's cells fixed at their level and its rows off. Instruments are left
     as they are."""
-    m, period = _gm(ctx), ctx.period.name
-    for name in m.var_names():
-        for t in m.periods:
-            exo = m.exogenous_cells(name, t)
-            if t == period:
-                m.unfix_all(name, t, keep=exo)
-            else:
-                m.fix_all(name, t, keep=exo)
-    for name in m.row_names():
-        for t in m.periods:
-            m.set_all_rows_active(name, t, t == period)
+    _gm(ctx).freeze_inactive(ctx.period.name)
 
 
 def seed_from_settled(ctx: StepContext) -> None:
@@ -226,7 +217,7 @@ def seed_from(prior: str, *, only_if: bool = True) -> Step:
 
     # a warm re-solve of the period (``family.shock_session``) swaps this seed for a
     # refresh of the aggregates: it names the step by this attribute
-    step.seeds_from = prior  # type: ignore[attr-defined]
+    step.seeds_from = prior  # ty: ignore[missing-attribute]  # function attribute read by family.shock_session
     return step
 
 
@@ -294,12 +285,21 @@ def collapse_pft(ctx: StepContext) -> None:
     for k in xf_lvl:
         by_rf.setdefault(k[:2], []).append(k)
 
-    pfteq_off, pfeq_off = [], []
+    pfteq_off, pfeq_off, xft_off = [], [], []
     fix_xft: dict[tuple, float | None] = {}
     fix_pft: dict[tuple, float | None] = {}
     fix_xf: dict[tuple, float | None] = {}
+    mobile = set(getattr(_staged(m).params.sets, "mf", ()) or ())
+    xft_on = m.active_rows("eq_xft", period) if m.has_row("eq_xft") else frozenset()
     for rf in m.var_cells("pft", period):
         if rf in real:
+            if rf[1] not in mobile:
+                # sluggish: GAMS pairs its free row pfteq with pft (the CET price
+                # index) and has no quantity sum (model.gms:1112 sums only for
+                # omegaf = inf); the CET aggregate, not the sum, is what stays fixed
+                if rf in xft_on:
+                    xft_off.append(rf)
+                continue
             if rf in pfteq_on:
                 pfteq_off.append(rf)
             continue
@@ -316,6 +316,8 @@ def collapse_pft(ctx: StepContext) -> None:
                 pfeq_off.append(k)
     if pfteq_off:
         m.set_rows_active("eq_pfteq", period, pfteq_off, False)
+    if xft_off:
+        m.set_rows_active("eq_xft", period, xft_off, False)
     if fix_xft:
         m.fix_cells("xft", period, fix_xft)
     m.fix_cells("pft", period, fix_pft)
@@ -323,7 +325,14 @@ def collapse_pft(ctx: StepContext) -> None:
         m.fix_cells("xf", period, fix_xf)
     if pfeq_off:
         m.set_rows_active("eq_pfeq", period, pfeq_off, False)
-    n = len(pfteq_off) + len(fix_xft) + len(fix_pft) + len(fix_xf) + len(pfeq_off)
+    n = (
+        len(pfteq_off)
+        + len(xft_off)
+        + len(fix_xft)
+        + len(fix_pft)
+        + len(fix_xf)
+        + len(pfeq_off)
+    )
     if n:
         _log.info(
             "%s period: collapsed pft/eq_pfteq for %d (r,f) pairs "
@@ -517,6 +526,36 @@ def recompute_ifsub_report_vars(ctx: StepContext) -> None:
         )
 
 
+def check_run(ctx: StepContext) -> str | None:
+    """The plan's ``check``: measure the solved point, keep it on
+    ``model.run_checks`` (``equilibria.doctor.check_run`` reads it) and return why it
+    is not an answer. An unmet row or a price on its floor is only logged."""
+    m, period = _gm(ctx), ctx.period.name
+    row, off = m.worst_row(period)
+    region = (m.residual_region,)
+    found = RunCheck(
+        period,
+        gap=m.walras_gap(period),
+        income=m.value("yi", region, period),
+        worst_row=row,
+        worst_residual=off,
+        on_floor=m.on_floor(period),
+    )
+    m.run_checks[period] = found
+    if off > ROW_TOL:
+        _log.warning(
+            "%s period: row %s is off by %.1e", period, row or "(unnamed)", off
+        )
+    if found.on_floor:
+        _log.warning(
+            "%s period: %d variables on their floor: %s",
+            period,
+            len(found.on_floor),
+            ", ".join(found.on_floor[:5]),
+        )
+    return found.problem
+
+
 def check_endowment(ctx: StepContext) -> None:
     """After a converged solve: an endowment shock must reach the solution."""
     if ctx.status == "optimal":
@@ -535,6 +574,7 @@ def after_shock_point(model: Any) -> None:
 
 __all__ = [
     "after_shock_point",
+    "check_run",
     "check_endowment",
     "check_model_flags",
     "collapse_pft",

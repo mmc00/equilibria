@@ -21,6 +21,8 @@ from typing import Any, cast
 
 import numpy as np
 
+from equilibria.core import time_cap
+
 
 @dataclass
 class NewtonResult:
@@ -238,6 +240,9 @@ def newton_tr(
     _tr_cfg: dict = {}  # GMIN / ICNTL actually used
     _tr_factor_failures = 0  # MUMPS analyses/factorizations that raised
     for _k_tr in range(_maxit_tr):
+        # The Pyomo time cap (ADR-0014), once per step: a no-op on the family
+        # backend, where no clock is open.
+        time_cap.check(f"newton_tr step {_k_tr}")
         _rinf_tr = float(np.linalg.norm(_F_tr, np.inf))
         _tr_trace.append(
             (
@@ -938,7 +943,7 @@ def newton_tr(
                 _lu_age_tr += 1
             try:
                 if _lu_tr is not None:
-                    _y_tr = _lu_tr.solve(-_F_tr)  # solves (J P) y = -F
+                    _y_tr = cast("Any", _lu_tr).solve(-_F_tr)  # solves (J P) y = -F
                     _pN_tr = np.empty(n)
                     _pN_tr[_colperm_tr] = _y_tr  # un-permute: p = P y
                 else:
@@ -966,7 +971,9 @@ def newton_tr(
             else:
                 _lu_age_tr += 1
             try:
-                _pN_tr = _lu_tr.solve(-_F_tr) if _lu_tr is not None else -_g_tr
+                _pN_tr = (
+                    cast("Any", _lu_tr).solve(-_F_tr) if _lu_tr is not None else -_g_tr
+                )
             except Exception:
                 _pN_tr = -_g_tr  # fall back to gradient if LU solve fails
         _Jg_tr = _J_tr @ _g_tr

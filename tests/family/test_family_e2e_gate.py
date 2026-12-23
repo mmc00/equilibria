@@ -22,7 +22,8 @@ pytest.importorskip("pyomo")
 
 # 20x41 starves a standard GitHub runner (it lost the runner twice, at 51 and 64 min,
 # 2026-11-16) and a larger one is not paid for: slow, run on the Mac (6.6 min cold,
-# peak RSS 3.9 GB). 15x10 takes 1.4 min cold, 0.3 warm, 2.8 GB on the runner.
+# peak RSS 3.9 GB). 15x10 takes 1.4 min cold, 0.3 warm, 2.8 GB on the runner. (Times
+# measured on the GTAP 11 data, before MAR-326.)
 @pytest.mark.parametrize(
     "dataset", ["gtap7_15x10", pytest.param("gtap7_20x41", marks=pytest.mark.slow)]
 )
@@ -35,6 +36,7 @@ def test_family_run_equals_the_gate_photo(dataset, monkeypatch):
     reference = capture_dir(dataset, photos.LINSOLVE)
     for k, v in {
         **_newton_mumps(),
+        **photos.TIGHT_NEWTON.get(dataset, {}),
         "EQUILIBRIA_GTAP_TR_LINSOLVE": photos.LINSOLVE,
     }.items():
         monkeypatch.setenv(k, v)

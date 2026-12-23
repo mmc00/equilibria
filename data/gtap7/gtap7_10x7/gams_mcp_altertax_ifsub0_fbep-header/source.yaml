@@ -2,7 +2,7 @@ kind: result
 model: gtap7
 dataset: gtap7_10x7
 tool: gams
-tool_version: 53.5.1
+tool_version: 54.7.0
 variant:
   form: mcp
   mode: altertax
@@ -21,7 +21,7 @@ generated_from:
       GFTLnd.gms: f840b28b8ce0337fc9f959ebf7881d555f27bdd84bda817c4520989c19180912
       altertax_config.gms: 98d7edcdb4985dce6fa310b7176d1b526a7f156f198dcf15c71cb6c2f430c4fb
       altertax_postmodel.gms: ea7a0c2049b204b44cbd20c3b04939e7aef23fa682f761ea030451d18384f497
-      cal.gms: 27c3e32da7a9a7c3d0e27fabd97247d83f1e1dd22b97b980ded923e03d7ac5c5
+      cal.gms: 2c6dc36fdabd7b29f7d6238e403266e49bacad7487e3cc7a89a455284b71a6db
       cal_dump.gms: c1c7a51f4412ee668ca3ecc36940901c91552243a67d04c3cd2b6d7a6193d4ef
       cal_dump_neos.gms: 97b4ac52a749eb5e4c92cea3eddf5c79361ba74eef3451a2cb14fef5efdf7a8a
       comp.gms: 46a7d0375b7009f5aa3c53954363b263200c1940d477fc4be4fb7bf6e89a4801
@@ -50,45 +50,44 @@ generated_from:
       tools/nus333_bundle.py: cd215e1944853b2f9c50bdd63d1741cc152a10647f70874ec7430dbb92a2a2c6
       tools/regen_gams_reference.py: f816612856449809cfd925110821fbbe2e717e66543f633a742a49a358a5b5ee
       tools/regen_nus333.py: d55522291bf4fdd1a5503a663c690ec949292e4408e916bf58ee841e18450c21
-      tools/regenerate_gams.py: f08ebf23befbbc1003f143afcd714b9cb92f880cee334288b2b6984a5844e4e3
   data:
     path: gtap7/gtap7_10x7
     sha256:
-      basedata.har: 628bc67fdbcfdbbc7c6ecf0f1f51549f593ab72bc6f8f611266a894172248945
-      baserate.har: b186cd0eccf588b8deaacd98135682e69a6c467d722a0325e97f50cc8c3f8305
-      default.prm: f9e2934f534ad994f45b0e06c2d5226290a76b93f23a314610ffcef42911e72a
-      sets.har: edc8c0f477aa7db3d1ad99b54674d06d927fadb7000b4bd2aab9fda567611ecc
-      v7_consolidated.gdx: 23d4ee7e4531a057623e5f942dc7699bfc0e3dd604d22ebbe0c5ed6702466e45
+      basedata.har: b8ed46b07376aff46da2ae66c6348318fe136456d0aa90beaee9cccaa026d101
+      baserate.har: 87900d4769626f3187f9bdd9478de2dce86a3f47c9603edc58d0afde262ac97a
+      default.prm: 4e2ffc337bb1270f64d04bef2e84d6acd9b7d1ae48c90101627bb5ad5b935001
+      sets.har: 6367e300f074b853d3860b3a91bf545bd91aa23ef0820561861a218dcf2511c5
+      v7_consolidated.gdx: d4b034ddde2e14b4cbed7128ee56071563b7389463ca324cc6654069f1c22e22
 solver:
   name: PATH
-command: /Users/marmol/proyectos/equilibria-phase2b/.venv/bin/python /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_10x7 --mode altertax --form mcp --ifsub 0 --out /Users/marmol/proyectos/equilibria-phase2b/data/gtap7/gtap7_10x7/gams_mcp_altertax_ifsub0_fbep-header
+command: /Users/marmol/orca/workspaces/equilibria/mar356/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_10x7 --mode altertax --form mcp --ifsub 0 --out /Users/marmol/orca/workspaces/equilibria/mar356/data/gtap7/gtap7_10x7/gams_mcp_altertax_ifsub0_fbep-header
   --fbep header --where neos
-equilibria_commit: e5686248
+equilibria_commit: 64e88baa
 exit:
   code: 0
 outputs:
-  model.gms: 3d9252b1b71a181221164493e752c3afe671fef589819203ede912bad9180491
-  model.lst: 98246f4bb5f09e67e1a3f7ac23137a617b010950db30cecb5f137aae0f63a81b
-  neos.log: a9b113a68f325567bedfa5b5ab497ef49f4b4065727af0af276f709c6d69f426
-  neos_job.json: 7faa5a3f0e0e26aed63302dbfea9a46758e8898315f9c8887f15315a636aa7d9
-  out.gdx: 9ce1780d69788f27a968ac84a59a120dc87408260ae1d52fa2054d793be3676e
+  model.gms: f33017da45838b56a477eabbafb1877a08de4fe93911478b1158ee408b9fa3fa
+  model.lst: 3337374f4a7bfcbd107206a45d36d5897085faf0fdf102c107f1a6f94ad4b317
+  neos.log: f6fbee5c91c2b2d6114757f53ab4f723bb25834269a4e41a8e1a318ca9d57e6e
+  neos_job.json: 01ebbf9eda278f9c00e11348b87654beef196bc5a7e9a8c0a06d041a839f166d
+  out.gdx: a2aea31cc21b931832ed55469e8d32aeed44fb4b18ccd777de77f9548374d31d
 run:
-  date: '2026-11-03T02:23:06+00:00'
-  duration_s: 34.687
+  date: '2026-12-20T00:00:06+00:00'
+  duration_s: 19.012
   machine:
     os: NEOS server
     cpu: ''
     cores: null
     ram_gb: null
 neos:
-  job: 24357065
-  submitted_utc: '2026-11-03T02:22:34+00:00'
-  finished_utc: '2026-11-03T02:23:06+00:00'
+  job: 25577798
+  submitted_utc: '2026-12-19T23:59:49+00:00'
+  finished_utc: '2026-12-20T00:00:06+00:00'
   category: cp
   solver: PATH
   input_method: GAMS
   options: ''
-  sent_sha256: 3d9252b1b71a181221164493e752c3afe671fef589819203ede912bad9180491
+  sent_sha256: f33017da45838b56a477eabbafb1877a08de4fe93911478b1158ee408b9fa3fa
 status: verified
-notes: ''
+notes: 'cal.gms sha256 updated by MAR-372 (sigmamg divided by the freight of its own margin commodity, not of all of them): this dataset has one margin commodity, where both give sigmamg = esubs, so the result stands; model.gms keeps the pre-fix line. Rerun with the fix, gtap7_3x3 mcp gtap ifsub1 and nlp altertax ifsub0 match their out.gdx exactly (gdxdiff).'
