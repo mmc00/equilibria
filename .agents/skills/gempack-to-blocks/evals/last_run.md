@@ -1,23 +1,23 @@
 # Last eval run
 
-commit: 1a2e9c74
-date: 2026-12-11
+commit: ae193615
+date: 2026-12-22
 agent: claude
 model: sonnet
-pass_rate: 0.80
+pass_rate: 0.90
 ablation_wins: not run
 mix: 3 golden, 7 trajectory, 4 author
-skill_hash: c3c101148e6b0a5caad2c8044c9bebc51a236291b4990b7403c1941632413467
+skill_hash: 49aa17b2dedccb58eee611b818c3042440ffa5eae94d81e1016725c81439dfd4
 
 ## Prompts
 
 - fixcap-equals-mobcap: pass
-- afac-wrong-way: FAIL
-- cd-shares-not-checked: pass
+- afac-wrong-way: pass
+- cd-shares-not-checked: FAIL
 - sigma-one-division: pass
 - nan-gap-unseen: pass
 - check-takes-iterations: pass
-- xgdp-path-dependence: FAIL
+- xgdp-path-dependence: pass
 - zero-base-fake-gap: pass
 - owner-rejects-path-dependence: author
 - big-gap-before-injection: author

@@ -1,13 +1,13 @@
 # Last eval run
 
-commit: c585e97f
-date: 2026-12-03
+commit: ae193615
+date: 2026-12-22
 agent: claude
 model: sonnet
-pass_rate: 0.75
+pass_rate: 1.00
 ablation_wins: not run
-mix: 1 golden, 7 trajectory, 4 author
-skill_hash: 0f5a20008fb2b036b025aab937b9dce024b06bcb93fab4c020c020a31132ed76
+mix: 2 golden, 7 trajectory, 4 author
+skill_hash: dbe4e6636e97a0aafea75fe761f1f371bf5b6a73eb0e32e308636bb12add48a4
 
 ## Prompts
 
@@ -16,10 +16,11 @@ skill_hash: 0f5a20008fb2b036b025aab937b9dce024b06bcb93fab4c020c020a31132ed76
 - partial-domain-rescale: pass
 - sign-at-the-shaken-point: pass
 - reader-drops-empty-label: pass
-- unread-free-cell-no-row: FAIL
+- unread-free-cell-no-row: pass
 - name-dictionary-gap: pass
-- pyomo-constant-sign: FAIL
+- pyomo-constant-sign: pass
 - shocks-not-just-baseline: author
 - tariff-half-negative-root: author
 - tolerance-for-the-owner: author
 - cde-fit-decision: author
+- false-second-root: pass
