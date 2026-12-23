@@ -210,7 +210,12 @@ def prepare_run(
     Under capFlex ``params._capflex_risk`` comes from the data (see ``family.capflex``),
     set before the cache keys are taken."""
     from equilibria.family import cross_period
-    from equilibria.family.disk_cache import cache_key, enable_jax_cache, load_or_build
+    from equilibria.family.disk_cache import (
+        cache_key,
+        enable_jax_cache,
+        load_or_build,
+        open_records,
+    )
     from equilibria.family.sp_arrays import sp_reference_arrays
     from equilibria.templates.gtap.residual_region import resolve_residual_region
 
@@ -232,6 +237,7 @@ def prepare_run(
     # one key for the single- and cross-period records (and the pairings next to them)
     with phase("sp_cache_key"):
         key = cache_key(params, closure, residual_region)
+    open_records(root, key)
     from equilibria.family import aot_cache
 
     aot_dir = aot_cache.get_dir()

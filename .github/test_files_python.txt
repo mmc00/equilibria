@@ -165,6 +165,7 @@ tests/family/test_conftest_slow_hook.py
 tests/family/test_core.py
 tests/family/test_cross_period.py
 tests/family/test_disk_cache.py
+tests/family/test_disk_cache_prune.py
 tests/family/test_driver_hook.py
 tests/family/test_family_driver_guards.py
 tests/family/test_family_e2e.py
