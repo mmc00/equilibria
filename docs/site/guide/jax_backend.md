@@ -398,6 +398,10 @@ ones, row by row.
 The box lives in `~/.cache/equilibria/family`, or wherever `EQUILIBRIA_FAMILY_CACHE`
 points. A drawer with the wrong label is never used: it is filled again.
 
+Each `<key>` folder that no run has used for 7 days is removed when a new one is made,
+so old versions of the code do not fill the disk. If you come back to it, the first run
+builds it again; the results are the same.
+
 | Drawer | Where, inside the box | Made again when... |
 |---|---|---|
 | The molds (recorded equations) | `<key>/records.pkl`, `cross_records.pkl` | the data, the closure, the residual region, the model code (every folder in `CODE_FOLDERS` of `src/equilibria/blocks/gtap/fingerprint.py`, plus the whole JAX road) change, or the versions of Python, JAX, Pyomo, NumPy, SciPy, pandas or pymumps. |

@@ -10,10 +10,21 @@ params.
 from __future__ import annotations
 
 import hashlib
+import os
+import re
+import shutil
+import time
 from pathlib import Path
 from typing import Any
 
 _FAMILY_DIR = Path(__file__).resolve().parent
+
+_NAMESPACE = "family-records"
+_RECORDS_FOLDER = re.compile(rf"{_NAMESPACE}-[0-9a-f]{{24}}")
+_PRUNED = ".pruned-"
+
+#: Records folders no run opened for this many days are removed (``open_records``).
+UNUSED_DAYS = 7
 
 
 def _family_code_digest() -> str:
@@ -39,13 +50,54 @@ def cache_key(params: Any, closure: Any, residual_region: str | None) -> str | N
     if overwrite.unkeyed_active():
         return None
     return fingerprint(
-        "family-records",
+        _NAMESPACE,
         params=params,
         closure=closure,
         residual_region=str(residual_region),
         family_code=_family_code_digest(),
         jax=jax.__version__,
     )
+
+
+def open_records(root: Path, key: str | None) -> None:
+    """Mark ``root/<key>`` as used now; when it is new, first remove the records folders
+    no run used for ``UNUSED_DAYS``.
+
+    Every change of code or data makes a new folder, so that is when the cache grows. The
+    folder's own mtime says when it was last used. A removed folder costs one rebuild,
+    never a result. Never raises: the cache must not stop a run."""
+    if key is None:
+        return
+    folder = Path(root) / key
+    try:
+        if not folder.is_dir():
+            _prune_records(Path(root))
+            folder.mkdir(parents=True, exist_ok=True)
+        os.utime(folder)
+    except OSError:
+        pass
+
+
+def _prune_records(root: Path) -> None:
+    """Remove the records folders of ``root`` unused for ``UNUSED_DAYS``. Each is renamed
+    first, so another process finds it whole or not at all, also if this one is killed."""
+    if not root.is_dir():
+        return
+    cutoff = time.time() - UNUSED_DAYS * 86400
+    for d in list(root.iterdir()):
+        try:
+            if d.is_symlink() or not d.is_dir():
+                continue
+            if _RECORDS_FOLDER.fullmatch(d.name) and d.stat().st_mtime < cutoff:
+                gone = root / f"{_PRUNED}{d.name}"
+                os.rename(d, gone)
+            elif d.name.startswith(f"{_PRUNED}{_NAMESPACE}-"):
+                gone = d  # a removal that did not finish
+            else:
+                continue
+        except OSError:
+            continue
+        shutil.rmtree(gone, ignore_errors=True)
 
 
 def load_or_build(
@@ -102,7 +154,6 @@ def load_or_build(
 
 def _save_pickle(obj: Any, path: Path) -> None:
     """Pickle ``obj`` to ``path`` through a temp file of our own (atomic replace)."""
-    import os
     import pickle
     import tempfile
 

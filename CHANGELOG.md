@@ -9,6 +9,10 @@ commit log.
 
 ## [Unreleased]
 
+### Fixed
+- The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records
+  that no run has used for 7 days are removed when new ones are made.
+
 ## [0.9.1] — 2026-12-22
 
 A sluggish factor's price follows GEMPACK and GAMS, and unemployment closures reuse
