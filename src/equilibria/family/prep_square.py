@@ -278,6 +278,11 @@ class ConditionalMasks:
     OUTSIDE_TMARG = ("xwmg", "pwmg")
     OUTSIDE_XF = ("xf", "pf", "pfa", "pfy")
     OUTSIDE_X_FLAG = ("xp", "va", "nd")
+    # prices GAMS fixes with their quantities (model.gms: pnd / pva by ndFlag / vaFlag,
+    # ps by xsFlag, pet by xetFlag); free with no row they are an MCP gap (MAR-370)
+    PRICES_X_FLAG = ("pnd", "pva")
+    PRICES_XS = ("ps",)
+    PRICES_XET = ("pet",)
     OUTSIDE_X_RAI = ("x", "p_rai", "pp_rai")
 
     def __init__(self, outside: dict[str, np.ndarray], keys: dict[str, list]):
@@ -296,6 +301,8 @@ class ConditionalMasks:
         xf_flag = _xf_flag(params)
         x_flag, x_rai = _output_flags(params)
         regions = {(r,) for (r, _a) in x_flag}
+        xs_flag = {(r, i) for (r, _a, i) in x_rai}  # a domestic maker of i in r
+        xet_flag = {(r, i) for (r, i, _rp) in xw_flag}  # i exported from r
 
         out: dict[str, np.ndarray] = {}
         keys: dict[str, list] = {}
@@ -305,6 +312,9 @@ class ConditionalMasks:
             (("xmgm",), amgm_pos, 4),
             (cls.OUTSIDE_XF, xf_flag, 3),
             (cls.OUTSIDE_X_FLAG, x_flag, 2),
+            (cls.PRICES_X_FLAG, x_flag, 2),
+            (cls.PRICES_XS, xs_flag, 2),
+            (cls.PRICES_XET, xet_flag, 2),
             (cls.OUTSIDE_X_RAI, x_rai, 3),
             (("pabs",), regions, 1),
         ):
@@ -372,6 +382,8 @@ def _conditional_fixing(mp: MPArrays, masks: ConditionalMasks) -> None:
         _fix(mp.var(name), outside(name), 1.0)
     for name in ("xp", "va", "nd"):
         _fix_zero(mp.var(name), outside(name))
+    for name in ("pnd", "pva", "ps", "pet"):
+        _fix(mp.var(name), outside(name), 1.0)
     _fix_zero(mp.var("x"), outside("x"))
     for name in ("p_rai", "pp_rai"):
         _fix(mp.var(name), outside(name))

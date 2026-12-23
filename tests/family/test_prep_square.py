@@ -307,6 +307,47 @@ def test_xf_mask_follows_xfflag_on_tiny_factor_cells(case):
         assert masks.outside[name][hits].all(), name
 
 
+def test_inactive_activity_masks_its_prices(case):
+    """An activity with no output (xFlag 0, here one whose make flow is removed) has no
+    eq for pnd / pva, and when it was the only maker of its commodity in the region,
+    none for ps (xsFlag 0) nor, with no exports, for pet (xetFlag 0). GAMS fixes the four
+    with their quantities (model.gms: pnd / pva by ndFlag / vaFlag, ps by xsFlag, pet
+    by xetFlag); an unmasked one is an MCP gap (Uruguay's 26-dollar gas in a 40x41
+    GTAP 10A base, MAR-370)."""
+    import copy
+
+    from equilibria.family.prep_square import ConditionalMasks
+
+    _, p, _, calls, _ = case
+    p = copy.deepcopy(p)
+    bm = p.benchmark
+    r, a, i = next(k for k, v in bm.makb.items() if v and float(v) > 1e-6)
+    for k in [k for k in bm.makb if k[0] == r and (k[1] == a or k[2] == i)]:
+        bm.makb[k] = 0.0
+    for k in [k for k in bm.vxsb if k[0] == r and k[1] == i]:
+        bm.vxsb[k] = 0.0
+    mp = _mp_of(calls)
+    masks = ConditionalMasks.from_params(p, mp)
+    for name, cell in (
+        ("pnd", (r, a)),
+        ("pva", (r, a)),
+        ("ps", (r, i)),
+        ("pet", (r, i)),
+    ):
+        v = mp.var(name)
+        hits = [j for j, k in enumerate(v.keys) if tuple(k[:2]) == cell]
+        assert hits, name
+        assert masks.outside[name][hits].all(), name
+
+
+def test_activity_price_masks_empty_on_full_data(case):
+    """On the shipped bases every activity produces and exports, so the new masks fix
+    nothing: the change only acts on near-empty activities (MAR-370)."""
+    _, _, _, _, masks = case
+    for name in ("pnd", "pva", "ps", "pet"):
+        assert not masks.outside[name].any(), name
+
+
 def test_fixed_factor_demand_takes_the_factor_price(case):
     """``xf`` fixed and no ``eq_pfeq`` row: ``eq_xfeq`` goes with ``pf``, so that
     ``eq_pvaeq`` keeps ``pva`` (MAR-371)."""
