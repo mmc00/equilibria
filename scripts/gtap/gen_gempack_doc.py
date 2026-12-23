@@ -52,6 +52,10 @@ def _tone(f: float) -> str:
 
 # Measured qxs off-diagonal within-1pp vs the capFix sl4dump fixtures, on main
 # (base_calibrated=True, capFix/NLP for 10x7). Per (dataset): (all-cells%, ≥$0.05m%).
+# MEASURED ON THE GTAP 11 DATASETS (2026-10, before MAR-326): no script re-measures
+# this qxs-only, two-basis breakdown, so the page says so (MEASURED_ON) instead of
+# presenting them as current. The GTAP 10A match is the gate's
+# (test_gtap7_gempack_parity, all 15 quantity variables).
 # Two bases: "gams" (default, faithful to GAMS) and "gempack" (the gtap7_gempack
 # closure). 15x10 is @slow (NLP ~20min) and measured separately — left None here.
 _MEASURED = {
@@ -60,6 +64,12 @@ _MEASURED = {
     "gtap7_5x5": {"gams": (93.6, 100.0), "gempack": (95.2, 100.0)},
     "gtap7_10x7": {"gams": (84.5, 100.0), "gempack": (92.9, 100.0)},
 }
+MEASURED_ON = (
+    "**Measured on the GTAP 11 datasets** (October 2026), before every `gtap7_*` "
+    "dataset moved to the free GTAP 10A database (MAR-326); not re-measured since. "
+    "The gate (`test_gtap7_gempack_parity`) checks all 15 quantity variables against "
+    "the GTAP 10A GEMPACK references on every run of the parity gates."
+)
 
 
 def _match_table(basis: str) -> str:
@@ -137,6 +147,8 @@ def render() -> str:
         "",
         mx.raw(_LEGEND),
         "",
+        MEASURED_ON,
+        "",
         "**Default closure — `gams` basis** (faithful to GAMS):",
         "",
         _match_table("gams"),
@@ -188,7 +200,7 @@ def render() -> str:
         "**$0.000000m** shows GEMPACK −24% vs Python +1957%, both meaningless. "
         "Thresholding on the cell's **base flow** (a property known before the shock, "
         "not on |Δ| — which would be circular) removes them. On **10x7** (`gams` "
-        "basis):",
+        "basis, GTAP 11 data):",
         "",
         "| base-flow threshold | cells kept | within-1pp |",
         "| --- | --- | --- |",

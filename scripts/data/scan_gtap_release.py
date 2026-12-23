@@ -10,7 +10,8 @@
   base committed before the swap (``git show d2548cad``), or that value times 1e-6
   (the models' inScale), that the GTAP 10A base does not have, compared at 7
   significant digits. A file is listed when its distinct such numbers (hits) exceed
-  its hits on a control set by at least ``MIN_HITS``: the control is the same
+  its hits on a control set by at least ``MIN_HITS`` and by ``NOISE_K`` times the
+  square root of the control hits (their chance noise): the control is the same
   old-only numbers moved by the fixed factor ``CONTROL_SHIFT`` (and, like them,
   left out where either base has them). New data repeats old numbers by chance
   about as often as it meets the control, so the margin measures what chance does
@@ -48,8 +49,20 @@ INSCALE = 1e-6
 # control hits by at least MIN_HITS (a small file meets no control number, so there
 # it is a plain floor; a partial leftover in a large file still stands out).
 MIN_HITS = 30
+# The margin a large file needs grows with the noise of its control count, about
+# sqrt(control) (Poisson). Measured on five shifted control sets (x1.0000037,
+# 1.0000113, 0.9999931, 1.0000071, 0.9999957; MAR-358): every GTAP 10A file of
+# 3x3..20x41 with 25 or more control hits stays at margin / sqrt(control) <= 2.84
+# (the 20x41 NLP out.gdx: margins 75 to 191 over 4,538 to 4,654 control hits;
+# baserate.har 19 to 49 over 303 to 333), while GTAP 11 leftovers stand at 32 and
+# more on 10x7, 430 and more on 15x10 and about 2,400 in a 20x41 out.gdx (margin
+# ~165,000). NOISE_K = 6 keeps chance about twice under the bar.
+NOISE_K = 6.0
 CONTROL_SHIFT = 1.0000037  # moves a number off its 7-digit key, deterministically
-_NUMBER = re.compile(rb"-?\d+\.\d+(?:[eE][-+]?\d+)?")
+# A number in a golden's text, with or without a decimal point or an exponent
+# ("1234", "1.5", "2e-06"), but not the digits inside a name or a hash ("gtap7_3x3",
+# "e8bff2e5"): no letter, digit, "_" or "." right before or after it.
+_NUMBER = re.compile(rb"(?<![\w.])-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w.])")
 
 
 def _key(x: float) -> float | None:
@@ -118,9 +131,16 @@ def control_values(dataset: str) -> frozenset[float]:
     return frozenset(k for k in shifted if k is not None) - old - new
 
 
+def required_margin(control: int) -> float:
+    """The margin over the control a file needs: MIN_HITS, or NOISE_K times the
+    control's chance noise when that is larger."""
+    return max(MIN_HITS, NOISE_K * math.sqrt(control))
+
+
 def flagged(hits: int, control: int) -> bool:
-    """A file holds GTAP 11 content: MIN_HITS old numbers more than chance gives."""
-    return hits - control >= MIN_HITS
+    """A file holds GTAP 11 content: more old numbers than chance gives, by
+    ``required_margin``."""
+    return hits - control >= required_margin(control)
 
 
 def _files(root: Path) -> list[str]:

@@ -13,6 +13,8 @@ Fraction of `qxs` off-diagonal cells within 1pp of GEMPACK, per dataset. Two col
 <div class="mx-legend"><span class="mx-li"><b>All cells</b> counts every mapped `qxs` cell flat; <b>flows ≥ $0.05m</b> drops bilateral trade that is a rounding speck (near-zero base value, where a %-change is ÷0 noise). Green ≥95, amber 80–95, red &lt;80:<span class="mx-swatch" style="background:var(--mx-good);margin-left:4px"></span>≥95<span class="mx-swatch" style="background:var(--mx-warn)"></span>80–95<span class="mx-swatch" style="background:var(--mx-bad)"></span>&lt;80</span><span class="mx-li"><span class="mx-chip mx-neutral">local</span> needs PATH/IPOPT + the RunGTAP SL4 dump — run by hand, not in CI</span></div>
 ```
 
+**Measured on the GTAP 11 datasets** (October 2026), before every `gtap7_*` dataset moved to the free GTAP 10A database (MAR-326); not re-measured since. The gate (`test_gtap7_gempack_parity`) checks all 15 quantity variables against the GTAP 10A GEMPACK references on every run of the parity gates.
+
 **Default closure — `gams` basis** (faithful to GAMS):
 
 <div class="mx-card"><div class="mx-scroll"><table class="mx-table"><thead><tr><th class="mx-lbl">Dataset</th><th>Within 1pp · all cells</th><th>Within 1pp · flows ≥ $0.05m</th></tr></thead><tbody><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x3</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">92.6%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">95.5%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x4</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">93.8%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">95.5%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_5x5</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">93.6%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_10x7</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">84.5%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr></tbody></table></div></div>
@@ -48,7 +50,7 @@ Equivalently, set the flag directly: `GTAPClosureConfig(..., va_subsidy_basis="g
 
 ## Why the *all-cells* number is lower: the near-zero-flow tail
 
-The flat count weighs every cell equally, including bilateral flows that are a rounding speck (base value ≈ $0). A %-change on a near-zero denominator is numerical noise, not a measurement — e.g. a `Chem` CHN→CHN flow of **$0.000000m** shows GEMPACK −24% vs Python +1957%, both meaningless. Thresholding on the cell's **base flow** (a property known before the shock, not on |Δ| — which would be circular) removes them. On **10x7** (`gams` basis):
+The flat count weighs every cell equally, including bilateral flows that are a rounding speck (base value ≈ $0). A %-change on a near-zero denominator is numerical noise, not a measurement — e.g. a `Chem` CHN→CHN flow of **$0.000000m** shows GEMPACK −24% vs Python +1957%, both meaningless. Thresholding on the cell's **base flow** (a property known before the shock, not on |Δ| — which would be circular) removes them. On **10x7** (`gams` basis, GTAP 11 data):
 
 | base-flow threshold | cells kept | within-1pp |
 | --- | --- | --- |

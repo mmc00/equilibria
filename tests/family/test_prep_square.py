@@ -346,3 +346,20 @@ def test_activity_price_masks_empty_on_full_data(case):
     _, _, _, _, masks = case
     for name in ("pnd", "pva", "ps", "pet"):
         assert not masks.outside[name].any(), name
+
+
+def test_fixed_factor_demand_takes_the_factor_price(case):
+    """``xf`` fixed and no ``eq_pfeq`` row: ``eq_xfeq`` goes with ``pf``, so that
+    ``eq_pvaeq`` keeps ``pva`` (MAR-371)."""
+    ds, p, ref, calls, masks = case
+    a, b = calls[-1]
+    got = _square(_recipe(a, p, ref, ds), a, p, b, ref, masks, ds)
+    pairs = dict(zip(got.row_names, got.col_names, strict=True))
+    pva = {r: c for r, c in pairs.items() if r.startswith("eq_pvaeq[")}
+    assert pva
+    assert {r: c for r, c in pva.items() if c != r.replace("eq_pvaeq", "pva")} == {}
+    natres = {
+        r: c for r, c in pairs.items() if r.startswith("eq_xfeq[") and "NatRes" in r
+    }
+    assert natres
+    assert {r: c for r, c in natres.items() if c != r.replace("eq_xfeq", "pf")} == {}

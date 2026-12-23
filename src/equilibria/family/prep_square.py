@@ -473,6 +473,19 @@ def _active_keys(row: RowArr) -> list[tuple]:
     return [row.keys[i] for i in np.flatnonzero(row.active)]
 
 
+def _unpaired_fixed_factors(mp: MPArrays) -> set[tuple]:
+    """Factor cells whose ``eq_xfeq`` is paired with ``pf`` (path_capi
+    ``_is_unpaired_fixed_factor``): ``xf`` fixed, ``pf`` free, no active ``eq_pfeq``."""
+    row, xf, pf = mp.rows.get("eq_xfeq"), mp.vars.get("xf"), mp.vars.get("pf")
+    if row is None or xf is None or pf is None:
+        return set()
+    supply = mp.rows.get("eq_pfeq")
+    fixed = {xf.keys[i] for i in np.flatnonzero(xf.fixed).tolist()}
+    free = {pf.keys[i] for i in np.flatnonzero(~pf.fixed).tolist()}
+    own = set(_active_keys(supply)) if supply is not None else set()
+    return (set(_active_keys(row)) & fixed & free) - own
+
+
 def gams_pairs(
     mp: MPArrays, *, params: Any, mode: str = "gtap"
 ) -> list[tuple[str, str, bool]]:
@@ -489,6 +502,10 @@ def gams_pairs(
         hard = eq in _GAMS_HARD_PAIR_EQS
         suffix = ("shock",) if eq in _PERIODIC_SHOCK_EQS else ()
         keys = _active_keys(row)
+        if eq == "eq_xfeq" and (swap := _unpaired_fixed_factors(mp)):
+            moved = [k for k in keys if k in swap]
+            keys = [k for k in keys if k not in swap]
+            out += zip(_names(eq, moved), _names("pf", moved), itertools.repeat(True))
         out += zip(
             _names(eq, keys),
             _names(var, [k + suffix for k in keys]),
@@ -592,6 +609,10 @@ def _gams_pair_ids(
             continue
         suffix = ("shock",) if eq in _PERIODIC_SHOCK_EQS else ()
         act = np.flatnonzero(row.active).tolist()
+        if eq == "eq_xfeq" and (swap := _unpaired_fixed_factors(mp)):
+            moved = [i for i in act if row.keys[i] in swap]
+            act = [i for i in act if row.keys[i] not in swap]
+            add(eq, "pf", moved, [row.keys[i] for i in moved], True)
         add(
             eq,
             var,

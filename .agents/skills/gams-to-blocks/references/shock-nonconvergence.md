@@ -32,7 +32,20 @@ Do not try `mu_strategy`, `bound_relax_factor`, `mu_init`, `tol` or `max_iter` b
 
 ## Two roots
 
-A system can have a second root GAMS's MCP does not exclude (MANAGE tariff_half in 2 steps: output -14,097,
+"Second root" is a conclusion, never a first explanation. Show the owner all three checks, at both points:
+
+1. **Value identities**: in every price nest, price x quantity equals the sum of its parts. A gap means the
+   point is not an equilibrium: it is a false convergence, so find the row.
+2. **Relative residuals**: divide each row by the size of its own terms. A CES price row
+   `P**(1-sigma) = sum(a*p**(1-sigma))` with a large sigma has both sides near 1e-12, so an absolute
+   residual accepts any `P`. Write the row relative to `P`: `sum(a*(p/P)**(1-sigma)) = 1`.
+3. **Walras**: a value far above solver round-off means some row does not really hold.
+
+These prove nothing: "every row holds to 1e-10" and "GAMS accepts the point too" (GAMS writes the row the
+same way). Example (MAR-371, GTAP 40x10): gas, sigma 34.4, import price 7 % off, both of those were true,
+and the value lost in gas (-0.298) was exactly `walras`. It was reported as two roots and was not.
+
+Only when the three checks pass at both points: a system can have a second root GAMS's MCP does not exclude (MANAGE tariff_half in 2 steps: output -14,097,
 163 cells changed sign). A large parity miss on one shock means: evaluate the reference's point in your rows
 before hunting bugs. The economic check (no sign change, except balances GAMS's own run changes) separates
 the roots without the reference.

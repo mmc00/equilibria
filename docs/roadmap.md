@@ -17,7 +17,7 @@ documents do not drift apart.
 |---|---|---|---|
 | P1 | `R-PYPI` | Publish on PyPI | Pending: the package **is not on PyPI yet**; today it installs from the repository |
 | P1 | `R-BOUND-WARN` | Warn when a solve ends with `code=1` and a price resting on its 1e-3 floor | Pending (see Technical debt) |
-| P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Pending. Today there are parity tools against GAMS (`scripts/parity/triage.py`), not a diagnostic for the user |
+| P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Started: a GTAP run fails a period whose Walras gap is not zero, and `equilibria.doctor.diagnose(ex)` lists Walras, unmet equations and prices on their floor. Missing: why it did not solve (pairing, domain error, stalling, seed, closure) |
 | P1 | `R-NL-GATE` | Make the `.nl` gate actually compare (#23) | Pending (see Known blockers) |
 | P2 | `R-MONOLITH` | Retire the monolith `gtap_model_equations.py` | Pending (see Known blockers) |
 | P2 | `R-DRIVER` | A driver that only orchestrates periods, with one recipe per model, usable by PEP too | Pending |
@@ -38,18 +38,21 @@ documents do not drift apart.
 A uniform 10 % import tariff, compared in levels cell by cell against GEMPACK
 (Gragg 8-16-32), with GEMPACK's default closure (`capFlex`, RORDELTA = 1). Measured with
 `scripts/gtap/compare_gempack_levels.py` (run by `scripts/paper/run_tables.py`); every
-run ends with `code=1`:
+run ends with `code=1`. The first four rows were re-measured on the GTAP 10A datasets
+(MAR-361, 2026-12-21, at 7800ca6b); the 15x10 row is the GTAP 11 measurement (before
+MAR-326), not re-measured because a Pyomo run of 15x10 is past the 3-minute cap
+(ADR-0014). 20x41 has no GEMPACK reference on GTAP 10A (MAR-358): it is compared with
+GAMS only.
 
 | Dataset | Solver | Cells | ≤0.1 % | ≤0.5 % | Max |
 |---|---|---|---|---|---|
-| 3x3 | PATH (MCP) | 776 | 100 % | 100 % | 0.099 % |
-| 3x4 | PATH (MCP) | 1,058 | 100 % | 100 % | 0.099 % |
-| 5x5 | PATH (MCP) | 2,472 | 100 % | 100 % | 0.097 % |
-| 10x7 | PATH (MCP) | 9,130 | 97.85 % | 100 % | 0.35 % |
-| 15x10 | PATH (MCP) | 24,842 | 97.96 % | 100 % | 0.42 % |
-| 20x41 | Newton-TR (MUMPS) | 210,906 | 99.28 % | 100 % | 0.40 % |
+| 3x3 | PATH (MCP) | 776 | 99.74 % | 100 % | 0.102 % |
+| 3x4 | PATH (MCP) | 1,058 | 99.81 % | 100 % | 0.102 % |
+| 5x5 | PATH (MCP) | 2,472 | 100 % | 100 % | 0.099 % |
+| 10x7 | PATH (MCP) | 9,130 | 99.98 % | 100 % | 0.107 % |
+| 15x10 (GTAP 11) | PATH (MCP) | 24,842 | 97.96 % | 100 % | 0.42 % |
 
-All 249,184 cells fall within 0.5 %.
+All 13,436 cells measured on GTAP 10A fall within 0.5 % (within 0.11 %).
 
 **Two non-negotiable conditions**, which took months to find:
 
@@ -145,7 +148,10 @@ What follows is measured and pending. No entry is speculative.
 
 ### 20x41 performance — `PERF-EVAL-1` (`R-PERF`)
 
-Measured with `scripts/gtap/phase_times.py` (3 periods, 3 solves, `code=1`, iterations 3/3/22):
+Measured with `scripts/gtap/phase_times.py` (3 periods, 3 solves, `code=1`, iterations 3/3/22),
+on the GTAP 11 20x41 the repository had before every dataset moved to the free GTAP 10A
+database (MAR-326); not re-measured since (a Pyomo run of 20x41 is past the 3-minute cap,
+ADR-0014, and GEMPACK has no 20x41 run on GTAP 10A):
 
 | Machine | Total |
 |---|---|

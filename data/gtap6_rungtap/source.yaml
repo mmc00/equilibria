@@ -4,10 +4,11 @@ source: 'Tools of this repo (MAR-326) that record Purdue GTAP 6.2 (data/gtap6/ge
   with RunGTAP 3.75''s CORRSENS\gtap.exe on a Windows VM, no GEMPACK licence: GTAP
   6.2 plus a sensitivity add-on that two .cmf statements and neutral prm headers switch
   off; it computes ESUBM as 2*ESUBD, so the GTAP 10A gtap6 bases have ESBM = 2*ESBD.
-  make_cmf.py writes cmf/<dataset>/<shock>_<closure>.cmf (data/gtap6_shocks''s runs
-  plus the two statements, cells chosen on the GTAP 10A data), corrsens_job.py solves
-  one job over ssh, regenerate.py records each under write_source. Kept apart from
-  data/gtap6_shocks, which every GEMSIM record of the GTAP 11 datasets hashes.'
+  make_cmf.py writes cmf/<dataset>/<shock>_<closure>.cmf (init.cmf with five shocks
+  and two closures plus the two statements, cells chosen on the GTAP 10A data),
+  corrsens_job.py solves one job over ssh, regenerate.py records each under write_source.
+  It replaced data/gtap6_shocks (GEMSIM on the GTAP 11 datasets), retired with its
+  last record (MAR-361).'
 outputs:
   cmf/gtap6_10x7/endow_std.cmf: 79b640c2075c28c70b6759fcc03bc5a644955f1567434951022dc2786af0b6fa
   cmf/gtap6_10x7/endow_unemp.cmf: 38e274bd270c68e83603946c7cf7402bcb8fe82ac27e6fe65308e66e999c99a7

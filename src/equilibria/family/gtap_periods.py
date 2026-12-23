@@ -15,9 +15,10 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.core.run_check import RunCheck
 from equilibria.family.mp_arrays import MPArrays
 from equilibria.family.periods import PERIODS, FamilyPeriodModel, positions
-from equilibria.templates.gtap.period_model import Reference, Staged
+from equilibria.templates.gtap.period_model import FLOOR_RTOL, Reference, Staged
 
 
 class GTAPFamilyPeriodModel(FamilyPeriodModel):
@@ -31,6 +32,7 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         self._staged: Staged | None = None
         self.last_solve: dict[str, Any] | None = None
         self._solved_period: str | None = None
+        self.run_checks: dict[str, RunCheck] = {}
 
     # ── exogeneity ─────────────────────────────────────────────────────────
 
@@ -109,6 +111,27 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
             return math.nan
         r = self.last_solve.get("residual")
         return math.inf if r is None else float(r)
+
+    # ── the solved point ───────────────────────────────────────────────────
+
+    def walras_gap(self, period: str) -> float | None:
+        """The level of ``walras``: this route keeps ``eq_walras`` in every solve (it
+        refuses altertax), so the variable is the gap."""
+        return self.value("walras", (), period)
+
+    def worst_row(self, period: str) -> tuple[str, float]:
+        """Newton solves the rows as equalities, so its residual is the worst row's;
+        it keeps no name."""
+        r = self.residual(period)
+        return "", 0.0 if math.isnan(r) else r
+
+    def on_floor(self, period: str) -> tuple[str, ...]:
+        out = []
+        for name, v in self.mp.vars.items():
+            at = (v.period == period) & ~v.fixed & np.isfinite(v.lb) & (v.lb > 0.0)
+            at &= v.value <= v.lb * (1.0 + FLOOR_RTOL)
+            out += [f"{name}[{','.join(v.keys[i])}]" for i in np.flatnonzero(at)]
+        return tuple(out)
 
     def sp_reference(
         self, closure: Any, params: Any, period: str, *, fresh: bool

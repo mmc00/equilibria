@@ -9,6 +9,38 @@ commit log.
 
 ## [Unreleased]
 
+### Fixed
+- The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records
+  that no run has used for 7 days are removed when new ones are made.
+- GTAP v7: an activity with a tiny output (a GTAP filler value, such as 26 dollars) starts
+  from its own level, as in GAMS, not from a floor of 10,000 dollars; and on the JAX
+  backend an activity with no output has its prices fixed. Such a model now solves its
+  check on JAX; its shock may still fail (MAR-370).
+
+## [0.9.1] — 2026-12-22
+
+A sluggish factor's price follows GEMPACK and GAMS, and unemployment closures reuse
+the compiled kernels.
+
+### Fixed
+- GTAP v7: a sluggish factor (land) keeps its CET price row instead of a plain sum of
+  quantities. On the 10x7 with tariffs up 10 %, Japan's land price was 0.21 pp off
+  GEMPACK and GAMS (MAR-369).
+- The copy of the GAMS GTAP v7 reference model divides `sigmamg` by the freight of its
+  own margin commodities, not of all of them. Results of equilibria do not change; the
+  GAMS reference did, on data with several margin commodities (MAR-372).
+- Windows: the `family` extra installs jax below 0.12.2 (released 2026-12-21). With
+  0.12.2 about half of the runs stopped for good, at 0 % CPU and with no error, while
+  loading MUMPS or mpi4py after JAX had started.
+- The cache of compiled programs works again with jax 0.12.2, which had turned it off
+  with a warning ("JAX's internals changed").
+
+### Changed
+- Closures built by name, such as `ClosureConfig.unemp()`, keep the disk caches on: a
+  second scenario loads the compiled kernels instead of compiling them again (MAR-362).
+- The GTAP reference datasets of the repository come from the free GTAP 10A database
+  (MAR-326).
+
 ## [0.9.0] — 2026-12-17
 
 `results()` of the GTAP v7 door reports every % variable of a GEMSIM run.

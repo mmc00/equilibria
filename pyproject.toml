@@ -1,7 +1,7 @@
 # pyproject.toml - equilibria: CGE modeling framework
 [project]
 name = "equilibria"
-version = "0.9.0"
+version = "0.9.1"
 description = "A modern Python framework for Computable General Equilibrium (CGE) modeling with modular equation blocks, universal data I/O, and auto-calibration."
 authors = [
     { name = "Marlon Molina", email = "dracomarmol@gmail.com" }
@@ -85,7 +85,11 @@ viz = ["matplotlib>=3.7", "plotly>=5.0"]
 modelcache = ["cloudpickle>=3.0"]
 
 # Family evaluation backend (perf prototype): JAX array templates per equation family.
-family = ["jax>=0.4.30"]
+# jax 0.12.2 on Windows: loading any DLL (MUMPS, mpi4py) once JAX runs can deadlock
+family = [
+    "jax>=0.4.30; sys_platform != 'win32'",
+    "jax>=0.4.30,<0.12.2; sys_platform == 'win32'",
+]
 
 # Development
 dev = [

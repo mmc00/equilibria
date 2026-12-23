@@ -104,7 +104,21 @@ for t in ("check", "shock"):
 `check` that moves means the model does not reproduce its own data. `shock`
 is the counterfactual.
 
-A code `"optimal"` says the solver converged. To see how well the
+A code `"optimal"` says the solver converged and Walras' law holds at the point it
+left. A solver can stop at a wrong point and still report success, so after each solve
+the run measures the Walras gap; above 1e-5 of the residual region's income the code
+says so instead (`"walras 8.1e-03, should be 0; worst row ..."`) and `results(ex)`
+refuses the run. The levels stay on `ex.model`. A Johansen shock is not checked: one
+linear step does not satisfy the levels equations. To list what was measured in every
+period, with what to do about it:
+
+```python
+from equilibria.doctor import diagnose
+
+diagnose(ex)  # solver, Walras, unmet equations and prices on their floor
+```
+
+To see how well the
 equations hold, `summary` prints a panel for the period: the code, Walras, the
 largest, mean and median residual, and the equations with the largest
 residuals. It also warns when a variable rests on its floor: prices carry a

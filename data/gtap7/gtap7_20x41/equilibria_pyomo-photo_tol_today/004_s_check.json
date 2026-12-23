@@ -5,23 +5,23 @@
  "converged": true,
  "nit": 2,
  "nfact": 1,
- "residual": 2.1305179842556754e-12,
+ "residual": 2.051026015692514e-12,
  "method": "newton_tr",
  "linsolve": "mumps",
  "trace_f_inf": [
-  1.9938715659639783e-06,
-  2.1305179842556754e-12
+  3.653554820237659e-06,
+  2.051026015692514e-12
  ],
  "trace_f_scaled_inf": [
-  1.9938715659639783e-06,
-  2.1305179842556754e-12
+  2.6055782920631646e-06,
+  2.051026015692514e-12
  ],
  "tr_env": {
   "EQUILIBRIA_GTAP_TR_DELTA0": "10.0",
-  "EQUILIBRIA_GTAP_TR_FTOL": "1e-7",
+  "EQUILIBRIA_GTAP_TR_FTOL": "1e-10",
   "EQUILIBRIA_GTAP_TR_GATE": "1",
   "EQUILIBRIA_GTAP_TR_LINSOLVE": "mumps",
-  "EQUILIBRIA_GTAP_TR_RELTOL": "1e-6"
+  "EQUILIBRIA_GTAP_TR_RELTOL": "1e-9"
  },
  "mumps_env": {
   "EQUILIBRIA_GTAP_GMIN": "1e-9"
@@ -37,7 +37,7 @@
  "null_pivots": [
   0
  ],
- "wall_s": 13.150972499977797,
+ "wall_s": 14.737510208040476,
  "closure": {
   "ifsub": 1,
   "savf": "capFix",

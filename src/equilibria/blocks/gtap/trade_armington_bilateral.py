@@ -870,7 +870,11 @@ class ArmingtonBilateralBlock(Block):
                         q0.append(dp.pm_cal_value(p, r, i, rp))
                         continue
                     # M_PM inline under if_sub=True (imptx shock reaches pmt here).
-                    terms.append(amw * (_m_pm(model, rp, i, r) / lambdam) ** expo)
+                    # Relative to pmt: see the return below.
+                    terms.append(
+                        amw
+                        * (_m_pm(model, rp, i, r) / (lambdam * model.pmt[r, i])) ** expo
+                    )
                 if cd and alphas:
                     # CD: log pmt = c + sum_rp w_rp log(pm/lambdam); amw at the base
                     # pm = (1+imptx)*pmcif and pmt = 1
@@ -880,7 +884,10 @@ class ArmingtonBilateralBlock(Block):
                     )
                 if not terms:
                     return model.pmt[r, i] == 1.0
-                return model.pmt[r, i] ** expo == sum(terms)
+                # GAMS pmteq divided by pmt**expo. With a large esubm (gas, 34.4) both
+                # sides of the original are ~1e-12 and an absolute tolerance accepts
+                # any pmt (MAR-371).
+                return sum(terms) == 1.0
 
         equations.append(EqPmteq())
 

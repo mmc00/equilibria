@@ -12,4 +12,4 @@ status: verified
 notes: 'license: to confirm. gtap.sti is tablo''s stored input (the condensation:
   9 omitted and the backsolved variables); the GEMSIM jobs run it with wfp turned
   into pgs. init.cmf is the package''s standard closure and pfactwld homogeneity test;
-  data/gtap6_shocks/tools/make_cmf.py builds the reference jobs from it'
+  data/gtap6_rungtap/tools/make_cmf.py builds the reference jobs from it'

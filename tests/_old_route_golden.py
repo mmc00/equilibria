@@ -16,7 +16,10 @@ to itself. The other gtap7_3x3 cases (``on_core_static_*``, ``on_core_steps``,
 ``on_core_johansen``, ``routes_3x3``, ``variant_*``) were re-recorded the same way
 (MAR-326) from the core route with the runners of test_gtap_on_core_solve,
 test_routes_helper and test_gtap_template_builders, two identical runs, codes
-unchanged (altertax shock still 0); they also hold the core to itself. Each case is
+unchanged (altertax shock still 0); they also hold the core to itself. MAR-371
+(eq_pmteq relative to pmt) re-recorded the ``family_*`` cases with
+``scripts/dev/record_mar369_family.py``: codes, rows and flags unchanged; the old
+capFix levels were up to 6.5e-6 off a 1e-13 solve, the new ones 4e-11. Each case is
 the old side of one old-vs-core equality test. The core is compared against it with
 a tolerance (``tests/_golden.py``): another CPU moves the last bits.
 """
