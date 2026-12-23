@@ -27,7 +27,6 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from equilibria.family import _mumps_first  # noqa: F401  # isort: skip - before jax
 import jax
 
 _MAGIC = b"EQAOT1\n"
