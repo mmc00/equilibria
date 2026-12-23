@@ -380,3 +380,30 @@ def test_reset_stops_using_the_manifest(aot, tmp_path):
         p.unlink()  # every executable compiled again, none of them noted
     sysm.F(z)
     assert manifest.read_text() == names
+
+
+def test_compile_fresh_bypasses_the_persistent_cache_and_keeps_the_aot_one(aot):
+    """With the installed JAX (the latch up to 0.12.1, the public switch from 0.12.2):
+    no warning, the cache stays on and JAX's own setting comes back."""
+    import jax
+    import jax.numpy as jnp
+    from jax._src import compilation_cache as cc
+
+    cache, root = aot
+    cache.set_dir(root)
+    before = jax.config.jax_enable_compilation_cache
+    f = jax.jit(lambda x: x * 3.0)
+    x = jnp.ones(3)
+    used = []
+
+    def lower():
+        used.append(cc.is_cache_used(jax.devices()[0].client))
+        return f.lower(x)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = cache._compile_fresh(lower)
+    assert np.array_equal(out(x), np.full(3, 3.0))
+    assert used == [False]
+    assert cache.get_dir() is not None
+    assert jax.config.jax_enable_compilation_cache == before

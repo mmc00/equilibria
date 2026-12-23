@@ -9,6 +9,13 @@ commit log.
 
 ## [Unreleased]
 
+### Fixed
+- Windows: the `family` extra installs jax below 0.12.2 (released 2026-12-21). With
+  0.12.2 about half of the runs stopped for good, at 0 % CPU and with no error, while
+  loading MUMPS or mpi4py after JAX had started.
+- The cache of compiled programs works again with jax 0.12.2, which had turned it off
+  with a warning ("JAX's internals changed").
+
 ## [0.9.0] — 2026-12-17
 
 `results()` of the GTAP v7 door reports every % variable of a GEMSIM run.
