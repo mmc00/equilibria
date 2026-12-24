@@ -62,3 +62,30 @@ def test_family_failed_step_reports_its_status(monkeypatch, tmp_path):
     assert calls["n"] == 2
     assert full, "the exercise shocks some cell"
     assert {(n, i): x for n, i, _, x in cells} == full, "back at the full shock"
+
+
+def test_a_shock_newton_does_not_reach_is_solved_in_two_steps(monkeypatch, tmp_path):
+    """MAR-371: 40x10 stalls in one go. Here Newton gets too few iterations for one go
+    but enough for each step; the point is the one it reaches with all of them."""
+    from tests.family._period_levels import levels
+
+    rb = _rb()
+    monkeypatch.setattr(rb, "SHOCK_STEPS", None)
+    name, cell, pct = rb.EXERCISES["ME4A"][1][0]
+
+    def run(**env):
+        with solver_env({"EQUILIBRIA_FAMILY_CACHE": str(tmp_path), **env}):
+            ex = rb.exercise(
+                "ME4A", nus333_dir(), backend="family", rows=[(name, cell, 0.3 * pct)]
+            )
+            assert ex.run()["shock"]["code"] == "optimal"
+            # the first solve is the check
+            solves = [s["code"] for s in ex.model.run.solves[1:]]
+            return solves, levels(ex.model)
+
+    solves, once = run()
+    assert solves == [1]
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        solves, stepped = run(EQUILIBRIA_GTAP_SCIPY_MAXITER="5")
+    assert solves == [2, 1, 1]
+    assert stepped == pytest.approx(once, rel=1e-5, abs=1e-6, nan_ok=True)

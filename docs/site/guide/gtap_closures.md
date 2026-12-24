@@ -152,6 +152,10 @@ print(results(ex).tables["qes"].loc[("LABOR", slice(None), "USA")])  # employmen
 # SER   38.923166
 ```
 
+`shock_steps` solves the shock in fractions, each from the one before. Without it the shock
+is solved in one go; on JAX, if that does not converge, it is tried again in two steps
+(0.5 and 1.0) and a warning says so. For a large shock, set more steps yourself.
+
 `unemp` writes, for one run, the two `@overwrite` hooks below (the form any closure
 with no name still takes): `aft` endogenous in the `ShockBlock` and the wage row in
 the `ClosureBlock`. A factor can be unemployed in several regions

@@ -9,7 +9,12 @@ import pyomo.environ as pyo
 import pytest
 
 from equilibria.backends.pyomo_periods import PyomoPeriodModel, reflect
-from equilibria.templates.gtap.strategies import in_steps, johansen, shocked_cells
+from equilibria.templates.gtap.strategies import (
+    in_steps,
+    johansen,
+    once_then_in_steps,
+    shocked_cells,
+)
 
 PERIODS = ("base", "check", "shock")
 
@@ -70,6 +75,49 @@ def test_in_steps_linear_path_when_not_positive() -> None:
     m = _model(chk=-1.0, full=1.0)
     in_steps((0.5,))(m, _solver(lambda x: 2 * x, log))
     assert log == pytest.approx([0.0, 1.0])
+
+
+def _family(m: PyomoPeriodModel) -> Any:
+    cast("Any", m).backend = "family"
+    return m
+
+
+def test_a_shock_that_solves_is_solved_once() -> None:
+    log: list[float] = []
+    status = once_then_in_steps(_family(_model()), _solver(lambda x: 2 * x, log))
+    assert status == "optimal" and log == [2.5]
+
+
+def test_a_shock_that_fails_is_tried_in_two_steps_from_its_start() -> None:
+    """The point where the first solve stopped is not the start of the second."""
+    xs: list[float] = []
+    starts: list[float] = []
+
+    def solve(m: Any) -> str:
+        xs.append(m.value("x", (), "shock"))
+        starts.append(m.value("y", ("a",), "shock"))
+        m.set_value("y", ("a",), "shock", 99.0 if len(xs) == 1 else 2 * xs[-1])
+        return "code 2" if len(xs) == 1 else "optimal"
+
+    m = _family(_model())
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        assert once_then_in_steps(m, solve) == "optimal"
+    assert xs == pytest.approx([2.5, 2.0 * (2.5 / 2.0) ** 0.5, 2.5])
+    assert starts == pytest.approx([4.0, 4.0, 2 * xs[1]])
+    assert m.value("y", ("a",), "shock") == pytest.approx(5.0)
+
+
+def test_a_second_try_that_fails_too_says_so() -> None:
+    m = _family(_model())
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        assert once_then_in_steps(m, lambda m: "code 2") == "code 2"
+    assert m.value("x", (), "shock") == 2.5 and m.is_fixed("x", (), "shock")
+
+
+def test_pyomo_solves_the_shock_once() -> None:
+    log: list[float] = []
+    status = once_then_in_steps(_model(), _solver(lambda x: 2 * x, log, fail_at=1))
+    assert status == "code 2" and log == [2.5]
 
 
 def test_johansen_linear_model_is_exact() -> None:

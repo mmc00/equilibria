@@ -13,7 +13,7 @@ from typing import Any
 
 from equilibria.core.recipe import KindPlan, Period, Recipe, Solver, solve_once
 from equilibria.templates.gtap import steps as s
-from equilibria.templates.gtap.strategies import in_steps, johansen
+from equilibria.templates.gtap.strategies import in_steps, johansen, once_then_in_steps
 
 
 def _validate(
@@ -69,7 +69,9 @@ def gtap_static(
     ``base_calibrated`` must match the model's build (F3.5): the check is then a
     copy of the settled base, unless ``solve_check``. ``solve_base`` solves the
     base (default: the calibrated point is the base, as GAMS). ``settle_only``
-    stops after the check. ``shock_steps`` solves the shock in steps;
+    stops after the check. ``shock_steps`` solves the shock in steps
+    (without it: in one go; on family without ``trade_balance``, again in two steps if
+    that does not converge);
     ``shock_method="johansen"`` takes one linear step from check instead.
     ``trade_balance`` (family only, capFix): ``"nominal"`` holds savf of every
     non-residual region at its check level in the shock (GEMPACK ``del_tbal = 0``),
@@ -180,7 +182,10 @@ def gtap_static(
             strategy = johansen(after=s.after_shock_point)
             shock_after = (s.check_endowment, s.freeze_period)
         else:
-            strategy = in_steps(shock_steps) if shock_steps else solve_once
+            # trade_balance is the ALTERTAX run: one failed solve fails it
+            # (AltertaxRun.failed_solves), so its shock is not tried again
+            one_go = solve_once if trade_balance else once_then_in_steps
+            strategy = in_steps(shock_steps) if shock_steps else one_go
             shock_after = (
                 s.recompute_ifsub_report_vars,
                 s.solve_welfare_tail,

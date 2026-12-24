@@ -28,6 +28,11 @@ commit log.
   from its own level, as in GAMS, not from a floor of 10,000 dollars; and on the JAX
   backend an activity with no output has its prices fixed. Such a model now solves its
   check on JAX; its shock may still fail (MAR-370).
+- GTAP v7: Pyomo with PATH no longer stops at a wrong point and says "optimal" on data with
+  gas as a separate good (GTAP 10A 40x10): the import price row now shows a wrong price,
+  and a period whose Walras gap is not zero fails (MAR-371).
+- GTAP v7 on JAX: a shock that does not solve in one go is tried again in two steps, with a
+  warning. The 40x10 with tariffs up 10 % needs it (MAR-371).
 
 ## [0.9.1] — 2026-12-22
 
