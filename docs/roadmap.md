@@ -4,7 +4,7 @@ The real, measured state of the project — not an aspiration. Every figure here
 run recorded in `docs/archive/findings/`, from a gate of `scripts/gtap/run_parity_gates.py` or from
 `scripts/paper/run_tables.py`.
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-23.
 
 Each topic carries an ID (`R-…`) that the author's internal roadmap uses too, so the two
 documents do not drift apart.
@@ -15,13 +15,13 @@ documents do not drift apart.
 
 | Priority | ID | What | Status |
 |---|---|---|---|
-| P1 | `R-PYPI` | Publish on PyPI | Pending: the package **is not on PyPI yet**; today it installs from the repository |
-| P1 | `R-BOUND-WARN` | Warn when a solve ends with `code=1` and a price resting on its 1e-3 floor | Pending (see Technical debt) |
-| P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Started: a GTAP run fails a period whose Walras gap is not zero, and `equilibria.doctor.diagnose(ex)` lists Walras, unmet equations and prices on their floor. Missing: why it did not solve (pairing, domain error, stalling, seed, closure) |
+| P1 | `R-PYPI` | Publish on PyPI | Done: `pip install equilibria`, 0.9.1 (2026-12-22) |
+| P1 | `R-BOUND-WARN` | Warn when a solve ends with `code=1` and a price resting on its 1e-3 floor | Started: `equilibria.doctor.check_run(ex)` lists the prices on their floor, and a GTAP period whose Walras gap is not zero fails (see Known blockers) |
+| P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Started: a GTAP run fails a period whose Walras gap is not zero, and `equilibria.doctor.diagnose(ex)` lists Walras, unmet equations and prices on their floor; `equilibria doctor` checks the solvers, and `equilibria doctor MODEL DATA` checks calibration, solution, Walras and homogeneity (#380). Missing: why it did not solve (pairing, domain error, stalling, seed, closure) |
 | P1 | `R-NL-GATE` | Make the `.nl` gate actually compare (#23) | Pending (see Known blockers) |
 | P2 | `R-MONOLITH` | Retire the monolith `gtap_model_equations.py` | Pending (see Known blockers) |
-| P2 | `R-DRIVER` | A driver that only orchestrates periods, with one recipe per model, usable by PEP too | Pending |
-| P2 | `R-DYN` | Periods as a list → recursive dynamic GTAP | Pending (Next 1) |
+| P2 | `R-DRIVER` | A driver that only orchestrates periods, with one recipe per model, usable by PEP too | Done for GTAP 7, GTAP 6.2, GTAPCOUR, MANAGE, SIMPLE and the simple open economy (ADR-0011, #269). PEP still has its own solver |
+| P2 | `R-DYN` | Periods as a list → recursive dynamic GTAP | Started: the recipe lists the periods, and GTAPCOUR runs consecutive periods (#354) (Next 1) |
 | P2 | `R-CALIB` | Each block calibrates its own part from a common data interface, as in MPSGE: the block declares which SAM rows and columns its indices map to | Pending (Next 2) |
 | P2 | `R-PMUV` | Port `eq_pmuv` to blocks | Pending (see Known blockers) |
 | P2 | `R-BOOK` | Compare against the printed figures of Burfisher's book | Pending (see Validation) |
@@ -78,7 +78,7 @@ its tariff did not enter the solve).
 ### MANAGE-WB (Ghana, one year)
 
 Built from blocks (spec `specs/templates/manage/`): 2014 calibrated, 2015 solved on Pyomo
-and IPOPT; it has no public door yet (it stays in `PENDING` of `core.door`: no closure class). The 9,452 rows and columns and the 5 shocks
+and IPOPT; its door is `equilibria.manage` (#330). The 9,452 rows and columns and the 5 shocks
 (`tariff_half`, `vat_up`, `oil_price`, `agri_labour`, `gov_spending`) match GAMS in every
 cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
@@ -87,7 +87,7 @@ cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 - MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
   calibrated values are read from its GDX).
 - MAR-267: several years in a row.
-- MAR-269: the `red_ghg` shock and a `Simulation` task (GDP-free closure); the door `equilibria.manage` comes with it.
+- MAR-269: the `red_ghg` shock and a `Simulation` task (GDP-free closure).
 
 ### Burfisher book exercises (3rd ed.)
 
@@ -126,10 +126,10 @@ document, this section carries no figures: it says what will be done and in what
 
 ### Next, in this order
 
-1. **Periods as a list, with a transition recipe between one and the next** (`R-DYN`). Today the periods
-   are fixed (`PERIODS = (base, check, shock)`) and the driver assumes that sequence. The blocks,
-   on the other hand, no longer know about periods: they write their equations for a single one and the
-   time index is added by the SP copy. With the list, a **recursive dynamic model** means
+1. **Periods as a list, with a transition recipe between one and the next** (`R-DYN`). The driver
+   takes its periods from the recipe (ADR-0011), but the GTAP 7 template still accepts only
+   `base`, `check` and `shock`. The blocks do not know about periods: they write their equations for a single one and the
+   time index is added by the SP copy. With a free list, a **recursive dynamic model** means
    solving one year at a time and, between years, updating the stocks (capital, population,
    productivity) with a dynamics block.
 2. **Each block calibrates its own part from a common data interface** (SAM or HAR; `R-CALIB`). Today GTAP
@@ -148,21 +148,9 @@ What follows is measured and pending. No entry is speculative.
 
 ### 20x41 performance — `PERF-EVAL-1` (`R-PERF`)
 
-Measured with `scripts/gtap/phase_times.py` (3 periods, 3 solves, `code=1`, iterations 3/3/22),
-on the GTAP 11 20x41 the repository had before every dataset moved to the free GTAP 10A
-database (MAR-326); not re-measured since (a Pyomo run of 20x41 is past the 3-minute cap,
-ADR-0014, and GEMPACK has no 20x41 run on GTAP 10A):
+A Pyomo run spends most of its time building and preparing the model before each solve, not
+solving it, and a 20x41 run is past the 3-minute cap (ADR-0014).
 
-| Machine | Total |
-|---|---|
-| macOS, M3 Pro | 7.2 min |
-| GitHub Actions, Linux (AMD EPYC 7763) | 14.5 min |
-| GitHub Actions, Windows (same EPYC) | 23.7 min |
-
-- **Solving is 11 %** (Newton-TR + MUMPS). The other 89 % is building and preparing the Pyomo
-  model before each solve.
-- **Windows is 1.64× slower than Linux on the same hardware**, evenly across all
-  phases: it is not one phase, it is the Python work.
 - **Earlier attempts.** The POI backend (`archive/perf/poi-fase0`) did not scale: IR
   generation does not scale. The JAX translator (`archive/feat/pyomo-jax-translator`) is correct (96/96
   equation families match Pyomo to <1e-7, identical Jacobian) but **was never measured
@@ -195,8 +183,8 @@ The `nus333` debt for gtap7 (`gdpmp[USA]` −97.93 % against +4.58 %) is resolve
 |---|---|---|
 | `R-NL-GATE`: the `.nl` gate passes vacuously ([#23](https://github.com/mmc00/equilibria/issues/23)) | Pairing is by name and the GAMS fixtures do not carry their `.row`/`.col` sidecars, so their rows parse anonymous. **Measured 2026-09-24: the 5 datasets of the gate compare 0 constraints**, not only `gtap7_3x3` as the issue said. No `.row`/`.col` ever existed in the repo | Regenerate the fixtures with sidecars: the `.gms` must be in NLP form (CONVERT does not write `.nl` from an MCP) and the option is `AmplNL <file>`. Tried locally with GAMS v53, without NEOS |
 | `R-MONOLITH`: `gtap_model_equations.py` cannot be retired | Since #174 the driver rejects a model without a `ShockBlock`; the seven scripts of `scripts/gtap/` that solved it were deleted by gtap-on-core PR 4, except `gen_linearization_study`, moved to the core. Beyond that it can only not be retired because of its role as the **GAMS oracle in the `nl` gate** — measured 2026-09-24: the other four (`mcp`, `nlp`, `gempack`, `coverage_matrix`) do not read it, and `docs/notes/architecture/monolith_vs_blocks.md:95` already said so. It is NO longer a runtime dependency of the blocks path: scaling was extracted to `gtap_benchmark_scaling.py` and the multiperiod reflection asks for its SP per method, so `gtap_block_model.py` does not import it (2026-09-16). Since 2026-09-24 it also has to be **asked for**: a model without `_sp_source` goes to blocks, and an unrecognized value raises | Migrate the `nl` gate to measure blocks, checking that the numbers do not move |
-| `R-BOUND-WARN`: `code=1` with a price at its floor | A solve can end with `code=1` and a price resting on its lower bound of 1e-3 (e.g. `pft[USA,LAND]` in ME4A; also seen in 15x10 ifSUB=1). It is a complementarity point at the bound, not an economic equilibrium, and today it is reported as converged | Have the driver or the solver warn (or return another code) when prices sit at their bound at the end |
-| `R-PMUV`: `eq_pmuv` not ported to blocks | Declared in `blocks/gtap/__init__.py:47-53`, not implemented in the composer. It only bites with non-empty `rmuv`/`imuv`, which no gate dataset uses | Flip `pmuv` from Param to Var when the closure asks for it |
+| `R-BOUND-WARN`: `code=1` with a price at its floor | A solve can end with `code=1` and a price resting on its lower bound of 1e-3 (e.g. `pft[USA,LAND]` in ME4A; also seen in 15x10 ifSUB=1). It is a complementarity point at the bound, not an economic equilibrium, and the solver still reports it as converged (`doctor.check_run` lists it) | Have the driver or the solver warn (or return another code) when prices sit at their bound at the end |
+| `R-PMUV`: `eq_pmuv` not ported to blocks | Described in `blocks/gtap/__init__.py`, not implemented in the composer. It only bites with non-empty `rmuv`/`imuv`, which no gate dataset uses | Flip `pmuv` from Param to Var when the closure asks for it |
 
 ### Tests that were broken on main
 
@@ -248,7 +236,7 @@ dozens of spurious failures: one measurement gave 40 failures that, in isolation
 
 | Item | Status |
 |---|---|
-| `blocks/{production,trade,demand,institutions,equilibrium}/` | 4.1 k lines; consumers only in `simple_open` and examples. Decide whether they are public API |
+| `blocks/{production,trade,demand,institutions,equilibrium}/` | Used by `simple_open`, GTAP 6.2, GTAPCOUR, SIMPLE and MANAGE. Decide whether they are public API |
 | `pep_cri_*.py` | Latent: 0 tests, last substantive edit 2026-04-22 |
 | `pep_levels`, `pep_parity_pipeline`, `pep_scenario_parity` | Zombies: alive only through their own tests |
 | `templates/gtap_loglevels/` | Marginal: 0 importers in `src`, 1 test |

@@ -163,9 +163,8 @@ only these two are checked against GEMSIM.
 
 The solve runs on Pyomo by default. `Gtap6(..., backend="family")` runs the
 same model as JAX arrays, with no Pyomo model: it matches Pyomo within 1e-9 in
-every cell and is the way to run `gtap6_20x41` (about 3 minutes and 2.6 GB a
-run, against 14 minutes and 9 GB on Pyomo, measured on the GTAP 11 data before
-the bases moved to GTAP 10A).
+every cell and is the way to run `gtap6_20x41`, which is past the 3-minute cap on
+Pyomo (ADR-0014).
 
 <!-- fragmento -->
 ```python
