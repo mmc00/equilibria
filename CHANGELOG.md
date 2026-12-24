@@ -9,6 +9,11 @@ commit log.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-24
+
+`equilibria doctor` checks a model on your own data, and a GTAP base with wrong data stops
+at the load.
+
 ### Added
 - `equilibria doctor MODEL [DATA]` (`equilibria.doctor.check_model`) checks a model on
   any dataset, yours included, with no other program: the data are an equilibrium before

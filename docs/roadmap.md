@@ -15,7 +15,7 @@ documents do not drift apart.
 
 | Priority | ID | What | Status |
 |---|---|---|---|
-| P1 | `R-PYPI` | Publish on PyPI | Done: `pip install equilibria`, 0.9.1 (2026-12-22) |
+| P1 | `R-PYPI` | Publish on PyPI | Done: `pip install equilibria`, 0.10.0 (2026-12-24) |
 | P1 | `R-BOUND-WARN` | Warn when a solve ends with `code=1` and a price resting on its 1e-3 floor | Started: `equilibria.doctor.check_run(ex)` lists the prices on their floor, and a GTAP period whose Walras gap is not zero fails (see Known blockers) |
 | P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Started: a GTAP run fails a period whose Walras gap is not zero, and `equilibria.doctor.diagnose(ex)` lists Walras, unmet equations and prices on their floor; `equilibria doctor` checks the solvers, and `equilibria doctor MODEL DATA` checks calibration, solution, Walras and homogeneity (#380). Missing: why it did not solve (pairing, domain error, stalling, seed, closure) |
 | P1 | `R-NL-GATE` | Make the `.nl` gate actually compare (#23) | Pending (see Known blockers) |
