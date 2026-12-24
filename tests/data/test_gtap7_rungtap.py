@@ -5,7 +5,8 @@ The levels6 references were solved by GEMSIM on gtapv7.tab patched with
 ``orig_level`` changes no equation, so RunGTAP's gtapv7.exe gives the same
 percent changes, and the six levels follow from them (design D5):
 ``post = pre * (1 + pct / 100)``, ``pre`` from the data (the LEVB oracle).
-The check runs on the GTAP 11 run recorded before the swap (git show d2548cad).
+The check runs on the GTAP 11 run recorded before the swap (a private copy,
+conftest.py's gtap11_root).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -22,16 +24,7 @@ from equilibria.babel.har.reader import read_har
 from equilibria.sources import DATA_ROOT
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD = "d2548cad"
 OLD_DS = "data/gtap7/gtap7_3x3"
-
-
-def _require_old() -> None:
-    """Skip in a clone without OLD (CI checks the python tests out shallow)."""
-    r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{OLD}^{{commit}}"],
-                       capture_output=True)  # fmt: skip
-    if r.returncode != 0:
-        pytest.skip(f"commit {OLD} not in this clone")
 
 
 def _load(path: Path, key: str):
@@ -49,14 +42,36 @@ oracle = _load(
 )
 
 
-def _old(tmp: Path, rel: str) -> Path:
-    _require_old()
-    blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{OLD}:{OLD_DS}/{rel}"],
-                          capture_output=True, check=True).stdout  # fmt: skip
-    out = tmp / rel
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(blob)
-    return out
+@pytest.fixture
+def _old(gtap11_root: Path, tmp_path: Path) -> Callable[[str], Path]:
+    """Copies a file of the old gtap7_3x3 to tmp_path."""
+
+    def copy(rel: str) -> Path:
+        out = tmp_path / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes((gtap11_root / OLD_DS / rel).read_bytes())
+        return out
+
+    return copy
+
+
+@pytest.fixture
+def old_records(gtap11_root: Path, tmp_path: Path, monkeypatch) -> str:
+    """A commit with the old gtap7_3x3 records, in a repository of its own:
+    regenerate.py reads them with git."""
+    for src in (gtap11_root / OLD_DS).glob("*/source.yaml"):
+        out = tmp_path / OLD_DS / src.parent.name / src.name
+        out.parent.mkdir(parents=True)
+        out.write_bytes(src.read_bytes())
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
+    for args in (
+        ["init", "-q"],
+        ["add", "."],
+        ["commit", "-q", "--no-verify", "-m", "old"],
+    ):
+        subprocess.run([*git, *args], check=True)
+    monkeypatch.setattr(reg, "ROOT", tmp_path)
+    return "HEAD"
 
 
 def _by_name(har: dict, prefix: str = "") -> dict[str, np.ndarray]:
@@ -75,15 +90,13 @@ def test_levels6_formula() -> None:
     np.testing.assert_allclose(out["y"], [110.0, 49.0])
 
 
-def test_levels6_reproduces_the_gemsim_run(tmp_path, monkeypatch) -> None:
+def test_levels6_reproduces_the_gemsim_run(_old, tmp_path, monkeypatch) -> None:
     """D5 on the recorded GTAP 11 run: gtapv7.exe's percent changes (the
     gempack_ matrix run) and the oracle's pre levels give GEMSIM's levels6."""
     for f in ("basedata.har", "sets.har", "default.prm"):
-        _old(tmp_path, f)
-    levels = read_har(
-        _old(tmp_path, "gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har")
-    )
-    dump = read_har(_old(tmp_path, "gempack_tm10_s8-16-32_capflex/sl4dump.har"))
+        _old(f)
+    levels = read_har(_old("gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har"))
+    dump = read_har(_old("gempack_tm10_s8-16-32_capflex/sl4dump.har"))
     monkeypatch.setattr(oracle, "dataset_dir", lambda name: tmp_path)
     pre_data = oracle.levb("gtap7_3x3")
     pre_rec, post_rec, pct = _by_name(levels, "B"), _by_name(levels), _by_name(dump)
@@ -95,10 +108,8 @@ def test_levels6_reproduces_the_gemsim_run(tmp_path, monkeypatch) -> None:
         np.testing.assert_allclose(ours[v], post_rec[v], rtol=2e-7, err_msg=v)
 
 
-def test_pre_levels_of_the_price_indices_are_one(tmp_path) -> None:
-    levels = read_har(
-        _old(tmp_path, "gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har")
-    )
+def test_pre_levels_of_the_price_indices_are_one(_old, tmp_path) -> None:
+    levels = read_har(_old("gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har"))
     pre = _by_name(levels, "B")
     for v in ("pinv", "pva", "pe"):
         np.testing.assert_array_equal(pre[v], np.ones_like(pre[v]))
@@ -176,12 +187,12 @@ def test_job_writes_every_output_with_the_work_path_redacted(
     assert "<work>" in text and work not in text
 
 
-def test_levb6_is_the_oracle_and_ones(tmp_path, monkeypatch) -> None:
+def test_levb6_is_the_oracle_and_ones(_old, tmp_path, monkeypatch) -> None:
     """Pre levels of the six from the data: y, qinv, rore as the oracle (GEMSIM's
     LEVB), the price indices pinv, pva, pe at 1, each shaped as its sl4dump header."""
     for f in ("basedata.har", "sets.har", "default.prm"):
-        _old(tmp_path, f)
-    dump = _old(tmp_path, "gempack_tm10_s8-16-32_capflex/sl4dump.har")
+        _old(f)
+    dump = _old("gempack_tm10_s8-16-32_capflex/sl4dump.har")
     monkeypatch.setattr(oracle, "dataset_dir", lambda name: tmp_path)
     want = oracle.levb("gtap7_3x3")
     pre = job.levb6(tmp_path, read_har(dump))
@@ -193,16 +204,16 @@ def test_levb6_is_the_oracle_and_ones(tmp_path, monkeypatch) -> None:
         np.testing.assert_array_equal(pre[v], 1.0)
 
 
-def test_six_levels_rebuild_gemsim_levels6(tmp_path, monkeypatch) -> None:
+def test_six_levels_rebuild_gemsim_levels6(_old, tmp_path, monkeypatch) -> None:
     """with_six + export_sl4_levels.build_levels_har on gtapv7.exe's sl4dump give
     the six variables of GEMSIM's levels6 sl4levels.har (LEVA and LEVB)."""
     sys.path.insert(0, str(DATA_ROOT / "gtap7" / "gempack" / "tools"))
     import export_sl4_levels  # ty: ignore[import-not-found]
 
     for f in ("basedata.har", "sets.har", "default.prm"):
-        _old(tmp_path, f)
-    dump = _old(tmp_path, "gempack_tm10_s8-16-32_capflex/sl4dump.har")
-    ref = read_har(_old(tmp_path, "gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har"))
+        _old(f)
+    dump = _old("gempack_tm10_s8-16-32_capflex/sl4dump.har")
+    ref = read_har(_old("gemsim_levels6_tm10_s8-16-32_capflex/sl4levels.har"))
     levels = job.with_six({}, job.levb6(tmp_path, read_har(dump)), read_har(dump))
     out = tmp_path / "six.har"
     assert export_sl4_levels.build_levels_har(levels, dump, out) == 6
@@ -298,9 +309,8 @@ reg = _load(
 )
 
 
-def test_regenerate_lists_the_gtap11_records_of_3x3() -> None:
-    _require_old()
-    jobs = {j.folder: j for j in reg.jobs("gtap7_3x3", OLD)}
+def test_regenerate_lists_the_gtap11_records_of_3x3(old_records) -> None:
+    jobs = {j.folder: j for j in reg.jobs("gtap7_3x3", old_records)}
     assert len(jobs) == 16
     m = jobs["gempack_tm0p3_s8-16-32_capflex"]
     assert m.tool == "gempack" and m.args == ["matrix", "--shock-pct", "0.3", "--steps", "8 16 32", "--rordelta", "1"]  # fmt: skip
@@ -327,11 +337,10 @@ def test_regenerate_refuses_a_kind_it_cannot_record() -> None:
                     {"shock": 10, "steps": "8-16-32", "closure": "dpsaveSwap"})  # fmt: skip
 
 
-def test_regenerate_command_records_with_write_source() -> None:
-    _require_old()
+def test_regenerate_command_records_with_write_source(old_records) -> None:
     import argparse
 
-    j = reg.jobs("gtap7_3x3", OLD)[0]
+    j = reg.jobs("gtap7_3x3", old_records)[0]
     args = argparse.Namespace(
         host="h", rungtap="C:\\rungtap375", rungtap_zip=Path("/z.zip")
     )
