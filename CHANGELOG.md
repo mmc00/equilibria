@@ -128,9 +128,8 @@ model.
 - **JAX (family) backend**: the same models as JAX arrays, solved by a Newton
   trust-region method with MUMPS, with no Pyomo model. GTAP 7 (AlterTax, Burfisher's
   exercises with `@overwrite`, regional EV), GTAP 6.2, GTAPCOUR and the simple open
-  economy match the Pyomo route (#237, #264, #284, #289, #298, #318, #327). The warm
-  20x41 AlterTax run is faster than GEMPACK on the same Windows laptop (median ratio
-  0.90 over nine rounds; #286, #302, #305, #314–#317).
+  economy match the Pyomo route (#237, #264, #284, #289, #298, #318, #327). A warm
+  20x41 AlterTax run takes less time than before (#286, #302, #305, #314–#317).
 - New blocks: `CESTree` (a CES tree read from a nest table), dual-form Armington and
   CET, CDE demand, and Cournot (#290–#292, #323).
 - The HAR reader reads the RLFULL headers of old GEMPACK files, and the `.cmf` reader

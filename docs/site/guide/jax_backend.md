@@ -85,8 +85,7 @@ more mold.
 them one by one. JAX has 202 molds, and at every step it pours each mold once
 through its table: the 33,620 copies of `eq_peeq` come out of a single operation.
 The derivative of each mold (for J) is also worked out once and holds for all its
-copies. On the full 20x41 run that gave 1.35 min with JAX against 7.2 min with
-Pyomo (measured 2026-11-06, on the GTAP 11 data).
+copies.
 
 ### 5. The same engine
 
@@ -124,10 +123,8 @@ What it already does:
 
 - Full GTAP 7, from 3x3 to 20x41, with all its closures.
 - Gives the same results as Pyomo and as GEMPACK.
-- On 20x41 it took 1.35 min, against 7.2 min with Pyomo (measured 2026-11-06,
-  on the GTAP 11 data).
-- GTAP 6.2 (`gtap6`): on the GTAP 11 data all 10 GEMSIM runs of 20x41 passed, at
-  2.4-3.0 min each against 14 min with Pyomo (measured 2026-12-04). On GTAP 10A
+- GTAP 6.2 (`gtap6`): on the GTAP 11 data all 10 GEMSIM runs of 20x41 passed
+  (2026-12-04). On GTAP 10A
   `gtap6_20x41` has no recorded run (MAR-358).
 
 So a large dataset runs on JAX: a run on Pyomo stops after 3 minutes with
@@ -430,23 +427,20 @@ the core with a photo camera (in the MUMPS env).
 |---|---|---|---|
 | gtap7_3x3 | ifSUB=1 capFix, ifSUB=0 capFix, ifSUB=1 capFlex | every step | every PR, and before every push |
 | gtap7_10x7 | ifSUB=1 capFix | every step | every PR |
-| gtap7_15x10 | ifSUB=1 capFix | final state only | every PR: 1.44 min cold, 0.29 min warm, 2.8 GB |
-| gtap7_20x41 | ifSUB=1 capFix | final state only | on the Mac only: 6.6 min, 3.9 GB |
+| gtap7_15x10 | ifSUB=1 capFix | final state only | every PR |
+| gtap7_20x41 | ifSUB=1 capFix | final state only | on the Mac only |
 
 Every photo is a MUMPS run; a run with another linear solver is refused.
 `tests/family/test_photo_freshness.py` fails when a photo is older than the code it
-describes. 20x41 stays on the Mac because on a GitHub runner it went past 11 GB of
-memory in 5 min and was stopped (run 44001448484, 2026-11-16). Measurements are from
-the phase 3 work and PR #257 (2026-11-16) unless they give another date, all on the
-GTAP 11 data the datasets had before they moved to the free GTAP 10A database
-(MAR-326); they are not re-measured. The last photo retake on GTAP 10A (MAR-361, the
-Pyomo side, MUMPS) took 0.64 min for 15x10 and 16.1 min for 20x41.
+describes. 20x41 stays on the Mac because a GitHub runner does not have the memory for
+it (run 44001448484, 2026-11-16). On GTAP 10A the last photo retake (MAR-361, the Pyomo
+side, MUMPS) took 0.64 min for 15x10 and 16.1 min for 20x41.
 
-| Comparison | Result | Time |
-|---|---|---|
-| JAX against Pyomo, GTAP 20x41 (capFix closure) | every cell within 1e-9 | 1.35 min against 7.2 min (2026-11-06, GTAP 11 data) |
-| ALTERTAX against GEMPACK/RunGTAP: 8 datasets, 6 outputs | 8 of 8 passed on the GTAP 11 data; on GTAP 10A 20x41 has no GEMPACK reference (MAR-358) | 20x41: 1.6 to 2.0 min, GEMPACK 1.9 min (2026-11-12, GTAP 11 data) |
-| The whole CI, with the JAX tests in it | green | 6.4 min, was 8.2 (PR #257) |
+| Comparison | Result |
+|---|---|
+| JAX against Pyomo, GTAP 20x41 (capFix closure) | every cell within 1e-9 (2026-11-06, GTAP 11 data) |
+| ALTERTAX against GEMPACK/RunGTAP: 8 datasets, 6 outputs | 8 of 8 passed on the GTAP 11 data; on GTAP 10A 20x41 has no GEMPACK reference (MAR-358) |
+| The whole CI, with the JAX tests in it | green (PR #257) |
 
 ### Known issue: wrong results on macOS when memory runs short
 
@@ -474,8 +468,7 @@ How to avoid it until Apple fixes it:
 - Do not run 20x41 while other programs take most of the memory (swap filling up is
   the warning sign).
 - To be sure of a 20x41 result, run it again or check it on Linux. On Linux, 20x41
-  ALTERTAX passed against RunGTAP in 8 min cold, with a peak of 11.4 GB (2026-11-25,
-  on the GTAP 11 data).
+  ALTERTAX passed against RunGTAP (2026-11-25, on the GTAP 11 data).
 
 ### What it does not do yet, in detail
 
@@ -501,8 +494,8 @@ Ideas written down to study. None is started or approved.
 program once and reads the sizes at run time. We compile one version per dataset. We
 could compile by "size class" instead.
 
-- *What it would gain:* only the first run with a new dataset. On 15x10 the first
-  run took 0.7 min and the second 0.15 min (GTAP 11 data).
+- *What it would gain:* only the first run with a new dataset, which compiles; the next
+  ones load what it saved.
 - *Obstacle 1:* what is compiled depends on the data, not only on the size, because
   terms with cells at 0 are dropped. gtap7_3x3 and nus333 share only 14 of about 330
   compiled pieces.

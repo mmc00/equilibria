@@ -15,11 +15,9 @@ make benchmarks-nus333    # NUS333 only (also produces local parity + timing)
 The numbers on this page were generated between May and July 2026 with the
 single-file GTAP model. The scripts behind `make benchmarks*`
 (`diff_9x10_full.py`, `bench_nus333_dual.py`) still use that model, which the
-driver no longer solves (the NLP timing bench was deleted with the old drivers),
-so they cannot regenerate the page until they move to blocks (`R-MONOLITH` in `docs/roadmap.md`). The parity of
+driver no longer solves, so they cannot regenerate the page until they move to blocks (`R-MONOLITH` in `docs/roadmap.md`). The parity of
 the block model is in the coverage matrices, which the parity gates
-regenerate. The NLP wall-time rows ran on the GTAP 11 `gtap7_*` datasets, before
-they moved to the free GTAP 10A database (MAR-326); they are not re-measured.
+regenerate.
 ```
 
 The default number of timing runs is `BENCH_RUNS=5` (override on the
@@ -86,19 +84,5 @@ Median / min / max / mean across the runs in `nus333_timing.csv`. The warm-up ru
 
 ```{raw} html
 <div class="mx-note"><span>⤷</span><span>Median ratio Python / GAMS-local: <b>0.760×</b></span></div>
-```
-
-## NLP wall-time (Python IPOPT vs GAMS local IPOPT)
-
-The MCP path uses PATH, which the GAMS community license caps at 1000 rows — so anything larger than ~NUS333 must go to NEOS and cannot be timed head-to-head locally. The **NLP path uses IPOPT, an open-source solver GAMS does *not* license-cap**, so both sides run on the same host up to `gtap7_15x10`. Python solves the full base→check→shock sequence with `EQUILIBRIA_GTAP_SOLVE_NLP=1`; GAMS runs the same bundle with `ifMCP=0` + `option nlp=ipopt`. The bench that wrote `nlp_timing.csv` was deleted with the old drivers, so these rows are not re-measured: they ran on the GTAP 11 `gtap7_*` datasets, before they moved to the free GTAP 10A database (MAR-326).
-
-*Generated `2026-07-20T15:32:52Z` from commit `8e55b9f`. Warm-up run discarded; N timed runs per side. Lower is better.*
-
-```{raw} html
-<div class="mx-card"><div class="mx-scroll"><table class="mx-table"><thead><tr><th class="mx-lbl">Dataset</th><th>Mode</th><th>ifSUB</th><th>N</th><th>Python median</th><th>GAMS median</th><th>Python / GAMS</th></tr></thead><tbody><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x3</span><span class="mx-sub">pure</span></td><td>pure</td><td>0</td><td>5</td><td>0.331s</td><td>0.809s</td><td><span class="mx-num mx-good">0.41×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x3</span><span class="mx-sub">altertax</span></td><td>altertax</td><td>0</td><td>5</td><td>0.320s</td><td>0.878s</td><td><span class="mx-num mx-good">0.36×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x4</span><span class="mx-sub">altertax</span></td><td>altertax</td><td>0</td><td>5</td><td>0.461s</td><td>1.015s</td><td><span class="mx-num mx-good">0.45×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_5x5</span><span class="mx-sub">pure</span></td><td>pure</td><td>0</td><td>5</td><td>1.078s</td><td>1.244s</td><td><span class="mx-num mx-good">0.87×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_5x5</span><span class="mx-sub">altertax</span></td><td>altertax</td><td>0</td><td>5</td><td>2.046s</td><td>2.027s</td><td><span class="mx-num mx-warn">1.01×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_10x7</span><span class="mx-sub">pure</span></td><td>pure</td><td>0</td><td>5</td><td>13.050s</td><td>7.113s</td><td><span class="mx-num mx-warn">1.83×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_10x7</span><span class="mx-sub">altertax</span></td><td>altertax</td><td>0</td><td>5</td><td>29.293s</td><td>21.352s</td><td><span class="mx-num mx-warn">1.37×</span></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_15x10</span><span class="mx-sub">altertax</span></td><td>altertax</td><td>0</td><td>5</td><td>494.149s</td><td><span class="mx-ref">no local ref</span></td><td>—</td></tr></tbody></table></div></div>
-```
-
-```{raw} html
-<div class="mx-note"><span>⤷</span><span>A ratio ≤ 1× means Python is at least as fast as GAMS-local on that row. Rows with <b>no local ref</b> are timed Python-only — they exceed what a local GAMS NLP reference was generated for, but IPOPT still solves them in-process (the historical large-model hang was PATH-specific, not IPOPT).</span></div>
 ```
 
