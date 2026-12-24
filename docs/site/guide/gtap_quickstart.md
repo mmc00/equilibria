@@ -119,7 +119,7 @@ diagnose(ex)  # solver, Walras, unmet equations and prices on their floor
 ```
 
 To check the model on your own data before trusting a result, run `equilibria doctor
---gtap DATA`, with a bundled base (`nus333`) or a folder that holds `basedata.har`,
+gtap DATA`, with a bundled base (`nus333`) or a folder that holds `basedata.har`,
 `sets.har` and `default.prm`. It needs the JAX backend ({doc}`jax_backend`) and no
 other program. It solves two shocks and looks at four things:
 
@@ -130,10 +130,15 @@ other program. It solves two shocks and looks at four things:
 | walras | the market the system leaves out clears too | do not use the results |
 | homogeneity | raising the numeraire 10 % raises every price and value 10 % and moves no quantity | an equation holds a fixed amount of money; it names the variable |
 
-The command exits with 1 if one fails. `equilibria.doctor.check_gtap(data, closure)`
-returns the same list, on your closure. The four say the model agrees with its data and
-with itself; that its equations are GTAP's is what the comparisons with GEMPACK and
-GAMS show.
+The command exits with 1 if one fails. `equilibria.doctor.check_model("gtap", data,
+closure)` returns the same list, on your closure. The other models have it too:
+`equilibria doctor gtap6`, `gtapcour`, `simple_open`, `horridge_simple` and `manage`
+(dynamic: only the solution and Walras). The four say a model agrees with its data and
+with itself; that its equations are the published ones is what the comparisons with
+GEMPACK and GAMS show.
+
+Calibration does not see a wrong tax. GTAP stores most flows twice, before and after
+tax, so a wrong number in one of the two still balances: it only changes the tax rate.
 
 To see how well the
 equations hold, `summary` prints a panel for the period: the code, Walras, the

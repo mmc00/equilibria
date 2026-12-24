@@ -10,10 +10,11 @@ commit log.
 ## [Unreleased]
 
 ### Added
-- `equilibria doctor --gtap DATA` (`equilibria.doctor.check_gtap`) checks the GTAP v7
-  model on any dataset, yours included, with no other program: the data are an
-  equilibrium before any solve, the equations hold after a shock, the market left out
-  clears (Walras) and prices scale with the numeraire while quantities stay.
+- `equilibria doctor MODEL [DATA]` (`equilibria.doctor.check_model`) checks a model on
+  any dataset, yours included, with no other program: the data are an equilibrium before
+  any solve, the equations hold after a shock, Walras' law holds, and prices scale with
+  the numeraire while quantities stay. For `gtap`, `gtap6`, `gtapcour`, `simple_open`,
+  `horridge_simple` and, for the solution and Walras, `manage`.
 
 ### Fixed
 - The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records

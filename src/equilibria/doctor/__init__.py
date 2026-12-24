@@ -8,13 +8,13 @@ it. ``equilibria doctor`` prints the same list.
 equations, prices on their floor), from what the run itself measured;
 ``diagnose(exercise)`` prints it.
 
-``check_gtap(data)`` asks whether the GTAP v7 model is right on a dataset, with no other
-program: calibration, solution, Walras and homogeneity. ``equilibria doctor --gtap
-DATA`` prints the same.
+``check_model("gtap", data)`` asks whether a model is right on a dataset, with no other
+program: calibration, solution, Walras and homogeneity. ``equilibria doctor gtap DATA``
+prints the same.
 """
 
+from equilibria.doctor.cases import check_model
 from equilibria.doctor.dependencies import MISSING, OK, WARN, Check, check_dependencies
-from equilibria.doctor.gtap import check_gtap
 from equilibria.doctor.run import check_run, diagnose
 
 __all__ = [
@@ -23,7 +23,7 @@ __all__ = [
     "WARN",
     "Check",
     "check_dependencies",
-    "check_gtap",
+    "check_model",
     "check_run",
     "diagnose",
 ]

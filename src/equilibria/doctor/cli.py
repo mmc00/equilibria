@@ -1,38 +1,40 @@
 """``equilibria doctor``: print the dependency checks; exit 1 if a solve cannot run.
-``--gtap DATA`` checks the GTAP v7 model on a dataset instead; exit 1 if one fails."""
+``equilibria doctor MODEL [DATA]`` checks a model on a dataset; exit 1 if one fails."""
 
 from __future__ import annotations
 
 import click
 
+from equilibria.doctor.cases import CASES, check_model
 from equilibria.doctor.dependencies import MISSING, check_dependencies
 from equilibria.doctor.table import print_checks
 
 
 @click.command("doctor")
-@click.option(
-    "--gtap",
-    "data",
-    metavar="DATA",
-    help="Check the GTAP v7 model on DATA instead: a bundled base (nus333) or a "
-    "folder with basedata.har, sets.har and default.prm. Needs the JAX backend.",
-)
-def doctor_command(data: str | None) -> None:
-    """Check that PATH, its license and the solver packages are installed."""
-    if data is None:
+@click.argument("model", required=False, type=click.Choice(list(CASES)))
+@click.argument("data", required=False)
+def doctor_command(model: str | None, data: str | None) -> None:
+    """Check that PATH, its license and the solver packages are installed.
+
+    With a MODEL, check instead that the model is right on DATA (a dataset name or a
+    folder with your own; by default the one shipped with it): the data are an
+    equilibrium, the equations hold after a shock, Walras' law holds, and prices scale
+    with the numeraire while quantities stay.
+    """
+    if model is None:
         checks = check_dependencies()
         print_checks(checks, heading=">_ equilibria doctor", bad="MISSING")
     else:
-        from equilibria.doctor.gtap import check_gtap
-
         try:
-            checks = check_gtap(data)
-        except FileNotFoundError as exc:
+            checks = check_model(model, data)
+        except (FileNotFoundError, ValueError) as exc:
             raise click.ClickException(str(exc)) from exc
         except ImportError as exc:
             raise click.ClickException(
-                f"{exc}. The model checks run on the JAX backend: install the jax extra"
+                f"{exc}. Install what the model solves with: pip install "
+                '"equilibria[family]" (JAX) or "equilibria[pyomo]"'
             ) from exc
-        print_checks(checks, heading=f">_ equilibria doctor  ::  {data}", bad="FAILED")
+        heading = f">_ equilibria doctor  ::  {model} {data or ''}".rstrip()
+        print_checks(checks, heading=heading, bad="FAILED")
     if any(c.status == MISSING for c in checks):
         raise SystemExit(1)
