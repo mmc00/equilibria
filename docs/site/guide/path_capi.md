@@ -54,6 +54,14 @@ If you have a license string, set it before solving:
 export PATH_LICENSE_STRING='<your license string>'
 ```
 
+## Scaling
+
+PATH gets a scaled GTAP model: each equation divided by its largest entry, and each
+variable in a unit that moves some equation by one. The CDE share factor `zcons` is measured
+in units of its own level when it is below 1e-6, which happens where `SUBPAR` is near zero:
+otherwise a wrong value of it would be smaller than PATH's tolerance (1e-8). Set another
+tolerance with `PATH_CAPI_OPTIONS="convergence_tolerance 1e-10"`.
+
 ## Solving with IPOPT instead
 
 A GTAP model can also be solved as an NLP with IPOPT (the GAMS `ifMCP=0`

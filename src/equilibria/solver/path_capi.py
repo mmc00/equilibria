@@ -745,6 +745,56 @@ def _relative_floor_vars(*, gtap_mode: bool) -> tuple[tuple[str, ...], tuple[str
     )
 
 
+# Variables PATH gets in units of their own level when that level is below _TINY_LEVEL,
+# as the GAMS reference of the 20x41 does (``zcons.scale``, ``zconseq.scale``).
+_LEVEL_SCALED = ("zcons[",)
+_TINY_LEVEL = 1.0e-6
+_SCALE_CAP = 1.0e6  # no larger factor for an ordinary row or column
+
+
+def _model_scaling(
+    names: list[str],
+    x0: list[float],
+    jac: list[float],
+    rows: list[int],
+    cols: list[int],
+) -> tuple[list[float], list[float]]:
+    """Row and column factors: PATH solves ``y = col * x`` on ``row * F``.
+
+    A row is divided by its largest Jacobian entry. A column factor is the largest
+    entry of the variable, so that a unit of ``y`` moves some equation by one.
+
+    The CDE share factor ``zcons`` of a region whose SUBPAR is GEMPACK's floor (1e-6)
+    is about 1e-10. Both sides of its equations are that small, so any value of it
+    passes an absolute tolerance. It is measured in units of its level, and each row
+    it enters is divided by its largest entry in the new units, without the cap.
+    """
+    n = len(x0)
+    row_max, col_max = [0.0] * n, [0.0] * n
+    for v, r, c in zip(jac, rows, cols, strict=True):
+        row_max[r] = max(row_max[r], abs(v))
+        col_max[c] = max(col_max[c], abs(v))
+    scale_r = [min(1.0 / max(v, 1e-12), _SCALE_CAP) for v in row_max]
+    scale_c = [max(v, 1.0 / _SCALE_CAP) for v in col_max]
+
+    tiny = {
+        c
+        for c, (name, x) in enumerate(zip(names, x0, strict=True))
+        if name.startswith(_LEVEL_SCALED) and 0.0 < abs(x) < _TINY_LEVEL
+    }
+    if tiny:
+        for c in tiny:
+            scale_c[c] = 1.0 / abs(x0[c])
+        in_units = {r: 0.0 for r, c in zip(rows, cols, strict=True) if c in tiny}
+        for v, r, c in zip(jac, rows, cols, strict=True):
+            if r in in_units:
+                in_units[r] = max(in_units[r], abs(v) / scale_c[c])
+        for r, largest in in_units.items():
+            if largest > 0.0:
+                scale_r[r] = 1.0 / largest
+    return scale_r, scale_c
+
+
 def _merged_path_options(
     path_options: str | None, *, env: str | None, convergence_tol: float = 1e-8
 ) -> str:
@@ -3073,10 +3123,8 @@ def _run_path_capi_nonlinear_full(
                 x0_adj = max(x0_adj, lb)
             data.x0[i] = float(x0_adj)
 
-    # Full model scaling (mirrors GAMS scaleopt=1): scale rows by max Jacobian row norm
-    # AND columns by max Jacobian column norm.  Row-only scaling is insufficient when
-    # variable magnitudes differ by orders of magnitude (e.g. kstock ~55 vs ev ~1e-3).
-    # Column scaling normalises the step sizes in Newton's method, preventing explosion.
+    # Full model scaling: each variable in its own unit, then each row by its largest
+    # entry in those units (see _model_scaling).
     _active_callback_f = data.callback_f
     _active_callback_jac = data.callback_jac
     _path_x0 = list(data.x0)
@@ -3088,8 +3136,8 @@ def _run_path_capi_nonlinear_full(
     if equation_scaling:
         _jac_at_x0 = data.callback_jac(list(data.x0))
         _row_indices = data.jacobian_structure.row_indices
-        # JacobianStructure uses CCS (col_starts/col_lengths).  Build a flat
-        # per-nonzero column index array so we can compute column norms easily.
+        # JacobianStructure uses CCS (col_starts/col_lengths): one column index per
+        # nonzero.
         _col_for_nnz: list[int] = []
         for _j, (_start, _len) in enumerate(
             zip(
@@ -3099,19 +3147,13 @@ def _run_path_capi_nonlinear_full(
             )
         ):
             _col_for_nnz.extend([_j] * _len)
-        n_eq = len(data.variable_names)
-        row_max = [0.0] * n_eq
-        col_max = [0.0] * n_eq
-        for k, row_idx in enumerate(_row_indices):
-            v = abs(_jac_at_x0[k])
-            if v > row_max[row_idx - 1]:
-                row_max[row_idx - 1] = v
-            col_j = _col_for_nnz[k]
-            if v > col_max[col_j]:
-                col_max[col_j] = v
-        _SCALE_CAP = 1.0e6  # prevent astronomical scale factors for near-zero rows/cols
-        scale_r = [min(1.0 / max(v, 1e-12), _SCALE_CAP) for v in row_max]
-        _scale_c = [min(1.0 / max(v, 1e-12), _SCALE_CAP) for v in col_max]
+        scale_r, _scale_c = _model_scaling(
+            [str(n) for n in data.variable_names],
+            list(data.x0),
+            _jac_at_x0,
+            [r - 1 for r in _row_indices],
+            _col_for_nnz,
+        )
         logger.info(
             "Full model scaling: row [%.3e, %.3e], col [%.3e, %.3e]",
             min(scale_r),

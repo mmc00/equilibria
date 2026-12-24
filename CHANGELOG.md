@@ -31,6 +31,10 @@ commit log.
 - GTAP v7: Pyomo with PATH no longer stops at a wrong point and says "optimal" on data with
   gas as a separate good (GTAP 10A 40x10): the import price row now shows a wrong price,
   and a period whose Walras gap is not zero fails (MAR-371).
+- GTAP v7: Pyomo with PATH no longer says "optimal" at a wrong point on data where a region
+  has a SUBPAR near zero, such as Switzerland in GTAP 10A with 41 regions: the scaling given
+  to PATH was inverted for the variables, and a tiny CDE share factor is now measured in its own
+  units.
 - GTAP v7 on JAX: a shock that does not solve in one go is tried again in two steps, with a
   warning. The 40x10 with tariffs up 10 % needs it (MAR-371).
 

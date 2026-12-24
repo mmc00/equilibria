@@ -346,6 +346,7 @@ tests/solver/test_gtap_mode_explicito.py
 tests/solver/test_ipopt.py
 tests/solver/test_jacobian_reporting.py
 tests/solver/test_matching.py
+tests/solver/test_model_scaling.py
 tests/solver/test_newton_gtap.py
 tests/solver/test_newton_tr_extract.py
 tests/solver/test_newton_tr_gmin.py
