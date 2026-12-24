@@ -64,6 +64,7 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
                         f"trade_balance='ratio': {len(ratio.g_ix)} regy shock columns "
                         f"for {len(run.regions)} regions"
                     )
+            _shoot_start(model, period, ss, sq)
             token = fd._NEWTON_TOL.set(run.newton_tol)
             keep = fd._MUMPS_KEEP.set(run.mumps)
             try:
@@ -86,3 +87,23 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
         return "optimal" if code == 1 else f"code {code}"
 
     return solve
+
+
+def _shoot_start(model: Any, period: str, ss: Any, sq: Any) -> None:
+    """The camera's ``"newton_start"`` point: the system about to be solved, at its starting
+    point. ``residual`` is its largest row there, ``row`` that row's name and
+    ``unknowns`` the names of its columns. Nothing is evaluated without a camera."""
+    from equilibria.core import camera
+
+    if camera.current() is None:
+        return
+    off = np.abs(ss.F(np.asarray(ss.x0, dtype=float)))
+    worst = int(off.argmax())
+    camera.shoot(
+        "newton_start",
+        model,
+        period,
+        residual=float(off[worst]),
+        row=str(sq.row_names[worst]),
+        unknowns=frozenset(sq.col_names),
+    )
