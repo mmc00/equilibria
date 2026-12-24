@@ -3,12 +3,11 @@ one GTAPAgg2 output folder (MAR-326, design D1-D3).
 
 The raw 3x3 output lives outside the repository (~/datos/gtap10_aggs/out/3x3);
 the tests that need it skip without it. The v7 tax-rate formulas are checked on
-the GTAP 7 base committed before the swap (git show d2548cad).
+the GTAP 7 base the swap replaced (a private copy, conftest.py's gtap11_root).
 """
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,26 +23,13 @@ import build_bases  # noqa: E402  # ty: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = Path.home() / "datos" / "gtap10_aggs" / "out" / "3x3"
-OLD = "d2548cad"
 needs_raw = pytest.mark.skipif(not RAW.is_dir(), reason=f"no {RAW}")
 
 
-def _require_old() -> None:
-    """Skip in a clone without OLD (CI checks the python tests out shallow)."""
-    r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{OLD}^{{commit}}"],
-                       capture_output=True)  # fmt: skip
-    if r.returncode != 0:
-        pytest.skip(f"commit {OLD} not in this clone")
-
-
-def _old_base(tmp_path: Path, files: tuple[str, ...]) -> Path:
-    """gtap7_3x3 as committed at OLD, in tmp_path."""
-    _require_old()
+def _old_base(gtap11_root: Path, tmp_path: Path, files: tuple[str, ...]) -> Path:
+    """gtap7_3x3 as it was before the swap, in tmp_path."""
     for f in files:
-        blob = subprocess.run(
-            ["git", "-C", str(ROOT), "show", f"{OLD}:data/gtap7/gtap7_3x3/{f}"],
-            capture_output=True, check=True,
-        ).stdout  # fmt: skip
+        blob = (gtap11_root / "data" / "gtap7" / "gtap7_3x3" / f).read_bytes()
         (tmp_path / f).write_bytes(blob)
     return tmp_path
 
@@ -122,8 +108,8 @@ def test_main_copies_the_bases_only_when_they_balance(tmp_path: Path) -> None:
     assert {p: p.read_bytes() for d in (g6, g7) for p in d.iterdir()} == before
 
 
-def test_v7_baserate_matches_old_base(tmp_path: Path) -> None:
-    old = _old_base(tmp_path, ("basedata.har", "sets.har", "baserate.har"))
+def test_v7_baserate_matches_old_base(gtap11_root: Path, tmp_path: Path) -> None:
+    old = _old_base(gtap11_root, tmp_path, ("basedata.har", "sets.har", "baserate.har"))
     ours = build_bases.v7_baserate(
         read_har(old / "basedata.har"), read_har(old / "sets.har")
     )
@@ -135,8 +121,8 @@ def test_v7_baserate_matches_old_base(tmp_path: Path) -> None:
         assert float(np.max(np.abs(x - y))) < 1e-5, key
 
 
-def test_v7_baserate_round_trips(tmp_path: Path) -> None:
-    old = _old_base(tmp_path, ("basedata.har", "sets.har"))
+def test_v7_baserate_round_trips(gtap11_root: Path, tmp_path: Path) -> None:
+    old = _old_base(gtap11_root, tmp_path, ("basedata.har", "sets.har"))
     rates = build_bases.v7_baserate(
         read_har(old / "basedata.har"), read_har(old / "sets.har")
     )

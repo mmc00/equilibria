@@ -2,18 +2,17 @@
 
 ``scripts/data/scan_gtap_release.py`` lists, for the given dataset names, the
 tracked HAR/PRM files whose DREL is not GTAP 10A and the GDX/golden files that hold
-a number found only in the GTAP 11 base (the base committed before the swap,
-``git show d2548cad``) beyond chance: more of them than the file's hits on a
+a number found only in the GTAP 11 base (the base the swap replaced, a private copy:
+``scripts/data/gtap11_private.py``) beyond chance: more of them than the file's hits on a
 shifted control set by ``MIN_HITS``, or by ``NOISE_K`` times the square root of the
-control hits in a large file. The tests that need that commit skip
-without it (a shallow clone).
+control hits in a large file. The tests that need that copy skip in CI and fail on
+the maintainer's machine when it is missing.
 """
 
 from __future__ import annotations
 
 import gzip
 import json
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -22,6 +21,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "data"))
+import gtap11_private as private  # noqa: E402  # ty: ignore[import-not-found]
 import scan_gtap_release as scan_mod  # noqa: E402  # ty: ignore[import-not-found]
 
 DATASETS = ("gtap6_3x3", "gtap7_3x3")
@@ -32,17 +32,56 @@ DATASETS_15X10 = ("gtap6_15x10", "gtap7_15x10")  # MAR-357
 DATASETS_20X41 = ("gtap6_20x41", "gtap7_20x41")  # MAR-358
 
 
-def _has_old_base() -> bool:
-    r = subprocess.run(
-        ["git", "-C", str(ROOT), "cat-file", "-e", f"{scan_mod.OLD}^{{commit}}"],
-        capture_output=True,
-    )
-    return r.returncode == 0
+needs_old = pytest.mark.usefixtures("gtap11_root")
 
 
-needs_old = pytest.mark.skipif(
-    not _has_old_base(), reason=f"commit {scan_mod.OLD} not in this clone"
-)
+def test_no_tracked_har_names_a_gtap11_release() -> None:
+    assert scan_mod.gtap11_releases(ROOT) == []
+
+
+def test_a_har_of_a_gtap11_release_is_found(tmp_path: Path) -> None:
+    """In any folder, whatever the dataset's name, with no private copy."""
+    out = tmp_path / "data" / "other" / "default.prm"
+    _with_release(out, "v11.1 Y2017")
+    assert scan_mod.gtap11_releases(tmp_path) == [
+        "data/other/default.prm: DREL v11.1 Y2017"
+    ]
+
+
+def _private(monkeypatch: pytest.MonkeyPatch, datos: Path, env: str | None) -> None:
+    monkeypatch.setattr(private, "DATOS", datos)
+    monkeypatch.delenv(private.ENV, raising=False)
+    if env:
+        monkeypatch.setenv(private.ENV, env)
+
+
+def test_a_missing_copy_skips_only_where_none_is_expected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _private(monkeypatch, tmp_path, None)
+    with pytest.raises(private.NotAvailable):
+        private.root()
+    _private(monkeypatch, tmp_path, str(tmp_path / "gone"))
+    with pytest.raises(FileNotFoundError):
+        private.root()
+    (tmp_path / "gtap10_aggs").mkdir()  # the maintainer's machine
+    _private(monkeypatch, tmp_path, None)
+    with pytest.raises(FileNotFoundError):
+        private.root()
+    (tmp_path / "gtap11_before_swap").mkdir()
+    assert private.root() == tmp_path / "gtap11_before_swap"
+
+
+def test_a_wrong_copy_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The GTAP 10A base in the private folder: the scan would find nothing."""
+    rel = Path("data") / "gtap7" / "gtap7_3x3" / "basedata.har"
+    (tmp_path / rel).parent.mkdir(parents=True)
+    (tmp_path / rel).write_bytes((ROOT / rel).read_bytes())
+    _private(monkeypatch, tmp_path, str(tmp_path))
+    with pytest.raises(ValueError, match="not the GTAP 11 base"):
+        private.base("gtap7_3x3")
 
 
 @needs_old
@@ -73,6 +112,24 @@ def test_15x10_has_no_gtap11() -> None:
 @needs_old
 def test_20x41_has_no_gtap11() -> None:
     assert scan_mod.scan(ROOT, DATASETS_20X41) == []
+
+
+def _with_release(out: Path, release: str) -> None:
+    """The 3x3 default.prm with another DREL, written to ``out``."""
+    import dataclasses
+
+    import numpy as np
+
+    from equilibria.babel.har.reader import read_har
+    from equilibria.babel.har.writer import write_har
+
+    h = dict(read_har(str(ROOT / "data" / "gtap7" / "gtap7_3x3" / "default.prm")))
+    drel = h["DREL"]
+    h["DREL"] = dataclasses.replace(
+        drel, array=np.array([release], dtype=drel.array.dtype)
+    )
+    out.parent.mkdir(parents=True)
+    write_har(str(out), h)
 
 
 def _planted_golden(
@@ -202,22 +259,7 @@ def test_a_partial_leftover_in_a_huge_file_is_found(tmp_path: Path) -> None:
 
 @needs_old
 def test_a_har_with_another_release_is_found(tmp_path: Path) -> None:
-    import dataclasses
-
-    import numpy as np
-
-    from equilibria.babel.har.reader import read_har
-    from equilibria.babel.har.writer import write_har
-
-    src = ROOT / "data" / "gtap7" / "gtap7_3x3" / "default.prm"
-    h = dict(read_har(str(src)))
-    drel = h["DREL"]
-    h["DREL"] = dataclasses.replace(
-        drel, array=np.array(["v11_2017"], dtype=drel.array.dtype)
-    )
-    out = tmp_path / "data" / "gtap7" / "gtap7_3x3" / "default.prm"
-    out.parent.mkdir(parents=True)
-    write_har(str(out), h)
+    _with_release(tmp_path / "data" / "gtap7" / "gtap7_3x3" / "default.prm", "v11_2017")
     found = scan_mod.scan(tmp_path, ["gtap7_3x3"])
     assert found == ["data/gtap7/gtap7_3x3/default.prm: DREL v11_2017"]
 
