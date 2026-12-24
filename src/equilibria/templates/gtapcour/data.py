@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from equilibria.babel.har.checks import read_checked, stop
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, resolve_source
 
@@ -74,6 +75,8 @@ def _load(folder: Path) -> GtapcourData:
         folder / "default.prm", select_headers=["OLIG", "ESBD", "ESBM", "ESBT"]
     )
     cour = read_har(folder / "basedata.har", select_headers=["CVR", "SCAL"])
+    if "OLIG" not in prm:
+        stop(folder / "default.prm", ["no header OLIG"])
     # GEMPACK drops size-1 axes: OLIG may be stored over (TRAD_COMM, OLIG)
     flag = np.asarray(prm["OLIG"].array, dtype=float)
     if flag.size == len(base.trad):
@@ -81,13 +84,15 @@ def _load(folder: Path) -> GtapcourData:
     if flag.shape != (len(base.trad),):
         raise ValueError(f"{dataset}: OLIG is {flag.shape}, TRAD has {len(base.trad)}")
     olig = tuple(i for i, f in zip(base.trad, flag, strict=True) if f > 0)
-    cvr = np.asarray(cour["CVR"].array, dtype=float)
-    scal = np.asarray(cour["SCAL"].array, dtype=float)
-    for name, arr in (("CVR", cvr), ("SCAL", scal)):
-        if arr.shape != (len(olig), len(base.reg)):
-            raise ValueError(f"{dataset}: {name} is {arr.shape}, not (OLIG, REG)")
+    if not olig:
+        stop(folder / "default.prm", ["OLIG marks no good as an oligopoly"])
+    # over the goods OLIG flags, in TRAD order: another flag moves every row
+    cournot = read_checked(
+        cour, {"OLIG": olig, "REG": base.reg}, folder / "basedata.har",
+        {"CVR": "OLIG REG", "SCAL": "OLIG REG"}, {}, (),
+    )  # fmt: skip
     return GtapcourData(
-        base=base, olig=olig, cvr=cvr, scal=scal,
+        base=base, olig=olig, cvr=cournot["CVR"], scal=cournot["SCAL"],
         esubd=np.asarray(prm["ESBD"].array, dtype=float),
         esubm=np.asarray(prm["ESBM"].array, dtype=float),
         esubt=np.asarray(prm["ESBT"].array, dtype=float),

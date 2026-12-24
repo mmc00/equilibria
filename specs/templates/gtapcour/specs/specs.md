@@ -1,6 +1,6 @@
 # templates/gtapcour specification
 
-Last synced: 2026-12-13
+Last synced: 2026-12-23
 
 ## Purpose
 
@@ -137,3 +137,15 @@ the family backend, calibrated again on that database as GEMPACK does. On
 nefenr closure, must match every compared cell of gtapcour.exe's chain
 (period 2 solved on period 1's `updated.har`, `gempack` records at Gragg
 20-40-60) at the parity tolerance of `gtapcour_28x3`, with no cell exception.
+
+### Requirement: A wrong base does not load
+Source: MAR-330, change gtapcour-load-time-data-checks
+
+`load_gtapcour` must make GTAP 6's checks of the base and raise a `ValueError` that names
+the file when `OLIG` is missing or marks no good, or when `CVR` or `SCAL` is missing, is
+negative, or is not over the goods `OLIG` marks, in their order. A `CVR` that is not below
+the perceived elasticity must raise at the calibration, with its cell and both numbers.
+
+- WHEN a base recorded in `data/gtapcour/`, or the updated base of a recorded GEMPACK run,
+  is loaded THEN it passes.
+- WHEN `OLIG` marks another good, or one more THEN the load fails and names `CVR`.

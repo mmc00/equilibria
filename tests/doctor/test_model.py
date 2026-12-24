@@ -70,7 +70,20 @@ def test_gtap_data_that_do_not_balance_fail_the_calibration() -> None:
 
 
 @pytest.mark.usefixtures("_jax")
-def test_a_folder_whose_data_do_not_balance_fails_the_calibration(tmp_path) -> None:
+def test_gtap6_data_that_do_not_balance_fail_the_calibration(monkeypatch) -> None:
+    """One region's saving 2 % off after the load, which the load cannot see."""
+    from equilibria.templates.gtap6 import data as gtap6
+
+    data = gtap6.load_gtap6("gtap6_3x3")
+    save = data.save.copy()
+    save[save.argmax()] *= 1.02
+    wrong = dataclasses.replace(data, save=save)
+    monkeypatch.setattr(gtap6, "_load", lambda folder, dataset: wrong)
+    found = check_model("gtap6", "gtap6_3x3")
+    assert _status(found)["calibration"] == MISSING, found
+
+
+def test_the_command_stops_on_a_folder_that_does_not_balance(tmp_path) -> None:
     """The user's own folder: a GTAP 6 base with one region's saving 2 % off."""
     from equilibria.babel.har import read_har, write_har
     from equilibria.gtap6 import load
@@ -84,8 +97,10 @@ def test_a_folder_whose_data_do_not_balance_fails_the_calibration(tmp_path) -> N
     flow.flat[flow.argmax()] *= 1.02
     headers["SAVE"] = dataclasses.replace(headers["SAVE"], array=flow)
     write_har(tmp_path / "basedata.har", headers)
-    found = check_model("gtap6", tmp_path)
-    assert _status(found)["calibration"] == MISSING, found
+    r = CliRunner().invoke(main, ["doctor", "gtap6", str(tmp_path)])
+    assert r.exit_code == 1
+    assert "saving, depreciation" in " ".join(r.output.split())
+    assert "Traceback" not in r.output
 
 
 @pytest.mark.usefixtures("_jax")

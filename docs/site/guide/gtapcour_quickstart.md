@@ -50,6 +50,10 @@ produced by Cournot oligopolies (`OLIG` in `default.prm`). `load` also takes
 the path of any folder with a GTAPCOUR base (`basedata.har`, `sets.har`,
 `default.prm` with `OLIG`, and the `CVR` and `SCAL` headers).
 
+`load` stops with an error that names the cell when the data are wrong. It makes the checks
+of a GTAP 6 base ({doc}`gtap6_quickstart`, Step 1), and `CVR` and `SCAL` must be over the
+goods that `OLIG` marks, in their order.
+
 ## Step 2: Your own shock
 
 Morocco halves its import tariff power `tms` on textiles (`txt`) from the EU:

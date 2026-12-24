@@ -18,6 +18,8 @@ commit log.
 - GTAP v7: a base with wrong data no longer loads. `load` stops with an error that names
   the account, the cell and the gap when the flows do not balance, a header is missing, a
   sign is wrong, or the regions or sectors are not in the order of `sets.har` (MAR-330).
+- GTAP 6 and GTAPCOUR: the same for their bases. GTAPCOUR also checks that the oligopoly
+  headers (`CVR`, `SCAL`) are over the goods that `OLIG` marks (MAR-330).
 
 ### Fixed
 - The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records

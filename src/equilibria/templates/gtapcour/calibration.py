@@ -63,6 +63,13 @@ def calibrate(data: GtapcourData) -> Calibration:
     zeta = perceived_zeta(cal, olig)
     esubd = data.esubd[oi]
     delast = esubd[:, None] + (1.0 - esubd[:, None]) * zeta
+    high = np.argwhere(data.cvr >= delast)
+    if len(high):
+        i, r = high[0]
+        raise ValueError(
+            f"GTAPCOUR: CVR[{olig[i]},{reg[r]}] is {data.cvr[i, r]:.4g}; it must be "
+            f"below the perceived elasticity, {delast[i, r]:.4g}"
+        )
     base = cournot_base(data.scal, data.cvr, delast)
     nsav = cal.sets["NSAV"]
     ni = [nsav.index(g) for g in olig]
