@@ -62,6 +62,12 @@ uv run pytest -m gams              # GAMS parity tests (need a local GAMS)
   `python3 scripts/gtap/check_parity_gates_stamp.py` themselves before pushing;
   pushes that do not touch the GTAP trees are never blocked. `GTAP_GATES_SKIP=1` is
   for emergencies only.
+- **A long run on another machine stays in the foreground of its `ssh` command**, with
+  the `ssh` itself in the background on your side. A detached one (`nohup`, `&`) dies with
+  no error when the session closes, unless that machine has `Linger=yes`; and
+  `pgrep -f NAME` over `ssh` finds itself, so write `pgrep -f "[n]ame"`. A Claude Code
+  hook (`scripts/dev/claude_hooks/block_detached_remote_run.py`) blocks both; other
+  agents follow the rule themselves.
 - **Every validation run happens at a clean commit**: commit first, then run, and
   quote the SHA (`git rev-parse --short HEAD`) with the result, a failing one too.
 - **Commit messages** follow `type(area): what changed`, as in the log:

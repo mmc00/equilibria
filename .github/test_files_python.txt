@@ -279,6 +279,7 @@ tests/sam_tools/test_transforms.py
 tests/scripts/test_altertax_job.py
 tests/scripts/test_bench.py
 tests/scripts/test_block_push_hook.py
+tests/scripts/test_block_detached_remote_hook.py
 tests/scripts/test_block_slow_pyomo_hook.py
 tests/scripts/test_build_pure_bundle_model.py
 tests/scripts/test_burfisher_job.py
