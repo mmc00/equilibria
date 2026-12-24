@@ -15,6 +15,9 @@ commit log.
   any solve, the equations hold after a shock, Walras' law holds, and prices scale with
   the numeraire while quantities stay. For `gtap`, `gtap6`, `gtapcour`, `simple_open`,
   `horridge_simple` and, for the solution and Walras, `manage`.
+- GTAP v7: a base with wrong data no longer loads. `load` stops with an error that names
+  the account, the cell and the gap when the flows do not balance, a header is missing, a
+  sign is wrong, or the regions or sectors are not in the order of `sets.har` (MAR-330).
 
 ### Fixed
 - The JAX cache in `~/.cache/equilibria/family` no longer grows without limit: records

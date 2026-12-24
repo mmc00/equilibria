@@ -43,6 +43,20 @@ wheel, loaded with `load(...)`:
 the same way (Step 5 loads one from `data/`). `load(source, prm="3x3ces.prm")`
 picks another elasticities file of the folder.
 
+`load` checks the data before it uses them. It stops with an error that names the
+account, the cell and the gap when:
+
+- costs and sales of an activity, supply and uses of a commodity, imports and their
+  uses, cif and fob values, transport margins, world saving and investment, or the
+  income and spending of a region differ by more than 0.01 % (and 1,000 dollars);
+- a set, a flow or an elasticity the model needs is missing;
+- a value is not a number, or is negative where it cannot be;
+- the regions, sectors or factors of a file are not those of `sets.har`, in the same
+  order.
+
+It cannot see a flow that is wrong only before or after tax: the data still balance, at
+another tax rate.
+
 ## Step 1: Inspect the dataset
 
 ```python

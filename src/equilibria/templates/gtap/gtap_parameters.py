@@ -536,9 +536,11 @@ class GTAPElasticities:
     def load_from_har(self, default_path: Path, sets: GTAPSets) -> None:
         """Load elasticities from a GEMPACK default.prm file."""
         from equilibria.babel.har import read_har
+        from equilibria.templates.gtap.gtap_data_checks import check_elasticities
         from equilibria.templates.gtap.gtap_parameters import GTAPBenchmarkValues
 
         har = read_har(default_path)
+        check_elasticities(har, sets, default_path)
 
         def _h(
             header: str,
@@ -1503,10 +1505,15 @@ class GTAPBenchmarkValues:
         return result
 
     def load_from_har(self, basedata_path: Path, sets: GTAPSets) -> None:
-        """Load benchmark values from a GEMPACK basedata.har file."""
+        """Load benchmark values from a GEMPACK basedata.har file.
+
+        Raises ``ValueError`` if a header is missing or the flows do not balance
+        (``gtap_data_checks``)."""
         from equilibria.babel.har import read_har
+        from equilibria.templates.gtap.gtap_data_checks import check_basedata
 
         har = read_har(basedata_path)
+        check_basedata(har, sets, basedata_path)
         S = 1e-6  # inScale (same as load_from_gdx)
 
         def _h(
@@ -2948,7 +2955,10 @@ class GTAPParameters:
                 (`imptx = (VMSB-VCIF)/VCIF`, etc.); pass ``None`` (or omit)
                 in that case.
         """
+        from equilibria.templates.gtap.gtap_data_checks import check_sets
+
         self.sets.load_from_har(sets_path, default_path=default_path)
+        check_sets(self.sets, sets_path)
         self.elasticities.load_from_har(default_path, self.sets)
         self.benchmark.load_from_har(basedata_path, self.sets)
         self.sets.set_output_pairs_from_make(self.benchmark.makb)

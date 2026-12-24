@@ -80,11 +80,10 @@ tests/compare/test_compare.py
 tests/compare/test_divide_by.py
 tests/compare/test_gempack3x3.py
 tests/compare/test_gtap3x3.py
-tests/compare/test_gtap7_map.py
 tests/compare/test_gtap7_corong.py
+tests/compare/test_gtap7_map.py
 tests/compare/test_gtap7_names.py
 tests/compare/test_gtap7_side.py
-tests/compare/test_gtap7_side_golden.py
 tests/compare/test_har.py
 tests/compare/test_levels_six_vars.py
 tests/compare/test_mapping.py
@@ -144,7 +143,6 @@ tests/family/test_altertax_decomp_path.py
 tests/family/test_altertax_gc.py
 tests/family/test_altertax_gempack.py
 tests/family/test_altertax_levels.py
-tests/family/test_altertax_on_core.py
 tests/family/test_altertax_pct.py
 tests/family/test_altertax_ratio_bordered.py
 tests/family/test_altertax_run.py
@@ -200,7 +198,6 @@ tests/family/test_headers_cache.py
 tests/family/test_hybrid_nlp.py
 tests/family/test_ifsub_closure_vectorized.py
 tests/family/test_incidence_csr.py
-tests/family/test_mar246_headers_golden.py
 tests/family/test_mp_arrays.py
 tests/family/test_mp_build.py
 tests/family/test_newton_family.py
@@ -211,7 +208,6 @@ tests/family/test_parity_rules.py
 tests/family/test_path_mumps_keep.py
 tests/family/test_period_levels.py
 tests/family/test_phases.py
-tests/family/test_photo_camera.py
 tests/family/test_photo_freshness.py
 tests/family/test_photos.py
 tests/family/test_post_solve.py
@@ -238,6 +234,15 @@ tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/gtap/test_results_every_variable.py
 tests/gtap/test_sluggish_cet.py
+tests/gtap6/test_door.py
+tests/gtap6/test_replicate.py
+tests/gtap6/test_results.py
+tests/gtapcour/test_door.py
+tests/gtapcour/test_replicate.py
+tests/gtapcour/test_results.py
+tests/manage/test_replicate.py
+tests/manage/test_results.py
+tests/manage/test_shock.py
 tests/paper/test_run_tables.py
 tests/parity/test_cascade_classify.py
 tests/parity/test_cascade_config.py
@@ -357,7 +362,6 @@ tests/templates/gtap/test_blocks_diag.py
 tests/templates/gtap/test_blocks_nl_parity.py
 tests/templates/gtap/test_blocks_no_demand_fix.py
 tests/templates/gtap/test_calibrate_reuse_model.py
-tests/templates/gtap/test_camera_points.py
 tests/templates/gtap/test_capfixdp_closure.py
 tests/templates/gtap/test_capflex_closure.py
 tests/templates/gtap/test_capflex_risk.py
@@ -367,6 +371,7 @@ tests/templates/gtap/test_cd_sigma_guard.py
 tests/templates/gtap/test_closure_gtap_default.py
 tests/templates/gtap/test_coverage_matrix.py
 tests/templates/gtap/test_cudss_linsolve.py
+tests/templates/gtap/test_data_checks.py
 tests/templates/gtap/test_default_tariff_shock.py
 tests/templates/gtap/test_diff_core_key_lookup.py
 tests/templates/gtap/test_driver_default_is_blocks.py
@@ -453,6 +458,7 @@ tests/templates/gtap/test_welfare_decomp.py
 tests/templates/gtap/test_welfare_shadow.py
 tests/templates/gtap/test_wheel_smoke.py
 tests/templates/gtap6/test_gtap6_calibration.py
+tests/templates/gtap6/test_gtap6_closure.py
 tests/templates/gtap6/test_gtap6_cmf.py
 tests/templates/gtap6/test_gtap6_data.py
 tests/templates/gtap6/test_gtap6_hermite.py
@@ -469,7 +475,9 @@ tests/templates/gtap_logvalue/test_blocks_form.py
 tests/templates/gtap_logvalue/test_blocks_solve.py
 tests/templates/gtap_logvalue/test_derived_params.py
 tests/templates/gtapcour/test_gtapcour_calibration.py
+tests/templates/gtapcour/test_gtapcour_closure.py
 tests/templates/gtapcour/test_gtapcour_cmf_closure.py
+tests/templates/gtapcour/test_gtapcour_data.py
 tests/templates/gtapcour/test_gtapcour_data_folder.py
 tests/templates/gtapcour/test_gtapcour_parity.py
 tests/templates/gtapcour/test_gtapcour_parity_harness.py
@@ -495,6 +503,7 @@ tests/templates/manage/test_final_demand.py
 tests/templates/manage/test_institutions.py
 tests/templates/manage/test_intrinsics.py
 tests/templates/manage/test_macro.py
+tests/templates/manage/test_manage_door_data.py
 tests/templates/manage/test_manage_gams_parity.py
 tests/templates/manage/test_manage_shocks.py
 tests/templates/manage/test_names.py
@@ -547,16 +556,3 @@ tests/test_old_route_golden.py
 tests/test_packaging_sdist.py
 tests/test_path_capi_lib_resolution.py
 tests/test_printed.py
-tests/gtap6/test_door.py
-tests/gtap6/test_replicate.py
-tests/gtap6/test_results.py
-tests/templates/gtap6/test_gtap6_closure.py
-tests/gtapcour/test_door.py
-tests/gtapcour/test_replicate.py
-tests/gtapcour/test_results.py
-tests/templates/gtapcour/test_gtapcour_closure.py
-tests/templates/gtapcour/test_gtapcour_data.py
-tests/templates/manage/test_manage_door_data.py
-tests/manage/test_shock.py
-tests/manage/test_results.py
-tests/manage/test_replicate.py
