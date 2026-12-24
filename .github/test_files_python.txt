@@ -456,6 +456,7 @@ tests/templates/gtap/test_wheel_smoke.py
 tests/templates/gtap6/test_gtap6_calibration.py
 tests/templates/gtap6/test_gtap6_cmf.py
 tests/templates/gtap6/test_gtap6_data.py
+tests/templates/gtap6/test_gtap6_data_checks.py
 tests/templates/gtap6/test_gtap6_hermite.py
 tests/templates/gtap6/test_gtap6_parity.py
 tests/templates/gtap6/test_gtap6_parity_harness.py
@@ -471,6 +472,7 @@ tests/templates/gtap_logvalue/test_blocks_solve.py
 tests/templates/gtap_logvalue/test_derived_params.py
 tests/templates/gtapcour/test_gtapcour_calibration.py
 tests/templates/gtapcour/test_gtapcour_cmf_closure.py
+tests/templates/gtapcour/test_gtapcour_data_checks.py
 tests/templates/gtapcour/test_gtapcour_data_folder.py
 tests/templates/gtapcour/test_gtapcour_parity.py
 tests/templates/gtapcour/test_gtapcour_parity_harness.py

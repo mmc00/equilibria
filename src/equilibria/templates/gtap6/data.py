@@ -19,8 +19,10 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.babel.har.checks import check_members
 from equilibria.babel.har.reader import read_har
 from equilibria.sources import dataset_dir, has_dataset, iter_sources
+from equilibria.templates.gtap6.data_checks import check_basedata, check_elasticities
 
 DATASETS: tuple[str, ...] = ("gtap6_3x3", "gtap6_10x7", "gtap6_20x41")
 # Shipped in the wheel under _bundled/gtap6 (pyproject force-include): the
@@ -41,6 +43,10 @@ VALUES: dict[str, str] = {
 PARAMS: dict[str, str] = {
     "esubd": "ESBD", "incpar": "INCP", "subpar": "SUBP", "esubt": "ESBT",
     "esubva": "ESBV", "etrae": "ETRE", "rorflex": "RFLX", "esubm": "ESBM",
+}  # fmt: skip
+# the sets of gtap.tab the files are read with -> sets.har header
+SETS: dict[str, str] = {
+    "REG": "H1", "TRAD": "H2", "MARG": "MARG", "CGDS": "H9", "ENDW": "H6",
 }  # fmt: skip
 CAPITAL = "capital"  # gtap.tab: Set ENDWC_COMM (capital)
 
@@ -191,7 +197,8 @@ def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
     """A GTAP 6 base: ``basedata.har``, ``sets.har`` and ``default.prm`` of
     ``source`` (a bundled base, a ``data/`` dataset or a folder,
     ``resolve_source``). A missing file is a ``FileNotFoundError`` that names
-    the folder and the file."""
+    the folder and the file; wrong data are a ``ValueError`` that names the
+    account and the cell (``data_checks``)."""
     folder = resolve_source(source)
     for name in BASE_FILES:
         if not (folder / name).is_file():
@@ -203,25 +210,25 @@ def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
 
 @cache
 def _load(folder: Path, dataset: str) -> Gtap6Data:
-    sets = read_har(
-        folder / "sets.har", select_headers=["H1", "H2", "MARG", "H9", "H6"]
-    )
+    sets = read_har(folder / "sets.har", select_headers=list(SETS.values()))
     base = read_har(folder / "basedata.har", select_headers=list(VALUES.values()))
     prm = read_har(
         folder / "default.prm", select_headers=[*PARAMS.values(), "SLUG", "RDLT"]
     )
-    reg, trad = _names(sets["H1"]), _names(sets["H2"])
-    marg, cgds, endw = _names(sets["MARG"]), _names(sets["H9"]), _names(sets["H6"])
-    if set(marg) - set(trad) or len(cgds) != 1:
-        raise ValueError(f"{dataset}: MARG not in TRAD or CGDS not one element")
+    members = {s: _names(sets[h]) if h in sets else () for s, h in SETS.items()}
+    check_members(members, folder / "sets.har", subsets={"MARG": "TRAD"})
+    reg, trad, marg, cgds, endw = members.values()
+    if len(cgds) != 1:
+        raise ValueError(f"{dataset}: CGDS is not one element: {', '.join(cgds)}")
+    members["PROD"] = (*trad, *cgds)
+    check_basedata(base, members, folder / "basedata.har")
+    check_elasticities(prm, members, folder / "default.prm")
 
     def arr(h: Any) -> np.ndarray:
         return np.asarray(h.array, dtype=np.float64)
 
     values = {k: arr(base[h]) for k, h in VALUES.items()}
     params = {k: arr(prm[h]) for k, h in PARAMS.items()}
-    if values["vdfm"].shape != (len(trad), len(trad) + 1, len(reg)):
-        raise ValueError(f"{dataset}: VDFM is {values['vdfm'].shape}")
     rordelta = int(np.asarray(prm["RDLT"].array).ravel()[0])
     slug = np.asarray(prm["SLUG"].array).ravel().astype(int)
     out = Gtap6Data(

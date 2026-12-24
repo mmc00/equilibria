@@ -55,6 +55,13 @@ the name of a dataset in the repository's `data/` folder (in a checkout:
 `sets.har` and `default.prm` of a GTAP 6 aggregation. A missing file is a
 `FileNotFoundError` that names the folder and the file.
 
+`load` also looks at the data, and stops with a `ValueError` that names the account, the
+cell and the gap when they are wrong: a header is missing, has a wrong sign or its regions
+in another order, or the flows do not balance (imports and their uses, cif and fob values,
+transport margins, and each region's saving and imports against its investment and exports).
+It cannot see a domestic sale that is wrong, or a flow that is wrong only before or after
+tax: a GTAP 6 base has no value of output to compare with, so these only change a tax rate.
+
 ## Step 2: Your own shock
 
 An `Exercise` puts three pieces together: the template (`Gtap6`: the base and
