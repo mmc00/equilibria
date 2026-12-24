@@ -19,7 +19,9 @@ at the load.
   any dataset, yours included, with no other program: the data are an equilibrium before
   any solve, the equations hold after a shock, Walras' law holds, and prices scale with
   the numeraire while quantities stay. For `gtap`, `gtap6`, `gtapcour`, `simple_open`,
-  `horridge_simple` and, for the solution and Walras, `manage`.
+  `horridge_simple` and, for the solution and Walras, `manage`. Installed with `pip`,
+  `simple_open` needs a folder of yours (its example is not in the package) and
+  `horridge_simple` does not run: it reads only the repository's `data/`.
 - GTAP v7: a base with wrong data no longer loads. `load` stops with an error that names
   the account, the cell and the gap when the flows do not balance, a header is missing, a
   sign is wrong, or the regions or sectors are not in the order of `sets.har` (MAR-330).
@@ -42,6 +44,12 @@ at the load.
   units.
 - GTAP v7 on JAX: a shock that does not solve in one go is tried again in two steps, with a
   warning. The 40x10 with tariffs up 10 % needs it (MAR-371).
+
+### Known issues
+- GTAP v7: on the 20x41 (20 regions, 41 sectors) Pyomo with PATH can say "optimal" at a
+  point that is not the solution: with tariffs up 10 %, 603 of 33,620 trade cells were
+  more than 0.1 pp off JAX and GAMS. Such a run takes over an hour, and Pyomo stops at 3
+  minutes unless you lift the cap. Use `backend="family"` (JAX) for data of that size.
 
 ## [0.9.1] — 2026-12-22
 
