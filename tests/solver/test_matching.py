@@ -142,7 +142,7 @@ def test_deep_augmenting_path_does_not_recurse():
 
 # structural_matching, before and after the extraction ───────────────────────────
 
-BEFORE = "ed3c9496"  # last commit with the inline algorithm
+BEFORE = "3f41dca9"  # last commit with the inline algorithm
 
 
 def _old_structural_matching():

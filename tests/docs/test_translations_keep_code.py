@@ -31,8 +31,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = "e2a34e72"
-TRANSLATED = "4fb504f2"
+BASE = "2eeca80e"
+TRANSLATED = "f29dc858"
 
 # Spanish document at BASE -> its English translation at TRANSLATED.
 DOCUMENTS = {
