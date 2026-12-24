@@ -25,6 +25,12 @@ Measured on the 3x3 and the 5x5, with half the goods of one region at a SUBPAR o
 1e-7, where the old scaling got 4 within 1e-4. On the 3x3, 5x5, 9x10, 10x7 and `nus333` as
 they are, Pyomo and JAX agree within 1e-10, in about the same time.
 
+On the GTAP 10A 20x41 itself (1695a669, tariffs up 10 % in one go, residual region ROW, a
+12-core Linux VM) Pyomo solves in 14.8 minutes, residual 1.2e-11, Walras -4.8e-10. Of
+1,988,467 cells of the shock, none is more than 2e-5 off JAX, relative to its level (1e-6
+at least). Trade flows above 1,000 dollars are within 0.0022 pp of JAX; the 32 of 33,620
+that are more than 0.1 pp off are filler flows of 7 dollars or less.
+
 Scaling every tiny variable, not only `zcons`, was tried and dropped: the filler trade flows
 (2e-11) lost digits, two `nus333` shocks ended with PATH code 2 at a tolerance of 1e-9, and
 at 1e-8 cells of 5e-7 were off by up to 6e-4 of their size.
