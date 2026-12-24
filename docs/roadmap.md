@@ -25,7 +25,7 @@ documents do not drift apart.
 | P2 | `R-CALIB` | Each block calibrates its own part from a common data interface, as in MPSGE: the block declares which SAM rows and columns its indices map to | Pending (Next 2) |
 | P2 | `R-PMUV` | Port `eq_pmuv` to blocks | Pending (see Known blockers) |
 | P2 | `R-BOOK` | Compare against the printed figures of Burfisher's book | Pending (see Validation) |
-| P3 | `R-PERF` | Alternative evaluation backend (`PERF-EVAL-1`) | Design, no code |
+| P3 | `R-PERF` | Alternative evaluation backend (`PERF-EVAL-1`) | Done: the JAX (family) backend |
 | P3 | `R-HAR-VIEW` | A HAR/`.sl4` viewer for any operating system | Pending |
 | P4 | `R-ENV` | An environmental block as a modularity test | Pending (Next 3) |
 
@@ -158,8 +158,6 @@ ADR-0014, and GEMPACK has no 20x41 run on GTAP 10A):
 | macOS, M3 Pro | 7.2 min |
 | GitHub Actions, Linux (AMD EPYC 7763) | 14.5 min |
 | GitHub Actions, Windows (same EPYC) | 23.7 min |
-| Windows laptop, i7-1365U | 34.9 min |
-| GEMPACK, same laptop | 4.3 min |
 
 - **Solving is 11 %** (Newton-TR + MUMPS). The other 89 % is building and preparing the Pyomo
   model before each solve.
@@ -170,9 +168,9 @@ ADR-0014, and GEMPACK has no 20x41 run on GTAP 10A):
   equation families match Pyomo to <1e-7, identical Jacobian) but **was never measured
   active on the 20x41**, and compiling already costs ~8.4 min on the 3x3. It is not ruled out: it still has to be measured.
 
-Next step: an **alternative evaluation backend** (`PERF-EVAL-1`), with Pyomo as the parity
-oracle. Before going further it has to pass a prototype with two gates: exact equality with
-Pyomo, and scale measured on 3x3, 10x7 and 15x10. Status: **design, no code**.
+The **alternative evaluation backend** this entry asked for is the JAX (family) backend,
+with Pyomo as the parity oracle; see the [JAX backend guide](site/guide/jax_backend.md)
+for its checks and measured times.
 
 ### Validation against the literature — pending (`R-BOOK`)
 

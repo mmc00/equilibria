@@ -445,7 +445,7 @@ Pyomo side, MUMPS) took 0.64 min for 15x10 and 16.1 min for 20x41.
 | Comparison | Result | Time |
 |---|---|---|
 | JAX against Pyomo, GTAP 20x41 (capFix closure) | every cell within 1e-9 | 1.35 min against 7.2 min (2026-11-06, GTAP 11 data) |
-| ALTERTAX against GEMPACK/RunGTAP: 8 datasets, 6 outputs | 8 of 8 passed on the GTAP 11 data; on GTAP 10A 20x41 has no GEMPACK reference (MAR-358) | 20x41: 1.6 to 2.0 min, GEMPACK 1.9 min (2026-11-12, GTAP 11 data) |
+| ALTERTAX against GEMPACK/RunGTAP: 8 datasets, 6 outputs | 8 of 8 passed on the GTAP 11 data; on GTAP 10A 20x41 has no GEMPACK reference (MAR-358) | not reported |
 | The whole CI, with the JAX tests in it | green | 6.4 min, was 8.2 (PR #257) |
 
 ### Known issue: wrong results on macOS when memory runs short
