@@ -2,6 +2,8 @@
 
 * ``in_steps``: the shocked instruments go from check to shock in fractions, each
   solve starting from the previous one, as GEMPACK's Gragg path.
+* ``once_then_in_steps``: one solve; on JAX, if it does not converge, the same shock
+  from the same start in ``RETRY_STEPS``.
 * ``johansen``: one linear step from check, the first-order response, as
   GEMPACK's Johansen method.
 
@@ -12,14 +14,20 @@ from __future__ import annotations
 
 import logging
 import math
+import warnings
 from collections.abc import Callable, Sequence
 from typing import Any
 
 from equilibria.core.period_model import Index, PeriodModel
-from equilibria.core.recipe import Solver, Strategy
+from equilibria.core.recipe import Solver, Strategy, solve_once
 from equilibria.templates.gtap.period_rules import JOHANSEN_STEP
 
 _log = logging.getLogger(__name__)
+
+#: Fractions of the shock when Newton does not reach it in one solve. On GTAP 10A 40x10
+#: with tariffs +10 % the import price of gas (elasticity 34.4) stalls it, and half the
+#: shock first solves it (MAR-371).
+RETRY_STEPS = (0.5, 1.0)
 
 Shocked = tuple[str, Index, float, float]
 
@@ -88,6 +96,26 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
         return status
 
     return strategy
+
+
+def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
+    """Solve the shock in one go. On the family (JAX) backend, a solve that does not
+    converge is tried again in ``RETRY_STEPS``, from the point the first one started at.
+    Pyomo keeps its one solve: PATH takes other steps, and a run has a time cap."""
+    if getattr(model, "backend", "pyomo") != "family":
+        return solve_once(model, solver)
+    start = {name: model.values(name, "shock") for name in model.var_names()}
+    status = solver(model)
+    if status == "optimal" or not shocked_cells(model):
+        return status
+    warnings.warn(
+        f"the shock did not solve in one go ({status}): trying again in steps "
+        f"{RETRY_STEPS}. gtap_static(shock_steps=...) sets the steps from the start",
+        stacklevel=2,
+    )
+    for name, levels in start.items():
+        model.set_values(name, "shock", levels)
+    return in_steps(RETRY_STEPS)(model, solver)
 
 
 def _richardson(f: Sequence[float], h: float) -> float:

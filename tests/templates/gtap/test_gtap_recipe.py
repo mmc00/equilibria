@@ -10,6 +10,7 @@ from equilibria.core.exercise import Exercise
 from equilibria.core.recipe import solve_once
 from equilibria.sources import dataset_dir
 from equilibria.templates.gtap.recipe import gtap_static
+from equilibria.templates.gtap.strategies import once_then_in_steps
 from equilibria.templates.gtap.template import GTAP
 
 DATASET = dataset_dir("gtap7_3x3")
@@ -72,11 +73,16 @@ def test_copied_check_is_not_solved() -> None:
 
 
 def test_strategy_follows_the_shock_method() -> None:
-    assert gtap_static().plans["shock"].strategy is solve_once
-    assert gtap_static(shock_steps=(0.5,)).plans["shock"].strategy is not solve_once
-    assert (
-        gtap_static(shock_method="johansen").plans["shock"].strategy is not solve_once
-    )
+    assert gtap_static().plans["shock"].strategy is once_then_in_steps
+    for other in (
+        gtap_static(shock_steps=(0.5,)),
+        gtap_static(shock_method="johansen"),
+    ):
+        assert other.plans["shock"].strategy is not once_then_in_steps
+    # the ALTERTAX run: one failed solve fails it, so its shock is not tried again
+    for balance in ("nominal", "ratio"):
+        r = gtap_static(trade_balance=balance)
+        assert r.plans["shock"].strategy is solve_once
 
 
 def _bound(step: Any, name: str) -> Any:
