@@ -19,6 +19,9 @@ commit log.
 - IEEM: a raw workbook with text in a cell, columns in another order than the rows, an empty
   row inside a group or a repeated account no longer loads. One that does not balance loads
   with a warning that names the accounts (MAR-330).
+- MIP: a workbook with text in a cell, columns in another order than the rows, a repeated
+  product or a final demand that is not recognized no longer loads. One that does not balance
+  loads with a warning that names the products and industries (MAR-330).
 - Balancing: every method is a class with one parent, `Balancer`, and balances a SAM or a MIP
   in the same way: `GRAS().balance(sam)`, `GRAS().balance(mip)`. The functions that were there
   give the same numbers.
@@ -31,6 +34,10 @@ commit log.
   has its SAM in percent of GDP.
 
 ### Changed
+- `run_mip_to_sam` balances the MIP with the `balancing_method` that is asked for. Before, it
+  only wrote its name, and every option gave the same SAM. **The SAM of a MIP that does not
+  balance changes**; `balancing_method="none"` stays close to the old one. It warns that
+  `product_tax_rates` is not used.
 - `load_sam_4d` stops when an account does not balance or appears twice; `check=False` reads
   a raw SAM.
 
@@ -38,6 +45,8 @@ commit log.
 - `unique_elements` of `load_sam_4d`, `load_pep_sam` and `SAM4DLoader`.
 
 ### Fixed
+- `load_mip_excel` reads a sheet with a row of imports per product, and the production `X` has
+  the imported inputs.
 - `balance_ras` took a SAM that balanced out of balance when it had negative cells, such as a
   fall in stocks: with the SAM of Costa Rica for 2016, investment ended 2.4 % off. A gap of
   rounding size is now left alone, and a matrix with negative cells is scaled with GRAS

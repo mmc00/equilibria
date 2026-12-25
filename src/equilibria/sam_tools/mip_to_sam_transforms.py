@@ -47,11 +47,23 @@ def _get_commodity_keys(sam: Sam) -> list[tuple[str, str]]:
     return [(cat, elem) for cat, elem in sam.row_keys if norm_text_lower(cat) == "i"]
 
 
-_FD_TOKENS = ("hh", "hogar", "gov", "gob", "inv", "inversion", "exp", "export")
+_FD_TOKENS = {
+    "households": ("hh", "hogar"),
+    "government": ("gov", "gob"),
+    "investment": ("inv",),
+    "exports": ("exp",),
+}
+
+
+def fd_kind(label: str) -> str | None:
+    """Which final demand a column is, by its name."""
+    name = norm_text_lower(label)
+    kinds = [k for k, words in _FD_TOKENS.items() if any(w in name for w in words)]
+    return kinds[0] if kinds else None
 
 
 def _is_fd_label(elem_lower: str) -> bool:
-    return any(tok in elem_lower for tok in _FD_TOKENS)
+    return fd_kind(elem_lower) is not None
 
 
 def _is_special_row_label(elem_lower: str) -> bool:

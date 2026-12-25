@@ -4,14 +4,13 @@
 Intermediate Production) table into a balanced Social Accounting Matrix.
 The conversion is a sequence of transformation steps that each record their
 own balance statistics, so you can audit exactly where flows were created or
-rebalanced. A default run records 14 steps: the ones below, between an
-initial and a final validation.
+rebalanced. A default run records 13 steps: an initial validation and the ones below.
 
 ## Pipeline overview
 
 | Step | Purpose |
 |------|---------|
-| `mip_balance_gras` | Reconcile the raw MIP (GDP and intermediate-use identities) before classifying it. |
+| `mip_balance_gras` | Balance the raw MIP with the method of `balancing_method`, before classifying it. |
 | `normalize_mip_accounts` | Re-classify raw `RAW.*` rows/cols into `I` (commodities), `J` (sectors), `VA`, `IMP`, `FD` (final demand). |
 | `disaggregate_va_to_factors` | Split `VA` aggregate into labour `L` and capital `K` using configurable shares. |
 | `create_factor_income_distribution` | Route factor income to institutional accounts (`AG.hh`). |
@@ -49,6 +48,40 @@ print(f"Final balance: {result.steps[-1]['balance']['max_row_col_abs_diff']:.2e}
 
 A complete runnable version of this snippet (with output) lives in the
 {doc}`example gallery <../gallery/example_mip_to_sam>`.
+
+## How the MIP is balanced
+
+In a MIP each industry sells what it pays: the row of a product (inputs and final demand) adds
+up to its column (inputs, value added and imports). `balancing_method` says how to reach that.
+What each industry pays, the value added and the imports stay.
+
+| `balancing_method` | What it does |
+|---|---|
+| `gras` (default) | GRAS on the inputs; the final demand is what is left of each product |
+| `ras` | the same with RAS: the same numbers when no input is negative |
+| `sut_ras` | GRAS on the inputs and the final demand at the same time, with the total of each |
+| `entropy` | the same as `sut_ras` with `FilledRAS`; not with negative cells |
+| `none` | leaves the MIP as it is |
+
+A MIP that balances is not changed by any of them. The SAM is always balanced again at the end,
+with GRAS: the taxes, the tariffs and the saving that are added to the MIP open a gap.
+
+The choice matters. With the MIP of Bolivia in 10 sectors, where the products are up to
+8 % away from the production, investment in the SAM changes 5 % between `none` and `gras`.
+
+## What is checked when a MIP loads
+
+`run_mip_to_sam` and `load_mip_excel` stop, and name the cell or the account, when:
+
+- a cell has text or is not a number (an empty cell is a zero);
+- the industries are not the products in the same order, or one is repeated;
+- a total or an empty name is between the products or the final demands;
+- the value added or the imports are missing, or are in a place where they would be lost;
+- a final demand is not of households, government, investment or exports
+  (`run_mip_to_sam`).
+
+A MIP that does not balance by more than 0.01 % loads with a warning that names the products and
+industries, and the step above balances it. It is an error when it still does not balance.
 
 ## Calling individual transforms
 
@@ -128,12 +161,8 @@ left of each product. A table that cannot be balanced is an error that names the
 
 ## Troubleshooting
 
-* **`max_row_col_abs_diff` does not converge** — the source MIP is
-  square-padded with zero rows/columns that should not exist; check the
-  fixture against `MIPRawSAM.from_mip_excel(..., debug=True)` and either
-  trim the padding or rebalance the inputs.
-* **Negative GRAS targets** — `gras_balance` accepts negative entries,
-  but the iterated outer loop in `_final_balance_normalized_sam` averages
-  row and column sums; if any target stays negative the iteration stalls.
-  The fix is usually to inspect which sub-step introduced a negative
-  flow (look for `total_distributed < 0` in the report).
+* **`the final demand changes its sign`** — the inputs of a product take more than its
+  production, so nothing is left for the final demand. Use `balancing_method="sut_ras"`, or
+  look at that product in the MIP.
+* **`the SAM does not balance after GRAS`** — the error names the accounts. Look in the
+  report for the first step where their gap grows.

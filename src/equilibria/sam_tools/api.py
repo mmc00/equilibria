@@ -19,12 +19,12 @@ from typing import Any, Literal, NamedTuple
 import numpy as np
 import pandas as pd
 
-from equilibria.sam_tools.balancing import (
-    gras_balance,
-)
-from equilibria.sam_tools.checks import unbalanced_accounts
+from equilibria.sam_tools.balancing import ROUNDING
+from equilibria.sam_tools.balancing_methods import GRAS
+from equilibria.sam_tools.checks import require_balanced, unbalanced_accounts
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM
 from equilibria.sam_tools.ieem_to_pep_transformations import balance_sam_ras
+from equilibria.sam_tools.mip_loader import validate_mip_balances
 from equilibria.sam_tools.mip_raw_excel import MIPRawSAM
 from equilibria.sam_tools.mip_to_sam_transforms import (
     create_factor_income_distribution,
@@ -81,7 +81,8 @@ def _to_jsonable(value: Any) -> Any:
 def _final_balance_normalized_sam(
     sam: Sam, max_iter: int, tol: float
 ) -> dict[str, Any]:
-    """Balance the fully-structured SAM via repeated GRAS passes.
+    """Balance the fully-structured SAM via repeated GRAS passes. Raises a
+    ``ValueError`` when an account still does not balance by more than 0.01 %.
 
     Targets are ``(row_sum + col_sum) / 2`` per account. After each GRAS run we
     re-evaluate row/column sums and re-target until the max abs imbalance falls
@@ -94,6 +95,7 @@ def _final_balance_normalized_sam(
     M = df.to_numpy(dtype=float)
     iters_total = 0
     converged = False
+    tol = max(tol, ROUNDING * float(np.abs(M).max()))
     for _ in range(max_iter):
         row_sums = M.sum(axis=1)
         col_sums = M.sum(axis=0)
@@ -102,14 +104,16 @@ def _final_balance_normalized_sam(
             converged = True
             break
         targets = (row_sums + col_sums) / 2.0
-        M, iters, _ = gras_balance(M, targets, targets, max_iter=200, tol=tol)
-        iters_total += iters
+        done = GRAS().scale(M, targets, targets, max_iterations=200, tolerance=tol)
+        M = done.matrix
+        iters_total += done.iterations
     new_df = pd.DataFrame(M, index=df.index, columns=df.columns)
+    require_balanced(new_df, "GRAS")
     sam.replace_dataframe(new_df)
     return {
         "iterations": iters_total,
         "converged": converged,
-        "method": "gras_normalized_iterated",
+        "method": "gras",
     }
 
 
@@ -245,95 +249,6 @@ class MIPToSAMResult(NamedTuple):
     report_path: Path | None
 
 
-def _validate_mip_constraints(sam: Sam) -> dict[str, Any]:
-    """Validate MIP constraints and return error metrics.
-
-    Checks the three fundamental MIP constraints:
-    1. Product balance: X = Z_d @ 1 + F_d
-    2. Industry balance: X = Z_d.T @ 1 + Z_m.T @ 1 + VA
-    3. PIB identity: sum(VA) = sum(F_d) - sum(F_m)
-    4. Aggregate identity: sum(F_d) = sum(VA) + sum(Z_m)
-    """
-    # Handle both DataFrame and numpy array
-    matrix_obj = sam.matrix
-    if hasattr(matrix_obj, "to_numpy"):
-        matrix = matrix_obj.to_numpy(dtype=float)
-    else:
-        matrix = np.asarray(matrix_obj, dtype=float)
-    n = matrix.shape[0]
-
-    # Calculate basic totals (simplified - assumes standard MIP structure)
-    row_sums = matrix.sum(axis=1)
-    col_sums = matrix.sum(axis=0)
-
-    # Z matrix balance (for square MIP)
-    z_balance_max = float(np.max(np.abs(row_sums - col_sums)))
-
-    # Estimate VA and F from matrix structure
-    total_sum = float(matrix.sum())
-    va_estimate = float(row_sums.sum() - matrix.sum())  # Simplified
-    fd_estimate = float(col_sums.sum() - matrix.sum())
-
-    # PIB error estimation
-    pib_production = va_estimate
-    pib_expenditure = fd_estimate
-    pib_error = abs(pib_production - pib_expenditure)
-    pib_error_pct = pib_error / pib_production if pib_production > 0 else 0.0
-
-    return {
-        "pib_error": pib_error,
-        "pib_error_pct": pib_error_pct,
-        "z_balance_max": z_balance_max,
-        "aggregate_identity": {
-            "f_d_total": fd_estimate,
-            "va_total": va_estimate,
-            "check": abs(fd_estimate - va_estimate),
-        },
-    }
-
-
-def _apply_mip_balancing(
-    sam: Sam,
-    method: BalancingMethod,
-    max_iter: int,
-    tol: float,
-) -> dict[str, Any]:
-    """Apply MIP balancing using the specified method.
-
-    Note: The MIP-specific balancing methods (balance_mip_gras, etc.) work on
-    separated MIP blocks (Z_d, Z_m, F_d, F_m, VA, X). When working with a
-    combined SAM matrix, we record the method choice but defer the actual
-    balancing to the SAM-level RAS balancing step which follows.
-
-    For pre-separated MIP data, use the balance_mip_* functions directly
-    before calling run_mip_to_sam.
-    """
-    # Get matrix for analysis (handle both DataFrame and numpy array)
-    matrix_obj = sam.matrix
-    if hasattr(matrix_obj, "to_numpy"):
-        matrix = matrix_obj.to_numpy(dtype=float)
-    else:
-        matrix = np.asarray(matrix_obj, dtype=float)
-
-    # Calculate current balance errors for reporting
-    row_sums = matrix.sum(axis=1)
-    col_sums = matrix.sum(axis=0)
-    industry_error = float(np.abs(row_sums - col_sums).max())
-
-    # Note: Actual balancing is deferred to SAM-level RAS step
-    # The balancing_method parameter is recorded for reporting purposes
-    # and to indicate user intent for future separated-MIP workflows
-
-    return {
-        "iterations": 0,
-        "converged": True,
-        "pib_error": 0.0,
-        "industry_error": industry_error,
-        "method": method,
-        "note": "MIP block balancing deferred to SAM-level RAS",
-    }
-
-
 def run_mip_to_sam(
     input_path: Path | str,
     *,
@@ -380,21 +295,23 @@ def run_mip_to_sam(
             Default: simple 1-household distribution
         tax_rates: Tax rates for production_tax, import_tariff, direct_tax.
             Default: {"production_tax": 0.10, "import_tariff": 0.05, "direct_tax": 0.15}
-        product_tax_rates: Optional tax rates on products by sector. If provided,
-            adds AG.ti and AG.tm accounts to reach PIB at market prices.
-            Default: None (work with VAB at basic prices)
+        product_tax_rates: Not used: the SAM stays at basic prices, and it warns
         sheet_name: Name of Excel sheet containing MIP
         va_row_label: Label to identify Value Added row in MIP
         import_row_label: Label to identify imports row in MIP
-        balancing_method: Method for MIP balancing. Options:
-            - "gras" (default): GRAS algorithm, handles negatives
-            - "ras": Classic RAS for non-negative matrices
-            - "sut_ras": SUT-RAS simultaneous balancing
-            - "entropy": Cross-entropy minimization
-            - "none": No MIP balancing (use pre-balanced input)
-        ras_type: SAM balancing algorithm type ("arithmetic" or "multiplicative")
-        ras_tol: Tolerance for RAS convergence
-        ras_max_iter: Maximum iterations for RAS balancing
+        balancing_method: How to balance the MIP before it becomes a SAM. What each
+            industry pays, the value added and the imports stay. A balanced MIP is left
+            as it is.
+            - "gras" (default): GRAS on the inputs; the final demand is what is left
+            - "ras": the same with RAS
+            - "sut_ras": GRAS on the inputs and the final demand at the same time
+            - "entropy": the same with RAS and the empty cells filled; no negative cells
+            - "none": leave the MIP as it is
+            The SAM is always balanced at the end with GRAS, because the taxes and the
+            savings that are added open a gap again.
+        ras_type: Not used
+        ras_tol: Tolerance of both balances
+        ras_max_iter: Maximum iterations of both balances
         output_path: Optional path to save resulting SAM as Excel
         report_path: Optional path to save transformation report as JSON
 
@@ -409,14 +326,12 @@ def run_mip_to_sam(
         ...     va_factor_shares={"L": 0.39, "K": 0.61},
         ...     output_path="output/sam_bolivia.xlsx"
         ... )
-
-        >>> # With product taxes (market prices)
-        >>> result = run_mip_to_sam(
-        ...     "data/mip_ecuador.xlsx",
-        ...     product_tax_rates={"effective_rate": 0.08},
-        ...     output_path="output/sam_ecuador_market.xlsx"
-        ... )
     """
+    if product_tax_rates is not None:
+        warnings.warn(
+            "product_tax_rates is not used: the SAM has no taxes on products",
+            stacklevel=2,
+        )
     input_file = Path(input_path).resolve()
 
     # Load MIP
@@ -437,31 +352,26 @@ def run_mip_to_sam(
             }
         )
 
-    # Record initial state with MIP-specific validation
-    initial_validation = _validate_mip_constraints(sam)
+    errors = validate_mip_balances(sam.to_mip())
     record(
         "initial_validation",
         {
-            "pib_error": initial_validation.get("pib_error", 0),
-            "pib_error_pct": initial_validation.get("pib_error_pct", 0),
-            "z_balance_max": initial_validation.get("z_balance_max", 0),
-            "aggregate_identity": initial_validation.get("aggregate_identity", {}),
+            key: errors[key]
+            for key in ("product_error_max", "pib_error", "pib_error_pct")
         },
     )
 
-    # MIP balancing using selected method
     if balancing_method != "none":
-        mip_balance_result = _apply_mip_balancing(
-            sam, balancing_method, ras_max_iter, ras_tol
+        balanced = sam.balance_mip(
+            balancing_method, max_iterations=ras_max_iter, tolerance=ras_tol
         )
         record(
             f"mip_balance_{balancing_method}",
             {
                 "method": balancing_method,
-                "iterations": mip_balance_result.get("iterations", 0),
-                "converged": mip_balance_result.get("converged", False),
-                "pib_error": mip_balance_result.get("pib_error", 0),
-                "industry_error": mip_balance_result.get("industry_error", 0),
+                "iterations": balanced.iterations,
+                "gap_before": balanced.gap_before,
+                "gap_after": balanced.gap_after,
             },
         )
 
@@ -523,18 +433,6 @@ def run_mip_to_sam(
     )
     if resolved_output is not None:
         export_sam(sam, resolved_output, output_format="excel", output_symbol="SAM")
-
-    # Final validation
-    final_validation = _validate_mip_constraints(sam)
-    record(
-        "final_validation",
-        {
-            "pib_error": final_validation.get("pib_error", 0),
-            "pib_error_pct": final_validation.get("pib_error_pct", 0),
-            "z_balance_max": final_validation.get("z_balance_max", 0),
-            "aggregate_identity": final_validation.get("aggregate_identity", {}),
-        },
-    )
 
     resolved_report: Path | None = (
         Path(report_path).resolve() if report_path is not None else None

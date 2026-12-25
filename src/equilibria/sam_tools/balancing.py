@@ -348,7 +348,7 @@ def balance_mip_in_sequence(
     return mip.result(balanced.matrix, shares * left[:, np.newaxis], balanced, name)
 
 
-def _balance_mip_at_once(
+def balance_mip_at_once(
     mip: MIPBlocks, method: Balancer, name: str, max_iter: int, tol: float
 ) -> MIPBalanceResult:
     """Balance [Z_d | F_d] together: F_d keeps its column totals, up to the scale."""
@@ -492,7 +492,7 @@ def balance_mip_sut_ras(
         MIPBalanceResult with balanced matrices
     """
     blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
-    return _balance_mip_at_once(blocks, SignedRAS(), "sut_ras", max_iter, tol)
+    return balance_mip_at_once(blocks, SignedRAS(), "sut_ras", max_iter, tol)
 
 
 def balance_mip_entropy(
@@ -526,7 +526,7 @@ def balance_mip_entropy(
         MIPBalanceResult with balanced matrices
     """
     blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
-    return _balance_mip_at_once(blocks, FilledRAS(), "entropy", max_iter, tol)
+    return balance_mip_at_once(blocks, FilledRAS(), "entropy", max_iter, tol)
 
 
 # =============================================================================
