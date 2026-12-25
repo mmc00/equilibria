@@ -5,16 +5,16 @@
  "converged": true,
  "nit": 2,
  "nfact": 1,
- "residual": 2.0500268149703516e-12,
+ "residual": 2.050137837272814e-12,
  "method": "newton_tr",
  "linsolve": "mumps",
  "trace_f_inf": [
   3.653554820237659e-06,
-  2.0500268149703516e-12
+  2.050137837272814e-12
  ],
  "trace_f_scaled_inf": [
   2.6055782920631646e-06,
-  2.0500268149703516e-12
+  2.050137837272814e-12
  ],
  "tr_env": {
   "EQUILIBRIA_GTAP_TR_DELTA0": "10.0",
@@ -37,7 +37,7 @@
  "null_pivots": [
   0
  ],
- "wall_s": 15.401302417041734,
+ "wall_s": 14.133912249933928,
  "closure": {
   "ifsub": 1,
   "savf": "capFix",
