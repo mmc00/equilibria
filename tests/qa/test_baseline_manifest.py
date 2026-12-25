@@ -155,7 +155,9 @@ def test_strict_baseline_compatibility_allows_base_manifest_for_sim1(
 
 
 def test_gams_solver_gate_raises_on_incompatible_baseline() -> None:
-    sam_file = Path("src/equilibria/templates/reference/pep2/data/SAM-CRI-gams.xlsx")
+    sam_file = Path(
+        "src/equilibria/templates/reference/pep2/data/SAM-CRI-gams-fixed.xlsx"
+    )
     val_file = Path(
         "src/equilibria/templates/reference/pep2/data/VAL_PAR-CRI-gams.xlsx"
     )

@@ -19,7 +19,7 @@ def load_pep_sam(
     cdim: int = 2,
     sparse: bool = True,
     separator: str = "_",
-    unique_elements: bool = True,
+    check: bool = True,
     **kwargs: Any,
 ) -> SAM4D:
     """Load PEP SAM from Excel file with multi-dimensional support.
@@ -39,21 +39,16 @@ def load_pep_sam(
             - cdim=3: Category + subcategory + element
         sparse: If True, store only non-zero values (default: True)
         separator: Separator for flattening dimension names (default: "_")
-        unique_elements: If True (default), only keep first occurrence of
-                        duplicate element names. Results in 191 records for PEP.
-                        If False, include all duplicates. Results in 196 records
-                        (matching cge_babel behavior).
+        check: Stop with an error when an account does not balance (default: True).
+            False is for a raw SAM that is going to be balanced.
         **kwargs: Additional arguments for SAM loader
 
     Returns:
         SAM4D object with both 2D matrix and 4D record access
 
     Example:
-        >>> # Load standard PEP SAM (191 records, unique elements)
+        >>> # Load standard PEP SAM (196 records)
         >>> sam = load_pep_sam("SAM-V2_0.xls")
-        >>>
-        >>> # Load with duplicates included (196 records, like cge_babel)
-        >>> sam = load_pep_sam("SAM-V2_0.xls", unique_elements=False)
         >>>
         >>> # Access 2D matrix
         >>> matrix = sam.matrix
@@ -89,7 +84,7 @@ def load_pep_sam(
         cdim=cdim,
         sparse=sparse,
         separator=separator,
-        unique_elements=unique_elements,
+        check=check,
         **kwargs,
     )
 
@@ -115,7 +110,6 @@ def load_default_pep_sam(
         cdim=cdim,
         sparse=sparse,
         separator=separator,
-        unique_elements=False,
     )
 
 

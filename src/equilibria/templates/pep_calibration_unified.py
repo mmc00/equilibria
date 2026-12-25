@@ -26,10 +26,12 @@ from typing import Any
 from pydantic import BaseModel
 
 from equilibria.babel.gdx.reader import read_gdx, read_parameter_values
+from equilibria.babel.har.checks import stop
 from equilibria.templates.pep_calibration_final import FinalCalibrator
 from equilibria.templates.pep_calibration_income import IncomeCalibrator
 from equilibria.templates.pep_calibration_production import ProductionCalibrator
 from equilibria.templates.pep_calibration_trade import TradeCalibrator
+from equilibria.templates.pep_data_checks import check_pep_sam
 from equilibria.templates.pep_dynamic_sets import derive_dynamic_sets_from_sam
 from equilibria.templates.pep_val_par_loader import load_val_par
 
@@ -70,10 +72,7 @@ def _build_uppercase_sam_matrix(
             records.append((indices, float(record.get("value", 0.0))))
 
     if not records:
-        try:
-            raw_values = read_parameter_values(sam_data, "SAM")
-        except Exception:
-            raw_values = {}
+        raw_values = read_parameter_values(sam_data, "SAM")
         records = [(tuple(key), float(value)) for key, value in raw_values.items()]
 
     out: dict[tuple[str, str, str, str], float] = {}
@@ -249,13 +248,9 @@ class PEPModelCalibrator:
         self.state = PEPModelState()
         self.report = CalibrationReport()
 
-        # Load SAM data
         logger.info(f"Loading SAM from {self.sam_file}")
-        self.sam_data = read_gdx(self.sam_file)
-        self.sam_data["sam_matrix"] = _build_uppercase_sam_matrix(self.sam_data)
-        logger.info(
-            f"✓ Loaded SAM with {len(self.sam_data.get('symbols', []))} symbols"
-        )
+        self.sam_data = self._load_sam()
+        logger.info(f"✓ Loaded SAM with {len(self.sam_data['sam_matrix'])} records")
         self._input_sets = sets
         self._use_dynamic_sets = dynamic_sets
         self._resolved_sets = (
@@ -263,6 +258,21 @@ class PEPModelCalibrator:
             if sets is not None
             else (derive_dynamic_sets_from_sam(self.sam_data) if dynamic_sets else None)
         )
+        from_sam = dynamic_sets and sets is None
+        check_pep_sam(
+            self.sam_data["sam_matrix"],
+            self.sam_file,
+            None if from_sam else IncomeCalibrator({}, sets=self._resolved_sets).sets,
+        )
+
+    def _load_sam(self) -> dict[str, Any]:
+        """The SAM file, with its cells by label, in capitals, in ``sam_matrix``."""
+        sam_data = read_gdx(self.sam_file)
+        try:
+            sam_data["sam_matrix"] = _build_uppercase_sam_matrix(sam_data)
+        except ValueError as error:
+            stop(self.sam_file, [f"no SAM can be read from it: {error}"])
+        return sam_data
 
     def calibrate(self) -> PEPModelState:
         """Run complete calibration of all phases.

@@ -23,12 +23,6 @@ through `path-capi-python`: install it in the same environment or point
 `EQUILIBRIA_PATH_CAPI_SRC` at its `src` directory, as described in
 {doc}`path_capi`.
 
-```{warning}
-`load_bundled("pep")` does not work today: the Excel SAM it reads uses other
-sector labels than the model, and the calibration comes out all zeros
-(measured on 2026-10-28). Use the reference SAM as below.
-```
-
 ## Step 1 — Calibrate
 
 The calibrator reads the SAM and the elasticities (`VAL_PAR.xlsx`) and
@@ -52,7 +46,24 @@ print("Households:", state.sets["H"])
 # Households: ['hrp', 'hup', 'hrr', 'hur']
 ```
 
-To use your own SAM, pass its paths to `PEPModelCalibrator` the same way.
+To use your own SAM, pass its paths the same way: to `PEPModelCalibrator` for a GDX, or to
+`PEPModelCalibratorExcel` (`equilibria.templates.pep_calibration_unified_excel`) for an Excel
+file. If it has sectors, goods or agents of its own, use `PEPModelCalibratorDynamic` or
+`PEPModelCalibratorExcelDynamic` (`equilibria.templates.pep_calibration_unified_dynamic`),
+which take the sets from the SAM.
+
+A SAM with wrong data stops there, with an error that says what to fix:
+
+```text
+ValueError: my_sam.xlsx: the data are wrong
+  - I.AGR does not balance: it receives 44,289.2 and pays 44,262, 27.15 apart
+  - J.AGR does not balance: it receives 51,422 and pays 51,449.2, 27.15 apart
+  - one wrong cell explains both: I.AGR <- J.AGR is too large, or J.AGR <- I.AGR too small, by 27.15
+```
+
+It checks that the accounts the model reads are there, that each account receives what it
+pays (within 0.01 %), and that sales, purchases, wages and trade are not negative. It cannot
+see a wrong number that keeps the SAM in balance.
 
 ## Step 2 — Solve the baseline
 

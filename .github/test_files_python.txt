@@ -527,6 +527,7 @@ tests/templates/test_init_strategies.py
 tests/templates/test_pep2_python_excel_parity.py
 tests/templates/test_pep_contract.py
 tests/templates/test_pep_cri_transform.py
+tests/templates/test_pep_data_checks.py
 tests/templates/test_pep_dynamic_sets.py
 tests/templates/test_pep_eq81_weights.py
 tests/templates/test_pep_ipopt_cns_constraints.py
