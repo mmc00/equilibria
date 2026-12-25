@@ -41,15 +41,10 @@ at the load.
 - GTAP v7: Pyomo with PATH no longer says "optimal" at a wrong point on data where a region
   has a SUBPAR near zero, such as Switzerland in GTAP 10A with 41 regions: the scaling given
   to PATH was inverted for the variables, and a tiny CDE share factor is now measured in its own
-  units.
+  units. With tariffs up 10 % the 20x41 now gives the same solution as JAX, in about 15
+  minutes: use `backend="family"` (JAX) for data of that size (MAR-371).
 - GTAP v7 on JAX: a shock that does not solve in one go is tried again in two steps, with a
   warning. The 40x10 with tariffs up 10 % needs it (MAR-371).
-
-### Known issues
-- GTAP v7: on the 20x41 (20 regions, 41 sectors) Pyomo with PATH can say "optimal" at a
-  point that is not the solution: with tariffs up 10 %, 603 of 33,620 trade cells were
-  more than 0.1 pp off JAX and GAMS. Such a run takes over an hour, and Pyomo stops at 3
-  minutes unless you lift the cap. Use `backend="family"` (JAX) for data of that size.
 
 ## [0.9.1] — 2026-12-22
 
