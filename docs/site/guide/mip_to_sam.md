@@ -103,9 +103,24 @@ A MIP goes in the same place, as the `MIPData` that `load_mip_excel` returns:
 |---|---|---|
 | `RAS` | multiplies it by the factors of its row and its column | no negative cells |
 | `GRAS` | the same, and divides it when it is negative | negative cells, such as a fall in stocks |
-| `CrossEntropy` | the same as RAS, with a tiny number in the empty cells | an empty cell may get a flow |
+| `FilledRAS` | the same as RAS, with a tiny number in the empty cells | an empty cell may get a flow |
 | `IPFP` | the same as RAS, on the cells that a mask allows | some flows must stay at zero |
 | `SignedRAS` | multiplies the negative cells too | to repeat results of `gras_balance` |
+
+Where each one comes from, and the code with the same formula:
+
+| Method | Origin | Same formula or numbers in |
+|---|---|---|
+| `RAS` | Stone and Brown (1962); [Bacharach (1965)](https://doi.org/10.2307/2525582) | `ras` of the R package [ioanalysis](https://github.com/cran/ioanalysis) |
+| `GRAS` | [Junius and Oosterhaven (2003)](https://doi.org/10.1080/0953531032000056954), in the form of [Lenzen, Wood and Gallego (2007)](https://doi.org/10.1080/09535310701698613) and [Temurshoev, Miller and Bouwmeester (2013)](https://doi.org/10.1080/09535314.2012.746645) | two published examples; [riot](https://github.com/zauster/riot), [argentina-transport](https://github.com/oi-analytics/argentina-transport), [amrofi/gras](https://github.com/amrofi/gras), [ICIO-PPP-GRAS](https://github.com/ooopiea/ICIO-PPP-GRAS) |
+| `IPFP` | [Deming and Stephan (1940)](https://doi.org/10.1214/aoms/1177731829) | [ipfn](https://github.com/Dirguis/ipfn), [mipfp](https://github.com/cran/mipfp) |
+| `FilledRAS` | RAS; the option `entropy` of the MIP functions | not a published method |
+| `SignedRAS` | `cge_babel` | not a published method |
+
+The cross entropy of [Robinson, Cattaneo and El-Said
+(2001)](https://doi.org/10.1080/09535310120026247) is not here. It works on the column
+coefficients and not on the flows, and gives other numbers than RAS; its code is the model
+`cesam` of the GAMS library.
 
 In a SAM each account ends with the average of what it receives and what it pays. In a MIP
 the production, the imports and the value added stay: `Z_d` is scaled and `F_d` is what is

@@ -30,7 +30,7 @@ from equilibria.sam_tools.balancing_methods import (
     BalancedMatrix,
     BalancedTable,
     Balancer,
-    CrossEntropy,
+    FilledRAS,
     SignedRAS,
 )
 from equilibria.sam_tools.enums import RASMode
@@ -506,17 +506,11 @@ def balance_mip_entropy(
     max_iter: int = 1000,
     tol: float = 1e-8,
 ) -> MIPBalanceResult:
-    """Balance MIP using Cross-Entropy minimization.
+    """Balance MIP as ``balance_mip_sut_ras``, with :class:`FilledRAS`.
 
-    This method minimizes the cross-entropy distance from the original
-    matrix. Similar to SUT-RAS but using cross-entropy formulation.
-
-    Algorithm:
-    1. Create extended matrix [Z_d | F_d]
-    2. Row targets: X (production per product)
-    3. Column targets: [X - VA - Z_m (industry), F_d column sums (scaled)]
-    4. Apply cross-entropy balancing
-    5. Extract balanced Z_d and F_d
+    Despite its name it is not the cross entropy of Robinson, Cattaneo and El-Said (2001),
+    which works on the column coefficients: it is RAS, and an empty or negative cell
+    starts at 1e-10.
 
     Args:
         Z_d: Domestic intermediate consumption (n x n)
@@ -530,14 +524,9 @@ def balance_mip_entropy(
 
     Returns:
         MIPBalanceResult with balanced matrices
-
-    References:
-        Robinson, S., Cattaneo, A., & El-Said, M. (2001). "Updating and
-        Estimating a Social Accounting Matrix Using Cross Entropy Methods."
-        Economic Systems Research, 13(1), 47-64.
     """
     blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
-    return _balance_mip_at_once(blocks, CrossEntropy(), "entropy", max_iter, tol)
+    return _balance_mip_at_once(blocks, FilledRAS(), "entropy", max_iter, tol)
 
 
 # =============================================================================

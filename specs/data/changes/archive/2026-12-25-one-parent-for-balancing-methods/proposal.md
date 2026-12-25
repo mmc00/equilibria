@@ -15,7 +15,12 @@ different formulas.
   of passes. `gras_balance` differs in the cases that do not converge, where rounding grows
   from pass to pass; both versions say they did not converge.
 
-Not here: the MIP functions keep `SignedRAS`, and the step `mip_balance_*` of
+- Every class has its origin and what it was compared with. GRAS gives two published examples,
+  and an optimiser gives the same matrix from its target function. The table in Oosterhaven
+  and Talsma (2005) is another one: it is the first form of the method, without the `- 1`.
+
+Not here: the cross entropy of Robinson, Cattaneo and El-Said (2001). The option `entropy`
+cited it and is another method, as `balance_mip_entropy` says now. The MIP functions keep `SignedRAS`, and the step `mip_balance_*` of
 `run_mip_to_sam` still only records the method that was asked for.
 
 ## Issues

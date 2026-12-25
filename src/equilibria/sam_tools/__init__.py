@@ -38,7 +38,7 @@ from equilibria.sam_tools.balancing_methods import (
     RAS,
     BalancedTable,
     Balancer,
-    CrossEntropy,
+    FilledRAS,
     SignedRAS,
 )
 from equilibria.sam_tools.enums import (
@@ -86,7 +86,7 @@ __all__ = [
     "RAS",
     "GRAS",
     "SignedRAS",
-    "CrossEntropy",
+    "FilledRAS",
     "IPFP",
     "RASBalancer",
     "RASBalanceResult",

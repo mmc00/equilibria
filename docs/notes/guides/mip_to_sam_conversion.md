@@ -292,7 +292,8 @@ result = run_mip_to_sam(
 
 ### 4.4 Cross-Entropy
 
-Minimizes information distance from original matrix.
+RAS with a tiny number in the empty cells (`FilledRAS`). Despite its name it is not the
+cross entropy of Robinson, Cattaneo and El-Said (2001).
 
 ```text
 result = run_mip_to_sam(
@@ -303,9 +304,8 @@ result = run_mip_to_sam(
 ```
 
 **Characteristics**:
-- Theoretically optimal
-- Equivalent to GRAS for linear constraints
-- Good for uncertainty quantification
+- Closest matrix in entropy, measured on the flows
+- An empty cell can get a flow; a negative one becomes positive
 
 ### 4.5 None (Pre-balanced)
 

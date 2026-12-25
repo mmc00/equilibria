@@ -12,7 +12,7 @@ from equilibria.sam_tools import (
     IPFP,
     RAS,
     Balancer,
-    CrossEntropy,
+    FilledRAS,
     MIPData,
     Sam,
     SignedRAS,
@@ -24,7 +24,7 @@ ALL: list[Balancer] = [
     RAS(),
     GRAS(),
     SignedRAS(),
-    CrossEntropy(),
+    FilledRAS(),
     IPFP(np.ones((4, 4), dtype=bool)),
 ]
 
@@ -150,3 +150,83 @@ def test_a_new_method_only_says_how_it_finds_a_factor() -> None:
 
     assert Half().balance(sam(matrix())).gap_after < 1e-8
     assert Half().balance(mip()).gap_after < 1e-6
+
+
+def test_gras_gives_the_example_of_the_papers() -> None:
+    """The example of Temurshoev, Miller and Bouwmeester (2013), with the results in the
+    tests of zauster/riot on GitHub. Its last column has no positive cell."""
+    first = np.array([[7, 3, 5, -3], [2, 9, 8, 0], [-2, 0, 2, 0]])
+    rows, cols = np.array([15, 26, -1]), np.array([9, 16, 17, -2])
+    expected = [
+        [8.424340881, 3.375237362, 5.200422021, -2.0],
+        [3.000997078, 12.624763744, 10.374239178, 0.0],
+        [-2.425339135, 0.0, 1.425339135, 0.0],
+    ]
+    result = GRAS().scale(first, rows, cols)
+    assert result.converged
+    np.testing.assert_allclose(result.matrix, expected, atol=1e-5)
+
+
+def test_gras_gives_the_published_migration_table() -> None:
+    """Coleman (2016), "A SAS Macro for Implementing the Generalized RAS Algorithm", MPRA
+    78182, tables 1 and 3: net migration in Japan, printed as whole numbers."""
+    first = [
+        [-561, -3715, 25566, -583, -11509],
+        [-80810, -102454, -92620, -96156, -119310],
+        [208016, 241799, 237025, 253926, 283776],
+        [-57369, -56726, -72701, -56320, -33060],
+        [77287, 125944, 90937, 100310, 136377],
+        [-39182, -46038, -46995, -53327, -61643],
+        [-35808, -53560, -46803, -45301, -60257],
+        [-79313, -115441, -101406, -113161, -184552],
+    ]
+    rows = [-52976, -583301, 1218828, -251318, 551007, -329777, -296668, -788929]
+    cols = [-104715, -91963, -97550, -105037, -133869]
+    expected = [
+        [-2264, -13999, 6714, -2257, -41170],
+        [-102041, -120822, -110380, -116488, -133570],
+        [194606, 242217, 234952, 247612, 299442],
+        [-54966, -50759, -65741, -51770, -28083],
+        [75124, 131081, 93656, 101630, 149517],
+        [-55613, -61026, -62953, -72616, -77570],
+        [-46821, -65405, -57758, -56829, -69854],
+        [-112739, -153250, -136041, -154320, -232580],
+    ]
+    result = GRAS().scale(
+        np.array(first), np.array(rows), np.array(cols), tolerance=1e-6
+    )
+    assert result.converged
+    np.testing.assert_allclose(result.matrix, expected, atol=0.5)
+
+
+def test_gras_leaves_alone_a_matrix_that_has_its_totals() -> None:
+    """The first form of GRAS (2003) changes it; the one that is used now does not."""
+    first = np.array([[7.0, 3, 5, -3], [2, 9, 8, 1], [-2, 0, 2, 1]])
+    result = GRAS().scale(first, first.sum(axis=1), first.sum(axis=0))
+    assert result.iterations == 1
+    np.testing.assert_allclose(result.matrix, first, rtol=1e-12)
+
+
+@by_name([RAS(), GRAS()])
+def test_a_row_with_a_total_of_zero_is_emptied(method: Balancer) -> None:
+    rows, cols = np.array([0.0, 50.0, 60.0, 70.0]), np.full(4, 45.0)
+    result = method.scale(matrix(), rows, cols)
+    assert result.converged
+    assert (result.matrix[0] == 0.0).all()
+    values = matrix(negative=True)
+    assert GRAS().scale(values, rows, cols).converged
+
+
+def test_ipfp_gives_the_example_of_ipfn() -> None:
+    """The example in the code of Dirguis/ipfn, where rows and columns have odds ratios
+    that do not change: that and the totals are the whole solution."""
+    first = np.array([[8.0, 4, 6, 7], [3, 6, 5, 2], [9, 11, 3, 1]])
+    rows, cols = np.array([20.0, 18, 22]), np.array([18.0, 16, 12, 14])
+    after = IPFP(np.ones((3, 4), dtype=bool)).scale(first, rows, cols).matrix
+    np.testing.assert_allclose(after.sum(axis=1), rows, atol=1e-7)
+    np.testing.assert_allclose(after.sum(axis=0), cols, atol=1e-7)
+
+    def odds(m: np.ndarray) -> np.ndarray:
+        return m[1:, 1:] * m[0, 0] / (m[1:, :1] * m[:1, 1:])
+
+    np.testing.assert_allclose(odds(after), odds(first), rtol=1e-9)
