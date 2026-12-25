@@ -263,8 +263,8 @@ imported good.
 
 A rule in simple_open, PEP, MANAGE and SIMPLE. In PEP it is accounting: spending is given, and
 saving closes the budget. In the GTAP models it is behavior: public spending gives welfare to
-the regional household, which decides it together with private spending and saving. It does
-not depend on how much tax is collected.
+the regional household, which decides it together with private spending and saving. It is
+a share of all the income of the region, and not only of the tax collected.
 
 ### What is the bank?
 
