@@ -32,6 +32,15 @@ from equilibria.sam_tools.balancing import (
     gras_balance,
     ras_balance,
 )
+from equilibria.sam_tools.balancing_methods import (
+    GRAS,
+    IPFP,
+    RAS,
+    BalancedTable,
+    Balancer,
+    FilledRAS,
+    SignedRAS,
+)
 from equilibria.sam_tools.enums import (
     IPFPSupportMode,
     IPFPTargetMode,
@@ -72,6 +81,13 @@ __all__ = [
     "validate_mip_balances",
     "mip_summary",
     # Balancing
+    "Balancer",
+    "BalancedTable",
+    "RAS",
+    "GRAS",
+    "SignedRAS",
+    "FilledRAS",
+    "IPFP",
     "RASBalancer",
     "RASBalanceResult",
     "MIPBalanceResult",

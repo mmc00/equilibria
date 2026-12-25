@@ -202,34 +202,13 @@ def ipfp_rebalance(
         if col_targets[j] > 0 and not np.any(support[:, j]):
             raise ValueError(f"Column {j} has positive target but zero support")
 
-    x = np.where(support, np.maximum(seed, eps), 0.0)
-    err = float("inf")
-    iterations = 0
+    # Here and not above: sam_tools reads its grids with this module.
+    from equilibria.sam_tools.balancing_methods import IPFP
 
-    for it in range(max_iter):
-        row_sums = x.sum(axis=1)
-        row_factors = np.ones_like(row_sums)
-        nz = row_sums > 0
-        row_factors[nz] = row_targets[nz] / row_sums[nz]
-        x *= row_factors[:, None]
-        x[~support] = 0.0
-
-        col_sums = x.sum(axis=0)
-        col_factors = np.ones_like(col_sums)
-        nz = col_sums > 0
-        col_factors[nz] = col_targets[nz] / col_sums[nz]
-        x *= col_factors[None, :]
-        x[~support] = 0.0
-
-        err = max(
-            float(np.max(np.abs(x.sum(axis=1) - row_targets))),
-            float(np.max(np.abs(x.sum(axis=0) - col_targets))),
-        )
-        iterations = it + 1
-        if err <= tol:
-            break
-
-    return x, iterations, err
+    result = IPFP(support, eps).scale(
+        seed, row_targets, col_targets, max_iterations=max_iter, tolerance=tol
+    )
+    return result.matrix, result.iterations, result.gap
 
 
 def write_grid_to_excel(grid: SAMGrid, matrix: np.ndarray, output: Path) -> None:

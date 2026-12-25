@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,7 +12,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.har.checks import stop
+from equilibria.babel.sam_checks import SHOWN
 from equilibria.sam_tools.aggregation import build_multiindex_labels
+from equilibria.sam_tools.checks import unbalanced_accounts
 from equilibria.sam_tools.models import Sam, SamTable
 
 DEFAULT_IEEM_GROUP_ORDER: tuple[str, ...] = (
@@ -115,6 +120,7 @@ def _groups_from_spec(
             else len(raw_df)
         )
         labels: list[str] = []
+        rows: list[int] = []
         for row in range(start_row, end_row):
             val = raw_df.iat[row, label_col]
             if pd.isna(val):
@@ -123,8 +129,19 @@ def _groups_from_spec(
             if not label or _norm_text_lower(label) == "total":
                 continue
             labels.append(label)
+            rows.append(row)
         if not labels:
             raise ValueError(f"Group '{group}' has no account labels in IEEM input")
+        # The matrix is read by position, one row after the other from the first one.
+        if rows != list(range(start_row, start_row + len(rows))):
+            raise ValueError(
+                f"Group '{group}' has an empty row or a total between its accounts "
+                f"(Excel rows {start_row + 1} to {rows[-1] + 1}): the rows after it "
+                "would be read as another account"
+            )
+        repeated = [label for label, n in Counter(labels).items() if n > 1]
+        if repeated:
+            raise ValueError(f"Group '{group}' repeats {', '.join(repeated)}")
         groups.append(_IEEMGroup(name=group, start_row=start_row, labels=labels))
     return groups
 
@@ -164,6 +181,53 @@ def _extract_raw_sam_matrix(
     return pd.DataFrame(matrix, index=labels, columns=labels, dtype=float)
 
 
+def _wrong_sheet(
+    raw_df: pd.DataFrame, groups: list[_IEEMGroup], data_start_col: int
+) -> list[str]:
+    """Why the cells of the sheet are not the ones of the accounts, or a cell with no
+    number in it. An empty cell is a zero."""
+    accounts = [(g.name, label) for g in groups for label in g.labels]
+    n = len(accounts)
+    end = data_start_col + n
+    if raw_df.shape[1] < end:
+        return [f"it has {n} accounts in the rows and fewer columns"]
+
+    problems = []
+    first = groups[0].start_row
+    # The names of the columns, when the sheet has them: the nearest row above the
+    # data that is at least half full.
+    for row in range(first - 1, -1, -1):
+        above = raw_df.iloc[row, data_start_col:end]
+        if above.notna().sum() * 2 < n:
+            continue
+        for k, (value, (_, label)) in enumerate(zip(above, accounts, strict=True)):
+            name = "" if pd.isna(value) else _norm_text(value)
+            if _norm_text_lower(name) != _norm_text_lower(label):
+                problems.append(
+                    f"column {k + 1} is {name or 'empty'} and row {k + 1} is {label}: "
+                    "rows and columns must be the same accounts in the same order"
+                )
+                break
+        break
+
+    rows = [g.start_row + i for g in groups for i in range(len(g.labels))]
+    bad = []
+    for i, row in enumerate(rows):
+        for j, value in enumerate(raw_df.iloc[row, data_start_col:end]):
+            if isinstance(value, str) and not value.strip():
+                continue
+            if pd.isna(value) or (_is_numeric(value) and np.isfinite(value)):
+                continue
+            bad.append(
+                f"the cell {accounts[i][1]} <- {accounts[j][1]} is not a number: "
+                f"{value!r}"
+            )
+    more = len(bad) - SHOWN
+    return (
+        problems + bad[:SHOWN] + ([f"and {more} more like these"] if more > 0 else [])
+    )
+
+
 def _parse_ieem_raw_matrix(
     input_path: Path,
     sheet_name: str,
@@ -182,7 +246,17 @@ def _parse_ieem_raw_matrix(
         group_col=group_col,
         label_col=label_col,
     )
+    stop(input_path, _wrong_sheet(raw_df, groups, data_start_col))
     matrix_df = _extract_raw_sam_matrix(raw_df, groups, data_start_col=data_start_col)
+    # An activity and a commodity may share a name, so the group is part of the account.
+    by_group = [f"{g.name}: {label}" for g in groups for label in g.labels]
+    gaps = unbalanced_accounts(matrix_df.set_axis(by_group).set_axis(by_group, axis=1))
+    if gaps:
+        warnings.warn(
+            f"{input_path}: the SAM does not balance; balance it before a model reads "
+            "it\n  - " + "\n  - ".join(gaps),
+            stacklevel=3,
+        )
     labels = [_norm_text(label) for label in matrix_df.index]
     return raw_df, matrix_df, labels
 
@@ -266,7 +340,7 @@ class IEEMRawSAM(Sam):
         *,
         ras_type: str = "arithmetic",
         tolerance: float = 1e-9,
-        max_iterations: int = 200,
+        max_iterations: int = 2000,
     ) -> IEEMRawSAM:
         super().balance_ras(
             ras_type=ras_type,

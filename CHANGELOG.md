@@ -16,6 +16,12 @@ commit log.
 - MANAGE: a base with wrong data no longer loads. The error names the account of the SAM that
   does not balance, the flow with a wrong sign, or the 2014 level that is not the one of the
   SAM (MAR-330).
+- IEEM: a raw workbook with text in a cell, columns in another order than the rows, an empty
+  row inside a group or a repeated account no longer loads. One that does not balance loads
+  with a warning that names the accounts (MAR-330).
+- Balancing: every method is a class with one parent, `Balancer`, and balances a SAM or a MIP
+  in the same way: `GRAS().balance(sam)`, `GRAS().balance(mip)`. The functions that were there
+  give the same numbers.
 - SIMPLE: a HAR with wrong data no longer loads. The error names the sector whose costs and
   sales differ, with the limit of `simple.tab`, or the cell that is negative or not a number
   (MAR-330).
@@ -32,6 +38,10 @@ commit log.
 - `unique_elements` of `load_sam_4d`, `load_pep_sam` and `SAM4DLoader`.
 
 ### Fixed
+- `balance_ras` took a SAM that balanced out of balance when it had negative cells, such as a
+  fall in stocks: with the SAM of Costa Rica for 2016, investment ended 2.4 % off. A gap of
+  rounding size is now left alone, and a matrix with negative cells is scaled with GRAS
+  (Junius and Oosterhaven, 2003). A SAM that still does not balance is an error (MAR-330).
 - `load_pep_sam()` and `load_sam_4d()`, called with their defaults, put values in the wrong
   accounts of a SAM where a good and a sector share a name. The PEP calibrators did not use
   that default, so their results do not change.

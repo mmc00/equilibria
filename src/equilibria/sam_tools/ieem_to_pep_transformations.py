@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 
 from equilibria.sam_tools.balancing import RASBalancer
+from equilibria.sam_tools.checks import require_balanced
 from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.sam_transforms import (
     align_ti_to_gvt_j_on_sam,
@@ -39,10 +40,11 @@ def _raw_sam_to_dataframe(sam: Sam) -> pd.DataFrame:
 
 
 def balance_sam_ras(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
-    """RAS rebalance on RAW SAM matrices before IEEM->PEP normalization."""
+    """RAS rebalance on RAW SAM matrices before IEEM->PEP normalization. A SAM that still
+    does not balance after it is a ``ValueError`` that names the accounts."""
 
     tol = float(op.get("tol", op.get("tolerance", 1e-9)))
-    max_iter = int(op.get("max_iter", 200))
+    max_iter = int(op.get("max_iter", 2000))
     ras_type = str(op.get("ras_type", "arithmetic"))
     df = _raw_sam_to_dataframe(sam)
     result = _RAS_BALANCER.balance_dataframe(
@@ -51,6 +53,7 @@ def balance_sam_ras(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
         tolerance=tol,
         max_iterations=max_iter,
     )
+    require_balanced(result.matrix, "balance_ras")
     sam.replace_dataframe(result.matrix)
     return {
         "tol": tol,

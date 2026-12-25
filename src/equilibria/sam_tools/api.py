@@ -11,6 +11,7 @@ Key functions:
 from __future__ import annotations
 
 import json
+import warnings
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
@@ -21,6 +22,7 @@ import pandas as pd
 from equilibria.sam_tools.balancing import (
     gras_balance,
 )
+from equilibria.sam_tools.checks import unbalanced_accounts
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM
 from equilibria.sam_tools.ieem_to_pep_transformations import balance_sam_ras
 from equilibria.sam_tools.mip_raw_excel import MIPRawSAM
@@ -135,7 +137,7 @@ def run_ieem_to_pep(
     margin_commodity: str = "ser",
     ras_type: str = "arithmetic",
     ras_tol: float = 1e-9,
-    ras_max_iter: int = 200,
+    ras_max_iter: int = 2000,
     output_path: Path | str | None = None,
     report_path: Path | str | None = None,
 ) -> IEEMToPEPResult:
@@ -195,6 +197,14 @@ def run_ieem_to_pep(
         ),
     )
     record("move_tx", move_tx_to_ti_on_i_on_sam(sam, {"col": "I.*"}))
+
+    gaps = unbalanced_accounts(sam.to_dataframe())
+    if gaps:
+        warnings.warn(
+            "the converted SAM does not balance, and PEP does not calibrate on it: "
+            "balance it first\n  - " + "\n  - ".join(gaps),
+            stacklevel=2,
+        )
 
     resolved_output: Path | None = (
         Path(output_path).resolve() if output_path is not None else None

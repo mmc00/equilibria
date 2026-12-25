@@ -8,11 +8,14 @@ balance, and extract sets automatically.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    from equilibria.sam_tools.balancing_methods import BalancedTable, Balancer
 
 
 class SAM(BaseModel):
@@ -205,6 +208,22 @@ class SAM(BaseModel):
         return SAM(
             data=balanced_df, sets=self.sets.copy(), name=f"{self.name}_balanced"
         )
+
+    def balance_with(
+        self, method: Balancer, *, max_iterations: int = 2000, tolerance: float = 1e-9
+    ) -> BalancedTable[SAM]:
+        """A balanced copy. Called by ``method.balance(sam)``."""
+        from equilibria.sam_tools.balancing import RASBalancer
+        from equilibria.sam_tools.checks import require_balanced
+
+        result = RASBalancer().balance_dataframe(
+            self.data,
+            max_iterations=max_iterations,
+            tolerance=tolerance,
+            method=method,
+        )
+        require_balanced(result.matrix, method.name)
+        return result.as_table(self.model_copy(update={"data": result.matrix}))
 
     def get_submatrix(self, rows: list[str], cols: list[str]) -> pd.DataFrame:
         """Extract submatrix for specific accounts.

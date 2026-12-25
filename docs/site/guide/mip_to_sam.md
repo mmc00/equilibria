@@ -80,13 +80,59 @@ create_factor_income_distribution(sam, {})
 keep this orientation; the post-step balance check compares row sums to
 column sums.
 
+## Balance a table yourself
+
+Every method is used in the same way, on a SAM and on a MIP:
+
+```python
+import numpy as np
+from equilibria.sam_tools import GRAS, Sam
+
+accounts = [("A", "farm"), ("A", "home"), ("A", "bank")]
+flows = np.array([[0.0, 80.0, -5.0], [70.0, 0.0, 12.0], [0.0, 10.0, 0.0]])
+result = GRAS().balance(Sam.from_matrix(flows, accounts, accounts))
+
+result.table  # the balanced copy, a Sam
+print(f"gap before {result.gap_before:.1f}, after {result.gap_after:.0e}")
+```
+
+A MIP goes in the same place, as the `MIPData` that `load_mip_excel` returns:
+`GRAS().balance(mip)`.
+
+| Method | What it does with a cell | When |
+|---|---|---|
+| `RAS` | multiplies it by the factors of its row and its column | no negative cells |
+| `GRAS` | the same, and divides it when it is negative | negative cells, such as a fall in stocks |
+| `FilledRAS` | the same as RAS, with a tiny number in the empty cells | an empty cell may get a flow |
+| `IPFP` | the same as RAS, on the cells that a mask allows | some flows must stay at zero |
+| `SignedRAS` | multiplies the negative cells too | to repeat results of `gras_balance` |
+
+Where each one comes from, and the code with the same formula:
+
+| Method | Origin | Same formula or numbers in |
+|---|---|---|
+| `RAS` | Stone and Brown (1962); [Bacharach (1965)](https://doi.org/10.2307/2525582) | `ras` of the R package [ioanalysis](https://github.com/cran/ioanalysis) |
+| `GRAS` | [Junius and Oosterhaven (2003)](https://doi.org/10.1080/0953531032000056954), in the form of [Lenzen, Wood and Gallego (2007)](https://doi.org/10.1080/09535310701698613) and [Temurshoev, Miller and Bouwmeester (2013)](https://doi.org/10.1080/09535314.2012.746645) | two published examples; [riot](https://github.com/zauster/riot), [argentina-transport](https://github.com/oi-analytics/argentina-transport), [amrofi/gras](https://github.com/amrofi/gras), [ICIO-PPP-GRAS](https://github.com/ooopiea/ICIO-PPP-GRAS) |
+| `IPFP` | [Deming and Stephan (1940)](https://doi.org/10.1214/aoms/1177731829) | [ipfn](https://github.com/Dirguis/ipfn), [mipfp](https://github.com/cran/mipfp) |
+| `FilledRAS` | RAS; the option `entropy` of the MIP functions | not a published method |
+| `SignedRAS` | `cge_babel` | not a published method |
+
+The cross entropy of [Robinson, Cattaneo and El-Said
+(2001)](https://doi.org/10.1080/09535310120026247) is not here. It works on the column
+coefficients and not on the flows, and gives other numbers than RAS; its code is the model
+`cesam` of the GAMS library.
+
+In a SAM each account ends with the average of what it receives and what it pays. In a MIP
+the production, the imports and the value added stay: `Z_d` is scaled and `F_d` is what is
+left of each product. A table that cannot be balanced is an error that names the accounts.
+
 ## Troubleshooting
 
 * **`max_row_col_abs_diff` does not converge** — the source MIP is
   square-padded with zero rows/columns that should not exist; check the
   fixture against `MIPRawSAM.from_mip_excel(..., debug=True)` and either
   trim the padding or rebalance the inputs.
-* **Negative GRAS targets** — `gras_balance` handles negative entries,
+* **Negative GRAS targets** — `gras_balance` accepts negative entries,
   but the iterated outer loop in `_final_balance_normalized_sam` averages
   row and column sums; if any target stays negative the iteration stalls.
   The fix is usually to inspect which sub-step introduced a negative
