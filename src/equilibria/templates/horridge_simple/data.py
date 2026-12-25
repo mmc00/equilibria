@@ -16,7 +16,9 @@ from pathlib import Path
 
 import numpy as np
 
+from equilibria.babel.har.checks import check_members, read_checked, stop
 from equilibria.babel.har.reader import read_har
+from equilibria.babel.sam_checks import SHOWN
 from equilibria.sources import iter_sources
 
 DATASETS: tuple[str, ...] = (
@@ -28,6 +30,9 @@ LOCFIN: tuple[str, ...] = ("Hou", "Gov", "Inv")
 EXPORTS = "Exp"
 SOURCES: tuple[str, ...] = ("dom", "imp")
 FACTORS: tuple[str, ...] = ("Capital", "Labor")
+HEADERS = {"USE": "COM SRC USR", "FACT": "FAC IND", "SIG": "COM"}
+# simple.tab: Assertion # Check data balance # (all,q,SEC) ABS[DIFF(q)]<0.001
+MAX_DIFF = 0.001
 
 
 @dataclass(frozen=True)
@@ -86,22 +91,60 @@ def model_har(dataset: str) -> Path:
 
 @cache
 def load_simple(dataset: str) -> SimpleData:
-    h = read_har(model_har(dataset), select_headers=["SEC", "USE", "FACT", "SIG"])
+    return read_simple(model_har(dataset), dataset)
+
+
+def read_simple(path: Path, dataset: str) -> SimpleData:
+    """The data of one HAR. Wrong data are a ``ValueError`` that names the file and each
+    problem (MAR-330)."""
+    h = read_har(path, select_headers=["SEC", *HEADERS])
+    stop(path, [f"no header {n}" for n in ("SEC", *HEADERS) if n not in h])
     coms = tuple(str(x).strip() for x in h["SEC"].array)
-    com_e, src_e, usr_e = h["USE"].set_elements
-    fac_e, ind_e = h["FACT"].set_elements
-    users = tuple(str(x).strip() for x in usr_e)
-    want_users = (*coms, *LOCFIN, EXPORTS)
-    if tuple(com_e) != coms or tuple(ind_e) != coms or users != want_users:
-        raise ValueError(f"{dataset}: the HAR's sets are not SIMPLE's")
-    if tuple(src_e) != SOURCES or tuple(fac_e) != FACTORS:
-        raise ValueError(f"{dataset}: sources {src_e} or factors {fac_e} unexpected")
-    return SimpleData(
+    check_members({"SEC": coms}, path)
+    users = (*coms, *LOCFIN, EXPORTS)
+    members = {
+        "COM": coms, "IND": coms, "SRC": SOURCES, "USR": users, "FAC": FACTORS,
+    }  # fmt: skip
+    problems = []
+    for name, spec in HEADERS.items():
+        for axis, have in zip(spec.split(), h[name].set_elements, strict=False):
+            labels = tuple(str(x).strip() for x in have)
+            if labels and labels != members[axis]:
+                problems.append(
+                    f"{name}: its {axis} is {', '.join(labels)}; "
+                    f"SIMPLE's is {', '.join(members[axis])}"
+                )
+    stop(path, problems)
+    arrays = read_checked(h, members, path, HEADERS, {}, ())
+    data = SimpleData(
         dataset=dataset,
         coms=coms,
         facs=FACTORS,
         users=users,
-        use=np.asarray(h["USE"].array, dtype=np.float64),
-        factor=np.asarray(h["FACT"].array, dtype=np.float64),
-        sigma=np.asarray(h["SIG"].array, dtype=np.float64),
+        use=arrays["USE"],
+        factor=arrays["FACT"],
+        sigma=arrays["SIG"],
     )
+    stop(path, _wrong_flows(data))
+    return data
+
+
+def _wrong_flows(data: SimpleData) -> list[str]:
+    """What the model cannot start from: a sector that costs nothing, an import that is
+    exported (``simple.tab`` has no equation for it), and costs that are not sales."""
+    costs, sales = data.costs()[: len(data.inds)], data.sales()[:, 0]
+    problems = [
+        f"{c} is imported and exported: USE({c},{SOURCES[1]},{EXPORTS}) is {v:,.6g}"
+        for c, v in zip(data.coms, data.use[:, 1, -1], strict=True)
+        if v != 0
+    ]
+    for c, cost, sale in zip(data.coms, costs, sales, strict=True):
+        if cost == 0:
+            problems.append(f"{c} has no costs: nothing produces it")
+        elif abs(cost - sale) >= MAX_DIFF:
+            problems.append(
+                f"{c} does not balance: it costs {cost:,.6g} and its sales are "
+                f"{sale:,.6g}, {abs(cost - sale):,.6g} apart"
+            )
+    more = len(problems) - SHOWN
+    return problems[:SHOWN] + ([f"and {more} more like these"] if more > 0 else [])

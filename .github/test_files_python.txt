@@ -485,6 +485,7 @@ tests/templates/horridge_simple/test_cmf.py
 tests/templates/horridge_simple/test_horridge_blocks_at_base.py
 tests/templates/horridge_simple/test_horridge_calibration.py
 tests/templates/horridge_simple/test_horridge_data.py
+tests/templates/horridge_simple/test_horridge_data_checks.py
 tests/templates/horridge_simple/test_horridge_exercise.py
 tests/templates/horridge_simple/test_horridge_template.py
 tests/templates/horridge_simple/test_model_at_base.py
