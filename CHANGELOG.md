@@ -31,6 +31,13 @@ commit log.
   has its SAM in percent of GDP.
 
 ### Changed
+- GTAP: `ClosureConfig.gtap_default()`, `unemp()` and the `gtap7_gempack` closure solve an
+  elasticity of exactly 1 as Cobb-Douglas, as GEMPACK does; before, they used 1.01, as the GAMS
+  model of 2018. **Results change**: with tariffs up 10 %, by up to about 0.1 percentage points
+  in government and transport margin demands. The 34 recorded Burfisher runs that `replicate()`
+  can express now match GEMSIM in every cell (before, 20 cells were out). To keep the old numbers,
+  or to compare with GAMS, pass `unit_sigma="gams"`. `GTAPClosureConfig()` does not change
+  (MAR-367).
 - `load_sam_4d` stops when an account does not balance or appears twice; `check=False` reads
   a raw SAM.
 

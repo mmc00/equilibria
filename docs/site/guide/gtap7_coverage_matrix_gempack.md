@@ -7,7 +7,7 @@ The **GEMPACK reference** of the GTAP 7 model — the sibling of the [against-GA
 
 ## The match
 
-Fraction of `qxs` off-diagonal cells within 1pp of GEMPACK, per dataset. Two columns: **all cells** (flat count) and **flows ≥ $0.05m** (dropping bilateral trade that is a rounding speck, where a %-change on a near-zero base is ÷0 noise). Shown for both the default GAMS-faithful closure and the GEMPACK-faithful `gtap7_gempack` closure.
+Fraction of `qxs` off-diagonal cells within 1pp of GEMPACK, per dataset. Two columns: **all cells** (flat count) and **flows ≥ $0.05m** (dropping bilateral trade that is a rounding speck, where a %-change on a near-zero base is ÷0 noise). Shown for the two bases of the factor subsidy, as `va_subsidy_basis` booked them when this was measured (see below).
 
 ```{raw} html
 <div class="mx-legend"><span class="mx-li"><b>All cells</b> counts every mapped `qxs` cell flat; <b>flows ≥ $0.05m</b> drops bilateral trade that is a rounding speck (near-zero base value, where a %-change is ÷0 noise). Green ≥95, amber 80–95, red &lt;80:<span class="mx-swatch" style="background:var(--mx-good);margin-left:4px"></span>≥95<span class="mx-swatch" style="background:var(--mx-warn)"></span>80–95<span class="mx-swatch" style="background:var(--mx-bad)"></span>&lt;80</span><span class="mx-li"><span class="mx-chip mx-neutral">local</span> needs PATH/IPOPT + the RunGTAP SL4 dump — run by hand, not in CI</span></div>
@@ -15,15 +15,15 @@ Fraction of `qxs` off-diagonal cells within 1pp of GEMPACK, per dataset. Two col
 
 **Measured on the GTAP 11 datasets** (October 2026), before every `gtap7_*` dataset moved to the free GTAP 10A database (MAR-326); not re-measured since. The gate (`test_gtap7_gempack_parity`) checks all 15 quantity variables against the GTAP 10A GEMPACK references on every run of the parity gates.
 
-**Default closure — `gams` basis** (faithful to GAMS):
+**`gams` basis**:
 
 <div class="mx-card"><div class="mx-scroll"><table class="mx-table"><thead><tr><th class="mx-lbl">Dataset</th><th>Within 1pp · all cells</th><th>Within 1pp · flows ≥ $0.05m</th></tr></thead><tbody><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x3</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">92.6%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">95.5%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x4</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">93.8%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">95.5%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_5x5</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">93.6%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_10x7</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">84.5%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr></tbody></table></div></div>
 
-**`gtap7_gempack` closure — `gempack` basis** (re-anchored to GEMPACK; the basis the CI gate runs):
+**`gempack` basis** (the one the CI gate runs):
 
 <div class="mx-card"><div class="mx-scroll"><table class="mx-table"><thead><tr><th class="mx-lbl">Dataset</th><th>Within 1pp · all cells</th><th>Within 1pp · flows ≥ $0.05m</th></tr></thead><tbody><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x3</span></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_3x4</span></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_5x5</span></td><td><div class="mx-cell"><span class="mx-num mx-good">95.2%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr><tr><td class="mx-lbl"><span class="mx-ds">gtap7_10x7</span></td><td><div class="mx-cell"><span class="mx-num mx-warn">92.9%</span></div></td><td><div class="mx-cell"><span class="mx-num mx-good">100%</span></div></td></tr></tbody></table></div></div>
 
-The story both tables tell: **on flows with economic substance (≥ $0.05m) the match reaches ~95–100% under either closure**, and 100% under `gtap7_gempack`. The lower *all-cells* number is the near-zero-flow tail (next section), not a real disagreement. (`15x10` is `@slow` — NLP ~20min — and validated by hand, not shown here.)
+The story both tables tell: **on flows with economic substance (≥ $0.05m) the match reaches ~95–100% under either basis**, and 100% under `gempack`. The lower *all-cells* number is the near-zero-flow tail (next section), not a real disagreement. (`15x10` is `@slow` — NLP ~20min — and validated by hand, not shown here.)
 
 ## Choosing a closure
 
@@ -34,19 +34,19 @@ from equilibria.templates.gtap.gtap_contract import (
     GTAPClosureConfig, _closure_template_data,
 )
 
-# Default — faithful to GAMS (va_subsidy_basis='gams'). The standard closure.
+# The conventions of the 2018 GAMS model: an elasticity of 1 is solved at 1.01.
 closure = GTAPClosureConfig.model_validate(
     _closure_template_data("gtap_standard")
 )
 
-# GEMPACK-faithful — re-anchors VA valuation to GEMPACK's EVFP subsidy basis
-# (va_subsidy_basis='gempack'). Use when GEMPACK is the reference.
+# GEMPACK's conventions: an elasticity of 1 is Cobb-Douglas, and the factor
+# subsidy stays apart from the tax. Use when GEMPACK is the reference.
 closure = GTAPClosureConfig.model_validate(
     _closure_template_data("gtap7_gempack")
 )
 ```
 
-Equivalently, set the flag directly: `GTAPClosureConfig(..., va_subsidy_basis="gempack")`. The default is `"gams"`, so an unqualified closure is always the GAMS-faithful one.
+Equivalently, set the two fields: `GTAPClosureConfig(..., unit_sigma="gempack", va_subsidy_basis="gempack")`. Both default to `"gams"`. `ClosureConfig.gtap_default()`, the starting point of the [quickstart](gtap_quickstart.md), has `unit_sigma="gempack"`.
 
 ## Why the *all-cells* number is lower: the near-zero-flow tail
 
@@ -68,7 +68,9 @@ Python is faithful to GAMS to ~6 digits; van der Mensbrugghe (*The Standard GTAP
 - **model scope** — factor quantities (`qe`) match GEMPACK to 0.00pp at every factor-supply elasticity; sweeping `omegas` never improves the match;
 - **a closure mismatch** — the gate's `capFix` solve is compared only against `_capfix` fixtures (crossing capFix/capFlex would be a measurement error, not a model defect).
 
-What it **is**: on **subsidized agriculture**, GAMS and GEMPACK disagree on the factor-subsidy sign convention (HAR `FBEP`, native-negative). GAMS/Python value value-added as `evfb + ftrv − fbep`; GEMPACK's EVFP as `evfb + ftrv + fbep`. That shifts the VA-vs-intermediate weight on subsidized crops, moving the domestic price and — through the import nest — `qxs`. The `gtap7_gempack` closure adopts GEMPACK's convention, which is why its column above is higher on the small agricultural flows. Details: `docs/archive/findings/gempack_residual_is_linearization_2026-07-24`.
+What it **was**, in the tables above: the sign of the factor subsidy (HAR `FBEP`, native-negative) on **subsidized agriculture**. The `gams` basis then valued value-added as `evfb + ftrv − fbep`, and GEMPACK's EVFP is `evfb + ftrv + fbep`. That was fixed in November 2026 (#191): both bases now give the wedge of the data, EVFP/EVFB, and differ only in how they book the subsidy.
+
+What it **is** today: the elasticities of exactly 1. The 2018 GAMS model solves them at 1.01 and GEMPACK at 1. On the GTAP 10A bases from 3x3 to 10x7, with tariffs up 10%, 1.01 moves the government and margin demands by up to 0.12 percentage points from GEMPACK; the exact form (`unit_sigma="gempack"`) stays within 0.0034.
 
 ## Variables compared (15)
 

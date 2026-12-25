@@ -232,7 +232,8 @@ returns the same numbers.
 from equilibria.gtap import summary
 
 s = summary(m, codes, period="shock")
-print(s.max_residual < 1e-6, s.worst[0].equation)
+print(s.max_residual < 1e-6)  # True
+s.worst[0].equation  # the equation with the largest residual
 ```
 
 `summary` works on the period that was solved last: once the exercise moves on
@@ -343,8 +344,8 @@ r = results(ex)
 print(r)  # the summary; in a notebook, `r` shows it as a table
 #            EV      qgdp    exports    imports
 # REG
-# USA -0.124372 -0.059301 -11.347078 -13.811595
-# ROW  0.105934 -0.015695  -1.045167  -0.013760
+# USA -0.124377 -0.059303 -11.346026 -13.811995
+# ROW  0.105939 -0.015694  -1.045309  -0.013728
 print(sorted(r.tables)[:6])
 # ['pds', 'pe', 'pfactor', 'pfactwld', 'pgdp', 'pinv']
 print(r.tables["qxs"].loc[("MFG", "USA", "ROW"), "pct"])  # % change of the taxed route
@@ -366,7 +367,9 @@ next to it (`reference` finds the folder). `equilibria.compare` lines the two
 solutions up cell by cell; the mapping file says which GAMS name matches which
 equilibria name. The GAMS run keeps the data's sign for the factor subsidies
 (`fbep="header"`), so Python is built with the same sign
-(`va_subsidy_basis="gempack"` on the closure).
+(`va_subsidy_basis="gempack"` on the closure). It also solves an elasticity of
+exactly 1 at 1.01, where GEMPACK and `gtap_default()` use 1: `unit_sigma="gams"`
+asks for the 1.01.
 
 ```python
 from equilibria.compare import Mapping, compare, from_gdx, from_pyomo
@@ -374,7 +377,9 @@ from equilibria.sources import reference
 
 params3 = load("gtap7_3x3")  # the dataset in data/gtap7/gtap7_3x3
 # the closure of the GAMS run: fixed trade balance (capFix)
-closure3 = ClosureConfig.gtap_default(savf_flag="capFix", va_subsidy_basis="gempack")
+closure3 = ClosureConfig.gtap_default(
+    savf_flag="capFix", va_subsidy_basis="gempack", unit_sigma="gams"
+)
 ex3 = Exercise(
     GTAP(params3, closure3, residual_region="ROW"), gtap_static("gtap", solve_check=True)
 )

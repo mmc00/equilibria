@@ -32,7 +32,7 @@ that every GAMS/equilibria pair is a pair of the tested name map (`gtap7_names.y
 | `deviation` | different on purpose, or a branch is missing | 2 |
 | `absent` | reporting or closure variable equilibria does not compute | 94 |
 
-**Unit elasticities.** CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma='gams' equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma='gempack' writes the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.
+**Unit elasticities.** CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma='gempack' (gtap_default(), unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma='gams' (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form by up to 0.0034.
 
 ## Corrections to the published concordances
 
@@ -119,8 +119,8 @@ Two slips in the prose of Corong et al. (2017) are resolved by the paper's own l
 
 | Corong | TABLO | GAMS | equilibria | Status | Why |
 |---|---|---|---|---|---|
-| 36 | `E_qga` | `xageq` | `eq_xg` | levels | CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma='gams' equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma='gempack' writes the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5. |
-| 37 | `E_pgov` | `pgeq` | `eq_pg` | levels | CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma='gams' equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma='gempack' writes the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5. |
+| 36 | `E_qga` | `xageq` | `eq_xg` | levels | CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma='gempack' (gtap_default(), unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma='gams' (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form by up to 0.0034. |
+| 37 | `E_pgov` | `pgeq` | `eq_pg` | levels | CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma='gempack' (gtap_default(), unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma='gams' (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form by up to 0.0034. |
 | 38 | `E_ug` | `ugeq` | `eq_ug` | levels |  |
 | 39 | `E_qgd` | `xdeq` | `eq_xda` | levels |  |
 | 40 | `E_qgm` | `xmeq` | `eq_xma` | levels |  |
@@ -146,7 +146,7 @@ Two slips in the prose of Corong et al. (2017) are resolved by the paper's own l
 | 50 | `E_qtmfsd` | `xmgmeq` | `eq_xmgm` | levels |  |
 | 51 | `E_ptrans` | `pwmgeq` | `eq_pwmg` | levels |  |
 | 52 | `E_qtm` | `xtmgeq` | `eq_xtmg` | levels |  |
-| 53 | `E_qst` | `xatmgeq` | `eq_xaa_tmg` | levels | CES nests with sigma = 1 (ESUBS = 1 is usual in the data): with the default unit_sigma='gams' equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma='gempack' writes the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5. |
+| 53 | `E_qst` | `xatmgeq` | `eq_xaa_tmg` | levels | CES nests with sigma = 1 (ESUBS = 1 is usual in the data): unit_sigma='gempack' (gtap_default(), unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma='gams' (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form by up to 0.0034. |
 | 54 | `E_pt` | `ptmgeq` | `eq_ptmg` | levels |  |
 |  | `E_atmfsd` |  |  | instrument | TABLO adds the components of an exogenous shifter (all + by sector/region/commodity). equilibria, like GAMS, exposes only the fully indexed component as an instrument (atm/atf/ats/atd -> lambdamg); a by-sector or by-region shock is the same value set cell by cell. |
 | 55 | `E_pfob` | `pefobeq` | `eq_pefobeq` | levels | The uniform tx(c,s) of the .tab is not a separate instrument: etax/mtax are 0 and chipm is 1 in every dataset, and a tx(c,s) shock is applied as a power shock to the bilateral exptx (shocks.py, mode 'power': (1+t)(1+p)-1), which reproduces the product of the two powers. |

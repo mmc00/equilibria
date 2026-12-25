@@ -175,12 +175,12 @@ def test_closure_field_defaults_to_gams():
         GTAPClosureConfig.model_validate({"unit_sigma": "exact"})
 
 
-def test_altertax_closure_is_gempack_and_gtap7_gempack_is_not():
+def test_altertax_and_gtap7_gempack_closures_are_gempack():
     from equilibria.family.altertax.closure import altertax_closure
     from equilibria.templates.gtap.gtap_contract import build_gtap_closure_config
 
     assert altertax_closure().unit_sigma == "gempack"
-    assert build_gtap_closure_config("gtap7_gempack").unit_sigma == "gams"
+    assert build_gtap_closure_config("gtap7_gempack").unit_sigma == "gempack"
 
 
 def test_unit_sigma_is_in_the_cache_key():
