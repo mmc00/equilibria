@@ -98,7 +98,8 @@ def solved(request):
         s = solve(
             route,
             p,
-            GTAPClosureConfig.unemp({"LABOR": ["USA"]}),
+            # GAMS solves an elasticity of 1 at 1.01
+            GTAPClosureConfig.unemp({"LABOR": ["USA"]}, unit_sigma="gams"),
             "ROW",
             shock={"prdtx_rai": {("USA", "MFG", "MFG"): -10.9414}},
             skip_base_solve=True,

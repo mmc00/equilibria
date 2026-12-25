@@ -56,8 +56,8 @@ def _tone(f: float) -> str:
 # this qxs-only, two-basis breakdown, so the page says so (MEASURED_ON) instead of
 # presenting them as current. The GTAP 10A match is the gate's
 # (test_gtap7_gempack_parity, all 15 quantity variables).
-# Two bases: "gams" (default, faithful to GAMS) and "gempack" (the gtap7_gempack
-# closure). 15x10 is @slow (NLP ~20min) and measured separately — left None here.
+# Two bases of va_subsidy_basis, "gams" and "gempack", as they were before #191 (today
+# both give the same wedge). 15x10 is @slow (NLP ~20min) and measured separately — left None here.
 _MEASURED = {
     "gtap7_3x3": {"gams": (92.6, 95.5), "gempack": (100.0, 100.0)},
     "gtap7_3x4": {"gams": (93.8, 95.5), "gempack": (100.0, 100.0)},
@@ -142,25 +142,24 @@ def render() -> str:
         "Fraction of `qxs` off-diagonal cells within 1pp of GEMPACK, per dataset. "
         "Two columns: **all cells** (flat count) and **flows ≥ $0.05m** (dropping "
         "bilateral trade that is a rounding speck, where a %-change on a near-zero "
-        "base is ÷0 noise). Shown for both the default GAMS-faithful closure and the "
-        "GEMPACK-faithful `gtap7_gempack` closure.",
+        "base is ÷0 noise). Shown for the two bases of the factor subsidy, as "
+        "`va_subsidy_basis` booked them when this was measured (see below).",
         "",
         mx.raw(_LEGEND),
         "",
         MEASURED_ON,
         "",
-        "**Default closure — `gams` basis** (faithful to GAMS):",
+        "**`gams` basis**:",
         "",
         _match_table("gams"),
         "",
-        "**`gtap7_gempack` closure — `gempack` basis** (re-anchored to GEMPACK; "
-        "the basis the CI gate runs):",
+        "**`gempack` basis** (the one the CI gate runs):",
         "",
         _match_table("gempack"),
         "",
         "The story both tables tell: **on flows with economic substance (≥ $0.05m) "
-        "the match reaches ~95–100% under either closure**, and 100% under "
-        "`gtap7_gempack`. The lower *all-cells* number is the near-zero-flow tail "
+        "the match reaches ~95–100% under either basis**, and 100% under "
+        "`gempack`. The lower *all-cells* number is the near-zero-flow tail "
         "(next section), not a real disagreement. (`15x10` is `@slow` — NLP ~20min — "
         "and validated by hand, not shown here.)",
         "",
@@ -175,21 +174,22 @@ def render() -> str:
         "    GTAPClosureConfig, _closure_template_data,",
         ")",
         "",
-        "# Default — faithful to GAMS (va_subsidy_basis='gams'). The standard closure.",
+        "# The conventions of the 2018 GAMS model: an elasticity of 1 is solved at 1.01.",
         "closure = GTAPClosureConfig.model_validate(",
         '    _closure_template_data("gtap_standard")',
         ")",
         "",
-        "# GEMPACK-faithful — re-anchors VA valuation to GEMPACK's EVFP subsidy basis",
-        "# (va_subsidy_basis='gempack'). Use when GEMPACK is the reference.",
+        "# GEMPACK's conventions: an elasticity of 1 is Cobb-Douglas, and the factor",
+        "# subsidy stays apart from the tax. Use when GEMPACK is the reference.",
         "closure = GTAPClosureConfig.model_validate(",
         '    _closure_template_data("gtap7_gempack")',
         ")",
         "```",
         "",
-        "Equivalently, set the flag directly: "
-        '`GTAPClosureConfig(..., va_subsidy_basis="gempack")`. The default is '
-        '`"gams"`, so an unqualified closure is always the GAMS-faithful one.',
+        "Equivalently, set the two fields: "
+        '`GTAPClosureConfig(..., unit_sigma="gempack", va_subsidy_basis="gempack")`. '
+        'Both default to `"gams"`. `ClosureConfig.gtap_default()`, the starting point '
+        'of the [quickstart](gtap_quickstart.md), has `unit_sigma="gempack"`.',
         "",
         # --- 4. Why the all-cells number is lower (the tail) ----------------
         "## Why the *all-cells* number is lower: the near-zero-flow tail",
@@ -231,14 +231,18 @@ def render() -> str:
         "against `_capfix` fixtures (crossing capFix/capFlex would be a measurement "
         "error, not a model defect).",
         "",
-        "What it **is**: on **subsidized agriculture**, GAMS and GEMPACK disagree on "
-        "the factor-subsidy sign convention (HAR `FBEP`, native-negative). GAMS/Python "
-        "value value-added as `evfb + ftrv − fbep`; GEMPACK's EVFP as "
-        "`evfb + ftrv + fbep`. That shifts the VA-vs-intermediate weight on "
-        "subsidized crops, moving the domestic price and — through the import nest — "
-        "`qxs`. The `gtap7_gempack` closure adopts GEMPACK's convention, which is why "
-        "its column above is higher on the small agricultural flows. Details: "
-        "`docs/archive/findings/gempack_residual_is_linearization_2026-07-24`.",
+        "What it **was**, in the tables above: the sign of the factor subsidy (HAR "
+        "`FBEP`, native-negative) on **subsidized agriculture**. The `gams` basis then "
+        "valued value-added as `evfb + ftrv − fbep`, and GEMPACK's EVFP is "
+        "`evfb + ftrv + fbep`. That was fixed in November 2026 (#191): both bases now "
+        "give the wedge of the data, EVFP/EVFB, and differ only in how they book the "
+        "subsidy.",
+        "",
+        "What it **is** today: the elasticities of exactly 1. The 2018 GAMS model "
+        "solves them at 1.01 and GEMPACK at 1. On the GTAP 10A bases from 3x3 to 10x7, "
+        "with tariffs up 10%, 1.01 moves the government and margin demands by up to "
+        '0.12 percentage points from GEMPACK; the exact form (`unit_sigma="gempack"`) '
+        "stays within 0.0034.",
         "",
         # --- 6. The variable map --------------------------------------------
         "## Variables compared (15)",

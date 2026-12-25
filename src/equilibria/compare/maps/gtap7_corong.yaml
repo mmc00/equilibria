@@ -32,9 +32,11 @@
 # notes.unit_sigma applies to every CES nest.
 model: gtap7
 notes:
-  unit_sigma: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
-    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
-    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  unit_sigma: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma=''gempack'' (gtap_default(),
+    unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma=''gams''
+    (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the
+    GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form
+    by up to 0.0034.'
 equations:
 - tablo: E_qint
   corong_eq: 1
@@ -294,18 +296,22 @@ equations:
   gams: xageq
   equilibria: eq_xg
   status: levels
-  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
-    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
-    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma=''gempack'' (gtap_default(),
+    unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma=''gams''
+    (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the
+    GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form
+    by up to 0.0034.'
   desc: government consumption demands for composite commodities
 - tablo: E_pgov
   corong_eq: 37
   gams: pgeq
   equilibria: eq_pg
   status: levels
-  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): with the default unit_sigma=''gams''
-    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
-    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  why: 'CES nests with sigma = 1 (ESUBG = 1 is usual in the data): unit_sigma=''gempack'' (gtap_default(),
+    unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma=''gams''
+    (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the
+    GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form
+    by up to 0.0034.'
   desc: price index for aggregate gov't purchases
 - tablo: E_ug
   corong_eq: 38
@@ -404,9 +410,11 @@ equations:
   gams: xatmgeq
   equilibria: eq_xaa_tmg
   status: levels
-  why: 'CES nests with sigma = 1 (ESUBS = 1 is usual in the data): with the default unit_sigma=''gams''
-    equilibria solves them at 1.01, the GAMS cal.gms stand-in (#192); unit_sigma=''gempack'' writes
-    the exact Cobb-Douglas dual, as the .tab does. Measured gap 3e-5.'
+  why: 'CES nests with sigma = 1 (ESUBS = 1 is usual in the data): unit_sigma=''gempack'' (gtap_default(),
+    unemp() and gtap7_gempack) writes the exact Cobb-Douglas dual, as the .tab does; unit_sigma=''gams''
+    (the field default) solves them at 1.01, as the cal.gms of 2018 (#192). With tariffs up 10 % on the
+    GTAP 10A bases, 1.01 moves the % changes by up to 0.12 points against GEMPACK, and the exact form
+    by up to 0.0034.'
   desc: generate demand for regional supply of global transportation service
 - tablo: E_pt
   corong_eq: 54

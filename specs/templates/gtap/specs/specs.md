@@ -1,6 +1,6 @@
 # templates/gtap specification
 
-Last synced: 2026-12-24
+Last synced: 2026-12-25
 
 ## Purpose
 
@@ -101,3 +101,13 @@ their one solve.
 - WHEN the one solve converges THEN there is no second one and no warning.
 - WHEN the steps do not converge either THEN the period reports the status of the step
   that failed, with the shocked cells at the full shock.
+
+### Requirement: The named closures solve a unit elasticity exactly
+Source: change exact-unit-elasticity, MAR-367
+
+`GTAPClosureConfig.gtap_default()`, `unemp()` and the `gtap7_gempack` closure must solve a
+CES nest whose elasticity is exactly 1 as Cobb-Douglas, as GEMPACK does. The field default
+of `GTAPClosureConfig()` must stay `unit_sigma="gams"`, which solves it at 1.01 as the GAMS
+model of 2018.
+
+- WHEN a named closure is given `unit_sigma="gams"` THEN it solves those nests at 1.01.

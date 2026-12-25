@@ -1,7 +1,7 @@
 """``GTAPClosureConfig.gtap_default``: the RunGTAP default closure as a named starting point.
 
-It must be the closure ``scripts/gtap/run_burfisher.py`` runs against GEMPACK (100 %
-on Burfisher) and must leave the field defaults of ``GTAPClosureConfig()`` alone.
+It must be the closure ``scripts/gtap/run_burfisher.py`` runs (100 % on Burfisher),
+with unit elasticities solved exactly as GEMPACK does, and must leave the field defaults of ``GTAPClosureConfig()`` alone.
 """
 
 from __future__ import annotations
@@ -70,7 +70,15 @@ def _dump(c: GTAPClosureConfig) -> dict:
 
 
 def test_same_as_run_burfisher() -> None:
-    assert _dump(GTAPClosureConfig.gtap_default()) == _dump(_run_burfisher_closure())
+    want = {**_dump(_run_burfisher_closure()), "unit_sigma": "gempack"}
+    assert _dump(GTAPClosureConfig.gtap_default()) == want
+
+
+def test_unit_sigma_of_the_named_closures() -> None:
+    wage = {"LABOR": ["USA"]}
+    assert GTAPClosureConfig.unemp(wage).unit_sigma == "gempack"
+    assert GTAPClosureConfig.gtap_default(unit_sigma="gams").unit_sigma == "gams"
+    assert GTAPClosureConfig.unemp(wage, unit_sigma="gams").unit_sigma == "gams"
 
 
 def test_changes_override() -> None:
