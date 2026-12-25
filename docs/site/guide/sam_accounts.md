@@ -5,8 +5,8 @@ in one year. A model starts from it: the calibration finds the parameters that m
 SAM an equilibrium.
 
 This page starts with a drawing, then shows the same thing as a table, and then compares the
-models: the accounts they have, what is checked when their data are loaded, and what
-`equilibria doctor` checks.
+models: the accounts they have, how each account decides, what is checked when their data
+are loaded, and what `equilibria doctor` checks.
 
 <!-- The tables between "sam:" markers are generated: do not edit them by hand.
      Regenerate: uv run python scripts/dev/write_sam_guide.py -->
@@ -212,6 +212,85 @@ The differences that matter most when you move data from one model to another:
 - **IEEM** has a reader here and no model: `equilibria.sam_tools` turns its Excel SAM into
   one for PEP. IEEM can also carry accounts for the environment (water, land, waste,
   emissions) in physical units; the reader does not use them.
+
+## How each account decides
+
+Two models can have the same accounts and still give different results, because the SAM says
+how much was paid and not why. This is what each model adds:
+
+| | simple_open | PEP-1-1 | MANAGE-WB | GTAP 7, GTAP 6.2, GTAPCOUR | SIMPLE |
+|---|---|---|---|---|---|
+| Countries | one | one | one | several | one |
+| Years | one, before and after a shock | one, before and after a shock | each year starts from the last one; today one year is solved (2015) | one, before and after a shock | one, before and after a shock |
+| Household basket | Cobb-Douglas | LES | CDE | CDE | Cobb-Douglas |
+| Household saving | a fixed share of income | a fixed part plus a share of income | a choice between saving and spending | the regional household divides its income into private spending, public spending and saving | not in the data |
+| Government | saves a fixed share of its revenue and spends the rest | spends a fixed amount; its saving is what is left | consumes a fixed share of real GDP; borrows if taxes are not enough | gets a share of regional income; no deficit | spends a share of GDP |
+| Investment | all the saving | all the saving, less stocks | private saving left after the public deficit, plus foreign saving | a global bank divides world saving among regions | a share of GDP |
+| Stocks | none | fixed quantities | switched off for Ghana | no account of their own | none |
+| Foreign saving | fixed, in foreign currency | fixed; the exchange rate is the numeraire | a fixed share of GDP | the result of the global bank | not in the data |
+
+These are the closures the models come with. GTAPCOUR can also run a second shock on the data
+that the first one left, but those are not years: no capital is added between them.
+
+### How does a household choose its basket?
+
+The rule is the same in every model: the basket that gives the most welfare for the money.
+The functions differ in how they describe tastes, and in what they need besides the SAM:
+
+| Function | What it says | From the SAM | From outside |
+|---|---|---|---|
+| Cobb-Douglas | each good keeps a fixed share of spending | the shares | nothing |
+| LES | first a minimum of each good; what is left goes in fixed shares | spending today | income elasticities and the Frisch parameter, which give the minimum |
+| CDE | each good reacts in its own way to income and to prices | spending today | two parameters for each good, one for income and one for substitution |
+
+An example of the CDE, with numbers made up for this page. A household spends 100:
+
+| | Food | Clothes | Services |
+|---|---|---|---|
+| Spending today | 40 | 30 | 30 |
+| Income parameter | 0.3 | 1.0 | 1.6 |
+| Spending when income rises 50 % | 50 (+25 %) | 47.5 (+58 %) | 52.5 (+75 %) |
+| Share of spending after that | 33 % | 32 % | 35 % |
+
+Food grows less than income because its income parameter is the lowest, so its share falls.
+The model does not know what food is: it reads the parameter. If the parameter is wrong, the
+result is wrong too, and no check of the data sees it.
+
+The **CES** is in all the models, one step later: it chooses between the domestic and the
+imported good.
+
+### Does the government follow a rule or a behavior?
+
+A rule in simple_open, PEP, MANAGE and SIMPLE. In PEP it is accounting: spending is given, and
+saving closes the budget. In the GTAP models it is behavior: public spending gives welfare to
+the regional household, which decides it together with private spending and saving. It does
+not depend on how much tax is collected.
+
+### What is the bank?
+
+The account INV is not a bank that lends. It is a balance: all the saving on one side, all the
+investment on the other, and both add up to the same. Investment is buying today what is used
+to produce tomorrow, such as cement and machines.
+
+In the GTAP models there is one balance for the whole world. The household is one per region;
+the bank is global. It divides investment in one of these ways:
+
+- **Returns are equalized**: it invests until the expected return, adjusted for risk, moves
+  together in every region (`capFlex` in GTAP 7, `RORDELTA = 1` in GTAP 6.2).
+- **Something is held fixed**: the trade balance of each region (`capFix` in GTAP 7), or its
+  share of world net investment (`RORDELTA = 0` in GTAP 6.2).
+
+### When does a new machine produce?
+
+In a model of one period, never: investment is demand today, and the sectors produce with the
+capital they already had. In MANAGE it produces the next year. With the capital of Ghana in
+2014 set to 100:
+
+| Capital in 2014 | Worn out | Bought in 2014 | Capital in 2015 |
+|---|---|---|---|
+| 100 | -4.0 | +12.3 | 108.3 |
+
+That step from one year to the next is what makes a model recursive dynamic.
 
 ## What is checked when the data are loaded
 
