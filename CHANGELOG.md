@@ -9,12 +9,19 @@ commit log.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-24
+
+`equilibria doctor` checks a model on your own data, and a GTAP base with wrong data stops
+at the load.
+
 ### Added
 - `equilibria doctor MODEL [DATA]` (`equilibria.doctor.check_model`) checks a model on
   any dataset, yours included, with no other program: the data are an equilibrium before
   any solve, the equations hold after a shock, Walras' law holds, and prices scale with
   the numeraire while quantities stay. For `gtap`, `gtap6`, `gtapcour`, `simple_open`,
-  `horridge_simple` and, for the solution and Walras, `manage`.
+  `horridge_simple` and, for the solution and Walras, `manage`. Installed with `pip`,
+  `simple_open` needs a folder of yours (its example is not in the package) and
+  `horridge_simple` does not run: it reads only the repository's `data/`.
 - GTAP v7: a base with wrong data no longer loads. `load` stops with an error that names
   the account, the cell and the gap when the flows do not balance, a header is missing, a
   sign is wrong, or the regions or sectors are not in the order of `sets.har` (MAR-330).
@@ -34,7 +41,8 @@ commit log.
 - GTAP v7: Pyomo with PATH no longer says "optimal" at a wrong point on data where a region
   has a SUBPAR near zero, such as Switzerland in GTAP 10A with 41 regions: the scaling given
   to PATH was inverted for the variables, and a tiny CDE share factor is now measured in its own
-  units.
+  units. With tariffs up 10 % the 20x41 now gives the same solution as JAX, in about 15
+  minutes: use `backend="family"` (JAX) for data of that size (MAR-371).
 - GTAP v7 on JAX: a shock that does not solve in one go is tried again in two steps, with a
   warning. The 40x10 with tariffs up 10 % needs it (MAR-371).
 

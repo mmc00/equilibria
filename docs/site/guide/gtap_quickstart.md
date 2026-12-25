@@ -147,7 +147,9 @@ other program. It solves two shocks and looks at four things:
 The command exits with 1 if one fails. `equilibria.doctor.check_model("gtap", data,
 closure)` returns the same list, on your closure. The other models have it too:
 `equilibria doctor gtap6`, `gtapcour`, `simple_open`, `horridge_simple` and `manage`
-(dynamic: only the solution and Walras). The four say a model agrees with its data and
+(dynamic: only the solution and Walras). Installed with `pip`, `simple_open` needs a
+folder with your `sam.csv` and `closure.yaml`, and `horridge_simple` does not run: its
+data are only in a checkout of the repository. The four say a model agrees with its data and
 with itself; that its equations are the published ones is what the comparisons with
 GEMPACK and GAMS show.
 
