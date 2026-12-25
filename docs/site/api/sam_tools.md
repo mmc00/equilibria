@@ -12,6 +12,13 @@
    :members:
 ```
 
+## Balancing methods
+
+```{eval-rst}
+.. automodule:: equilibria.sam_tools.balancing_methods
+   :members:
+```
+
 ## Models
 
 ```{eval-rst}

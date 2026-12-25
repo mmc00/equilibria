@@ -80,13 +80,38 @@ create_factor_income_distribution(sam, {})
 keep this orientation; the post-step balance check compares row sums to
 column sums.
 
+## Balance a table yourself
+
+Every method is used in the same way, on a SAM and on a MIP:
+
+```python
+from equilibria.sam_tools import GRAS, load_mip_excel
+
+mip = load_mip_excel("mip.xlsx")
+result = GRAS().balance(mip)  # or GRAS().balance(sam)
+result.table  # the balanced copy
+result.gap_before, result.gap_after
+```
+
+| Method | What it does with a cell | When |
+|---|---|---|
+| `RAS` | multiplies it by the factors of its row and its column | no negative cells |
+| `GRAS` | the same, and divides it when it is negative | negative cells, such as a fall in stocks |
+| `CrossEntropy` | the same as RAS, with a tiny number in the empty cells | an empty cell may get a flow |
+| `IPFP` | the same as RAS, on the cells that a mask allows | some flows must stay at zero |
+| `SignedRAS` | multiplies the negative cells too | to repeat results of `gras_balance` |
+
+In a SAM each account ends with the average of what it receives and what it pays. In a MIP
+the production, the imports and the value added stay: `Z_d` is scaled and `F_d` is what is
+left of each product. A table that cannot be balanced is an error that names the accounts.
+
 ## Troubleshooting
 
 * **`max_row_col_abs_diff` does not converge** — the source MIP is
   square-padded with zero rows/columns that should not exist; check the
   fixture against `MIPRawSAM.from_mip_excel(..., debug=True)` and either
   trim the padding or rebalance the inputs.
-* **Negative GRAS targets** — `gras_balance` handles negative entries,
+* **Negative GRAS targets** — `gras_balance` accepts negative entries,
   but the iterated outer loop in `_final_balance_normalized_sam` averages
   row and column sums; if any target stays negative the iteration stalls.
   The fix is usually to inspect which sub-step introduced a negative

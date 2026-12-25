@@ -19,6 +19,9 @@ commit log.
 - IEEM: a raw workbook with text in a cell, columns in another order than the rows, an empty
   row inside a group or a repeated account no longer loads. One that does not balance loads
   with a warning that names the accounts (MAR-330).
+- Balancing: every method is a class with one parent, `Balancer`, and balances a SAM or a MIP
+  in the same way: `GRAS().balance(sam)`, `GRAS().balance(mip)`. The functions that were there
+  give the same numbers.
 - SIMPLE: a HAR with wrong data no longer loads. The error names the sector whose costs and
   sales differ, with the limit of `simple.tab`, or the cell that is negative or not a number
   (MAR-330).

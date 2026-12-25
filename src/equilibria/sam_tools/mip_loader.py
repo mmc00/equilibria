@@ -18,11 +18,19 @@ Example:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from equilibria.babel.sam_checks import BALANCE_TOL, SHOWN
+from equilibria.sam_tools.balancing import (
+    ROUNDING,
+    MIPBlocks,
+    balance_mip_in_sequence,
+)
+from equilibria.sam_tools.balancing_methods import BalancedTable, Balancer
 
 
 @dataclass
@@ -112,6 +120,63 @@ class MIPData:
         if self.M is not None:
             result["M"] = self.M.values.astype(float)
         return result
+
+    def balance_gaps(self) -> pd.DataFrame:
+        """What each product and each industry is short of its production ``X``."""
+        x = self.X.to_numpy(dtype=float)
+        a = self.to_arrays()
+        product = x - a["Z_d"].sum(axis=1) - a["F_d"].sum(axis=1)
+        industry = x - a["Z_d"].sum(axis=0) - a["Z_m"].sum(axis=0) - a["VA"].sum(axis=0)
+        return pd.DataFrame(
+            {"product": product, "industry": industry}, index=self.product_names
+        )
+
+    def balance_with(
+        self, method: Balancer, *, max_iterations: int = 2000, tolerance: float = 1e-9
+    ) -> BalancedTable[MIPData]:
+        """A balanced copy: the production, the imports and the value added stay, the
+        domestic inputs ``Z_d`` are scaled so that every industry pays its production,
+        and the domestic final demand ``F_d`` is what is left of each product. Called by
+        ``method.balance(mip)``."""
+        before = self.balance_gaps()
+        blocks = [self.Z_d, self.Z_m, self.F_d, self.F_m, self.VA, self.X]
+        x = self.X.to_numpy(dtype=float)
+        largest = float(np.abs(x).max())
+        result = balance_mip_in_sequence(
+            MIPBlocks(*(block.to_numpy(dtype=float) for block in blocks)),
+            method,
+            method.name,
+            max_iterations,
+            max(tolerance, ROUNDING * largest),
+        )
+        table = replace(
+            self,
+            Z_d=pd.DataFrame(result.Z_d, self.Z_d.index, self.Z_d.columns),
+            F_d=pd.DataFrame(result.F_d, self.F_d.index, self.F_d.columns),
+        )
+        after = table.balance_gaps()
+        off = after.abs().gt(BALANCE_TOL * np.abs(x), axis=0)
+        problems = [
+            f"{side} {name}: {after[side].iloc[i]:,.6g} short of its production "
+            f"{x[i]:,.6g}"
+            for side in after
+            for i, name in enumerate(after.index)
+            if off[side].iloc[i]
+        ]
+        if problems:
+            more = len(problems) - SHOWN
+            shown = problems[:SHOWN] + ([f"and {more} more"] if more > 0 else [])
+            raise ValueError(
+                f"the MIP does not balance after {method.name}\n  - "
+                + "\n  - ".join(shown)
+            )
+        return BalancedTable(
+            table,
+            method.name,
+            result.iterations,
+            float(before.abs().to_numpy().max()),
+            float(after.abs().to_numpy().max()),
+        )
 
     def total_output(self) -> float:
         """Total gross output (sum of X)."""

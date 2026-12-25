@@ -21,7 +21,7 @@ Not here:
 
 - `gras_balance`, used for the MIP, has the name of the method but multiplies the negative
   cells by the factors where the paper divides them. Results depend on it, so it is a change
-  of its own.
+  of its own (it is named `SignedRAS` since `one-parent-for-balancing-methods`).
 - The steps of `run_ieem_to_pep` after the balance lose it again (the change in stocks is
   dropped, among others). It warns now; PEP already refuses such a SAM.
 

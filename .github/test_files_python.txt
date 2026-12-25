@@ -270,6 +270,7 @@ tests/sam_tools/test_aggregation_helpers.py
 tests/sam_tools/test_api.py
 tests/sam_tools/test_ieem_data_checks.py
 tests/sam_tools/test_audit.py
+tests/sam_tools/test_balancing_methods.py
 tests/sam_tools/test_manual_pipeline.py
 tests/sam_tools/test_mip_balancing.py
 tests/sam_tools/test_mip_to_sam.py

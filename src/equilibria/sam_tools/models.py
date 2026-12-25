@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import numpy as np
 import pandas as pd
@@ -12,8 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from equilibria.sam_tools.aggregation import aggregate_dataframe, load_mapping
 from equilibria.sam_tools.balancing import RASBalancer, RASBalanceResult
+from equilibria.sam_tools.balancing_methods import BalancedTable, Balancer
 from equilibria.sam_tools.checks import require_balanced
 from equilibria.sam_tools.enums import SAMFormat
+
+SamT = TypeVar("SamT", bound="Sam")
 
 
 class Sam(BaseModel):
@@ -149,6 +152,26 @@ class Sam(BaseModel):
         require_balanced(result.matrix, "balance_ras")
         self.replace_dataframe(result.matrix)
         return result
+
+    def balance_with(
+        self: SamT,
+        method: Balancer,
+        *,
+        max_iterations: int = 2000,
+        tolerance: float = 1e-9,
+    ) -> BalancedTable[SamT]:
+        """A balanced copy: each account ends with the average of what it receives and
+        what it pays. Called by ``method.balance(sam)``."""
+        result = RASBalancer().balance_dataframe(
+            self.to_dataframe(),
+            max_iterations=max_iterations,
+            tolerance=tolerance,
+            method=method,
+        )
+        require_balanced(result.matrix, method.name)
+        table = self.model_copy()
+        table.replace_dataframe(result.matrix)
+        return result.as_table(table)
 
     def balance_status(self, *, tolerance: float = 1e-9) -> dict[str, Any]:
         """Return balance diagnostics for row vs column totals."""

@@ -18,12 +18,24 @@ constraints 1-3 when IMP_F > 0. See bolivia_mip_technical_report.md for proof.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TypeVar
 
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
 
+from equilibria.sam_tools.balancing_methods import (
+    GRAS,
+    RAS,
+    BalancedMatrix,
+    BalancedTable,
+    Balancer,
+    CrossEntropy,
+    SignedRAS,
+)
 from equilibria.sam_tools.enums import RASMode
+
+T = TypeVar("T")
 
 ROUNDING = 1e-12  # of the largest account total
 
@@ -38,39 +50,19 @@ class RASBalanceResult(BaseModel):
     iterations: int
     converged: bool
     ras_type: str
+    method: str
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-
-def _gras_factors(
-    plus: np.ndarray, minus: np.ndarray, target: np.ndarray
-) -> np.ndarray:
-    """The factor ``f`` of each account with ``plus * f - minus / f = target``."""
-    root = np.sqrt(target**2 + 4.0 * plus * minus)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        factors = np.where(plus > 0.0, (target + root) / (2.0 * plus), -minus / target)
-    return np.where(np.isfinite(factors) & (factors > 0.0), factors, 1.0)
-
-
-def _gras_to_targets(
-    matrix: np.ndarray, target: np.ndarray, max_iterations: int, limit: float
-) -> tuple[np.ndarray, int]:
-    """GRAS (Junius and Oosterhaven, 2003): a positive cell is multiplied by the factors
-    of its row and its column, and a negative one is divided by them, so every sign is
-    kept. Without negative cells it is RAS.
-
-    ``gras_balance`` below is not this method: it multiplies the negative cells too."""
-    plus, minus = np.maximum(matrix, 0.0), np.maximum(-matrix, 0.0)
-    rows, cols = np.ones(len(matrix)), np.ones(len(matrix))
-    scaled = matrix
-    for step in range(1, max_iterations + 1):
-        rows = _gras_factors(plus @ cols, minus @ (1.0 / cols), target)
-        cols = _gras_factors(plus.T @ rows, minus.T @ (1.0 / rows), target)
-        both = np.outer(rows, cols)
-        scaled = plus * both - minus / both
-        if np.max(np.abs(scaled.sum(axis=1) - scaled.sum(axis=0))) <= limit:
-            return scaled, step
-    return scaled, max_iterations
+    def as_table(self, table: T) -> BalancedTable[T]:
+        """These diagnostics with ``table``, the balanced copy."""
+        return BalancedTable(
+            table,
+            self.method,
+            self.iterations,
+            self.max_diff_before,
+            self.max_diff_after,
+        )
 
 
 class RASBalancer(BaseModel):
@@ -110,11 +102,12 @@ class RASBalancer(BaseModel):
         ras_type: str = RASMode.ARITHMETIC.value,
         max_iterations: int = 200,
         tolerance: float = 1e-9,
+        method: Balancer | None = None,
     ) -> RASBalanceResult:
         """Scale the matrix until each account receives what it pays, and return it with
-        diagnostics. A matrix with negative cells (a fall in stocks, a deficit) is
-        scaled with GRAS: RAS does not converge on it, and took a SAM that balanced out
-        of balance."""
+        diagnostics. Without a ``method`` it is RAS, or GRAS when the matrix has negative
+        cells (a fall in stocks, a deficit): RAS does not converge on them, and took a SAM
+        that balanced out of balance."""
         sam = matrix_df.to_numpy(copy=True, dtype=float)
         if sam.ndim != 2 or sam.shape[0] != sam.shape[1]:
             raise ValueError("RAS balancing requires a square matrix")
@@ -123,54 +116,32 @@ class RASBalancer(BaseModel):
         col_totals = sam.sum(axis=0)
         mode = self.resolve_ras_type(ras_type)
         target = self._build_targets(row_totals, col_totals, mode)
+        if method is None:
+            method = GRAS() if bool((sam < 0.0).any()) else RAS()
 
-        max_diff_before = (
-            float(np.max(np.abs(row_totals - col_totals))) if sam.size else 0.0
-        )
-        max_diff_after = max_diff_before
+        before = float(np.max(np.abs(row_totals - col_totals))) if sam.size else 0.0
         # A gap of rounding size is a balanced matrix: the totals of a national SAM are
         # sums of numbers of 1e8, which an absolute tolerance of 1e-9 cannot ask for.
         largest = float(np.max(np.abs(target))) if sam.size else 0.0
         limit = max(tolerance, ROUNDING * largest)
-        converged = max_diff_before <= limit
-        iterations = 0
-
-        if not converged and bool((sam < 0.0).any()):
-            sam, iterations = _gras_to_targets(sam, target, max_iterations, limit)
-            max_diff_after = float(np.max(np.abs(sam.sum(axis=1) - sam.sum(axis=0))))
-            converged = max_diff_after <= limit
-        elif not converged:
-            for step in range(1, max_iterations + 1):
-                current_rows = sam.sum(axis=1)
-                for i in range(sam.shape[0]):
-                    if target[i] <= 0.0:
-                        sam[i, :] = 0.0
-                    elif current_rows[i] > 0.0:
-                        sam[i, :] *= target[i] / current_rows[i]
-
-                current_cols = sam.sum(axis=0)
-                for j in range(sam.shape[1]):
-                    if target[j] <= 0.0:
-                        sam[:, j] = 0.0
-                    elif current_cols[j] > 0.0:
-                        sam[:, j] *= target[j] / current_cols[j]
-
-                max_diff_after = float(
-                    np.max(np.abs(sam.sum(axis=1) - sam.sum(axis=0)))
-                )
-                iterations = step
-                if max_diff_after <= limit:
-                    converged = True
-                    break
+        after, iterations, converged = before, 0, before <= limit
+        if not converged:
+            result = method.scale(
+                sam, target, target, max_iterations=max_iterations, tolerance=limit
+            )
+            sam, iterations = result.matrix, result.iterations
+            converged = result.converged
+            after = float(np.max(np.abs(sam.sum(axis=1) - sam.sum(axis=0))))
 
         return RASBalanceResult(
             matrix=pd.DataFrame(sam, index=matrix_df.index, columns=matrix_df.columns),
             target_totals=target,
-            max_diff_before=max_diff_before,
-            max_diff_after=max_diff_after,
+            max_diff_before=before,
+            max_diff_after=after,
             iterations=iterations,
             converged=converged,
             ras_type=mode.value,
+            method=method.name,
         )
 
 
@@ -210,33 +181,10 @@ def ras_balance(
         >>> assert np.allclose(M_bal.sum(axis=1), r)
         >>> assert np.allclose(M_bal.sum(axis=0), c)
     """
-    M = M.astype(float).copy()
-    n, m = M.shape
-    r = np.ones(n)
-    s = np.ones(m)
-
-    for iteration in range(max_iter):
-        # Row scaling
-        M_scaled = M * r[:, np.newaxis] * s[np.newaxis, :]
-        row_sums = M_scaled.sum(axis=1)
-        mask_r = row_sums > 1e-12
-        r[mask_r] = r[mask_r] * row_targets[mask_r] / row_sums[mask_r]
-
-        # Column scaling
-        M_scaled = M * r[:, np.newaxis] * s[np.newaxis, :]
-        col_sums = M_scaled.sum(axis=0)
-        mask_c = col_sums > 1e-12
-        s[mask_c] = s[mask_c] * col_targets[mask_c] / col_sums[mask_c]
-
-        # Check convergence
-        M_balanced = M * r[:, np.newaxis] * s[np.newaxis, :]
-        row_diff = np.abs(M_balanced.sum(axis=1) - row_targets).max()
-        col_diff = np.abs(M_balanced.sum(axis=0) - col_targets).max()
-
-        if max(row_diff, col_diff) < tol:
-            return M_balanced, iteration + 1, True
-
-    return M * r[:, np.newaxis] * s[np.newaxis, :], max_iter, False
+    result = RAS().scale(
+        M, row_targets, col_targets, max_iterations=max_iter, tolerance=tol
+    )
+    return result.matrix, result.iterations, result.converged
 
 
 def gras_balance(
@@ -247,13 +195,11 @@ def gras_balance(
     max_iter: int = 500,
     tol: float = 1e-8,
 ) -> tuple[np.ndarray, int, bool]:
-    """GRAS algorithm for matrices with negative values.
+    """RAS for matrices with negative values: :class:`SignedRAS`.
 
-    Generalized RAS (Junius & Oosterhaven, 2003) that preserves signs
-    while scaling to match targets. Separates positive and negative parts
-    and scales both by the same factors.
-
-    This implementation matches cge_babel/balance_mip_methods.py exactly.
+    Despite its name it is not the published GRAS, which divides a negative cell by the
+    factors (:class:`GRAS`): this one multiplies it. It matches
+    cge_babel/balance_mip_methods.py.
 
     Args:
         M: Initial matrix (can have negative values) (n x m)
@@ -265,11 +211,6 @@ def gras_balance(
     Returns:
         Tuple of (balanced_matrix, iterations, converged)
 
-    References:
-        Junius, T., & Oosterhaven, J. (2003). "The solution of updating or
-        regionalizing a matrix with both positive and negative entries."
-        Economic Systems Research, 15(1), 87-96.
-
     Example:
         >>> M = np.array([[1, -2], [3, 4]])
         >>> r = np.array([5, 5])
@@ -277,36 +218,10 @@ def gras_balance(
         >>> M_bal, iters, conv = gras_balance(M, r, c)
         >>> assert np.allclose(M_bal.sum(axis=1), r, atol=1e-6)
     """
-    # Separate positive and negative parts
-    P = np.maximum(M, 0).astype(float)
-    N = np.maximum(-M, 0).astype(float)
-
-    for iteration in range(max_iter):
-        # Adjust rows
-        row_sums = P.sum(axis=1) - N.sum(axis=1)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            r_factors = np.where(np.abs(row_sums) > 1e-10, row_targets / row_sums, 1)
-            r_factors = np.nan_to_num(r_factors, nan=1.0, posinf=1.0, neginf=1.0)
-        P = P * np.abs(r_factors)[:, np.newaxis]
-        N = N * np.abs(r_factors)[:, np.newaxis]
-
-        # Adjust columns
-        col_sums = P.sum(axis=0) - N.sum(axis=0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            c_factors = np.where(np.abs(col_sums) > 1e-10, col_targets / col_sums, 1)
-            c_factors = np.nan_to_num(c_factors, nan=1.0, posinf=1.0, neginf=1.0)
-        P = P * np.abs(c_factors)
-        N = N * np.abs(c_factors)
-
-        # Check convergence
-        X = P - N
-        row_diff = np.abs(X.sum(axis=1) - row_targets).max()
-        col_diff = np.abs(X.sum(axis=0) - col_targets).max()
-
-        if max(row_diff, col_diff) < tol:
-            return X, iteration + 1, True
-
-    return P - N, max_iter, False
+    result = SignedRAS().scale(
+        M, row_targets, col_targets, max_iterations=max_iter, tolerance=tol
+    )
+    return result.matrix, result.iterations, result.converged
 
 
 # =============================================================================
@@ -385,6 +300,76 @@ def _compute_mip_errors(
     return error_product, error_industry, error_pib
 
 
+class MIPBlocks:
+    """A copy of the blocks of a MIP, as numbers."""
+
+    def __init__(self, *blocks: np.ndarray) -> None:
+        copies = [block.astype(float).copy() for block in blocks]
+        self.Z_d, self.Z_m, self.F_d, self.F_m, self.VA, self.X = copies
+
+    def industry_targets(self) -> np.ndarray:
+        """The column totals of Z_d: industry balance (X = Z_d + Z_m + VA)."""
+        return np.maximum(self.X - self.VA.sum(axis=0) - self.Z_m.sum(axis=0), 0)
+
+    def result(
+        self, Z_d: np.ndarray, F_d: np.ndarray, balanced: BalancedMatrix, name: str
+    ) -> MIPBalanceResult:
+        """The result with the two blocks that change."""
+        rest = (self.F_m, self.VA, self.X)
+        product, industry, pib = _compute_mip_errors(Z_d, self.Z_m, F_d, *rest)
+        return MIPBalanceResult(
+            Z_d=Z_d,
+            Z_m=self.Z_m,
+            F_d=F_d,
+            F_m=self.F_m,
+            VA=self.VA,
+            X=self.X,
+            error_product=product,
+            error_industry=industry,
+            error_pib=pib,
+            iterations=balanced.iterations,
+            converged=balanced.converged,
+            method=name,
+        )
+
+
+def balance_mip_in_sequence(
+    mip: MIPBlocks, method: Balancer, name: str, max_iter: int, tol: float
+) -> MIPBalanceResult:
+    """Balance Z_d, and then F_d is what is left of the production."""
+    cols = mip.industry_targets()
+    rows = np.maximum(mip.X - mip.F_d.sum(axis=1), 0)  # product balance: X = Z_d + F_d
+    if rows.sum() > 0:
+        rows = rows * (cols.sum() / rows.sum())
+    balanced = method.scale(mip.Z_d, rows, cols, max_iterations=max_iter, tolerance=tol)
+    # Same formula as cge_babel/balance_mip_methods.py
+    left = mip.X - balanced.matrix.sum(axis=1)
+    shares = mip.F_d / (mip.F_d.sum(axis=1, keepdims=True) + 1e-10)
+    return mip.result(balanced.matrix, shares * left[:, np.newaxis], balanced, name)
+
+
+def _balance_mip_at_once(
+    mip: MIPBlocks, method: Balancer, name: str, max_iter: int, tol: float
+) -> MIPBalanceResult:
+    """Balance [Z_d | F_d] together: F_d keeps its column totals, up to the scale."""
+    if mip.F_d.ndim == 1:
+        mip.F_d = mip.F_d.reshape(-1, 1)
+    if mip.F_m.ndim == 1:
+        mip.F_m = mip.F_m.reshape(-1, 1)
+    cols = np.concatenate([mip.industry_targets(), mip.F_d.sum(axis=0)])
+    if cols.sum() > 0:
+        cols = cols * (mip.X.sum() / cols.sum())
+    balanced = method.scale(
+        np.hstack([mip.Z_d, mip.F_d]),
+        mip.X,
+        cols,
+        max_iterations=max_iter,
+        tolerance=tol,
+    )
+    n = len(mip.X)
+    return mip.result(balanced.matrix[:, :n], balanced.matrix[:, n:], balanced, name)
+
+
 def balance_mip_ras(
     Z_d: np.ndarray,
     Z_m: np.ndarray,
@@ -425,56 +410,8 @@ def balance_mip_ras(
     Returns:
         MIPBalanceResult with balanced matrices
     """
-    Z_d = Z_d.astype(float).copy()
-    F_d = F_d.astype(float).copy()
-    Z_m = Z_m.astype(float).copy()
-    F_m = F_m.astype(float).copy()
-    VA = VA.astype(float).copy()
-    X = X.astype(float).copy()
-
-    VA_total = VA.sum(axis=0)
-    Z_m_col = Z_m.sum(axis=0)
-
-    # Column targets for Z_d: industry balance (X = Z_d + Z_m + VA)
-    c_Zd = np.maximum(X - VA_total - Z_m_col, 0)
-
-    # Row targets for Z_d: product balance (X = Z_d + F_d)
-    r_Zd = np.maximum(X - F_d.sum(axis=1), 0)
-
-    # Scale row targets to match column targets sum
-    total_c = c_Zd.sum()
-    total_r = r_Zd.sum()
-    if total_r > 0:
-        r_Zd = r_Zd * (total_c / total_r)
-
-    # Balance Z_d with RAS
-    Z_d_bal, iters, converged = ras_balance(Z_d, r_Zd, c_Zd, max_iter=max_iter, tol=tol)
-
-    # Recalculate F_d as residual to satisfy product balance exactly
-    # (same formula as cge_babel/balance_mip_methods.py)
-    F_d_target = X - Z_d_bal.sum(axis=1)
-    F_d_props = F_d / (F_d.sum(axis=1, keepdims=True) + 1e-10)
-    F_d_bal = F_d_props * F_d_target[:, np.newaxis]
-
-    # Compute errors
-    error_product, error_industry, error_pib = _compute_mip_errors(
-        Z_d_bal, Z_m, F_d_bal, F_m, VA, X
-    )
-
-    return MIPBalanceResult(
-        Z_d=Z_d_bal,
-        Z_m=Z_m,
-        F_d=F_d_bal,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        error_product=error_product,
-        error_industry=error_industry,
-        error_pib=error_pib,
-        iterations=iters,
-        converged=converged,
-        method="ras",
-    )
+    blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
+    return balance_mip_in_sequence(blocks, RAS(), "ras", max_iter, tol)
 
 
 def balance_mip_gras(
@@ -513,58 +450,8 @@ def balance_mip_gras(
     Returns:
         MIPBalanceResult with balanced matrices
     """
-    Z_d = Z_d.astype(float).copy()
-    F_d = F_d.astype(float).copy()
-    Z_m = Z_m.astype(float).copy()
-    F_m = F_m.astype(float).copy()
-    VA = VA.astype(float).copy()
-    X = X.astype(float).copy()
-
-    VA_total = VA.sum(axis=0)
-    Z_m_col = Z_m.sum(axis=0)
-
-    # Column targets for Z_d: industry balance (X = Z_d + Z_m + VA)
-    c_Zd = np.maximum(X - VA_total - Z_m_col, 0)
-
-    # Row targets for Z_d: product balance (X = Z_d + F_d)
-    r_Zd = np.maximum(X - F_d.sum(axis=1), 0)
-
-    # Scale row targets to match column targets sum
-    total_c = c_Zd.sum()
-    total_r = r_Zd.sum()
-    if total_r > 0:
-        r_Zd = r_Zd * (total_c / total_r)
-
-    # Balance Z_d with GRAS
-    Z_d_bal, iters, converged = gras_balance(
-        Z_d, r_Zd, c_Zd, max_iter=max_iter, tol=tol
-    )
-
-    # Recalculate F_d as residual to satisfy product balance exactly
-    # (same formula as cge_babel/balance_mip_methods.py)
-    F_d_target = X - Z_d_bal.sum(axis=1)
-    F_d_props = F_d / (F_d.sum(axis=1, keepdims=True) + 1e-10)
-    F_d_bal = F_d_props * F_d_target[:, np.newaxis]
-
-    # Compute errors
-    error_product, error_industry, error_pib = _compute_mip_errors(
-        Z_d_bal, Z_m, F_d_bal, F_m, VA, X
-    )
-
-    return MIPBalanceResult(
-        Z_d=Z_d_bal,
-        Z_m=Z_m,
-        F_d=F_d_bal,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        error_product=error_product,
-        error_industry=error_industry,
-        error_pib=error_pib,
-        iterations=iters,
-        converged=converged,
-        method="gras",
-    )
+    blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
+    return balance_mip_in_sequence(blocks, SignedRAS(), "gras", max_iter, tol)
 
 
 def balance_mip_sut_ras(
@@ -604,122 +491,8 @@ def balance_mip_sut_ras(
     Returns:
         MIPBalanceResult with balanced matrices
     """
-    Z_d = Z_d.astype(float).copy()
-    F_d = F_d.astype(float).copy()
-    Z_m = Z_m.astype(float).copy()
-    F_m = F_m.astype(float).copy()
-    VA = VA.astype(float).copy()
-    X = X.astype(float).copy()
-
-    n = len(X)
-    VA_total = VA.sum(axis=0)
-    Z_m_col = Z_m.sum(axis=0)
-
-    # Ensure F_d is 2D
-    if F_d.ndim == 1:
-        F_d = F_d.reshape(-1, 1)
-    if F_m.ndim == 1:
-        F_m = F_m.reshape(-1, 1)
-
-    # Create extended matrix [Z_d | F_d]
-    M_ext = np.hstack([Z_d, F_d])
-
-    # Row targets: X (production per product)
-    r_ext = X.copy()
-
-    # Column targets for Z: industry balance
-    c_Zd = np.maximum(X - VA_total - Z_m_col, 0)
-
-    # Column targets for F: keep current column sums
-    c_Fd = F_d.sum(axis=0)
-
-    c_ext = np.concatenate([c_Zd, c_Fd])
-
-    # Scale column targets to match row targets sum (for consistency)
-    total_r = r_ext.sum()
-    total_c = c_ext.sum()
-    if total_c > 0:
-        c_ext = c_ext * (total_r / total_c)
-
-    # Apply GRAS to extended matrix
-    M_ext_bal, iters, converged = gras_balance(
-        M_ext, r_ext, c_ext, max_iter=max_iter, tol=tol
-    )
-
-    # Extract balanced blocks
-    Z_d_bal = M_ext_bal[:, :n]
-    F_d_bal = M_ext_bal[:, n:]
-
-    # Compute errors
-    error_product, error_industry, error_pib = _compute_mip_errors(
-        Z_d_bal, Z_m, F_d_bal, F_m, VA, X
-    )
-
-    return MIPBalanceResult(
-        Z_d=Z_d_bal,
-        Z_m=Z_m,
-        F_d=F_d_bal,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        error_product=error_product,
-        error_industry=error_industry,
-        error_pib=error_pib,
-        iterations=iters,
-        converged=converged,
-        method="sut_ras",
-    )
-
-
-def _cross_entropy_balance(
-    M: np.ndarray,
-    row_targets: np.ndarray,
-    col_targets: np.ndarray,
-    *,
-    max_iter: int = 1000,
-    tol: float = 1e-8,
-) -> tuple[np.ndarray, int, bool]:
-    """Cross-entropy balancing (equivalent to RAS for positive matrices).
-
-    Minimizes Kullback-Leibler divergence:
-        min sum_ij x_ij * log(x_ij / m_ij)
-    subject to row/column constraints.
-
-    Args:
-        M: Initial matrix (non-negative)
-        row_targets: Target row sums
-        col_targets: Target column sums
-        max_iter: Maximum iterations
-        tol: Convergence tolerance
-
-    Returns:
-        Tuple of (balanced_matrix, iterations, converged)
-    """
-    # Normalize to avoid log(0)
-    M_pos = np.maximum(M, 1e-10)
-    M_bal = M_pos.copy()
-
-    for it in range(max_iter):
-        # Row scaling
-        row_sums = M_bal.sum(axis=1)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            lambda_r = np.where(row_sums > 1e-10, row_targets / row_sums, 1)
-        M_bal = M_bal * lambda_r[:, np.newaxis]
-
-        # Column scaling
-        col_sums = M_bal.sum(axis=0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            mu_c = np.where(col_sums > 1e-10, col_targets / col_sums, 1)
-        M_bal = M_bal * mu_c
-
-        # Check convergence
-        error_r = np.abs(M_bal.sum(axis=1) - row_targets).max()
-        error_c = np.abs(M_bal.sum(axis=0) - col_targets).max()
-
-        if max(error_r, error_c) < tol:
-            return M_bal, it + 1, True
-
-    return M_bal, max_iter, False
+    blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
+    return _balance_mip_at_once(blocks, SignedRAS(), "sut_ras", max_iter, tol)
 
 
 def balance_mip_entropy(
@@ -763,71 +536,8 @@ def balance_mip_entropy(
         Estimating a Social Accounting Matrix Using Cross Entropy Methods."
         Economic Systems Research, 13(1), 47-64.
     """
-    Z_d = Z_d.astype(float).copy()
-    F_d = F_d.astype(float).copy()
-    Z_m = Z_m.astype(float).copy()
-    F_m = F_m.astype(float).copy()
-    VA = VA.astype(float).copy()
-    X = X.astype(float).copy()
-
-    n = len(X)
-    VA_total = VA.sum(axis=0)
-    Z_m_col = Z_m.sum(axis=0)
-
-    # Ensure F_d is 2D
-    if F_d.ndim == 1:
-        F_d = F_d.reshape(-1, 1)
-    if F_m.ndim == 1:
-        F_m = F_m.reshape(-1, 1)
-
-    # Create extended matrix [Z_d | F_d]
-    M_ext = np.hstack([Z_d, F_d])
-
-    # Row targets: X (production per product)
-    r_ext = X.copy()
-
-    # Column targets for Z: industry balance
-    c_Zd = np.maximum(X - VA_total - Z_m_col, 0)
-
-    # Column targets for F: keep current column sums
-    c_Fd = F_d.sum(axis=0)
-
-    c_ext = np.concatenate([c_Zd, c_Fd])
-
-    # Scale column targets to match row targets sum
-    total_r = r_ext.sum()
-    total_c = c_ext.sum()
-    if total_c > 0:
-        c_ext = c_ext * (total_r / total_c)
-
-    # Apply cross-entropy balancing
-    M_ext_bal, iters, converged = _cross_entropy_balance(
-        M_ext, r_ext, c_ext, max_iter=max_iter, tol=tol
-    )
-
-    # Extract balanced blocks
-    Z_d_bal = M_ext_bal[:, :n]
-    F_d_bal = M_ext_bal[:, n:]
-
-    # Compute errors
-    error_product, error_industry, error_pib = _compute_mip_errors(
-        Z_d_bal, Z_m, F_d_bal, F_m, VA, X
-    )
-
-    return MIPBalanceResult(
-        Z_d=Z_d_bal,
-        Z_m=Z_m,
-        F_d=F_d_bal,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        error_product=error_product,
-        error_industry=error_industry,
-        error_pib=error_pib,
-        iterations=iters,
-        converged=converged,
-        method="entropy",
-    )
+    blocks = MIPBlocks(Z_d, Z_m, F_d, F_m, VA, X)
+    return _balance_mip_at_once(blocks, CrossEntropy(), "entropy", max_iter, tol)
 
 
 # =============================================================================
