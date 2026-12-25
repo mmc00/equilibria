@@ -65,6 +65,67 @@ It checks that the accounts the model reads are there, that each account receive
 pays (within 0.01 %), and that sales, purchases, wages and trade are not negative. It cannot
 see a wrong number that keeps the SAM in balance.
 
+(sam-pep)=
+## The SAM behind it
+
+This is `SAM-V2_0`, the example of PEP, added up to a few accounts. The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/pep.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:pep -->
+
+| receives ↓ pays → | ACT | COM | FAC | HHD | ENT | GOV | TAX | INV | STK | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `J` |  | 135.7 |  |  |  |  |  |  |  |  | 135.7 |
+| **COM** commodities: `I`, `X` | 48.7 | 0.3 |  | 76.1 |  | 15.4 |  | 16.8 | -0.7 | 21.7 | 178.3 |
+| **FAC** factors: `L`, `K` | 86.9 |  |  |  |  |  |  |  |  |  | 86.9 |
+| **HHD** households: `AG.HRP`, `AG.HUP`, `AG.HRR`, `AG.HUR` |  |  | 75.4 |  | 3.5 | 0.3 |  |  |  |  | 79.2 |
+| **ENT** enterprises: `AG.FIRM` |  |  | 9.7 | 0.0 |  | 0.0 |  |  |  |  | 9.8 |
+| **GOV** government: `AG.GVT` |  |  |  | 0.5 | 0.2 |  | 17.4 |  |  |  | 18.0 |
+| **TAX** taxes: `AG.TI`, `AG.TM`, `AG.TD`, `AG.`factor | 0.1 | 13.0 |  | 1.9 | 2.4 |  |  |  |  |  | 17.4 |
+| **INV** saving and investment: `OTH.INV` |  |  |  | 0.7 | 3.0 | 2.3 |  |  |  | 10.1 | 16.1 |
+| **STK** stocks: `OTH.VSTK` |  |  |  |  |  |  |  | -0.7 |  |  | -0.7 |
+| **ROW** rest of the world: `AG.ROW` |  | 29.3 | 1.8 | 0.0 | 0.7 | 0.1 |  |  |  |  | 31.8 |
+| **Total** | 135.7 | 178.3 | 86.9 | 79.2 | 9.8 | 18.0 | 17.4 | 16.1 | -0.7 | 31.8 |  |
+
+<!-- /sam -->
+
+What to look at:
+
+- **Institutions are the detail of this SAM.** It has four households, a firm, a government
+  and the rest of the world, and they pay each other: dividends, transfers and income
+  taxes. The rows HHD, ENT and GOV show it.
+- **Exports are accounts of their own.** A sector `J` sells to `I` for the domestic market
+  and to `X` for exports, at two prices. In the table both are COM.
+- **Taxes are agents `AG`.** `AG.TI` is the tax on goods, `AG.TM` the tariffs and `AG.TD` the
+  income tax. A payroll tax has the name of its factor: `AG.USK` is the one on `L.USK`.
+- **Two taxes skip those accounts in the file:** the ones on production (`J`) and on exports
+  (`X`) go straight to `AG.GVT`. The table puts them in TAX. The one on production is
+  negative in this SAM, a subsidy, and almost cancels the payroll taxes in the cell TAX, ACT.
+- **Stocks can fall.** `OTH.VSTK` is negative here, and it is a valid cell.
+
+| Cells in the file (row ← column) | What the model reads |
+|---|---|
+| `L ← J`, `K ← J` | wages and payments to capital, by sector |
+| `I ← J` | intermediate inputs |
+| `J ← I`, `J ← X` | domestic sales and exports, at basic prices |
+| `I ← I`, `I ← X` | trade margins |
+| `AG ← L`, `AG ← K` | who owns the factors |
+| `AG ← AG` | transfers and income taxes |
+| `I ← AG` | consumption |
+| `AG.ROW ← I`, `X ← AG.ROW` | imports and exports |
+| `OTH.INV ← AG`, `I ← OTH.INV`, `I ← OTH.VSTK` | saving, investment and stocks |
+
+The calibrator checks this SAM before it uses it (the list is at the end of Step 1). `equilibria
+doctor` does not have PEP yet.
+
 ## Step 2 — Solve the baseline
 
 `build_pep_model` builds the Pyomo model from the calibrated state;

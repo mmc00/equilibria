@@ -78,6 +78,70 @@ print("Factors:    ", sets.f)
 `load` reads `basedata.har`, `sets.har`, `default.prm` and, when the
 dataset has one, `baserate.har`, and returns a calibrated `GTAPParameters`.
 
+(sam-gtap7)=
+## The SAM behind it
+
+GTAP does not come as a SAM. `basedata.har` holds flows, most of them at two prices. But the
+flows of one region do make a SAM. This is the one of the United States in `nus333`. The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/gtap7.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:gtap7 -->
+
+| receives ↓ pays → | ACT | COM | FAC | REG | HHD | GOV | TAX | INV | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `ACTS` |  | 175.0 |  |  |  |  |  |  |  | 175.0 |
+| **COM** commodities: `COMM` | 81.7 |  |  |  | 70.8 | 16.1 |  | 19.1 | 9.9 | 197.5 |
+| **FAC** factors: `ENDW` | 83.8 |  |  |  |  |  |  |  |  | 83.8 |
+| **REG** regional household: `REG` |  |  | 60.4 |  |  |  | 30.7 |  |  | 91.0 |
+| **HHD** households: `VDPP`, `VMPP` |  |  |  | 70.8 |  |  |  |  |  | 70.8 |
+| **GOV** government: `VDGP`, `VMGP` |  |  |  | 16.1 |  |  |  |  |  | 16.1 |
+| **TAX** taxes: two prices of a flow | 9.5 | 6.6 | 14.5 |  |  |  |  |  |  | 30.7 |
+| **INV** saving and investment: `VDIP`, `VMIP`, `SAVE`, `VDEP` |  |  | 9.0 | 4.2 |  |  |  |  | 5.9 | 19.1 |
+| **ROW** rest of the world: the other regions |  | 15.8 |  |  |  |  |  |  |  | 15.8 |
+| **Total** | 175.0 | 197.5 | 83.8 | 91.0 | 70.8 | 16.1 | 30.7 | 19.1 | 15.8 |  |
+
+<!-- /sam -->
+
+What to look at:
+
+- **All the income goes to the regional household (REG).** It receives what factors earn and
+  every tax, and divides it among private spending, public spending and saving. So there are
+  no transfers and no enterprises.
+- **A tax is the difference between two prices.** A header that ends in `P` is at purchasers'
+  prices, and one in `B` at basic prices.
+- **The rest of the world is the other regions.** Imports are valued cif and exports fob, plus
+  the transport services the region sells to the world (`VST`).
+- **Foreign saving is not in the file.** It is imports less exports, and it makes saving equal
+  to investment.
+
+Where each cell comes from:
+
+| Cell (row, column) | Headers of `basedata.har` |
+|---|---|
+| ACT, COM | `MAKS` |
+| COM, ACT | `VDFP + VMFP` |
+| FAC, ACT | `EVFB` |
+| TAX, ACT | `EVFP - EVFB` |
+| TAX, COM | output `MAKB - MAKS`; uses `(VDFP + VMFP + VDPP + VMPP + VDGP + VMGP + VDIP + VMIP)` less the same in `B`; exports `VFOB - VXSB`; imports `VMSB - VCIF` |
+| TAX, FAC | `EVFB - EVOS` |
+| REG, FAC | `EVOS - VDEP` |
+| COM, HHD and HHD, REG | `VDPP + VMPP` |
+| COM, GOV and GOV, REG | `VDGP + VMGP` |
+| COM, INV | `VDIP + VMIP` |
+| INV, REG and INV, FAC | `SAVE`; `VDEP` |
+| ROW, COM and COM, ROW | `VCIF`; `VFOB + VST` |
+
+That each account balances is what `load` checks, cell by cell (the list is in
+Prerequisites). `equilibria doctor gtap DATA` checks the model on those data (Step 2).
+
 ## Step 2: Build the model and run a tariff shock
 
 An `Exercise` puts three pieces together: the template (`GTAP`: the data, the

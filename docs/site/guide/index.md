@@ -18,7 +18,8 @@ template and its parity status; then per-template guides:
 [PEP quickstart](pep_quickstart.md),
 [welfare decomposition](welfare_decomposition.md).
 
-**Data & solvers** — [MIP → SAM](mip_to_sam.md) balancing,
+**Data & solvers** — [the SAM of each model](sam_accounts.md),
+[MIP → SAM](mip_to_sam.md) balancing,
 [HAR I/O](har_io.md), and the [PATH C API](path_capi.md) solver wrapper.
 
 **Validation & parity** — [benchmarks](benchmarks.md) and the coverage

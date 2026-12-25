@@ -229,6 +229,12 @@ model is calibrated from.
 _Avoid_: IO table, MIP (an input-output table is a different object that a SAM
 can be built from)
 
+**Mother SAM**:
+The table of every account and every flow that some model of equilibria has. The SAM of a
+model is the mother SAM with some rows and columns left out
+(`docs/site/guide/sam_accounts.md`). It is a map, not a file any model reads.
+_Avoid_: master SAM, macro SAM (one country's SAM with few accounts)
+
 **HAR**:
 GEMPACK's header array file format, which holds GTAP data and parameters.
 GEMPACK solutions (`.sl4`) are a separate format with the same structure.

@@ -42,6 +42,56 @@ print("Commodities:", len(data.sets["i"]))
 `load` also takes a `GHA_BaU.gdx` file of a MANAGE baseline run, or a folder
 that holds one.
 
+(sam-manage)=
+## The SAM behind it
+
+This is `SAM0`, the SAM of Ghana that GAMS calibrates from, with its 142 accounts added up.
+The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/manage.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:manage -->
+
+| receives ↓ pays → | ACT | COM | FAC | HHD | ENT | GOV | TAX | INV | DEBT | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `a-*` |  | 167.3 |  |  |  |  |  |  |  |  | 167.3 |
+| **COM** commodities: `c-*` | 76.4 |  |  | 68.4 |  | 19.2 |  | 29.5 |  | 27.0 | 220.5 |
+| **FAC** factors: `f-*` | 89.1 |  |  |  |  |  |  |  |  |  | 89.1 |
+| **HHD** households: `h-*` |  |  | 77.4 |  | 2.1 | 1.5 |  |  | 0.7 | 0.1 | 81.7 |
+| **ENT** enterprises: `e-*` |  |  | 11.7 |  |  |  |  |  |  |  | 11.7 |
+| **GOV** government: `g-*` |  |  |  |  |  |  | 20.4 |  | 1.1 | 4.8 | 26.2 |
+| **TAX** taxes: `t-*` | 1.8 | 9.1 |  | 9.5 |  |  |  |  |  |  | 20.4 |
+| **INV** saving and investment: `i-*` |  |  |  | 2.8 | 9.6 |  |  |  |  | 17.1 | 29.5 |
+| **DEBT** interest on debt: `debt_0` |  |  |  | 1.0 |  | 5.6 |  |  |  | 0.1 | 6.7 |
+| **ROW** rest of the world: `w-*` |  | 44.2 | 0.1 |  |  |  |  |  | 4.9 |  | 49.2 |
+| **Total** | 167.3 | 220.5 | 89.1 | 81.7 | 11.7 | 26.2 | 20.4 | 29.5 | 6.7 | 49.2 |  |
+
+<!-- /sam -->
+
+What to look at:
+
+- **Interest on the debt has its own account**, `debt_0`. Households, the government and the
+  rest of the world pay interest into it, and it pays out to whoever lent. No other model
+  here has it.
+- **Enterprises save.** They receive part of the income of capital, and they save most of it.
+- **Every factor has its tax.** The accounts `t-*` are one per factor, plus production, sales,
+  imports, exports and income.
+- **Foreign saving is large.** Ghana imports more than it exports, and the cell INV, ROW pays
+  for it.
+
+**What is checked.** `load` checks that the file is there and that its indices belong to their
+sets. It does not check yet that the SAM balances or that its signs are right.
+`equilibria doctor manage` looks at the model and not at the SAM: it solves a tariff shock, and
+checks that every equation holds and that Walras' law holds. It does not measure the calibration or homogeneity, because
+the next year adds capital, debt and population to the last one.
+
 ## Step 2: The baseline year
 
 ```python
