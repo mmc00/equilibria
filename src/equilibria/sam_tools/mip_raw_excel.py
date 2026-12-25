@@ -8,7 +8,17 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.har.checks import stop
 from equilibria.sam_tools.aggregation import build_multiindex_labels
+from equilibria.sam_tools.balancing_methods import BalancedTable
+from equilibria.sam_tools.mip_loader import (
+    MIPData,
+    other_order,
+    repeated_names,
+    warn_unbalanced,
+    wrong_cells,
+)
+from equilibria.sam_tools.mip_to_sam_transforms import fd_kind
 from equilibria.sam_tools.models import Sam, SamTable
 
 
@@ -133,10 +143,7 @@ def _extract_final_demand_labels(
     fd_labels: list[str] = []
     start_col = data_start_col + n_sectors
 
-    for col_idx in range(start_col, min(start_col + 10, len(df.columns))):
-        if col_idx >= len(df.columns):
-            break
-
+    for col_idx in range(start_col, len(df.columns)):
         header_value = df.iat[header_row, col_idx]
         if pd.isna(header_value):
             continue
@@ -267,6 +274,78 @@ def _build_mip_sam_matrix(
     return pd.DataFrame(matrix, index=all_labels, columns=all_labels, dtype=float)
 
 
+def _wrong_sheet(
+    raw_df: pd.DataFrame,
+    sectors: list[str],
+    fd_labels: list[str],
+    va_row: int,
+    import_row: int,
+    first_row: int,
+    first_col: int,
+) -> list[str]:
+    """Why the cells of the sheet, read by position, are not the ones of the accounts."""
+    n, k = len(sectors), len(fd_labels)
+    names = [
+        _norm_text(v)
+        for v in raw_df.iloc[first_row : first_row + n, 0:first_col].iloc[:, -1]
+    ]
+    if names != sectors:
+        return [
+            "it has a total, the value added or the imports between its products: the "
+            "rows after it would be read as another product"
+        ]
+    if first_row == 0:
+        return ["it has no row with the names of the industries"]
+    header = raw_df.iloc[first_row - 1, first_col : first_col + n + k]
+    columns = ["" if pd.isna(v) else _norm_text(v) for v in header]
+    problems = [
+        *repeated_names(sectors, "the products"),
+        *other_order(sectors, columns[:n], "the products", "the industries"),
+    ]
+    if columns[n:] != fd_labels:
+        problems.append(
+            "it has a total or a column with no name between its final demands"
+        )
+    if not fd_labels:
+        problems.append("it has no column of final demand")
+    problems += [
+        f"the product {name!r} would be read as final demand of {kind}: rename it"
+        for name in sectors
+        if (kind := fd_kind(name))
+    ]
+    kinds = [fd_kind(label) for label in fd_labels]
+    problems += [
+        f"the final demand {label!r} is not of households, government, investment or "
+        "exports: name it with HH, GOV, INV or EXP"
+        for label, kind in zip(fd_labels, kinds, strict=True)
+        if kind is None
+    ]
+    problems += [
+        f"the final demands {', '.join(same)} are all {kind}: add them into one column"
+        for kind in dict.fromkeys(filter(None, kinds))
+        if len(same := [x for x, y in zip(fd_labels, kinds, strict=True) if y == kind])
+        > 1
+    ]
+    rows = [*range(first_row, first_row + n), va_row]
+    labels = [*sectors, "value added"]
+    if import_row >= 0:
+        rows.append(import_row)
+        labels.append("imports")
+    cells = raw_df.iloc[rows, first_col : first_col + n + k]
+    cells = cells.set_axis(labels).set_axis([*sectors, *fd_labels], axis=1)
+    bad = wrong_cells(cells)
+    problems += bad
+    if not bad:
+        lost = cells.iloc[n:, n:].apply(pd.to_numeric, errors="coerce").fillna(0)
+        problems += [
+            f"the row of {label} has numbers in the columns of final demand, which the "
+            "SAM would lose"
+            for label, row in lost.iterrows()
+            if (row != 0).any()
+        ]
+    return problems
+
+
 class MIPRawSAM(Sam):
     """SAM helper for loading and transforming raw MIP (Input-Output) tables."""
 
@@ -294,6 +373,11 @@ class MIPRawSAM(Sam):
 
         Returns:
             MIPRawSAM with normalized accounts
+
+        Raises:
+            ValueError: If a cell has text, the rows and the columns are not the same
+                accounts in the same order, or a final demand is not recognized. A MIP
+                that does not balance loads with a warning that names the accounts.
         """
         path = Path(path)
 
@@ -307,6 +391,18 @@ class MIPRawSAM(Sam):
         )
 
         data_start_row, data_start_col = _find_data_start(raw_df)
+        stop(
+            path,
+            _wrong_sheet(
+                raw_df,
+                sector_labels,
+                fd_labels,
+                va_row_idx,
+                import_row_idx,
+                data_start_row,
+                data_start_col,
+            ),
+        )
 
         matrix_df = _build_mip_sam_matrix(
             raw_df,
@@ -322,13 +418,50 @@ class MIPRawSAM(Sam):
         labels = list(matrix_df.index)
         multi_index, _ = build_multiindex_labels(labels, category="RAW")
 
-        return cls(
+        sam = cls(
             dataframe=pd.DataFrame(
                 matrix_df.to_numpy(dtype=float),
                 index=multi_index,
                 columns=multi_index,
             )
         )
+        warn_unbalanced(path, sam.to_mip(), stacklevel=2)
+        return sam
+
+    def _blocks(self) -> tuple[list[int], list[int], list[int], list[int]]:
+        """Where the sectors, the value added, the imports and the final demand are."""
+        labels = [str(label) for _, label in self.row_keys]
+        va = labels.index("VA-aggregate")
+        imports = [va + 1] if labels[va + 1 : va + 2] == ["IMP-total"] else []
+        rest = va + 1 + len(imports)
+        return list(range(va)), [va], imports, list(range(rest, len(labels)))
+
+    def to_mip(self) -> MIPData:
+        """The blocks of the MIP. The production of an industry is what it pays: inputs,
+        value added and imports. Only before the steps that turn it into a SAM."""
+        sectors, va, imports, final = self._blocks()
+        df = self.to_dataframe()
+        df = df.set_axis([label for _, label in df.index])
+        df = df.set_axis([label for _, label in df.columns], axis=1)
+        Z_d, F_d = df.iloc[sectors, sectors], df.iloc[sectors, final]
+        Z_m, VA = df.iloc[imports, sectors], df.iloc[va, sectors]
+        F_m = pd.DataFrame(0.0, index=Z_m.index, columns=F_d.columns)
+        X = (Z_d.sum() + Z_m.sum() + VA.sum()).rename("X")
+        return MIPData(Z_d=Z_d, Z_m=Z_m, F_d=F_d, F_m=F_m, VA=VA, X=X)
+
+    def balance_mip(
+        self, option: str, *, max_iterations: int = 2000, tolerance: float = 1e-9
+    ) -> BalancedTable[MIPData]:
+        """Balance the MIP in place with an option of ``run_mip_to_sam``."""
+        done = self.to_mip().balance_as(
+            option, max_iterations=max_iterations, tolerance=tolerance
+        )
+        sectors, _, _, final = self._blocks()
+        df = self.to_dataframe()
+        df.iloc[sectors, sectors] = done.table.Z_d.to_numpy()
+        df.iloc[sectors, final] = done.table.F_d.to_numpy()
+        self.replace_dataframe(df)
+        return done
 
     def to_table(
         self,

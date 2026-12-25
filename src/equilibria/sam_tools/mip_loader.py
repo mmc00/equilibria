@@ -18,19 +18,106 @@ Example:
 
 from __future__ import annotations
 
+import re
+import warnings
+from collections import Counter
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.har.checks import stop
 from equilibria.babel.sam_checks import BALANCE_TOL, SHOWN
 from equilibria.sam_tools.balancing import (
     ROUNDING,
+    MIPBalanceResult,
     MIPBlocks,
+    balance_mip_at_once,
     balance_mip_in_sequence,
 )
-from equilibria.sam_tools.balancing_methods import BalancedTable, Balancer
+from equilibria.sam_tools.balancing_methods import (
+    GRAS,
+    RAS,
+    BalancedTable,
+    Balancer,
+    FilledRAS,
+)
+
+Names = Sequence[Any] | pd.Index
+_BalanceBlocks = Callable[[MIPBlocks, Balancer, str, int, float], MIPBalanceResult]
+
+
+_OPTIONS: dict[str, tuple[_BalanceBlocks, Balancer]] = {
+    "ras": (balance_mip_in_sequence, RAS()),
+    "gras": (balance_mip_in_sequence, GRAS()),
+    "sut_ras": (balance_mip_at_once, GRAS()),
+    "entropy": (balance_mip_at_once, FilledRAS()),
+}
+
+
+def _some(lines: list[str]) -> list[str]:
+    more = len(lines) - SHOWN
+    return lines[:SHOWN] + ([f"and {more} more"] if more > 0 else [])
+
+
+def _name(label: Any) -> str:
+    return " ".join(str(label).split()).lower()
+
+
+def wrong_cells(table: pd.DataFrame) -> list[str]:
+    """The cells with something that is not a number. An empty cell is a zero."""
+    return _some(
+        [
+            f"the cell {row} <- {col} is not a number: {value!r}"
+            for row, cells in zip(table.index, table.to_numpy(object), strict=True)
+            for col, value in zip(table.columns, cells, strict=True)
+            if not (isinstance(value, str) and not value.strip())
+            and not pd.isna(value)
+            and not (
+                isinstance(value, (int, float, np.number)) and np.isfinite(float(value))
+            )
+        ]
+    )
+
+
+def other_order(
+    first: Names, second: Names, first_name: str, second_name: str
+) -> list[str]:
+    """Why two lists of names are not the same accounts in the same order. Two lists with
+    no name in common are codes and names, and cannot be compared."""
+    if len(first) != len(second):
+        return [
+            f"{first_name} are {len(first)} and {second_name} are {len(second)}: they "
+            "must be the same accounts"
+        ]
+    a, b = [_name(x) for x in first], [_name(x) for x in second]
+    if a == b or not set(a) & set(b):
+        return []
+    k = next(i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y)
+    return [
+        f"number {k + 1} of {first_name} is {first[k]} and of {second_name} is "
+        f"{second[k]}: they must be the same accounts in the same order"
+    ]
+
+
+def repeated_names(names: Names, what: str) -> list[str]:
+    """The names that are more than once in ``names``."""
+    twice = [str(n) for n, k in Counter(names).items() if k > 1]
+    return [f"{what} repeat {', '.join(_some(twice))}"] if twice else []
+
+
+def warn_unbalanced(filepath: Path, mip: MIPData, stacklevel: int) -> None:
+    """Warn with the products and industries that do not balance."""
+    problems = mip.unbalanced()
+    if problems:
+        warnings.warn(
+            f"{filepath}: the MIP does not balance; balance it before a model reads it"
+            "\n  - " + "\n  - ".join(problems),
+            stacklevel=stacklevel + 1,
+        )
 
 
 @dataclass
@@ -131,6 +218,22 @@ class MIPData:
             {"product": product, "industry": industry}, index=self.product_names
         )
 
+    def unbalanced(self) -> list[str]:
+        """One line per product or industry that is short of its production by more than
+        0.01 %."""
+        x = self.X.to_numpy(dtype=float)
+        gaps = self.balance_gaps()
+        off = gaps.abs().gt(BALANCE_TOL * np.abs(x), axis=0)
+        return _some(
+            [
+                f"{side} {name}: {gaps[side].iloc[i]:,.6g} short of its production "
+                f"{x[i]:,.6g}"
+                for side in gaps
+                for i, name in enumerate(gaps.index)
+                if off[side].iloc[i]
+            ]
+        )
+
     def balance_with(
         self, method: Balancer, *, max_iterations: int = 2000, tolerance: float = 1e-9
     ) -> BalancedTable[MIPData]:
@@ -138,14 +241,61 @@ class MIPData:
         domestic inputs ``Z_d`` are scaled so that every industry pays its production,
         and the domestic final demand ``F_d`` is what is left of each product. Called by
         ``method.balance(mip)``."""
+        return self._balanced(
+            balance_mip_in_sequence, method, method.name, max_iterations, tolerance
+        )
+
+    def balance_as(
+        self, option: str, *, max_iterations: int = 2000, tolerance: float = 1e-9
+    ) -> BalancedTable[MIPData]:
+        """A balanced copy with an option of ``run_mip_to_sam``. ``ras`` and ``gras``
+        scale the inputs and leave the rest to the final demand; ``sut_ras`` (GRAS) and
+        ``entropy`` (RAS with the empty cells filled) scale both at the same time."""
+        if option not in _OPTIONS:
+            raise ValueError(
+                f"unknown balancing method {option!r}: use one of {', '.join(_OPTIONS)}"
+            )
+        run, method = _OPTIONS[option]
+        largest = float(np.abs(self.X.to_numpy(dtype=float)).max())
+        gap = float(self.balance_gaps().abs().to_numpy().max())
+        if gap <= ROUNDING * largest:
+            return BalancedTable(self, option, 0, gap, gap)
+        if option == "entropy" and any(
+            (block.to_numpy(dtype=float) < 0).any() for block in (self.Z_d, self.F_d)
+        ):
+            raise ValueError(
+                "entropy does not keep a negative cell: use gras or sut_ras"
+            )
+        table = self
+        if run is balance_mip_at_once:
+            # The final demand must add up to what the industries leave, or the scale
+            # would also move what each industry pays.
+            left = float((self.VA.to_numpy(dtype=float)).sum() + self.Z_m.values.sum())
+            total = self.total_final_demand_domestic()
+            if total * left <= 0:
+                raise ValueError(
+                    f"the final demand adds up to {total:,.6g} and must be {left:,.6g}: "
+                    f"{option} cannot scale it"
+                )
+            table = replace(self, F_d=self.F_d * (left / total))
+        done = table._balanced(run, method, option, max_iterations, tolerance)
+        return replace(done, gap_before=gap)
+
+    def _balanced(
+        self,
+        run: _BalanceBlocks,
+        method: Balancer,
+        name: str,
+        max_iterations: int,
+        tolerance: float,
+    ) -> BalancedTable[MIPData]:
         before = self.balance_gaps()
         blocks = [self.Z_d, self.Z_m, self.F_d, self.F_m, self.VA, self.X]
-        x = self.X.to_numpy(dtype=float)
-        largest = float(np.abs(x).max())
-        result = balance_mip_in_sequence(
+        largest = float(np.abs(self.X.to_numpy(dtype=float)).max())
+        result = run(
             MIPBlocks(*(block.to_numpy(dtype=float) for block in blocks)),
             method,
-            method.name,
+            name,
             max_iterations,
             max(tolerance, ROUNDING * largest),
         )
@@ -154,28 +304,26 @@ class MIPData:
             Z_d=pd.DataFrame(result.Z_d, self.Z_d.index, self.Z_d.columns),
             F_d=pd.DataFrame(result.F_d, self.F_d.index, self.F_d.columns),
         )
-        after = table.balance_gaps()
-        off = after.abs().gt(BALANCE_TOL * np.abs(x), axis=0)
-        problems = [
-            f"{side} {name}: {after[side].iloc[i]:,.6g} short of its production "
-            f"{x[i]:,.6g}"
-            for side in after
-            for i, name in enumerate(after.index)
-            if off[side].iloc[i]
-        ]
+        problems = table.unbalanced()
         if problems:
-            more = len(problems) - SHOWN
-            shown = problems[:SHOWN] + ([f"and {more} more"] if more > 0 else [])
             raise ValueError(
-                f"the MIP does not balance after {method.name}\n  - "
-                + "\n  - ".join(shown)
+                f"the MIP does not balance after {name}\n  - " + "\n  - ".join(problems)
+            )
+        turned = (self.F_d.to_numpy(dtype=float) * result.F_d < 0).any(axis=1)
+        if turned.any():
+            names = [str(n) for n in self.F_d.index[turned]]
+            raise ValueError(
+                f"after {name} the final demand changes its sign, because the inputs "
+                "take more than the production: "
+                + ", ".join(_some(names))
+                + ". sut_ras scales both and keeps the signs"
             )
         return BalancedTable(
             table,
-            method.name,
+            name,
             result.iterations,
             float(before.abs().to_numpy().max()),
-            float(after.abs().to_numpy().max()),
+            float(table.balance_gaps().abs().to_numpy().max()),
         )
 
     def total_output(self) -> float:
@@ -288,7 +436,9 @@ def load_mip_excel(filepath: Path | str, config: MIPConfig | None = None) -> MIP
 
     Raises:
         FileNotFoundError: If file does not exist
-        ValueError: If required sheets are missing
+        ValueError: If a sheet is missing, a cell is not a number, or the products and
+            the industries are not the same accounts in the same order. A MIP that does
+            not balance loads with a warning that names the products and industries.
 
     Example:
         >>> # Load with auto-detection
@@ -309,10 +459,66 @@ def load_mip_excel(filepath: Path | str, config: MIPConfig | None = None) -> MIP
     if config is None:
         config = _auto_detect_config(filepath)
 
-    if config.combined_sheet:
-        return _load_combined_mip(filepath, config)
-    else:
-        return _load_separated_mip(filepath, config)
+    load = _load_combined_mip if config.combined_sheet else _load_separated_mip
+    mip = load(filepath, config)
+    warn_unbalanced(filepath, mip, stacklevel=2)
+    return mip
+
+
+def _without_totals(table: pd.DataFrame) -> pd.DataFrame:
+    totals = {"x", "total"}
+    rows = [_name(label) not in totals for label in table.index]
+    cols = [_name(label) not in totals for label in table.columns]
+    return table.loc[rows, cols]
+
+
+def _mip_from_blocks(
+    filepath: Path,
+    Z_d: pd.DataFrame,
+    Z_m: pd.DataFrame,
+    F_d: pd.DataFrame,
+    F_m: pd.DataFrame,
+    VA: pd.DataFrame,
+) -> MIPData:
+    """The MIP, or a ``ValueError`` with what is wrong in the blocks."""
+    problems = [
+        *repeated_names(Z_d.index, "the products"),
+        *repeated_names(Z_d.columns, "the industries"),
+        *other_order(Z_d.index, Z_d.columns, "the products", "the industries"),
+        *other_order(Z_d.index, F_d.index, "the products", "the final demand"),
+        *other_order(Z_d.columns, VA.columns, "the industries", "the value added"),
+        *other_order(Z_d.columns, Z_m.columns, "the industries", "the imported inputs"),
+        *other_order(Z_d.index, Z_m.index, "the products", "the imports"),
+        *other_order(Z_d.index, F_m.index, "the products", "the imported final demand"),
+        *other_order(
+            F_d.columns, F_m.columns, "the final demands", "the imported ones"
+        ),
+    ]
+    if F_d.shape[1] == 0:
+        problems.append("it has no column of final demand")
+    if len(VA) == 0:
+        problems.append("it has no row of value added")
+    for block in (Z_d, Z_m, F_d, F_m, VA):
+        problems += wrong_cells(block)
+    stop(filepath, problems)
+
+    Z_d, Z_m, F_d, F_m, VA = (
+        block.replace(r"^\s*$", np.nan, regex=True).astype(float).fillna(0.0)
+        for block in (Z_d, Z_m, F_d, F_m, VA)
+    )
+    # What each industry pays: X = Z_d' 1 + Z_m' 1 + VA' 1
+    costs = [block.to_numpy().sum(axis=0) for block in (Z_d, Z_m, VA)]
+    X = pd.Series(sum(costs), index=Z_d.columns, name="X")
+    M = pd.Series(
+        Z_m.to_numpy().sum(axis=1) + F_m.to_numpy().sum(axis=1),
+        index=Z_d.index,
+        name="M",
+    )
+    stop(
+        filepath,
+        _some([f"the production of {k} is {v:,.6g}" for k, v in X.items() if v < 0]),
+    )
+    return MIPData(Z_d=Z_d, Z_m=Z_m, F_d=F_d, F_m=F_m, VA=VA, X=X, M=M)
 
 
 def _auto_detect_config(filepath: Path) -> MIPConfig:
@@ -345,16 +551,12 @@ def _load_separated_mip(filepath: Path, config: MIPConfig) -> MIPData:
         index_col=config.index_col,
     )
 
-    # Remove any totals row/column
-    if "X" in Z_d.index:
-        Z_d = Z_d.drop("X")
-    if "X" in Z_d.columns:
-        Z_d = Z_d.drop(columns="X")
+    Z_d = _without_totals(Z_d)
 
     n_products = config.n_products or len(Z_d)
     n_sectors = config.n_sectors or len(Z_d.columns)
 
-    Z_d = Z_d.iloc[:n_products, :n_sectors].fillna(0)
+    Z_d = Z_d.iloc[:n_products, :n_sectors]
 
     # Load value added
     VA = pd.read_excel(
@@ -363,8 +565,9 @@ def _load_separated_mip(filepath: Path, config: MIPConfig) -> MIPData:
         header=config.header_row,
         index_col=config.index_col,
     )
+    VA = _without_totals(VA)
     n_va = config.n_va_rows or len(VA)
-    VA = VA.iloc[:n_va, :n_sectors].fillna(0)
+    VA = VA.iloc[:n_va, :n_sectors]
 
     # Load final demand (domestic)
     F_d = pd.read_excel(
@@ -373,8 +576,9 @@ def _load_separated_mip(filepath: Path, config: MIPConfig) -> MIPData:
         header=config.header_row,
         index_col=config.index_col,
     )
+    F_d = _without_totals(F_d)
     n_fd = config.n_fd_cols or len(F_d.columns)
-    F_d = F_d.iloc[:n_products, :n_fd].fillna(0)
+    F_d = F_d.iloc[:n_products, :n_fd]
 
     # Load imports if available
     if config.imp_sheet and config.imp_sheet in xl.sheet_names:
@@ -384,10 +588,11 @@ def _load_separated_mip(filepath: Path, config: MIPConfig) -> MIPData:
             header=config.header_row,
             index_col=config.index_col,
         )
+        IMP = _without_totals(IMP)
         # Imports sheet typically has Z_m and F_m combined
-        Z_m = IMP.iloc[:n_products, :n_sectors].fillna(0)
+        Z_m = IMP.iloc[:n_products, :n_sectors]
         if IMP.shape[1] > n_sectors:
-            F_m = IMP.iloc[:n_products, n_sectors : n_sectors + n_fd].fillna(0)
+            F_m = IMP.iloc[:n_products, n_sectors : n_sectors + n_fd]
         else:
             F_m = pd.DataFrame(
                 np.zeros((n_products, n_fd)),
@@ -414,25 +619,22 @@ def _load_separated_mip(filepath: Path, config: MIPConfig) -> MIPData:
             header=config.header_row,
             index_col=config.index_col,
         )
-        F_m = F_m.iloc[:n_products, :n_fd].fillna(0)
+        F_m = _without_totals(F_m).iloc[:n_products, :n_fd]
 
-    # Calculate production totals
-    X = Z_d.sum(axis=0) + VA.sum(axis=0)
-    X.name = "X"
+    return _mip_from_blocks(filepath, Z_d, Z_m, F_d, F_m, VA)
 
-    # Calculate import totals
-    M = Z_m.sum(axis=1) + F_m.sum(axis=1)
-    M.name = "M"
 
-    return MIPData(
-        Z_d=Z_d,
-        Z_m=Z_m,
-        F_d=F_d,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        M=M,
-    )
+_VA_WORDS = (
+    "remun",
+    "excedente",
+    "surplus",
+    "compensation",
+    "impuesto",
+    "tax",
+    "valor agregado",
+    "value added",
+)
+_IMPORT = re.compile(r"^imp(ort\w*)?[-_ .:]+")
 
 
 def _load_combined_mip(filepath: Path, config: MIPConfig) -> MIPData:
@@ -444,58 +646,47 @@ def _load_combined_mip(filepath: Path, config: MIPConfig) -> MIPData:
         index_col=config.index_col,
     )
 
-    # Remove totals if present
-    if "X" in df.index:
-        df = df.drop("X")
-    if "X" in df.columns:
-        df = df.drop(columns="X")
+    df = _without_totals(df)
 
-    df = df.fillna(0)
-
-    # Auto-detect dimensions
-    n_rows, n_cols = df.shape
-
-    # Assume symmetric MIP with structure:
     # [Z (n x n) | F (n x k)]
     # [IMP_Z (n x n) | IMP_F (n x k)]  -- optional
     # [VA (v x n) | 0 (v x k)]
-
-    # Detect by looking for VA row labels
-    va_keywords = ["remun", "excedente", "surplus", "compensation", "impuesto", "tax"]
-
-    va_start = None
-    for i, idx in enumerate(df.index):
-        idx_lower = str(idx).lower()
-        if any(kw in idx_lower for kw in va_keywords):
-            va_start = i
-            break
-
-    if va_start is None:
-        # Assume VA is at the bottom, with 3 rows
-        va_start = n_rows - 3
-
-    # Detect import rows (between products and VA)
-    n_products = config.n_products
-    if n_products is None:
-        # Assume products are labeled with numbers or "ind-" prefix
-        n_products = 0
-        for i, idx in enumerate(df.index):
-            idx_str = str(idx).lower()
-            if "ind-" in idx_str or idx_str.isdigit() or idx_str.startswith("prod"):
-                n_products = i + 1
-            else:
-                break
-        if n_products == 0:
-            n_products = va_start // 2  # Assume half are products, half imports
-
+    labels = [_name(label) for label in df.index]
+    va_rows = [i for i, name in enumerate(labels) if any(k in name for k in _VA_WORDS)]
+    if config.n_va_rows is not None:
+        va_start = len(df) - config.n_va_rows
+    elif va_rows:
+        va_start = va_rows[0]
+    else:
+        raise ValueError(
+            f"{filepath}: no row of value added in the sheet "
+            f"{config.combined_sheet_name!r} (a name with one of "
+            f"{', '.join(_VA_WORDS)}): give n_va_rows in the MIPConfig"
+        )
+    imports = [i for i in range(va_start) if _IMPORT.match(labels[i])]
+    n_products = config.n_products or (imports[0] if imports else va_start)
     n_sectors = config.n_sectors or n_products
-
-    # Detect FD columns
     fd_start = n_sectors
-    n_fd = config.n_fd_cols or (n_cols - n_sectors)
-
-    # Check for import rows
+    n_fd = config.n_fd_cols or (df.shape[1] - n_sectors)
     has_imports = va_start > n_products
+
+    problems = repeated_names(labels[:n_products], "the products")
+    if has_imports and va_start - n_products != n_products:
+        problems.append(
+            f"it has {n_products} products and {va_start - n_products} rows between "
+            "them and the value added: they must be the imports of each product"
+        )
+    elif has_imports:
+        # imp-agr, importaciones agr: the name of the product is after the prefix.
+        names = [_IMPORT.sub("", name) for name in labels[n_products:va_start]]
+        problems += other_order(
+            labels[:n_products], names, "the products", "the imports"
+        )
+    lost = df.iloc[va_start:, n_sectors:]
+    problems += wrong_cells(lost)
+    if not problems and (lost.apply(pd.to_numeric).fillna(0) != 0).any(axis=None):
+        problems.append("the value added has numbers in the columns of final demand")
+    stop(filepath, problems)
 
     # Extract blocks
     Z_d = df.iloc[:n_products, :n_sectors].copy()
@@ -523,24 +714,7 @@ def _load_combined_mip(filepath: Path, config: MIPConfig) -> MIPData:
         )
 
     VA = df.iloc[va_start:, :n_sectors].copy()
-
-    # Calculate production totals
-    X = Z_d.sum(axis=0) + VA.sum(axis=0)
-    X.name = "X"
-
-    # Calculate import totals
-    M = Z_m.sum(axis=1) + F_m.sum(axis=1)
-    M.name = "M"
-
-    return MIPData(
-        Z_d=Z_d,
-        Z_m=Z_m,
-        F_d=F_d,
-        F_m=F_m,
-        VA=VA,
-        X=X,
-        M=M,
-    )
+    return _mip_from_blocks(filepath, Z_d, Z_m, F_d, F_m, VA)
 
 
 def validate_mip_balances(mip: MIPData) -> dict[str, float]:

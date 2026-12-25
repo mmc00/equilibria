@@ -273,6 +273,7 @@ tests/sam_tools/test_audit.py
 tests/sam_tools/test_balancing_methods.py
 tests/sam_tools/test_manual_pipeline.py
 tests/sam_tools/test_mip_balancing.py
+tests/sam_tools/test_mip_data_checks.py
 tests/sam_tools/test_mip_to_sam.py
 tests/sam_tools/test_models.py
 tests/sam_tools/test_parsers.py

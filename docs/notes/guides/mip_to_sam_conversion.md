@@ -305,7 +305,7 @@ result = run_mip_to_sam(
 
 **Characteristics**:
 - Closest matrix in entropy, measured on the flows
-- An empty cell can get a flow; a negative one becomes positive
+- An empty cell can get a flow; a negative cell is an error
 
 ### 4.5 None (Pre-balanced)
 
@@ -325,16 +325,7 @@ result = run_mip_to_sam(
 
 ### 5.1 Product Tax Rates
 
-Add explicit product taxes to reach PIB at market prices:
-
-```python
-result = run_mip_to_sam(
-    "mip.xlsx",
-    product_tax_rates={"effective_rate": 0.08},
-    # Creates AG.ti and AG.tm accounts
-    # PIB = VAB + product_taxes
-)
-```
+`product_tax_rates` is not used: the SAM stays at basic prices, and `run_mip_to_sam` warns.
 
 ### 5.2 Factor Shares
 
@@ -388,9 +379,9 @@ Products/goods corresponding to MIP products.
 - **AG.firm**: Firms
 - **AG.row**: Rest of World
 
-### 6.5 Tax Accounts (if product_tax_rates provided)
+### 6.5 Tax Accounts
 
-- **AG.ti**: Indirect taxes (product taxes)
+- **AG.ti**: Taxes on production
 - **AG.tm**: Import tariffs
 
 ### 6.6 Other
