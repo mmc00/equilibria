@@ -13,6 +13,9 @@ commit log.
 - PEP: a SAM with wrong data no longer calibrates. The error names the account that does
   not balance, with both totals and the gap, the missing or unknown accounts, and the flows
   with a wrong sign (MAR-330).
+- MANAGE: a base with wrong data no longer loads. The error names the account of the SAM that
+  does not balance, the flow with a wrong sign, or the 2014 level that is not the one of the
+  SAM (MAR-330).
 - Docs: `docs/site/guide/sam_accounts.md` compares the models in tables: their accounts, how
   households, governments and investment decide, what
   is checked when the data load, and what `equilibria doctor` checks. The guide of each model

@@ -35,6 +35,7 @@ from equilibria.babel.gdx.reader import (
     read_set_elements,
     read_variable_values,
 )
+from equilibria.templates.manage.data_checks import check_manage, check_symbols
 from equilibria.templates.manage.rescale import to_solve_units
 
 YEARS: tuple[str, ...] = ("2014", "2015")
@@ -123,6 +124,13 @@ class _Gdx:
 
     def __init__(self, path: Path) -> None:
         self.data = read_gdx(path)
+        check_symbols(
+            path,
+            *(
+                [s["name"] for s in kind(self.data)]
+                for kind in (get_sets, get_parameters, get_variables)
+            ),
+        )
         self.sets = {
             s["name"]: tuple(read_set_elements(self.data, s["name"]))
             for s in get_sets(self.data)
@@ -159,7 +167,8 @@ def _yearly(key: tuple[str, ...]) -> bool:
 
 
 def load_bau(path: Path) -> ManageData:
-    """The calibration of the GAMS run in ``path`` (a ``GHA_BaU.gdx``)."""
+    """The calibration of the GAMS run in ``path`` (a ``GHA_BaU.gdx``). Wrong data are
+    a ``ValueError`` that names each problem (``data_checks``)."""
     gdx = _open(Path(path))
     params = {
         p["name"]: {
@@ -178,9 +187,11 @@ def load_bau(path: Path) -> ManageData:
                 fixed.setdefault(name, {})[key] = level
             if _yearly(key) and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
-    return ManageData(
+    data = ManageData(
         dict(gdx.sets), params, base, fixed, dict(gdx.scale), path=Path(path)
     )
+    check_manage(data, Path(path))
+    return data
 
 
 def gams_levels(path: Path, year: str) -> dict[str, Cells]:

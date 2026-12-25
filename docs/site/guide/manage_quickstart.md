@@ -86,8 +86,10 @@ What to look at:
 - **Foreign saving is large.** Ghana imports more than it exports, and the cell INV, ROW pays
   for it.
 
-**What is checked.** `load` checks that the file is there and that its indices belong to their
-sets. It does not check yet that the SAM balances or that its signs are right.
+**What is checked.** `load` stops when the data are wrong and says what is wrong: an account
+of the SAM that does not balance, a flow with the wrong sign, or a 2014 value that is not the
+one in the SAM. Output by good and exports are not compared, because GAMS holds some goods in
+tonnes.
 `equilibria doctor manage` looks at the model and not at the SAM: it solves a tariff shock, and
 checks that every equation holds and that Walras' law holds. It does not measure the calibration or homogeneity, because
 the next year adds capital, debt and population to the last one.

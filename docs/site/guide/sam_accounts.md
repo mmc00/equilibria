@@ -301,12 +301,12 @@ Models of one country:
 
 | Check | simple_open | PEP-1-1 | MANAGE-WB | IEEM (raw Excel) |
 |---|---|---|---|---|
-| What the model needs is there | the six named accounts | government, rest of the world, saving, and some labor, capital, sectors and goods | the file | the ten groups |
-| The labels are the ones of the model | rows equal columns | yes, and no account twice | indices are in their sets | the order of the groups |
-| Every value is a number | no text | yes | no | no: text is read as zero |
-| Signs | no | sales, purchases, wages and trade are not negative | no | no |
-| The data balance | each account | each account | no | no |
-| Largest gap allowed | 1e-9 of the largest cell | 0.01 % of the account | | |
+| What the model needs is there | the six named accounts | government, rest of the world, saving, and some labor, capital, sectors and goods | the symbols of a GAMS run of MANAGE | the ten groups |
+| The labels are the ones of the model | rows equal columns | yes, and no account twice | every account is in the set of accounts | the order of the groups |
+| Every value is a number | no text | yes | yes, and so are the 2014 levels | no: text is read as zero |
+| Signs | no | sales, purchases, wages and trade are not negative | sales, purchases, factor payments and trade are not negative | no |
+| The data balance | each account | each account | each account, and the 2014 levels are the flows of the SAM | no |
+| Largest gap allowed | 1e-9 of the largest cell | 0.01 % of the account | 0.01 % of the account; 0.0001 % for the levels | |
 
 Models that read GEMPACK files:
 

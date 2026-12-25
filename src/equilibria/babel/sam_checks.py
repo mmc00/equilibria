@@ -1,7 +1,7 @@
 """What a social accounting matrix must satisfy, for any model that reads one (MAR-330).
 
-A SAM is a mapping ``(row category, row element, column category, column element) ->
-value``: what the column account pays the row account. The functions return one line per
+A SAM is a mapping ``(*row account, *column account) -> value``: what the column account
+pays the row account. An account is one label (MANAGE) or a category and an element (PEP). The functions return one line per
 problem; ``equilibria.babel.har.checks.stop`` raises them together.
 """
 
@@ -10,9 +10,10 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
+from typing import Any
 
 SAMKey = tuple[str, str, str, str]
-Account = tuple[str, str]
+Account = tuple[str, ...]
 
 # The good SAMs of the repository balance to 8e-14 of the account (Costa Rica, in
 # millions of colones) or exactly (PEP V2.0). The limit is the one of the GTAP bases,
@@ -32,22 +33,29 @@ def repeated(labels: Iterable[tuple[str, ...]]) -> list[tuple[str, ...]]:
     return [label for label, n in Counter(labels).items() if n > 1]
 
 
-def not_numbers(values: Mapping[SAMKey, float]) -> list[str]:
+def sides(key: Account) -> tuple[Account, Account]:
+    """The row and the column account of a cell."""
+    half = len(key) // 2
+    return key[:half], key[half:]
+
+
+def not_numbers(values: Mapping[Any, float]) -> list[str]:
     return [
-        f"the cell {account(k[:2])} <- {account(k[2:])} is not a number"
+        f"the cell {account(sides(k)[0])} <- {account(sides(k)[1])} is not a number"
         for k, v in values.items()
         if not math.isfinite(v)
     ]
 
 
-def unbalanced(values: Mapping[SAMKey, float]) -> list[str]:
+def unbalanced(values: Mapping[Any, float]) -> list[str]:
     """One line per account whose row and column totals differ, the largest gaps first,
     and the cell to look at when one wrong cell explains them all."""
     rows: defaultdict[Account, float] = defaultdict(float)
     cols: defaultdict[Account, float] = defaultdict(float)
-    for (row_cat, row_elem, col_cat, col_elem), value in values.items():
-        rows[row_cat, row_elem] += value
-        cols[col_cat, col_elem] += value
+    for key, value in values.items():
+        row, col = sides(key)
+        rows[row] += value
+        cols[col] += value
     size = {a: max(abs(rows[a]), abs(cols[a])) for a in {*rows, *cols}}
     floor = BALANCE_FLOOR * max(size.values(), default=0.0)
     gap = {a: rows[a] - cols[a] for a in size}
