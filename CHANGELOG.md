@@ -13,6 +13,9 @@ commit log.
 - PEP: a SAM with wrong data no longer calibrates. The error names the account that does
   not balance, with both totals and the gap, the missing or unknown accounts, and the flows
   with a wrong sign (MAR-330).
+- Docs: `docs/site/guide/sam_accounts.md` compares the models in tables: their accounts, what
+  is checked when the data load, and what `equilibria doctor` checks. The guide of each model
+  has its SAM in percent of GDP.
 
 ### Changed
 - `load_sam_4d` stops when an account does not balance or appears twice; `check=False` reads

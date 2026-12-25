@@ -1,0 +1,64 @@
+<svg viewBox="0 0 800 490" role="img" aria-label="Who pays whom: MANAGE-WB" style="width:100%;height:auto;margin-bottom:1rem">
+<marker id="sam-manage-0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#3b82c4"/></marker>
+<marker id="sam-manage-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2f9e6e"/></marker>
+<marker id="sam-manage-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#c8553d"/></marker>
+<marker id="sam-manage-3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8b62c9"/></marker>
+<marker id="sam-manage-4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#d9822b"/></marker>
+<path d="M35 415 V104" fill="none" stroke="#3b82c4" stroke-width="2" marker-end="url(#sam-manage-0)"/>
+<path d="M85 104 V415" fill="none" stroke="#3b82c4" stroke-width="2" marker-end="url(#sam-manage-0)"/>
+<path d="M140 82 H200" fill="none" stroke="#2f9e6e" stroke-width="2" marker-end="url(#sam-manage-1)"/>
+<path d="M330 82 H390" fill="none" stroke="#2f9e6e" stroke-width="2" marker-end="url(#sam-manage-1)"/>
+<path d="M520 82 H580" fill="none" stroke="#2f9e6e" stroke-width="2" marker-end="url(#sam-manage-1)"/>
+<path d="M265 60 V28 H645 V60" fill="none" stroke="#2f9e6e" stroke-width="2" marker-end="url(#sam-manage-1)"/>
+<path d="M520 98 H536 V257 H580" fill="none" stroke="#8b62c9" stroke-width="2" marker-end="url(#sam-manage-3)"/>
+<path d="M125 104 V180 H390" fill="none" stroke="#c8553d" stroke-width="2" marker-end="url(#sam-manage-2)"/>
+<path d="M440 415 V209" fill="none" stroke="#c8553d" stroke-width="2" marker-end="url(#sam-manage-2)"/>
+<path d="M600 104 V128 H508 V165" fill="none" stroke="#c8553d" stroke-width="2" marker-end="url(#sam-manage-2)"/>
+<path d="M520 184 H580" fill="none" stroke="#2f9e6e" stroke-width="2" marker-end="url(#sam-manage-1)"/>
+<path d="M710 74 H780 V415" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#sam-manage-4)"/>
+<path d="M710 164 H780 V415" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#sam-manage-4)"/>
+<path d="M710 249 H780 V415" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#sam-manage-4)"/>
+<path d="M710 334 H780 V415" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#sam-manage-4)"/>
+<path d="M645 415 V364" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#sam-manage-4)"/>
+<path d="M710 92 H756 V267 H710" fill="none" stroke="#8b62c9" stroke-width="2" marker-end="url(#sam-manage-3)"/>
+<path d="M645 320 V279" fill="none" stroke="#8b62c9" stroke-width="2" marker-end="url(#sam-manage-3)"/>
+<g><rect x="10" y="60" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="75.0" y="79" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">ACT</text><text x="75.0" y="95" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">sectors</text></g>
+<g><rect x="200" y="60" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="265.0" y="79" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">FAC</text><text x="265.0" y="95" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">labor, capital, land</text></g>
+<g><rect x="390" y="60" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="455.0" y="79" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">ENT</text><text x="455.0" y="95" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">enterprises</text></g>
+<g><rect x="390" y="165" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="455.0" y="184" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">TAX</text><text x="455.0" y="200" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">taxes</text></g>
+<g><rect x="580" y="60" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="645.0" y="79" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">HHD</text><text x="645.0" y="95" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">households</text></g>
+<g><rect x="580" y="150" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="645.0" y="169" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">GOV</text><text x="645.0" y="185" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">government</text></g>
+<g><rect x="580" y="235" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="645.0" y="254" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">INV</text><text x="645.0" y="270" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">saving = investment</text></g>
+<g><rect x="580" y="320" width="130" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="645.0" y="339" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">ROW</text><text x="645.0" y="355" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">rest of the world</text></g>
+<g opacity="0.45"><rect x="150" y="270" width="100" height="44" rx="6" fill="none" stroke="var(--pst-color-border)" stroke-dasharray="4 4"/><text x="200.0" y="289" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">STK</text><text x="200.0" y="305" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">stocks</text></g>
+<g><rect x="270" y="270" width="100" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="320.0" y="289" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">DEBT</text><text x="320.0" y="305" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">interest</text></g>
+<g><rect x="10" y="415" width="780" height="44" rx="6" fill="var(--pst-color-surface)" stroke="var(--pst-color-text-muted)"/><text x="400.0" y="434" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="14" font-weight="700">COM</text><text x="400.0" y="450" text-anchor="middle" fill="var(--pst-color-text-base)" font-size="11">goods and services</text></g>
+<text x="41" y="225" text-anchor="start" fill="#3b82c4" font-size="13" font-weight="600">167.3</text>
+<text x="91" y="285" text-anchor="start" fill="#3b82c4" font-size="13" font-weight="600">76.4</text>
+<text x="168" y="76" text-anchor="middle" fill="#2f9e6e" font-size="13" font-weight="600">89.1</text>
+<text x="358" y="76" text-anchor="middle" fill="#2f9e6e" font-size="13" font-weight="600">11.7</text>
+<text x="548" y="76" text-anchor="middle" fill="#2f9e6e" font-size="13" font-weight="600">2.1</text>
+<text x="455" y="22" text-anchor="middle" fill="#2f9e6e" font-size="13" font-weight="600">77.4</text>
+<text x="558" y="251" text-anchor="middle" fill="#8b62c9" font-size="13" font-weight="600">9.6</text>
+<text x="225" y="174" text-anchor="middle" fill="#c8553d" font-size="13" font-weight="600">1.8</text>
+<text x="446" y="330" text-anchor="start" fill="#c8553d" font-size="13" font-weight="600">9.1</text>
+<text x="576" y="123" text-anchor="middle" fill="#c8553d" font-size="13" font-weight="600">9.5</text>
+<text x="560" y="200" text-anchor="middle" fill="#2f9e6e" font-size="13" font-weight="600">20.4</text>
+<text x="716" y="69" text-anchor="start" fill="#d9822b" font-size="13" font-weight="600">68.4</text>
+<text x="716" y="159" text-anchor="start" fill="#d9822b" font-size="13" font-weight="600">19.2</text>
+<text x="716" y="244" text-anchor="start" fill="#d9822b" font-size="13" font-weight="600">29.5</text>
+<text x="716" y="329" text-anchor="start" fill="#d9822b" font-size="13" font-weight="600">27.0</text>
+<text x="653" y="397" text-anchor="start" fill="#d9822b" font-size="13" font-weight="600">44.2</text>
+<text x="716" y="106" text-anchor="start" fill="#8b62c9" font-size="13" font-weight="600">2.8</text>
+<text x="653" y="306" text-anchor="start" fill="#8b62c9" font-size="13" font-weight="600">17.1</text>
+<rect x="10" y="474" width="12" height="4" fill="#3b82c4"/>
+<text x="28" y="481" font-size="12" fill="var(--pst-color-text-base)">sales and inputs</text>
+<rect x="172" y="474" width="12" height="4" fill="#2f9e6e"/>
+<text x="190" y="481" font-size="12" fill="var(--pst-color-text-base)">income</text>
+<rect x="264" y="474" width="12" height="4" fill="#c8553d"/>
+<text x="282" y="481" font-size="12" fill="var(--pst-color-text-base)">taxes</text>
+<rect x="349" y="474" width="12" height="4" fill="#8b62c9"/>
+<text x="367" y="481" font-size="12" fill="var(--pst-color-text-base)">saving</text>
+<rect x="441" y="474" width="12" height="4" fill="#d9822b"/>
+<text x="459" y="481" font-size="12" fill="var(--pst-color-text-base)">spending and trade</text>
+</svg>

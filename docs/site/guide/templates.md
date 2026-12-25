@@ -101,6 +101,48 @@ The shock gives new levels of instruments: the tax rates `tau_d`, `tau_z` and
 match GAMS in every cell (`equilibria.compare` with the `stdcge` map, reference
 in `data/stdcge/`). Example: `examples/cge/example_07_templates.py`.
 
+(sam-simple-open)=
+### The SAM of simple_open
+
+The file is a square table with ten accounts (`data/stdcge/hosoe_2x2/sam.csv`). The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/simple_open.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:simple_open -->
+
+| receives ↓ pays → | ACT | COM | FAC | HHD | GOV | TAX | INV | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `BRD`, `MLK` |  | 151.0 |  |  |  |  |  |  | 151.0 |
+| **COM** commodities: `BRD`, `MLK` | 53.9 |  |  | 49.0 | 32.4 |  | 30.4 | 11.8 | 177.5 |
+| **FAC** factors: `CAP`, `LAB` | 88.2 |  |  |  |  |  |  |  | 88.2 |
+| **HHD** households: `HOH` |  |  | 88.2 |  |  |  |  |  | 88.2 |
+| **GOV** government: `GOV` |  |  |  |  |  | 34.3 |  |  | 34.3 |
+| **TAX** taxes: `IDT`, `TRF` | 8.8 | 2.9 |  | 22.5 |  |  |  |  | 34.3 |
+| **INV** saving and investment: `INV` |  |  |  | 16.7 | 2.0 |  |  | 11.8 | 30.4 |
+| **ROW** rest of the world: `EXT` |  | 23.5 |  |  |  |  |  |  | 23.5 |
+| **Total** | 151.0 | 177.5 | 88.2 | 88.2 | 34.3 | 34.3 | 30.4 | 23.5 |  |
+
+<!-- /sam -->
+
+- **One account per good.** In the file bread (`BRD`) is both the sector that bakes it and the
+  good that is sold. The table splits it in two, ACT and COM.
+- **Two taxes have an account**, `IDT` on production and `TRF` on imports. The income tax is
+  the cell that `HOH` pays `GOV`; the table puts it in TAX.
+- **Goods and factors are not named in the code.** The factors are the accounts that pay
+  the household, and the goods are the rest.
+
+`load_sam` stops if the rows and the columns have other labels, if one of the six named accounts
+(`IDT`, `TRF`, `HOH`, `GOV`, `INV`, `EXT`) is missing, or if an account does not balance. It
+does not look at signs. `equilibria doctor simple_open DATA` then solves the model on the data
+and checks the calibration, a tariff shock, Walras' law and homogeneity.
+
 ## SIMPLE (`horridge_simple`)
 
 Horridge and Pearson's SIMPLE, a GEMPACK teaching model written as 20
@@ -136,6 +178,47 @@ TABLO solution in three runs (the emulator's evidence), where the template's are
 within 6.8e-8. The measured gaps are in
 `specs/templates/horridge_simple/changes/archive/2026-12-01-simple-levels-template/measurement.md`.
 SIMPLE has no public door yet (ADR-0012): it has no closure class.
+
+(sam-simple)=
+### The SAM of SIMPLE
+
+SIMPLE reads half a SAM: what is made and who buys it. The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/horridge_simple.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:horridge_simple -->
+
+| receives ↓ pays → | ACT | COM | FAC | HHD | GOV | INV | ROW | Total |
+|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `IND` |  | 160.8 |  |  |  |  |  | 160.8 |
+| **COM** commodities: `COM` | 60.8 |  |  | 37.4 | 16.5 | 48.0 | 41.9 | 204.6 |
+| **FAC** factors: `Capital`, `Labor` | 100.0 |  |  |  |  |  |  | 100.0 |
+| **HHD** households: `Hou` |  |  |  |  |  |  |  |  |
+| **GOV** government: `Gov` |  |  |  |  |  |  |  |  |
+| **INV** saving and investment: `Inv` |  |  |  |  |  |  |  |  |
+| **ROW** rest of the world: `Exp`, `imp` |  | 43.8 |  |  |  |  |  | 43.8 |
+| **Total** | 160.8 | 204.6 |  | 37.4 | 16.5 | 48.0 | 41.9 |  |
+
+<!-- /sam -->
+
+- **Nobody receives the income of the factors**, so the rows of households, government and
+  investment are empty and only ACT and COM balance. GDP is the payment to factors.
+- **There are no taxes in the data.** A tariff comes in as a shock to the price of imports.
+- **The header `USE` has three dimensions**: good, source (`dom`, `imp`) and user. The users
+  are the five sectors, `Hou`, `Gov`, `Inv` and `Exp`. `FACT` has the factors, and `SIG` the
+  elasticities.
+
+`load_simple` stops if the sectors, sources, factors or users are not the ones of the model. It
+does not check yet that sales equal costs. `equilibria doctor horridge_simple` solves the model
+and checks it: the calibration, a rise in the price of imports, that GDP by expenditure
+equals GDP by income, and homogeneity.
 
 ## GTAP 6.2 (`gtap6`)
 

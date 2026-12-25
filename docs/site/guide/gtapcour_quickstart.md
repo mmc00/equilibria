@@ -54,6 +54,53 @@ the path of any folder with a GTAPCOUR base (`basedata.har`, `sets.har`,
 of a GTAP 6 base ({doc}`gtap6_quickstart`, Step 1), and `CVR` and `SCAL` must be over the
 goods that `OLIG` marks, in their order.
 
+(sam-gtapcour)=
+## The SAM behind it
+
+The base has the flows of GTAP 6, so its SAM is made the same way ({ref}`where each cell comes
+from <sam-gtap6>`). This is Morocco in `gtapcour_28x3`. The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/gtapcour.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:gtapcour -->
+
+| receives ↓ pays → | ACT | COM | FAC | REG | HHD | GOV | TAX | INV | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `PROD_COMM` |  | 212.0 |  |  |  |  |  |  |  | 212.0 |
+| **COM** commodities: `TRAD_COMM` | 121.8 |  |  |  | 66.0 | 17.2 |  | 19.4 | 25.4 | 249.8 |
+| **FAC** factors: `ENDW_COMM` | 90.2 |  |  |  |  |  |  |  |  | 90.2 |
+| **REG** regional household: `REG` |  |  | 80.2 |  |  |  | 9.8 |  |  | 89.9 |
+| **HHD** households: `VDPA`, `VIPA` |  |  |  | 66.0 |  |  |  |  |  | 66.0 |
+| **GOV** government: `VDGA`, `VIGA` |  |  |  | 17.2 |  |  |  |  |  | 17.2 |
+| **TAX** taxes: two prices of a flow |  | 9.8 |  |  |  |  |  |  |  | 9.8 |
+| **INV** saving and investment: `CGDS`, `SAVE`, `VDEP` |  |  | 10.1 | 6.7 |  |  |  |  | 2.6 | 19.4 |
+| **ROW** rest of the world: the other regions |  | 28.0 |  |  |  |  |  |  |  | 28.0 |
+| **Total** | 212.0 | 249.8 | 90.2 | 89.9 | 66.0 | 17.2 | 9.8 | 19.4 | 28.0 |  |
+
+<!-- /sam -->
+
+What to look at:
+
+- **The oligopoly adds no account.** There is no row for its profits: `SCAL` says how much of
+  the costs of a firm is fixed, and `CVR` how firms react to each other. They are parameters
+  over the oligopoly goods, not flows.
+- **All the taxes are on goods here.** The base has none on production or on factors for
+  Morocco, so TAX receives only from COM.
+- **Trade weighs more than in the United States**: compare the row and the column ROW with
+  {ref}`the GTAP 6.2 one <sam-gtap6>`.
+
+`load` makes the checks of a GTAP 6 base plus the ones of `OLIG`, `CVR` and `SCAL` (Step 1).
+`equilibria doctor gtapcour DATA` then solves the model on the data and checks the
+calibration, a tariff shock, Walras' law and homogeneity ({doc}`sam_accounts` has the
+limits).
+
 ## Step 2: Your own shock
 
 Morocco halves its import tariff power `tms` on textiles (`txt`) from the EU:

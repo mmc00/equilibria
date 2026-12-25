@@ -62,6 +62,70 @@ transport margins, and each region's saving and imports against its investment a
 It cannot see a domestic sale that is wrong, or a flow that is wrong only before or after
 tax: a GTAP 6 base has no value of output to compare with, so these only change a tax rate.
 
+(sam-gtap6)=
+## The SAM behind it
+
+GTAP 6 does not come as a SAM either, but the flows of a region make one. This is the United
+States in `gtap6_3x3`. The row receives and the column pays, in percent of GDP ({doc}`sam_accounts` explains how
+to read it and compares it with the other models).
+
+```{raw} html
+:file: ../../assets/sam/gtap6.svg
+```
+
+Each arrow follows the money, and its number is the flow in percent of GDP. A faded box is an
+account this model does not have. The drawing leaves out transfers, interest, stocks
+and margins; the table below has every flow.
+
+<!-- sam:gtap6 -->
+
+| receives ↓ pays → | ACT | COM | FAC | REG | HHD | GOV | TAX | INV | ROW | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **ACT** activities: `PROD_COMM` |  | 175.5 |  |  |  |  |  |  |  | 175.5 |
+| **COM** commodities: `TRAD_COMM` | 82.6 |  |  |  | 69.1 | 14.8 |  | 19.6 | 11.5 | 197.6 |
+| **FAC** factors: `ENDW_COMM` | 84.1 |  |  |  |  |  |  |  |  | 84.1 |
+| **REG** regional household: `REG` |  |  | 60.5 |  |  |  | 27.1 |  |  | 87.6 |
+| **HHD** households: `VDPA`, `VIPA` |  |  |  | 69.1 |  |  |  |  |  | 69.1 |
+| **GOV** government: `VDGA`, `VIGA` |  |  |  | 14.8 |  |  |  |  |  | 14.8 |
+| **TAX** taxes: two prices of a flow | 8.8 | 7.2 | 11.2 |  |  |  |  |  |  | 27.1 |
+| **INV** saving and investment: `CGDS`, `SAVE`, `VDEP` |  |  | 12.4 | 3.7 |  |  |  |  | 3.5 | 19.6 |
+| **ROW** rest of the world: the other regions |  | 15.0 |  |  |  |  |  |  |  | 15.0 |
+| **Total** | 175.5 | 197.6 | 84.1 | 87.6 | 69.1 | 14.8 | 27.1 | 19.6 | 15.0 |  |
+
+<!-- /sam -->
+
+What to look at:
+
+- **The accounts are the ones of GTAP 7** ({ref}`its SAM <sam-gtap7>`): a regional household
+  receives all the income and divides it. From the same GTAP 10A data the two versions give
+  the same SAM.
+- **Each sector makes one good**, so there is no make matrix.
+- **Investment is one more sector**, `CGDS`, which buys goods and uses no factors.
+- **The output tax is not in the file.** The TABLO takes it as sales less costs, so a wrong
+  domestic sale shows up as a tax and not as an error.
+
+Where each cell comes from (a header that ends in `A` is at agents' prices, and one in `M` at
+market prices):
+
+| Cell (row, column) | Headers of `basedata.har` |
+|---|---|
+| ACT, COM | the costs: `VDFA + VIFA + EVFA`, without `CGDS` |
+| COM, ACT | `VDFA + VIFA`, without `CGDS` |
+| FAC, ACT | `VFM` |
+| TAX, ACT | `EVFA - VFM` |
+| TAX, COM | output: sales (`VDPM + VDGM + VDFM + VXMD + VST`) less costs; uses: `VDPA + VIPA + VDGA + VIGA + VDFA + VIFA` less the same in `M`; exports `VXWD - VXMD`; imports `VIMS - VIWS` |
+| TAX, FAC | `VFM - EVOA` |
+| REG, FAC | `EVOA - VDEP` |
+| COM, HHD and HHD, REG | `VDPA + VIPA` |
+| COM, GOV and GOV, REG | `VDGA + VIGA` |
+| COM, INV | `VDFA + VIFA` of `CGDS` |
+| INV, REG and INV, FAC | `SAVE`; `VDEP` |
+| ROW, COM and COM, ROW | `VIWS`; `VXWD + VST` |
+
+`load` checks the balances listed in Step 1. `equilibria doctor gtap6 DATA` then solves the
+model on the data and checks the calibration, a tariff shock, Walras' law and homogeneity
+({doc}`sam_accounts` has the limits).
+
 ## Step 2: Your own shock
 
 An `Exercise` puts three pieces together: the template (`Gtap6`: the base and
