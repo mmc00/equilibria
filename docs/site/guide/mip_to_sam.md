@@ -85,13 +85,19 @@ column sums.
 Every method is used in the same way, on a SAM and on a MIP:
 
 ```python
-from equilibria.sam_tools import GRAS, load_mip_excel
+import numpy as np
+from equilibria.sam_tools import GRAS, Sam
 
-mip = load_mip_excel("mip.xlsx")
-result = GRAS().balance(mip)  # or GRAS().balance(sam)
-result.table  # the balanced copy
-result.gap_before, result.gap_after
+accounts = [("A", "farm"), ("A", "home"), ("A", "bank")]
+flows = np.array([[0.0, 80.0, -5.0], [70.0, 0.0, 12.0], [0.0, 10.0, 0.0]])
+result = GRAS().balance(Sam.from_matrix(flows, accounts, accounts))
+
+result.table  # the balanced copy, a Sam
+print(f"gap before {result.gap_before:.1f}, after {result.gap_after:.0e}")
 ```
+
+A MIP goes in the same place, as the `MIPData` that `load_mip_excel` returns:
+`GRAS().balance(mip)`.
 
 | Method | What it does with a cell | When |
 |---|---|---|
