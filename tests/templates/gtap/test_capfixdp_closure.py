@@ -126,13 +126,19 @@ def test_capfixdp_solves_code1(route):
 @pytest.mark.needs_path
 @pytest.mark.parametrize("route", ROUTES)
 def test_capfixdp_welfare_undefined_is_nan_not_the_seed(route):
-    # The runaway saving leaves us[EU_28,shock] < 0, so u = uh^a·ug^b·us^c has no
-    # real value: the driver reports NaN, not the seed 1.0 (and does not crash).
+    # The runaway saving leaves us < 0 in some region, so u = uh^a·ug^b·us^c has no
+    # real value there: the driver reports NaN, not the seed 1.0 (and does not crash).
+    # Which regions run away is not fixed: this closure has more than one point that
+    # solves every equation (USA alone, or USA and EU_28), and the scaling PATH gets
+    # decides which one it reaches.
     import math
 
     m, _ = _solve("capFixDp", route)
-    assert m.us["EU_28", "shock"].value < 0
-    assert math.isnan(m.u["EU_28", "shock"].value)
+    us = {r: m.us[r, "shock"].value for r in ("USA", "EU_28", "ROW")}
+    undefined = {r for r, v in us.items() if v < 0}
+    assert undefined, us
+    for r in us:
+        assert math.isnan(m.u[r, "shock"].value) == (r in undefined), (r, us)
 
 
 @pytest.mark.xfail(
