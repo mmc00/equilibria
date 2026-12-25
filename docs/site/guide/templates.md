@@ -215,8 +215,9 @@ and margins; the table below has every flow.
   are the five sectors, `Hou`, `Gov`, `Inv` and `Exp`. `FACT` has the factors, and `SIG` the
   elasticities.
 
-`load_simple` stops if the sectors, sources, factors or users are not the ones of the model. It
-does not check yet that sales equal costs. `equilibria doctor horridge_simple` solves the model
+`load_simple` stops if the sectors, sources, factors or users are not the ones of the model, if
+a value is negative or not a number, or if the costs and the sales of a sector differ by 0.001
+or more, which is the check of `simple.tab`. `equilibria doctor horridge_simple` solves the model
 and checks it: the calibration, a rise in the price of imports, that GDP by expenditure
 equals GDP by income, and homogeneity.
 

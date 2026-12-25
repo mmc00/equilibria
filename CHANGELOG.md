@@ -16,6 +16,9 @@ commit log.
 - MANAGE: a base with wrong data no longer loads. The error names the account of the SAM that
   does not balance, the flow with a wrong sign, or the 2014 level that is not the one of the
   SAM (MAR-330).
+- SIMPLE: a HAR with wrong data no longer loads. The error names the sector whose costs and
+  sales differ, with the limit of `simple.tab`, or the cell that is negative or not a number
+  (MAR-330).
 - Docs: `docs/site/guide/sam_accounts.md` compares the models in tables: their accounts, how
   households, governments and investment decide, what
   is checked when the data load, and what `equilibria doctor` checks. The guide of each model

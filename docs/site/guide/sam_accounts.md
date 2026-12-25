@@ -314,10 +314,10 @@ Models that read GEMPACK files:
 |---|---|---|---|---|
 | What the model needs is there | every flow and elasticity | every flow and elasticity | the ones of GTAP 6.2, plus `OLIG`, `CVR` and `SCAL` | the four headers |
 | The labels are the ones of the model | yes, in the order of `sets.har` | yes, in the order of `sets.har` | yes, in the order of `sets.har` | yes |
-| Every value is a number | yes | yes | yes | no |
-| Signs | not negative, except saving, subsidies and net taxes | not negative, except saving | not negative, except saving | no |
-| The data balance | costs and sales of an activity; supply and uses of a good; imports and their uses; cif and fob; transport margins; world saving and investment; income and spending of a region | imports and their uses; cif and fob; transport margins; saving and imports of a region against its investment and exports | the ones of GTAP 6.2 | no |
-| Largest gap allowed | 0.01 % of the flow | 0.01 % of the flow | 0.01 % of the flow | |
+| Every value is a number | yes | yes | yes | yes |
+| Signs | not negative, except saving, subsidies and net taxes | not negative, except saving | not negative, except saving | not negative |
+| The data balance | costs and sales of an activity; supply and uses of a good; imports and their uses; cif and fob; transport margins; world saving and investment; income and spending of a region | imports and their uses; cif and fob; transport margins; saving and imports of a region against its investment and exports | the ones of GTAP 6.2 | costs and sales of a sector; no import is exported |
+| Largest gap allowed | 0.01 % of the flow | 0.01 % of the flow | 0.01 % of the flow | 0.001 in the unit of the data, as in `simple.tab` |
 
 No check sees a wrong number that keeps the
 data in balance. In the GTAP models, one that is wrong only before or after tax changes the
