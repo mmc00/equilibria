@@ -68,13 +68,18 @@ default = results(run(ClosureConfig.gtap_default()))
 print(default)
 #            EV      qgdp    exports    imports
 # REG
-# USA -0.124372 -0.059301 -11.347078 -13.811595
-# ROW  0.105934 -0.015695  -1.045167  -0.013760
+# USA -0.124377 -0.059303 -11.346026 -13.811995
+# ROW  0.105939 -0.015694  -1.045309  -0.013728
 ```
 
 `gtap_default(**changes)` takes any field of the closure on top, and checks it
 as the constructor does: a field that does not exist, or a value that is not
 allowed, raises an error.
+
+An elasticity of exactly 1 (usual for government demand, `ESUBG`, and transport
+margins, `ESUBS`) is Cobb-Douglas here, as in GEMPACK. The GAMS model of 2018 solves
+it at 1.01 instead. To compare with it, pass `gtap_default(unit_sigma="gams")`.
+`ClosureConfig()` with no arguments also uses 1.01.
 
 ## Fixed trade balance
 
@@ -92,8 +97,8 @@ fixed = results(run(ClosureConfig.gtap_default(savf_flag="capFix")))
 print(fixed)
 #            EV      qgdp    exports    imports
 # REG
-# USA -0.107918 -0.047646 -14.879318 -12.070108
-# ROW  0.088527 -0.023899  -0.568336  -0.186962
+# USA -0.107922 -0.047647 -14.878548 -12.070404
+# ROW  0.088531 -0.023898  -0.568438  -0.186936
 ```
 
 The savings closure is `savf_flag`:
@@ -120,8 +125,8 @@ sluggish = results(run(ClosureConfig.gtap_default(), params=load("nus333", prm="
 print(sluggish)
 #            EV      qgdp    exports    imports
 # REG
-# USA -0.122734 -0.056336 -11.608180 -13.742406
-# ROW  0.103317 -0.019258  -1.038374  -0.046673
+# USA -0.122739 -0.056339 -11.607156 -13.742795
+# ROW  0.103322 -0.019257  -1.038503  -0.046633
 ```
 
 The closure's `capital_mobility` field is not read by the block model: the
@@ -147,9 +152,9 @@ ex = run(unemp, shock=shock({"to": {("MFG", "MFG", "USA"): -10.9414}}, params, u
 print(results(ex).tables["qes"].loc[("LABOR", slice(None), "USA")])  # employment moves
 #             pct
 # ACTS
-# AGR    9.039491
-# MFG   39.092508
-# SER   38.923166
+# AGR    9.038972
+# MFG   39.091841
+# SER   38.924012
 ```
 
 `shock_steps` solves the shock in fractions, each from the one before. Without it the shock
@@ -227,7 +232,7 @@ swaps `qgdp(REG)` for `aoreg(REG)` and uses the elasticities of
 `climatechange.prm`. In equilibria productivity `axp` becomes endogenous in
 every activity, `b.target` fixes real GDP, and a `ClosureBlock` row keeps the
 productivity change equal across the activities of a region, as `aoreg` does.
-This one matches GAMS; against GEMPACK it is within 0.77 % (GEMPACK's own log
+With `unit_sigma="gams"` this one matches GAMS; against GEMPACK it is within 0.77 % (GEMPACK's own log
 rates many of its ME9A results to 2 figures).
 
 ```python

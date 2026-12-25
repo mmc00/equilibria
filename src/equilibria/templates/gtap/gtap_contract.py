@@ -307,15 +307,15 @@ def _closure_template_data(name: str) -> dict[str, Any]:
         return base
 
     elif closure_name == "gtap7_gempack":
-        # GEMPACK-faithful closure. Identical to the standard MCP closure except
-        # the factor wedge is the data's (EVFP = EVFB + FTRV + FBEP, fctts =
-        # +FBEP/EVFB) instead of cal.gms's sign (fctts = -FBEP/EVFB), everywhere:
-        # factor price, calibration, tax revenue, VA valuation. Trades GAMS-fidelity
-        # for GEMPACK-fidelity — use when GEMPACK is the reference (e.g. the
-        # GEMPACK parity gate). See blocks/gtap/factor_wedge.py.
-        base["label"] = "GEMPACK-faithful closure (EVFP subsidy basis)"
+        # The standard MCP closure with GEMPACK's two conventions: a CES nest at an
+        # elasticity of exactly 1 is Cobb-Douglas (GAMS 2018 moves it to 1.01), and
+        # the factor subsidy stays apart from the tax (FTRV and FBEP headers). The
+        # second one only changes the accounting: both bases give the data's wedge
+        # EVFP/EVFB. See blocks/gtap/_cd.py and blocks/gtap/factor_wedge.py.
+        base["label"] = "GEMPACK-faithful closure (exact unit elasticities)"
         base["closure_type"] = "MCP"
         base["va_subsidy_basis"] = "gempack"
+        base["unit_sigma"] = "gempack"
         return base
 
     raise ValueError(f"Unsupported GTAP closure name: {name!r}")
@@ -354,20 +354,19 @@ class GTAPClosureConfig(ModelClosureConfig):
     savf_flag: Literal["capFix", "capSFix", "capShrFix", "capFlex", "capFixDp"] = (
         "capFix"
     )
-    # Factor-subsidy accounting basis for the value-added valuation.
-    # "gams" (default): va = evfb + ftrv - fbep, faithful to the GAMS reference
-    # solve. "gempack": va = evfb + ftrv + fbep (EVFP basis), re-anchors the
-    # VA-vs-intermediate weight to GEMPACK's total-cost share on subsidised
-    # agriculture; used by the gtap7_gempack closure. See _va_wedge in
-    # blocks/gtap/_derived_params.py.
+    # Accounting of the factor subsidy. "gams" (default): one net tax,
+    # EVFP - EVFB, that holds the subsidy (getData.gms, fbep = 0). "gempack": the
+    # FTRV and FBEP headers apart; used by the gtap7_gempack closure. Both give the
+    # data's wedge EVFP/EVFB. See blocks/gtap/factor_wedge.py.
     va_subsidy_basis: Literal["gams", "gempack"] = "gams"
     # CES nests at an elasticity of exactly 1.
     # "gams" (default): the 1.01 guards of GAMS #192 (cal.gms): sigmap/sigmand/sigmav
     # = 1 become 1.01 at load, sigmag/sigmai/sigmamg = 1 inside the blocks; a price
     # dual left at sigma = 1 refuses to build. "gempack": every CES nest whose
     # elasticity is exactly 1 is written in its exact Cobb-Douglas price form,
-    # log(P) = c + sum_i w_i log(q_i) (GEMPACK has no singularity at 1); used by the
-    # ALTERTAX closure. See blocks/gtap/_cd.py.
+    # log(P) = c + sum_i w_i log(q_i) (GEMPACK has no singularity at 1); used by
+    # gtap_default(), unemp(), gtap7_gempack and the ALTERTAX closure. See
+    # blocks/gtap/_cd.py.
     unit_sigma: Literal["gams", "gempack"] = "gams"
     if_sub: bool = True
     calibration_source: str = "python"
@@ -464,7 +463,10 @@ class GTAPClosureConfig(ModelClosureConfig):
         trade balance is free and investment follows the rate of return
         (``savf_flag="capFlex"``); endowments, taxes and technology are not fixed
         by the flags (the shock and the closure decide); MCP form; ``pnum``
-        numeraire. Every other field keeps its default. ``capital_mobility`` is
+        numeraire; and an elasticity of exactly 1 is Cobb-Douglas, as in GEMPACK
+        (``unit_sigma="gempack"``). To compare with the 2018 GAMS model, which solves
+        it at 1.01, pass ``unit_sigma="gams"``. Every other field keeps its default.
+        ``capital_mobility`` is
         ``"sluggish"`` as in that script, but the block model does not read it: how
         mobile each endowment is comes from the elasticities file (``ETRAE`` of the
         ``.prm``; nus333's ``default.prm`` makes all three mobile, ``sluggishk.prm``
@@ -489,6 +491,7 @@ class GTAPClosureConfig(ModelClosureConfig):
             "if_sub": False,
             "savf_flag": "capFlex",
             "numeraire": "pnum",
+            "unit_sigma": "gempack",
         }
         return cls(**{**base, **changes})
 
