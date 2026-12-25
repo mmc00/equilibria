@@ -25,6 +25,8 @@ from pydantic import BaseModel, ConfigDict
 
 from equilibria.sam_tools.enums import RASMode
 
+ROUNDING = 1e-12  # of the largest account total
+
 
 class RASBalanceResult(BaseModel):
     """Result payload for one RAS balancing run."""
@@ -38,6 +40,37 @@ class RASBalanceResult(BaseModel):
     ras_type: str
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
+
+
+def _gras_factors(
+    plus: np.ndarray, minus: np.ndarray, target: np.ndarray
+) -> np.ndarray:
+    """The factor ``f`` of each account with ``plus * f - minus / f = target``."""
+    root = np.sqrt(target**2 + 4.0 * plus * minus)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        factors = np.where(plus > 0.0, (target + root) / (2.0 * plus), -minus / target)
+    return np.where(np.isfinite(factors) & (factors > 0.0), factors, 1.0)
+
+
+def _gras_to_targets(
+    matrix: np.ndarray, target: np.ndarray, max_iterations: int, limit: float
+) -> tuple[np.ndarray, int]:
+    """GRAS (Junius and Oosterhaven, 2003): a positive cell is multiplied by the factors
+    of its row and its column, and a negative one is divided by them, so every sign is
+    kept. Without negative cells it is RAS.
+
+    ``gras_balance`` below is not this method: it multiplies the negative cells too."""
+    plus, minus = np.maximum(matrix, 0.0), np.maximum(-matrix, 0.0)
+    rows, cols = np.ones(len(matrix)), np.ones(len(matrix))
+    scaled = matrix
+    for step in range(1, max_iterations + 1):
+        rows = _gras_factors(plus @ cols, minus @ (1.0 / cols), target)
+        cols = _gras_factors(plus.T @ rows, minus.T @ (1.0 / rows), target)
+        both = np.outer(rows, cols)
+        scaled = plus * both - minus / both
+        if np.max(np.abs(scaled.sum(axis=1) - scaled.sum(axis=0))) <= limit:
+            return scaled, step
+    return scaled, max_iterations
 
 
 class RASBalancer(BaseModel):
@@ -78,7 +111,10 @@ class RASBalancer(BaseModel):
         max_iterations: int = 200,
         tolerance: float = 1e-9,
     ) -> RASBalanceResult:
-        """Run iterative RAS scaling and return the balanced matrix plus diagnostics."""
+        """Scale the matrix until each account receives what it pays, and return it with
+        diagnostics. A matrix with negative cells (a fall in stocks, a deficit) is
+        scaled with GRAS: RAS does not converge on it, and took a SAM that balanced out
+        of balance."""
         sam = matrix_df.to_numpy(copy=True, dtype=float)
         if sam.ndim != 2 or sam.shape[0] != sam.shape[1]:
             raise ValueError("RAS balancing requires a square matrix")
@@ -92,10 +128,18 @@ class RASBalancer(BaseModel):
             float(np.max(np.abs(row_totals - col_totals))) if sam.size else 0.0
         )
         max_diff_after = max_diff_before
-        converged = max_diff_before <= tolerance
+        # A gap of rounding size is a balanced matrix: the totals of a national SAM are
+        # sums of numbers of 1e8, which an absolute tolerance of 1e-9 cannot ask for.
+        largest = float(np.max(np.abs(target))) if sam.size else 0.0
+        limit = max(tolerance, ROUNDING * largest)
+        converged = max_diff_before <= limit
         iterations = 0
 
-        if not converged:
+        if not converged and bool((sam < 0.0).any()):
+            sam, iterations = _gras_to_targets(sam, target, max_iterations, limit)
+            max_diff_after = float(np.max(np.abs(sam.sum(axis=1) - sam.sum(axis=0))))
+            converged = max_diff_after <= limit
+        elif not converged:
             for step in range(1, max_iterations + 1):
                 current_rows = sam.sum(axis=1)
                 for i in range(sam.shape[0]):
@@ -115,7 +159,7 @@ class RASBalancer(BaseModel):
                     np.max(np.abs(sam.sum(axis=1) - sam.sum(axis=0)))
                 )
                 iterations = step
-                if max_diff_after <= tolerance:
+                if max_diff_after <= limit:
                     converged = True
                     break
 

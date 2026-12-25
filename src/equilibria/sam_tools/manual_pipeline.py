@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from equilibria.sam_tools.balancing import RASBalancer
+from equilibria.sam_tools.checks import require_balanced
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM
 from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.sam_transforms import (
@@ -71,7 +72,7 @@ def _record_step(name: str, detail: dict[str, float]) -> dict[str, float]:
 
 
 def run_manual_pipeline(
-    sam: Sam, *, ras_tol: float = 1e-9, ras_max_iter: int = 500
+    sam: Sam, *, ras_tol: float = 1e-9, ras_max_iter: int = 2000
 ) -> ManualPipelineSummary:
     """Run the manual sequence of IEEM -> PEP transformations.
 
@@ -96,6 +97,7 @@ def run_manual_pipeline(
     balance_result = balancer.balance_dataframe(
         sam.to_dataframe(), tolerance=ras_tol, max_iterations=ras_max_iter
     )
+    require_balanced(balance_result.matrix, "balance_ras")
     steps.append(
         _record_step(
             "balance_ras",

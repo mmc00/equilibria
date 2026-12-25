@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from equilibria.sam_tools.aggregation import aggregate_dataframe, load_mapping
 from equilibria.sam_tools.balancing import RASBalancer, RASBalanceResult
+from equilibria.sam_tools.checks import require_balanced
 from equilibria.sam_tools.enums import SAMFormat
 
 
@@ -136,14 +137,16 @@ class Sam(BaseModel):
         *,
         ras_type: str = "arithmetic",
         tolerance: float = 1e-9,
-        max_iterations: int = 200,
+        max_iterations: int = 2000,
     ) -> RASBalanceResult:
+        """Balance the SAM in place; one that still does not balance is a ``ValueError``."""
         result = RASBalancer().balance_dataframe(
             self.to_dataframe(),
             ras_type=ras_type,
             tolerance=tolerance,
             max_iterations=max_iterations,
         )
+        require_balanced(result.matrix, "balance_ras")
         self.replace_dataframe(result.matrix)
         return result
 

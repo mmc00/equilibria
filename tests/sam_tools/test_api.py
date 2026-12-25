@@ -41,6 +41,11 @@ def test_run_ieem_to_pep_returns_sam_and_steps(tmp_path: Path) -> None:
     matrix[1, 7] = 10.0  # C-AGR -> ROW (exports)
     matrix[3, 1] = 5.0  # USK -> C-AGR
     matrix[2, 1] = 2.0  # MARG -> C-AGR
+    matrix[1, 2] = 2.0  # the rest closes the circle: each account pays what it gets
+    matrix[3, 0] = 10.0
+    matrix[4, 3] = 15.0
+    matrix[1, 4] = 5.0
+    matrix[7, 4] = 10.0
     write_sample_ieem_raw_excel(raw_path, matrix)
     _write_mapping_template(mapping_path)
 
