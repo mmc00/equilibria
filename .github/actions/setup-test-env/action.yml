@@ -77,6 +77,19 @@ runs:
     # Falla duro a proposito (`set -euo pipefail` + checksum + smoke test):
     # si la descarga se cae, queremos rojo, no 64 skips que se ven igual que
     # un verde legitimo.
+    # The solver binaries are cached, as the .deb files above: every group used to
+    # download them at the same time, and the IDAES server answered some of them
+    # with "503 Backend.max_conn reached", so main was red with no failing test
+    # (3 runs in a row on 2026-12-24/25). The cache is saved only by a job that
+    # succeeds. Bump the key's version to refresh it.
+    - name: Solver binaries cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.idaes/bin
+          ~/.path-solver
+        key: solver-binaries-idaes-ubuntu2204-path-5.0.05-v1
+
     - name: Install IPOPT + PyNumero ASL (binarios de IDAES)
       shell: bash
       run: |
@@ -110,8 +123,17 @@ runs:
         # actions/cache saves the archives as the runner user
         sudo rm -rf "$HOME/.apt-archives/partial" "$HOME/.apt-archives/lock"
         sudo chown -R "$(id -u):$(id -g)" "$HOME/.apt-archives"
-        pip install --quiet idaes-pse
-        idaes get-extensions --distro ubuntu2204
+        # Not in the cache: download, up to 5 times, waiting longer each time. The
+        # last failure stops the job: a missing solver must be red, not skips.
+        if [ ! -x "$HOME/.idaes/bin/ipopt" ] || [ ! -f "$HOME/.idaes/bin/libpynumero_ASL.so" ]; then
+          pip install --quiet idaes-pse
+          for try in 1 2 3 4 5; do
+            if idaes get-extensions --distro ubuntu2204; then break; fi
+            if [ "$try" = 5 ]; then echo "::error::IDAES binaries: 5 downloads failed"; exit 1; fi
+            echo "::warning::IDAES binaries: download $try failed, trying again"
+            sleep $((try * 15 + RANDOM % 15))
+          done
+        fi
         echo "$HOME/.idaes/bin" >> "$GITHUB_PATH"
         export PATH="$HOME/.idaes/bin:$PATH"
         command -v ipopt
@@ -136,10 +158,15 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        curl -fsSL -o /tmp/path_linux.zip \
-          "https://pages.cs.wisc.edu/~ferris/path/path_5.0.05_Linux64.zip"
+        zip="$HOME/.path-solver/path_linux.zip"
+        if [ ! -f "$zip" ]; then
+          mkdir -p "$HOME/.path-solver"
+          curl -fsSL --retry 5 --retry-all-errors -o "$zip.part" \
+            "https://pages.cs.wisc.edu/~ferris/path/path_5.0.05_Linux64.zip"
+          mv "$zip.part" "$zip"
+        fi
         mkdir -p "$GITHUB_WORKSPACE/.cache/path_capi"
-        unzip -q -j /tmp/path_linux.zip \
+        unzip -q -j "$zip" \
           "path_5/pathlib/lib/libpath50.so" \
           "path_5/pathlib/lib/liblusol.so" \
           -d "$GITHUB_WORKSPACE/.cache/path_capi"
