@@ -10,7 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from equilibria.templates.pep_calibration_unified import PEPModelCalibrator
+from equilibria.templates.pep_calibration_unified import (
+    PEPModelCalibrator,
+    _build_uppercase_sam_matrix,
+)
 from equilibria.templates.pep_calibration_unified_excel import PEPModelCalibratorExcel
 from equilibria.templates.pep_model_solver import PEPModelSolver
 
@@ -71,9 +74,7 @@ def _gdxdump_value(
     return values.get(label)
 
 
-def test_pep_gdx_loader_normalizes_mixed_case_sam_keys(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_pep_gdx_loader_normalizes_mixed_case_sam_keys() -> None:
     """GDX-backed calibration should uppercase SAM account labels once at load time."""
     fake_sam_data = {
         "symbols": [
@@ -88,19 +89,10 @@ def test_pep_gdx_loader_normalizes_mixed_case_sam_keys(
         ]
     }
 
-    monkeypatch.setattr(
-        "equilibria.templates.pep_calibration_unified.read_gdx",
-        lambda _path: fake_sam_data,
-    )
-
-    calibrator = PEPModelCalibrator(sam_file=Path("dummy.gdx"))
-
-    assert calibrator.sam_data["sam_matrix"][
-        ("AG", "GVT", "AG", "HRP")
-    ] == pytest.approx(2.0)
-    assert calibrator.sam_data["sam_matrix"][
-        ("OTH", "INV", "AG", "GVT")
-    ] == pytest.approx(2.0)
+    assert _build_uppercase_sam_matrix(fake_sam_data) == {
+        ("AG", "GVT", "AG", "HRP"): pytest.approx(2.0),
+        ("OTH", "INV", "AG", "GVT"): pytest.approx(2.0),
+    }
 
 
 @pytest.mark.integration

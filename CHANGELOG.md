@@ -9,6 +9,25 @@ commit log.
 
 ## [Unreleased]
 
+### Added
+- PEP: a SAM with wrong data no longer calibrates. The error names the account that does
+  not balance, with both totals and the gap, the missing or unknown accounts, and the flows
+  with a wrong sign (MAR-330).
+
+### Changed
+- `load_sam_4d` stops when an account does not balance or appears twice; `check=False` reads
+  a raw SAM.
+
+### Removed
+- `unique_elements` of `load_sam_4d`, `load_pep_sam` and `SAM4DLoader`.
+
+### Fixed
+- `load_pep_sam()` and `load_sam_4d()`, called with their defaults, put values in the wrong
+  accounts of a SAM where a good and a sector share a name. The PEP calibrators did not use
+  that default, so their results do not change.
+- PEP: a GDX with no readable SAM gave a model with a GDP of zero; now it is an error.
+- `load_bundled("pep")` works.
+
 ## [0.10.0] — 2026-12-24
 
 `equilibria doctor` checks a model on your own data, and a GTAP base with wrong data stops

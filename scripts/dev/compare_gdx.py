@@ -66,9 +66,7 @@ class GDXComparator:
 
         try:
             # 1. Read Excel data
-            sam_excel = load_pep_sam(
-                self.original_dir / "SAM-V2_0.xls", rdim=2, cdim=2, unique_elements=True
-            )
+            sam_excel = load_pep_sam(self.original_dir / "SAM-V2_0.xls", rdim=2, cdim=2)
             excel_data = {}
             for indices, value in sam_excel.records:
                 key = tuple(indices)
@@ -358,7 +356,9 @@ def main():
     repo_root = Path(__file__).resolve().parents[2]
 
     # Determine original data directory
-    original_dir = repo_root / "src" / "equilibria" / "templates" / "reference" / "pep2" / "data"
+    original_dir = (
+        repo_root / "src" / "equilibria" / "templates" / "reference" / "pep2" / "data"
+    )
 
     if not original_dir.exists():
         print(f"Error: Directory not found: {original_dir}")

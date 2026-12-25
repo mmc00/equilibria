@@ -44,7 +44,7 @@ def _build_sam_data_from_excel(filepath: Path | str) -> dict[str, Any]:
         rdim=2,
         cdim=2,
         sparse=True,
-        unique_elements=False,
+        check=False,  # the report says what does not balance
     )
 
     sam_matrix: dict[SAMKey, float] = {}

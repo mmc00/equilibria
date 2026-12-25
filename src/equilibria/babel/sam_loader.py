@@ -16,6 +16,9 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field, field_validator
 
+from equilibria.babel.har.checks import stop
+from equilibria.babel.sam_checks import repeated, unbalanced
+
 
 class SAM4D(BaseModel):
     """SAM with 4D multi-dimensional support.
@@ -182,7 +185,6 @@ class SAM4DLoader:
         sparse: bool = True,
         separator: str = "_",
         zero_threshold: float = 1e-10,
-        unique_elements: bool = True,
     ):
         """Initialize loader.
 
@@ -192,15 +194,12 @@ class SAM4DLoader:
             sparse: Store only non-zero values
             separator: Separator for flattening dimensions
             zero_threshold: Values below this are treated as zero
-            unique_elements: If True, only keep first occurrence of duplicate
-                           element names. If False, include all occurrences.
         """
         self.rdim = rdim
         self.cdim = cdim
         self.sparse = sparse
         self.separator = separator
         self.zero_threshold = zero_threshold
-        self.unique_elements = unique_elements
 
     def load(
         self,
@@ -243,6 +242,7 @@ class SAM4DLoader:
             len(row_data["tuples"]),
             len(col_data["tuples"]),
         )
+        stop(filepath, _wrong_cells(data_matrix, row_data, col_data))
 
         # Build 2D matrix
         matrix = self._build_2d_matrix(
@@ -331,7 +331,6 @@ class SAM4DLoader:
         flat_names = []
         categories = {}
         by_category: dict[str, list[str]] = {}
-        seen_elements: set[str] = set()  # Track seen elements for deduplication
 
         for i in range(data_start_row, len(df)):
             # Extract row tuple (category, element1, element2, ...)
@@ -353,13 +352,6 @@ class SAM4DLoader:
             if row_tuple and any(row_tuple):  # Skip empty rows
                 # Get the element name (last item in tuple)
                 element_name = row_tuple[-1] if row_tuple else ""
-
-                # Check for duplicates if unique_elements is enabled
-                if self.unique_elements and element_name:
-                    if element_name in seen_elements:
-                        # Skip this duplicate row
-                        continue
-                    seen_elements.add(element_name)
 
                 categories[len(tuples)] = category
                 tuples.append(tuple(row_tuple))
@@ -393,7 +385,6 @@ class SAM4DLoader:
         flat_names = []
         categories = {}
         by_category: dict[str, list[str]] = {}
-        seen_elements: set[str] = set()  # Track seen elements for deduplication
 
         # Column headers are in rows before data_start_row
         for j in range(data_start_col, len(df.columns)):
@@ -418,13 +409,6 @@ class SAM4DLoader:
             if col_tuple and any(col_tuple):
                 # Get the element name (last item in tuple)
                 element_name = col_tuple[-1] if col_tuple else ""
-
-                # Check for duplicates if unique_elements is enabled
-                if self.unique_elements and element_name:
-                    if element_name in seen_elements:
-                        # Skip this duplicate
-                        continue
-                    seen_elements.add(element_name)
 
                 categories[len(tuples)] = category
                 tuples.append(tuple(col_tuple))
@@ -513,6 +497,24 @@ class SAM4DLoader:
         return records
 
 
+def _wrong_cells(data: np.ndarray, rows: dict, cols: dict) -> list[str]:
+    """Accounts that appear twice (the second would replace the first) and cells with
+    text."""
+    problems = []
+    for side, labels in (("rows", rows["tuples"]), ("columns", cols["tuples"])):
+        twice = repeated(tuple(e.upper() for e in label) for label in labels)
+        if twice:
+            names = ", ".join(".".join(label) for label in twice)
+            problems.append(f"the {side} repeat {names}")
+    for (i, j), value in np.ndenumerate(data):
+        try:
+            float(value)
+        except (TypeError, ValueError):
+            cell = f"{'.'.join(rows['tuples'][i])} <- {'.'.join(cols['tuples'][j])}"
+            problems.append(f"the cell {cell} is not a number: {value!r}")
+    return problems
+
+
 # Convenience function
 def load_sam_4d(
     filepath: str | Path,
@@ -520,7 +522,7 @@ def load_sam_4d(
     cdim: int = 2,
     sparse: bool = True,
     separator: str = "_",
-    unique_elements: bool = True,
+    check: bool = True,
     **kwargs: Any,
 ) -> SAM4D:
     """Load SAM with 4D multi-dimensional support.
@@ -534,25 +536,26 @@ def load_sam_4d(
         cdim: Number of column dimensions (default: 2)
         sparse: Store only non-zero values (default: True)
         separator: Separator for dimension names (default: "_")
-        unique_elements: If True, only keep first occurrence of duplicate
-                        element names. If False, include all duplicates.
+        check: Stop with an error when an account does not balance (default: True).
+            False is for a raw SAM that is going to be balanced.
         **kwargs: Additional arguments for loader
 
     Returns:
         SAM4D object
 
     Example:
-        >>> # Default: unique elements (191 records for PEP)
         >>> sam = load_sam_4d("SAM-V2_0.xls", rdim=2, cdim=2)
-        >>>
-        >>> # Include duplicates (196 records for PEP, like cge_babel)
-        >>> sam = load_sam_4d("SAM-V2_0.xls", rdim=2, cdim=2, unique_elements=False)
     """
     loader = SAM4DLoader(
         rdim=rdim,
         cdim=cdim,
         sparse=sparse,
         separator=separator,
-        unique_elements=unique_elements,
     )
-    return loader.load(filepath, **kwargs)
+    sam = loader.load(filepath, **kwargs)
+    if check and rdim == cdim == 2:
+        stop(
+            Path(filepath),
+            unbalanced({(k[0], k[1], k[2], k[3]): v for k, v in sam.records}),
+        )
+    return sam

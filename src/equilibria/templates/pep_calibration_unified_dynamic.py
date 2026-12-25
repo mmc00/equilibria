@@ -10,7 +10,6 @@ from typing import Any
 from equilibria.babel.gdx.reader import read_parameter_values
 from equilibria.templates.pep_calibration_unified import PEPModelCalibrator
 from equilibria.templates.pep_calibration_unified_excel import PEPModelCalibratorExcel
-from equilibria.templates.pep_dynamic_sets import derive_dynamic_sets_from_sam
 
 
 def _norm_label(value: str | None) -> str:
@@ -119,11 +118,13 @@ class PEPModelCalibratorDynamicSAM(PEPModelCalibrator):
         val_par_file: Path | str | None = None,
         accounts: dict[str, str] | None = None,
     ):
+        self._accounts = accounts
         super().__init__(
             sam_file=sam_file, val_par_file=val_par_file, dynamic_sets=True
         )
-        self.sam_data = remap_dynamic_sam_accounts(self.sam_data, accounts=accounts)
-        self._resolved_sets = derive_dynamic_sets_from_sam(self.sam_data)
+
+    def _load_sam(self) -> dict[str, Any]:
+        return remap_dynamic_sam_accounts(super()._load_sam(), accounts=self._accounts)
 
 
 class PEPModelCalibratorExcelDynamicSAM(PEPModelCalibratorExcel):
@@ -135,8 +136,10 @@ class PEPModelCalibratorExcelDynamicSAM(PEPModelCalibratorExcel):
         val_par_file: Path | str | None = None,
         accounts: dict[str, str] | None = None,
     ):
+        self._accounts = accounts
         super().__init__(
             sam_file=sam_file, val_par_file=val_par_file, dynamic_sets=True
         )
-        self.sam_data = remap_dynamic_sam_accounts(self.sam_data, accounts=accounts)
-        self._resolved_sets = derive_dynamic_sets_from_sam(self.sam_data)
+
+    def _load_sam(self) -> dict[str, Any]:
+        return remap_dynamic_sam_accounts(super()._load_sam(), accounts=self._accounts)

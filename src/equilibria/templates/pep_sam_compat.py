@@ -37,7 +37,7 @@ def _build_index_map(keys: list[tuple[str, str]]) -> dict[tuple[str, str], int]:
 
 
 def load_sam_grid(filepath: Path) -> SAMGrid:
-    loader = SAM4DLoader(rdim=2, cdim=2, sparse=False, unique_elements=False)
+    loader = SAM4DLoader(rdim=2, cdim=2, sparse=False)
     raw_df = loader._read_excel(filepath, "SAM")
     data_start_row, data_start_col = loader._detect_boundaries(raw_df)
 
