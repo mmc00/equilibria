@@ -330,7 +330,8 @@ class GTAPSets:
         self, makb: dict[tuple[str, str, str], float]
     ) -> None:
         """The activity/commodity maps from the make flows ``makb[(r, a, i)]``, in set
-        order. For a HAR load: the sets file has no make matrix, so without this a
+        order. The sets of a HAR have no make matrix, and those of a GDX read it only
+        with ``gdxdump`` when it is written ``MAKB``, so without this a
         dataset whose activity names are not the commodity names (``a_agricultur``
         makes ``c_Crops`` and ``c_MeatLstk``) would keep empty maps. No make flow
         leaves the maps as they are."""

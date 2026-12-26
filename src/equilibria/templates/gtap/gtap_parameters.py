@@ -2716,6 +2716,7 @@ class GTAPParameters:
 
         # Load benchmark and taxes from main file
         self.benchmark.load_from_gdx(gdx_path, self.sets)
+        self.sets.set_output_pairs_from_make(self.benchmark.makb)
         self.taxes.load_from_gdx(gdx_path, self.sets)
         self.taxes.derive_from_benchmark(self.benchmark, self.sets)
         self.shifts.load_from_gdx(gdx_path)
