@@ -9,6 +9,13 @@ commit log.
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-26
+
+Every data format stops, or warns, on wrong data when it loads, and the balancing methods
+share one parent class. **Some results change**: a GTAP v7 base read from GDX, a SAM built
+from a MIP that does not balance, and GTAP with an elasticity of exactly 1 in the named
+closures. See Changed and Fixed.
+
 ### Added
 - PEP: a SAM with wrong data no longer calibrates. The error names the account that does
   not balance, with both totals and the gap, the missing or unknown accounts, and the flows
