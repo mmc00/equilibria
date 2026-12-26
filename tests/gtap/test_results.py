@@ -244,3 +244,15 @@ def test_family_ev_equals_regional_ev(ex, res, family_ex, caplog) -> None:
     on_pyomo = results(same)
     for var in res.tables:
         pd.testing.assert_frame_equal(r.tables[var], on_pyomo.tables[var], rtol=1e-12)
+
+
+def test_a_level_at_the_rounding_of_the_solver_isno_flow():
+    """The solver leaves 1e-24 where the data has no flow: that cell reports 0, not
+    -100 %. A flow as small that the data does have keeps its change."""
+    from equilibria.compare.gtap7_side import no_flow
+
+    noise = {("base", "k"): 0.0, ("check", "k"): 8.6e-24}
+    assert no_flow(noise, "check", "k")
+    assert no_flow({("check", "k"): 0.0}, "check", "k")
+    assert not no_flow({("base", "k"): 8.0e-24, ("check", "k"): 8.6e-24}, "check", "k")
+    assert not no_flow({("base", "k"): 0.0, ("check", "k"): 2.6e-11}, "check", "k")

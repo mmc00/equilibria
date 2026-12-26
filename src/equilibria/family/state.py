@@ -120,17 +120,23 @@ class _Indexed:
         self._labels = [sets[d] for d in domains]
         self._pos = [{e: i for i, e in enumerate(lab)} for lab in self._labels]
         self.shape = tuple(len(lab) for lab in self._labels)
+        strides, acc = [], 1
+        for n in reversed(self.shape):
+            strides.append(acc)
+            acc *= n
+        self._strides = strides[::-1]
 
     def flat(self, key) -> int:
         if not self.domains:
             return 0
         if len(self.domains) == 1:
             return self._pos[0][key[0] if isinstance(key, tuple) else key]
-        return int(
-            np.ravel_multi_index(
-                tuple(p[k] for p, k in zip(self._pos, key, strict=True)), self.shape
-            )
-        )
+        # plain integers: ``np.ravel_multi_index`` costs ~10x more for a single cell,
+        # and the benchmark steps ask for millions of them
+        at = 0
+        for pos, k, stride in zip(self._pos, key, self._strides, strict=True):
+            at += pos[k] * stride
+        return at
 
     def keys(self):
         for k in itertools.product(*self._labels):

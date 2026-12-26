@@ -12,12 +12,15 @@ layout is applied afterwards.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Iterable
 from numbers import Number
 from typing import Any
 
 import numpy as np
+
+from equilibria.family.labels import Joined
 
 _NUM = (int, float, np.floating, np.integer)
 
@@ -309,8 +312,6 @@ class _Indexed:
         return True
 
     def keys(self) -> Iterable:
-        import itertools
-
         labels = [list(p) for p in self.pos]
         for k in itertools.product(*labels):
             yield k[0] if len(k) == 1 else k
@@ -428,23 +429,41 @@ def var_shape(rec: RecordingModel, name: str) -> tuple[int, ...]:
 # ----------------------------------------------------------------------------------
 
 
-def signature(x) -> tuple[tuple, list[tuple[str, int]], list[float]]:
+def signature(
+    x, nodes: list[Node] | None = None
+) -> tuple[tuple, list[tuple[str, int]], list[float]]:
     """(shape key, variable leaves, constants) in one DFS. Leaves and constants become
-    the slots and data of the term; the key says which template evaluates it."""
+    the slots and data of the term; the key says which template evaluates it. ``nodes``
+    collects the leaf nodes, in the same order."""
     leaves: list[tuple[str, int]] = []
     consts: list[float] = []
-    key = _sig(x, leaves, consts)
+    key = _sig(x, leaves, consts, nodes)
     return key, leaves, consts
 
 
-def _sig(x, leaves, consts):
+def rebuild(key, leaves, consts) -> Any:
+    """The tree ``signature`` took apart: ``leaves`` (the ``args`` of each leaf node) and
+    ``consts`` are iterators in DFS order."""
+    if key == "v":
+        return Node("v", next(leaves))
+    if key == "c":
+        return next(consts)
+    kids = [rebuild(k, leaves, consts) for k in key[1:]]
+    if key[0] == "add":
+        return Node("add", kids, len(kids))
+    return Node(key[0], tuple(kids))
+
+
+def _sig(x, leaves, consts, nodes=None):
     if not isinstance(x, Node):
         consts.append(float(x))
         return "c"
     if x.op == "v":
         leaves.append((x.args[0], x.args[1]))
+        if nodes is not None:
+            nodes.append(x)
         return "v"
-    return (x.op, *(_sig(c, leaves, consts) for c in x.children()))
+    return (x.op, *(_sig(c, leaves, consts, nodes) for c in x.children()))
 
 
 def fold_zeros(x, is_zero) -> Any:
@@ -474,40 +493,83 @@ def fold_zeros(x, is_zero) -> Any:
 
 _TEMPLATES: dict[tuple, Any] = {}
 
+# A sum of at least this many consecutive children of one shape is evaluated as a table
+# (one child mapped over the rows of a slice) instead of being written out child by child.
+_TABLE_MIN = 8
+
+
+def _count_leaves(key, memo: dict) -> tuple[int, int]:
+    """(variable leaves, constants) of a shape key."""
+    if key == "v":
+        return 1, 0
+    if key == "c":
+        return 0, 1
+    hit = memo.get(key)
+    if hit is None:
+        sizes = [_count_leaves(k, memo) for k in key[1:]]
+        hit = memo[key] = (sum(v for v, _ in sizes), sum(c for _, c in sizes))
+    return hit
+
 
 def template(key) -> Any:
     """``fn(xs, c, s) = s * term(xs, c)`` for a shape key; one function object per key so
-    the jitted kernels reuse their compilation."""
+    the jitted kernels reuse their compilation.
+
+    Leaves and constants are in DFS order, so every child reads one contiguous slice of
+    ``xs`` and of ``c``. A run of equal children in a sum is therefore a table, and the
+    program JAX compiles does not grow with the length of the run: the Tornqvist price of
+    savings has a term with about 8 leaves per pair of regions (13,859 with 41 regions),
+    and written out leaf by leaf it took most of the compilation time."""
     fn = _TEMPLATES.get(key)
     if fn is None:
+        import jax
         import jax.numpy as jnp
 
         jfuncs = {"sqrt": jnp.sqrt, "log": jnp.log, "exp": jnp.exp}
-        counter = {"v": 0, "c": 0}
+        memo: dict = {}
 
         def build(k):
+            """``f(xs, c)`` of a shape, over its own slices."""
             if k == "v":
-                i = counter["v"]
-                counter["v"] += 1
-                return lambda xs, c: xs[i]
+                return lambda xs, c: xs[0]
             if k == "c":
-                j = counter["c"]
-                counter["c"] += 1
-                return lambda xs, c: c[j]
+                return lambda xs, c: c[0]
             op, *kids = k
-            fs = [build(kk) for kk in kids]
+            # (function, runs, first leaf, first constant, leaves, constants) per run
+            parts = []
+            i = j = 0
+            for kid, run in itertools.groupby(kids):
+                n = len(list(run))
+                nv, nc = _count_leaves(kid, memo)
+                f = build(kid)
+                if op == "add" and n >= _TABLE_MIN:
+                    parts.append((f, n, i, j, nv, nc))
+                else:
+                    parts.extend(
+                        (f, 1, i + r * nv, j + r * nc, nv, nc) for r in range(n)
+                    )
+                i += n * nv
+                j += n * nc
+
+            def arg(part, xs, c):
+                f, n, i, j, nv, nc = part
+                x, d = xs[i : i + n * nv], c[j : j + n * nc]
+                if n == 1:
+                    return f(x, d)
+                return jax.vmap(f)(x.reshape(n, nv), d.reshape(n, nc)).sum()
+
             if op == "add":
-                return lambda xs, c: sum(f(xs, c) for f in fs)
+                return lambda xs, c: sum(arg(p, xs, c) for p in parts)
             if op == "mul":
-                return lambda xs, c: fs[0](xs, c) * fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) * arg(parts[1], xs, c)
             if op == "div":
-                return lambda xs, c: fs[0](xs, c) / fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) / arg(parts[1], xs, c)
             if op == "pow":
-                return lambda xs, c: fs[0](xs, c) ** fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) ** arg(parts[1], xs, c)
             if op == "neg":
-                return lambda xs, c: -fs[0](xs, c)
+                return lambda xs, c: -arg(parts[0], xs, c)
             g = jfuncs[op]
-            return lambda xs, c: g(fs[0](xs, c))
+            return lambda xs, c: g(arg(parts[0], xs, c))
 
         body = build(key)
 
@@ -524,7 +586,7 @@ def template(key) -> Any:
 class _Bucket:
     """The terms of one shape: lists while the table is read, arrays after."""
 
-    __slots__ = ("key", "k", "m", "rows", "codes", "flats", "c", "s", "t", "terms")
+    __slots__ = ("key", "k", "m", "rows", "codes", "flats", "c", "s", "t")
 
     def __init__(self, key: tuple, k: int, m: int):
         self.key, self.k, self.m = key, k, m
@@ -534,16 +596,24 @@ class _Bucket:
         self.c: Any = []
         self.s: Any = []
         self.t: Any = []
-        self.terms: list = []
 
     def freeze(self) -> None:
         n = len(self.rows)
-        self.rows = np.asarray(self.rows, dtype=np.int64)
-        self.codes = np.asarray(self.codes, dtype=np.int64).reshape(n, self.k)
-        self.flats = np.asarray(self.flats, dtype=np.int64).reshape(n, self.k)
+        self.rows = np.asarray(self.rows, dtype=np.int32)
+        self.codes = np.asarray(self.codes, dtype=np.int16).reshape(n, self.k)
+        self.flats = np.asarray(self.flats, dtype=np.int32).reshape(n, self.k)
         self.c = np.asarray(self.c, dtype=float).reshape(n, self.m)
         self.s = np.asarray(self.s, dtype=float)
-        self.t = np.asarray(self.t, dtype=np.int64)
+        self.t = np.asarray(self.t, dtype=np.int32)
+
+    def term(self, i: int, names: list[str]) -> Any:
+        """The recorded term ``i``, for folding (its leaves carry no level)."""
+        leaves = zip(self.codes[i].tolist(), self.flats[i].tolist(), strict=True)
+        return rebuild(
+            self.key,
+            iter([(names[c], f, 0.0, False) for c, f in leaves]),
+            iter(self.c[i].tolist()),
+        )
 
 
 # Terms re-simplified because they read a cell fixed at 0 (a counter for tests; no output reads it).
@@ -567,7 +637,7 @@ class TermTable:
     (buckets by first appearance, entries in stream order inside a bucket)."""
 
     def __init__(self, records) -> None:
-        self.labels = [",".join(str(i) for i in idx) for idx, _ in records]
+        self.labels = Joined(getattr(records, "idx", None) or [k for k, _ in records])
         self.vars: dict[str, int] = {}
         buckets: dict[tuple, _Bucket] = {}
         t = 0
@@ -584,7 +654,6 @@ class TermTable:
                 b.c.extend(consts)
                 b.s.append(sgn)
                 b.t.append(t)
-                b.terms.append(term)
                 t += 1
         self.buckets = list(buckets.values())
         for b in self.buckets:
@@ -595,6 +664,7 @@ class TermTable:
 
         flat_slots = {v: np.asarray(layout.slots[v]).ravel() for v in self.vars}
         n_cols = layout.n_cols
+        names = list(self.vars)
         fixed = np.asarray(layout.fixed_values, dtype=float)
         sizes = [len(flat_slots[v]) for v in self.vars]
         off = np.concatenate([[0], np.cumsum(sizes, dtype=np.int64)]).astype(np.int64)
@@ -622,7 +692,7 @@ class TermTable:
             meta[b.key] = (b.k, b.m)
             fold_stats["folded"] += int(hit.sum())
             for i in np.flatnonzero(hit).tolist():
-                f = fold_zeros(b.terms[i], is_fixed_zero)
+                f = fold_zeros(b.term(i, names), is_fixed_zero)
                 for j, (s2, t2) in enumerate(residual_terms(Residual(f, 0.0))):
                     key2, leaves2, consts2 = signature(t2)
                     meta.setdefault(key2, (len(leaves2), len(consts2)))
@@ -636,7 +706,13 @@ class TermTable:
                     d["s"].append(float(b.s[i]) * s2)
             keep = ~hit
             parts.setdefault(b.key, []).append(
-                (b.t[keep] * _SPLIT, b.rows[keep], slots[keep], b.c[keep], b.s[keep])
+                (
+                    b.t[keep].astype(np.int64) * _SPLIT,
+                    b.rows[keep],
+                    slots[keep],
+                    b.c[keep],
+                    b.s[keep],
+                )
             )
         for key2, d in folded.items():
             k, m = meta[key2]
@@ -644,7 +720,7 @@ class TermTable:
             parts.setdefault(key2, []).append(
                 (
                     np.asarray(d["pos"], dtype=np.int64),
-                    np.asarray(d["rows"], dtype=np.int64),
+                    np.asarray(d["rows"], dtype=np.int32),
                     np.asarray(d["slots"], dtype=np.int64).reshape(n, k),
                     np.asarray(d["c"], dtype=float).reshape(n, m),
                     np.asarray(d["s"], dtype=float),
@@ -684,7 +760,7 @@ def compile_family(name: str, records, layout, table: TermTable | None = None) -
     if table is None:
         table = TermTable(records)
     return CompiledFamily(
-        name=name, row_labels=list(table.labels), groups=table.groups(layout)
+        name=name, row_labels=table.labels, groups=table.groups(layout)
     )
 
 

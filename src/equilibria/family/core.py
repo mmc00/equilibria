@@ -21,7 +21,7 @@ same shape.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -34,6 +34,7 @@ import numpy as np  # noqa: E402
 import scipy.sparse as sp  # noqa: E402
 
 from equilibria.family import aot_cache  # noqa: E402
+from equilibria.family.labels import Joined, Names  # noqa: E402
 
 
 def _eval_part_impl(fn, x_all, cols, args):
@@ -85,7 +86,7 @@ class CompiledFamily:
     """A family as rows plus term groups: what FamilySystem evaluates."""
 
     name: str
-    row_labels: list[str]
+    row_labels: Sequence[str]
     groups: list[TermGroup]
 
     @property
@@ -145,7 +146,6 @@ class FamilySystem:
         n_cols: int,
         fixed_values: np.ndarray | None = None,
     ):
-        self.families = families
         self._compiled = [
             f.compiled() if isinstance(f, Family) else f for f in families
         ]
@@ -153,53 +153,79 @@ class FamilySystem:
         self.fixed_values = np.asarray(
             [] if fixed_values is None else fixed_values, dtype=float
         )
-        self.rows: list[tuple[str, int]] = [
-            (f.name, k) for f in self._compiled for k in range(f.n_rows)
-        ]
-        self.n_rows = len(self.rows)
+        self.n_rows = sum(f.n_rows for f in self._compiled)
 
-        # Device copies of the index/data arrays, built once.
+        # Device copies of the index/data arrays, built once. The groups kept read those
+        # very buffers (on the CPU ``np.asarray`` of a device array is a view), so the
+        # host arrays the caller built are not held a second time. 32 bits hold every
+        # position: a pattern of 2**31 entries would not fit in memory.
         self._dev: list[list[dict]] = []
         offset = 0
         raw_rows, raw_cols = [], []
+        kept = []
         for f in self._compiled:
-            dev = []
+            dev, groups = [], []
             for g in f.groups:
-                cols = np.asarray(g.cols, dtype=np.int64).reshape(len(g.rows), -1)
+                cols = np.asarray(g.cols, dtype=np.int32).reshape(len(g.rows), -1)
                 dev.append(
                     {
-                        "rows": jnp.asarray(g.rows, dtype=jnp.int64),
-                        "cols": jnp.asarray(cols, dtype=jnp.int64),
+                        "rows": jnp.asarray(g.rows, dtype=jnp.int32),
+                        "cols": jnp.asarray(cols, dtype=jnp.int32),
                         "args": {
                             k: jnp.asarray(v, dtype=float) for k, v in g.args.items()
                         },
                     }
                 )
+                d = dev[-1]
+                groups.append(
+                    TermGroup(
+                        np.asarray(d["rows"]),
+                        g.fn,
+                        np.asarray(d["cols"]),
+                        {k: np.asarray(v) for k, v in d["args"].items()},
+                        g.sign,
+                    )
+                )
                 raw_rows.append(
-                    np.repeat(np.asarray(g.rows, dtype=np.int64), cols.shape[1])
-                    + offset
+                    np.repeat(np.asarray(g.rows, dtype=np.int32), cols.shape[1])
+                    + np.int32(offset)
                 )
                 raw_cols.append(cols.ravel())
             self._dev.append(dev)
+            kept.append(CompiledFamily(f.name, f.row_labels, groups))
             offset += f.n_rows
+        self._compiled = self.families = kept
 
         # Fixed pattern: keep free slots, coalesce duplicate (row, col) entries.
-        rr = np.concatenate(raw_rows) if raw_rows else np.zeros(0, np.int64)
-        cc = np.concatenate(raw_cols) if raw_cols else np.zeros(0, np.int64)
+        rr = np.concatenate(raw_rows) if raw_rows else np.zeros(0, np.int32)
+        cc = np.concatenate(raw_cols) if raw_cols else np.zeros(0, np.int32)
+        del raw_rows, raw_cols
         self._keep = cc < self.n_cols
-        keys = rr[self._keep] * self.n_cols + cc[self._keep]
-        uniq, self._inverse = np.unique(keys, return_inverse=True)
-        self._pat_rows = uniq // max(self.n_cols, 1)
-        self._pat_cols = uniq % max(self.n_cols, 1)
+        keys = rr[self._keep].astype(np.int64) * self.n_cols + cc[self._keep]
+        del rr, cc
+        uniq, inverse = np.unique(keys, return_inverse=True)
+        self._inverse = inverse.astype(np.int32)
+        self._pat_rows = (uniq // max(self.n_cols, 1)).astype(np.int32)
+        self._pat_cols = (uniq % max(self.n_cols, 1)).astype(np.int32)
         self.nnz = int(len(uniq))
+
+    @property
+    def rows(self) -> list[tuple[str, int]]:
+        """(family, position in it) of every row."""
+        return [(f.name, k) for f in self._compiled for k in range(f.n_rows)]
 
     @classmethod
     def from_families(cls, families, layout) -> FamilySystem:
         return cls(families, n_cols=layout.n_cols, fixed_values=layout.fixed_values)
 
     @property
-    def row_names(self) -> list[str]:
+    def row_names(self) -> Sequence[str]:
         """Pyomo-style row names (``family[label]``)."""
+        labels = [f.row_labels for f in self.families]
+        joined = [lab for lab in labels if isinstance(lab, Joined)]
+        if len(joined) == len(labels):
+            names = [f.name for f in self.families]
+            return Names(zip(names, (lab.keys for lab in joined), strict=True))
         return [
             f"{f.name}[{lab}]" if lab != "" else f.name
             for f in self.families
@@ -222,14 +248,20 @@ class FamilySystem:
             out.append(res)
         return np.asarray(jnp.concatenate(out)) if out else np.zeros(0)
 
-    def jac(self, z: np.ndarray) -> sp.coo_matrix:
+    def jac_values(self, z: np.ndarray) -> np.ndarray:
+        """The entries of :meth:`jac`, in the order of the fixed pattern."""
         x = self._x_all(z)
-        vals = []
+        v = np.empty(len(self._keep))
+        at = 0
         for f, dev in zip(self._compiled, self._dev, strict=True):
             for g, d in zip(f.groups, dev, strict=True):
-                vals.append(g.sign * _jac(g.fn, x, d["cols"], d["args"]).ravel())
-        v = np.asarray(jnp.concatenate(vals)) if vals else np.zeros(0)
-        data = np.bincount(self._inverse, weights=v[self._keep], minlength=self.nnz)
+                part = np.asarray(_jac(g.fn, x, d["cols"], d["args"])).ravel()
+                np.multiply(part, g.sign, out=v[at : at + len(part)])
+                at += len(part)
+        return np.bincount(self._inverse, weights=v[self._keep], minlength=self.nnz)
+
+    def jac(self, z: np.ndarray) -> sp.coo_matrix:
         return sp.coo_matrix(
-            (data, (self._pat_rows, self._pat_cols)), shape=(self.n_rows, self.n_cols)
+            (self.jac_values(z), (self._pat_rows, self._pat_cols)),
+            shape=(self.n_rows, self.n_cols),
         )

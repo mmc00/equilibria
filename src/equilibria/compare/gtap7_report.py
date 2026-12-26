@@ -28,7 +28,7 @@ from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable
 from collections.abc import Mapping as AbcMapping
 
-from equilibria.compare.gtap7_side import MARGIN_AGENT, Levels, Pct
+from equilibria.compare.gtap7_side import DATA, MARGIN_AGENT, ROUNDING, Levels, Pct
 
 AGENTS = {
     "p": "hhd",
@@ -137,12 +137,18 @@ class _Report:
     def cells(self, var: str) -> dict[tuple[str, ...], tuple[float, float]]:
         """``{index: (pre, post)}`` of a model variable."""
         out: dict[tuple[str, ...], list[float]] = defaultdict(lambda: [0.0, 0.0])
+        empty = set()  # 0 in the data (``gtap7_side.no_flow``)
         for (*idx, period), x in self.lv[var].items():
+            if period == DATA and x == 0.0:
+                empty.add(tuple(idx))
             if period == self.pre:
                 out[tuple(idx)][0] = x
             elif period == self.post:
                 out[tuple(idx)][1] = x
-        return {k: (a, b) for k, (a, b) in out.items()}
+        return {
+            k: (0.0 if k in empty and abs(a) < ROUNDING else a, b)
+            for k, (a, b) in out.items()
+        }
 
     def unscaled(self, var: str, agent_pos: int) -> Cells:
         """A quantity in data units: the model's level over ``xscale[(r, agent)]``

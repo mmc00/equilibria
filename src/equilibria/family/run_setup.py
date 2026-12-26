@@ -156,6 +156,8 @@ class FamilyRun:
     # the MUMPS analysis of the last solve, for the next solve of the same pattern
     # (``newton_tr(mumps_keep=)``: the check on the settle's); emptied when the run ends
     mumps: dict = field(default_factory=dict, repr=False)
+    # the pivot order of the run's large solves (``mumps_order.order_for``)
+    mumps_order: dict = field(default_factory=dict, repr=False)
     # one record per Newton solve of the run, in order (:func:`solve_record`)
     solves: list = field(default_factory=list, repr=False)
     # key of the opt-in settle cache over what ``prepare_run`` sees (``_settle_key``

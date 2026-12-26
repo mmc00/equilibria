@@ -36,11 +36,13 @@ Pyomo does (``eq_pfaeq`` and ``eq_pfyeq`` are not in every model).
 from __future__ import annotations
 
 import itertools
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal, overload
 
 import numpy as np
 
 from equilibria.family.cell_index import CellIndex, SquaredIds
+from equilibria.family.labels import Names, PeriodKeys, Picked, Positions
 from equilibria.family.mp_arrays import MPArrays, RowArr, Squared, VarArr
 from equilibria.solver._matching import match_rows
 
@@ -100,12 +102,14 @@ _REQUIRED_ROWS = ("eq_va", "eq_xfteq")
 def _codes(obj: VarArr | RowArr, j: int) -> tuple[np.ndarray, dict[str, int]]:
     """Integer code of each cell's j-th key element (as a string), and the element ->
     code map; codes in order of first appearance."""
+    if isinstance(obj.keys, PeriodKeys):  # arithmetic: not worth holding
+        return obj.keys.codes(j)
     cache = obj.__dict__.setdefault("_kcodes", {})
     if j not in cache:
         vocab: dict[str, int] = {}
         inv = np.fromiter(
             (vocab.setdefault(str(k[j]), len(vocab)) for k in obj.keys),
-            dtype=np.int64,
+            dtype=np.int32,
             count=len(obj.keys),
         )
         cache[j] = (inv, vocab)
@@ -122,7 +126,7 @@ def _in_set(obj: VarArr | RowArr, flags: set[tuple], ndim: int) -> np.ndarray:
     stride = 1
     for j in range(ndim):
         inv, vocab = _codes(obj, j)
-        code += inv * stride
+        code += inv.astype(np.int64) * stride
         maps.append((vocab, stride))
         stride *= max(len(vocab), 1)
     # code of each flag, as arrays over the flags; -1 marks an element outside the vocab
@@ -139,7 +143,9 @@ def _in_set(obj: VarArr | RowArr, flags: set[tuple], ndim: int) -> np.ndarray:
     return np.isin(code, want) if len(want) else out
 
 
-def _pos_map(obj: VarArr | RowArr) -> dict[tuple, int]:
+def _pos_map(obj: VarArr | RowArr) -> Mapping[tuple, int]:
+    if isinstance(obj.keys, PeriodKeys):
+        return Positions(obj.keys)
     cache = obj.__dict__.setdefault("_posmap", {})
     if not cache:
         cache.update({k: i for i, k in enumerate(obj.keys)})
@@ -285,10 +291,10 @@ class ConditionalMasks:
     PRICES_XET = ("pet",)
     OUTSIDE_X_RAI = ("x", "p_rai", "pp_rai")
 
-    def __init__(self, outside: dict[str, np.ndarray], keys: dict[str, list]):
+    def __init__(self, outside: dict[str, np.ndarray], keys: dict[str, Sequence]):
         self.outside = outside
         self._keys = keys  # per component, the keys the mask was built for
-        self._checked: dict[str, list] = {}  # key lists already verified equal
+        self._checked: dict[str, Sequence] = {}  # key lists already verified equal
 
     def __getstate__(self):
         return {"outside": self.outside, "_keys": self._keys, "_checked": {}}
@@ -305,7 +311,7 @@ class ConditionalMasks:
         xet_flag = {(r, i) for (r, i, _rp) in xw_flag}  # i exported from r
 
         out: dict[str, np.ndarray] = {}
-        keys: dict[str, list] = {}
+        keys: dict[str, Sequence] = {}
         for names, flags, ndim in (
             (cls.OUTSIDE_XW, xw_flag, 3),
             (cls.OUTSIDE_TMARG, tmarg_pos, 3),
@@ -330,7 +336,7 @@ class ConditionalMasks:
     ) -> ConditionalMasks | None:
         """Masks built earlier for ``mp``'s keys (``outside`` as kept on disk), bound to
         its key lists; ``None`` when a component is missing or has another size."""
-        keys: dict[str, list] = {}
+        keys: dict[str, Sequence] = {}
         for name, m in outside.items():
             v = mp.vars.get(name)
             if v is None or len(v.keys) != len(m):
@@ -538,6 +544,11 @@ def _concat(arrays: Any) -> np.ndarray:
     return np.concatenate(arrays) if arrays else np.zeros(0, dtype=bool)
 
 
+def _kept(a: np.ndarray) -> np.ndarray:
+    """``a`` to hold for the run: one element when all are equal (most bounds are)."""
+    return np.broadcast_to(a[:1].copy(), a.shape) if (a == a[0]).all() else a
+
+
 class _LazyCells:
     """``_cells(mp, period)`` on the values captured when the system was squared."""
 
@@ -546,16 +557,12 @@ class _LazyCells:
         for name, v in mp.vars.items():
             idx = index.period_ids("var", name, period, v)
             if len(idx):
-                off = index.var_off[name]
                 self._snap.append(
                     (
                         name,
-                        index.col_names[off : off + len(v.keys)],
+                        Names([(name, v.keys)]),
                         idx,
-                        v.value[idx],
-                        v.fixed[idx],
-                        v.lb[idx],
-                        v.ub[idx],
+                        *(_kept(a[idx]) for a in (v.value, v.fixed, v.lb, v.ub)),
                     )
                 )
 
@@ -643,7 +650,7 @@ def _gams_pair_ids(
 
 
 def _adjacency(
-    row_names: list[str], col_names: list[str], incidence: dict[str, Any]
+    row_names: Sequence[str], col_names: Sequence[str], incidence: dict[str, Any]
 ) -> list[list[int]]:
     """Per row, the free columns of its incidence in the order given, duplicates once.
 
@@ -694,8 +701,8 @@ def _cells(mp: MPArrays, period: str) -> dict[str, tuple[float, bool, float, flo
 
 def _check_permutation(
     paired: list[int],
-    rnames: list[str],
-    cnames: list[str],
+    rnames: Sequence[str],
+    cnames: Sequence[str],
     pairs: list[tuple[int, int, bool]],
 ) -> None:
     """Raise ``ValueError`` unless ``paired`` gives every row its own column.
@@ -704,6 +711,9 @@ def _check_permutation(
     the earlier row pointing at it) or a row left unmatched would otherwise yield a
     silently wrong system. The pairing itself is not altered.
     """
+    at = np.asarray(paired, dtype=np.int64)
+    if len(at) == 0 or (np.min(at) >= 0 and np.max(np.bincount(at)) == 1):
+        return
     owners: dict[int, list[int]] = {}
     for r, c in enumerate(paired):
         owners.setdefault(c, []).append(r)
@@ -732,8 +742,8 @@ def _paired(
     rid: np.ndarray,
     cid: np.ndarray,
     col_pos: np.ndarray,
-    rnames: list[str],
-    cnames: list[str],
+    rnames: Sequence[str],
+    cnames: Sequence[str],
     pairs: list[tuple[int, int, bool]],
 ) -> list[int]:
     """The column of every row (``match_rows`` on the adjacency, checked to be a
@@ -789,7 +799,7 @@ def _pairing_path(store: Any, period: str, sig: tuple[bytes, ...]) -> Any:
 
 
 def _load_pairing(
-    path: Any, rnames: list[str], cnames: list[str], pairs: list
+    path: Any, rnames: Sequence[str], cnames: Sequence[str], pairs: list
 ) -> list[int] | None:
     """The saved pairing, or ``None`` when absent, unreadable or not a permutation of
     these rows (then it is recomputed and rewritten)."""
@@ -915,21 +925,22 @@ def square(
     # the names' own string order: the rank of every name in the run's global sort
     rid = rid[np.argsort(index.row_rank[rid], kind="stable")]
     cid = cid[np.argsort(index.col_rank[cid], kind="stable")]
-    rnames = [index.row_names[i] for i in rid.tolist()]
-    cnames = [index.col_names[i] for i in cid.tolist()]
-    row_pos = np.full(len(index.row_names), -1, dtype=np.int64)
+    rnames, cnames = Picked(index.row_names, rid), Picked(index.col_names, cid)
+    row_pos = np.full(len(index.row_names), -1, dtype=np.int32)
     row_pos[rid] = np.arange(len(rid))
-    col_pos = np.full(len(index.col_names), -1, dtype=np.int64)
+    col_pos = np.full(len(index.col_names), -1, dtype=np.int32)
     col_pos[cid] = np.arange(len(cid))
 
     pairs = _gams_pair_ids(mp, index, params, row_pos, col_pos, mode)
     paired = _paired(mp, index, incidence, rid, cid, col_pos, rnames, cnames, pairs)
     lazy = _LazyCells(mp, index, period)
-    sq = Squared(rnames, [cnames[j] for j in paired], lazy)
+    cid = cid[np.asarray(paired, dtype=np.int64)]
+    sq = Squared(rnames, Picked(index.col_names, cid), lazy)
     sq.ids = SquaredIds(
         index,
         rid,
-        cid[np.asarray(paired, dtype=np.int64)],
+        cid,
         [(name, idx, value) for name, _, idx, value, *_ in lazy._snap],
+        snap_bounds=[(lb, ub) for *_, lb, ub in lazy._snap],
     )
     return (sq, mp) if return_mp else sq

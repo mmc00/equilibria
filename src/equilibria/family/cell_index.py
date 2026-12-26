@@ -14,25 +14,14 @@ Ids are global: a row is ``row_off[family] + i`` and a variable cell
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from equilibria.family.labels import Names, PeriodKeys, Positions
 from equilibria.family.mp_arrays import MPArrays, _name
-
-
-def _ranks(names: list[str]) -> np.ndarray:
-    order = sorted(range(len(names)), key=lambda i: names[i])
-    rank = np.empty(len(names), dtype=np.int64)
-    rank[np.asarray(order, dtype=np.int64)] = np.arange(len(names), dtype=np.int64)
-    return rank
-
-
-def _names(comp: str, keys: list[tuple]) -> list[str]:
-    """``[_name(comp, k) for k in keys]`` without a call per cell."""
-    pre = comp + "["
-    return [pre + ",".join(k) + "]" if k else comp for k in keys]
 
 
 class CellIndex:
@@ -41,23 +30,25 @@ class CellIndex:
         self._row_keys = {n: r.keys for n, r in mp.rows.items()}
         self.var_off: dict[str, int] = {}
         self.row_off: dict[str, int] = {}
-        self.col_names: list[str] = []
-        self.row_names: list[str] = []
-        for n, v in mp.vars.items():
-            self.var_off[n] = len(self.col_names)
-            self.col_names += _names(n, v.keys)
-        for n, r in mp.rows.items():
-            self.row_off[n] = len(self.row_names)
-            self.row_names += _names(n, r.keys)
-        self.col_rank = _ranks(self.col_names)
-        self.row_rank = _ranks(self.row_names)
+        self._bind_names(mp)
+        for off, comps in ((self.var_off, mp.vars), (self.row_off, mp.rows)):
+            o = 0
+            for n, c in comps.items():
+                off[n] = o
+                o += len(c.keys)
+        self.col_rank = self.col_names.ranks()
+        self.row_rank = self.row_names.ranks()
         self._period_ids: dict[tuple[str, str, str], np.ndarray] = {}
         self._var_pos: dict[str, dict[tuple, int]] = {}
         self._name_gid: dict[str, dict[str, int]] = {}
         self.cache: dict[Any, Any] = {}  # derived per-run tables (see ArrayIncidence)
         self._store: tuple[Any, tuple] | None = None  # see bind_store
 
-    _DISK = ("var_off", "row_off", "col_names", "row_names", "col_rank", "row_rank")
+    def _bind_names(self, mp: MPArrays) -> None:
+        self.col_names = Names((n, v.keys) for n, v in mp.vars.items())
+        self.row_names = Names((n, r.keys) for n, r in mp.rows.items())
+
+    _DISK = ("var_off", "row_off", "col_rank", "row_rank")
 
     def to_disk(self) -> dict[str, Any]:
         """What :meth:`from_disk` needs: the names, offsets and ranks (no per-run
@@ -72,8 +63,8 @@ class CellIndex:
         if list(var_off) != list(mp.vars) or list(row_off) != list(mp.rows):
             return None
         for off, comps, names in (
-            (var_off, mp.vars, data["col_names"]),
-            (row_off, mp.rows, data["row_names"]),
+            (var_off, mp.vars, data["col_rank"]),
+            (row_off, mp.rows, data["row_rank"]),
         ):
             o = 0
             for n, c in comps.items():
@@ -85,6 +76,7 @@ class CellIndex:
         self = cls.__new__(cls)
         for a in cls._DISK:
             setattr(self, a, data[a])
+        self._bind_names(mp)
         self._keys = {n: v.keys for n, v in mp.vars.items()}
         self._row_keys = {n: r.keys for n, r in mp.rows.items()}
         self._period_ids = {}
@@ -142,10 +134,13 @@ class CellIndex:
         key = (kind, name, period)
         hit = self._period_ids.get(key)
         if hit is None:
-            hit = self._period_ids[key] = np.flatnonzero(arr.period == period)
+            hit = np.flatnonzero(arr.period == period).astype(np.int32)
+            self._period_ids[key] = hit
         return hit
 
-    def var_pos(self, name: str, arr: Any) -> dict[tuple, int]:
+    def var_pos(self, name: str, arr: Any) -> Mapping[tuple, int]:
+        if isinstance(arr.keys, PeriodKeys):
+            return Positions(arr.keys)
         hit = self._var_pos.get(name)
         if hit is None:
             hit = self._var_pos[name] = {k: i for i, k in enumerate(arr.keys)}
@@ -171,13 +166,17 @@ class SquaredIds:
 
     ``row_gid[k]`` / ``col_gid[k]`` are ``CellIndex`` ids, -1 for a name the arrays do
     not have. ``snap`` is ``(var name, positions, values)`` per variable: the cells of
-    the squared period as they were when squaring."""
+    the squared period as they were when squaring; ``snap_bounds`` is ``(lb, ub)`` of the
+    same positions, variable by variable."""
 
-    def __init__(self, index: CellIndex, row_gid, col_gid, snap, x0=None) -> None:
+    def __init__(
+        self, index: CellIndex, row_gid, col_gid, snap, x0=None, snap_bounds=None
+    ) -> None:
         self.index = index
         self.row_gid = np.asarray(row_gid, dtype=np.int64)
         self.col_gid = np.asarray(col_gid, dtype=np.int64)
         self.snap = snap
+        self.snap_bounds = snap_bounds
         self._x0 = x0
         self._row_pos: np.ndarray | None = None
         self._col_pos: np.ndarray | None = None
@@ -209,7 +208,7 @@ class SquaredIds:
     def row_pos(self) -> np.ndarray:
         """Squared row of every global row id (-1: not a row of the system)."""
         if self._row_pos is None:
-            pos = np.full(len(self.index.row_names), -1, dtype=np.int64)
+            pos = np.full(len(self.index.row_names), -1, dtype=np.int32)
             ok = self.row_gid >= 0
             pos[self.row_gid[ok]] = np.flatnonzero(ok)
             self._row_pos = pos
@@ -219,11 +218,18 @@ class SquaredIds:
     def col_pos(self) -> np.ndarray:
         """Squared column of every global variable id (-1: not a column)."""
         if self._col_pos is None:
-            pos = np.full(len(self.index.col_names), -1, dtype=np.int64)
+            pos = np.full(len(self.index.col_names), -1, dtype=np.int32)
             ok = self.col_gid >= 0
             pos[self.col_gid[ok]] = np.flatnonzero(ok)
             self._col_pos = pos
         return self._col_pos
+
+    def release(self) -> None:
+        """Drop the arrays over every cell of the run; they are computed again from the
+        captured values when read."""
+        self._row_pos = self._col_pos = None
+        if self.snap:
+            self._vals = None
 
     def values(self) -> tuple[np.ndarray, np.ndarray]:
         """(value, present) of every global variable id at squaring time."""
@@ -249,3 +255,16 @@ class SquaredIds:
                 raise KeyError(f"{name}: free column missing from sq.cells")
             self._x0 = vals[g]
         return self._x0
+
+    def bounds(self) -> tuple[np.ndarray, np.ndarray] | None:
+        """(lb, ub) of the squared columns; ``None`` when they were not captured for
+        every one of them."""
+        if self.snap_bounds is None or (self.col_gid < 0).any():
+            return None
+        n = len(self.index.col_names)
+        lb, ub, has = np.zeros(n), np.zeros(n), np.zeros(n, dtype=bool)
+        for (name, idx, _), (lo, up) in zip(self.snap, self.snap_bounds, strict=True):
+            g = self.index.var_off[name] + idx
+            lb[g], ub[g], has[g] = lo, up, True
+        g = self.col_gid
+        return (lb[g], ub[g]) if has[g].all() else None

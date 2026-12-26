@@ -19,6 +19,11 @@ commit log.
 - `load_pep_sam` and `load_sam_4d` take `labels` (2 by default) in place of `rdim` and `cdim`,
   and no longer take `separator` and `sparse`.
 - `SamTable` is `SAMTable`.
+- Family backend: a large model needs much less memory and time. A 40x50 solves in 624 s with a
+  peak of 7.8 GB, where it took 1217 s and 42.6 GB. A long sum of terms of one shape is compiled
+  as a table, the cell names are computed when they are read, the recorded equations are held as
+  arrays, and MUMPS factors the regions one after the other and the traded goods last (from
+  100,000 unknowns on). The equations do not change (MAR-363).
 
 ### Removed
 - `Sam`, `SAM4D` and `SAM4DLoader`: use `SAM`. In place of `Sam(dataframe=...)`, `.dataframe`
@@ -28,6 +33,10 @@ commit log.
 - `SAM.balance("ras")`: use `RAS().balance(sam).table`. The old method returned a SAM that did
   not balance without saying so when RAS could not balance it; the new one is an error that
   names the accounts.
+
+### Fixed
+- GTAP v7 results: a flow that is 0 in the data reports 0. When the solver left it at its
+  rounding (1e-24), it could report -100 % (MAR-363).
 
 ## [0.11.0] — 2026-12-26
 

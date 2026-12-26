@@ -90,7 +90,7 @@ def test_failed_newton_reports_code_2(env, tmp_path) -> None:
     run, mp1 = _check_ready(tmp_path)
     real = fd._newton
 
-    def failing(ss, sq, border=None):
+    def failing(ss, sq, border=None, order=None):
         res, resid, _ = real(ss, sq, border)
         return res, resid, 2
 

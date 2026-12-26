@@ -199,20 +199,8 @@ def seed_from(prior: str, *, only_if: bool = True) -> Step:
     def step(ctx: StepContext) -> None:
         if not only_if:
             return
-        m, period = _gm(ctx), ctx.period.name
-        for name in m.var_names():
-            exo = m.exogenous_cells(name, period)
-            fixed = m.fixed_cells(name, period)
-            source = m.values(name, prior)
-            m.set_values(
-                name,
-                period,
-                {
-                    k: source[k]
-                    for k in m.var_cells(name, period)
-                    if k not in exo and k not in fixed and k in source
-                },
-            )
+        m = _gm(ctx)
+        m.seed_levels(ctx.period.name, prior)
         m.refresh_fisher_aggregates()
 
     # a warm re-solve of the period (``family.shock_session``) swaps this seed for a
@@ -358,14 +346,7 @@ def replicate_reference(*, fresh: bool) -> Step:
 def gams_bounds(ctx: StepContext) -> None:
     """Free (real domain, no bounds) every cell of this period GAMS does not
     bound; instruments untouched."""
-    m, period = _gm(ctx), ctx.period.name
-    for name in m.var_names():
-        if name in GAMS_BOUNDED_VARS:
-            continue
-        exo = m.exogenous_cells(name, period)
-        m.free_cells(
-            name, period, [k for k in m.var_cells(name, period) if k not in exo]
-        )
+    _gm(ctx).free_unbounded(ctx.period.name, GAMS_BOUNDED_VARS)
 
 
 def mute_welfare(*, gtap_mode: bool, enabled: bool = True) -> Step:

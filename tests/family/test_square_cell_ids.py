@@ -224,6 +224,32 @@ def test_cache_entries_of_a_reused_id_are_recomputed(route):
 
     key = ("cross_gids", id(cross))
     index.cache[key] = (stale, {"x": [1]})
-    table = inc._cross_table(index)
-    assert table == {} and index.cache[key][0] is cross
-    assert inc._cross_table(index) is table
+    table = inc._cross_table(mp, index)
+    assert "x" not in table and index.cache[key][0] is cross
+    assert inc._cross_table(mp, index) is table
+
+
+def test_bounds_come_from_the_arrays_without_building_the_cells(route):
+    """The solver only needs the bounds of its columns: reading them must not build the
+    dict with an entry per cell, and must give the very numbers that dict has."""
+    from equilibria.family.prep_square import square
+    from equilibria.family.squared_system import ArrayIncidence
+
+    p, backend, state, cross, ref, masks, mps, periods = route
+    for mp, period in zip(mps, periods, strict=True):
+        sq = square(
+            mp,
+            period,
+            incidence=ArrayIncidence(backend, state, period, cross),
+            **_kw(p, ref, masks),
+        )
+        lb, ub = sq.bounds()
+        assert callable(sq._cells)
+        assert np.array_equal(lb, [sq.cells[c][2] for c in sq.col_names])
+        assert np.array_equal(ub, [sq.cells[c][3] for c in sq.col_names])
+        assert np.isfinite(lb).any()
+        # once somebody holds the cells, a bound changed there counts
+        c = sq.col_names[0]
+        v, fixed, _, up = sq.cells[c]
+        sq.cells[c] = (v, fixed, -7.0, up)
+        assert sq.bounds()[0][0] == -7.0

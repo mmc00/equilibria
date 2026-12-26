@@ -8,7 +8,7 @@ until the old one is deleted.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 import pyomo.environ as pyo
@@ -20,7 +20,9 @@ from equilibria.templates.gtap.period_model import (
     Reference,
     Staged,
     at_floor,
+    free_by_cells,
     freeze_by_cells,
+    seed_by_cells,
 )
 from equilibria.templates.gtap.pyomo_ops import (
     mp_index,
@@ -65,6 +67,12 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
 
     def freeze_inactive(self, period: str) -> None:
         freeze_by_cells(self, period)
+
+    def free_unbounded(self, period: str, bounded: Collection[str]) -> None:
+        free_by_cells(self, period, bounded)
+
+    def seed_levels(self, period: str, prior: str) -> None:
+        seed_by_cells(self, period, prior)
 
     def exogenous(self) -> frozenset[tuple[str, tuple]]:
         return frozenset(

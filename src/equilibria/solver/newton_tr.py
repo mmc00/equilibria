@@ -91,6 +91,7 @@ def newton_tr(
     gmin_policy: str = "always",
     mumps_values_at_analysis: bool = False,
     mumps_keep: dict | None = None,
+    mumps_order: Any = None,
 ) -> NewtonResult:
     """Solve ``F(x) = 0`` from ``x0`` inside ``[lb, ub]``.
 
@@ -114,6 +115,9 @@ def newton_tr(
     MUMPS analysis of the plain J·P is stored in it after its first good numeric
     factorization, and a later call (or step) whose J·P has the same pattern (and the
     same MUMPS settings) factors on that analysis instead of analysing again.
+    ``mumps_order``: a ``family.mumps_order.MumpsOrder`` (default ``None``: MUMPS's
+    default order). It gives the pivot order and the columns' matching of the first
+    Jacobian; when it does not apply to it, the default stays.
     """
     if gmin_policy not in ("always", "on_null_pivot"):
         raise ValueError(f"unknown gmin_policy {gmin_policy!r}")
@@ -391,7 +395,26 @@ def newton_tr(
                     super()._init()
 
             class _MumpsValuesAtAnalysis(_Mumps):
-                """Pyomo's wrapper with the values set before the analysis."""
+                """Pyomo's wrapper with the values set before the analysis, and the
+                pivot order when ``perm_in`` gives one."""
+
+                perm_in: np.ndarray | None = None
+
+                def order(self, n):
+                    """(UNS_PERM, SYM_PERM) of the analysis; no column permutation is
+                    the identity."""
+                    import ctypes
+
+                    ptr = ctypes.POINTER(ctypes.c_int)
+                    ident = cast(Any, self._mumps).id
+                    out = []
+                    for at in (ident.uns_perm, ident.sym_perm):
+                        out.append(
+                            np.ctypeslib.as_array(ctypes.cast(at, ptr), (n,)).copy()
+                            if at
+                            else np.arange(1, n + 1)
+                        )
+                    return out
 
                 def do_symbolic_factorization(self, matrix, raise_on_error=True):
                     coo = matrix.tocoo()
@@ -401,6 +424,8 @@ def newton_tr(
                     def rows_cols_then_values(irn, jcn):
                         set_rows_cols(irn, jcn)
                         ctx.set_centralized_assembled_values(coo.data)
+                        if self.perm_in is not None:
+                            ctx.id.perm_in = self.perm_in.ctypes.data
 
                     ctx.set_centralized_assembled_rows_cols = rows_cols_then_values
                     try:
@@ -458,6 +483,29 @@ def newton_tr(
                             f"{__import__('time').perf_counter() - _t_m:.1f}s "
                             f"(n={n})"
                         )
+            if mumps_order is not None and mumps_order.perm is None:
+                _t_m = __import__("time").perf_counter()
+
+                def _analyse(m, i6, i7):
+                    lu = _MumpsValuesAtAnalysis(sym=0)
+                    for k, v in ((6, i6), (7, i7), (14, 100)):
+                        lu.set_icntl(k, v)
+                    lu.do_symbolic_factorization(m)
+                    return lu.order(m.shape[0])
+
+                try:
+                    _ordered = mumps_order.fit(_J_tr, _analyse)
+                except Exception as _e_o:
+                    _plog_m(f"order by region failed: {_e_o}")
+                    _ordered = False
+                if _ordered:
+                    _colperm_tr = mumps_order.colperm
+                    _plog_m(
+                        f"order by region ({mumps_order.joint} joint cells) in "
+                        f"{__import__('time').perf_counter() - _t_m:.1f}s"
+                    )
+                else:
+                    mumps_order = None  # MUMPS's default order
             _need_lu = (
                 _lu_tr is None
                 or _refresh_tr <= 1
@@ -465,6 +513,9 @@ def newton_tr(
                 or _lu_age_tr < 0
             )
             _Jm_tr = _J_tr[:, _colperm_tr].tocsr()
+            # every matrix that is factored: with GMIN on that is each step (below)
+            if mumps_order is not None and (_need_lu or _gmin_cfg > 0.0):
+                _Jm_tr = mumps_order.link(_Jm_tr)
             # GMIN REGULARIZATION (SPICE's floating-node fix). The degenerate CET
             # cells (omegax=inf zero-share) leave xds/xet/... indeterminate → a
             # null pivot on those rows of J·P, exactly like a floating node in a
@@ -584,6 +635,9 @@ def newton_tr(
                             _icntl7 = int(
                                 os.environ.get("EQUILIBRIA_GTAP_MUMPS_ICNTL7", "0")
                             )  # 0=AMD (safe, avoids PORD segfault)
+                            if mumps_order is not None:
+                                # the order given, its columns already in _colperm_tr
+                                _icntl6, _icntl7 = 0, 1
                             _icntl8 = int(
                                 os.environ.get("EQUILIBRIA_GTAP_MUMPS_ICNTL8", "8")
                             )  # 8=iterative row/col scaling (MUMPS Ruiz)
@@ -619,7 +673,14 @@ def newton_tr(
                                         float(
                                             os.environ.get(
                                                 "EQUILIBRIA_GTAP_MUMPS_CNTL3",
-                                                "-1e-8",
+                                                # by region the joint cells go last,
+                                                # so the weakest real pivot (~1e-9,
+                                                # a region with almost no use of its
+                                                # subsistence level) is one of them:
+                                                # -1e-8 took it for null (20x41)
+                                                "-1e-8"
+                                                if mumps_order is None
+                                                else "-1e-11",
                                             )
                                         ),
                                     )
@@ -631,6 +692,8 @@ def newton_tr(
                             )
                             if on_symbolic_factorization is not None:
                                 on_symbolic_factorization()
+                            if mumps_order is not None:
+                                cast(Any, _lu_tr).perm_in = mumps_order.perm
                             _lu_tr.do_symbolic_factorization(_Jm_tr)
                             _plog_m(
                                 "symbolic factorization done in "
