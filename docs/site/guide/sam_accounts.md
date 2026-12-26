@@ -319,6 +319,9 @@ Models that read GEMPACK files:
 | The data balance | costs and sales of an activity; supply and uses of a good; imports and their uses; cif and fob; transport margins; world saving and investment; income and spending of a region | imports and their uses; cif and fob; transport margins; saving and imports of a region against its investment and exports | the ones of GTAP 6.2 | costs and sales of a sector; no import is exported |
 | Largest gap allowed | 0.01 % of the flow | 0.01 % of the flow | 0.01 % of the flow | 0.001 in the unit of the data, as in `simple.tab` |
 
+A GTAP 7 base in GDX has the same checks. GDX writes the label of each cell, so instead of the
+order of the labels, the check is that every cell is in the sets.
+
 No check sees a wrong number that keeps the
 data in balance. In the GTAP models, one that is wrong only before or after tax changes the
 tax rate and nothing else.

@@ -384,6 +384,7 @@ tests/templates/gtap/test_fisher_no_sp_build.py
 tests/templates/gtap/test_fix_instrument_shock.py
 tests/templates/gtap/test_gams_mcp_fidelity.py
 tests/templates/gtap/test_gc_freeze.py
+tests/templates/gtap/test_gdx_data_checks.py
 tests/templates/gtap/test_gempack_har_reference.py
 tests/templates/gtap/test_gempack_runner_grid.py
 tests/templates/gtap/test_gempack_welfare_reader.py
