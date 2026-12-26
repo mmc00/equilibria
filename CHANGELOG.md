@@ -9,6 +9,12 @@ commit log.
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-26
+
+A large model on the family backend fits in a laptop: a 40x50 solves with under 9 GB, where it
+took 43 GB. There is one SAM class, `SAM`. **Code that uses `Sam`, `SAM4D` or
+`SAM.balance("ras")` has to change**: see Removed.
+
 ### Changed
 - **There is one SAM class, `SAM`** (`equilibria.babel` and `equilibria.sam_tools`). Its
   accounts are names (`"farm"`) or a category and a name (`("J", "agr")`), and every reader
@@ -19,8 +25,9 @@ commit log.
 - `load_pep_sam` and `load_sam_4d` take `labels` (2 by default) in place of `rdim` and `cdim`,
   and no longer take `separator` and `sparse`.
 - `SamTable` is `SAMTable`.
-- Family backend: a large model needs much less memory and time. A 40x50 solves in 624 s with a
-  peak of 7.8 GB, where it took 1217 s and 42.6 GB. A long sum of terms of one shape is compiled
+- Family backend: a large model needs much less memory and time. A 40x50 solves on Linux in 624 s
+  with a peak of 7.8 GB, where it took 1217 s and 42.6 GB. On Windows, in a machine of 12 GB,
+  it takes 692 s and 8.6 GB; reading the tables of results takes the peak to 10.8 GB. A long sum of terms of one shape is compiled
   as a table, the cell names are computed when they are read, the recorded equations are held as
   arrays, and MUMPS factors the regions one after the other and the traded goods last (from
   100,000 unknowns on). The equations do not change (MAR-363).
