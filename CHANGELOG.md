@@ -44,6 +44,9 @@ closures. See Changed and Fixed.
   has its SAM in percent of GDP.
 
 ### Changed
+- Family backend: a long sum of terms of one shape is compiled as a table, so the program does
+  not grow with the number of regions. A cold run of a 41-region model took 182 s instead of
+  659 s on a Mac. The equations do not change (MAR-363).
 - `run_mip_to_sam` balances the MIP with the `balancing_method` that is asked for. Before, it
   only wrote its name, and every option gave the same SAM. **The SAM of a MIP that does not
   balance changes**; `balancing_method="none"` stays close to the old one. It warns that

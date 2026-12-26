@@ -223,3 +223,70 @@ def test_pickled_nodes_are_rebuilt_by_their_constructor():
     res = x * 2.0 + x == 3.0
     ops = {op.name for op, _, _ in pickletools.genops(pickle.dumps(res, protocol=5))}
     assert "BUILD" not in ops
+
+
+def _wide_term(n_regions):
+    """One term with a sum over regions nested in another, like the savings price rule."""
+    from equilibria.family.recorder import intrinsic, signature
+
+    log, exp = intrinsic("log"), intrinsic("exp")
+    rs = [f"r{k}" for k in range(n_regions)]
+    rng = np.random.default_rng(0)
+    m = RecordingModel(
+        sets={"r": rs},
+        params={"w": (("r",), rng.uniform(0.5, 1.5, n_regions))},
+        variables={v: (("r",), rng.uniform(0.5, 1.5, n_regions)) for v in "pq"},
+    )
+
+    def share(r):
+        # the literal child breaks the run: a table and single children in one sum
+        total = sum(m.p[s] * m.q[s] for s in m.r) + m.p["r0"] ** 0.5 + 2.0
+        return m.w[r] * m.p[r] * m.q[r] / total
+
+    term = exp(sum(share(r) * log(m.p[r] / m.q[r]) for r in m.r)) * m.p["r0"]
+    key, leaves, consts = signature(term)
+    x = np.array([m._vars[v][1][k] for v, k in leaves])
+    return term, key, x, np.array(consts)
+
+
+@pytest.mark.parametrize("n_regions", [3, 7, 8, 12])
+def test_template_equals_the_recorded_tree(n_regions):
+    import jax
+
+    from equilibria.family.recorder import template
+
+    jax.config.update("jax_enable_x64", True)
+    term, key, x, c = _wide_term(n_regions)
+    fn = template(key)
+    assert float(fn(x, c, -2.0)) == pytest.approx(-2.0 * term.evaluate(), rel=1e-13)
+    # the derivative of every leaf, against central differences of the same tree
+    grad = np.asarray(jax.grad(fn)(x, c, 1.0))
+    h = 1e-6
+    for k in range(0, len(x), max(1, len(x) // 40)):
+        e = np.zeros_like(x)
+        e[k] = h
+        fd = float(fn(x + e, c, 1.0) - fn(x - e, c, 1.0)) / (2 * h)
+        assert grad[k] == pytest.approx(fd, rel=1e-6, abs=1e-8)
+
+
+def test_the_compiled_program_does_not_grow_with_the_sum():
+    """Written out leaf by leaf, 50 regions took minutes and gigabytes to compile."""
+    import jax
+
+    from equilibria.family.recorder import template
+
+    def count(jaxpr):
+        n = len(jaxpr.eqns)
+        for eqn in jaxpr.eqns:
+            for v in eqn.params.values():
+                for sub in v if isinstance(v, (tuple, list)) else (v,):
+                    sub = getattr(sub, "jaxpr", sub)
+                    n += count(sub) if hasattr(sub, "eqns") else 0
+        return n
+
+    def size(n_regions):
+        _, key, x, c = _wide_term(n_regions)
+        return count(jax.make_jaxpr(jax.grad(template(key)))(x, c, 1.0).jaxpr)
+
+    assert len(_wide_term(20)[2]) > 4 * len(_wide_term(9)[2])
+    assert size(20) == size(9)

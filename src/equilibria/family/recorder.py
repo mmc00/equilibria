@@ -12,6 +12,7 @@ layout is applied afterwards.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Iterable
 from numbers import Number
@@ -309,8 +310,6 @@ class _Indexed:
         return True
 
     def keys(self) -> Iterable:
-        import itertools
-
         labels = [list(p) for p in self.pos]
         for k in itertools.product(*labels):
             yield k[0] if len(k) == 1 else k
@@ -474,40 +473,83 @@ def fold_zeros(x, is_zero) -> Any:
 
 _TEMPLATES: dict[tuple, Any] = {}
 
+# A sum of at least this many consecutive children of one shape is evaluated as a table
+# (one child mapped over the rows of a slice) instead of being written out child by child.
+_TABLE_MIN = 8
+
+
+def _count_leaves(key, memo: dict) -> tuple[int, int]:
+    """(variable leaves, constants) of a shape key."""
+    if key == "v":
+        return 1, 0
+    if key == "c":
+        return 0, 1
+    hit = memo.get(key)
+    if hit is None:
+        sizes = [_count_leaves(k, memo) for k in key[1:]]
+        hit = memo[key] = (sum(v for v, _ in sizes), sum(c for _, c in sizes))
+    return hit
+
 
 def template(key) -> Any:
     """``fn(xs, c, s) = s * term(xs, c)`` for a shape key; one function object per key so
-    the jitted kernels reuse their compilation."""
+    the jitted kernels reuse their compilation.
+
+    Leaves and constants are in DFS order, so every child reads one contiguous slice of
+    ``xs`` and of ``c``. A run of equal children in a sum is therefore a table, and the
+    program JAX compiles does not grow with the length of the run: the Tornqvist price of
+    savings has a term with about 8 leaves per pair of regions (13,859 with 41 regions),
+    and written out leaf by leaf it took most of the compilation time."""
     fn = _TEMPLATES.get(key)
     if fn is None:
+        import jax
         import jax.numpy as jnp
 
         jfuncs = {"sqrt": jnp.sqrt, "log": jnp.log, "exp": jnp.exp}
-        counter = {"v": 0, "c": 0}
+        memo: dict = {}
 
         def build(k):
+            """``f(xs, c)`` of a shape, over its own slices."""
             if k == "v":
-                i = counter["v"]
-                counter["v"] += 1
-                return lambda xs, c: xs[i]
+                return lambda xs, c: xs[0]
             if k == "c":
-                j = counter["c"]
-                counter["c"] += 1
-                return lambda xs, c: c[j]
+                return lambda xs, c: c[0]
             op, *kids = k
-            fs = [build(kk) for kk in kids]
+            # (function, runs, first leaf, first constant, leaves, constants) per run
+            parts = []
+            i = j = 0
+            for kid, run in itertools.groupby(kids):
+                n = len(list(run))
+                nv, nc = _count_leaves(kid, memo)
+                f = build(kid)
+                if op == "add" and n >= _TABLE_MIN:
+                    parts.append((f, n, i, j, nv, nc))
+                else:
+                    parts.extend(
+                        (f, 1, i + r * nv, j + r * nc, nv, nc) for r in range(n)
+                    )
+                i += n * nv
+                j += n * nc
+
+            def arg(part, xs, c):
+                f, n, i, j, nv, nc = part
+                x, d = xs[i : i + n * nv], c[j : j + n * nc]
+                if n == 1:
+                    return f(x, d)
+                return jax.vmap(f)(x.reshape(n, nv), d.reshape(n, nc)).sum()
+
             if op == "add":
-                return lambda xs, c: sum(f(xs, c) for f in fs)
+                return lambda xs, c: sum(arg(p, xs, c) for p in parts)
             if op == "mul":
-                return lambda xs, c: fs[0](xs, c) * fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) * arg(parts[1], xs, c)
             if op == "div":
-                return lambda xs, c: fs[0](xs, c) / fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) / arg(parts[1], xs, c)
             if op == "pow":
-                return lambda xs, c: fs[0](xs, c) ** fs[1](xs, c)
+                return lambda xs, c: arg(parts[0], xs, c) ** arg(parts[1], xs, c)
             if op == "neg":
-                return lambda xs, c: -fs[0](xs, c)
+                return lambda xs, c: -arg(parts[0], xs, c)
             g = jfuncs[op]
-            return lambda xs, c: g(fs[0](xs, c))
+            return lambda xs, c: g(arg(parts[0], xs, c))
 
         body = build(key)
 
