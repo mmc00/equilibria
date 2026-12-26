@@ -322,6 +322,11 @@ Models that read GEMPACK files:
 A GTAP 7 base in GDX has the same checks. GDX writes the label of each cell, so instead of the
 order of the labels, the check is that every cell is in the sets.
 
+The same base gives the same parameters from the two formats. HAR says in `default.prm` which
+factors move between activities. GDX says it in its file of sets, so keep `sets-9x10.gdx` next to
+`basedata-9x10.gdx`: without it, equilibria goes by the name of the factor (land moves in part,
+natural resources are fixed).
+
 No check sees a wrong number that keeps the
 data in balance. In the GTAP models, one that is wrong only before or after tax changes the
 tax rate and nothing else.

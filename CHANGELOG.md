@@ -55,6 +55,12 @@ commit log.
 - `unique_elements` of `load_sam_4d`, `load_pep_sam` and `SAM4DLoader`.
 
 ### Fixed
+- GTAP v7: a base read from GDX gives the same parameters as from HAR. **Its results change**
+  when more than one activity uses land or natural resources: land moved freely between
+  activities, and so did natural resources, which are fixed. With 10x7 and tariffs up 10 %,
+  11 % of the cells were more than 0.1 % away from GAMS; now all are within it. `ESUBG`,
+  `RORFLEX` and `ESUBS` were left out for 1, 10 and 1, and a `SUBPAR` of zero for 1. The factor
+  taxes and subsidies of the file (`FTRV`, `FBEP`) are read (MAR-379).
 - `load_mip_excel` reads a sheet with a row of imports per product, and the production `X` has
   the imported inputs.
 - `balance_ras` took a SAM that balanced out of balance when it had negative cells, such as a

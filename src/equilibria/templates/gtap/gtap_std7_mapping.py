@@ -102,67 +102,6 @@ GTAP_STD7_ELASTICITY_PARAMS = {
 # =============================================================================
 
 
-def get_benchmark_parameter_name(internal_name: str) -> str:
-    """Map internal template name to GTAP Std 7 native name.
-
-    Args:
-        internal_name: Internal name like 'vom', 'vfm', 'vdfm'
-
-    Returns:
-        GTAP Std 7 name like 'VOSB', 'EVFP', 'VDFP'
-    """
-    # Define the mapping
-    mapping = {
-        # Output
-        "vom": "MAKB",  # Activity output (calculated from make matrix)
-        "vosb": "VOSB",  # Commodity output
-        # Factors
-        "vfm": "EVFP",  # Factor payments → endowment purchases
-        "evfp": "EVFP",
-        "evfb": "EVFB",
-        "evos": "EVOS",
-        # Firm intermediates
-        "vdfm": "VDFP",  # Domestic intermediate firm
-        "vifm": "VMFP",  # Imported intermediate firm (M=imported)
-        "vdfb": "VDFB",
-        "vmfb": "VMFB",
-        # Government
-        "vdgm": "VDGP",
-        "vigm": "VMGP",
-        "vdgb": "VDGB",
-        "vmgb": "VMGB",
-        # Private (households)
-        "vpm": "VDPP",  # Total private consumption (domestic)
-        "vdpm": "VDPP",
-        "vipm": "VMPP",
-        "vdpb": "VDPB",
-        "vmpb": "VMPB",
-        # Investment
-        "vim": "VDIP",  # Total investment demand (domestic)
-        "vdim": "VDIP",
-        "viim": "VMIP",
-        "vdib": "VDIB",
-        "vmib": "VMIB",
-        # Government consumption
-        "vgm": "VDGP",  # Total government consumption (domestic)
-        # Trade
-        "vxmd": "VXSB",  # Exports
-        "vfob": "VFOB",
-        "vcif": "VCIF",
-        "viws": "VCIF",  # Imports CIF
-        "vims": "VCIF",
-        # Make matrix
-        "makb": "MAKB",
-        "make": "MAKB",
-        # Other
-        "vkb": "VKB",
-        "save": "SAVE",
-        "pop": "POP",
-    }
-
-    return mapping.get(internal_name.lower(), internal_name.upper())
-
-
 def get_tax_parameter_name(internal_name: str) -> str:
     """Map internal tax name to GTAP Std 7 native name.
 

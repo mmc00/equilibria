@@ -163,23 +163,30 @@ def check_basedata(
 
 def check_elasticities_gdx(
     gdx_data: dict[str, Any], sets: GTAPSets, path: Path
-) -> None:
-    """``check_elasticities`` for a GDX file."""
+) -> dict[str, HeaderArray]:
+    """``check_elasticities`` for a GDX file; gives its parameters back under the names
+    of the HAR headers, for the loader the two formats share."""
     specs = {**GDX_ELASTICITIES, **GDX_OPTIONAL_ELASTICITIES}
     names = _members(sets)
+    headers = _gdx_headers(gdx_data, specs, names, path)
     read_checked(
-        _gdx_headers(gdx_data, specs, names, path), names, path,
+        headers, names, path,
         GDX_ELASTICITIES, GDX_OPTIONAL_ELASTICITIES,
         {GDX_NAMES[h] for h in ELASTICITIES_MAY_BE_NEGATIVE},
     )  # fmt: skip
+    return {har: headers[gdx] for har, gdx in GDX_NAMES.items() if gdx in headers}
 
 
-def check_basedata_gdx(gdx_data: dict[str, Any], sets: GTAPSets, path: Path) -> None:
-    """``check_sets`` and ``check_basedata`` for a GDX file."""
+def check_basedata_gdx(
+    gdx_data: dict[str, Any], sets: GTAPSets, path: Path
+) -> dict[str, HeaderArray]:
+    """``check_sets`` and ``check_basedata`` for a GDX file; gives its parameters back as
+    headers, for the loader the two formats share."""
     check_sets(sets, path)
     specs = {**FLOWS, **OPTIONAL_FLOWS}
     headers = _gdx_headers(gdx_data, specs, _members(sets), path)
     check_basedata(headers, sets, path)
+    return headers
 
 
 def _gdx_headers(

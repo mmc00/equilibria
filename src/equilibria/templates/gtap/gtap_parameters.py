@@ -50,7 +50,6 @@ from equilibria.blocks.gtap.factor_wedge import (  # noqa: F401  (re-export)
 from equilibria.templates.gtap.gtap_equilibrium import GTAPEquilibriumSnapshot
 from equilibria.templates.gtap.gtap_sets import GTAPSets
 from equilibria.templates.gtap.gtap_std7_mapping import (
-    get_benchmark_parameter_name,
     get_elasticity_parameter_name,
     get_tax_parameter_name,
     reorder_parameter_keys,
@@ -181,49 +180,17 @@ class GTAPElasticities:
         from equilibria.templates.gtap.gtap_data_checks import check_elasticities_gdx
 
         gdx_data = read_gdx(gdx_path)
-        check_elasticities_gdx(gdx_data, sets, gdx_path)
+        self._fill(check_elasticities_gdx(gdx_data, sets, gdx_path), sets)
 
-        # Load production elasticities (GTAP Std 7 already uses ESUBVA, ESUBD uppercase)
-        self._load_parameter(
-            gdx_data, gdx_path, "esubva", self.esubva, (sets.r, sets.a)
-        )
-        self._load_parameter(gdx_data, gdx_path, "esubt", self.esubt, (sets.r, sets.a))
-        self._load_parameter(gdx_data, gdx_path, "esubd", self.esubd, (sets.r, sets.i))
-
-        # Load trade elasticities
-        self._load_parameter(gdx_data, gdx_path, "esubm", self.esubm, (sets.r, sets.i))
-        self._load_parameter(
-            gdx_data, gdx_path, "omegax", self.omegax, (sets.r, sets.i)
-        )
-        self._load_parameter(
-            gdx_data, gdx_path, "omegaw", self.omegaw, (sets.r, sets.i)
-        )
-        self._load_parameter(
-            gdx_data, gdx_path, "omegas", self.omegas, (sets.r, sets.a)
-        )
-        self._load_parameter(
-            gdx_data, gdx_path, "sigmas", self.sigmas, (sets.r, sets.i)
-        )
-        self._load_parameter(gdx_data, gdx_path, "etraq", self.etraq, (sets.r, sets.a))
-        self._load_parameter(gdx_data, gdx_path, "esubq", self.esubq, (sets.r, sets.i))
-
-        # Load factor mobility
-        self._load_parameter(gdx_data, gdx_path, "etrae", self.etrae, (sets.f,))
-        self._load_parameter(
-            gdx_data, gdx_path, "omegaf", self.omegaf, (sets.r, sets.f)
-        )
+        # What only a calibration GDX has: a HAR carries none of these
+        ra, ri, rf = (sets.r, sets.a), (sets.r, sets.i), (sets.r, sets.f)
+        self._load_parameter(gdx_data, gdx_path, "omegax", self.omegax, ri)
+        self._load_parameter(gdx_data, gdx_path, "omegaw", self.omegaw, ri)
+        self._load_parameter(gdx_data, gdx_path, "omegas", self.omegas, ra)
+        self._load_parameter(gdx_data, gdx_path, "sigmas", self.sigmas, ri)
+        self._load_parameter(gdx_data, gdx_path, "omegaf", self.omegaf, rf)
         self._load_parameter(
             gdx_data, gdx_path, "etaff", self.etaff, (sets.r, sets.f, sets.a)
-        )
-
-        # Load demand elasticities
-        self._load_parameter(gdx_data, gdx_path, "esubg", self.esubg, (sets.r,))
-        self._load_parameter(gdx_data, gdx_path, "esubi", self.esubi, (sets.r,))
-        self._load_parameter(
-            gdx_data, gdx_path, "incpar", self.incpar, (sets.r, sets.i)
-        )
-        self._load_parameter(
-            gdx_data, gdx_path, "subpar", self.subpar, (sets.r, sets.i)
         )
 
         # Nested CES elasticities
@@ -542,10 +509,29 @@ class GTAPElasticities:
         """Load elasticities from a GEMPACK default.prm file."""
         from equilibria.babel.har import read_har
         from equilibria.templates.gtap.gtap_data_checks import check_elasticities
-        from equilibria.templates.gtap.gtap_parameters import GTAPBenchmarkValues
 
         har = read_har(default_path)
         check_elasticities(har, sets, default_path)
+        if "SUBP" not in har:
+            # Sin el header, subpar queda vacio y cada bh cae al default 1.0, que
+            # es CDE — indistinguible de un .prm que pida SUBPAR=1 a proposito.
+            # Un dataset Cobb-Douglas de verdad correria CDE en silencio, que es
+            # exactamente el bug que keep_zeros arregla un nivel mas abajo.
+            import warnings
+
+            warnings.warn(
+                f"{default_path.name} no trae el header SUBP: subpar queda vacio y "
+                "bh cae al default 1.0 (CDE) para todas las celdas. Si el dataset "
+                "era Cobb-Douglas (SUBPAR=0), va a correr la forma funcional "
+                "equivocada sin avisar de nuevo.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+        self._fill(har, sets)
+
+    def _fill(self, har: dict, sets: GTAPSets) -> None:
+        """The elasticities from the headers of a ``default.prm``. A GDX gives its own
+        under the same names, so a base loads the same from the two formats (MAR-379)."""
 
         def _h(
             header: str,
@@ -580,21 +566,6 @@ class GTAPElasticities:
         # modelo caia al default 1.0, o sea el caso "Cobb-Douglas" corria con
         # bh=1.0. INCP no lo necesita: no tiene un solo cero en ningun dataset.
         self.subpar.update(_h("SUBP", ["COMM", "REG"], r10, keep_zeros=True))
-        if "SUBP" not in har:
-            # Sin el header, subpar queda vacio y cada bh cae al default 1.0, que
-            # es CDE — indistinguible de un .prm que pida SUBPAR=1 a proposito.
-            # Un dataset Cobb-Douglas de verdad correria CDE en silencio, que es
-            # exactamente el bug que keep_zeros arregla un nivel mas abajo.
-            import warnings
-
-            warnings.warn(
-                f"{default_path.name} no trae el header SUBP: subpar queda vacio y "
-                "bh cae al default 1.0 (CDE) para todas las celdas. Si el dataset "
-                "era Cobb-Douglas (SUBPAR=0), va a correr la forma funcional "
-                "equivocada sin avisar de nuevo.",
-                RuntimeWarning,
-                stacklevel=2,
-            )
         self.esubg.update(_h("ESBG", ["REG"], None))
         self.esubi.update(_h("ESBI", ["REG"], None))
         self.rorflex.update(_h("RFLX", ["REG"], None))
@@ -1231,203 +1202,18 @@ class GTAPBenchmarkValues:
         (``gtap_data_checks``)."""
         from equilibria.templates.gtap.gtap_data_checks import check_basedata_gdx
 
-        gdx_data = read_gdx(gdx_path)
-        check_basedata_gdx(gdx_data, sets, gdx_path)
+        self._fill(check_basedata_gdx(read_gdx(gdx_path), sets, gdx_path), sets)
 
-        # Production - using GTAP Std 7 names
-        self._load_param(gdx_data, "vom", self.vom, 2, gdx_path)  # → VOSB
-        self._load_param(gdx_data, "makb", self.makb, 3, gdx_path)  # → MAKB
-        self._load_param(gdx_data, "maks", self.maks, 3, gdx_path)  # → MAKS (if exists)
-
-        # Factors - using GTAP Std 7 names
-        self._load_param(gdx_data, "vfm", self.vfm, 3, gdx_path)  # → EVFP
-        self._load_param(gdx_data, "evfb", self.evfb, 3, gdx_path)  # → EVFB
-        self._load_param(gdx_data, "evos", self.evos, 3, gdx_path)  # → EVOS
-
-        # Intermediate demand - using GTAP Std 7 names
-        self._load_param(gdx_data, "vdfm", self.vdfm, 3, gdx_path)  # → VDFP
-        self._load_param(gdx_data, "vifm", self.vifm, 3, gdx_path)  # → VIFP
-
-        # Final demand - using GTAP Std 7 names
-        self._load_param(gdx_data, "vpm", self.vpm, 2, gdx_path)  # → VDPP
-        self._load_param(gdx_data, "vgm", self.vgm, 2, gdx_path)  # → VDGP
-        self._load_param(gdx_data, "vim", self.vim, 2, gdx_path)  # → VDIP
-
-        # Trade flows - using GTAP Std 7 names
-        self._load_param(gdx_data, "vxmd", self.vxmd, 3, gdx_path)  # → VXMD
-        self._load_param(gdx_data, "viws", self.viws, 3, gdx_path)  # → VIWS
-        self._load_param(gdx_data, "vims", self.vims, 3, gdx_path)  # → VIMS
-        self._load_param(gdx_data, "vtwr", self.vtwr, 4, gdx_path)  # → VTWR
-
-        # Additional SAM tables - GTAP Std 7 already uses uppercase
-        additional = [
-            ("MAKB", self.makb, 3),
-            ("VDFB", self.vdfb, 3),
-            ("VDFP", self.vdfp, 3),
-            ("VMFB", self.vmfb, 3),
-            ("VMFP", self.vmfp, 3),
-            ("VDPB", self.vdpb, 2),
-            ("VDPP", self.vdpp, 2),
-            ("VDGB", self.vdgb, 2),
-            ("VDGP", self.vdgp, 2),
-            ("VMGB", self.vmgb, 2),
-            ("VMGP", self.vmgp, 2),
-            ("VDIB", self.vdib, 2),
-            ("VDIP", self.vdip, 2),
-            ("VMIB", self.vmib, 2),
-            ("VMIP", self.vmip, 2),
-            ("VMPB", self.vmpb, 2),
-            ("VMPP", self.vmpp, 2),
-            ("VFOB", self.vfob, 3),
-            ("VCIF", self.vcif, 3),
-            ("VMSB", self.vmsb, 3),
-            ("VST", self.vst, 2),
-            ("VXSB", self.vxsb, 3),
-            ("SAVE", self.save, 1),
-            ("VDEP", self.vdep, 1),
-            ("VKB", self.vkb, 1),
-            ("POP", self.pop, 1),
-        ]
-        for name, target, ndim in additional:
-            self._load_param(gdx_data, name, target, ndim, gdx_path)
-
-        # Align benchmark values with GAMS inScale usage (cal.gms).
-        in_scale = 1e-6
-
-        def _scale_dict(values: dict) -> None:
-            for key, val in list(values.items()):
-                values[key] = float(val) * in_scale
-
-        monetary_attrs = [
-            "vom",
-            "makb",
-            "maks",
-            "vfm",
-            "vfb",
-            "evfb",
-            "evos",
-            "vmfp",
-            "vmfb",
-            "vdfm",
-            "vifm",
-            "vdfp",
-            "vdfb",
-            "vmpp",
-            "vmpb",
-            "vdpp",
-            "vdpb",
-            "vdgp",
-            "vdgb",
-            "vmgp",
-            "vmgb",
-            "vdip",
-            "vdib",
-            "vmip",
-            "vmib",
-            "vpm",
-            "vgm",
-            "vim",
-            "vxmd",
-            "vswd",
-            "vtwr",
-            "vxsb",
-            "vfob",
-            "vcif",
-            "vmsb",
-            "vst",
-            "viws",
-            "vims",
-            "save",
-            "vdep",
-            "vkb",
-            "yp",
-            "yg",
-        ]
-
-        for attr in monetary_attrs:
-            values = getattr(self, attr, None)
-            if isinstance(values, dict) and values:
-                _scale_dict(values)
-
-        # Aggregate factor benchmark values by (region, factor) for xft scaling.
-        if self.evfb:
-            self.vfb.clear()
-            for (region, factor, _activity), value in self.evfb.items():
-                key = (region, factor)
-                self.vfb[key] = self.vfb.get(key, 0.0) + float(value)
-
-        # If household domestic purchases are missing, reconstruct from totals.
-        for key, total in self.vpm.items():
-            if total <= 0.0:
-                continue
-            imported = self.vmpp.get(key, 0.0)
-            domestic = self.vdpp.get(key, 0.0)
-            if domestic <= 0.0 and imported > 0.0:
-                self.vdpp[key] = max(total - imported, 0.0)
-            if self.vdpp.get(key, 0.0) > 0.0 and self.vdpb.get(key, 0.0) <= 0.0:
-                self.vdpb[key] = self.vdpp[key]
-            if imported > 0.0 and self.vmpb.get(key, 0.0) <= 0.0:
-                self.vmpb[key] = imported
-
-        self._derive_output_totals(sets)
-        self._derive_intermediate_totals(sets)
-        self._derive_final_demand_totals(sets)
-        self._derive_trade_aggregates(sets)
-
-    def _load_param(
-        self, gdx_data: dict, name: str, target: dict, ndim: int, gdx_path: Path
-    ) -> None:
-        """Helper to load a parameter using GTAP Standard 7 native names.
-
-        Args:
-            gdx_data: GDX data dictionary
-            name: Internal parameter name (e.g., 'vom', 'vfm') or GTAP Std 7 name (e.g., 'VOSB')
-            target: Target dictionary to populate
-            ndim: Expected number of dimensions
-            gdx_path: Path to GDX file for gdxdump fallback
-        """
-        # Convert internal name to GTAP Std 7 name (if not already uppercase)
-        gtap_name = get_benchmark_parameter_name(name) if name.islower() else name
-
-        # Special handling for 'vom' - calculate from MAKB
-        if name == "vom" and gtap_name == "MAKB":
-            makb_values = read_parameter_values(gdx_data, "MAKB")
-            if makb_values:
-                # MAKB has structure (commodity, activity, region)
-                # vom(region, activity) = SUM_commodity MAKB(commodity, activity, region)
-                makb_reordered = reorder_parameter_keys(
-                    "MAKB", makb_values
-                )  # → (r, a, i)
-                for (r, a, i), val in makb_reordered.items():
-                    key = (r, a)
-                    target[key] = target.get(key, 0.0) + val
-            return
-
-        def _normalize_keys(vals: dict, dim: int) -> dict:
-            """Flatten 1D singleton-tuple keys to plain strings."""
-            if dim != 1:
-                return vals
-            result = {}
-            for k, v in vals.items():
-                key = k[0] if isinstance(k, tuple) and len(k) == 1 else k
-                result[key] = v
-            return result
-
-        try:
-            values = read_parameter_values(gdx_data, gtap_name)
-            if not values:
-                # Fallback to gdxdump if pure Python reader fails
-                values = read_parameter_with_gdxdump(gdx_path, gtap_name)
-            if values:
-                # Reorder keys if needed
-                values = reorder_parameter_keys(gtap_name, values)
-                target.update(_normalize_keys(values, ndim))
-        except (KeyError, ValueError):
-            values = read_parameter_with_gdxdump(gdx_path, gtap_name)
-            if values:
-                # Reorder keys if needed
-                values = reorder_parameter_keys(gtap_name, values)
-                target.update(_normalize_keys(values, ndim))
+        # Older names of some flows, which the Pyomo pipeline reads
+        for (r, a, _i), value in self.makb.items():
+            self.vom[(r, a)] = self.vom.get((r, a), 0.0) + value
+        self.vdfm.update(self.vdfp)
+        self.vifm.update(self.vmfp)
+        self.vpm.update(self.vdpp)
+        self.vgm.update(self.vdgp)
+        self.vxmd.update(self.vxsb)
+        self.viws.update(self.vcif)
+        self.vims.update(self.vcif)
 
     def _derive_output_totals(self, sets: GTAPSets) -> None:
         """Derived output totals (e.g., vom_i) from make/output pairs."""
@@ -1436,18 +1222,6 @@ class GTAPBenchmarkValues:
                 continue
             key = (region, commodity)
             self.vom_i[key] = self.vom_i.get(key, 0.0) + value
-
-    def _derive_intermediate_totals(self, sets: GTAPSets) -> None:
-        """Placeholder for intermediate demand aggregators (no-op for now)."""
-        return
-
-    def _derive_final_demand_totals(self, sets: GTAPSets) -> None:
-        """Placeholder for final demand aggregates (no-op for now)."""
-        return
-
-    def _derive_trade_aggregates(self, sets: GTAPSets) -> None:
-        """Placeholder for trade aggregates (no-op for now)."""
-        return
 
     @staticmethod
     def _har_to_dict(
@@ -1525,7 +1299,12 @@ class GTAPBenchmarkValues:
 
         har = read_har(basedata_path)
         check_basedata(har, sets, basedata_path)
-        S = 1e-6  # inScale (same as load_from_gdx)
+        self._fill(har, sets)
+
+    def _fill(self, har: dict, sets: GTAPSets) -> None:
+        """The flows from the headers of a ``basedata.har``. A GDX gives its own under the
+        same names, so a base loads the same from the two formats (MAR-379)."""
+        S = 1e-6  # inScale
 
         def _h(
             header: str, set_order: list, reorder: tuple | None, scale: float = S
@@ -2937,6 +2716,7 @@ class GTAPParameters:
 
         # Load benchmark and taxes from main file
         self.benchmark.load_from_gdx(gdx_path, self.sets)
+        self.sets.set_output_pairs_from_make(self.benchmark.makb)
         self.taxes.load_from_gdx(gdx_path, self.sets)
         self.taxes.derive_from_benchmark(self.benchmark, self.sets)
         self.shifts.load_from_gdx(gdx_path)
