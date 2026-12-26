@@ -3,6 +3,7 @@ every test breaks one thing in the 9x10 base and asks for the error that names i
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -132,6 +133,12 @@ def test_a_cell_outside_the_sets_is_named(tmp_path: Path, sets: GTAPSets) -> Non
 
     with pytest.raises(ValueError, match=r"SAVE\[Atlantis\] is not in the sets"):
         _base(tmp_path, sets, FLOWS_FILE, edit)
+
+
+def test_a_missing_set_is_named(sets: GTAPSets) -> None:
+    without = dataclasses.replace(sets, marg=[])
+    with pytest.raises(ValueError, match="no set MARG"):
+        check_basedata_gdx(read_gdx(SRC / FLOWS_FILE), without, SRC / FLOWS_FILE)
 
 
 def test_a_missing_elasticity_is_named(tmp_path: Path, sets: GTAPSets) -> None:

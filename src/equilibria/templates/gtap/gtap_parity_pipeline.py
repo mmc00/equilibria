@@ -1847,11 +1847,8 @@ def _build_standard_gtap_params(
     solution_year: str,
 ) -> tuple[GTAPSets, GTAPParameters]:
     """Build GTAP sets and parameters from a split standard_gtap_7 bundle."""
-    from equilibria.templates.gtap.gtap_data_checks import check_sets
-
     sets = GTAPSets()
     sets.load_from_gdx(bundle.sets_gdx)
-    check_sets(sets, bundle.sets_gdx)
 
     resolved_benchmark_csv = (
         _resolve_standard_gtap_reference_csv(bundle.benchmark_csv, sets)

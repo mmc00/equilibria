@@ -175,7 +175,8 @@ def check_elasticities_gdx(
 
 
 def check_basedata_gdx(gdx_data: dict[str, Any], sets: GTAPSets, path: Path) -> None:
-    """``check_basedata`` for a GDX file."""
+    """``check_sets`` and ``check_basedata`` for a GDX file."""
+    check_sets(sets, path)
     specs = {**FLOWS, **OPTIONAL_FLOWS}
     headers = _gdx_headers(gdx_data, specs, _members(sets), path)
     check_basedata(headers, sets, path)

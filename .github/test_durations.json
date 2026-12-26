@@ -4194,6 +4194,7 @@
  "tests/templates/gtap/test_gdx_data_checks.py::test_a_copy_of_a_good_base_loads[default-9x10.gdx]": 0.89,
  "tests/templates/gtap/test_gdx_data_checks.py::test_a_flow_in_lower_case_is_named": 0.58,
  "tests/templates/gtap/test_gdx_data_checks.py::test_a_missing_elasticity_is_named": 0.31,
+ "tests/templates/gtap/test_gdx_data_checks.py::test_a_missing_set_is_named": 0.2,
  "tests/templates/gtap/test_gdx_data_checks.py::test_a_missing_flow_and_a_negative_one_are_named": 0.56,
  "tests/templates/gtap/test_gdx_data_checks.py::test_one_cell_off_names_the_identity[EVFP-costs of an activity]": 0.58,
  "tests/templates/gtap/test_gdx_data_checks.py::test_one_cell_off_names_the_identity[MAKB-supply of a commodity]": 0.54,
