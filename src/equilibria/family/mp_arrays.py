@@ -20,19 +20,26 @@ from __future__ import annotations
 
 import copy
 import dataclasses
-import itertools
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, cast
 
 import numpy as np
 
+from equilibria.family.labels import PeriodKeys, RowKeys
+
 RTOL = 1e-9
+
+
+def _period_array(keys: Any) -> np.ndarray:
+    if isinstance(keys, (PeriodKeys, RowKeys)):
+        return keys.period_array()
+    return np.array([k[-1] if k else "" for k in keys], dtype=object)
 
 
 @dataclass
 class VarArr:
-    keys: list[tuple]
+    keys: Sequence[tuple]
     value: np.ndarray
     fixed: np.ndarray
     lb: np.ndarray
@@ -40,11 +47,16 @@ class VarArr:
     period: np.ndarray = field(init=False)
 
     def __post_init__(self) -> None:
-        self.period = np.array([k[-1] if k else "" for k in self.keys], dtype=object)
+        self.period = _period_array(self.keys)
         self._pos: dict[tuple, int] | None = None
 
     def pos(self, key: tuple) -> int:
         """Position of a cell; ``KeyError`` names it if it does not exist."""
+        if isinstance(self.keys, PeriodKeys):
+            i = self.keys.find(key)
+            if i < 0:
+                raise KeyError(key)
+            return i
         if self._pos is None:
             self._pos = {k: i for i, k in enumerate(self.keys)}
         return self._pos[key]
@@ -52,12 +64,12 @@ class VarArr:
 
 @dataclass
 class RowArr:
-    keys: list[tuple]
+    keys: Sequence[tuple]
     active: np.ndarray
     period: np.ndarray = field(init=False)
 
     def __post_init__(self) -> None:
-        self.period = np.array([k[-1] if k else "" for k in self.keys], dtype=object)
+        self.period = _period_array(self.keys)
 
 
 def _name(comp: str, key: tuple) -> str:
@@ -142,11 +154,7 @@ class MPArrays:
         for name, doms in state.var_domains.items():
             if name in FISHER_AUX_VARS:
                 continue
-            keys = [
-                (*k, t)
-                for k in itertools.product(*(state.sets[d] for d in doms))
-                for t in periods
-            ]
+            keys = PeriodKeys([state.sets[d] for d in doms], periods)
             value = np.repeat(np.asarray(state.values[name], dtype=float).ravel(), n_t)
             value = np.where(np.isnan(value), 1.0, value)
             fixed = np.zeros(len(keys), dtype=bool)
@@ -168,7 +176,7 @@ class MPArrays:
             if fam in FISHER_AUX_EQS or fam in cross.records:
                 continue
             at = (SHOCK,) if fam in shock_rows else periods
-            keys = [(*idx, t) for t in at for idx, _ in recs]
+            keys = RowKeys([tuple(idx) for idx, _ in recs], at)
             rows[fam] = RowArr(keys, np.ones(len(keys), dtype=bool))
         for fam, recs in cross.records.items():
             keys = [tuple(idx) for idx, _ in recs]
@@ -283,8 +291,8 @@ class Squared:
 
     def __init__(
         self,
-        row_names: list[str],
-        col_names: list[str],
+        row_names: Sequence[str],
+        col_names: Sequence[str],
         cells: dict[str, tuple[float, bool, float, float]] | Callable[[], dict],
     ) -> None:
         self.row_names = row_names
@@ -304,6 +312,20 @@ class Squared:
     def cells(self, value: dict) -> None:
         self._cells = value
         self.ids = None  # the ids describe the cells square captured
+
+    def bounds(self) -> tuple[np.ndarray, np.ndarray]:
+        """(lower, upper) of the columns, in order. Read off the arrays captured when
+        the system was squared while nobody has asked for ``cells``: that dict has an
+        entry per cell of the period and stays alive as long as the system."""
+        if callable(self._cells) and self.ids is not None:
+            got = self.ids.bounds()
+            if got is not None:
+                return got
+        cells = self.cells
+        return (
+            np.array([cells[c][2] for c in self.col_names], dtype=float),
+            np.array([cells[c][3] for c in self.col_names], dtype=float),
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Squared):

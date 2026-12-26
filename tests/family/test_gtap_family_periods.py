@@ -168,3 +168,41 @@ def test_freeze_inactive_on_arrays_is_the_cell_by_cell_one(prepared, period, fre
         assert np.array_equal(v.fixed, b.mp.vars[name].fixed), name
     for name, r in a.mp.rows.items():
         assert np.array_equal(r.active, b.mp.rows[name].active), name
+
+
+@pytest.mark.parametrize("freed", [False, True])
+@pytest.mark.parametrize(("period", "prior"), [("check", "base"), ("shock", "check")])
+def test_the_array_steps_are_the_cell_by_cell_ones(prepared, period, prior, freed):
+    """``seed_levels`` and ``free_unbounded`` (arrays) against ``seed_by_cells`` and
+    ``free_by_cells``, from levels, bounds and fixed cells drawn at random (some levels
+    NaN), with or without an instrument cell freed in the shock."""
+    from equilibria.templates.gtap.period_model import free_by_cells, seed_by_cells
+
+    a, b = _model(prepared), _model(prepared)
+    name = sorted(a.mp.exogenous & set(a.mp.vars))[0]
+    cell = next(k[:-1] for k in a.mp.vars[name].keys if k[-1] == "shock")
+    for m in (a, b):
+        rng = np.random.default_rng(2)
+        for v in m.mp.vars.values():
+            n = len(v.value)
+            v.value[:] = np.where(rng.random(n) < 0.05, np.nan, rng.random(n))
+            v.fixed[:] = rng.random(n) < 0.3
+            v.lb[:], v.ub[:] = rng.random(n), 2.0
+        if freed:
+            m.mp.endogenous_instrument_cells[name] = frozenset({cell})
+    bounded = frozenset(sorted(a.mp.vars)[:5])
+    a.seed_levels(period, prior)
+    seed_by_cells(b, period, prior)
+    a.free_unbounded(period, bounded)
+    free_by_cells(b, period, bounded)
+    _same_arrays(a.mp, b.mp)
+
+
+def test_a_state_cell_is_found_where_numpy_puts_it():
+    from equilibria.family.state import _Indexed
+
+    sets = {"r": ["a", "b"], "i": ["x", "y", "z"], "t": ["p", "q", "s", "u"]}
+    table = _Indexed("v", ("r", "i", "t"), sets)
+    assert [table.flat(k) for k in table] == list(range(24))
+    for bad in (("a", "x"), ("a", "x", "nope"), ("a", "x", "p", "p")):
+        assert bad not in table

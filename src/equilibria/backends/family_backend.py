@@ -12,11 +12,12 @@ variable layout (free columns, fixed values) afterwards.
 from __future__ import annotations
 
 import sys
-from collections.abc import Generator, Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
 
 from equilibria.family.core import CompiledFamily, FamilySystem
+from equilibria.family.packed import PackedRecords
 from equilibria.family.recorder import (
     RecordingModel,
     TermTable,
@@ -56,7 +57,7 @@ class FamilyBackend:
     """Record an equilibria Model's equations once; compile them per variable layout."""
 
     def __init__(self) -> None:
-        self.records: dict[str, list[tuple[tuple[str, ...], Any]]] = {}
+        self.records: dict[str, Sequence[tuple[tuple[str, ...], Any]]] = {}
         self.var_domains: dict[str, tuple[str, ...]] = {}
         # Mutable Parameters are leaves too (always fixed slots, values from the state).
         self.param_domains: dict[str, tuple[str, ...]] = {}
@@ -84,9 +85,7 @@ class FamilyBackend:
                     if res is not None:
                         cells.append((tuple(idx), res))
                 if cells:
-                    self.records[name] = cells
-        for n, recs in self.records.items():  # saved with the records (see save)
-            self._term_table(n, recs)
+                    self.records[name] = self._packed(name, cells)
         self.row_leaves()
 
     _SAVED = ("records", "var_domains", "param_domains", "sets")
@@ -165,6 +164,13 @@ class FamilyBackend:
             free[p] = np.zeros(values[p].shape, dtype=bool)
         domains = {**self.var_domains, **self.param_domains}
         return VarLayout.from_state(state.sets, domains, values, free)
+
+    def _packed(self, name: str, cells: list) -> PackedRecords:
+        """``cells`` as arrays, with the family's term table built on the way (saved
+        with the records, see ``save``): the trees are not kept."""
+        recs = PackedRecords(cells)
+        self.__dict__.setdefault("_term_tables", {})[name] = (recs, TermTable(cells))
+        return recs
 
     def _term_table(self, name: str, recs: Any) -> TermTable:
         """The ``TermTable`` of family ``name``, built once per records object."""

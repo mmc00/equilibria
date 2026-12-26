@@ -36,7 +36,7 @@ class VarLayout:
         next_free, next_fixed = 0, n_free
         for v in var_domains:
             mask = np.asarray(free[v], bool)
-            s = np.empty(mask.shape, dtype=np.int64)
+            s = np.empty(mask.shape, dtype=np.int32)
             nf = int(mask.sum())
             s[mask] = np.arange(next_free, next_free + nf)
             s[~mask] = np.arange(next_fixed, next_fixed + mask.size - nf)

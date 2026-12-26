@@ -429,12 +429,13 @@ def record_cross_period(
         mp_sets, _params_arrays(params, residual_region, if_sub=if_sub), variables
     )
     backend = FamilyBackend()
-    backend.records = build_rows(rec, if_sub=if_sub)
+    backend.records = {
+        n: backend._packed(n, recs)
+        for n, recs in build_rows(rec, if_sub=if_sub).items()
+    }
     backend.var_domains = dict(rec.var_domains)
     backend.param_domains = dict(rec.param_domains)
     backend.sets = rec.sets
-    for n, recs in backend.records.items():  # saved with the records
-        backend._term_table(n, recs)
     backend.row_leaves()  # saved with the records too
     return backend
 

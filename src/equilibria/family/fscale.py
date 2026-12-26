@@ -14,11 +14,12 @@ incidence, fixed flags and levels) so the two can be compared bitwise.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 
+from equilibria.family.packed import PackedRecords
 from equilibria.family.recorder import Node
 
 
@@ -38,7 +39,10 @@ class RowLeaves:
     the family's first record. Walking the trees once per recording, it is saved with
     the records (``FamilyBackend.row_leaves``)."""
 
-    def __init__(self, records: Mapping[str, list]) -> None:
+    def __init__(self, records: Mapping[str, Sequence]) -> None:
+        if all(isinstance(r, PackedRecords) for r in records.values()):
+            self._from_packed(records)
+            return
         self.vars: list[str] = []
         code_of: dict[str, int] = {}
         self.fam_off: dict[str, int] = {}
@@ -63,6 +67,41 @@ class RowLeaves:
         self.code = np.asarray(codes, dtype=np.int64)
         self.flat = np.asarray(flats, dtype=np.int64)
 
+    def _from_packed(self, records: Mapping[str, Any]) -> None:
+        """The same arrays, read off the packed rows without building their trees."""
+        code_of: dict[str, int] = {}
+        self.fam_off = {}
+        counts, codes, flats = [], [], []
+        n = 0
+        for fam, recs in records.items():
+            self.fam_off[fam] = n
+            n += len(recs)
+            ren = np.array(
+                [code_of.setdefault(v, len(code_of)) for v in recs.vars],
+                dtype=np.int64,
+            )
+            row = np.repeat(np.arange(len(recs), dtype=np.int64), np.diff(recs.nv))
+            code = ren[recs.code] if len(ren) else np.zeros(0, dtype=np.int64)
+            flat = recs.flat.astype(np.int64)
+            o = np.lexsort((flat, code, row))
+            row, code, flat = row[o], code[o], flat[o]
+            new = np.ones(len(row), dtype=bool)
+            new[1:] = (
+                (row[1:] != row[:-1])
+                | (code[1:] != code[:-1])
+                | (flat[1:] != flat[:-1])
+            )
+            counts.append(np.bincount(row[new], minlength=len(recs)))
+            codes.append(code[new])
+            flats.append(flat[new])
+        none = [np.zeros(0, dtype=np.int64)]
+        self.vars = list(code_of)
+        self.n_rows = n
+        self.indptr = np.zeros(n + 1, dtype=np.int64)
+        np.cumsum(np.concatenate(counts or none), out=self.indptr[1:])
+        self.code = np.concatenate(codes or none)
+        self.flat = np.concatenate(flats or none)
+
     def leaves(self, k: int) -> set[tuple[str, int]]:
         """``row_leaves`` of row ``k``."""
         lo, hi = int(self.indptr[k]), int(self.indptr[k + 1])
@@ -80,7 +119,7 @@ def row_name(family: str, idx: tuple) -> str:
 
 
 def record_fscale(
-    records: Mapping[str, list],
+    records: Mapping[str, Sequence],
     values: Mapping[str, np.ndarray],
     free: Mapping[str, np.ndarray],
     keep: Callable[[str], bool] | None = None,
@@ -116,7 +155,7 @@ class LeafTable:
     is then ``record_fscale`` of every row as array operations."""
 
     def __init__(
-        self, records: Mapping[str, list] | RowLeaves, sizes: Mapping[str, int]
+        self, records: Mapping[str, Sequence] | RowLeaves, sizes: Mapping[str, int]
     ) -> None:
         self.var_order = list(sizes)
         self.sizes = dict(sizes)
@@ -154,7 +193,7 @@ _LEAF_TABLES_KEPT = 4
 
 
 def leaf_table(
-    records: Mapping[str, list],
+    records: Mapping[str, Sequence],
     values: Mapping[str, np.ndarray],
     leaves: RowLeaves | None = None,
 ) -> LeafTable:

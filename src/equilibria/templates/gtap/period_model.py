@@ -11,7 +11,7 @@ The Pyomo implementation is ``templates/gtap/pyomo_periods.GTAPPyomoPeriodModel`
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -77,6 +77,16 @@ class GTAPPeriodModel(PeriodModel, Protocol):
         """Only ``period`` is free: its cells unfixed and its rows on; every other
         period's cells fixed at their level and its rows off. The exogenous cells
         (``exogenous_cells``) are left as they are (``freeze_by_cells``)."""
+        ...
+
+    def free_unbounded(self, period: str, bounded: Collection[str]) -> None:
+        """No bounds on the cells of ``period`` of every variable not in ``bounded``,
+        but the exogenous ones (``free_by_cells``)."""
+        ...
+
+    def seed_levels(self, period: str, prior: str) -> None:
+        """The cells of ``period`` neither exogenous nor fixed take their level in
+        ``prior`` (``seed_by_cells``)."""
         ...
 
     @property
@@ -190,6 +200,34 @@ def apply_reference(m: GTAPPeriodModel, ref: Reference, period: str) -> None:
             continue
         here = set(m.var_cells(name, period))
         m.set_bounds(name, period, {k: b for k, b in cells.items() if k in here})
+
+
+def free_by_cells(m: GTAPPeriodModel, period: str, bounded: Collection[str]) -> None:
+    """``free_unbounded`` through the cell operations."""
+    for name in m.var_names():
+        if name in bounded:
+            continue
+        exo = m.exogenous_cells(name, period)
+        m.free_cells(
+            name, period, [k for k in m.var_cells(name, period) if k not in exo]
+        )
+
+
+def seed_by_cells(m: GTAPPeriodModel, period: str, prior: str) -> None:
+    """``seed_levels`` through the cell operations."""
+    for name in m.var_names():
+        exo = m.exogenous_cells(name, period)
+        fixed = m.fixed_cells(name, period)
+        source = m.values(name, prior)
+        m.set_values(
+            name,
+            period,
+            {
+                k: source[k]
+                for k in m.var_cells(name, period)
+                if k not in exo and k not in fixed and k in source
+            },
+        )
 
 
 def freeze_by_cells(m: GTAPPeriodModel, period: str) -> None:

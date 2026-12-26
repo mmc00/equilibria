@@ -11,7 +11,8 @@ for scripts that time the system without them.
 from __future__ import annotations
 
 import itertools
-from collections.abc import Mapping
+import math
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -19,6 +20,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from equilibria.family.cell_index import CellIndex, SquaredIds
+from equilibria.family.labels import Names, PeriodKeys, ProductKeys, RowKeys
 from equilibria.family.layout import VarLayout
 from equilibria.family.mp_arrays import MPArrays, Squared
 
@@ -74,10 +76,23 @@ class PatternCSR(NamedTuple):
 
     indptr: np.ndarray
     indices: np.ndarray
-    row_names: list[str]
-    col_names: list[str]
+    row_names: Sequence[str]
+    col_names: Sequence[str]
     family_off: dict[str, int]  # first row of each family
     family_len: dict[str, int]
+
+
+def _layout_names(layout: VarLayout) -> Any:
+    """``layout.col_names``; computed on reading when every variable is wholly free or
+    wholly fixed (the pattern's layout), as its columns are then whole products."""
+    parts = []
+    for v, doms in layout.var_domains.items():
+        free = np.asarray(layout.slots[v]) < layout.n_cols
+        if free.all():
+            parts.append((v, ProductKeys([layout.sets[d] for d in doms])))
+        elif free.any():
+            return list(layout.col_names)
+    return Names(parts)
 
 
 def _pattern_csr(system: Any, layout: VarLayout) -> PatternCSR:
@@ -92,9 +107,9 @@ def _pattern_csr(system: Any, layout: VarLayout) -> PatternCSR:
         start += f.n_rows
     return PatternCSR(
         indptr,
-        np.asarray(system._pat_cols, dtype=np.int64),
-        list(system.row_names),
-        list(layout.col_names),
+        np.asarray(system._pat_cols, dtype=np.int32),
+        system.row_names,
+        _layout_names(layout),
         off,
         size,
     )
@@ -236,7 +251,6 @@ class ArrayIncidence:
         )
         self.store = store
         self.pat = incidence_csr(backend, state, store=store)
-        self._cross_pat = _cross_pattern(cross) if cross is not None else {}
 
     def _tables(self, mp: MPArrays, index: Any):
         """Per run and period: csr row of every mp row (-1: not a recorded row) and
@@ -247,39 +261,57 @@ class ArrayIncidence:
         if hit is not None and hit[0] is self.backend:
             return hit[1]
         pat = self.pat
-        g2csr = np.full(len(index.row_names), -1, dtype=np.int64)
+        g2csr = np.full(len(index.row_names), -1, dtype=np.int32)
         for fam, row in mp.rows.items():
             base = pat.family_off.get(fam)
             if base is None or is_cross_period(fam):
                 continue
-            where = {idx: k for k, (idx, _) in enumerate(self.backend.records[fam])}
-            ids = index.period_ids("row", fam, self.period, row)
-            k = np.array([where.get(row.keys[i][:-1], -1) for i in ids.tolist()])
-            ok = k >= 0
-            g2csr[index.row_off[fam] + ids[ok]] = base + k[ok]
-        cm = np.full(len(pat.col_names), -1, dtype=np.int64)
+            at = _record_rows(self.backend.records[fam], row, self.period)
+            k = np.flatnonzero(at >= 0)
+            g2csr[index.row_off[fam] + at[k]] = base + k
+        cm = np.full(len(pat.col_names), -1, dtype=np.int32)
         off = 0
         for v, doms in self.backend.var_domains.items():
-            cells = itertools.product(*(self.state.sets[d] for d in doms))
-            flat = {idx: k for k, idx in enumerate(cells)}
+            axes = [self.state.sets[d] for d in doms]
             var = mp.vars.get(v)
             if var is not None:
-                ids = index.period_ids("var", v, self.period, var)
-                k = np.array([flat.get(var.keys[i][:-1], -1) for i in ids.tolist()])
-                ok = k >= 0
-                cm[off + k[ok]] = index.var_off[v] + ids[ok]
-            off += len(flat)
+                at = _layout_cells(axes, var, self.period)
+                k = np.flatnonzero(at >= 0)
+                cm[off + k] = index.var_off[v] + at[k]
+            off += math.prod(len(a) for a in axes)
         index.cache[key] = (self.backend, (g2csr, cm))
         return g2csr, cm
 
-    def _cross_table(self, index: Any) -> dict[str, list[int]]:
-        """Per run: global ids of the columns of every cross row (name -> ids)."""
+    def _cross_table(self, mp: MPArrays, index: Any) -> dict[int, np.ndarray]:
+        """Per run: global ids of the columns of every cross row (global row id -> ids,
+        in the order of :func:`_cross_pattern`)."""
+        if self.cross is None:
+            return {}
         key = ("cross_gids", id(self.cross))
         hit = index.cache.get(key)
         if hit is not None and hit[0] is self.cross:
             return hit[1]
-        table: dict[str, list[int]] = {}
-        index.cache[key] = (self.cross, table)
+        cross, leaves = self.cross, self.cross.row_leaves()
+        tab = _cross_period_tables(cross, mp, index)
+        offsets, gids, off = {}, [], 0
+        for v, doms in cross.var_domains.items():
+            offsets[v] = off
+            size = math.prod(len(cross.sets[d]) for d in doms)
+            of_flat = np.full(size, -1, dtype=np.int64)
+            of_flat[_flat_index(mp.var(v), doms, cross.sets)] = tab.order[v][1]
+            gids.append(of_flat)
+            off += size
+        gid = np.concatenate(gids) if gids else np.zeros(0, dtype=np.int64)
+        var_off = np.array([offsets[v] for v in leaves.vars], dtype=np.int64)
+        cols, ptr = var_off[leaves.code] + leaves.flat, leaves.indptr
+        table: dict[int, np.ndarray] = {}
+        k = 0
+        for fam in cross.records:
+            for r in tab.rows[fam].tolist():
+                if r >= 0:
+                    table[r] = gid[np.unique(cols[ptr[k] : ptr[k + 1]])]
+                k += 1
+        index.cache[key] = (cross, table)
         return table
 
     def adjacency(
@@ -311,36 +343,15 @@ class ArrayIncidence:
             lo = hi
         unrecorded = np.flatnonzero(~recorded).tolist()
         if unrecorded:
-            table = self._cross_table(index)  # identity checked once per call
+            table = self._cross_table(mp, index)  # identity checked once per call
+            p = self.period
             for i in unrecorded:
-                out[i] = self._cross_row(
-                    mp, index, index.row_names[rid[i]], col_pos, table
-                )
-        return out
-
-    def _cross_row(
-        self,
-        mp: MPArrays,
-        index: Any,
-        name: str,
-        col_pos: np.ndarray,
-        table: dict[str, list[int]],
-    ) -> list[int]:
-        p = self.period
-        names = self._cross_pat.get(name)
-        if names is None or not (name.endswith(f",{p}]") or name.endswith(f"[{p}]")):
-            raise KeyError(f"no incidence for row {name!r}")
-        gids = table.get(name)
-        if gids is None:
-            gids = [index.gid_of_name(c, mp) for c in names]
-            gids = table[name] = [-1 if g is None else g for g in gids]
-        seen: set[int] = set()
-        out: list[int] = []
-        for g in gids:
-            j = int(col_pos[g]) if g >= 0 else -1
-            if j >= 0 and j not in seen:
-                seen.add(j)
-                out.append(j)
+                gids = table.get(int(rid[i]))
+                name = index.row_names[rid[i]]
+                if gids is None or not name.endswith((f",{p}]", f"[{p}]")):
+                    raise KeyError(f"no incidence for row {name!r}")
+                at = col_pos[gids[gids >= 0]]
+                out[i] = at[at >= 0].tolist()
         return out
 
 
@@ -383,6 +394,40 @@ def _flat_index(var: Any, doms: tuple[str, ...], sets: dict[str, list[str]]):
     return cache[key]
 
 
+def _layout_cells(axes: list, var: Any, period: str) -> np.ndarray:
+    """Position in ``var``'s arrays of every cell of the product of ``axes`` in
+    ``period`` (-1: not there)."""
+    keys = var.keys
+    axes = [tuple(a) for a in axes]
+    n = math.prod(len(a) for a in axes)
+    if isinstance(keys, PeriodKeys) and list(keys.bodies.axes) == axes:
+        if period not in keys.periods:
+            return np.full(n, -1, dtype=np.int64)
+        return np.arange(n, dtype=np.int64) * len(keys.periods) + keys.periods.index(
+            period
+        )
+    where = {k[:-1]: i for i, k in enumerate(keys) if k and k[-1] == period}
+    return np.fromiter(
+        (where.get(k, -1) for k in itertools.product(*axes)), dtype=np.int64, count=n
+    )
+
+
+def _record_rows(recs: Any, row: Any, period: str) -> np.ndarray:
+    """Position in ``row``'s arrays of every record of its family in ``period`` (-1: not
+    there)."""
+    keys = row.keys
+    cells = [tuple(idx) for idx in (getattr(recs, "idx", None) or [k for k, _ in recs])]
+    if isinstance(keys, RowKeys) and keys.bodies == cells:
+        if period not in keys.periods:
+            return np.full(len(cells), -1, dtype=np.int64)
+        start = keys.periods.index(period) * len(cells)
+        return np.arange(start, start + len(cells), dtype=np.int64)
+    where = {k[:-1]: i for i, k in enumerate(keys) if k and k[-1] == period}
+    return np.fromiter(
+        (where.get(k, -1) for k in cells), dtype=np.int64, count=len(cells)
+    )
+
+
 class _SPTables(NamedTuple):
     cells: dict[
         str, np.ndarray | None
@@ -413,29 +458,19 @@ def _build_sp_tables(
         if var is None:
             cells[v] = None
             continue
-        flat = {
-            idx: k
-            for k, idx in enumerate(itertools.product(*(state.sets[d] for d in doms)))
-        }
-        ids = index.period_ids("var", v, period, var)
-        k = np.array([flat.get(var.keys[i][:-1], -1) for i in ids.tolist()], np.int64)
-        g = np.full(len(flat), -1, dtype=np.int64)
-        ok = k >= 0
-        g[k[ok]] = index.var_off[v] + ids[ok]
-        if (g < 0).any():
-            missing = int(np.flatnonzero(g < 0)[0])
+        at = _layout_cells([state.sets[d] for d in doms], var, period)
+        if (at < 0).any():
+            missing = int(np.flatnonzero(at < 0)[0])
             raise KeyError(f"variable {v!r}: cell {missing} of the layout not in mp")
-        cells[v] = g
+        cells[v] = (index.var_off[v] + at).astype(np.int32)
     rows: dict[str, np.ndarray] = {}
     for fam, recs in backend.records.items():
         row = mp.rows.get(fam)
         if row is None or is_cross_period(fam):
             rows[fam] = np.full(len(recs), -1, dtype=np.int64)
             continue
-        ids = index.period_ids("row", fam, period, row)
-        where = {row.keys[i][:-1]: i for i in ids.tolist()}
-        pos = np.array([where.get(tuple(idx), -1) for idx, _ in recs], np.int64)
-        rows[fam] = np.where(pos >= 0, index.row_off[fam] + pos, -1)
+        pos = _record_rows(recs, row, period)
+        rows[fam] = np.where(pos >= 0, index.row_off[fam] + pos, -1).astype(np.int32)
     return _SPTables(cells, rows)
 
 
@@ -463,7 +498,7 @@ def _cross_period_tables(cross: Any, mp: MPArrays, index: CellIndex) -> _CrossTa
             continue
         where = {k: i for i, k in enumerate(row.keys)}
         pos = np.array([where.get(tuple(idx), -1) for idx, _ in recs], np.int64)
-        rows[fam] = np.where(pos >= 0, index.row_off[fam] + pos, -1)
+        rows[fam] = np.where(pos >= 0, index.row_off[fam] + pos, -1).astype(np.int32)
     out = _CrossTables(order, rows)
     index.cache[key] = (cross, out)
     return out
@@ -543,10 +578,11 @@ class SquaredSystem:
         # (system, system row index of each part row, squared row index, layout column
         # -> squared column, system row -> squared row (-1: dropped))
         self._parts = parts
+        self._pattern: Any = False  # of J: not made yet
         self._proxy_k = proxy_k
         # set by ``build`` for ``fscale``: row name -> position, per-recording context
         self._row_pos_d: dict[str, int] | None = None
-        self._row_names: list[str] = row_names
+        self._row_names: Sequence[str] = row_names
         self._fscale_ctx: list = []
         # set by ``build`` for ``set_fixed``: (system, layout, single-period part)
         self._layouts: list = []
@@ -687,7 +723,7 @@ class SquaredSystem:
                     f"rows given by two recordings: {sorted(sq.row_names[k] for k in fam_k[dup])[:5]}"
                 )
             covered[fam_k] = True
-            row_of = np.full(system.n_rows, -1, dtype=np.int64)
+            row_of = np.full(system.n_rows, -1, dtype=np.int32)
             row_of[fam_rows] = fam_k
             parts.append((system, fam_rows, fam_k, zperm, row_of))
         proxy_k = np.flatnonzero(~covered)
@@ -718,6 +754,7 @@ class SquaredSystem:
         ss._fscale_ctx = fscale_ctx
         ss._layouts = layouts
         ss._period = period
+        ids.release()  # the peak of the run comes next
         return ss
 
     def set_fixed(self, var: str, cells: Mapping[tuple, float]) -> None:
@@ -799,9 +836,45 @@ class SquaredSystem:
         data.append(np.ones(len(self._proxy_k)))
         return np.concatenate(rows), np.concatenate(cols), np.concatenate(data)
 
+    def _csr_pattern(self) -> tuple | None:
+        """``(indptr, indices, order, kept)`` of :meth:`J`: its place in memory is the
+        same at every point, only the numbers change. ``order[s]``: the entry of slot
+        ``s``; ``kept``: the entries used of each part. ``None`` when two entries share
+        a cell (they have to be summed)."""
+        rows, cols, kept = [], [], []
+        for system, _, _, zperm, row_of in self._parts:
+            r = row_of[system._pat_rows]
+            use = np.flatnonzero(r >= 0).astype(np.int32)
+            rows.append(r[use].astype(np.int32))
+            cols.append(zperm[system._pat_cols[use]].astype(np.int32))
+            kept.append(use)
+        proxy = self._proxy_k.astype(np.int32)
+        r, c = np.concatenate([*rows, proxy]), np.concatenate([*cols, proxy])
+        del rows, cols
+        # the numbers of the entries stand for their values: sorted along with them
+        m = sp.csr_matrix(
+            (np.arange(len(r), dtype=np.int32), (r, c)), shape=(self._n, self._n)
+        )
+        if m.nnz != len(r):
+            return None
+        return m.indptr, m.indices, m.data, kept
+
     def J(self, x: np.ndarray) -> sp.csr_matrix:
-        rows, cols, data = self.J_entries(x)
-        return sp.csr_matrix((data, (rows, cols)), shape=(self._n, self._n))
+        shape = (self._n, self._n)
+        if self._pattern is False:
+            self._pattern = self._csr_pattern()
+        if self._pattern is None:
+            rows, cols, data = self.J_entries(x)
+            return sp.csr_matrix((data, (rows, cols)), shape=shape)
+        indptr, indices, order, kept = self._pattern
+        entries = np.ones(len(order))  # a proxy row is the identity
+        at = 0
+        for (system, _, _, zperm, _), use in zip(self._parts, kept, strict=True):
+            entries[at : at + len(use)] = system.jac_values(x[zperm])[use]
+            at += len(use)
+        out = sp.csr_matrix((entries[order], indices, indptr), shape=shape)
+        out.has_canonical_format = True
+        return out
 
 
 __all__ = [
