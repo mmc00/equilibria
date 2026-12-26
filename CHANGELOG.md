@@ -16,6 +16,9 @@ commit log.
 - MANAGE: a base with wrong data no longer loads. The error names the account of the SAM that
   does not balance, the flow with a wrong sign, or the 2014 level that is not the one of the
   SAM (MAR-330).
+- GTAP v7: a base read from GDX has the checks of one read from HAR, and no longer loads when
+  the data are wrong. **A base without its elasticities stops**: before, it loaded with all of
+  them empty and without a warning (MAR-330).
 - IEEM: a raw workbook with text in a cell, columns in another order than the rows, an empty
   row inside a group or a repeated account no longer loads. One that does not balance loads
   with a warning that names the accounts (MAR-330).

@@ -13,14 +13,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from equilibria.babel.gdx.gdxdump import read_parameter_with_gdxdump
+from equilibria.babel.gdx.reader import get_symbol, read_parameter_values
 from equilibria.babel.har.checks import check_members, gaps, read_checked, stop
+from equilibria.babel.har.symbols import HeaderArray
 
 if TYPE_CHECKING:
-    from equilibria.babel.har.symbols import HeaderArray
     from equilibria.templates.gtap.gtap_sets import GTAPSets
 
 #: The headers of ``basedata.har`` the model cannot do without, and their sets. FBEP,
@@ -55,6 +57,22 @@ OPTIONAL_ELASTICITIES = {
 #: Transformation elasticities are written negative, and a CDE substitution parameter may
 #: be.
 ELASTICITIES_MAY_BE_NEGATIVE = frozenset({"ETRQ", "ETRE", "ESBQ", "SUBP"})
+
+#: A GDX of standard_gtap_7 writes the flows with the names above and the elasticities
+#: with these. SUBPAR is required here: the GDX loader has no warning for its absence.
+GDX_NAMES = {
+    "ESBD": "ESUBD", "ESBM": "ESUBM", "ESBV": "ESUBVA", "ESBT": "ESUBT",
+    "INCP": "INCPAR", "SUBP": "SUBPAR", "ESBQ": "ESUBQ", "ETRQ": "ETRAQ",
+    "ETRE": "ETRAE", "ESBG": "ESUBG", "ESBI": "ESUBI", "RFLX": "RORFLEX",
+    "ESBS": "ESUBS",
+}  # fmt: skip
+GDX_ELASTICITIES = {
+    GDX_NAMES[h]: spec
+    for h, spec in {**ELASTICITIES, "SUBP": OPTIONAL_ELASTICITIES["SUBP"]}.items()
+}
+GDX_OPTIONAL_ELASTICITIES = {
+    GDX_NAMES[h]: spec for h, spec in OPTIONAL_ELASTICITIES.items() if h != "SUBP"
+}
 
 
 def check_sets(sets: GTAPSets, path: Path) -> None:
@@ -141,6 +159,74 @@ def check_basedata(
         ),
     ]  # fmt: skip
     stop(path, problems)
+
+
+def check_elasticities_gdx(
+    gdx_data: dict[str, Any], sets: GTAPSets, path: Path
+) -> None:
+    """``check_elasticities`` for a GDX file."""
+    specs = {**GDX_ELASTICITIES, **GDX_OPTIONAL_ELASTICITIES}
+    names = _members(sets)
+    read_checked(
+        _gdx_headers(gdx_data, specs, names, path), names, path,
+        GDX_ELASTICITIES, GDX_OPTIONAL_ELASTICITIES,
+        {GDX_NAMES[h] for h in ELASTICITIES_MAY_BE_NEGATIVE},
+    )  # fmt: skip
+
+
+def check_basedata_gdx(gdx_data: dict[str, Any], sets: GTAPSets, path: Path) -> None:
+    """``check_basedata`` for a GDX file."""
+    specs = {**FLOWS, **OPTIONAL_FLOWS}
+    headers = _gdx_headers(gdx_data, specs, _members(sets), path)
+    check_basedata(headers, sets, path)
+
+
+def _gdx_headers(
+    gdx_data: dict[str, Any],
+    specs: Mapping[str, str],
+    members: Mapping[str, list[str]],
+    path: Path,
+) -> dict[str, HeaderArray]:
+    """The parameters of a GDX file as arrays over the sets of the base. GDX keeps the
+    labels of each cell and leaves out the zeros, so an absent cell is a zero, and a cell
+    outside the sets, which the model would never read, is an error."""
+    headers, problems = {}, []
+    written = {s["name"].upper(): s["name"] for s in gdx_data.get("symbols", [])}
+    for name, spec in specs.items():
+        symbol = get_symbol(gdx_data, name)
+        if symbol is None:
+            other = written.get(name)
+            if other:
+                problems.append(f"{name} is written {other}: it must be in capitals")
+            continue
+        labels = [members[s] for s in spec.split()]
+        try:
+            values = read_parameter_values(gdx_data, name)
+        except ValueError:
+            values = {}
+        if not values and symbol.get("records"):
+            values = read_parameter_with_gdxdump(path, name)
+            if not values:
+                problems.append(f"{name} cannot be read")
+                continue
+        places = [{e: k for k, e in enumerate(elements)} for elements in labels]
+        array = np.zeros([len(elements) for elements in labels])
+        strangers = []
+        for key, value in values.items():
+            cell = key if isinstance(key, tuple) else (key,)
+            at = [place.get(e) for place, e in zip(places, cell, strict=False)]
+            if len(cell) != len(labels) or None in at:
+                strangers.append(",".join(cell))
+            else:
+                array[tuple(at)] = value
+        if strangers:
+            more = f" (and {len(strangers) - 1} more)" if len(strangers) > 1 else ""
+            problems.append(
+                f"{name}[{strangers[0]}]{more} is not in the sets ({' x '.join(spec.split())})"
+            )
+        headers[name] = HeaderArray(name, name, name, array, spec.split(), labels)
+    stop(path, problems)
+    return headers
 
 
 def _members(sets: GTAPSets) -> dict[str, list[str]]:

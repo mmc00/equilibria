@@ -175,8 +175,13 @@ class GTAPElasticities:
     )
 
     def load_from_gdx(self, gdx_path: Path, sets: GTAPSets) -> None:
-        """Load elasticities from GDX file using GTAP Standard 7 native parameter names."""
+        """Load elasticities from GDX file using GTAP Standard 7 native parameter names.
+
+        Raises ``ValueError`` if one is missing or wrong (``gtap_data_checks``)."""
+        from equilibria.templates.gtap.gtap_data_checks import check_elasticities_gdx
+
         gdx_data = read_gdx(gdx_path)
+        check_elasticities_gdx(gdx_data, sets, gdx_path)
 
         # Load production elasticities (GTAP Std 7 already uses ESUBVA, ESUBD uppercase)
         self._load_parameter(
@@ -1220,8 +1225,14 @@ class GTAPBenchmarkValues:
         )
 
     def load_from_gdx(self, gdx_path: Path, sets: GTAPSets) -> None:
-        """Load benchmark values from GDX file using GTAP Standard 7 native parameter names."""
+        """Load benchmark values from GDX file using GTAP Standard 7 native parameter names.
+
+        Raises ``ValueError`` if a flow is missing or the flows do not balance
+        (``gtap_data_checks``)."""
+        from equilibria.templates.gtap.gtap_data_checks import check_basedata_gdx
+
         gdx_data = read_gdx(gdx_path)
+        check_basedata_gdx(gdx_data, sets, gdx_path)
 
         # Production - using GTAP Std 7 names
         self._load_param(gdx_data, "vom", self.vom, 2, gdx_path)  # → VOSB
@@ -2903,10 +2914,13 @@ class GTAPParameters:
             elasticity_override_gdx: Optional GDX used to override only omegas/sigmas
                 after loading the base elasticity set (typically COMP.gdx).
         """
+        from equilibria.templates.gtap.gtap_data_checks import check_sets
+
         # Persist source path for components that need to read raw symbols (e.g. EVFB/EVOS for kappaf init).
         self._source_gdx_path = gdx_path
         # First load sets
         self.sets.load_from_gdx(gdx_path)
+        check_sets(self.sets, gdx_path)
 
         # Load elasticities from separate file if provided, otherwise from main file
         if elasticity_gdx is None:
