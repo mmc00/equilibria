@@ -16,6 +16,7 @@ Key Sets:
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -121,20 +122,6 @@ class GTAPSets:
             gdx_data, symbols, ("f", "fp", "endw"), gdx_path, required=True
         )
 
-        # Load factor subsets
-        self.mf = (
-            self._load_first_available_set(
-                gdx_data, symbols, ("mf", "fm", "endwm"), gdx_path, required=False
-            )
-            or []
-        )
-        self.sf = (
-            self._load_first_available_set(
-                gdx_data, symbols, ("sf", "fnm", "endws"), gdx_path, required=False
-            )
-            or []
-        )
-
         # Raw GTAP data provides active margin commodities via marg(comm),
         # but the standard model declares alias(m,i), i.e. full commodity set.
         self.marg = (
@@ -145,9 +132,7 @@ class GTAPSets:
         )
         self.m = self.i.copy()
 
-        # If mf/sf not defined, determine from etrae parameter
-        if not self.mf and not self.sf:
-            self._determine_factor_mobility(gdx_data)
+        self._set_factor_mobility(gdx_data, symbols, gdx_path)
 
         self._set_activity_mappings(gdx_data)
 
@@ -224,63 +209,69 @@ class GTAPSets:
                 labels.append(str(record))
         return labels
 
-    def _determine_factor_mobility(self, gdx_data: dict[str, Any]) -> None:
-        """Determine factor mobility from etrae parameter.
+    def _set_factor_mobility(
+        self,
+        gdx_data: dict[str, Any],
+        symbols: dict[str, dict[str, Any]],
+        gdx_path: Path,
+    ) -> None:
+        """``mf`` and ``sf``: the factors that move freely between activities (GAMS
+        ``endwm``) and the ones that move in part (``endws``). A fixed factor (``endwf``,
+        natural resources) is in neither, as from HAR.
 
-        In GTAP, factor mobility is determined by the elasticity of
-        transformation (etrae). Infinite etrae means mobile factor.
-        """
-        try:
-            etrae_data = read_parameter_values(gdx_data, "etrae")
-        except (ValueError, FileNotFoundError):
-            etrae_data = {}
+        They come from the file, or from the file of sets next to it (``sets-9x10.gdx``
+        for ``basedata-9x10.gdx``, ``9x10Sets.gdx`` for ``9x10Dat.gdx``). With neither,
+        a factor with an ``ETRAE`` (without one, land) moves in part, natural resources
+        are fixed, and the rest moves."""
+        files = [(gdx_data, symbols, gdx_path)]
+        for old, new in (("basedata", "sets"), ("Dat", "Sets")):
+            other = gdx_path.with_name(gdx_path.stem.replace(old, new) + ".gdx")
+            if other != gdx_path and other.exists():
+                data = read_gdx(other)
+                files.append(
+                    (data, {s["name"]: s for s in data.get("symbols", [])}, other)
+                )
 
-        if etrae_data:
-            factor_is_mobile: dict[str, bool] = {}
-            for factor_key, value in etrae_data.items():
-                if isinstance(factor_key, tuple):
-                    # ETRAE is often indexed by (factor,region) in GTAP.
-                    # Some exports can swap order, so select the first token
-                    # that is an actual factor label.
-                    factor_name = ""
-                    for token in factor_key:
-                        token_str = str(token)
-                        if token_str in self.f:
-                            factor_name = token_str
-                            break
-                    if not factor_name:
-                        factor_name = str(factor_key[0])
-                else:
-                    factor_name = str(factor_key)
-                if factor_name not in self.f:
-                    continue
-                is_mobile = bool(value == float("inf") or value > 1e10)
-                if factor_name not in factor_is_mobile:
-                    factor_is_mobile[factor_name] = is_mobile
-                else:
-                    # If any region marks a factor as mobile, keep it mobile.
-                    factor_is_mobile[factor_name] = (
-                        factor_is_mobile[factor_name] or is_mobile
-                    )
+        fixed: list[str] = []
+        for file in files:
+            self.mf = self._factors_in(*file, "mf", "endwm")
+            self.sf = self._factors_in(*file, "sf", "endws")
+            if self.mf or self.sf:
+                return
+            fixed = fixed or self._factors_in(*file, "endwf", "fnm")
 
-            for factor_name in self.f:
-                is_mobile = factor_is_mobile.get(factor_name)
-                if is_mobile is True:
-                    self.mf.append(factor_name)
-                elif is_mobile is False:
-                    self.sf.append(factor_name)
-        else:
-            # Default: only natural resources are sector-specific (fnm in GAMS),
-            # everything else (incl. Land) is mobile with finite omegaf for CET.
-            # Matches GTAP standard: getData.gms builds fnm only from endwf={NatRes};
-            # endws={Land} is treated as mobile with omegaf=1 (partial CET).
-            sluggish_defaults = ["nrs", "natres", "natural"]
+        etrae: dict = {}
+        for name in ("ETRAE", "etrae"):
+            with contextlib.suppress(KeyError, ValueError, FileNotFoundError):
+                etrae = etrae or read_parameter_values(gdx_data, name)
+        in_part = {
+            str(label)
+            for key, value in etrae.items()
+            if value and abs(float(value)) < 1e10
+            for label in (key if isinstance(key, tuple) else (key,))
+        }
+        for f in self.f:
+            name = f.lower()
+            if f in fixed or any(
+                x in name for x in ("nrs", "natres", "natural", "natlres")
+            ):
+                continue
+            slow = f in in_part if etrae else "land" in name
+            (self.sf if slow else self.mf).append(f)
 
-            for f in self.f:
-                if any(s in f.lower() for s in sluggish_defaults):
-                    self.sf.append(f)
-                else:
-                    self.mf.append(f)
+    def _factors_in(
+        self,
+        gdx_data: dict[str, Any],
+        symbols: dict[str, dict[str, Any]],
+        gdx_path: Path,
+        *names: str,
+    ) -> list[str]:
+        """The factors in the first of the sets ``names`` that the file has."""
+        there = [n for n in names if {n, n.upper()} & set(symbols)]
+        found = self._load_first_available_set(
+            gdx_data, symbols, there, gdx_path, required=False
+        )
+        return [f for f in found or [] if f in self.f]
 
     def _infer_activity_commodity_pair(
         self, key: tuple[str, ...] | str
