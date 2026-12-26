@@ -9,15 +9,21 @@ routes run the same code until the old one is deleted. No Pyomo model is built.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from itertools import repeat
 from typing import Any
 
 import numpy as np
 
 from equilibria.core.run_check import RunCheck
+from equilibria.family.labels import Positions, ProductKeys
 from equilibria.family.mp_arrays import MPArrays
-from equilibria.family.periods import PERIODS, FamilyPeriodModel, positions
+from equilibria.family.periods import (
+    PERIODS,
+    FamilyPeriodModel,
+    paired_cells,
+    positions,
+)
 from equilibria.templates.gtap.period_model import FLOOR_RTOL, Reference, Staged
 
 
@@ -53,23 +59,44 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         first call built 651 of them, 3.6 s of 4.4 on a Windows VM)."""
         mp = self.mp
         for name, v in mp.vars.items():
-            exo = np.zeros(len(v.keys), dtype=bool)
-            if name in mp.exogenous:
-                exo[:] = True
-                libres = mp.endogenous_instrument_cells.get(name)
-                if libres:
-                    from equilibria.templates.gtap.instruments import is_free_cell
-
-                    exo &= ~np.fromiter(
-                        (is_free_cell(k, libres) for k in v.keys),
-                        dtype=bool,
-                        count=len(v.keys),
-                    )
+            exo = self._exogenous_mask(name)
             for t in self.periods:
                 v.fixed[(v.period == t) & ~exo] = t != period
         for r in mp.rows.values():
             for t in self.periods:
                 r.active[r.period == t] = t == period
+
+    def _exogenous_mask(self, name: str) -> np.ndarray:
+        """``exogenous_cells`` of every period, as a mask over the cells of ``name``."""
+        n = len(self.mp.vars[name].keys)
+        if name not in self.mp.exogenous:
+            return np.zeros(n, dtype=bool)
+        libres = self.mp.endogenous_instrument_cells.get(name)
+        if not libres:
+            return np.ones(n, dtype=bool)
+        from equilibria.templates.gtap.instruments import is_free_cell
+
+        return ~np.fromiter(
+            (is_free_cell(k, libres) for k in self.mp.vars[name].keys),
+            dtype=bool,
+            count=n,
+        )
+
+    def free_unbounded(self, period: str, bounded: Collection[str]) -> None:
+        """``free_by_cells`` on the arrays."""
+        for name, v in self.mp.vars.items():
+            if name not in bounded:
+                sel = (v.period == period) & ~self._exogenous_mask(name)
+                v.lb[sel] = -np.inf
+                v.ub[sel] = np.inf
+
+    def seed_levels(self, period: str, prior: str) -> None:
+        """``seed_by_cells`` on the arrays: no mapping of a whole period, which on a
+        40x50 took 20 s and was the highest memory of the run."""
+        for name, v in self.mp.vars.items():
+            to, source = paired_cells(v, period, prior)
+            free = ~(self._exogenous_mask(name)[to] | v.fixed[to])
+            v.value[to[free]] = v.value[source[free]]
 
     def exogenous(self) -> frozenset[tuple[str, tuple]]:
         return frozenset(
@@ -207,9 +234,20 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
                 continue
             table = positions(v, period)
             n = len(sp.keys)
+            if (
+                isinstance(table, Positions)
+                and isinstance(table.cells, ProductKeys)
+                and isinstance(sp.keys, ProductKeys)
+                and table.cells.axes == sp.keys.axes
+            ):
+                out[name] = (
+                    np.arange(n, dtype=np.int32),
+                    table.array().astype(np.int32),
+                )
+                continue
             at = np.fromiter(map(table.get, sp.keys, repeat(-1, n)), np.intp, count=n)
             src = np.flatnonzero(at >= 0)
-            out[name] = (src, at[src])
+            out[name] = (src.astype(np.int32), at[src].astype(np.int32))
         return out
 
     # ── GTAP operations that are not cell edits ────────────────────────────

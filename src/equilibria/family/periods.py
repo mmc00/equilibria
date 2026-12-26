@@ -11,21 +11,24 @@ Bounds: an infinite side is reported as ``None`` (Pyomo's "no bound"), and
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from itertools import compress
 from operator import itemgetter
 
 import numpy as np
 
+from equilibria.family.labels import PeriodKeys, Positions, RowKeys
 from equilibria.family.mp_arrays import MPArrays, RowArr, VarArr
 
 PERIODS = ("base", "check", "shock")
 _BODY = itemgetter(slice(None, -1))  # a cell's key without its period
 
 
-def positions(obj: VarArr | RowArr, period: str) -> dict[tuple, int]:
+def positions(obj: VarArr | RowArr, period: str) -> Mapping[tuple, int]:
     """Position of each cell of ``period``, by its key without the period. Cached
     on ``obj`` under the name ``_table``."""
+    if isinstance(obj.keys, (PeriodKeys, RowKeys)):
+        return obj.keys.positions(period)
     cache = obj.__dict__.setdefault("_table", {})
     if period not in cache:
         mask = obj.period == period
@@ -34,14 +37,34 @@ def positions(obj: VarArr | RowArr, period: str) -> dict[tuple, int]:
     return cache[period]
 
 
-def _columns(obj: VarArr | RowArr, period: str) -> tuple[list[tuple], np.ndarray]:
+def _columns(obj: VarArr | RowArr, period: str) -> tuple[Sequence[tuple], np.ndarray]:
     """``positions`` as two columns, its keys and their positions (cached beside
     it), so whole-period reads are numpy masks instead of a loop per cell."""
+    table = positions(obj, period)
+    if isinstance(table, Positions):
+        return table.cells, table.array()
     cache = obj.__dict__.setdefault("_columns", {})
     if period not in cache:
         table = positions(obj, period)
         cache[period] = (list(table), np.fromiter(table.values(), dtype=np.intp))
     return cache[period]
+
+
+def paired_cells(
+    obj: VarArr | RowArr, period: str, other: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """Positions of the cells of ``period`` that ``other`` has too, and their positions
+    in ``other``, in the order of ``period``."""
+    here, there = positions(obj, period), positions(obj, other)
+    if (
+        isinstance(here, Positions)
+        and isinstance(there, Positions)
+        and here.cells is there.cells
+    ):
+        return here.array(), there.array()
+    both = [(i, there[k]) for k, i in here.items() if k in there]
+    pairs = np.array(both, dtype=np.intp).reshape(-1, 2)
+    return pairs[:, 0], pairs[:, 1]
 
 
 def _at(table: Mapping[tuple, int], cells: Iterable[tuple]) -> np.ndarray:

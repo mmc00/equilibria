@@ -30,7 +30,9 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
         raise ValueError(f"border must be None or 'ratio', got {border!r}")
 
     def solve(model: Any) -> str:
+        from equilibria.core import camera
         from equilibria.family import period_newton as fd
+        from equilibria.family.mumps_order import order_for
         from equilibria.family.phases import scope
         from equilibria.family.post_solve import writeback
         from equilibria.family.run_setup import solve_record
@@ -51,6 +53,10 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
         # failure-injection tests), as the old driver opened it
         with scope(period):
             sq, mp_sq, ss = fd._period_system(run, model.mp, period)
+            if camera.current() is None:
+                # the solve below fills these: the arrays before the squaring are not
+                # read again (a camera's "newton_start" shot does read them)
+                model.mp = mp_sq
             ratio = None
             if border == "ratio":
                 if period != "shock":
@@ -68,7 +74,7 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
             token = fd._NEWTON_TOL.set(run.newton_tol)
             keep = fd._MUMPS_KEEP.set(run.mumps)
             try:
-                res, resid, code = fd._newton(ss, sq, ratio)
+                res, resid, code = fd._newton(ss, sq, ratio, order_for(run, sq, mp_sq))
             finally:
                 fd._NEWTON_TOL.reset(token)
                 fd._MUMPS_KEEP.reset(keep)

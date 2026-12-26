@@ -193,7 +193,8 @@ def _same_groups(a, b):
     for g, h in zip(a.groups, b.groups, strict=True):
         assert g.fn is h.fn and g.sign == h.sign
         for x, y in ((g.rows, h.rows), (g.cols, h.cols)):
-            assert x.dtype == y.dtype and x.shape == y.shape
+            # positions: the package holds them in 32 bits, the legacy build in 64
+            assert x.dtype.kind == y.dtype.kind == "i" and x.shape == y.shape
             assert np.array_equal(x, y)
         assert g.args.keys() == h.args.keys()
         for key in g.args:
@@ -284,7 +285,7 @@ def test_build_equals_the_legacy_build(route, k, monkeypatch):
         got._parts, want._parts, strict=True
     ):
         for x, y in ((r1, r2), (k1, k2), (z1, z2), (o1, o2)):
-            assert x.dtype == y.dtype and np.array_equal(x, y)
+            assert x.dtype.kind == y.dtype.kind == "i" and np.array_equal(x, y)
     assert got._row_pos == want._row_pos
     assert np.array_equal(got.fscale(), want.fscale())
     x = got.x0

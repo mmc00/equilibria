@@ -29,12 +29,13 @@ from __future__ import annotations
 import logging
 import math
 import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import numpy as np
 
 from equilibria.family.mp_arrays import MPArrays, Squared
+from equilibria.family.periods import paired_cells
 from equilibria.family.recorder import Node
 from equilibria.family.sp_arrays import period_table
 
@@ -612,7 +613,7 @@ def recompute_ifsub_report_vars(
     R, A, I, F = (list(sets[k]) for k in ("r", "a", "i", "f"))
     M = list(sets["m"]) if "m" in sets else []
     mp_params = mp_margin_params(params, params.sets)
-    tabs: dict[str, dict[tuple, int] | None] = {}
+    tabs: dict[str, Mapping[tuple, int] | None] = {}
 
     def tab(comp: str):
         if comp not in tabs:
@@ -733,16 +734,9 @@ def shocked_cells(mp: MPArrays, name: str) -> list[tuple]:
         return []
     v = mp.vars[name]
     libres = mp.endogenous_instrument_cells.get(name)
-    chk = period_table(v, "check")
-    out = []
-    for cell, i in period_table(v, "shock").items():
-        key = (*cell, "shock")
-        if libres and is_free_cell(key, libres):
-            continue
-        j = chk.get(cell)
-        if j is not None and float(v.value[i]) != float(v.value[j]):
-            out.append(key)
-    return out
+    here, check = paired_cells(v, "shock", "check")
+    keys = [v.keys[i] for i in here[v.value[here] != v.value[check]].tolist()]
+    return [k for k in keys if not (libres and is_free_cell(k, libres))]
 
 
 def check_endowment_shock_entered(mp: MPArrays, backend: Any, state: Any) -> None:

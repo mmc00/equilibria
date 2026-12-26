@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from equilibria.family import period_newton, run_setup
+from equilibria.family.mp_arrays import Squared
 
 GOOD_ENV = {
     "EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr",
@@ -110,13 +111,8 @@ def test_failed_newton_has_code_2_like_pyomo(monkeypatch):
         def J(self, z):
             return None
 
-    sq = _any(
-        types.SimpleNamespace(
-            cells={"a": (0, 0, -np.inf, np.inf), "b": (0, 0, -np.inf, np.inf)},
-            col_names=["a", "b"],
-            row_names=["r0", "r1"],
-        )
-    )
+    free = (0.0, False, -np.inf, np.inf)
+    sq = Squared(["r0", "r1"], ["a", "b"], {"a": free, "b": free})
     res = types.SimpleNamespace(success=False, x=np.zeros(2), nit=3)
     monkeypatch.setattr(ntr, "newton_tr", lambda *a, **k: res)
     assert period_newton._newton(SS(), sq)[2] == 2
@@ -427,9 +423,7 @@ def test_family_newton_analyses_mumps_with_the_values(monkeypatch):
         def F(self, z):
             return np.zeros(1)
 
-    sq = types.SimpleNamespace(
-        cells={"a": (0, 0, -np.inf, np.inf)}, col_names=["a"], row_names=["r0"]
-    )
+    sq = Squared(["r0"], ["a"], {"a": (0.0, False, -np.inf, np.inf)})
     seen = {}
 
     def fake(*a, **k):
@@ -437,5 +431,5 @@ def test_family_newton_analyses_mumps_with_the_values(monkeypatch):
         return types.SimpleNamespace(success=True, x=np.zeros(1), nit=1)
 
     monkeypatch.setattr(ntr, "newton_tr", fake)
-    period_newton._newton(SS(), _any(sq))
+    period_newton._newton(SS(), sq)
     assert seen["mumps_values_at_analysis"] is True

@@ -6,11 +6,13 @@ recipe (PR 4 of gtap-on-core), unchanged.
 from __future__ import annotations
 
 import itertools
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
+from equilibria.family.labels import ProductKeys
 from equilibria.family.mp_arrays import MPArrays, RowArr, VarArr
 
 # a unique id per SPVar (see SPVar.uid)
@@ -21,7 +23,7 @@ _UID = itertools.count()
 class SPVar:
     """One reference variable: every cell (key without period), flat in set order."""
 
-    keys: list[tuple]
+    keys: Sequence[tuple]
     value: np.ndarray  # a fixed cell's value (NaN -> 0.0 as in SPSnapshot)
     fixed: np.ndarray
     lb: np.ndarray
@@ -53,7 +55,7 @@ def sp_reference_arrays(params, closure, residual_region, *, state=None) -> SPRe
     for name, doms in state.var_domains.items():
         if name in FISHER_AUX_VARS:
             continue
-        keys = list(itertools.product(*(state.sets[d] for d in doms)))
+        keys = ProductKeys([state.sets[d] for d in doms])
         value = np.asarray(state.values[name], dtype=float).ravel().copy()
         out[name] = SPVar(
             keys,
@@ -70,7 +72,7 @@ def sp_reference_arrays(params, closure, residual_region, *, state=None) -> SPRe
     )
 
 
-def period_table(obj: VarArr | RowArr, period: str) -> dict[tuple, int]:
+def period_table(obj: VarArr | RowArr, period: str) -> Mapping[tuple, int]:
     """Position of each cell of ``period``, by its key without the period: the table
     of ``periods.positions``, so both share one cache (kept across ``MPArrays.copy``)."""
     from equilibria.family.periods import positions

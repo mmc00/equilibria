@@ -44,7 +44,7 @@ def zero_run(tmp_path_factory):
     columns: list[list[str]] = []
     orig = drv._newton
 
-    def spy(ss, sq, border=None):
+    def spy(ss, sq, border=None, order=None):
         F0 = np.asarray(ss.F(ss.x0))
         columns.append(list(sq.col_names))
         starts.append(

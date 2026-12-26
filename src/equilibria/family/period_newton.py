@@ -9,7 +9,10 @@ gtap-on-core): the core solver (``solver/newton_gtap``) uses them.
 
 from __future__ import annotations
 
+import contextlib
+import ctypes
 import os
+import sys
 from collections.abc import Mapping
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any
@@ -72,7 +75,17 @@ def family_linsolve(env: Mapping[str, str] | None = None) -> str:
     return "direct"
 
 
-def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
+def release_free_memory() -> None:
+    """Give the system back the memory already freed: glibc keeps it for itself and the
+    solve asks for more on top (0.8 GB on a 40x50). Nothing to do elsewhere."""
+    if sys.platform == "linux":
+        with contextlib.suppress(OSError, AttributeError):  # a libc without it (musl)
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
+def _newton(
+    ss: Any, sq: Squared, border: Any = None, order: Any = None
+) -> tuple[Any, float, int]:
     """Newton-TR on the squared system: ``(NewtonResult, ||F||_inf, code)``.
 
     ``border`` (a :class:`RatioBorder`): the system bordered with the world-income
@@ -89,16 +102,15 @@ def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
     from equilibria.solver.newton_tr import newton_tr
 
     linsolve = family_linsolve()
-    lb = np.array([sq.cells[c][2] for c in sq.col_names], dtype=float)
-    ub = np.array([sq.cells[c][3] for c in sq.col_names], dtype=float)
+    lb, ub = sq.bounds()
     F, x0 = ss.F, np.asarray(ss.x0, dtype=float)
     J = lambda z: ss.J(z)  # noqa: E731 - looked up at the first Jacobian
-    row_names, col_names = list(sq.row_names), list(sq.col_names)
+    row_names, col_names = sq.row_names, sq.col_names
     if border is not None:
         lb, ub = np.append(lb, -np.inf), np.append(ub, np.inf)
         F, J, x0 = border.F, border.J, np.append(x0, border.w0)
-        row_names.append(border.ROW)
-        col_names.append(border.COL)
+        row_names = [*row_names, border.ROW]
+        col_names = [*col_names, border.COL]
     lb[~np.isfinite(lb)] = -1e20  # as the Pyomo path
     ub[~np.isfinite(ub)] = 1e20
     n = len(x0)
@@ -122,8 +134,11 @@ def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
 
     def timed_J(z):
         with phase("newton_J"):
-            return J(np.clip(z, lb, ub))
+            out = J(np.clip(z, lb, ub))
+        release_free_memory()  # what the matrix was made from, before it is factored
+        return out
 
+    release_free_memory()  # what the square and the system build are done with
     with phase("newton_other"):  # analysis, factor, solve and the TR logic
         res = newton_tr(
             timed_F,
@@ -149,6 +164,7 @@ def _newton(ss: Any, sq: Squared, border: Any = None) -> tuple[Any, float, int]:
             # the values and met a spurious null pivot on the 20x41 capFlex settle
             mumps_values_at_analysis=True,
             mumps_keep=_MUMPS_KEEP.get(),
+            mumps_order=order if border is None and linsolve == "mumps" else None,
         )
     with phase("residual_check"):
         resid = float(np.linalg.norm(F(np.clip(res.x, lb, ub)), np.inf))
@@ -164,6 +180,7 @@ def _period_system(run: FamilyRun, mp1: MPArrays, period: str) -> tuple[Any, Any
     from equilibria.family.squared_system import ArrayIncidence, SquaredSystem
 
     anchor_targets(run, mp1, period)  # @overwrite targets: to the check, in the shock
+    _forget_other_periods(run, period)
     with phase("square"):
         if run.cell_index is None or not run.cell_index.fits(mp1):
             run.cell_index = CellIndex(mp1)
@@ -187,6 +204,24 @@ def _period_system(run: FamilyRun, mp1: MPArrays, period: str) -> tuple[Any, Any
             run.backend, run.state, mp_sq, period, sq, cross=run.cross
         )
     return sq, mp_sq, ss
+
+
+def _forget_other_periods(run: Any, period: str) -> None:
+    """Drop what only the solves of another period read: its adjacency, its compiled
+    system and the MUMPS factors. A later solve of that period builds them again."""
+    for p in [p for p in run.adjacency if p != period]:
+        del run.adjacency[p]
+        run.mumps.clear()
+    if run.cell_index is not None:
+        cache = run.cell_index.cache
+        for key in list(cache):
+            if (
+                (key[0] == "system" and key[2][0] == "sp" and key[2][1] != period)
+                or (key[0] in ("incidence", "build_sp") and key[2] != period)
+                or (key[0] == "paired")
+            ):
+                if key[0] != "paired" or cache[key][0] not in run.adjacency.values():
+                    del cache[key]
 
 
 def world_income(mp: MPArrays, period: str) -> float:

@@ -18,6 +18,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from typing import Any
 
+import numpy as np
+
 from equilibria.core.period_model import Index, PeriodModel
 from equilibria.core.recipe import Solver, Strategy, solve_once
 from equilibria.templates.gtap.period_rules import JOHANSEN_STEP
@@ -104,7 +106,11 @@ def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
     Pyomo keeps its one solve: PATH takes other steps, and a run has a time cap."""
     if getattr(model, "backend", "pyomo") != "family":
         return solve_once(model, solver)
-    start = {name: model.values(name, "shock") for name in model.var_names()}
+    # numbers only: this copy is alive during the solve, the peak of the run's memory
+    start = {
+        name: np.fromiter(model.values(name, "shock").values(), dtype=float)
+        for name in model.var_names()
+    }
     status = solver(model)
     if status == "optimal" or not shocked_cells(model):
         return status
@@ -114,7 +120,8 @@ def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
         stacklevel=2,
     )
     for name, levels in start.items():
-        model.set_values(name, "shock", levels)
+        cells = model.values(name, "shock")  # same cells, same order as in ``start``
+        model.set_values(name, "shock", dict(zip(cells, levels.tolist(), strict=True)))
     return in_steps(RETRY_STEPS)(model, solver)
 
 

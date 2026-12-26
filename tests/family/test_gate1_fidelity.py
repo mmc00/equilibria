@@ -26,24 +26,35 @@ def test_matches_pyomo(dataset, point):
     assert_same(system, layout, o, o.point(point))
 
 
-def _with_family(system, name, **changes):
-    fams = [
-        dataclasses.replace(f, **changes) if f.name == name else f
-        for f in system.families
-    ]
+ROWS, TERMS = 0, 1  # groups of a hand-written family: its row template, its terms
+
+
+def _group(system, name, which):
+    return next(f for f in system.families if f.name == name).groups[which]
+
+
+def _with_terms(system, name, **changes):
+    """``system`` with the term group of family ``name`` changed."""
+    fams = []
+    for f in system.families:
+        if f.name == name:
+            groups = list(f.groups)
+            groups[TERMS] = dataclasses.replace(groups[TERMS], **changes)
+            f = dataclasses.replace(f, groups=groups)
+        fams.append(f)
     return FamilySystem(fams, n_cols=system.n_cols, fixed_values=system.fixed_values)
 
 
 def test_drop_one_cell_fails():
     o = oracle("gtap7_3x3")
     layout, system = o.system()
-    fam = next(f for f in system.families if f.name == "eq_facty")
-    broken = _with_family(
+    g = _group(system, "eq_facty", TERMS)
+    broken = _with_terms(
         system,
         "eq_facty",
-        term_rows=fam.term_rows[1:],
-        term_cols=fam.term_cols[1:],
-        term_args={k: v[1:] for k, v in fam.term_args.items()},
+        rows=g.rows[1:],
+        cols=g.cols[1:],
+        args={k: v[1:] for k, v in g.args.items()},
     )
     with pytest.raises(AssertionError, match="pattern differs"):
         assert_same(broken, layout, o, o.point("calibrated"))
@@ -52,10 +63,10 @@ def test_drop_one_cell_fails():
 def test_perturbed_param_fails():
     o = oracle("gtap7_3x3")
     layout, system = o.system()
-    fam = next(f for f in system.families if f.name == "eq_pndeq")
-    io = np.array(fam.term_args["io"], copy=True)
+    g = _group(system, "eq_pndeq", TERMS)
+    io = np.array(g.args["io"], copy=True)
     io[0] *= 1.0 + 1e-9
-    broken = _with_family(system, "eq_pndeq", term_args={**fam.term_args, "io": io})
+    broken = _with_terms(system, "eq_pndeq", args={**g.args, "io": io})
     with pytest.raises(AssertionError):
         assert_same(broken, layout, o, o.point("perturbed"))
 
@@ -64,9 +75,7 @@ def test_ces_exponent_is_exercised():
     # eq_pndeq is linear on these datasets (sigmand = 0); eq_pvaeq carries the CES power.
     o = oracle("gtap7_15x10")
     _, system = o.system()
-    e = np.asarray(
-        next(f for f in system.families if f.name == "eq_pvaeq").row_args["e"]
-    )
+    e = np.asarray(_group(system, "eq_pvaeq", ROWS).args["e"])
     assert (np.abs(e - 1.0) > 0.1).all() and (e < 0).any() and (e > 0).any()
 
 

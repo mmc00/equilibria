@@ -280,6 +280,25 @@ def test_jacobian_matches_finite_difference(systems):
         assert np.abs(Jd - fd).max() <= 1e-6 * max(1.0, np.abs(Jd).max())
 
 
+def test_jacobian_refilled_equals_the_one_assembled(systems):
+    """``J`` keeps the shape of the first call and only refills its numbers: the same
+    matrix, to the last bit, as assembling the entries at each point."""
+    import numpy as np
+    import scipy.sparse as sp
+
+    for _, ss, _, _ in systems:
+        rng = np.random.default_rng(3)
+        for _ in range(2):
+            x = ss.x0 * (1 + 0.01 * rng.uniform(-1, 1, len(ss.x0)))
+            r, c, d = ss.J_entries(x)
+            want = sp.csr_matrix((d, (r, c)), shape=(len(x), len(x)))
+            got = ss.J(x)
+            assert ss._pattern is not None
+            assert np.array_equal(got.indptr, want.indptr)
+            assert np.array_equal(got.indices, want.indices)
+            assert np.array_equal(got.data, want.data)
+
+
 def test_proxy_rows_residual(systems):
     import numpy as np
 
@@ -301,8 +320,8 @@ def test_unknown_family_row_raises(inc, systems):
     _, _, _, sq = systems[0]
     a = next(a for a, b in _calls() if b.period == "check")
     bad = copy.deepcopy(sq)
-    bad.row_names.append("eq_unknown[x,check]")
-    bad.col_names.append("pf[unknown,check]")
+    bad.row_names = [*bad.row_names, "eq_unknown[x,check]"]
+    bad.col_names = [*bad.col_names, "pf[unknown,check]"]
     bad.cells["pf[unknown,check]"] = (1.0, False, 0.0, 1.0)
     from equilibria.family.mp_arrays import MPArrays
 
@@ -620,8 +639,8 @@ def _with_outside_column(sq, proxy, swap: bool):
 
     out = copy.deepcopy(sq)
     k = next(i for i, r in enumerate(out.row_names) if r not in proxy)
-    out.row_names.append("eq_mq_fake[x,check]")
-    out.col_names.append("nocell[x,check]")
+    out.row_names = [*out.row_names, "eq_mq_fake[x,check]"]
+    out.col_names = [*out.col_names, "nocell[x,check]"]
     out.cells["nocell[x,check]"] = (1.0, False, 0.0, 1.0)
     if swap:
         out.col_names[k], out.col_names[-1] = out.col_names[-1], out.col_names[k]
