@@ -1,14 +1,14 @@
-"""Manual IEEM->PEP pipeline built on top of the core ``Sam`` class."""
+"""Manual IEEM->PEP pipeline built on top of the core ``SAM`` class."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.balancing import RASBalancer
 from equilibria.sam_tools.checks import require_balanced
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.sam_transforms import (
     align_ti_to_gvt_j_on_sam,
     convert_exports_to_x_on_sam,
@@ -35,7 +35,7 @@ BUILD_STEPS: Sequence[str] = (
 class ManualPipelineSummary:
     """Summary object returned by :func:`run_manual_pipeline`."""
 
-    def __init__(self, sam: Sam, steps: list[dict[str, float]]):
+    def __init__(self, sam: SAM, steps: list[dict[str, float]]):
         self.sam = sam
         self.steps = steps
 
@@ -59,8 +59,8 @@ class ManualPipelineSummary:
         }
 
 
-def load_raw_ieem_sam(path: Path, *, sheet_name: str = "MCS2016") -> Sam:
-    """Load raw IEEM Excel data as a :class:`Sam` object without metadata."""
+def load_raw_ieem_sam(path: Path, *, sheet_name: str = "MCS2016") -> SAM:
+    """Load raw IEEM Excel data as a :class:`SAM` object without metadata."""
 
     ieem = IEEMRawSAM.from_ieem_excel(path, sheet_name=sheet_name)
     return ieem
@@ -72,12 +72,12 @@ def _record_step(name: str, detail: dict[str, float]) -> dict[str, float]:
 
 
 def run_manual_pipeline(
-    sam: Sam, *, ras_tol: float = 1e-9, ras_max_iter: int = 2000
+    sam: SAM, *, ras_tol: float = 1e-9, ras_max_iter: int = 2000
 ) -> ManualPipelineSummary:
     """Run the manual sequence of IEEM -> PEP transformations.
 
     Args:
-        sam: Initial ``Sam`` object sourced from a RAW IEEM file.
+        sam: Initial ``SAM`` object sourced from a RAW IEEM file.
         ras_tol: Tolerance passed to :class:`RASBalancer` for the final rebalance.
         ras_max_iter: Iteration limit for the final rebalance.
     """

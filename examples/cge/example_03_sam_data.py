@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from equilibria.babel import SAM
+from equilibria.sam_tools import RAS
 
 
 def main():
@@ -40,9 +41,9 @@ def main():
     data = np.array(
         [
             # agr   mfg   svc   labor  capital  hh    gov   row
-            [10, 20, 5, 0, 0, 30, 5, 10],  # agr
-            [15, 40, 15, 0, 0, 50, 10, 20],  # mfg
-            [8, 25, 20, 0, 0, 40, 15, 12],  # svc
+            [10, 20, 5, 0, 0, 35, 2, 18],  # agr
+            [15, 40, 15, 0, 0, 100, 8, 32],  # mfg
+            [8, 25, 20, 0, 0, 55, 10, 8],  # svc
             [25, 60, 35, 0, 0, 0, 0, 0],  # labor
             [15, 30, 25, 0, 0, 0, 0, 0],  # capital
             [0, 0, 0, 120, 70, 0, 20, 0],  # hh
@@ -156,7 +157,7 @@ def main():
 
     # Balance using RAS
     print("\nBalancing using RAS method...")
-    balanced_sam = unbalanced_sam.balance(method="ras")
+    balanced_sam = RAS().balance(unbalanced_sam).table
 
     validation_bal = balanced_sam.check_balance(tolerance=1e-6)
     print("  ✓ Balanced SAM created")

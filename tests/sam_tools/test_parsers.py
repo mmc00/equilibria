@@ -6,8 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import equilibria.sam_tools.parsers as io_module
-from equilibria.sam_tools.models import Sam, SamTable
+from equilibria.babel.gdx.symbols import Parameter
+from equilibria.babel.gdx.writer import write_gdx
+from equilibria.babel.sam import SAM
+from equilibria.sam_tools.models import SAMTable
 from equilibria.sam_tools.parsers import (
     export_sam,
     export_table,
@@ -81,9 +83,9 @@ def _build_table(
     keys: list[tuple[str, str]],
     source_path: Path,
     source_format: str,
-) -> SamTable:
-    sam = Sam.from_matrix(matrix, keys, keys)
-    return SamTable(
+) -> SAMTable:
+    sam = SAM.from_matrix(matrix, keys, keys)
+    return SAMTable(
         sam=sam,
         source_path=source_path,
         source_format=source_format,
@@ -91,7 +93,7 @@ def _build_table(
 
 
 def _to_cell_map(
-    table: SamTable,
+    table: SAMTable,
 ) -> dict[tuple[tuple[str, str], tuple[str, str]], float]:
     out: dict[tuple[tuple[str, str], tuple[str, str]], float] = {}
     for i, r_key in enumerate(table.row_keys):
@@ -134,7 +136,7 @@ def test_parse_sam_returns_core_sam(tmp_path: Path) -> None:
     export_table(table, output_excel, output_format="excel", output_symbol="SAM")
 
     sam = parse_sam(output_excel, "excel")
-    assert isinstance(sam, Sam)
+    assert isinstance(sam, SAM)
     assert sam.row_keys == keys
     assert sam.col_keys == keys
     assert np.allclose(sam.matrix, table.matrix)
@@ -143,7 +145,7 @@ def test_parse_sam_returns_core_sam(tmp_path: Path) -> None:
 def test_export_sam_writes_without_table_wrapper(tmp_path: Path) -> None:
     output_excel = tmp_path / "sam.xlsx"
     keys = [("AG", "gvt"), ("I", "agr")]
-    sam = Sam.from_matrix(np.array([[1.5, 0.0], [0.0, 2.5]], dtype=float), keys, keys)
+    sam = SAM.from_matrix(np.array([[1.5, 0.0], [0.0, 2.5]], dtype=float), keys, keys)
 
     info = export_sam(sam, output_excel, output_format="excel", output_symbol="SAM")
     assert info["format"] == "excel"
@@ -171,28 +173,21 @@ def test_export_table_gdx_returns_metadata(tmp_path: Path) -> None:
     assert output_gdx.exists()
 
 
-def test_parse_table_gdx_with_mocked_reader(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    fake_path = tmp_path / "fake.gdx"
-    fake_path.write_bytes(b"fake")
-
-    values = {
-        ("AG", "gvt", "I", "agr"): 1.5,
-        ("I", "agr", "AG", "gvt"): 2.5,
-    }
-
-    monkeypatch.setattr(
-        io_module, "read_gdx", lambda _path: {"filepath": str(fake_path), "symbols": []}
+def test_parse_table_gdx_keeps_an_account_with_only_one_side(tmp_path: Path) -> None:
+    path = tmp_path / "sam.gdx"
+    values = [(["AG", "gvt", "I", "agr"], 1.5), (["I", "agr", "AG", "row"], 2.5)]
+    write_gdx(
+        str(path),
+        [Parameter(name="SAM", dimensions=4, domain=["*"] * 4, records=values)],
     )
-    monkeypatch.setattr(io_module, "read_parameter_values", lambda _gdx, _name: values)
 
-    loaded = parse_table(fake_path, "gdx")
+    loaded = parse_table(path, "gdx")
     assert loaded.source_format == "gdx"
-    assert _to_cell_map(loaded) == {
+    assert {k: v for k, v in _to_cell_map(loaded).items() if v} == {
         (("AG", "gvt"), ("I", "agr")): 1.5,
-        (("I", "agr"), ("AG", "gvt")): 2.5,
+        (("I", "agr"), ("AG", "row")): 2.5,
     }
+    assert loaded.row_keys == loaded.col_keys
 
 
 def test_parse_table_ieem_raw_excel_with_sheet_option(tmp_path: Path) -> None:

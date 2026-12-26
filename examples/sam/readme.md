@@ -2,7 +2,7 @@
 
 A manual pipeline to convert a SAM between formats and apply adjustments in sequence.
 
-Recommended simple API (centered on `Sam`):
+Recommended simple API (centered on `SAM`):
 
 ```python
 from equilibria.sam_tools import export_sam, parse_sam, run_ieem_to_pep
@@ -21,7 +21,7 @@ result = run_ieem_to_pep(
 sam_pep = result.sam
 ```
 
-You can also use the Python API with the `Sam` class (directly or through the manual pipeline):
+You can also use the Python API with the `SAM` class (directly or through the manual pipeline):
 
 ```python
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM

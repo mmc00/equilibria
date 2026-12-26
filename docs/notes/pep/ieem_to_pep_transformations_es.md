@@ -4,7 +4,7 @@ Version en espanol. Explica las transformaciones IEEM->PEP de `src/equilibria/sa
 
 ## abstracciones centrales
 
-Todos los pasos trabajan sobre instancias de `Sam` encapsuladas en `SamTable`. La clase `Sam` garantiza que la matriz sea cuadrada, filas y columnas compartan las mismas cuentas, y normaliza las claves a tuplas (p.ej. `("AG","gvt")`). `SamTable` guarda metadatos del origen (ruta/formato) sin duplicar `row_keys/col_keys`; las transformaciones mutan directamente el `sam` subyacente.
+Todos los pasos trabajan sobre instancias de `SAM` encapsuladas en `SAMTable`. La clase `SAM` garantiza que la matriz sea cuadrada, filas y columnas compartan las mismas cuentas, y normaliza las claves a tuplas (p.ej. `("AG","gvt")`). `SAMTable` guarda metadatos del origen (ruta/formato) sin duplicar `row_keys/col_keys`; las transformaciones mutan directamente el `sam` subyacente.
 
 Nota:
 - `aggregate_mapping` queda como operacion generica (agnostica de formato) en `src/equilibria/sam_tools/ieem_raw_excel.py`.
@@ -292,7 +292,7 @@ Resumen de pasos (cada uno documentado anteriormente):
 5. `RASBalancer` para cerrar contabilidad y registrar la diferencia fila-columna.
 
 Herramientas asociadas:
-- `src/equilibria/sam_tools/manual_pipeline.py` expone `run_manual_pipeline`, que ejecuta los pasos anteriores sobre una instancia de `Sam` y retorna un resumen policico.
+- `src/equilibria/sam_tools/manual_pipeline.py` expone `run_manual_pipeline`, que ejecuta los pasos anteriores sobre una instancia de `SAM` y retorna un resumen policico.
 - `scripts/sam_tools/run_manual_sam_pipeline.py` imprime el flujo utilizando `SAM-V2_0_connect.xlsx` como ejemplo.
 
 Símbolos que aparecen en el flujo manual:

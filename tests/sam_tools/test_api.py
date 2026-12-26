@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 from tests.sam_tools.fixtures import IEEM_RAW_GROUPS, write_sample_ieem_raw_excel
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.api import run_ieem_to_pep
-from equilibria.sam_tools.models import Sam
 
 
 def _write_mapping_template(path: Path) -> None:
@@ -56,7 +56,7 @@ def test_run_ieem_to_pep_returns_sam_and_steps(tmp_path: Path) -> None:
         report_path=report_path,
     )
 
-    assert isinstance(result.sam, Sam)
+    assert isinstance(result.sam, SAM)
     assert output_path.exists()
     assert report_path.exists()
     assert result.output_path == output_path.resolve()

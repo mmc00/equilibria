@@ -15,16 +15,14 @@ from equilibria.babel.gdx import read_gdx
 
 if TYPE_CHECKING:
     from equilibria.babel.sam import SAM
-    from equilibria.babel.sam_loader import SAM4D, SAM4DLoader, load_sam_4d
+    from equilibria.babel.sam_loader import load_sam_4d
 
-__all__ = ["read_gdx", "SAM", "SAM4D", "SAM4DLoader", "load_sam_4d"]
+__all__ = ["read_gdx", "SAM", "load_sam_4d"]
 
-# The SAM classes need pandas (and pydantic resolves it when the class is defined):
+# The SAM needs pandas (and pydantic resolves it when the class is defined):
 # imported on first use, so reading a HAR or a GDX does not load pandas.
 _LAZY = {
     "SAM": "equilibria.babel.sam",
-    "SAM4D": "equilibria.babel.sam_loader",
-    "SAM4DLoader": "equilibria.babel.sam_loader",
     "load_sam_4d": "equilibria.babel.sam_loader",
 }
 

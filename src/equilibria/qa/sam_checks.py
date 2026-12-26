@@ -39,17 +39,12 @@ def _normalize_sam_matrix(source: dict[tuple[Any, ...], Any]) -> dict[SAMKey, fl
 def _build_sam_data_from_excel(filepath: Path | str) -> dict[str, Any]:
     """Convert SAM Excel into internal dict with a normalized sam_matrix."""
     sam_path = Path(filepath)
-    sam4d = load_pep_sam(
-        sam_path,
-        rdim=2,
-        cdim=2,
-        sparse=True,
-        check=False,  # the report says what does not balance
-    )
+    # the report says what does not balance
+    sam = load_pep_sam(sam_path, check=False)
 
     sam_matrix: dict[SAMKey, float] = {}
     records: list[dict[str, Any]] = []
-    for keys, value in sam4d.to_gdx_records():
+    for keys, value in sam.records:
         if len(keys) != 4:
             continue
         k0, k1, k2, k3 = (_to_upper(k) for k in keys)

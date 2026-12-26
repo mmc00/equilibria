@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel
 
-from equilibria.sam_tools.models import Sam, SAMWorkflowConfig
+from equilibria.babel.sam import SAM
+from equilibria.sam_tools.models import SAMWorkflowConfig
 
 
 def _sample_dataframe() -> pd.DataFrame:
@@ -21,20 +22,20 @@ def _sample_dataframe() -> pd.DataFrame:
 
 def test_sam_requires_square_and_matching_accounts() -> None:
     df = _sample_dataframe()
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
     assert sam.row_keys == sam.col_keys
     assert np.allclose(sam.matrix, df.to_numpy(dtype=float))
     with np.testing.assert_raises(ValueError):
-        Sam(dataframe=pd.DataFrame(np.ones((2, 3), dtype=float)))
+        SAM(data=pd.DataFrame(np.ones((2, 3), dtype=float)))
     wrong_cols = df.copy()
     wrong_cols.columns = pd.MultiIndex.from_tuples([("A", "one"), ("B", "two")])
     with np.testing.assert_raises(ValueError):
-        Sam(dataframe=wrong_cols)
+        SAM(data=wrong_cols)
 
 
 def test_sam_update_matrix_enforces_shape() -> None:
     df = _sample_dataframe()
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
     new_matrix = np.array([[5.0, 6.0], [7.0, 8.0]])
     sam.update_matrix(new_matrix)
     assert np.allclose(sam.matrix, new_matrix)
@@ -50,7 +51,7 @@ def test_sam_aggregate_and_balance(tmp_path: Path) -> None:
         index=pd.MultiIndex.from_tuples(keys),
         columns=pd.MultiIndex.from_tuples(keys),
     )
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
 
     mapping_path = tmp_path / "mapping.xlsx"
     mapping_df = pd.DataFrame(
@@ -69,33 +70,33 @@ def test_sam_aggregate_and_balance(tmp_path: Path) -> None:
     assert (sam.matrix.shape[0], sam.matrix.shape[1]) == (1, 1)
 
     # Unbalanced matrix -> run RAS and expect closure
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
     result = sam.balance_ras(ras_type="arithmetic", tolerance=1e-8, max_iterations=50)
     assert result.converged
     diff = np.abs(sam.matrix.sum(axis=0) - sam.matrix.sum(axis=1))
     assert np.all(diff <= 1e-6)
 
 
-def test_sam_balance_status_reports_pass_and_fail() -> None:
+def test_sam_check_balance_reports_pass_and_fail() -> None:
     keys = [("RAW", "a"), ("RAW", "b")]
 
-    unbalanced = Sam.from_matrix(
+    unbalanced = SAM.from_matrix(
         np.array([[10.0, 0.0], [3.0, 0.0]], dtype=float),
         keys,
         keys,
     )
-    status_fail = unbalanced.balance_status(tolerance=1e-9)
+    status_fail = unbalanced.check_balance(tolerance=1e-9)
     assert status_fail["is_balanced"] is False
-    assert status_fail["max_row_col_abs_diff"] > 0.0
+    assert status_fail["max_difference"] > 0.0
 
-    balanced = Sam.from_matrix(
+    balanced = SAM.from_matrix(
         np.array([[1.0, 2.0], [2.0, 1.0]], dtype=float),
         keys,
         keys,
     )
-    status_ok = balanced.balance_status(tolerance=1e-9)
+    status_ok = balanced.check_balance(tolerance=1e-9)
     assert status_ok["is_balanced"] is True
-    assert status_ok["max_row_col_abs_diff"] <= 1e-9
+    assert status_ok["max_difference"] <= 1e-9
 
 
 def test_sam_workflow_config_dataclass_small_fixture() -> None:

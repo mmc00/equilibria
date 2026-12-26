@@ -9,64 +9,29 @@ from typing import Any
 
 import pandas as pd
 
-from equilibria.babel import SAM, SAM4D
+from equilibria.babel import SAM
 from equilibria.babel.sam_loader import load_sam_4d
 
 
 def load_pep_sam(
     filepath: Path | str | None = None,
-    rdim: int = 2,
-    cdim: int = 2,
-    sparse: bool = True,
-    separator: str = "_",
+    *,
     check: bool = True,
     **kwargs: Any,
-) -> SAM4D:
-    """Load PEP SAM from Excel file with multi-dimensional support.
-
-    This loader supports GDXXRW-style dimension specification with
-    Rdim and Cdim parameters for controlling multi-dimensional indexing.
+) -> SAM:
+    """Read a SAM of PEP from an Excel sheet. Its accounts have a category and a name.
 
     Args:
         filepath: Path to SAM Excel file (default: SAM-V2_0.xls in package)
-        rdim: Number of row dimensions (default: 2 for PEP)
-            - rdim=1: Single row index
-            - rdim=2: Category + element (PEP standard)
-            - rdim=3: Category + subcategory + element
-        cdim: Number of column dimensions (default: 2 for PEP)
-            - cdim=1: Single column index
-            - cdim=2: Category + element (PEP standard)
-            - cdim=3: Category + subcategory + element
-        sparse: If True, store only non-zero values (default: True)
-        separator: Separator for flattening dimension names (default: "_")
         check: Stop with an error when an account does not balance (default: True).
             False is for a raw SAM that is going to be balanced.
-        **kwargs: Additional arguments for SAM loader
-
-    Returns:
-        SAM4D object with both 2D matrix and 4D record access
+        **kwargs: Additional arguments of ``load_sam_4d``
 
     Example:
-        >>> # Load standard PEP SAM (196 records)
-        >>> sam = load_pep_sam("SAM-V2_0.xls")
-        >>>
-        >>> # Access 2D matrix
-        >>> matrix = sam.matrix
-        >>>
-        >>> # Access 4D records for GAMS
-        >>> records = sam.to_gdx_records()
-        >>>
-        >>> # Get specific value
-        >>> value = sam.get_value("L", "USK", "AG", "HRP")
-
-        >>> # Load with custom settings
-        >>> sam = load_pep_sam(
-        ...     "SAM-V2_0.xls",
-        ...     rdim=2,
-        ...     cdim=2,
-        ...     sparse=True,
-        ...     separator="-",
-        ... )
+        >>> sam = load_pep_sam()
+        >>> sam.data.loc["L", "J"]  # wages by sector
+        >>> sam.get_value("L", "USK", "J", "AGR")
+        >>> sam.records  # the cells as GAMS has them
     """
     if filepath is None:
         # Use default SAM file from package
@@ -77,39 +42,17 @@ def load_pep_sam(
     if not filepath.exists():
         raise FileNotFoundError(f"SAM file not found: {filepath}")
 
-    # Load using the enhanced 4D loader
-    return load_sam_4d(
-        filepath=filepath,
-        rdim=rdim,
-        cdim=cdim,
-        sparse=sparse,
-        separator=separator,
-        check=check,
-        **kwargs,
-    )
+    return load_sam_4d(filepath, check=check, **kwargs)
 
 
-def load_default_pep_sam(
-    rdim: int = 2,
-    cdim: int = 2,
-    sparse: bool = True,
-    separator: str = "_",
-) -> SAM4D:
+def load_default_pep_sam() -> SAM:
     """Load the canonical PEP SAM (SAM-V2_0.xlsx) included in the reference data."""
-
-    filepath = (
+    return load_pep_sam(
         Path(__file__).resolve().parents[2]
         / "reference"
         / "pep2"
         / "data"
         / "SAM-V2_0.xlsx"
-    )
-    return load_pep_sam(
-        filepath=filepath,
-        rdim=rdim,
-        cdim=cdim,
-        sparse=sparse,
-        separator=separator,
     )
 
 
@@ -233,7 +176,6 @@ def get_default_pep_data_dir() -> Path:
     return Path(__file__).parent
 
 
-# Backward compatibility - but now returns SAM4D instead of SAM
 __all__ = [
     "load_pep_sam",
     "load_default_pep_sam",

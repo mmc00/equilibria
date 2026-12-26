@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.ieem_raw_excel import IEEMRawSAM
-from equilibria.sam_tools.models import Sam
 
 
 def _write_ieem_raw_excel(
@@ -69,9 +69,9 @@ def _write_ieem_mapping(path: Path) -> None:
 
 
 def test_ieem_raw_sam_init_requires_square_matrix() -> None:
-    assert issubclass(IEEMRawSAM, Sam)
+    assert issubclass(IEEMRawSAM, SAM)
     with np.testing.assert_raises(ValueError):
-        IEEMRawSAM(dataframe=pd.DataFrame(np.ones((2, 3), dtype=float)))
+        IEEMRawSAM(data=pd.DataFrame(np.ones((2, 3), dtype=float)))
 
 
 def test_sam_raw_pipeline_methods_with_small_fixture(tmp_path: Path) -> None:

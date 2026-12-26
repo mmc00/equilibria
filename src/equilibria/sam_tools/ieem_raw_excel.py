@@ -13,10 +13,11 @@ import numpy as np
 import pandas as pd
 
 from equilibria.babel.har.checks import stop
+from equilibria.babel.sam import SAM
 from equilibria.babel.sam_checks import SHOWN
 from equilibria.sam_tools.aggregation import build_multiindex_labels
 from equilibria.sam_tools.checks import unbalanced_accounts
-from equilibria.sam_tools.models import Sam, SamTable
+from equilibria.sam_tools.models import SAMTable
 
 DEFAULT_IEEM_GROUP_ORDER: tuple[str, ...] = (
     "activities",
@@ -270,8 +271,8 @@ def load_ieem_raw_excel_table(
     group_col: int | None = None,
     label_col: int | None = None,
     data_start_col: int | None = None,
-) -> SamTable:
-    """Load an IEEM raw workbook as ``SamTable`` using explicit parse spec."""
+) -> SAMTable:
+    """Load an IEEM raw workbook as ``SAMTable`` using explicit parse spec."""
     parse_kwargs: dict[str, Any] = {}
     if group_order is not None:
         parse_kwargs["group_order"] = group_order
@@ -292,7 +293,7 @@ def load_ieem_raw_excel_table(
     return sam.to_table(source_path=input_path, source_format="ieem_raw_excel")
 
 
-class IEEMRawSAM(Sam):
+class IEEMRawSAM(SAM):
     """SAM helper especializado para cargar y transformar tablas IEEM sin procesar."""
 
     @classmethod
@@ -326,7 +327,7 @@ class IEEMRawSAM(Sam):
         )
         multi_index, _ = build_multiindex_labels(labels, category="RAW")
         return cls(
-            dataframe=pd.DataFrame(
+            data=pd.DataFrame(
                 matrix_df.to_numpy(dtype=float), index=multi_index, columns=multi_index
             )
         )
@@ -354,8 +355,8 @@ class IEEMRawSAM(Sam):
         *,
         source_path: Path | None = None,
         source_format: str = "raw",
-    ) -> SamTable:
-        return SamTable(
+    ) -> SAMTable:
+        return SAMTable(
             sam=self,
             source_path=source_path or Path("<memory>"),
             source_format=source_format,

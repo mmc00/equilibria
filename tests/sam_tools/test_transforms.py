@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from equilibria.sam_tools.models import Sam
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.sam_transforms import (
     align_ti_to_gvt_j_on_sam,
     clear_agent_self_transfers_on_sam,
@@ -19,7 +19,7 @@ from equilibria.sam_tools.sam_transforms import (
 )
 
 
-def _build_pep_like_matrix() -> Sam:
+def _build_pep_like_matrix() -> SAM:
     keys = [
         ("RAW", "A-AGR"),
         ("RAW", "C-AGR"),
@@ -43,7 +43,7 @@ def _build_pep_like_matrix() -> Sam:
         index=pd.MultiIndex.from_tuples(keys),
         columns=pd.MultiIndex.from_tuples(keys),
     )
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
     return sam
 
 
@@ -218,7 +218,7 @@ def test_normalize_pep_accounts_maps_savings_rows_to_investment() -> None:
     )
     df.loc[("RAW", "S-HH"), ("RAW", "HRP")] = 10.0
     df.loc[("RAW", "S-ROW"), ("RAW", "ROW")] = 5.0
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
 
     normalize_pep_accounts_on_sam(sam)
     normalized = sam.to_dataframe()
@@ -240,7 +240,7 @@ def test_normalize_pep_accounts_maps_commodity_inv_and_vstk_flows() -> None:
     )
     df.loc[("RAW", "C-AGR"), ("RAW", "INV")] = 12.0
     df.loc[("RAW", "C-AGR"), ("RAW", "VSTK")] = 3.0
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
 
     normalize_pep_accounts_on_sam(sam)
     normalized = sam.to_dataframe()

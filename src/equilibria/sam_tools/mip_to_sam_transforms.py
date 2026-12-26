@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from equilibria.sam_tools.models import Sam
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.sam_transforms import ensure_key
 from equilibria.sam_tools.selectors import norm_text, norm_text_lower
 
@@ -25,7 +25,7 @@ DEFAULT_TAX_RATES = {
 }
 
 
-def _get_va_aggregate_row(sam: Sam) -> tuple[str, str] | None:
+def _get_va_aggregate_row(sam: SAM) -> tuple[str, str] | None:
     """Find the VA aggregate row in the SAM (raw or normalized form)."""
     for cat, elem in sam.row_keys:
         cat_lower = norm_text_lower(cat)
@@ -37,12 +37,12 @@ def _get_va_aggregate_row(sam: Sam) -> tuple[str, str] | None:
     return None
 
 
-def _get_sector_columns(sam: Sam) -> list[tuple[str, str]]:
+def _get_sector_columns(sam: SAM) -> list[tuple[str, str]]:
     """Get sector (J) columns from SAM."""
     return [(cat, elem) for cat, elem in sam.col_keys if norm_text_lower(cat) == "j"]
 
 
-def _get_commodity_keys(sam: Sam) -> list[tuple[str, str]]:
+def _get_commodity_keys(sam: SAM) -> list[tuple[str, str]]:
     """Get commodity (I) keys from SAM."""
     return [(cat, elem) for cat, elem in sam.row_keys if norm_text_lower(cat) == "i"]
 
@@ -72,7 +72,7 @@ def _is_special_row_label(elem_lower: str) -> bool:
     )
 
 
-def normalize_mip_accounts(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def normalize_mip_accounts(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Convert RAW MIP labels to initial PEP structure (J, I, VA, FD).
 
@@ -156,7 +156,7 @@ def normalize_mip_accounts(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def create_make_matrix(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_make_matrix(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Add diagonal make-matrix entries so each sector J has income matching its cost.
 
@@ -195,7 +195,7 @@ def create_make_matrix(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     return {"sectors_made": len(pairs), "total_make": total_make}
 
 
-def disaggregate_va_to_factors(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def disaggregate_va_to_factors(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Split VA aggregate row into L (labor) and K (capital) using shares.
 
@@ -267,7 +267,7 @@ def disaggregate_va_to_factors(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def create_factor_income_distribution(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_factor_income_distribution(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Route factor income to institutions (households, firms, government).
 
@@ -331,7 +331,7 @@ def create_factor_income_distribution(sam: Sam, op: dict[str, Any]) -> dict[str,
     }
 
 
-def create_household_expenditure(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_household_expenditure(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Convert final demand "HH" from MIP to AG.hh → I flows.
 
@@ -387,7 +387,7 @@ def create_household_expenditure(sam: Sam, op: dict[str, Any]) -> dict[str, Any]
     }
 
 
-def create_government_flows(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_government_flows(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Consolidate government flows (fiscal revenues + expenditure).
 
@@ -488,7 +488,7 @@ def create_government_flows(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def create_row_account(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_row_account(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Create rest-of-world (ROW) account for foreign trade.
 
@@ -563,7 +563,7 @@ def create_row_account(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def create_investment_account(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def create_investment_account(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """
     Create savings-investment closure.
 

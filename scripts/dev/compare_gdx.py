@@ -66,7 +66,7 @@ class GDXComparator:
 
         try:
             # 1. Read Excel data
-            sam_excel = load_pep_sam(self.original_dir / "SAM-V2_0.xls", rdim=2, cdim=2)
+            sam_excel = load_pep_sam(self.original_dir / "SAM-V2_0.xls")
             excel_data = {}
             for indices, value in sam_excel.records:
                 key = tuple(indices)

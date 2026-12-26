@@ -6,15 +6,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from equilibria.babel.sam import SAM
 from equilibria.sam_tools import (
     GRAS,
     IPFP,
     RAS,
+    SAM,
     Balancer,
     FilledRAS,
     MIPData,
-    Sam,
     SignedRAS,
 )
 from equilibria.sam_tools.checks import unbalanced_accounts
@@ -36,9 +35,9 @@ def matrix(negative: bool = False) -> np.ndarray:
     return values
 
 
-def sam(values: np.ndarray) -> Sam:
+def sam(values: np.ndarray) -> SAM:
     keys = [("A", name) for name in NAMES]
-    return Sam.from_matrix(values, keys, keys)
+    return SAM.from_matrix(values, keys, keys)
 
 
 def mip(noise: float = 0.05, stocks: float = 0.0) -> MIPData:
@@ -72,7 +71,7 @@ def test_every_method_balances_a_sam(method: Balancer) -> None:
     before = table.to_dataframe()
     result = method.balance(table)
     assert isinstance(method, Balancer)
-    assert isinstance(result.table, Sam)
+    assert isinstance(result.table, SAM)
     assert result.method == method.name
     assert result.gap_after < 1e-8 < result.gap_before
     assert not unbalanced_accounts(result.table.to_dataframe())

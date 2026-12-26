@@ -158,59 +158,33 @@ class CalibrationData:
         result = np.zeros((len(rows), len(cols)))
 
         # Extract from SAM
-        sam_data = self.sam.data
+        names = self.sam.names
+        matrix = self.sam.matrix
 
         for i, row_acc in enumerate(rows):
             for j, col_acc in enumerate(cols):
-                try:
-                    # Try exact match first
-                    if row_acc in sam_data.index and col_acc in sam_data.columns:
-                        result[i, j] = sam_data.loc[row_acc, col_acc]
-                    else:
-                        # Try case-insensitive match
-                        row_match = self._find_case_insensitive(row_acc, sam_data.index)
-                        col_match = self._find_case_insensitive(
-                            col_acc, sam_data.columns
-                        )
-
-                        if row_match and col_match:
-                            result[i, j] = sam_data.loc[row_match, col_match]
-                        else:
-                            # Account not found - this is an error in strict mode
-                            raise SAMDataMissingError(
-                                f"SAM data missing: row '{row_acc}', col '{col_acc}' "
-                                f"for matrix {row_set}x{col_set}"
-                            )
-                except KeyError as e:
+                row = self._find_account(row_acc, names)
+                col = self._find_account(col_acc, names)
+                if row is None or col is None:
                     raise SAMDataMissingError(
-                        f"SAM data missing: {e} for matrix {row_set}x{col_set}"
+                        f"SAM data missing: row '{row_acc}', col '{col_acc}' "
+                        f"for matrix {row_set}x{col_set}"
                     )
+                result[i, j] = matrix[row, col]
 
         return result
 
-    def _find_case_insensitive(self, value: str, candidates: pd.Index) -> str | None:
-        """Find a case-insensitive match for value in candidates.
-
-        Args:
-            value: The value to search for
-            candidates: Index of possible matches
-
-        Returns:
-            The matching string from candidates, or None if not found
-        """
-        value_upper = value.upper()
-        for candidate in candidates:
-            if str(candidate).upper() == value_upper:
-                return candidate
-
-        # Try matching suffix (e.g., J_AGR -> AGR)
-        for candidate in candidates:
-            candidate_str = str(candidate)
-            parts = re.split(r"[._]", candidate_str)
-            if parts and parts[-1].upper() == value_upper:
-                return candidate
-
-        return None
+    @staticmethod
+    def _find_account(value: str, names: list[str]) -> int | None:
+        """The position of an account: with its exact name, in other capitals, or with
+        its last label (``agr`` finds ``J_AGR``). The first one when several match."""
+        if value in names:
+            return names.index(value)
+        upper = [name.upper() for name in names]
+        if value.upper() in upper:
+            return upper.index(value.upper())
+        last = [re.split(r"[._]", name)[-1] for name in upper]
+        return last.index(value.upper()) if value.upper() in last else None
 
     def _create_dummy(
         self,

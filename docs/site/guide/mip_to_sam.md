@@ -119,13 +119,13 @@ Every method is used in the same way, on a SAM and on a MIP:
 
 ```python
 import numpy as np
-from equilibria.sam_tools import GRAS, Sam
+from equilibria.sam_tools import GRAS, SAM
 
 accounts = [("A", "farm"), ("A", "home"), ("A", "bank")]
 flows = np.array([[0.0, 80.0, -5.0], [70.0, 0.0, 12.0], [0.0, 10.0, 0.0]])
-result = GRAS().balance(Sam.from_matrix(flows, accounts, accounts))
+result = GRAS().balance(SAM.from_matrix(flows, accounts, accounts))
 
-result.table  # the balanced copy, a Sam
+result.table  # the balanced copy, a SAM
 print(f"gap before {result.gap_before:.1f}, after {result.gap_after:.0e}")
 ```
 

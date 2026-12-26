@@ -13,6 +13,7 @@ Key functions:
 - validate_mip_balances: Check MIP balance constraints
 """
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.api import (
     BalancingMethod,
     IEEMToPEPResult,
@@ -55,12 +56,11 @@ from equilibria.sam_tools.mip_loader import (
     mip_summary,
     validate_mip_balances,
 )
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.parsers import export_sam, parse_sam
 
 __all__ = [
     # Core SAM class
-    "Sam",
+    "SAM",
     # Auditoría universal
     "audit_sam",
     "AnchorSpec",

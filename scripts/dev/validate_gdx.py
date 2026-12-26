@@ -22,7 +22,7 @@ def validate_sam_values():
     print()
 
     # Load equilibria SAM
-    sam = load_pep_sam(rdim=2, cdim=2, sparse=True)
+    sam = load_pep_sam()
 
     # Load original Excel for comparison
     excel_path = REPO_ROOT / "src" / "equilibria" / "templates" / "reference" / "pep2" / "data" / "SAM-V2_0.xls"
