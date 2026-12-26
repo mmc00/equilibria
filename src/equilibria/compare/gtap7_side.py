@@ -159,8 +159,21 @@ NOT_VARIABLES = {
 }
 
 
+# The solver leaves a flow the data has at 0 at its rounding (1e-24 for the government's
+# imports of oil in a 40x50). The size alone does not tell: GTAP bases have real flows
+# below 1e-16 (USD trillion), so the cell has to be 0 in the base too.
+ROUNDING = 1e-16
+DATA = "base"  # the period with the data's own levels
+
+
+def no_flow(cells: AbcMapping[Any, float], pre: str, idx: Any) -> bool:
+    """Whether the cell ``idx`` has no level in ``pre`` to compute a % change from."""
+    x = cells[(pre, idx)]
+    return x == 0.0 or (abs(x) < ROUNDING and cells.get((DATA, idx)) == 0.0)
+
+
 def _ratio(pre: float, post: float) -> float:
-    return 0.0 if pre == 0.0 else 100.0 * (post / pre - 1.0)
+    return 100.0 * (post / pre - 1.0)
 
 
 def gtap7_rows() -> dict[str, VariableMap]:
@@ -206,7 +219,9 @@ def gempack_pct(
             if period != pre:
                 continue
             key = tuple(idx[p] for p in perm)
-            out[name][key] = _ratio(cells[(pre, idx)], cells[(post, idx)])
-            if cells[(pre, idx)] == 0.0:
+            if no_flow(cells, pre, idx):
+                out[name][key] = 0.0
                 zero[name].add(key)
+            else:
+                out[name][key] = _ratio(cells[(pre, idx)], cells[(post, idx)])
     return out, {n: c for n, c in zero.items() if c}
