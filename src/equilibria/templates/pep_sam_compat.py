@@ -12,7 +12,7 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
-from equilibria.babel.sam_loader import SAM4DLoader
+from equilibria.babel.sam_loader import SAMSheet
 
 TargetMode = Literal["geomean", "average", "original"]
 FixMode = Literal["auto", "on", "off"]
@@ -37,29 +37,14 @@ def _build_index_map(keys: list[tuple[str, str]]) -> dict[tuple[str, str], int]:
 
 
 def load_sam_grid(filepath: Path) -> SAMGrid:
-    loader = SAM4DLoader(rdim=2, cdim=2, sparse=False)
-    raw_df = loader._read_excel(filepath, "SAM")
-    data_start_row, data_start_col = loader._detect_boundaries(raw_df)
-
-    row_data = loader._extract_row_indices(raw_df, data_start_row, data_start_col)
-    col_data = loader._extract_col_indices(raw_df, data_start_row, data_start_col)
-    matrix = loader._extract_data(
-        raw_df,
-        data_start_row,
-        data_start_col,
-        len(row_data["tuples"]),
-        len(col_data["tuples"]),
-    ).astype(float)
-
-    row_keys = [_normalize_key(r[0], r[1]) for r in row_data["tuples"]]
-    col_keys = [_normalize_key(c[0], c[1]) for c in col_data["tuples"]]
+    sheet = SAMSheet(filepath)
     return SAMGrid(
-        raw_df=raw_df,
-        data_start_row=data_start_row,
-        data_start_col=data_start_col,
-        row_keys=row_keys,
-        col_keys=col_keys,
-        matrix=matrix,
+        raw_df=sheet.raw_df,
+        data_start_row=sheet.data_start_row,
+        data_start_col=sheet.data_start_col,
+        row_keys=[_normalize_key(cat, elem) for cat, elem in sheet.row_keys],
+        col_keys=[_normalize_key(cat, elem) for cat, elem in sheet.col_keys],
+        matrix=sheet.cells.astype(float),
     )
 
 

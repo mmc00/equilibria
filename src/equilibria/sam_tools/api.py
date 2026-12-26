@@ -1,4 +1,4 @@
-"""High-level SAM API focused on ``Sam`` as the user-facing object.
+"""High-level SAM API focused on ``SAM`` as the user-facing object.
 
 This module provides the main entry points for converting Input-Output matrices
 (MIP) to Social Accounting Matrices (SAM) compatible with CGE models like PEP.
@@ -19,6 +19,7 @@ from typing import Any, Literal, NamedTuple
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.balancing import ROUNDING
 from equilibria.sam_tools.balancing_methods import GRAS
 from equilibria.sam_tools.checks import require_balanced, unbalanced_accounts
@@ -36,7 +37,6 @@ from equilibria.sam_tools.mip_to_sam_transforms import (
     disaggregate_va_to_factors,
     normalize_mip_accounts,
 )
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.parsers import export_sam
 from equilibria.sam_tools.sam_transforms import (
     align_ti_to_gvt_j_on_sam,
@@ -58,7 +58,7 @@ DEFAULT_IEEM_SHEET = "MCS2016"
 class IEEMToPEPResult(NamedTuple):
     """Result object returned by :func:`run_ieem_to_pep`."""
 
-    sam: Sam
+    sam: SAM
     steps: list[dict[str, Any]]
     output_path: Path | None
     report_path: Path | None
@@ -79,7 +79,7 @@ def _to_jsonable(value: Any) -> Any:
 
 
 def _final_balance_normalized_sam(
-    sam: Sam, max_iter: int, tol: float
+    sam: SAM, max_iter: int, tol: float
 ) -> dict[str, Any]:
     """Balance the fully-structured SAM via repeated GRAS passes. Raises a
     ``ValueError`` when an account still does not balance by more than 0.01 %.
@@ -117,7 +117,7 @@ def _final_balance_normalized_sam(
     }
 
 
-def _sam_balance_stats(sam: Sam) -> dict[str, float]:
+def _sam_balance_stats(sam: SAM) -> dict[str, float]:
     matrix = sam.matrix
     row_sums = matrix.sum(axis=1)
     col_sums = matrix.sum(axis=0)
@@ -128,7 +128,7 @@ def _sam_balance_stats(sam: Sam) -> dict[str, float]:
     }
 
 
-def _identity_commodity_to_sector(sam: Sam) -> dict[str, str]:
+def _identity_commodity_to_sector(sam: SAM) -> dict[str, str]:
     return {elem: elem for cat, elem in sam.row_keys if str(cat).strip().lower() == "i"}
 
 
@@ -145,7 +145,7 @@ def run_ieem_to_pep(
     output_path: Path | str | None = None,
     report_path: Path | str | None = None,
 ) -> IEEMToPEPResult:
-    """Run a linear IEEM->PEP conversion and return the transformed ``Sam``."""
+    """Run a linear IEEM->PEP conversion and return the transformed ``SAM``."""
 
     input_file = Path(input_path).resolve()
     mapping_file = Path(mapping_path).resolve()
@@ -243,7 +243,7 @@ def run_ieem_to_pep(
 class MIPToSAMResult(NamedTuple):
     """Result object returned by :func:`run_mip_to_sam`."""
 
-    sam: Sam
+    sam: SAM
     steps: list[dict[str, Any]]
     output_path: Path | None
     report_path: Path | None

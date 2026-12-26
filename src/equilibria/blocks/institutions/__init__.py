@@ -369,24 +369,23 @@ class Government(Block):
                 # Extract government consumption from SAM
                 # Government pays to commodities (AGR, IND, AGR_2, etc.)
                 XG0 = np.zeros(n_comm)  # Default to zeros
-                sam_data = None
-                if hasattr(data, "sam") and data.sam is not None:
-                    sam_data = data.sam.data
+                sam = getattr(data, "sam", None)
 
-                if sam_data is not None:
-                    gvt_row = self._find_gvt_row(sam_data)
+                if sam is not None:
+                    names, matrix = sam.names, sam.matrix
+                    gvt_row = self._find_gvt_row(names)
                     if gvt_row is not None:
                         XG0_list = []
                         for commodity in commodities.elements:
-                            col = self._match_column_for_commodity(sam_data, commodity)
+                            col = self._match_column_for_commodity(names, commodity)
                             if col is not None:
-                                val = sam_data.loc[gvt_row, col]
+                                val = matrix[gvt_row, col]
                                 XG0_list.append(abs(float(val)) if val != 0 else 0.0)
                             else:
                                 XG0_list.append(0.0)
                         XG0 = np.array(XG0_list[:n_comm])
                     # else: GVT not found in SAM
-                # else: sam_data is None
+                # else: there is no SAM
 
                 # Government expenditure
                 YG0 = (PA0 * XG0).sum()
@@ -413,20 +412,22 @@ class Government(Block):
             "tau_p": tau_p,
         }
 
-    def _match_column_for_commodity(self, sam_data, commodity: str) -> str | None:
-        """Match SAM column names that contain the commodity suffix."""
+    def _match_column_for_commodity(
+        self, names: list[str], commodity: str
+    ) -> int | None:
+        """The position of the first account that ends with the commodity."""
 
         commodity_upper = commodity.upper()
-        for col in sam_data.columns:
-            if str(col).upper().endswith(commodity_upper):
+        for col, name in enumerate(names):
+            if name.upper().endswith(commodity_upper):
                 return col
         return None
 
-    def _find_gvt_row(self, sam_data):
-        """Find the government row name in the SAM."""
+    def _find_gvt_row(self, names: list[str]) -> int | None:
+        """The position of the government in the SAM."""
 
-        for row in sam_data.index:
-            if str(row).upper().startswith("AG_GVT") or str(row).upper() == "GVT":
+        for row, name in enumerate(names):
+            if name.upper().startswith("AG_GVT") or name.upper() == "GVT":
                 return row
         return None
 

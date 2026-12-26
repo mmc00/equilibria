@@ -1,4 +1,4 @@
-"""Utility transforms over a ``Sam`` matrix without extra state."""
+"""Utility transforms over a ``SAM`` matrix without extra state."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from equilibria.sam_tools.models import Sam
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.selectors import (
     norm_text,
     norm_text_lower,
@@ -120,7 +120,7 @@ def _locate_key(
     return None
 
 
-def _ensure_key(sam: Sam, key: tuple[str, str]) -> bool:
+def _ensure_key(sam: SAM, key: tuple[str, str]) -> bool:
     if key in sam.row_keys:
         return False
     df = sam.to_dataframe()
@@ -132,17 +132,17 @@ def _ensure_key(sam: Sam, key: tuple[str, str]) -> bool:
     return True
 
 
-def ensure_key(sam: Sam, key: tuple[str, str]) -> bool:
+def ensure_key(sam: SAM, key: tuple[str, str]) -> bool:
     return _ensure_key(sam, key)
 
 
-def create_x_block_on_sam(sam: Sam) -> dict[str, int]:
+def create_x_block_on_sam(sam: SAM) -> dict[str, int]:
     commodities = [elem for cat, elem in sam.row_keys if norm_text_lower(cat) == "i"]
     added = sum(1 for commodity in commodities if ensure_key(sam, ("X", commodity)))
     return {"commodities": len(commodities), "added_x_accounts": added}
 
 
-def convert_exports_to_x_on_sam(sam: Sam) -> dict[str, float]:
+def convert_exports_to_x_on_sam(sam: SAM) -> dict[str, float]:
     df = sam.to_dataframe()
     if ("AG", "row") not in df.columns:
         return {"converted_commodities": 0, "total_export_value": 0.0}
@@ -179,7 +179,7 @@ def convert_exports_to_x_on_sam(sam: Sam) -> dict[str, float]:
 
 
 def move_margin_to_i_margin_on_sam(
-    sam: Sam, op: dict[str, Any] | None = None
+    sam: SAM, op: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     cfg = op or {}
     margin_commodity = norm_text(cfg.get("margin_commodity", "ser"))
@@ -212,7 +212,7 @@ def move_margin_to_i_margin_on_sam(
 
 
 def move_tx_to_ti_on_i_on_sam(
-    sam: Sam, op: dict[str, Any] | None = None
+    sam: SAM, op: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     cfg = op or {}
     row_tx = ("AG", "tx")
@@ -245,7 +245,7 @@ def move_tx_to_ti_on_i_on_sam(
 
 
 def collapse_margin_account_on_sam(
-    sam: Sam, op: dict[str, Any] | None = None
+    sam: SAM, op: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     cfg = op or {}
     margin_key = ("MARG", "MARG")
@@ -308,7 +308,7 @@ def collapse_margin_account_on_sam(
 
 
 def collapse_tx_account_into_ti_on_sam(
-    sam: Sam, op: dict[str, Any] | None = None
+    sam: SAM, op: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     _ = op or {}
     tx_key = ("AG", "tx")
@@ -347,7 +347,7 @@ def collapse_tx_account_into_ti_on_sam(
 
 
 def _move_factor_to_ji_on_sam(
-    sam: Sam,
+    sam: SAM,
     *,
     factor_category: str,
     op: dict[str, Any] | None = None,
@@ -409,16 +409,16 @@ def _move_factor_to_ji_on_sam(
     }
 
 
-def move_k_to_ji_on_sam(sam: Sam, op: dict[str, Any] | None = None) -> dict[str, Any]:
+def move_k_to_ji_on_sam(sam: SAM, op: dict[str, Any] | None = None) -> dict[str, Any]:
     return _move_factor_to_ji_on_sam(sam, factor_category="K", op=op)
 
 
-def move_l_to_ji_on_sam(sam: Sam, op: dict[str, Any] | None = None) -> dict[str, Any]:
+def move_l_to_ji_on_sam(sam: SAM, op: dict[str, Any] | None = None) -> dict[str, Any]:
     return _move_factor_to_ji_on_sam(sam, factor_category="L", op=op)
 
 
 def move_nonmargin_i_to_ji_on_sam(
-    sam: Sam, op: dict[str, Any] | None = None
+    sam: SAM, op: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     cfg = op or {}
     raw_mapping = cfg.get("commodity_to_sector") or DEFAULT_COMMODITY_TO_SECTOR
@@ -475,7 +475,7 @@ def move_nonmargin_i_to_ji_on_sam(
 
 
 def move_row_factor_inflows_to_owning_agents_on_sam(
-    sam: Sam,
+    sam: SAM,
     op: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cfg = op or {}
@@ -540,7 +540,7 @@ def move_row_factor_inflows_to_owning_agents_on_sam(
 
 
 def clear_agent_self_transfers_on_sam(
-    sam: Sam,
+    sam: SAM,
     op: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cfg = op or {}
@@ -573,7 +573,7 @@ def clear_agent_self_transfers_on_sam(
     }
 
 
-def align_ti_to_gvt_j_on_sam(sam: Sam) -> dict[str, float]:
+def align_ti_to_gvt_j_on_sam(sam: SAM) -> dict[str, float]:
     df = sam.to_dataframe()
     ti_row = ("AG", "ti")
     gvt_row = ("AG", "gvt")
@@ -595,7 +595,7 @@ def align_ti_to_gvt_j_on_sam(sam: Sam) -> dict[str, float]:
     return {"moved_total": moved, "columns": cols}
 
 
-def normalize_pep_accounts_on_sam(sam: Sam) -> dict[str, int]:
+def normalize_pep_accounts_on_sam(sam: SAM) -> dict[str, int]:
     df = sam.to_dataframe()
     raw_index = list(df.index)
     raw_columns = list(df.columns)

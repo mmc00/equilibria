@@ -21,5 +21,6 @@ ADR supersedes the old one. Create one with
 | [0012](0012-one-door-per-model.md) | One door per model, with the same names in every model |
 | [0014](0014-pyomo-runs-stop-at-three-minutes.md) | A Pyomo run stops at three minutes; large datasets run on JAX |
 | [0015](0015-one-parent-for-the-balancing-methods.md) | Every balancing method has one parent, and balances a SAM or a MIP |
+| [0016](0016-one-sam-class.md) | One SAM class, with accounts of one or more labels |
 
 Vocabulary: [`docs/glossary.md`](../glossary.md).

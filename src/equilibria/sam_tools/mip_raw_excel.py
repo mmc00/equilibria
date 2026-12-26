@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from equilibria.babel.har.checks import stop
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.aggregation import build_multiindex_labels
 from equilibria.sam_tools.balancing_methods import BalancedTable
 from equilibria.sam_tools.mip_loader import (
@@ -19,7 +20,7 @@ from equilibria.sam_tools.mip_loader import (
     wrong_cells,
 )
 from equilibria.sam_tools.mip_to_sam_transforms import fd_kind
-from equilibria.sam_tools.models import Sam, SamTable
+from equilibria.sam_tools.models import SAMTable
 
 
 def _norm_text(value: Any) -> str:
@@ -346,7 +347,7 @@ def _wrong_sheet(
     return problems
 
 
-class MIPRawSAM(Sam):
+class MIPRawSAM(SAM):
     """SAM helper for loading and transforming raw MIP (Input-Output) tables."""
 
     @classmethod
@@ -419,7 +420,7 @@ class MIPRawSAM(Sam):
         multi_index, _ = build_multiindex_labels(labels, category="RAW")
 
         sam = cls(
-            dataframe=pd.DataFrame(
+            data=pd.DataFrame(
                 matrix_df.to_numpy(dtype=float),
                 index=multi_index,
                 columns=multi_index,
@@ -468,9 +469,9 @@ class MIPRawSAM(Sam):
         *,
         source_path: Path | None = None,
         source_format: str = "mip_raw_excel",
-    ) -> SamTable:
-        """Convert to SamTable with metadata."""
-        return SamTable(
+    ) -> SAMTable:
+        """Convert to SAMTable with metadata."""
+        return SAMTable(
             sam=self,
             source_path=source_path or Path("<memory>"),
             source_format=source_format,

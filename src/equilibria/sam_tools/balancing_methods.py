@@ -1,6 +1,6 @@
 """The methods that balance a table, all of them a :class:`Balancer`::
 
-    GRAS().balance(sam).table  # a Sam or a SAM
+    GRAS().balance(sam).table  # a SAM or a SAM
     GRAS().balance(mip).table  # a MIPData
 
 The table knows which totals it must meet (its ``balance_with``) and the method knows how
@@ -75,7 +75,7 @@ class Balancer(ABC):
         max_iterations: int = 2000,
         tolerance: float = 1e-9,
     ) -> BalancedTable[T]:
-        """Balance a ``Sam``, a ``SAM`` or a ``MIPData``. ``table`` is not changed. It is a
+        """Balance a ``SAM``, a ``SAM`` or a ``MIPData``. ``table`` is not changed. It is a
         ``ValueError`` that names the accounts when the result does not balance."""
         return table.balance_with(
             self, max_iterations=max_iterations, tolerance=tolerance

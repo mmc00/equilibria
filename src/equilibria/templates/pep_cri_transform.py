@@ -9,8 +9,8 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools import SAMFormat
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.parsers import export_sam, parse_sam
 from equilibria.sam_tools.sam_transforms import (
     clear_agent_self_transfers_on_sam,
@@ -49,7 +49,7 @@ def _ensure_key(df: pd.DataFrame, key: tuple[str, str]) -> pd.DataFrame:
     return out
 
 
-def _sam_balance_stats(sam: Sam) -> dict[str, float]:
+def _sam_balance_stats(sam: SAM) -> dict[str, float]:
     df = sam.to_dataframe().astype(float)
     row_sums = df.sum(axis=1)
     col_sums = df.sum(axis=0)
@@ -62,7 +62,7 @@ def _sam_balance_stats(sam: Sam) -> dict[str, float]:
 
 
 def _convert_exports_to_x_fixed_on_sam(
-    sam: Sam, *, tol: float = 1e-12
+    sam: SAM, *, tol: float = 1e-12
 ) -> dict[str, float]:
     df = sam.to_dataframe()
     ag_row_col = ("AG", "row") if ("AG", "row") in df.columns else None
@@ -135,7 +135,7 @@ def _convert_exports_to_x_fixed_on_sam(
     return {"converted_commodities": converted, "total_export_value": total_export}
 
 
-def _align_ti_to_gvt_j_preserve_balance_on_sam(sam: Sam) -> dict[str, float]:
+def _align_ti_to_gvt_j_preserve_balance_on_sam(sam: SAM) -> dict[str, float]:
     df = sam.to_dataframe()
     ti_row = ("AG", "ti")
     gvt_row = ("AG", "gvt")
@@ -164,7 +164,7 @@ def _align_ti_to_gvt_j_preserve_balance_on_sam(sam: Sam) -> dict[str, float]:
 
 
 def _rebucket_inputs_to_activity_columns_preserve_balance_on_sam(
-    sam: Sam,
+    sam: SAM,
     *,
     source_categories: list[str],
     commodity_to_sector: dict[str, str],
@@ -225,7 +225,7 @@ def _rebucket_inputs_to_activity_columns_preserve_balance_on_sam(
 
 
 def _move_row_factor_inflows_to_owning_agents_preserve_balance_on_sam(
-    sam: Sam,
+    sam: SAM,
     op: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cfg = op or {}

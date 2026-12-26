@@ -6,6 +6,8 @@ it correctly reads account names from the Excel file.
 
 import numpy as np
 
+from equilibria.blocks.institutions import Government
+from equilibria.core import Set, SetManager
 from equilibria.core.calibration_data import CalibrationData
 from equilibria.templates.data.pep import load_default_pep_sam
 
@@ -16,14 +18,14 @@ def test_sam_loader_reads_correct_accounts():
 
     # Check for expected account names (not categories like L, K, AG)
     expected_accounts = [
-        "L_USK",
-        "L_SK",  # Labor types
-        "K_CAP",
-        "K_LAND",  # Capital types
-        "AG_HRP",
-        "AG_HUP",
-        "AG_HRR",
-        "AG_HUR",  # Households
+        ("L", "USK"),
+        ("L", "SK"),  # Labor types
+        ("K", "CAP"),
+        ("K", "LAND"),  # Capital types
+        ("AG", "HRP"),
+        ("AG", "HUP"),
+        ("AG", "HRR"),
+        ("AG", "HUR"),  # Households
     ]
 
     for account in expected_accounts:
@@ -32,13 +34,8 @@ def test_sam_loader_reads_correct_accounts():
             f"Account {account} not found in SAM columns"
         )
 
-    # Check that category names are NOT the main labels
-    category_names = ["L", "K", "AG", "J", "I"]
-    for cat in category_names:
-        # Categories may appear as headers but shouldn't be the account names
-        assert cat not in sam.data.index[:10], (
-            f"Category {cat} should not be in first 10 accounts"
-        )
+    # The category comes with a name: it is not an account
+    assert all(len(account) == 2 and all(account) for account in sam.row_keys)
 
 
 def test_sam_matrix_dimensions():
@@ -111,3 +108,12 @@ def test_calibration_no_division_by_zero():
 
     assert not np.any(np.isnan(safe_div_row)), "Row division produced NaN"
     assert not np.any(np.isnan(safe_div_col)), "Column division produced NaN"
+
+
+def test_the_government_block_finds_its_account_in_the_pep_sam():
+    data = CalibrationData(load_default_pep_sam())
+    commodities = SetManager()
+    commodities.add(Set(name="I", elements=("agr", "food")))
+    data.set_block_params("Armington", {"QM0": np.ones(2)})
+    found = Government()._extract_calibration(None, data, "sam", commodities)
+    np.testing.assert_array_equal(found["XG0"], [1693.0, 0.0])

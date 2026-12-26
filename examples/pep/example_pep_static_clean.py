@@ -95,8 +95,7 @@ def create_pep_model_from_gdx(sam_data, param_data=None, calibrate: bool = True)
     print(f"  Capital types: {template.capital_types}")
     print(f"  Households: {template.households}")
     
-    # Create model (skip calibration for now due to SAM4D compatibility)
-    # TODO: Fix calibration to work with SAM4D
+    # Create model without calibrating it
     model = template.create_model(calibrate=False)
     
     return model

@@ -1,4 +1,4 @@
-"""IEEM -> PEP structural transformations over ``Sam`` tables."""
+"""IEEM -> PEP structural transformations over ``SAM`` tables."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from typing import Any
 
 import pandas as pd
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.balancing import RASBalancer
 from equilibria.sam_tools.checks import require_balanced
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.sam_transforms import (
     align_ti_to_gvt_j_on_sam,
     convert_exports_to_x_on_sam,
@@ -31,7 +31,7 @@ DEFAULT_COMMODITY_TO_SECTOR: dict[str, str] = {
 _RAS_BALANCER = RASBalancer()
 
 
-def _raw_sam_to_dataframe(sam: Sam) -> pd.DataFrame:
+def _raw_sam_to_dataframe(sam: SAM) -> pd.DataFrame:
     if any(str(cat).strip().lower() != "raw" for cat, _ in sam.row_keys):
         raise ValueError("SAM rows must be category 'RAW' for this operation")
     if any(str(cat).strip().lower() != "raw" for cat, _ in sam.col_keys):
@@ -39,7 +39,7 @@ def _raw_sam_to_dataframe(sam: Sam) -> pd.DataFrame:
     return sam.to_dataframe()
 
 
-def balance_sam_ras(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def balance_sam_ras(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """RAS rebalance on RAW SAM matrices before IEEM->PEP normalization. A SAM that still
     does not balance after it is a ``ValueError`` that names the accounts."""
 
@@ -66,39 +66,39 @@ def balance_sam_ras(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def normalize_pep_accounts(sam: Sam, _op: dict[str, Any]) -> dict[str, Any]:
+def normalize_pep_accounts(sam: SAM, _op: dict[str, Any]) -> dict[str, Any]:
     return normalize_pep_accounts_on_sam(sam)
 
 
-def create_x_block(sam: Sam, _op: dict[str, Any]) -> dict[str, Any]:
+def create_x_block(sam: SAM, _op: dict[str, Any]) -> dict[str, Any]:
     return create_x_block_on_sam(sam)
 
 
-def convert_exports_to_x(sam: Sam, _op: dict[str, Any]) -> dict[str, Any]:
+def convert_exports_to_x(sam: SAM, _op: dict[str, Any]) -> dict[str, Any]:
     return convert_exports_to_x_on_sam(sam)
 
 
-def align_ti_to_gvt_j(sam: Sam, _op: dict[str, Any]) -> dict[str, Any]:
+def align_ti_to_gvt_j(sam: SAM, _op: dict[str, Any]) -> dict[str, Any]:
     return align_ti_to_gvt_j_on_sam(sam)
 
 
-def apply_move_k_to_ji(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def apply_move_k_to_ji(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     return move_k_to_ji_on_sam(sam, op)
 
 
-def apply_move_l_to_ji(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def apply_move_l_to_ji(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     return move_l_to_ji_on_sam(sam, op)
 
 
-def apply_move_margin_to_i_margin(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def apply_move_margin_to_i_margin(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     return move_margin_to_i_margin_on_sam(sam, op)
 
 
-def apply_move_tx_to_ti_on_i(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def apply_move_tx_to_ti_on_i(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     return move_tx_to_ti_on_i_on_sam(sam, op)
 
 
-def apply_pep_structural_moves(sam: Sam, op: dict[str, Any]) -> dict[str, Any]:
+def apply_pep_structural_moves(sam: SAM, op: dict[str, Any]) -> dict[str, Any]:
     """Backward-compatible composite operation over the four disaggregated moves."""
 
     common_mapping = op.get("commodity_to_sector") or DEFAULT_COMMODITY_TO_SECTOR

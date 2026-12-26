@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 from tests.sam_tools.fixtures import IEEM_RAW_GROUPS, write_sample_ieem_raw_excel
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.manual_pipeline import run_from_excel
-from equilibria.sam_tools.models import Sam
 from equilibria.sam_tools.sam_transforms import (
     convert_exports_to_x_on_sam,
     create_x_block_on_sam,
@@ -35,7 +35,7 @@ def test_create_x_block_adds_export_accounts() -> None:
         index=pd.MultiIndex.from_tuples(keys),
         columns=pd.MultiIndex.from_tuples(keys),
     )
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
 
     result = create_x_block_on_sam(sam)
     assert ("X", "agr") in sam.row_keys
@@ -56,7 +56,7 @@ def test_convert_exports_moves_value_from_i_to_x() -> None:
     df.loc[("I", "agr"), ("AG", "row")] = 20.0
     df.loc[("J", "agr"), ("I", "agr")] = 20.0
 
-    sam = Sam(dataframe=df)
+    sam = SAM(data=df)
     result = convert_exports_to_x_on_sam(sam)
 
     assert result["converted_commodities"] == 1

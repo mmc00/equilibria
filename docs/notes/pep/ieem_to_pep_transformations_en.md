@@ -4,7 +4,7 @@ English version. This explains the IEEM->PEP transformations in `src/equilibria/
 
 ## core data abstractions
 
-All workflow steps operate over `Sam` instances wrapped by `SamTable`. `Sam` enforces that the matrix is square, uses identical accounts for rows and columns, and normalizes the keys so each transformation can rely on canonical tuples (e.g., `("J", "agr")`). `SamTable` keeps source metadata (path/format) without duplicating `row_keys/col_keys`; transformations mutate the underlying `sam` directly.
+All workflow steps operate over `SAM` instances wrapped by `SAMTable`. `SAM` enforces that the matrix is square, uses identical accounts for rows and columns, and normalizes the keys so each transformation can rely on canonical tuples (e.g., `("J", "agr")`). `SAMTable` keeps source metadata (path/format) without duplicating `row_keys/col_keys`; transformations mutate the underlying `sam` directly.
 
 Note:
 - `aggregate_mapping` stays generic (format-agnostic) in `src/equilibria/sam_tools/ieem_raw_excel.py`.
@@ -292,7 +292,7 @@ Step summary:
 5. `RASBalancer` balances rows and columns, reporting the max difference as part of the summary.
 
 Related utilities:
-- `src/equilibria/sam_tools/manual_pipeline.py` exposes `run_manual_pipeline` that returns a `Sam` plus step diagnostics.
+- `src/equilibria/sam_tools/manual_pipeline.py` exposes `run_manual_pipeline` that returns a `SAM` plus step diagnostics.
 - `scripts/sam_tools/run_manual_sam_pipeline.py` demonstrates the flow using `SAM-V2_0_connect.xlsx` as a worked example.
 
 Symbols highlighted in this manual flow:

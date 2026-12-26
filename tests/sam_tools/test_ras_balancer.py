@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel
 
+from equilibria.babel.sam import SAM
 from equilibria.sam_tools.balancing import RASBalancer
 from equilibria.sam_tools.ieem_to_pep_transformations import balance_sam_ras
-from equilibria.sam_tools.models import Sam
 
 
 def _sample_matrix() -> pd.DataFrame:
@@ -81,7 +81,7 @@ def test_balance_sam_ras_uses_ras_type() -> None:
         dtype=float,
     )
     keys = [("RAW", "a"), ("RAW", "b"), ("RAW", "c")]
-    sam = Sam.from_matrix(matrix, keys, keys)
+    sam = SAM.from_matrix(matrix, keys, keys)
 
     details = balance_sam_ras(
         sam,
