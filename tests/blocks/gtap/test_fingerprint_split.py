@@ -40,6 +40,40 @@ def test_code_digest_matches_the_cache_key_digest():
     assert fp.code_digest(fp._code_files(ROOT)) == fp._code_digest()
 
 
+def test_a_photo_sees_the_code_and_not_the_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(fp, "_package_root", lambda: tmp_path)
+    f = tmp_path / "m.py"
+
+    def digest(code: str) -> str:
+        f.write_text(code, encoding="utf-8")
+        return fp.photo_code_digest([f])
+
+    code = """def f(x, n):
+    'doc'
+    if x < 0.5:  # comment
+        raise ValueError(f"{n}: bad {x}")
+    log.warning("low %s", x)
+    return x.find("pf") + 1
+"""
+    was = digest(code)
+    for a, b in (
+        ("'doc'", "'other'"),
+        ("# comment", "# other"),
+        ('f"{n}: bad {x}"', 'f"wrong {x} in {n}"'),
+        ('"low %s"', '"small %s"'),
+    ):
+        assert digest(code.replace(a, b)) == was, a
+    for a, b in (
+        ("x < 0.5", "x < 0.6"),
+        ("x < 0.5", "x <= 0.5"),
+        ('"pf"', '"pft"'),
+        ("+ 1", "+ 2"),
+        ("ValueError", "KeyError"),
+        ("def f(x, n)", "def f(x, n=1)"),
+    ):
+        assert digest(code.replace(a, b)) != was, (a, b)
+
+
 def test_model_print_ignores_env_in_equality(tmp_path):
     a = fp.model_print(
         data_files=_data(tmp_path),

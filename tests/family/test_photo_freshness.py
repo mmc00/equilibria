@@ -74,22 +74,22 @@ def test_stored_name_round_trips(plain):
 
 
 def test_pyomo_only_edit_makes_it_stale(monkeypatch):
-    real = fp.code_digest
+    real = fp.photo_code_digest
     pyomo = set(fp.pyomo_only_files())
     monkeypatch.setattr(
         fp,
-        "code_digest",
+        "photo_code_digest",
         lambda files: "edited" if set(files) == pyomo else real(files),
     )
     assert photos.freshness("gtap7_3x3", 1, "capFix", "gtap") == "stale"
 
 
 def test_shared_edit_is_shared_changed(monkeypatch):
-    real = fp.code_digest
+    real = fp.photo_code_digest
     shared = set(fp.shared_files())
     monkeypatch.setattr(
         fp,
-        "code_digest",
+        "photo_code_digest",
         lambda files: "edited" if set(files) == shared else real(files),
     )
     assert photos.freshness("gtap7_3x3", 1, "capFix", "gtap") == "shared_changed"

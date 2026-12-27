@@ -26,6 +26,7 @@ it claims to cover is not.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.metadata
 import sys
@@ -33,6 +34,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
+from typing import Any
 
 _SEP = "\x1f"
 
@@ -260,6 +262,65 @@ def code_digest(files: Iterable[Path]) -> str:
     return h.hexdigest()[:24]
 
 
+# calls whose text only tells the user something
+_MESSAGE_CALLS = frozenset(
+    ("warn", "warning", "info", "debug", "error", "exception", "critical", "print")
+)
+
+
+def _feed_code(h: Any, node: Any, text: bool = True) -> None:
+    """Feed a syntax tree without comments, docstrings and the text of messages (``raise``,
+    a warning, a log, a ``print``): ``text=False`` below one of them. Own walk and not
+    ``ast.dump``, whose output changes with the Python version."""
+    if isinstance(node, list):
+        h.update(b"[")
+        for x in node:
+            _feed_code(h, x, text)
+        h.update(b"]")
+    elif isinstance(node, ast.AST):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            return  # a docstring, or a constant that does nothing
+        if isinstance(node, ast.Constant):
+            v = node.value
+            h.update(repr("" if isinstance(v, str) and not text else v).encode())
+            return
+        if isinstance(node, ast.JoinedStr) and not text:
+            # the values it shows, in any order: a translation can move them
+            parts = []
+            for v in node.values:
+                if not isinstance(v, ast.FormattedValue):
+                    continue
+                part = hashlib.sha256()
+                _feed_code(part, v, text)
+                parts.append(part.digest())
+            h.update(b"".join(sorted(parts)))
+            return
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", getattr(node.func, "id", None))
+            text = text and name not in _MESSAGE_CALLS
+        text = text and not isinstance(node, ast.Raise)
+        h.update(b"(" + type(node).__name__.encode())
+        for name, value in ast.iter_fields(node):
+            if value is None or value == [] or name in ("ctx", "kind", "type_comment"):
+                continue
+            h.update(name.encode() + b"=")
+            _feed_code(h, value, text)
+        h.update(b")")
+    else:
+        h.update(repr(node).encode() + b",")
+
+
+def photo_code_digest(files: Iterable[Path]) -> str:
+    """Like :func:`code_digest`, but blind to comments, docstrings and messages: they
+    cannot move a number, and a photo takes long to retake."""
+    root = _package_root()
+    h = hashlib.sha256()
+    for f in sorted(set(files)):
+        h.update(f.relative_to(root).as_posix().encode())
+        _feed_code(h, ast.parse(f.read_text(encoding="utf-8")))
+    return h.hexdigest()[:24]
+
+
 def _code_digest() -> str:
     return code_digest(_code_files(_package_root()))
 
@@ -269,7 +330,8 @@ def _code_digest() -> str:
 # A photo is Pyomo's solution, made once on the Mac and compared against the family
 # (JAX) route in every PR.  Its print splits the code in two: a change in a file only
 # the Pyomo route runs makes the photo stale (regenerate it); a change in code both
-# routes run does not, because the family run must still match the old photo.
+# routes run does not, because the family run must still match the old photo.  Comments,
+# docstrings and messages do not count (``photo_code_digest``).
 # Per file, not per folder: templates/gtap and solver hold both kinds.  When unsure,
 # a file belongs here: a Pyomo-only change filed as shared would let Pyomo drift from
 # the photo with nothing re-checking it against GAMS/GEMPACK.
@@ -358,8 +420,8 @@ def model_print(
     return ModelPrint(
         data=pd,
         closure=closure_key.hexdigest()[:24],
-        pyomo_code=code_digest(pyomo_only_files()),
-        shared_code=code_digest(shared_files()),
+        pyomo_code=photo_code_digest(pyomo_only_files()),
+        shared_code=photo_code_digest(shared_files()),
         env=_env(linsolve),
     )
 
