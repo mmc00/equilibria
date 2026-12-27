@@ -25,33 +25,33 @@ bound.
 <!-- matrix:begin -->
 | Dataset | Shock | Closure | Hermite nodes | Worst percent cell (points) | Worst updated value (relative, bound 1e-05) | Status | Minutes |
 |---|---|---|---|---|---|---|---|
-| `gtapcour_28x3` | endow | enfenr | 8 | 1.9e-05 `p_VIMS_L(mvt,MOR,ROW)` | 4.1e-06 `VTWR(0, 8, 2, 2)` | within | 0.23 |
-| `gtapcour_28x3` | endow | nefenr | 8 | 5.3e-06 `pfe(NatRes,for,MOR)` | 3.7e-06 `VIFM(21, 26, 1)` | within | 0.08 |
-| `gtapcour_28x3` | exptax | enfenr | 8 | 7.9e-06 `p_VXMD_L(wal,MOR,EU)` | 3.9e-06 `VIFM(21, 26, 1)` | within | 0.08 |
-| `gtapcour_28x3` | exptax | nefenr | 8 | 6.9e-06 `qfm(wal,wdp,MOR)` | 4.1e-06 `VIFM(8, 26, 2)` | within | 0.08 |
-| `gtapcour_28x3` | ft | enfenr | 8 | 3.0e-04 `qtmfsd(srv,sgp,EU,MOR)` | 4.3e-06 `VDFA(18, 23, 0)` | within | 0.09 |
-| `gtapcour_28x3` | ft | enfetr | 8 | 2.2e-03 `qxs(sgp,EU,MOR)` | 3.2e-06 `VDFA(18, 23, 0)` | within | 0.09 |
-| `gtapcour_28x3` | ft | nefenr | 8 | 1.1e-03 `qxs(sgp,EU,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
+| `gtapcour_28x3` | endow | enfenr | 8 | 1.3e-05 `qfd(mvt,mvt,MOR)` | 4.1e-06 `VTWR(0, 8, 2, 2)` | within | 0.23 |
+| `gtapcour_28x3` | endow | nefenr | 8 | 5.4e-06 `qfd(wal,vof,MOR)` | 3.7e-06 `VIFM(21, 26, 1)` | within | 0.09 |
+| `gtapcour_28x3` | exptax | enfenr | 8 | 8.8e-06 `p_VXMD_L(wal,MOR,EU)` | 3.9e-06 `VIFM(21, 26, 1)` | within | 0.08 |
+| `gtapcour_28x3` | exptax | nefenr | 8 | 6.8e-06 `qxs(wal,MOR,EU)` | 4.1e-06 `VIFM(8, 26, 2)` | within | 0.09 |
+| `gtapcour_28x3` | ft | enfenr | 8 | 3.0e-04 `qxs(sgp,EU,MOR)` | 4.3e-06 `VDFA(18, 23, 0)` | within | 0.10 |
+| `gtapcour_28x3` | ft | enfetr | 8 | 2.2e-03 `qtmfsd(srv,sgp,EU,MOR)` | 3.2e-06 `VDFA(18, 23, 0)` | within | 0.10 |
+| `gtapcour_28x3` | ft | nefenr | 8 | 1.1e-03 `qtmfsd(srv,sgp,EU,MOR)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
 | `gtapcour_28x3` | ft | nefetr | 8 | 1.6e-03 `p_VXMD_L(sgp,EU,MOR)` | 3.3e-06 `VTWR(0, 8, 2, 2)` | within | 0.09 |
-| `gtapcour_28x3` | ft | neuntr | 8 | 1.3e-03 `qxs(sgp,EU,MOR)` | 4.4e-06 `VIFM(17, 6, 2)` | within | 0.09 |
-| `gtapcour_28x3` | ml | enfenr | 8 | 1.3e-04 `p_VXMD_L(btp,MOR,ROW)` | 2.4e-06 `VST(0, 0)` | within | 0.09 |
-| `gtapcour_28x3` | ml | enfetr | 8 | 9.9e-05 `qxs(btp,MOR,ROW)` | 2.5e-06 `VST(0, 2)` | within | 0.09 |
-| `gtapcour_28x3` | ml | enuntr | 8 | 1.1e-04 `p_VXMD_L(mtp,MOR,ROW)` | 2.6e-06 `VST(0, 2)` | within | 0.08 |
-| `gtapcour_28x3` | ml | nefenr | 8 | 1.5e-04 `qtmfsd(srv,btp,MOR,ROW)` | 2.8e-06 `VST(0, 1)` | within | 0.09 |
-| `gtapcour_28x3` | ml | nefetr | 8 | 2.0e-04 `qxs(btp,MOR,ROW)` | 2.7e-06 `VST(0, 1)` | within | 0.09 |
-| `gtapcour_28x3` | ml | neuntr | 8 | 1.9e-04 `qxs(btp,MOR,ROW)` | 2.8e-06 `VXMD(4, 2, 0)` | within | 0.09 |
-| `gtapcour_28x3` | prod | enfenr | 8 | 8.9e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(22, 13, 1)` | within | 0.08 |
-| `gtapcour_28x3` | prod | nefenr | 8 | 8.0e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(9, 20, 1)` | within | 0.08 |
-| `gtapcour_3x3` | ft | enfenr | 8 | 1.3e-05 `qtmfsd(svces,mnfcs,EU,USA)` | 1.4e-06 `VIPA(1, 0)` | within | 0.13 |
+| `gtapcour_28x3` | ft | neuntr | 8 | 1.3e-03 `qtmfsd(srv,sgp,EU,MOR)` | 4.4e-06 `VIFM(17, 6, 2)` | within | 0.09 |
+| `gtapcour_28x3` | ml | enfenr | 8 | 1.0e-04 `p_VXMD_L(btp,MOR,ROW)` | 2.5e-06 `VST(0, 0)` | within | 0.09 |
+| `gtapcour_28x3` | ml | enfetr | 8 | 9.9e-05 `qxs(btp,MOR,ROW)` | 2.6e-06 `VST(0, 2)` | within | 0.09 |
+| `gtapcour_28x3` | ml | enuntr | 8 | 1.0e-04 `qxw(mvt,MOR)` | 2.6e-06 `VST(0, 2)` | within | 0.10 |
+| `gtapcour_28x3` | ml | nefenr | 8 | 1.5e-04 `qxs(btp,MOR,ROW)` | 2.8e-06 `VST(0, 1)` | within | 0.10 |
+| `gtapcour_28x3` | ml | nefetr | 8 | 2.1e-04 `p_VIMS_L(btp,MOR,ROW)` | 2.7e-06 `VST(0, 1)` | within | 0.10 |
+| `gtapcour_28x3` | ml | neuntr | 8 | 1.3e-04 `p_VXMD_L(btp,MOR,ROW)` | 2.8e-06 `VXMD(4, 2, 0)` | within | 0.09 |
+| `gtapcour_28x3` | prod | enfenr | 8 | 8.9e-06 `qfm(wal,for,MOR)` | 4.0e-06 `VDFA(22, 13, 1)` | within | 0.09 |
+| `gtapcour_28x3` | prod | nefenr | 8 | 7.0e-06 `qfm(wal,oag,MOR)` | 4.0e-06 `VDFA(9, 20, 1)` | within | 0.09 |
+| `gtapcour_3x3` | ft | enfenr | 8 | 1.3e-05 `qtmfsd(svces,mnfcs,EU,USA)` | 1.4e-06 `VIPA(1, 0)` | within | 0.17 |
 | `gtapcour_3x3` | ft | nefenr | 8 | 6.0e-06 `qtmfsd(svces,mnfcs,EU,USA)` | 1.1e-06 `VXMD(0, 0, 2)` | within | 0.05 |
 | `gtapcour_3x3` | ml | enfenr | 8 | 2.7e-05 `qxs(food,USA,ROW)` | 1.1e-06 `VIGA(1, 0)` | within | 0.05 |
-| `gtapcour_3x3` | ml | nefenr | 8 | 1.6e-05 `qfm(food,CGDS,USA)` | 1.1e-06 `VIMS(1, 0, 2)` | within | 0.05 |
-| `gtapcour_3x3` | prod | enfenr | 8 | 4.3e-06 `qtmfsd(svces,food,USA,EU)` | 1.2e-06 `VTWR(0, 1, 0, 2)` | within | 0.05 |
+| `gtapcour_3x3` | ml | nefenr | 8 | 1.6e-05 `qfm(food,CGDS,USA)` | 1.1e-06 `VIMS(1, 0, 2)` | within | 0.04 |
+| `gtapcour_3x3` | prod | enfenr | 8 | 4.3e-06 `qtmfsd(svces,food,USA,EU)` | 1.2e-06 `VTWR(0, 1, 0, 2)` | within | 0.04 |
 | `gtapcour_3x3` | prod | nefenr | 8 | 2.4e-06 `qfm(food,mnfcs,USA)` | 1.1e-06 `VIMS(1, 0, 2)` | within | 0.05 |
-| `gtapcour_10x10` | ft | enfenr | 8 | 4.3e-02 `qxs(CLG,E_U,CHN)` | 2.7e-06 `VXMD(4, 2, 6)` | within | 0.22 |
+| `gtapcour_10x10` | ft | enfenr | 8 | 4.3e-02 `qxs(CLG,E_U,CHN)` | 2.7e-06 `VXMD(4, 2, 6)` | within | 0.41 |
 | `gtapcour_10x10` | ft | nefenr | 8 | 4.6e-02 `qxs(CLG,E_U,CHN)` | 3.0e-06 `VXMD(4, 2, 6)` | within | 0.10 |
-| `gtapcour_10x10` | ml | enfenr | 8 | 9.4e-05 `p_VXMD_L(CLG,E_U,CHN)` | 2.2e-06 `VXWD(2, 3, 4)` | within | 0.08 |
-| `gtapcour_10x10` | ml | nefenr | 8 | 9.2e-05 `qxs(CLG,ROW,CHN)` | 2.7e-06 `VDFM(6, 3, 5)` | within | 0.08 |
+| `gtapcour_10x10` | ml | enfenr | 8 | 9.4e-05 `p_VXMD_L(CLG,E_U,CHN)` | 2.2e-06 `VXWD(2, 3, 4)` | within | 0.09 |
+| `gtapcour_10x10` | ml | nefenr | 8 | 9.2e-05 `qtmfsd(Services,CLG,ROW,CHN)` | 2.7e-06 `VDFM(6, 3, 5)` | within | 0.08 |
 | `gtapcour_10x10` | prod | enfenr | 8 | 4.9e-06 `qfm(I_S,CGDS,CHN)` | 2.6e-06 `VXWD(4, 4, 0)` | within | 0.08 |
 | `gtapcour_10x10` | prod | nefenr | 8 | 3.8e-06 `qfm(CLG,CGDS,CHN)` | 2.5e-06 `VXMD(8, 5, 0)` | within | 0.08 |
 
@@ -72,8 +72,8 @@ tariffs on six CHN goods (`ft`), then productivity in CHN rises 2 % (`prod`).
 <!-- chains:begin -->
 | Dataset | Shocks (period 1 → 2) | Closure | Hermite nodes | Worst percent cell of period 2 (points) | Worst updated value of period 2 (relative, bound 1e-05) | Status | Minutes (both periods) |
 |---|---|---|---|---|---|---|---|
-| `gtapcour_10x10` | ft → prod | enfenr | 8 | 3.5e-06 `viwcif(AGR,CHN)` | 2.7e-06 `VXMD(4, 2, 6)` | within | 0.33 |
-| `gtapcour_10x10` | ft → prod | nefenr | 8 | 8.0e-06 `qfm(AGR,CGDS,CHN)` | 3.0e-06 `VXMD(4, 2, 6)` | within | 0.17 |
+| `gtapcour_10x10` | ft → prod | enfenr | 8 | 3.5e-06 `viwcif(AGR,CHN)` | 2.7e-06 `VXMD(4, 2, 6)` | within | 0.17 |
+| `gtapcour_10x10` | ft → prod | nefenr | 8 | 8.0e-06 `qfm(AGR,CGDS,CHN)` | 3.0e-06 `VXMD(4, 2, 6)` | within | 0.16 |
 <!-- chains:end -->
 
 ## Documented choices
