@@ -8,6 +8,7 @@ on Burfisher): ``results`` adds no translation of its own.
 from __future__ import annotations
 
 import copy
+import importlib.util
 import logging
 from types import SimpleNamespace
 from typing import Any, cast
@@ -189,7 +190,13 @@ def family_ex(tmp_path_factory):
     from equilibria.templates.gtap.template import GTAP
     from tests.family._period_levels import solver_env
 
-    with solver_env({"EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr"}):
+    # the family road takes "direct" where MUMPS is not installed; so does the test
+    linsolve = "mumps" if importlib.util.find_spec("mumps") else "direct"
+    env = {
+        "EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr",
+        "EQUILIBRIA_GTAP_TR_LINSOLVE": linsolve,
+    }
+    with solver_env(env):
         e = Exercise(
             GTAP(
                 load("nus333"),

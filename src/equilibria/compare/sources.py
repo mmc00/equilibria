@@ -1,9 +1,8 @@
-"""Fuentes: leen una solucion y la devuelven como :class:`Solution`.
+"""Sources: they read a solution and return it as a :class:`Solution`.
 
-Toda fuente pide que se DECLARE de donde sale el periodo: ``period_dim`` (posicion
-de la dimension de periodo en el indice, p. ej. ``-1`` para ``xp(r,a,t)``) o
-``period`` (un nombre fijo para una solucion sin periodos). Nunca se adivina.
-Solo se leen niveles.
+Every source asks to be TOLD where the period comes from: ``period_dim`` (the position of the
+period dimension in the index, e.g. ``-1`` for ``xp(r,a,t)``) or ``period`` (a fixed name for a
+solution without periods). It is never guessed. Only levels are read.
 """
 
 from __future__ import annotations
@@ -19,27 +18,28 @@ from equilibria.compare.solution import CellKey, Index, Solution
 
 def _period_rule(period_dim: int | None, period: str | None) -> None:
     if (period_dim is None) == (period is None):
-        raise CompareError("declara exactamente uno de 'period_dim' o 'period'")
+        raise CompareError("give exactly one of 'period_dim' and 'period'")
 
 
 def _split(key: Index, period_dim: int | None, period: str | None) -> CellKey:
     if period is not None:
         return period, key
     if period_dim is None:
-        raise CompareError("declara exactamente uno de 'period_dim' o 'period'")
+        raise CompareError("give exactly one of 'period_dim' and 'period'")
     n = len(key)
     if not -n <= period_dim < n:
-        raise CompareError(f"period_dim={period_dim} fuera del indice {key}")
+        raise CompareError(f"period_dim={period_dim} is outside the index {key}")
     i = period_dim % n
     return key[i], key[:i] + key[i + 1 :]
 
 
 def _no_period_dim(dimension: int, period_dim: int | None) -> str:
-    """Motivo por el que una variable de ``dimension`` no tiene la dimension de
-    periodo declarada (vacio si la tiene)."""
+    """Why a variable of ``dimension`` does not have the period dimension that was given
+    (empty if it has it).
+    """
     if period_dim is None or -dimension <= period_dim < dimension:
         return ""
-    return f"tiene {dimension} dimensiones: no hay dimension de periodo {period_dim}"
+    return f"has {dimension} dimensions: there is no period dimension {period_dim}"
 
 
 def _as_index(key: Any) -> Index:
@@ -62,13 +62,15 @@ def _add(
     out: dict[CellKey, float] = {}
     for raw_key, raw_val in cells:
         if raw_val is None:
-            continue  # sin nivel: la celda queda ausente (sin pareja), nunca "pasa"
+            continue  # no level: the cell is absent (unpaired), it never "passes"
         key = _split(_as_index(raw_key), period_dim, period)
         n = len(key[1])
         if ndim.setdefault(var, n) != n:
-            raise CompareError(f"{var}: indices de distinto largo ({ndim[var]} y {n})")
+            raise CompareError(
+                f"{var}: indices of different lengths ({ndim[var]} and {n})"
+            )
         if key in out:
-            raise CompareError(f"{var}: celda repetida {key}")
+            raise CompareError(f"{var}: repeated cell {key}")
         out[key] = float(raw_val)
     if var not in ndim and full_ndim is not None:
         ndim[var] = full_ndim - (1 if period is None else 0)
@@ -82,11 +84,11 @@ def _read_variables(
     explicit: bool,
     origin: str,
 ) -> tuple[dict[str, dict[CellKey, float]], dict[str, int], dict[str, str]]:
-    """Lee ``(nombre, dimension, celdas)`` de una fuente con variables declaradas.
+    """Reads ``(name, dimension, cells)`` of a source with declared variables.
 
-    Una variable sin la dimension de periodo es error si se pidio a mano
-    (``explicit``); leyendo todo, queda en ``skipped`` con su motivo. ``celdas`` es
-    perezosa: solo se lee si la variable se acepta.
+    A variable without the period dimension is an error if it was asked for by name
+    (``explicit``); when everything is read, it goes to ``skipped`` with the reason. ``cells``
+    is lazy: it is read only if the variable is accepted.
     """
     levels: dict[str, dict[CellKey, float]] = {}
     ndim: dict[str, int] = {}
@@ -105,7 +107,7 @@ def _read_variables(
 def _params(
     params: Mapping[str, Mapping[Any, Any]] | None, origin: str
 ) -> dict[str, dict[Index, float]]:
-    """``{nombre: {indices: valor}}`` de una fuente, validado (sin periodo)."""
+    """``{name: {indices: value}}`` of a source, checked (without period)."""
     out: dict[str, dict[Index, float]] = {}
     for name, cells in (params or {}).items():
         table: dict[Index, float] = {}
@@ -116,7 +118,7 @@ def _params(
                 width = len(key)
             elif len(key) != width:
                 raise CompareError(
-                    f"{origin}: parametro {name!r} con indices de distinto largo"
+                    f"{origin}: parameter {name!r} has indices of different lengths"
                 )
             table[key] = float(raw_val)
         out[str(name)] = table
@@ -131,10 +133,11 @@ def from_dict(
     origin: str = "dict",
     params: Mapping[str, Mapping[Any, Any]] | None = None,
 ) -> Solution:
-    """``{var: {indices: nivel}}``. Un indice escalar vale como tupla de uno.
+    """``{var: {indices: level}}``. An index that is not a tuple counts as a tuple of one.
 
-    ``params`` (``{nombre: {indices: valor}}``) son parametros de esta misma fuente
-    para el ``divide_by`` del mapeo."""
+    ``params`` (``{name: {indices: value}}``) are parameters of this same source for the
+    ``divide_by`` of the map.
+    """
     _period_rule(period_dim, period)
     levels: dict[str, dict[CellKey, float]] = {}
     ndim: dict[str, int] = {}
@@ -151,20 +154,19 @@ def from_gdx(
     variables: Iterable[str] | None = None,
     params: Iterable[str] | None = None,
 ) -> Solution:
-    """Niveles (``.L``) de las variables de un ``.gdx`` de GAMS.
+    """Levels (``.L``) of the variables of a GAMS ``.gdx``.
 
-    ``params`` nombra los parametros del GDX que se leen para el ``divide_by`` del
-    mapeo (``Mapping.params(lado)``).
+    ``params`` names the parameters of the GDX that are read for the ``divide_by`` of the map
+    (``Mapping.params(side)``).
 
-    Lee con :mod:`equilibria.babel.gdx` (sin GAMS). ``variables`` limita la lectura;
-    por defecto, todas.
+    It reads with :mod:`equilibria.babel.gdx` (no GAMS). ``variables`` limits what is read; by
+    default, all of them.
 
-    GAMS no escribe los registros con todos los atributos en su default, o sea con
-    nivel 0. Por eso la :class:`Solution` sale con ``absent_is_zero=True``: al
-    comparar, una celda que el otro lado tiene y el GDX no vale 0, siempre que la
-    variable tenga algun registro en ese periodo (el dominio lo dan las celdas del
-    otro lado, no los conjuntos del GDX). Sin ningun registro en el periodo, la
-    celda queda sin pareja.
+    GAMS does not write the records with every attribute at its default, that is, with level 0.
+    So the :class:`Solution` has ``absent_is_zero=True``: in the comparison, a cell that the
+    other side has and the GDX does not is 0, if the variable has some record in that period (the
+    domain comes from the cells of the other side, not from the sets of the GDX). With no record
+    in the period, the cell stays unpaired.
     """
     from equilibria.babel.gdx.reader import (
         get_parameters,
@@ -180,7 +182,7 @@ def from_gdx(
     names = list(gdx_vars) if variables is None else list(variables)
     for name in names:
         if name not in gdx_vars:
-            raise CompareError(f"{path}: no hay una variable {name!r}")
+            raise CompareError(f"{path}: there is no variable {name!r}")
 
     def cells(name: str) -> Callable[[], Iterable[tuple[Any, Any]]]:
         return lambda: (
@@ -197,7 +199,7 @@ def from_gdx(
     gdx_params = {p["name"] for p in get_parameters(data)}
     for name in params or ():
         if name not in gdx_params:
-            raise CompareError(f"{path}: no hay un parametro {name!r}")
+            raise CompareError(f"{path}: there is no parameter {name!r}")
     table = _params(
         {n: read_parameter_values(data, n) for n in params or ()}, str(path)
     )
@@ -212,14 +214,14 @@ def from_pyomo(
     variables: Iterable[str] | None = None,
     params: Mapping[str, Mapping[Any, Any]] | Iterable[str] | None = None,
 ) -> Solution:
-    """Valores de las variables (``pyo.Var``) de un modelo Pyomo resuelto.
+    """Values of the variables (``pyo.Var``) of a solved Pyomo model.
 
-    Una variable sin valor (``None``) no aporta celda. ``variables`` limita la
-    lectura; por defecto, todas las ``Var`` activas del modelo.
+    A variable without a value (``None``) gives no cell. ``variables`` limits what is read; by
+    default, every active ``Var`` of the model.
 
-    ``params``, para el ``divide_by`` del mapeo: nombres de ``Param`` del modelo, o
-    las tablas ya calculadas por el codigo del modelo cuando no son ``Param`` (p. ej.
-    ``xscale_data`` de GTAP), como ``{nombre: {indices: valor}}``.
+    ``params``, for the ``divide_by`` of the map: names of ``Param`` of the model, or the tables
+    that the code of the model computes when they are not ``Param`` (e.g. ``xscale_data`` of
+    GTAP), as ``{name: {indices: value}}``.
     """
     from pyomo.environ import Param, Var
     from pyomo.environ import value as pyo_value
@@ -232,7 +234,7 @@ def from_pyomo(
         for name in variables:
             c = model.find_component(name)
             if c is None or c.ctype is not Var:
-                raise CompareError(f"el modelo no tiene una variable {name!r}")
+                raise CompareError(f"the model has no variable {name!r}")
             comps.append(c)
     levels, ndim, skipped = _read_variables(
         ((c.name, c.dim(), lambda c=c: ((k, c[k].value) for k in c)) for c in comps),
@@ -248,15 +250,15 @@ def from_pyomo(
         for name in params:
             c = model.find_component(name)
             if c is None or c.ctype is not Param:
-                raise CompareError(f"el modelo no tiene un parametro {name!r}")
+                raise CompareError(f"the model has no parameter {name!r}")
             found[name] = {k: pyo_value(c[k]) for k in c}
         table = _params(found, "pyomo")
     return Solution(levels, ndim, "pyomo", skipped, params=table)
 
 
 _CONVERSION_HINT = (
-    "Pasa el .sl4 de la solucion directo, o conviertela a un .har de NIVELES "
-    "(LEVB/LEVA) con data/gtap7/gempack/tools/export_sl4_levels.py (usa `sltoht -SHL -SIC`)."
+    "Give the .sl4 of the solution itself, or convert it to a .har of LEVELS "
+    "(LEVB/LEVA) con data/gtap7/gempack/tools/export_sl4_levels.py (it uses `sltoht -SHL -SIC`)."
 )
 
 
@@ -265,18 +267,18 @@ def from_har(
     *,
     variables: Iterable[str] | None = None,
 ) -> Solution:
-    """Niveles de una solucion GEMPACK desde su ``.sl4`` o su ``.har`` de NIVELES.
+    """Levels of a GEMPACK solution from its ``.sl4`` or its ``.har`` of LEVELS.
 
-    El ``.sl4`` se lee directo (:func:`equilibria.babel.har.sl4_levels.read_sl4_levels`).
-    El ``.har`` es la salida de ``data/gtap7/gempack/tools/export_sl4_levels.py``; la convencion
-    vive en :mod:`equilibria.babel.har.sl4_levels`. Periodos: ``pre`` (LEVB) y
-    ``post`` (LEVA); un ``.har`` solo con LEVA trae solo ``post``.
+    The ``.sl4`` is read as it is (:func:`equilibria.babel.har.sl4_levels.read_sl4_levels`). The
+    ``.har`` is the output of ``data/gtap7/gempack/tools/export_sl4_levels.py``; the convention is
+    in :mod:`equilibria.babel.har.sl4_levels`. Periods: ``pre`` (LEVB) and ``post`` (LEVA); a
+    ``.har`` with LEVA alone has only ``post``.
 
-    Una variable sin nivel (listada en ``NOLV``, o con el centinela 1e10 en TODAS sus
-    celdas en un ``.har`` viejo) no aporta celdas: queda en ``Solution.no_level`` y,
-    si el mapeo la pide, el reporte la declara excluida. El centinela en solo algunas
-    celdas es error. Un ``.har`` de cambios % tambien: dice como convertirlo.
-    ``variables`` limita la lectura; por defecto, todas.
+    A variable without a level (listed in ``NOLV``, or with the marker 1e10 in ALL its cells in an
+    old ``.har``) gives no cells: it goes to ``Solution.no_level`` and, if the map asks for it,
+    the report declares it excluded. The marker in only some cells is an error. So is a ``.har``
+    of % changes: the message says how to convert it. ``variables`` limits what is read; by
+    default, all of them.
     """
     import numpy as np
 
@@ -288,19 +290,19 @@ def from_har(
         return _from_sl4(path, variables)
     headers = read_har(str(path))
     pct = [h for h in lv.PERCENT_CHANGE_HEADERS if h in headers]
-    if pct:  # basta una: un .har de cambios % nunca se lee como niveles
+    if pct:  # one is enough: a .har of % changes is never read as levels
         raise CompareError(
-            f"{path}: es un .har de CAMBIOS % de sltoht (trae {'/'.join(pct)}), "
-            f"no de niveles. {_CONVERSION_HINT}"
+            f"{path}: it is a sltoht .har of % CHANGES (it has {'/'.join(pct)}), "
+            f"not of levels. {_CONVERSION_HINT}"
         )
-    # Con NOLV el archivo sigue la regla de #127: cada LEVA tiene su LEVB.
+    # With NOLV the file follows the rule of #127: each LEVA has its LEVB.
     with_levb = lv.NO_LEVEL_HEADER in headers
 
     no_level: dict[str, str] = {}
     if lv.NO_LEVEL_HEADER in headers:
         for name in headers[lv.NO_LEVEL_HEADER].array.ravel():
             no_level[str(name).strip()] = (
-                f"sin nivel en GEMPACK (cabecera {lv.NO_LEVEL_HEADER} de {path.name})"
+                f"no level in GEMPACK (header {lv.NO_LEVEL_HEADER} of {path.name})"
             )
 
     def cells(var: str, ha: Any, period: str) -> dict[CellKey, float]:
@@ -308,10 +310,10 @@ def from_har(
         sentinel = arr == lv.NO_LEVEL
         if sentinel.any() and not sentinel.all():
             raise CompareError(
-                f"{path}: {var!r} trae el centinela 1e10 en {int(sentinel.sum())} de "
-                f"{sentinel.size} celdas; GEMPACK da nivel por variable, no por celda"
+                f"{path}: {var!r} has the marker 1e10 in {int(sentinel.sum())} of "
+                f"{sentinel.size} cells; in GEMPACK a variable has levels or not, never a single cell"
             )
-        if not ha.set_elements:  # escalar: el HAR lo guarda como (1,) sin conjuntos
+        if not ha.set_elements:  # a scalar: the HAR stores it as (1,) with no sets
             return {(period, ()): float(arr.ravel()[0])}
         return _cells_by_label(arr, ha.set_elements, period)
 
@@ -320,12 +322,12 @@ def from_har(
         if not lv.is_leva_header(hid):
             continue
         if np.asarray(ha.array).dtype.kind not in "fiu":
-            raise CompareError(f"{path}: la cabecera LEVA {hid} no es numerica")
+            raise CompareError(f"{path}: the LEVA header {hid} is not numeric")
         leva[lv.variable_name(ha.long_name)] = (hid, ha)
     wanted = list(leva) if variables is None else list(variables)
     for name in wanted:
         if name not in leva and name not in no_level:
-            raise CompareError(f"{path}: no hay una variable {name!r}")
+            raise CompareError(f"{path}: there is no variable {name!r}")
 
     levels: dict[str, dict[CellKey, float]] = {}
     ndim: dict[str, int] = {}
@@ -335,28 +337,28 @@ def from_har(
         hid, ha = leva[name]
         post = cells(name, ha, "post")
         if all(v == lv.NO_LEVEL for v in post.values()):
-            no_level[name] = f"sin nivel en GEMPACK (centinela 1e10 en {path.name})"
+            no_level[name] = f"no level in GEMPACK (marker 1e10 in {path.name})"
             continue
         bid = lv.levb_header(hid)
         levb = headers.get(bid)
         if levb is None:
             if with_levb:
                 raise CompareError(
-                    f"{path}: {name!r} no tiene su LEVB {bid} (el archivo trae "
-                    f"{lv.NO_LEVEL_HEADER}, asi que debe tenerlo)"
+                    f"{path}: {name!r} has no LEVB {bid} (the file has "
+                    f"{lv.NO_LEVEL_HEADER}, so it must have it)"
                 )
-            pre = {}  # .har viejo, solo LEVA: solo post
+            pre = {}  # an old .har, LEVA alone: only post
         else:
             if levb.long_name != lv.levb_long_name(ha.long_name):
                 raise CompareError(
-                    f"{path}: el long_name de {bid} ({levb.long_name!r}) no es el "
-                    f"LEVB de {hid} ({lv.levb_long_name(ha.long_name)!r})"
+                    f"{path}: the long_name of {bid} ({levb.long_name!r}) is not the "
+                    f"LEVB of {hid} ({lv.levb_long_name(ha.long_name)!r})"
                 )
             pre = cells(name, levb, "pre")
             if all(v == lv.NO_LEVEL for v in pre.values()):
                 raise CompareError(
-                    f"{path}: {name!r} trae el centinela 1e10 en todo su LEVB {bid} "
-                    "pero no en su LEVA: no se toma como nivel"
+                    f"{path}: {name!r} has the marker 1e10 in all its LEVB {bid} "
+                    "but not in its LEVA: it is not taken as a level"
                 )
         levels[name] = {**pre, **post}
         ndim[name] = len(ha.set_elements)
@@ -364,21 +366,21 @@ def from_har(
 
 
 def _from_sl4(path: Path, variables: Iterable[str] | None) -> Solution:
-    """:func:`from_har` para un ``.sl4``: los niveles se leen directo del archivo."""
+    """:func:`from_har` for a ``.sl4``: the levels are read from the file itself."""
     from equilibria.babel.har.sl4 import read_sl4_levels
 
     try:
         found = read_sl4_levels(path)
-    except (ValueError, OSError) as e:  # un .sl4 ilegible, truncado o incompleto
-        raise CompareError(f"{path}: no se pudieron leer sus niveles ({e})") from e
+    except (ValueError, OSError) as e:  # a .sl4 that is unreadable, cut or incomplete
+        raise CompareError(f"{path}: its levels could not be read ({e})") from e
     wanted = list(found) if variables is None else list(variables)
     unknown = [name for name in wanted if name not in found]
     if unknown:
-        raise CompareError(f"{path}: no hay una variable {unknown[0]!r}")
+        raise CompareError(f"{path}: there is no variable {unknown[0]!r}")
 
-    # Como NOLV en el .har: toda variable sin nivel queda declarada, se pida o no.
+    # As NOLV in the .har: every variable without a level is declared, asked for or not.
     no_level = {
-        name: f"sin nivel en GEMPACK (LVOK de {path.name})"
+        name: f"no level in GEMPACK (LVOK of {path.name})"
         for name, var in found.items()
         if var is None
     }
@@ -399,7 +401,7 @@ def _from_sl4(path: Path, variables: Iterable[str] | None) -> Solution:
 def _cells_by_label(
     arr: Any, set_elements: Sequence[Sequence[Any]], period: str
 ) -> dict[CellKey, float]:
-    """Las celdas de ``arr`` con su indice en etiquetas de ``set_elements``."""
+    """The cells of ``arr`` with their index in labels of ``set_elements``."""
     import numpy as np
 
     return {

@@ -1,7 +1,7 @@
-"""Medida: diferencia relativa con piso absoluto, y resumenes.
+"""The measure: a relative difference with an absolute floor, and its summaries.
 
-``d = |A - B| / max(|ref|, abs_floor)``, con ``ref`` el lado de referencia. Una
-celda pasa si ``d <= tol.rel`` de su variable.
+``d = |A - B| / max(|ref|, abs_floor)``, with ``ref`` the reference side. A cell passes
+when ``d <= tol.rel`` of its variable.
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ def summarize(
     cells: Sequence[Any],
     thresholds: Sequence[float],
 ) -> dict[str, Any]:
-    """Resumen de un grupo de celdas: conteo, % que pasa, % dentro de cada umbral,
-    mediana, maximo y la celda del maximo (``cells[i]`` acompana a ``ds[i]``).
-    NaN cuenta como fuera de todo umbral y como maximo."""
+    """Summary of a group of cells: how many, % that pass, % within each threshold, median,
+    maximum and the cell of the maximum (``cells[i]`` goes with ``ds[i]``). A NaN counts
+    as outside every threshold and as the maximum.
+    """
     n = len(ds)
     if n == 0:
         return {

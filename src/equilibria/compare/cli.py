@@ -1,22 +1,21 @@
-"""``equilibria compare A B --map MAPA``: la API de :func:`compare` desde la terminal.
+"""``equilibria compare A B --map MAP``: the API of :func:`compare` from the terminal.
 
-Imprime el resumen por variable y global; ``--out`` escribe el JSON del reporte.
-Sale con codigo distinto de 0 solo si se pide ``--fail-below PCT`` y el % de celdas
-que pasan no lo alcanza. Ese % se mide sobre todas las celdas que el mapeo pide
-comparar: parejas mas celdas sin pareja (una celda que falta nunca pasa). Las
-celdas excluidas por el mapeo no se miden y no cuentan.
+It prints the summary per variable and in total; ``--out`` writes the JSON of the report. The
+exit code is not 0 only when ``--fail-below PCT`` is given and the % of cells that pass does not
+reach it. That % is over every cell the map asks to compare: pairs plus unpaired cells (a missing
+cell never passes). The cells that the map excludes are not measured and do not count.
 
-Fuentes por extension:
+Sources by extension:
 
-- ``.gdx``: niveles de GAMS (:func:`~equilibria.compare.from_gdx`), mas los
-  parametros que pida el ``divide_by`` del mapeo.
-- ``.sl4`` / ``.har``: niveles de GEMPACK, ``pre`` y ``post``, del ``.sl4`` directo o de
-  su ``.har`` de niveles (:func:`~equilibria.compare.from_har`).
-- ``.json`` / ``.json.gz``: niveles como ``{var: [[[indices..., periodo], nivel], ...]}``
-  (lo mismo que :func:`~equilibria.compare.from_dict`, en un archivo).
+- ``.gdx``: GAMS levels (:func:`~equilibria.compare.from_gdx`), plus the parameters that the
+  ``divide_by`` of the map needs.
+- ``.sl4`` / ``.har``: GEMPACK levels, ``pre`` and ``post``, from the ``.sl4`` itself or from its
+  ``.har`` of levels (:func:`~equilibria.compare.from_har`).
+- ``.json`` / ``.json.gz``: levels as ``{var: [[[indices..., period], level], ...]}``
+  (the same as :func:`~equilibria.compare.from_dict`, in a file).
 
-Codigos de salida: 0 bien; 1 no se alcanzo ``--fail-below``; 2 error de uso o de
-datos (mapeo invalido, fuente ilegible, variable que falta).
+Exit codes: 0 fine; 1 ``--fail-below`` was not reached; 2 a usage or data error (a map that is not
+valid, a source that cannot be read, a missing variable).
 """
 
 from __future__ import annotations
@@ -57,21 +56,20 @@ def _load_solution(
     params: list[str] | None = None,
     own_period: bool = False,
 ) -> Solution:
-    """Lee ``path`` segun su extension. ``variables`` y ``params`` son las variables
-    y los parametros (del ``divide_by``) que pide el mapeo para ese lado. Un ``.sl4``
-    o ``.har`` de GEMPACK trae sus propios periodos (``pre``/``post``): las opciones
-    globales de periodo no se le aplican, y las de su lado (``own_period``) son error."""
+    """Reads ``path`` by its extension. ``variables`` and ``params`` are the variables and the
+    parameters (of ``divide_by``) that the map asks of that side. A GEMPACK ``.sl4`` or ``.har``
+    has its own periods (``pre``/``post``): the period options for both sides do not apply to it,
+    and the ones for its side (``own_period``) are an error.
+    """
     name = path.name.lower()
     if name.endswith((".sl4", ".har")):
-        kind = path.suffix.lower()  # ".sl4" o ".har"
+        kind = path.suffix.lower()  # ".sl4" or ".har"
         if params:
-            raise CompareError(
-                f"{path}: un {kind} de GEMPACK no trae parametros {params}"
-            )
+            raise CompareError(f"{path}: a GEMPACK {kind} has no parameters {params}")
         if own_period:
             raise CompareError(
-                f"{path}: un {kind} trae sus propios periodos (pre/post); no le pases "
-                "--a-period*/--b-period*"
+                f"{path}: a {kind} has its own periods (pre/post); do not use "
+                "--a-period*/--b-period* with it"
             )
         return from_har(path, variables=variables)
     if name.endswith(".gdx"):
@@ -85,15 +83,15 @@ def _load_solution(
     if name.endswith((".json", ".json.gz")):
         raw = _read_json(path)
         if not isinstance(raw, dict):
-            raise CompareError(f"{path}: se esperaba {{var: [[indices, nivel], ...]}}")
+            raise CompareError(f"{path}: expected {{var: [[indices, level], ...]}}")
         data: dict[str, dict[Any, Any]] = {}
         for var in variables:
             if var not in raw:
-                raise CompareError(f"{path}: no hay una variable {var!r}")
+                raise CompareError(f"{path}: there is no variable {var!r}")
             data[var] = {tuple(k): v for k, v in raw[var]}
         return from_dict(data, period_dim=period_dim, period=period, origin=str(path))
     raise CompareError(
-        f"{path}: extension no reconocida (se aceptan .gdx, .sl4, .har, .json, .json.gz)"
+        f"{path}: unknown extension (it can be .gdx, .sl4, .har, .json or .json.gz)"
     )
 
 
@@ -106,7 +104,7 @@ def _sci(x: float | None) -> str:
 
 
 def _cell(variable: str | None, cell: Any) -> str:
-    """``periodo:a.b`` (o ``variable:periodo:a.b``) de la celda del maximo."""
+    """``period:a.b`` (or ``variable:period:a.b``) of the cell of the maximum."""
     if cell is None:
         return "-"
     text = f"{cell[0]}:{'.'.join(cell[1])}"
@@ -114,13 +112,14 @@ def _cell(variable: str | None, cell: Any) -> str:
 
 
 def format_summary(report: Report) -> str:
-    """El resumen como tabla: una fila por variable y la fila TOTAL. ``pasan%``
-    cuenta las celdas sin pareja como que no pasan: es el % de ``--fail-below``."""
+    """The summary as a table: one row per variable and the TOTAL row. ``pass%`` counts the
+    unpaired cells as not passing: it is the % of ``--fail-below``.
+    """
     th = report.thresholds
     head = (
-        ["variable", "celdas", "pasan%"]
+        ["variable", "cells", "pass%"]
         + [f"<={t:g}" for t in th]
-        + ["mediana", "maximo", "celda_max", "falta_a", "falta_b", "excl"]
+        + ["median", "max", "max_cell", "missing_a", "missing_b", "excl"]
     )
 
     def row(name: str, s: dict[str, Any], cell: str) -> list[str]:
@@ -149,21 +148,21 @@ def format_summary(report: Report) -> str:
     ]
 
     lines.append("")
-    lines.append(f"referencia: {report.reference}")
-    lines.append(f"periodos comparados: {', '.join(report.periods_compared) or '-'}")
+    lines.append(f"reference: {report.reference}")
+    lines.append(f"periods compared: {', '.join(report.periods_compared) or '-'}")
     if report.periods_only_in_a:
-        lines.append(f"periodos solo en A: {', '.join(report.periods_only_in_a)}")
+        lines.append(f"periods only in A: {', '.join(report.periods_only_in_a)}")
     if report.periods_only_in_b:
-        lines.append(f"periodos solo en B: {', '.join(report.periods_only_in_b)}")
+        lines.append(f"periods only in B: {', '.join(report.periods_only_in_b)}")
     lines.append(
-        f"pasan%: sobre parejas + sin pareja (una celda que falta nunca pasa); "
-        f"solo las parejas: {_pct(o['pass_pct'])}%"
+        f"pass%: over pairs + unpaired cells (a missing cell never passes); "
+        f"pairs only: {_pct(o['pass_pct'])}%"
     )
     for var, why in report.excluded.items():
-        lines.append(f"variable excluida: {var}: {why}")
+        lines.append(f"excluded variable: {var}: {why}")
     for e in report.exclusions:
         where = ", ".join(f"{k}={v}" for k, v in e.where.items())
-        lines.append(f"celdas excluidas: {e.variable} [{where}] {e.cells}: {e.why}")
+        lines.append(f"excluded cells: {e.variable} [{where}] {e.cells}: {e.why}")
     return "\n".join(lines)
 
 
@@ -175,41 +174,41 @@ def format_summary(report: Report) -> str:
     "map_path",
     required=True,
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    help="Mapeo YAML (variables, dims, tolerancias, exclusiones).",
+    help="YAML map (variables, dims, tolerances, exclusions).",
 )
 @click.option(
     "--out",
     type=click.Path(dir_okay=False, path_type=Path),
-    help="Escribe aqui el JSON del reporte.",
+    help="Write the JSON of the report here.",
 )
 @click.option(
     "--fail-below",
     type=click.FloatRange(0, 100),
     default=None,
-    help="Sale con 1 si el % de celdas que pasan (contando sin pareja) es menor.",
+    help="Exit with 1 if the % of cells that pass (unpaired ones count) is lower.",
 )
 @click.option(
     "--reference",
     type=click.Choice(["a", "b"]),
     default="b",
     show_default=True,
-    help="Lado del denominador de d.",
+    help="Side in the denominator of d.",
 )
 @click.option(
     "--period-dim",
     type=int,
     default=None,
-    help="Posicion de la dimension de periodo en A y B (p. ej. -1).",
+    help="Position of the period dimension in A and B (e.g. -1).",
 )
 @click.option(
     "--period",
     default=None,
-    help="Nombre fijo del periodo de A y B (soluciones sin periodos).",
+    help="Fixed name of the period of A and B (solutions without periods).",
 )
-@click.option("--a-period-dim", type=int, default=None, help="--period-dim solo de A.")
-@click.option("--b-period-dim", type=int, default=None, help="--period-dim solo de B.")
-@click.option("--a-period", default=None, help="--period solo de A.")
-@click.option("--b-period", default=None, help="--period solo de B.")
+@click.option("--a-period-dim", type=int, default=None, help="--period-dim for A only.")
+@click.option("--b-period-dim", type=int, default=None, help="--period-dim for B only.")
+@click.option("--a-period", default=None, help="--period for A only.")
+@click.option("--b-period", default=None, help="--period for B only.")
 def compare_command(
     a: Path,
     b: Path,
@@ -224,10 +223,10 @@ def compare_command(
     a_period: str | None,
     b_period: str | None,
 ) -> None:
-    """Compara las soluciones A y B, en niveles, celda por celda, segun MAPA.
+    """Compare the solutions A and B, in levels, cell by cell, as MAP says.
 
-    El periodo de cada fuente se declara, nunca se adivina: --period-dim o --period
-    (para los dos lados) o --a-*/--b-* (por lado; un valor por lado tiene prioridad).
+    The period of each source is given, never guessed: --period-dim or --period (for both
+    sides) or --a-*/--b-* (for one side; it wins over the value for both).
     """
 
     def side_rule(pd: int | None, p: str | None) -> tuple[int | None, str | None]:
@@ -252,17 +251,17 @@ def compare_command(
             params=mapping.params("b"),
         )
         report = compare(sol_a, sol_b, mapping, reference=reference)
-    except CompareError as exc:  # MappingError es una CompareError
+    except CompareError as exc:  # MappingError is a CompareError
         raise _CompareFailed(str(exc)) from exc
 
     click.echo(format_summary(report))
     if out is not None:
         report.to_json(out)
-        click.echo(f"reporte: {out}")
+        click.echo(f"report: {out}")
     if fail_below is not None:
         got = report.overall["pass_pct_all"]
         if got is None or got < fail_below:
             click.echo(
-                f"FALLA: pasan {_pct(got)}% < --fail-below {fail_below:g}%", err=True
+                f"FAILED: {_pct(got)}% pass < --fail-below {fail_below:g}%", err=True
             )
             raise SystemExit(FAIL_BELOW_EXIT)

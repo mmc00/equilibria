@@ -102,7 +102,7 @@ class TestCheckSquare:
     def test_returns_check_result(self):
         r = _check_square(_balanced_3x3())
         assert isinstance(r, CheckResult)
-        assert r.name == "Cuadrada y simétrica"
+        assert r.name == "Square, same accounts"
 
 
 class TestCheckNonNegative:
@@ -199,12 +199,12 @@ class TestCheckSMinusIPlusB9:
         df = _balanced_3x3()
         r = _check_s_minus_i_plus_b9(df, "CC", "ROW")
         assert not r.passed
-        assert "no encontrada" in r.detail
+        assert "not found" in r.detail
 
     def test_none_accounts_skips(self):
         r = _check_s_minus_i_plus_b9(_balanced_3x3(), None, None)
         assert r.passed
-        assert "omitido" in r.detail
+        assert "skipped" in r.detail
 
 
 class TestAnchorCheck:
@@ -286,7 +286,7 @@ class TestAuditSamSmoke:
     def test_result_has_summary(self):
         result = audit_sam(_balanced_3x3())
         summary = result.summary()
-        assert "Auditoría SAM" in summary
+        assert "SAM audit" in summary
         assert "✅" in summary or "❌" in summary
 
     def test_result_to_markdown(self, tmp_path):
@@ -294,7 +294,7 @@ class TestAuditSamSmoke:
         path = tmp_path / "report.md"
         md = result.to_markdown(path)
         assert path.exists()
-        assert "# Auditoría SAM" in md
+        assert "# SAM audit" in md
         assert path.read_text(encoding="utf-8") == md
 
     def test_failing_returns_only_failures(self):
@@ -481,7 +481,7 @@ class TestAuditEndToEnd:
             tprod_account="T_prod",
             pib_tol_pct=5.0,
         )
-        pib_check = next(c for c in result.checks if "PIB" in c.name)
+        pib_check = next(c for c in result.checks if "GDP" in c.name)
         assert pib_check.passed, pib_check.detail
 
     def test_synthetic_bolivia_anchors_pass(self, bolivia_synthetic_sam):
@@ -523,9 +523,9 @@ class TestAuditEndToEnd:
         )
         path = tmp_path / "bolivia_audit.md"
         md = result.to_markdown(path)
-        assert "# Auditoría SAM" in md
-        assert "Checks universales" in md
-        assert "Anchors país-específicos" in md
+        assert "# SAM audit" in md
+        assert "SNA 2008 checks" in md
+        assert "Anchors of the country" in md
         assert "X" in md
 
     def test_corrupted_sam_detected(self, bolivia_synthetic_sam):

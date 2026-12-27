@@ -1,22 +1,21 @@
-# GTAP v7: equilibria (A) contra GEMPACK (B), en NIVELES. #132.
+# GTAP v7: equilibria (A) against GEMPACK (B), in LEVELS. #132.
 #
-# A: el modelo de bloques de equilibria resuelto (base -> check -> shock), leido con
-#    from_pyomo o from_dict. B: un .har de niveles de GEMPACK (LEVB = pre, LEVA = post;
-#    data/gtap7/gempack/tools/export_sl4_levels.py) leido con from_har.
-# Varias variables no estan tal cual en ninguna fuente; las arma
-# scripts/gtap/compare_gempack_levels.py antes de comparar (lista completa y
-# formulas en su docstring), p. ej.:
-#   A xds_net[r,c]   = xds[r,c] - xda[r,c,'tmg']   (xds incluye la oferta de margenes
-#                      VST; qds de GEMPACK no: la diferencia es VST, medida en el 3x3)
+# A: the solved block model of equilibria (base -> check -> shock), read with from_pyomo or
+#    from_dict. B: a GEMPACK .har of levels (LEVB = pre, LEVA = post;
+#    data/gtap7/gempack/tools/export_sl4_levels.py), read with from_har.
+# Some variables are not in either source as they are; scripts/gtap/compare_gempack_levels.py
+# builds them before the comparison (full list and formulas in its docstring), e.g.:
+#   A xds_net[r,c]   = xds[r,c] - xda[r,c,'tmg']   (xds has the supply of margins VST and the
+#                      qds of GEMPACK does not: the difference is VST, measured on the 3x3)
 #   A vdfb[r,c,a]    = pd[r,c] * xda[r,c,a]
-#   B VDFB[c,a,r]    = coeficiente VDFB de basedata.har (pre) y del .har actualizado (post)
-# Sin ellas, pedir este mapeo es error ("no hay una variable"), no exclusion.
+#   B VDFB[c,a,r]    = coefficient VDFB of basedata.har (pre) and of the updated .har (post)
+# Without them, asking for this map is an error, not an exclusion.
 #
-# Escalas de A (las del modelo, #131): cantidades * inScale (1e-6), y las que van por
-# actividad ademas * xscale[r,a]. B esta en las unidades de los datos.
-# Cubre las 50 variables con nivel del .har de GEMPACK: 32 se comparan (mas VDFB)
-# y 18 quedan excluidas con su motivo (indices encadenados).
-# Oraculo: tests/compare/_oracle.py, ejemplo 15 (3x3: 776 celdas, todas <= 0,1 %).
+# Scales of A (those of the model, #131): quantities * inScale (1e-6), and the ones by activity
+# also * xscale[r,a]. B is in the units of the data.
+# It covers the 50 variables with a level of the GEMPACK .har: 32 are compared (plus VDFB) and
+# 18 are excluded with the reason (chained indices).
+# Oracle: tests/compare/_oracle.py, example 15 (3x3: 776 cells, all <= 0.1 %).
 
 periods:
   a: {check: pre, shock: post}
@@ -28,7 +27,7 @@ variables:
       dims: [REG, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qo, dims: [ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -42,7 +41,7 @@ variables:
       var: regy
       dims: [REG]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: y, dims: [REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -56,7 +55,7 @@ variables:
       var: xiagg
       dims: [REG]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qinv, dims: [REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -70,7 +69,7 @@ variables:
       var: xds_net
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qds, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -85,7 +84,7 @@ variables:
       dims: [REG, COMM, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: VDFB, dims: [COMM, ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -134,7 +133,7 @@ variables:
       var: xs
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qc, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -144,7 +143,7 @@ variables:
       dims: [REG, ENDW, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qes, dims: [ENDW, ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -154,7 +153,7 @@ variables:
       dims: [REG, ENDW, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qfe, dims: [ENDW, ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -164,7 +163,7 @@ variables:
       dims: [REG, COMM, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qfd, dims: [COMM, ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -174,7 +173,7 @@ variables:
       dims: [REG, COMM, ACT]
       divide_by:
         - {param: xscale, dims: [REG, ACT]}
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qfm, dims: [COMM, ACT, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -183,7 +182,7 @@ variables:
       var: xda_hhd
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qpd, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -192,7 +191,7 @@ variables:
       var: xma_hhd
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qpm, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -201,7 +200,7 @@ variables:
       var: xda_gov
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qgd, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -210,7 +209,7 @@ variables:
       var: xma_gov
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qgm, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -219,7 +218,7 @@ variables:
       var: xda_inv
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qid, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -228,7 +227,7 @@ variables:
       var: xma_inv
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qim, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -237,7 +236,7 @@ variables:
       var: xda_tmg
       dims: [REG, MARG]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qst, dims: [MARG, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -246,7 +245,7 @@ variables:
       var: rgdpmp
       dims: [REG]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qgdp, dims: [REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -255,7 +254,7 @@ variables:
       var: xmt
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qms, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -264,7 +263,7 @@ variables:
       var: xw
       dims: [SRC, COMM, DST]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qxs, dims: [COMM, SRC, DST]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
@@ -273,32 +272,32 @@ variables:
       var: xw_fob
       dims: [REG, COMM]
       divide_by:
-        - {value: 1.0e-6, why: "inScale: el modelo no lo guarda como parametro"}
+        - {value: 1.0e-6, why: "inScale: the model does not store it as a parameter"}
     b: {var: qxw, dims: [COMM, REG]}
     tol: {rel: 1.0e-3, abs_floor: 1.0e-6}
 
 exclude:
   - var: pe
     where: {ENDW: [NatRes]}
-    why: "GEMPACK define pe solo para factores moviles y lentos (ENDWMS); NatRes es especifico de un sector (ENDF)"
-  - {var: ppriv, why: "indice Divisia: sin forma en niveles"}
+    why: "GEMPACK defines pe only for mobile and sluggish factors (ENDWMS); NatRes is specific to one sector (ENDF)"
+  - {var: ppriv, why: "Divisia index: it has no form in levels"}
 
-  - {var: pdw, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: psw, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pmwcom, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pmwreg, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pxwcom, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pxwreg, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pxwwld, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: pwu, why: "indice de precios encadenado de GEMPACK (1 en pre): sin forma en niveles"}
-  - {var: tot, why: "terminos de intercambio psw/pdw: cociente de dos indices encadenados"}
-  - {var: pfactreal, why: "precio real del factor: dividido por un indice de precios encadenado (CPI)"}
-  - {var: pefactreal, why: "precio real del factor: dividido por un indice de precios encadenado (CPI)"}
-  - {var: pebfactreal, why: "precio real del factor: dividido por un indice de precios encadenado (CPI)"}
-  - {var: qmwcom, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
-  - {var: qmwreg, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
-  - {var: qxwcom, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
-  - {var: qxwreg, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
-  - {var: qxwwld, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
-  - {var: qowu, why: "indice de volumen encadenado de GEMPACK: en post se separa de la suma de sus partes (qxwreg 0,01-0,03 % en el 3x3)"}
+  - {var: pdw, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: psw, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pmwcom, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pmwreg, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pxwcom, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pxwreg, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pxwwld, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: pwu, why: "chained price index of GEMPACK (1 in pre): it has no form in levels"}
+  - {var: tot, why: "terms of trade psw/pdw: a ratio of two chained indices"}
+  - {var: pfactreal, why: "real price of the factor: divided by a chained price index (CPI)"}
+  - {var: pefactreal, why: "real price of the factor: divided by a chained price index (CPI)"}
+  - {var: pebfactreal, why: "real price of the factor: divided by a chained price index (CPI)"}
+  - {var: qmwcom, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
+  - {var: qmwreg, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
+  - {var: qxwcom, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
+  - {var: qxwreg, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
+  - {var: qxwwld, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
+  - {var: qowu, why: "chained volume index of GEMPACK: in post it drifts from the sum of its parts (qxwreg 0.01-0.03 % on the 3x3)"}
 thresholds: [0.001, 0.005, 0.01]

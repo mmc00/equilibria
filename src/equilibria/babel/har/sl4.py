@@ -57,7 +57,7 @@ def _layout(
     headers = read_har(str(path))
     missing = [h for h in (*_LAYOUT_HEADERS, *extra) if h not in headers]
     if missing:
-        raise ValueError(f"{path}: al .sl4 le faltan las cabeceras {missing}")
+        raise ValueError(f"{path}: the .sl4 does not have the headers {missing}")
     col = _col(headers)
     names = [str(v).strip() for v in col("VARS")]
     n_args, set_of_arg = col("VCNA"), col("VCAR")

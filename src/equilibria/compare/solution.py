@@ -1,8 +1,8 @@
-"""Solution: el formato comun de las fuentes.
+"""Solution: the common format of the sources.
 
-Niveles por ``(variable, periodo, indices)`` con los nombres DEL LADO DE ORIGEN: no
-traduce nada (eso lo hace el mapeo). Las fuentes de :mod:`equilibria.compare.sources`
-son la forma normal de construirla.
+Levels by ``(variable, period, indices)`` with the names OF THE SOURCE: it translates
+nothing (the map does). The sources of :mod:`equilibria.compare.sources` are the usual
+way to build one.
 """
 
 from __future__ import annotations
@@ -10,28 +10,28 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 Index = tuple[str, ...]
-CellKey = tuple[str, Index]  # (periodo, indices sin el periodo)
+CellKey = tuple[str, Index]  # (period, indices without the period)
 
 
 @dataclass(frozen=True)
 class Solution:
-    """Niveles de una solucion.
+    """The levels of a solution.
 
-    ``levels[var][(periodo, indices)] = nivel``; ``ndim[var]`` es el numero de
-    dimensiones de ``var`` SIN contar el periodo (se conoce aunque la variable no
-    tenga celdas). ``origin`` describe la fuente, solo para los mensajes.
-    ``skipped[var]`` dice por que una variable de la fuente no se pudo leer (p. ej.
-    un escalar sin la dimension de periodo declarada); pedirla en un mapeo es error.
+    ``levels[var][(period, indices)] = level``; ``ndim[var]`` is the number of dimensions of
+    ``var`` WITHOUT the period (known even when the variable has no cells). ``origin``
+    describes the source, only for the messages. ``skipped[var]`` says why a variable of the
+    source could not be read (e.g. a scalar without the period dimension that was given); a
+    map that asks for it is an error.
 
-    ``absent_is_zero`` (lo pone :func:`~equilibria.compare.sources.from_gdx`): la
-    fuente omite las celdas con nivel 0, como hace GAMS al escribir un ``.gdx``. Al
-    alinear, una celda que el otro lado tiene y esta fuente no vale 0 si la variable
-    tiene algun registro en ese periodo; si no tiene ninguno, sigue sin pareja.
+    ``absent_is_zero`` (set by :func:`~equilibria.compare.sources.from_gdx`): the source
+    leaves out the cells with level 0, as GAMS does when it writes a ``.gdx``. When the cells
+    are paired, one that the other side has and this source does not is 0 if the variable has
+    some record in that period; if it has none, the cell stays unpaired.
 
-    ``params[nombre][indices] = valor``: parametros de la MISMA fuente (p. ej. las
-    escalas ``xscale`` de GAMS/equilibria), sin periodo, para el ``divide_by`` del
-    mapeo. ``no_level[var]`` dice por que una variable de la fuente no tiene nivel
-    (GEMPACK, cabecera ``NOLV``): si el mapeo la pide, queda excluida y declarada.
+    ``params[name][indices] = value``: parameters of the SAME source (e.g. the ``xscale``
+    scales of GAMS and equilibria), without period, for the ``divide_by`` of the map.
+    ``no_level[var]`` says why a variable of the source has no level (GEMPACK, header
+    ``NOLV``): if the map asks for it, it is excluded and the report says so.
     """
 
     levels: dict[str, dict[CellKey, float]]
@@ -43,7 +43,7 @@ class Solution:
     no_level: dict[str, str] = field(default_factory=dict)
 
     def periods(self) -> list[str]:
-        """Periodos presentes, en el orden en que aparecen (sin ordenar)."""
+        """The periods present, in the order they appear (not sorted)."""
         seen: dict[str, None] = {}
         for cells in self.levels.values():
             for period, _ in cells:

@@ -48,7 +48,7 @@ def test_las_variables_sin_nivel_se_excluyen_con_motivo() -> None:
     mod = _script()
     r = mod.run("tbl46a", *mod.cg.load_eq_json(O.EX18_EQ["tbl46a"]), O.EX18_FIX)
     for var in O.EX18_NO_LEVEL:
-        assert "sin nivel" in r.excluded[var], var
+        assert "no level" in r.excluded[var], var
         assert var not in r.summary
 
 

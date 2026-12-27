@@ -1,4 +1,4 @@
-"""Linea de comandos ``equilibria``: un grupo de subcomandos (``compare``, ``doctor``)."""
+"""The ``equilibria`` command: one group with the subcommands ``compare`` and ``doctor``."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from equilibria.doctor.cli import doctor_command
 
 @click.group()
 def main() -> None:
-    """equilibria: herramientas de linea de comandos."""
+    """equilibria: check an installation or a model, and compare two solutions."""
 
 
 main.add_command(compare_command)
