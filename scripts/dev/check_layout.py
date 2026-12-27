@@ -178,6 +178,8 @@ ALLOWED_PREFIXES: tuple[str, ...] = (
     "src/equilibria/templates/reference/pep/",
     "src/equilibria/templates/reference/pep2/data/",
     "src/equilibria/templates/reference/pep2/scripts/",
+    # PEP-1-1: the .gms keeps its published name and opens these two GDX by name.
+    "data/pep/",
     # GTAP 7 GAMS distribution: upstream file names (GFTCET.gms, ...).
     "data/gtap7/gams/",
     "data/gtap7/gams_jgea/",
