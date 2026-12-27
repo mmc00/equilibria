@@ -21,7 +21,7 @@ import pyomo.environ as pyo  # noqa: E402
 from equilibria.core.exercise import Exercise  # noqa: E402
 from equilibria.templates.gtap6.recipe import newton_family_relative  # noqa: E402
 from equilibria.templates.gtapcour.template import (  # noqa: E402
-    Gtapcour,
+    GTAPCOUR,
     gtapcour_path,
     run_exercise,
 )
@@ -43,12 +43,12 @@ def _index(i: Any) -> tuple:
 def test_base_rows_are_the_pyomo_rows(closure: Any) -> None:
     """Rung 1: the same active rows and fixed cells as the Pyomo single-period
     model, every row equal at the base."""
-    fam = Gtapcour(closure=closure, backend="family").build(("base",))
+    fam = GTAPCOUR(closure=closure, backend="family").build(("base",))
     ps = fam.period_system("base")
     f = ps.system.F(ps.x0())
     keys = [(n, idx) for n, recs in fam.backend.records.items() for idx, _ in recs]
     ours = {k: float(v) for k, v, a in zip(keys, f, ps.active, strict=True) if a}
-    pm: Any = Gtapcour(closure=closure).period_model()
+    pm: Any = GTAPCOUR(closure=closure).period_model()
     theirs = {
         (c.parent_component().name.removesuffix("_con"), _index(c.index())):
         float(pyo.value(c.body) - pyo.value(c.upper))
@@ -92,7 +92,7 @@ def test_homogeneity() -> None:
     """The numeraire up 1 % on the family backend: every price up 1 %, no
     quantity and no Cournot variable moves
     (``test_gtapcour_template.test_homogeneity``)."""
-    template = Gtapcour(closure="nefetr", backend="family")
+    template = GTAPCOUR(closure="nefetr", backend="family")
     ex = Exercise(template, gtapcour_path(steps=1, solver=newton_family_relative()),
                   shock={"PFACTWLD": {(): 1.0}})  # fmt: skip
     ex.run()
@@ -134,7 +134,7 @@ def test_runs_do_not_leak() -> None:
     other = run_exercise(DS, "exptax_enfenr", steps=1, backend="family")
     assert _cells(other.model, "base") == _cells(first.model, "base")
     assert _cells(other.model, "check") == pytest.approx(_cells(first.model, "check"))
-    t = Gtapcour(backend="family")
+    t = GTAPCOUR(backend="family")
     a, b = t.build(("base", "check")), t.build(("base", "check"))
     assert a is not b and a.mp is not b.mp
     assert np.array_equal(a.mp.vars["QO"].value, b.mp.vars["QO"].value)
@@ -144,10 +144,10 @@ def test_pyomo_default_unchanged() -> None:
     """Rung 4: Pyomo stays the default backend and solver."""
     from equilibria.templates.gtap6.recipe import newton_family_relative as fam
 
-    assert Gtapcour().backend == "pyomo"
-    solve = Gtapcour().default_recipe().plans["shock"].solver
+    assert GTAPCOUR().backend == "pyomo"
+    solve = GTAPCOUR().default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith("newton_relative")
-    solve = Gtapcour(backend="family").default_recipe().plans["shock"].solver
+    solve = GTAPCOUR(backend="family").default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
 
 
@@ -161,7 +161,7 @@ def test_cmf_closure_same_as_named() -> None:
     cells = expected_cells("enfenr", load_gtapcour(DS))
     models = []
     for closure in ("enfenr", cells):
-        ex = Exercise(Gtapcour(closure=closure, backend="family"),
+        ex = Exercise(GTAPCOUR(closure=closure, backend="family"),
                       gtapcour_path(steps=1, solver=newton_family_relative()),
                       shock=levels_shock(run.shocks))  # fmt: skip
         ex.run()
@@ -246,8 +246,8 @@ def test_default_recipe_solves_the_family_model() -> None:
     family Newton for a family model (it used to hand it the Pyomo Newton,
     which failed on ``.pyomo``), and lands on the quickstart's welfare."""
     from equilibria.gtapcour import (
+        GTAPCOUR,
         ClosureConfig,
-        Gtapcour,
         gtapcour_path,
         load,
         results,
@@ -257,7 +257,7 @@ def test_default_recipe_solves_the_family_model() -> None:
     data = load("gtapcour_28x3")
     closure = ClosureConfig.enfenr()
     ex = Exercise(
-        Gtapcour(dataset=data, closure=closure, backend="family"),
+        GTAPCOUR(dataset=data, closure=closure, backend="family"),
         gtapcour_path(),
         shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
     )

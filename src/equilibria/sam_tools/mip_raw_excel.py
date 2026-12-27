@@ -453,7 +453,7 @@ class MIPRawSAM(SAM):
     def balance_mip(
         self, option: str, *, max_iterations: int = 2000, tolerance: float = 1e-9
     ) -> BalancedTable[MIPData]:
-        """Balance the MIP in place with an option of ``run_mip_to_sam``."""
+        """Balance the MIP in place with an option of ``mip_to_sam``."""
         done = self.to_mip().balance_as(
             option, max_iterations=max_iterations, tolerance=tolerance
         )

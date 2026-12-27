@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from equilibria.manage._replicate import ManageReplication, experiments, replicate
+from equilibria.manage._replicate import MANAGEReplication, experiments, replicate
 from equilibria.sources import SourceError
 from equilibria.templates.manage.shocks import SHOCKS
 
@@ -17,7 +17,7 @@ def test_experiments_are_the_baseline_and_the_shocks() -> None:
 @pytest.mark.needs_ipopt
 def test_replicates_gams_vat_up() -> None:
     r = replicate("vat_up")
-    assert isinstance(r, ManageReplication)
+    assert isinstance(r, MANAGEReplication)
     assert sorted(r.reports) == ["2014", "2015"]
     assert r.over_tolerance() == []
 

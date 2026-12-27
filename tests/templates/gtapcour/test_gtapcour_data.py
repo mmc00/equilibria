@@ -14,7 +14,7 @@ from equilibria.sources import dataset_dir
 from equilibria.templates.gtap6.template import count_free_and_rows
 from equilibria.templates.gtapcour.cmf import expected_cells
 from equilibria.templates.gtapcour.data import load_gtapcour
-from equilibria.templates.gtapcour.template import Gtapcour
+from equilibria.templates.gtapcour.template import GTAPCOUR
 
 DS = "gtapcour_28x3"
 
@@ -38,9 +38,9 @@ def test_missing_file_names_folder_and_file(tmp_path: Path) -> None:
 
 
 def test_template_from_a_folder_builds_the_same_model(tmp_path: Path) -> None:
-    by_name = count_free_and_rows(Gtapcour(dataset=DS).period_model())
+    by_name = count_free_and_rows(GTAPCOUR(dataset=DS).period_model())
     folder = _copy_base(tmp_path)
-    assert count_free_and_rows(Gtapcour(dataset=folder).period_model()) == by_name
+    assert count_free_and_rows(GTAPCOUR(dataset=folder).period_model()) == by_name
 
 
 @pytest.mark.parametrize("closure", ["enuntr", "neuntr"])

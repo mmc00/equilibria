@@ -13,11 +13,11 @@ from equilibria.compare.report import Report, compare
 from equilibria.core.exercise import Exercise
 from equilibria.manage._shock import shock
 from equilibria.sources import SourceError, reference
-from equilibria.templates.manage.closure import ManageClosureConfig
+from equilibria.templates.manage.closure import MANAGEClosureConfig
 from equilibria.templates.manage.data import GDX, load_manage
 from equilibria.templates.manage.parity import families, gdx_solution, model_solution
 from equilibria.templates.manage.shocks import SHOCKS, manage_shock_year, sign_flips
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 YEARS = ("2014", "2015")
 SHOCKS_DIR = "data/manage/gha_gtap9_shocks/"
@@ -29,7 +29,7 @@ def experiments() -> tuple[str, ...]:
 
 
 @dataclass
-class ManageReplication:
+class MANAGEReplication:
     """One recorded run against GAMS: a ``compare`` report per year, and the
     free quantities and prices of the run that change sign (``sign_flips``)."""
 
@@ -58,7 +58,7 @@ class ManageReplication:
             f"{y}: {r.overall['passed']}/{r.overall['cells']} cells"
             for y, r in self.reports.items()
         ]
-        return f"ManageReplication({self.experiment!r}; {'; '.join(parts)})"
+        return f"MANAGEReplication({self.experiment!r}; {'; '.join(parts)})"
 
 
 def _shock_gdx(name: str) -> Path:
@@ -71,7 +71,7 @@ def _shock_gdx(name: str) -> Path:
         ) from e
 
 
-def replicate(experiment: str) -> ManageReplication:
+def replicate(experiment: str) -> MANAGEReplication:
     """Run ``experiment`` (one of :func:`experiments`) through the door and
     compare both years with its GAMS run, every cell."""
     if experiment not in experiments():
@@ -82,13 +82,13 @@ def replicate(experiment: str) -> ManageReplication:
     assert data.path is not None  # load_manage always sets it
     if experiment == "baseline":
         gdx = data.path
-        ex = Exercise(ManageTemplate(dataset=data))
+        ex = Exercise(MANAGE(dataset=data))
     else:
         gdx = _shock_gdx(experiment)
         s = SHOCKS[experiment]
-        closure = ManageClosureConfig.baseline().holding(s, data)
+        closure = MANAGEClosureConfig.baseline().holding(s, data)
         ex = Exercise(
-            ManageTemplate(dataset=data, closure=closure),
+            MANAGE(dataset=data, closure=closure),
             manage_shock_year(steps=s.steps),
             shock=shock(s, data, closure),
         )
@@ -103,4 +103,4 @@ def replicate(experiment: str) -> ManageReplication:
         for year in YEARS
     }
     flips = len(sign_flips(ex.model, *YEARS))
-    return ManageReplication(experiment, reports, flips)
+    return MANAGEReplication(experiment, reports, flips)

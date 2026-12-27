@@ -34,7 +34,7 @@ from typing import Any
 
 import numpy as np
 
-from equilibria.templates.gtap6.data import Gtap6Data
+from equilibria.templates.gtap6.data import GTAP6Data
 
 SCALE = 1e-6
 OUT, VA, GOV, IMP, TOT = "out", "va", "gov", "imp", "tot"
@@ -57,14 +57,14 @@ def _div(num: np.ndarray, den: np.ndarray, default: float = 0.0) -> np.ndarray:
 
 @dataclass
 class Calibration:
-    data: Gtap6Data
+    data: GTAP6Data
     sets: dict[str, tuple[str, ...]]
     values: dict[str, Any]
     base: dict[str, Any] = field(default_factory=dict)
     raw: dict[str, Any] = field(default_factory=dict)  # scaled data, by name
 
 
-def calibrate(data: Gtap6Data) -> Calibration:
+def calibrate(data: GTAP6Data) -> Calibration:
     d = data
     reg, trad, marg, endw, prod = d.reg, d.trad, d.marg, d.endw, d.prod
     endws, nsav = d.endws, d.nsav

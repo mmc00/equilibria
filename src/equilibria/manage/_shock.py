@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from equilibria.templates.manage.closure import ManageClosureConfig
-from equilibria.templates.manage.data import ManageData
+from equilibria.templates.manage.closure import MANAGEClosureConfig
+from equilibria.templates.manage.data import MANAGEData
 from equilibria.templates.manage.shocks import Key, Shock, _not_cells, unknown_cells
 
 
 def shock(
-    s: Shock, data: ManageData, closure: ManageClosureConfig
+    s: Shock, data: MANAGEData, closure: MANAGEClosureConfig
 ) -> dict[str, dict[Key, tuple[float, float]]]:
     """The exercise's shock (``s.levels(data)``), after checking that every
     variable is one of the run's, every change reaches at least one cell, every

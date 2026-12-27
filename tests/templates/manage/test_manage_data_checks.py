@@ -13,7 +13,7 @@ from equilibria.babel.gdx.symbols import Parameter
 from equilibria.babel.gdx.writer import write_gdx
 from equilibria.sources import reference
 from equilibria.templates.manage import data as data_module
-from equilibria.templates.manage.data import ManageData, load_bau, load_manage
+from equilibria.templates.manage.data import MANAGEData, load_bau, load_manage
 from equilibria.templates.manage.data_checks import check_manage
 from equilibria.templates.manage.shocks import SHOCKS
 
@@ -22,11 +22,11 @@ Edit = Callable[[dict[tuple[str, ...], float]], None]
 
 
 @pytest.fixture(scope="module")
-def good() -> ManageData:
+def good() -> MANAGEData:
     return load_manage()
 
 
-def broken(data: ManageData, part: str, name: str, edit: Edit) -> ManageData:
+def broken(data: MANAGEData, part: str, name: str, edit: Edit) -> MANAGEData:
     table = dict(getattr(data, part))
     table[name] = dict(table[name])
     edit(table[name])
@@ -44,13 +44,13 @@ def put(key: tuple[str, ...], value: float) -> Edit:
     return lambda cells: cells.__setitem__(key, value)
 
 
-def message(data: ManageData) -> str:
+def message(data: MANAGEData) -> str:
     with pytest.raises(ValueError) as error:
         check_manage(data, HERE)
     return str(error.value)
 
 
-def test_the_base_passes(good: ManageData) -> None:
+def test_the_base_passes(good: MANAGEData) -> None:
     check_manage(good, HERE)
 
 
@@ -63,35 +63,35 @@ def test_the_bases_of_the_shock_runs_pass() -> None:
         load_bau(run)
 
 
-def test_one_wrong_cell_of_the_sam_is_named(good: ManageData) -> None:
+def test_one_wrong_cell_of_the_sam_is_named(good: MANAGEData) -> None:
     text = message(broken(good, "params", "sam", times(("c-ofd", "h-hhold"), 1.01)))
     assert "c-ofd does not balance" in text
     assert "h-hhold does not balance" in text
     assert "one wrong cell explains both: c-ofd <- h-hhold is too large" in text
 
 
-def test_a_negative_purchase_is_named(good: ManageData) -> None:
+def test_a_negative_purchase_is_named(good: MANAGEData) -> None:
     text = message(broken(good, "params", "sam", times(("c-ofd", "h-hhold"), -1)))
     assert "c-ofd <- h-hhold is a household purchase and is negative" in text
 
 
-def test_a_negative_tax_is_a_subsidy_and_passes(good: ManageData) -> None:
+def test_a_negative_tax_is_a_subsidy_and_passes(good: MANAGEData) -> None:
     assert any(v < 0 and k[0].startswith("t-") for k, v in good.params["sam"].items())
 
 
-def test_a_cell_that_is_not_a_number_is_named(good: ManageData) -> None:
+def test_a_cell_that_is_not_a_number_is_named(good: MANAGEData) -> None:
     text = message(
         broken(good, "params", "sam", put(("c-ofd", "h-hhold"), float("nan")))
     )
     assert "the cell c-ofd <- h-hhold is not a number" in text
 
 
-def test_an_account_out_of_the_set_is_named(good: ManageData) -> None:
+def test_an_account_out_of_the_set_is_named(good: MANAGEData) -> None:
     text = message(broken(good, "params", "sam", put(("c-new", "h-hhold"), 1.0)))
     assert "c-new is in the SAM and not in the set of accounts" in text
 
 
-def test_an_empty_sam_is_told(good: ManageData) -> None:
+def test_an_empty_sam_is_told(good: MANAGEData) -> None:
     assert "its SAM is empty" in message(broken(good, "params", "sam", dict.clear))
 
 
@@ -114,19 +114,19 @@ def test_an_empty_sam_is_told(good: ManageData) -> None:
     ],
 )
 def test_a_level_that_is_not_the_one_of_the_sam_is_named(
-    good: ManageData, name: str, key: tuple[str, ...], said: str
+    good: MANAGEData, name: str, key: tuple[str, ...], said: str
 ) -> None:
     spelled = next(n for n in good.base if n.lower() == name)
     text = message(broken(good, "base", spelled, times(key, 1.0001)))
     assert said in text
 
 
-def test_a_level_that_is_not_a_number_is_named(good: ManageData) -> None:
+def test_a_level_that_is_not_a_number_is_named(good: MANAGEData) -> None:
     text = message(broken(good, "base", "pa", put(("c-ofd",), float("inf"))))
     assert "the 2014 level of pa(c-ofd) is not a number" in text
 
 
-def test_an_infinite_elasticity_passes_and_a_nan_does_not(good: ManageData) -> None:
+def test_an_infinite_elasticity_passes_and_a_nan_does_not(good: MANAGEData) -> None:
     key = next(iter(good.params["p_sigmaS"]))
     assert good.params["p_sigmaS"][key] == float("inf")
     text = message(broken(good, "params", "p_sigmaS", put(key, float("nan"))))
@@ -149,7 +149,7 @@ def test_a_gdx_of_another_model_names_what_it_lacks(tmp_path: Path) -> None:
 
 
 def test_loading_a_file_runs_the_checks(
-    good: ManageData, monkeypatch: pytest.MonkeyPatch
+    good: MANAGEData, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seen: list[Path] = []
     monkeypatch.setattr(data_module, "check_manage", lambda _, path: seen.append(path))

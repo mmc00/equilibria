@@ -49,9 +49,9 @@ from equilibria.templates.gtap6.blocks import (
     carry_values,
 )
 from equilibria.templates.gtap6.calibration import GOV, IMP, OUT, TOT, calibrate, pair
-from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
+from equilibria.templates.gtap6.closure import GTAP6ClosureConfig
 from equilibria.templates.gtap6.cmf import Closure, expected_cells
-from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6
+from equilibria.templates.gtap6.data import GTAP6Data, load_gtap6
 
 # GEMPACK exogenous variable -> levels variable (same index, but ``ams``)
 EXOGENOUS_LEVELS: dict[str, str] = {
@@ -238,19 +238,19 @@ def _check_live(cal: Any) -> None:
         )
 
 
-class Gtap6(ModelTemplate):
+class GTAP6(ModelTemplate):
     """Purdue's GTAP 6.2 as a levels blocks template (``gtap6_3x3``,
     ``gtap6_10x7``, ``gtap6_20x41``; closures ``std`` and ``unemp``)."""
 
-    name: str = Field(default="Gtap6")
+    name: str = Field(default="GTAP6")
     description: str = Field(default="Purdue GTAP 6.2 (TABLO blocks, levels)")
-    dataset: str | Path | Gtap6Data = Field(
+    dataset: str | Path | GTAP6Data = Field(
         default="gtap6_3x3",
         description="a bundled base, a data/ dataset or a folder (load_gtap6); "
-        "a loaded Gtap6Data is taken by its folder",
+        "a loaded GTAP6Data is taken by its folder",
     )
-    closure: Closure | Gtap6ClosureConfig = Field(
-        default="std", description="std or unemp, by name or as a Gtap6ClosureConfig"
+    closure: Closure | GTAP6ClosureConfig = Field(
+        default="std", description="std or unemp, by name or as a GTAP6ClosureConfig"
     )
     divisia: Divisia = Field(
         default="tornqvist",
@@ -266,21 +266,21 @@ class Gtap6(ModelTemplate):
     @field_validator("closure", mode="before")
     @classmethod
     def _closure_by_name(cls, value: Any) -> Any:
-        return value.closure if isinstance(value, Gtap6ClosureConfig) else value
+        return value.closure if isinstance(value, GTAP6ClosureConfig) else value
 
     @field_validator("dataset", mode="before")
     @classmethod
     def _data_by_folder(cls, value: Any) -> Any:
-        if isinstance(value, Gtap6Data):
+        if isinstance(value, GTAP6Data):
             if value.folder is None:
                 raise ValueError(
-                    "gtap6: a Gtap6Data built by hand has no folder to read; "
+                    "gtap6: a GTAP6Data built by hand has no folder to read; "
                     "write the base to a folder and pass that folder"
                 )
             source = value.folder
             if value is not load_gtap6(source):
                 raise ValueError(
-                    "gtap6: this Gtap6Data was edited after load(); the template "
+                    "gtap6: this GTAP6Data was edited after load(); the template "
                     "reads its base from the folder, so write the edited base to a "
                     "folder and pass that folder"
                 )
@@ -290,12 +290,12 @@ class Gtap6(ModelTemplate):
     @property
     def closure_name(self) -> Closure:
         """``std`` or ``unemp`` (the validator stores a config by its name)."""
-        assert not isinstance(self.closure, Gtap6ClosureConfig)
+        assert not isinstance(self.closure, GTAP6ClosureConfig)
         return self.closure
 
-    def data(self) -> Gtap6Data:
+    def data(self) -> GTAP6Data:
         """The base of ``dataset`` (``load_gtap6``)."""
-        assert not isinstance(self.dataset, Gtap6Data)  # the validator took its folder
+        assert not isinstance(self.dataset, GTAP6Data)  # the validator took its folder
         return load_gtap6(self.dataset)
 
     def calibration(self) -> Any:
@@ -479,7 +479,7 @@ def run_exercise(
     run = load_run(dataset, experiment)
     if divisia == "fisher" and steps != 1:
         raise ValueError("the Fisher variant is one end-point step (steps=1)")
-    template = Gtap6(
+    template = GTAP6(
         dataset=dataset, closure=run.closure, divisia=divisia, backend=backend
     )
     if solver is None and backend == "family":

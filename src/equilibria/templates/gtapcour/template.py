@@ -40,15 +40,15 @@ from equilibria.templates.gtapcour.blocks import (
     TaxRatio,
 )
 from equilibria.templates.gtapcour.calibration import calibrate
-from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
+from equilibria.templates.gtapcour.closure import GTAPCOURClosureConfig
 from equilibria.templates.gtapcour.cmf import (
     Cell,
     Closure,
-    GtapcourRun,
+    GTAPCOURRun,
     closure_cells,
     load_run,
 )
-from equilibria.templates.gtapcour.data import GtapcourData, load_gtapcour
+from equilibria.templates.gtapcour.data import GTAPCOURData, load_gtapcour
 from equilibria.templates.gtapcour.steps import apply_shock_levels
 
 # GEMPACK exogenous variable -> levels variable, beyond gtap6's
@@ -152,20 +152,20 @@ def gtapcour_path(
     )
 
 
-class Gtapcour(gtap6.Gtap6):
+class GTAPCOUR(gtap6.GTAP6):
     """RunGTAP's GTAPCOUR as a levels blocks template (``gtapcour_28x3``; the
     six recorded closures). ``cournot_data()`` is the base with the Cournot
     headers (what ``load_gtapcour`` returns); the inherited ``data()`` is
     gtap6's part of it."""
 
-    name: str = Field(default="Gtapcour")
+    name: str = Field(default="GTAPCOUR")
     description: str = Field(default="RunGTAP GTAPCOUR: GTAP 6.1 with Cournot (levels)")
-    dataset: str | Path | GtapcourData = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
+    dataset: str | Path | GTAPCOURData = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
         default="gtapcour_28x3",
         description="a bundled base, a data/ dataset or a folder (load_gtapcour); "
-        "a loaded GtapcourData is taken by its folder",
+        "a loaded GTAPCOURData is taken by its folder",
     )
-    closure: Closure | GtapcourClosureConfig | frozenset[Cell] = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
+    closure: Closure | GTAPCOURClosureConfig | frozenset[Cell] = Field(  # ty: ignore[incompatible-attribute-override]  # subclass narrows the pydantic field type
         default="enfenr",
         description="one of cmf.CLOSURES, by name or as a config, or a Command "
         "file's exogenous cells",
@@ -179,7 +179,7 @@ class Gtapcour(gtap6.Gtap6):
     @field_validator("closure", mode="before")
     @classmethod
     def _closure_by_name(cls, value: Any) -> Any:
-        return value.closure if isinstance(value, GtapcourClosureConfig) else value
+        return value.closure if isinstance(value, GTAPCOURClosureConfig) else value
 
     @property
     def closure_name(self) -> Closure:  # ty: ignore[incompatible-property-override]  # gtapcour closure names differ from gtap6
@@ -192,21 +192,21 @@ class Gtapcour(gtap6.Gtap6):
     @field_validator("dataset", mode="before")
     @classmethod
     def _data_by_folder(cls, value: Any) -> Any:
-        if isinstance(value, GtapcourData):
+        if isinstance(value, GTAPCOURData):
             folder = value.base.folder
             if folder is None or value is not load_gtapcour(folder):
                 raise ValueError(
-                    "gtapcour: this GtapcourData was built or edited after load(); "
+                    "gtapcour: this GTAPCOURData was built or edited after load(); "
                     "the template reads its base from the folder, so write the "
                     "base to a folder and pass that folder"
                 )
             return folder
         return value
 
-    def cournot_data(self) -> GtapcourData:
+    def cournot_data(self) -> GTAPCOURData:
         """The base of ``dataset`` (``load_gtapcour``)."""
         assert not isinstance(
-            self.dataset, GtapcourData
+            self.dataset, GTAPCOURData
         )  # the validator took its folder
         return load_gtapcour(self.dataset)
 
@@ -274,7 +274,7 @@ class Gtapcour(gtap6.Gtap6):
 
     def _closure(self) -> Closure | frozenset[Cell]:
         """A name or a Command file's cells (the validator took a config's name)."""
-        assert not isinstance(self.closure, GtapcourClosureConfig)
+        assert not isinstance(self.closure, GTAPCOURClosureConfig)
         return self.closure
 
     def _closure_label(self) -> str:
@@ -300,7 +300,7 @@ def run_exercise(
     steps: int = 4,
     solver: Any = None,
     backend: Literal["pyomo", "family"] = "pyomo",
-    run: GtapcourRun | None = None,
+    run: GTAPCOURRun | None = None,
     extrapolate: bool = False,
 ) -> Any:
     """The recorded run ``experiment`` of ``dataset`` (closure and shock from
@@ -316,7 +316,7 @@ def run_exercise(
                 f"{dataset}: a dataset folder needs its run (read_cmf_run)"
             )
         run = load_run(dataset, experiment)
-    template = Gtapcour(
+    template = GTAPCOUR(
         dataset=dataset, closure=run.closure or run.exogenous, backend=backend
     )
     if solver is None and backend == "family":

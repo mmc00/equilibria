@@ -19,9 +19,9 @@ from tests.templates.manage._helpers import gams_cell, stepped
 from equilibria.templates.manage.calibration import gams_key
 from equilibria.templates.manage.convert import read_dict
 from equilibria.templates.manage.template import (
+    MANAGE,
     REPORTING_COLUMNS,
     REPORTING_FAMILIES,
-    ManageTemplate,
 )
 
 YEAR = "2015"
@@ -29,8 +29,8 @@ ALL, CORE = 9452, 8843
 
 
 @pytest.fixture(scope="module", params=[True, False], ids=["full", "core"])
-def template(request, bau_path: Path) -> ManageTemplate:  # noqa: ANN001
-    return ManageTemplate(bau_path=bau_path, include_reporting=request.param)
+def template(request, bau_path: Path) -> MANAGE:  # noqa: ANN001
+    return MANAGE(bau_path=bau_path, include_reporting=request.param)
 
 
 @pytest.fixture(scope="module")
@@ -55,7 +55,7 @@ def test_reporting_split(names) -> None:  # noqa: ANN001
 
 
 def test_reporting_is_on_by_default(bau_path: Path) -> None:
-    template = ManageTemplate(bau_path=bau_path)
+    template = MANAGE(bau_path=bau_path)
     assert template.include_reporting
     assert set(template.families()) >= REPORTING_FAMILIES
 

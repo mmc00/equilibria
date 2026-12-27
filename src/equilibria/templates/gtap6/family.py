@@ -5,7 +5,7 @@ The generic route (``build_arrays``, ``GenericFamilyPeriodModel``) with GTAP
 cells, the Divisia carry cells and the zero-data cells are fixed in every
 period and are the model's exogenous cells, and the zero-data rows are never
 activated. That is the Pyomo route's single-period model
-(``Gtap6.period_model``) on arrays: there a fixed cell is exogenous and a
+(``GTAP6.period_model``) on arrays: there a fixed cell is exogenous and a
 deactivated row is not reflected into the periods.
 """
 
@@ -23,7 +23,7 @@ from equilibria.family.periods import positions
 Cell = tuple[str, tuple]
 
 
-class Gtap6FamilyPeriodModel(GenericFamilyPeriodModel):
+class GTAP6FamilyPeriodModel(GenericFamilyPeriodModel):
     """``GenericFamilyPeriodModel`` whose exogenous cells are ``exogenous``
     (cells, not whole variables) and whose ``dead`` rows (family -> indices)
     stay inactive in every period."""
@@ -71,7 +71,7 @@ def build_family(
     whole: Iterable[str],
     fixes: Iterable[Fix],
     dead: Iterable[tuple[str, tuple]],
-) -> Gtap6FamilyPeriodModel:
+) -> GTAP6FamilyPeriodModel:
     """The family period model of ``model`` over ``periods``, with the cells
     the single-period Pyomo model fixes, in its order: the ``closure`` cells,
     every cell of the ``whole`` variables, then ``fixes``; each
@@ -94,7 +94,7 @@ def build_family(
     for fam, index in dead:
         if fam in mp.rows and tuple(index) in positions(mp.rows[fam], periods[0]):
             gone.setdefault(fam, set()).add(tuple(index))
-    pm = Gtap6FamilyPeriodModel(
+    pm = GTAP6FamilyPeriodModel(
         mp, backend, state, periods, exogenous=frozenset(exo),
         dead={f: frozenset(c) for f, c in gone.items()},
     )  # fmt: skip

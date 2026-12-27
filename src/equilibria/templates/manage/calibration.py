@@ -31,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-from equilibria.templates.manage.data import BASE_YEAR, Cells, ManageData
+from equilibria.templates.manage.data import BASE_YEAR, Cells, MANAGEData
 
 SOLVE_YEAR = "2015"
 
@@ -653,12 +653,12 @@ def _check_switches(
         )
 
 
-def _fixed(data: ManageData, name: str, key: tuple[str, ...]) -> bool:
+def _fixed(data: MANAGEData, name: str, key: tuple[str, ...]) -> bool:
     return (*key, SOLVE_YEAR) in data.fixed.get(name, {})
 
 
 def _lambda_free(
-    data: ManageData,
+    data: MANAGEData,
     sets: Mapping[str, tuple[str, ...]],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> np.ndarray:
@@ -855,7 +855,7 @@ def _agent_cells(
     return _array(cells, ("i", "aa"), sets, what="sam")
 
 
-def _rate_free(data: ManageData, cells: np.ndarray, sets: Mapping) -> np.ndarray:
+def _rate_free(data: MANAGEData, cells: np.ndarray, sets: Mapping) -> np.ndarray:
     """1 where ``tPaf`` is free in the solve year, on the rows of ``e_paf``
     (iterloop.inc fixes every rate but those of the goods GHA does not
     produce, which ``e_tPaf`` defines)."""
@@ -868,7 +868,7 @@ def _rate_free(data: ManageData, cells: np.ndarray, sets: Mapping) -> np.ndarray
 
 
 def _fixed_parameters(
-    data: ManageData, sets: Mapping[str, tuple[str, ...]]
+    data: MANAGEData, sets: Mapping[str, tuple[str, ...]]
 ) -> dict[str, np.ndarray]:
     """``FIXED_PARAMETERS`` as arrays at ``BASE_YEAR``: every cell must be fixed
     in both years, at the same level (the solve reads them as constants)."""
@@ -887,7 +887,7 @@ def _fixed_parameters(
     return out
 
 
-def _check_energy_shifter(data: ManageData) -> None:
+def _check_energy_shifter(data: MANAGEData) -> None:
     """The demand tree does not write ``(1 + lambdaNRG(t)) $ e(i)``
     (model.inc:2321, 2343): it must be fixed at 0 in both years."""
     cells = _lower(data.fixed).get("lambdanrg", {})
@@ -957,7 +957,7 @@ def _check_demand_rows(
 
 
 def _check_institution_rows(
-    data: ManageData,
+    data: MANAGEData,
     params: Mapping[str, Cells],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> None:
@@ -1022,7 +1022,7 @@ def _check_institution_rows(
 
 
 def _check_macro_rows(
-    data: ManageData,
+    data: MANAGEData,
     params: Mapping[str, Cells],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> None:
@@ -1053,7 +1053,7 @@ def _check_macro_rows(
 
 
 def _solve_year_fixed(
-    data: ManageData,
+    data: MANAGEData,
     sets: Mapping[str, tuple[str, ...]],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> dict[str, np.ndarray]:
@@ -1094,7 +1094,7 @@ def _rshr_gdp_gov_rows(
 
 
 def _check_emission_rows(
-    data: ManageData,
+    data: MANAGEData,
     params: Mapping[str, Cells],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> None:
@@ -1172,7 +1172,7 @@ def _inventory_shares(
 
 
 def _free_cells(
-    data: ManageData, name: str, sets: Mapping[str, tuple[str, ...]]
+    data: MANAGEData, name: str, sets: Mapping[str, tuple[str, ...]]
 ) -> np.ndarray:
     """1 where variable ``name`` is free in the solve year: every cell but those
     ``data.fixed`` holds at ``SOLVE_YEAR`` (``lo == up``)."""
@@ -1190,7 +1190,7 @@ def _free_cells(
     return out - fixed
 
 
-def calibrate(data: ManageData) -> Calibration:
+def calibrate(data: MANAGEData) -> Calibration:
     """The arrays of the production, make matrix, trade and final demand
     groups, from GAMS's calibration."""
     gdx_sets, params = _lower(data.sets), _lower(data.params)

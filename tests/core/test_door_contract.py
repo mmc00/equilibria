@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+import re
 import sys
 import types
 from pathlib import Path
@@ -20,12 +22,12 @@ def test_every_door_keeps_the_contract(spec: DoorSpec) -> None:
 
 def test_gtapcour_is_a_door() -> None:
     assert (
-        DoorSpec("equilibria.gtapcour", "Gtapcour", "gtapcour_path", "enfenr") in DOORS
+        DoorSpec("equilibria.gtapcour", "GTAPCOUR", "gtapcour_path", "enfenr") in DOORS
     )
 
 
 def test_gtap6_is_a_door() -> None:
-    assert DoorSpec("equilibria.gtap6", "Gtap6", "gtap6_path", "std") in DOORS
+    assert DoorSpec("equilibria.gtap6", "GTAP6", "gtap6_path", "std") in DOORS
 
 
 def test_gtap_is_a_door() -> None:
@@ -129,9 +131,9 @@ def test_find_templates_in_the_package() -> None:
     assert find_templates(package_root()) == {
         "equilibria.templates.gtap.template.GTAP",
         "equilibria.templates.horridge_simple.template.HorridgeSimple",
-        "equilibria.templates.gtap6.template.Gtap6",
-        "equilibria.templates.gtapcour.template.Gtapcour",
-        "equilibria.templates.manage.template.ManageTemplate",
+        "equilibria.templates.gtap6.template.GTAP6",
+        "equilibria.templates.gtapcour.template.GTAPCOUR",
+        "equilibria.templates.manage.template.MANAGE",
         "equilibria.templates.simple_open.template.SimpleOpenEconomy",
     }
 
@@ -232,3 +234,31 @@ def test_a_myst_automodule_fence_counts_as_a_page(tmp_path) -> None:
     m = DOORS[0].module
     (tmp_path / "p.md").write_text(f"```{{automodule}} {m}\n```\n", encoding="utf-8")
     assert api_page_problems(tmp_path, DOORS[:1]) == []
+
+
+STABLE_PAGE = ROOT / "docs/site/guide/stable_names.md"
+
+
+def _stable_names() -> dict[str, set[str]]:
+    """What ``stable_names.md`` promises, per module."""
+    names: dict[str, set[str]] = {}
+    imports = re.findall(
+        r"^from (\S+) import \((.*?)^\)", STABLE_PAGE.read_text(), re.M | re.S
+    )
+    for module, body in imports:
+        names.setdefault(module, set()).update(re.findall(r"\w+", body))
+    return names
+
+
+def test_every_stable_name_exists() -> None:
+    """A name on the page cannot leave before 2.0.0 (ADR-0017)."""
+    promised = _stable_names()
+    assert len(promised) == 8
+    for module, names in promised.items():
+        found = importlib.import_module(module)
+        assert not [name for name in sorted(names) if not hasattr(found, name)], module
+
+
+@pytest.mark.parametrize("module", [d.module for d in DOORS] + ["equilibria.compare"])
+def test_a_public_module_and_the_page_have_the_same_names(module: str) -> None:
+    assert _stable_names()[module] == set(importlib.import_module(module).__all__)

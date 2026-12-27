@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 import pyomo.environ as pyo  # noqa: E402
 
 from equilibria.templates.gtap6.recipe import newton_family_relative  # noqa: E402
-from equilibria.templates.gtap6.template import Gtap6, run_exercise  # noqa: E402
+from equilibria.templates.gtap6.template import GTAP6, run_exercise  # noqa: E402
 from tests.family.test_family_e2e import _spies  # noqa: E402
 
 # |row| at the base on both backends: the HAR's float32 rounding
@@ -49,12 +49,12 @@ def _index(i: Any) -> tuple:
 def test_base_rows_are_the_pyomo_rows(dataset: str, closure: Any) -> None:
     """Rung 1: the same active rows and fixed cells as the Pyomo single-period
     model, every row equal at the base."""
-    fam = Gtap6(dataset=dataset, closure=closure, backend="family").build(("base",))
+    fam = GTAP6(dataset=dataset, closure=closure, backend="family").build(("base",))
     ps = fam.period_system("base")
     f = ps.system.F(ps.x0())
     keys = [(n, idx) for n, recs in fam.backend.records.items() for idx, _ in recs]
     ours = {k: float(v) for k, v, a in zip(keys, f, ps.active, strict=True) if a}
-    pm: Any = Gtap6(dataset=dataset, closure=closure).period_model()
+    pm: Any = GTAP6(dataset=dataset, closure=closure).period_model()
     theirs = {
         (c.parent_component().name.removesuffix("_con"), _index(c.index())):
         float(pyo.value(c.body) - pyo.value(c.upper))
@@ -138,7 +138,7 @@ def test_runs_do_not_leak() -> None:
     other = run_exercise("gtap6_3x3", "numeraire_std", steps=2, backend="family")
     assert _cells(other.model, "base") == _cells(first.model, "base")
     assert _cells(other.model, "check") == pytest.approx(_cells(first.model, "check"))
-    t = Gtap6(backend="family")
+    t = GTAP6(backend="family")
     a, b = t.build(("base", "check")), t.build(("base", "check"))
     assert a is not b and a.mp is not b.mp
     assert np.array_equal(a.mp.vars["QO"].value, b.mp.vars["QO"].value)
@@ -148,10 +148,10 @@ def test_pyomo_default_unchanged() -> None:
     """Rung 4: Pyomo stays the default backend and solver."""
     from equilibria.templates.gtap6.recipe import newton_family_relative as fam
 
-    assert Gtap6().backend == "pyomo"
-    solve = Gtap6().default_recipe().plans["shock"].solver
+    assert GTAP6().backend == "pyomo"
+    solve = GTAP6().default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith("newton_relative")
-    solve = Gtap6(backend="family").default_recipe().plans["shock"].solver
+    solve = GTAP6(backend="family").default_recipe().plans["shock"].solver
     assert getattr(solve, "__qualname__", "").startswith(fam.__name__)
 
 
@@ -171,7 +171,7 @@ def test_default_recipe_solves_the_family_model() -> None:
     data = load("gtap6_3x3")
     closure = ClosureConfig.std()
     ex = Exercise(
-        Gtap6(dataset=data, closure=closure, backend="family"),
+        GTAP6(dataset=data, closure=closure, backend="family"),
         gtap6_path(),
         shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
     )

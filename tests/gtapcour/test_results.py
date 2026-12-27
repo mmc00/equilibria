@@ -7,14 +7,14 @@ import numpy as np
 import pytest
 
 from equilibria.core.exercise import Exercise
-from equilibria.gtapcour._results import GtapcourResults, results, shock
+from equilibria.gtapcour._results import GTAPCOURResults, results, shock
 from equilibria.templates.gtap6.recipe import newton_family_relative
 from equilibria.templates.gtap6.reports import percent
-from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
+from equilibria.templates.gtapcour.closure import GTAPCOURClosureConfig
 from equilibria.templates.gtapcour.cmf import load_run
 from equilibria.templates.gtapcour.data import load_gtapcour
 from equilibria.templates.gtapcour.parity import richardson_run
-from equilibria.templates.gtapcour.template import Gtapcour, gtapcour_path, levels_shock
+from equilibria.templates.gtapcour.template import GTAPCOUR, gtapcour_path, levels_shock
 
 DS, RUN = "gtapcour_28x3", "endow_enfenr"
 
@@ -26,7 +26,7 @@ def solved() -> Exercise:
     pytest.importorskip("jax")
     run = load_run(DS, RUN)
     ex = Exercise(
-        Gtapcour(dataset=DS, closure=run.closure, backend="family"),
+        GTAPCOUR(dataset=DS, closure=run.closure, backend="family"),
         gtapcour_path(steps=4, solver=newton_family_relative()),
         shock=levels_shock(run.shocks),
     )
@@ -38,7 +38,7 @@ def solved() -> Exercise:
 @pytest.mark.needs_mumps
 def test_default_equals_the_parity_harness(solved: Exercise) -> None:
     r = results(solved)
-    assert isinstance(r, GtapcourResults)
+    assert isinstance(r, GTAPCOURResults)
     ref, _, _ = richardson_run(DS, RUN, steps=(4, 8), backend="family")
     for name in ("qo", "pm", "qxs", "EV", "firms"):
         kind, raw = ref[name]
@@ -59,7 +59,7 @@ def test_firms_and_entry_follow_the_closure() -> None:
     cell: dict[tuple[str, ...], float] = {(d.olig[0], "MOR"): 1.0}
     assert shock({"firms": cell}, d, "nefenr") == levels_shock({"firms": cell})
     with pytest.raises(ValueError, match=r"firms\(.*enfenr"):
-        shock({"firms": cell}, d, GtapcourClosureConfig.enfenr())
+        shock({"firms": cell}, d, GTAPCOURClosureConfig.enfenr())
     assert shock({"entryslack": cell}, d, "enfenr") == levels_shock(
         {"entryslack": cell}
     )
@@ -94,6 +94,6 @@ def test_edited_data_is_an_error_not_a_silent_reload() -> None:
     import dataclasses
 
     d = load_gtapcour(DS)
-    assert Gtapcour(dataset=d).cournot_data() is d
+    assert GTAPCOUR(dataset=d).cournot_data() is d
     with pytest.raises(ValueError, match="folder"):
-        Gtapcour(dataset=dataclasses.replace(d, cvr=d.cvr * 2))
+        GTAPCOUR(dataset=dataclasses.replace(d, cvr=d.cvr * 2))

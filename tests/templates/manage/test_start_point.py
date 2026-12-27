@@ -2,7 +2,7 @@
 ``start_from_last_year`` and ``unread_from_last_year`` set, against GAMS (no
 solve).
 
-``ManageTemplate``'s recipe runs ``freeze_other_periods``, ``advance_year``,
+``MANAGE``'s recipe runs ``freeze_other_periods``, ``advance_year``,
 ``start_from_last_year`` and ``unread_from_last_year`` before the 2015 solve.
 Here the steps run and the solve does not. The exogenous 2015 cells must be GAMS's fixed cells of 2015
 (``GHA_BaU.gdx``), the free cells GAMS's start point (``gha2015_scalar.gms``,
@@ -28,7 +28,7 @@ from equilibria.templates.manage.calibration import gams_key
 from equilibria.templates.manage.convert import levels_by_family, read_dict, read_levels
 from equilibria.templates.manage.data import gams_levels
 from equilibria.templates.manage.residuals import block_residuals
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 GMS = "gha2015_scalar.gms"
 YEAR = "2015"
@@ -36,8 +36,8 @@ REL = 1e-12  # the exogenous and start values are copies or one product: roundin
 
 
 @pytest.fixture(scope="module")
-def template(bau_path: Path) -> ManageTemplate:
-    return ManageTemplate(bau_path=bau_path)
+def template(bau_path: Path) -> MANAGE:
+    return MANAGE(bau_path=bau_path)
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +54,7 @@ def test_exogenous_2015_matches_gams(model, template) -> None:  # noqa: ANN001
     bounds; a lag ``<var>_lag`` is last year's level of ``<var>``; a cell with
     no GDX record is at GAMS's default level 0; ``lambdaxfac`` off its rows is
     at its 2015 level (the GDX has none of its bounds, ``data.py``); any other
-    cell GAMS does not fix is one no row reads (``ManageTemplate`` pins it)."""
+    cell GAMS does not fix is one no row reads (``MANAGE`` pins it)."""
     fixed = {k.lower(): v for k, v in template.data().fixed_2015.items()}
     # lambdaxfac's fixed cells are not in the GDX's bounds (kill_equ.inc resets
     # both): their 2015 level is the value GAMS held them at

@@ -1,6 +1,6 @@
 """MANAGE-WB (World Bank), Ghana one-year run (2014 -> 2015), from blocks.
 
-``ManageTemplate`` assembles the block groups of the design's equation
+``MANAGE`` assembles the block groups of the design's equation
 inventory (production, make matrix and trade, final demand, factor markets,
 institutions, government and funds, capital, macro and demography) and the
 fixed variables no group declares (``ManageInstruments``) into one
@@ -65,8 +65,8 @@ from equilibria.templates.manage.calibration import (
     calibrate,
     gams_cell,
 )
-from equilibria.templates.manage.closure import ManageClosureConfig
-from equilibria.templates.manage.data import ManageData, bundled_gdx, load_bau
+from equilibria.templates.manage.closure import MANAGEClosureConfig
+from equilibria.templates.manage.data import MANAGEData, bundled_gdx, load_bau
 from equilibria.templates.manage.recipe import manage_one_year
 
 Cell = tuple[str, tuple]
@@ -105,7 +105,7 @@ Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 @cache
-def _data(path: Path, hold: Hold = ()) -> ManageData:
+def _data(path: Path, hold: Hold = ()) -> MANAGEData:
     data = load_bau(path)
     return _held(data, hold) if hold else data
 
@@ -115,7 +115,7 @@ def _calibration(path: Path, hold: Hold = ()) -> Calibration:
     return calibrate(_data(path, hold))
 
 
-def _held(data: ManageData, hold: Hold) -> ManageData:
+def _held(data: MANAGEData, hold: Hold) -> MANAGEData:
     """``data`` with the ``hold`` cells (``(var, key)``, Python's key) fixed in
     the solve year, at their base level: a shock file's ``.fx`` on a cell the
     baseline leaves free. The level is a placeholder; the year steps set it."""
@@ -163,10 +163,10 @@ def _read_by_rows(pm: Any, period: str | None = None) -> set[int]:
     return seen
 
 
-class ManageTemplate(ModelTemplate):
+class MANAGE(ModelTemplate):
     """MANAGE-WB, Ghana, one year (2014 calibrated, 2015 solved), from blocks."""
 
-    name: str = Field(default="ManageTemplate")
+    name: str = Field(default="MANAGE")
     description: str = Field(default="MANAGE-WB, Ghana one-year baseline (GTAP 9)")
     bau_path: Path = Field(default_factory=_default_bau)
     include_reporting: bool = Field(
@@ -178,26 +178,26 @@ class ManageTemplate(ModelTemplate):
         "free, (var, key): a shock's closure (shocks.hold_cells)",
     )
     backend: Literal["pyomo"] = Field(default="pyomo")
-    dataset: ManageData | None = Field(
+    dataset: MANAGEData | None = Field(
         default=None, description="loaded data (load_manage): its GDX is bau_path"
     )
-    closure: ManageClosureConfig | None = Field(
+    closure: MANAGEClosureConfig | None = Field(
         default=None, description="the baseline, holding a shock's cells (its hold)"
     )
 
     _unread: frozenset[Cell] | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
-    def _one_source_each(self) -> ManageTemplate:
+    def _one_source_each(self) -> MANAGE:
         if self.dataset is not None:
             if self.dataset.path is None:
                 raise ValueError(
-                    "ManageTemplate(dataset=...): data without its GDX path (use load_manage)"
+                    "MANAGE(dataset=...): data without its GDX path (use load_manage)"
                 )
             self.bau_path = self.dataset.path
         if self.closure is not None and self.closure.hold and self.hold:
             raise ValueError(
-                "ManageTemplate: hold= and a closure that holds cells were both given; "
+                "MANAGE: hold= and a closure that holds cells were both given; "
                 "pass the closure only (ClosureConfig.baseline().holding(shock, data))"
             )
         return self
@@ -208,7 +208,7 @@ class ManageTemplate(ModelTemplate):
             return tuple(self.closure.hold)
         return tuple(self.hold)
 
-    def data(self) -> ManageData:
+    def data(self) -> MANAGEData:
         """GAMS's run, read once per file (solve units)."""
         return _data(Path(self.bau_path), self.held())
 

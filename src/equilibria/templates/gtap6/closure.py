@@ -35,24 +35,24 @@ def reject_unused_fields(
         )
 
 
-class Gtap6ClosureConfig(ModelClosureConfig):
+class GTAP6ClosureConfig(ModelClosureConfig):
     """A GTAP 6.2 closure: ``std`` or ``unemp`` (``cmf.expected_cells``)."""
 
     closure: Closure = "std"
 
     @model_validator(mode="after")
-    def _only_the_closure_reaches_the_model(self) -> Gtap6ClosureConfig:
+    def _only_the_closure_reaches_the_model(self) -> GTAP6ClosureConfig:
         reject_unused_fields(self, "gtap6")
         return self
 
     @classmethod
-    def std(cls, **changes: Any) -> Gtap6ClosureConfig:
+    def std(cls, **changes: Any) -> GTAP6ClosureConfig:
         """The standard closure, with ``changes`` on top."""
         base: dict[str, Any] = {"name": "std", "closure": "std"}
         return cls(**{**base, **changes})
 
     @classmethod
-    def unemp(cls, **changes: Any) -> Gtap6ClosureConfig:
+    def unemp(cls, **changes: Any) -> GTAP6ClosureConfig:
         """Unemployment of UnSkLab in EU_28 at a fixed real wage, with ``changes``."""
         base: dict[str, Any] = {"name": "unemp", "closure": "unemp"}
         return cls(**{**base, **changes})

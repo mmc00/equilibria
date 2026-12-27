@@ -1,6 +1,6 @@
 """The pieces of the manage door that need no solve: ``load_manage`` (bundled,
-a .gdx file or a folder), ``ManageClosureConfig`` (the baseline, and the cells
-a shock holds) and ``ManageTemplate`` taking both."""
+a .gdx file or a folder), ``MANAGEClosureConfig`` (the baseline, and the cells
+a shock holds) and ``MANAGE`` taking both."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from equilibria.templates.manage.closure import ManageClosureConfig
+from equilibria.templates.manage.closure import MANAGEClosureConfig
 from equilibria.templates.manage.data import load_manage
 from equilibria.templates.manage.shocks import SHOCKS, hold_cells
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 
 def test_load_by_name_folder_and_file_are_the_same_data() -> None:
@@ -33,36 +33,36 @@ def test_unknown_name_lists_the_bundled_bases() -> None:
 
 
 def test_baseline_holds_nothing() -> None:
-    c = ManageClosureConfig.baseline()
+    c = MANAGEClosureConfig.baseline()
     assert c.closure == "baseline" and c.hold == ()
 
 
 def test_holding_is_hold_cells() -> None:
     data, s = load_manage(), SHOCKS["gov_spending"]
-    held = ManageClosureConfig.baseline().holding(s, data)
+    held = MANAGEClosureConfig.baseline().holding(s, data)
     assert held.hold == hold_cells(s, data) != ()
 
 
 @pytest.mark.parametrize("change", [{"capital_mobility": "fixed"}, {"closure": "free"}])
 def test_a_field_the_template_would_ignore_is_rejected(change: dict) -> None:
     with pytest.raises(ValidationError):
-        ManageClosureConfig.baseline(**change)
+        MANAGEClosureConfig.baseline(**change)
 
 
 def test_template_takes_data_and_closure() -> None:
     data, s = load_manage(), SHOCKS["gov_spending"]
-    c = ManageClosureConfig.baseline().holding(s, data)
-    t = ManageTemplate(dataset=data, closure=c)
+    c = MANAGEClosureConfig.baseline().holding(s, data)
+    t = MANAGE(dataset=data, closure=c)
     assert data.path is not None and Path(t.bau_path) == data.path
-    old = ManageTemplate(bau_path=data.path, hold=hold_cells(s, data))
+    old = MANAGE(bau_path=data.path, hold=hold_cells(s, data))
     assert t.data().fixed == old.data().fixed
 
 
 def test_hold_and_a_holding_closure_together_are_rejected() -> None:
     data, s = load_manage(), SHOCKS["gov_spending"]
     with pytest.raises(ValueError, match="hold"):
-        ManageTemplate(
+        MANAGE(
             dataset=data,
-            closure=ManageClosureConfig.baseline().holding(s, data),
+            closure=MANAGEClosureConfig.baseline().holding(s, data),
             hold=hold_cells(s, data),
         )

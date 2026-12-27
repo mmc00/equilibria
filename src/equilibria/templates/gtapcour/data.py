@@ -18,7 +18,7 @@ import numpy as np
 
 from equilibria.babel.har.checks import read_checked, stop
 from equilibria.babel.har.reader import read_har
-from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, resolve_source
+from equilibria.templates.gtap6.data import GTAP6Data, load_gtap6, resolve_source
 
 DATASETS: tuple[str, ...] = ("gtapcour_28x3", "gtapcour_3x3", "gtapcour_10x10")
 # Shipped in the wheel under _bundled/gtapcour (pyproject force-include): the
@@ -28,10 +28,10 @@ BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "gtapcour"
 
 
 @dataclass(frozen=True)
-class GtapcourData:
+class GTAPCOURData:
     """gtap6's data of the dataset and the Cournot headers."""
 
-    base: Gtap6Data
+    base: GTAP6Data
     olig: tuple[str, ...]  # OLIG_COMM, in TRAD order
     cvr: np.ndarray  # (OLIG, REG)
     scal: np.ndarray  # (OLIG, REG)
@@ -41,7 +41,7 @@ class GtapcourData:
 
     def __getattr__(self, name: str) -> object:
         """gtap6's data fields (``vfm``, ``trad``...) read through ``base``, so
-        gtap6's parity helpers take a ``GtapcourData``."""
+        gtap6's parity helpers take a ``GTAPCOURData``."""
         if name == "base":
             raise AttributeError(name)
         return getattr(self.base, name)
@@ -56,7 +56,7 @@ class GtapcourData:
         return {**self.base.sets(), "OLIG_COMM": self.olig, "NOLI_SECT": self.noli_sect}
 
 
-def load_gtapcour(source: str | os.PathLike = "gtapcour_28x3") -> GtapcourData:
+def load_gtapcour(source: str | os.PathLike = "gtapcour_28x3") -> GTAPCOURData:
     """A GTAPCOUR base: gtap6's files plus the Cournot headers of ``source`` (a
     bundled base, a ``data/`` dataset or a folder, ``resolve_source``). A
     missing file is a ``FileNotFoundError`` that names the folder and the file.
@@ -68,7 +68,7 @@ def load_gtapcour(source: str | os.PathLike = "gtapcour_28x3") -> GtapcourData:
 
 
 @cache
-def _load(folder: Path) -> GtapcourData:
+def _load(folder: Path) -> GTAPCOURData:
     dataset = folder.name
     base = load_gtap6(folder)
     prm = read_har(
@@ -91,7 +91,7 @@ def _load(folder: Path) -> GtapcourData:
         cour, {"OLIG": olig, "REG": base.reg}, folder / "basedata.har",
         {"CVR": "OLIG REG", "SCAL": "OLIG REG"}, {}, (),
     )  # fmt: skip
-    return GtapcourData(
+    return GTAPCOURData(
         base=base, olig=olig, cvr=cournot["CVR"], scal=cournot["SCAL"],
         esubd=np.asarray(prm["ESBD"].array, dtype=float),
         esubm=np.asarray(prm["ESBM"].array, dtype=float),

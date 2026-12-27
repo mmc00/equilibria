@@ -7,8 +7,8 @@ This module provides tools for:
 - Loading and validating MIP data from Excel
 
 Key functions:
-- run_mip_to_sam: Convert MIP to SAM with flexible balancing
-- run_ieem_to_pep: Convert IEEM SAM to PEP format
+- mip_to_sam: Convert MIP to SAM with flexible balancing
+- ieem_to_pep: Convert IEEM SAM to PEP format
 - load_mip_excel: Load MIP from Excel with auto-detection
 - validate_mip_balances: Check MIP balance constraints
 """
@@ -18,8 +18,8 @@ from equilibria.sam_tools.api import (
     BalancingMethod,
     IEEMToPEPResult,
     MIPToSAMResult,
-    run_ieem_to_pep,
-    run_mip_to_sam,
+    ieem_to_pep,
+    mip_to_sam,
 )
 from equilibria.sam_tools.audit import AnchorSpec, AuditResult, audit_sam
 from equilibria.sam_tools.balancing import (
@@ -69,9 +69,9 @@ __all__ = [
     "parse_sam",
     "export_sam",
     # API functions
-    "run_ieem_to_pep",
+    "ieem_to_pep",
     "IEEMToPEPResult",
-    "run_mip_to_sam",
+    "mip_to_sam",
     "MIPToSAMResult",
     "BalancingMethod",
     # MIP loading

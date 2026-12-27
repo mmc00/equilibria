@@ -8,7 +8,7 @@ import pandas as pd
 from tests.sam_tools.fixtures import IEEM_RAW_GROUPS, write_sample_ieem_raw_excel
 
 from equilibria.babel.sam import SAM
-from equilibria.sam_tools.api import run_ieem_to_pep
+from equilibria.sam_tools.api import ieem_to_pep
 
 
 def _write_mapping_template(path: Path) -> None:
@@ -49,7 +49,7 @@ def test_run_ieem_to_pep_returns_sam_and_steps(tmp_path: Path) -> None:
     write_sample_ieem_raw_excel(raw_path, matrix)
     _write_mapping_template(mapping_path)
 
-    result = run_ieem_to_pep(
+    result = ieem_to_pep(
         raw_path,
         mapping_path,
         output_path=output_path,

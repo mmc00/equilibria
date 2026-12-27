@@ -1,6 +1,6 @@
 # templates/manage specification
 
-Last synced: 2026-12-25
+Last synced: 2026-12-26
 
 ## Purpose
 
@@ -19,8 +19,8 @@ GAMS reference (`data/manage/`).
 ### Requirement: MANAGE Ghana one-year run from blocks
 Source: change manage-template, ADR-0001, ADR-0011
 
-`ManageTemplate` must build MANAGE-WB for `gha_gtap9` from blocks on Pyomo, and
-`Exercise(ManageTemplate()).run()` must run the recipe `manage_one_year`: period
+`MANAGE` must build MANAGE-WB for `gha_gtap9` from blocks on Pyomo, and
+`Exercise(MANAGE()).run()` must run the recipe `manage_one_year`: period
 `2014` (`calibrate`, not solved) and period `2015` (`step`, solved with IPOPT),
 with the active equation families and row instances of the GAMS 2015 solve
 (9,452 rows).
@@ -85,7 +85,7 @@ baseline (`tariff_half`, `oil_price`) must be applied in IPOPT steps of its
 ### Requirement: ManageTemplate stays pending until it has a closure class
 Source: change manage-shocks-and-door, ADR-0012
 
-`ManageTemplate` must be listed in `core.door.PENDING`, with the reason that it has
+`MANAGE` must be listed in `core.door.PENDING`, with the reason that it has
 no closure class of its own, until a real closure switch exists (MAR-269). Its
-pieces (`ManageTemplate`, `manage_one_year`, `shock_exercise`, `manage_shock_year`,
+pieces (`MANAGE`, `manage_one_year`, `shock_exercise`, `manage_shock_year`,
 `SHOCKS`) are used from `equilibria.templates.manage`.

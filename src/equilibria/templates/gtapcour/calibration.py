@@ -23,7 +23,7 @@ import numpy as np
 from equilibria.blocks.competition import cournot_base
 from equilibria.templates.gtap6.calibration import Calibration
 from equilibria.templates.gtap6.calibration import calibrate as calibrate_gtap6
-from equilibria.templates.gtapcour.data import GtapcourData
+from equilibria.templates.gtapcour.data import GTAPCOURData
 
 TAXES: tuple[str, ...] = ("TPC", "TGC", "TIU", "TFU", "TOUT", "TEX", "TIM", "TINC")
 
@@ -51,7 +51,7 @@ def perceived_zeta(cal: Calibration, olig: tuple[str, ...]) -> np.ndarray:
     return out
 
 
-def calibrate(data: GtapcourData) -> Calibration:
+def calibrate(data: GTAPCOURData) -> Calibration:
     cal = calibrate_gtap6(data.base)
     olig, reg, trad = data.olig, cal.sets["REG"], cal.sets["TRAD"]
     oi = [trad.index(g) for g in olig]

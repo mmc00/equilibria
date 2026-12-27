@@ -248,7 +248,7 @@ class MIPData:
     def balance_as(
         self, option: str, *, max_iterations: int = 2000, tolerance: float = 1e-9
     ) -> BalancedTable[MIPData]:
-        """A balanced copy with an option of ``run_mip_to_sam``. ``ras`` and ``gras``
+        """A balanced copy with an option of ``mip_to_sam``. ``ras`` and ``gras``
         scale the inputs and leave the rest to the final demand; ``sut_ras`` (GRAS) and
         ``entropy`` (RAS with the empty cells filled) scale both at the same time."""
         if option not in _OPTIONS:

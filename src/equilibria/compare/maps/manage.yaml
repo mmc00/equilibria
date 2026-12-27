@@ -1,8 +1,8 @@
-# MANAGE-WB (Ghana, one-year baseline): equilibria's ManageTemplate (A) against
+# MANAGE-WB (Ghana, one-year baseline): equilibria's MANAGE (A) against
 # GAMS (B), in levels, both years. ADR-0009; design "Parity test"
 # (specs/templates/manage/changes/manage-template/design.md).
 #
-# A: Exercise(ManageTemplate()).run(), read with parity.model_solution (from_dict,
+# A: Exercise(MANAGE()).run(), read with parity.model_solution (from_dict,
 #    period last, in solve units, GDP = 1e5). B: GHA_BaU.gdx of the nlpec-ipopt
 #    run, read with parity.gdx_solution (from_gdx(period_dim=-1,
 #    params=["reScale", "reEscale", "usd"])).

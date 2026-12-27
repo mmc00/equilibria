@@ -1,6 +1,6 @@
 """MANAGE's solution as the compare module reads it (ADR-0009).
 
-``compare/maps/manage.yaml`` pairs each variable family of ``ManageTemplate``
+``compare/maps/manage.yaml`` pairs each variable family of ``MANAGE``
 (A) with GAMS's (B), with GAMS's own domain on both sides: A's cells carry the
 vintage index ``v = ""`` that Python drops (``calibration.gams_cell``), so no
 dimension is dropped in the map.
@@ -79,7 +79,7 @@ def model_solution(
                 gkey = gams_cell(name, key)
                 table[gkey] = 1 / factor if rule.applies(gkey, gdx.member) else 1.0
             params[f"{name}_to_gdx"] = table
-    return from_dict(data, period_dim=-1, origin="ManageTemplate", params=params)
+    return from_dict(data, period_dim=-1, origin="MANAGE", params=params)
 
 
 def gdx_solution(bau_path: Path, names: Iterable[str]) -> Solution:

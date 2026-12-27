@@ -52,7 +52,7 @@ CAPITAL = "capital"  # gtap.tab: Set ENDWC_COMM (capital)
 
 
 @dataclass(frozen=True)
-class Gtap6Data:
+class GTAP6Data:
     """One dataset: sets (tuples of names) and arrays (float64), indexed as in
     the TABLO (``vdfm(i,j,r)`` is ``(TRAD, PROD, REG)``)."""
 
@@ -193,7 +193,7 @@ def _named_source(
     return dataset_dir(name) if has_dataset(name) else None
 
 
-def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
+def load_gtap6(source: str | os.PathLike) -> GTAP6Data:
     """A GTAP 6 base: ``basedata.har``, ``sets.har`` and ``default.prm`` of
     ``source`` (a bundled base, a ``data/`` dataset or a folder,
     ``resolve_source``). A missing file is a ``FileNotFoundError`` that names
@@ -209,7 +209,7 @@ def load_gtap6(source: str | os.PathLike) -> Gtap6Data:
 
 
 @cache
-def _load(folder: Path, dataset: str) -> Gtap6Data:
+def _load(folder: Path, dataset: str) -> GTAP6Data:
     sets = read_har(folder / "sets.har", select_headers=list(SETS.values()))
     base = read_har(folder / "basedata.har", select_headers=list(VALUES.values()))
     prm = read_har(
@@ -231,7 +231,7 @@ def _load(folder: Path, dataset: str) -> Gtap6Data:
     params = {k: arr(prm[h]) for k, h in PARAMS.items()}
     rordelta = int(np.asarray(prm["RDLT"].array).ravel()[0])
     slug = np.asarray(prm["SLUG"].array).ravel().astype(int)
-    out = Gtap6Data(
+    out = GTAP6Data(
         dataset=dataset, reg=reg, trad=trad, marg=marg, cgds=cgds, endw=endw,
         slug=slug, rordelta=rordelta, folder=folder, **values, **params,
     )  # fmt: skip

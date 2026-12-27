@@ -24,47 +24,47 @@ from equilibria.templates.gtap6.closure import reject_unused_fields
 from equilibria.templates.gtapcour.cmf import Closure
 
 
-class GtapcourClosureConfig(ModelClosureConfig):
+class GTAPCOURClosureConfig(ModelClosureConfig):
     """A GTAPCOUR closure: one of ``cmf.CLOSURES`` (see the module docstring)."""
 
     closure: Closure = "enfenr"
 
     @model_validator(mode="after")
-    def _only_the_closure_reaches_the_model(self) -> GtapcourClosureConfig:
+    def _only_the_closure_reaches_the_model(self) -> GTAPCOURClosureConfig:
         reject_unused_fields(self, "gtapcour")
         return self
 
     @classmethod
-    def _named(cls, closure: Closure, changes: dict[str, Any]) -> GtapcourClosureConfig:
+    def _named(cls, closure: Closure, changes: dict[str, Any]) -> GTAPCOURClosureConfig:
         base: dict[str, Any] = {"name": closure, "closure": closure}
         return cls(**{**base, **changes})
 
     @classmethod
-    def enfenr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def enfenr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """Entry, full employment, no tax-revenue rule (the default)."""
         return cls._named("enfenr", changes)
 
     @classmethod
-    def enfetr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def enfetr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """Entry, full employment, a fixed tax-revenue ratio."""
         return cls._named("enfetr", changes)
 
     @classmethod
-    def enuntr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def enuntr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """Entry, unemployment of UnSkLab in MOR, a fixed tax-revenue ratio."""
         return cls._named("enuntr", changes)
 
     @classmethod
-    def nefenr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def nefenr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """A fixed number of firms, full employment, no tax-revenue rule."""
         return cls._named("nefenr", changes)
 
     @classmethod
-    def nefetr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def nefetr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """A fixed number of firms, full employment, a fixed tax-revenue ratio."""
         return cls._named("nefetr", changes)
 
     @classmethod
-    def neuntr(cls, **changes: Any) -> GtapcourClosureConfig:
+    def neuntr(cls, **changes: Any) -> GTAPCOURClosureConfig:
         """A fixed number of firms, unemployment in MOR, a fixed tax-revenue ratio."""
         return cls._named("neuntr", changes)

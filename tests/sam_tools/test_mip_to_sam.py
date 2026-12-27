@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 from equilibria.sam_tools.mip_raw_excel import MIPRawSAM
 from equilibria.sam_tools.mip_to_sam_transforms import (
     create_factor_income_distribution,
@@ -262,7 +262,7 @@ class TestFullPipeline:
 
     def test_run_mip_to_sam_with_defaults(self):
         """Test full pipeline with default parameters."""
-        result = run_mip_to_sam(SIMPLE_MIP)
+        result = mip_to_sam(SIMPLE_MIP)
 
         assert result.sam is not None
         assert len(result.steps) > 0
@@ -279,7 +279,7 @@ class TestFullPipeline:
 
     def test_run_mip_to_sam_with_custom_shares(self):
         """Test pipeline with custom factor shares."""
-        result = run_mip_to_sam(
+        result = mip_to_sam(
             SIMPLE_MIP,
             va_factor_shares={"L": 0.70, "K": 0.30},
         )
@@ -293,7 +293,7 @@ class TestFullPipeline:
 
     def test_sam_balance(self):
         """Test that final SAM is reasonably balanced."""
-        result = run_mip_to_sam(SIMPLE_MIP, ras_max_iter=100)
+        result = mip_to_sam(SIMPLE_MIP, ras_max_iter=100)
 
         # Check balance
         balance_stats = result.steps[-1]["balance"]
@@ -306,7 +306,7 @@ class TestFullPipeline:
         """Test that SAM can be exported."""
         output_file = tmp_path / "test_sam.xlsx"
 
-        result = run_mip_to_sam(
+        result = mip_to_sam(
             SIMPLE_MIP,
             output_path=output_file,
         )
@@ -318,7 +318,7 @@ class TestFullPipeline:
         """Test that transformation report can be exported."""
         report_file = tmp_path / "test_report.json"
 
-        result = run_mip_to_sam(
+        result = mip_to_sam(
             SIMPLE_MIP,
             report_path=report_file,
         )
@@ -335,7 +335,7 @@ class TestFullPipeline:
 
     def test_transformation_steps_recorded(self):
         """Test that all transformation steps are recorded."""
-        result = run_mip_to_sam(SIMPLE_MIP)
+        result = mip_to_sam(SIMPLE_MIP)
 
         step_names = [step["step"] for step in result.steps]
 
@@ -353,7 +353,7 @@ class TestFullPipeline:
 
     def test_each_step_has_balance_info(self):
         """Test that each step records balance statistics."""
-        result = run_mip_to_sam(SIMPLE_MIP)
+        result = mip_to_sam(SIMPLE_MIP)
 
         for step in result.steps:
             assert "balance" in step

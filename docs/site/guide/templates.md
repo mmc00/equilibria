@@ -40,10 +40,10 @@ later change.
 
 <!-- fragmento -->
 ```python
-from equilibria.manage import Exercise, ManageTemplate, load, manage_one_year, replicate, results
+from equilibria.manage import Exercise, MANAGE, load, manage_one_year, replicate, results
 
 data = load("gha_gtap9")
-ex = Exercise(ManageTemplate(dataset=data), manage_one_year())
+ex = Exercise(MANAGE(dataset=data), manage_one_year())
 ex.run()                                # 2014 calibrated, 2015 solved
 results(ex)                             # macro summary; .tables[var] for every variable
 
@@ -240,11 +240,11 @@ Use it through its door, `equilibria.gtap6` (step by step in the
 
 <!-- fragmento -->
 ```python
-from equilibria.gtap6 import ClosureConfig, Exercise, Gtap6, gtap6_path, load, replicate, results, shock
+from equilibria.gtap6 import ClosureConfig, Exercise, GTAP6, gtap6_path, load, replicate, results, shock
 
 data, closure = load("gtap6_3x3"), ClosureConfig.std()
 ex = Exercise(
-    Gtap6(dataset=data, closure=closure),
+    GTAP6(dataset=data, closure=closure),
     gtap6_path(),
     shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
 )
@@ -265,7 +265,7 @@ VIWS is compared against VXWD + margins, because a HAR may break that identity
 (the GTAP 10A `gtap6_20x41` does, in 4 cells by more than 1e-5; 3x3 and 10x7 do
 not). `(change)` and `(linear,change)` variables are compared but have no
 bound yet. A 20x41 run is past the 3-minute Pyomo cap (ADR-0014).
-`Gtap6(backend="family")` runs the same recipes as JAX arrays with no Pyomo
+`GTAP6(backend="family")` runs the same recipes as JAX arrays with no Pyomo
 model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell. On the GTAP 11
 data its 10 `gtap6_20x41` runs passed the GEMSIM bounds
 (`specs/templates/gtap6/changes/archive/2026-12-04-gtap6-jax/`); on
@@ -290,11 +290,11 @@ Use it through its door, `equilibria.gtapcour` (step by step in the
 
 <!-- fragmento -->
 ```python
-from equilibria.gtapcour import ClosureConfig, Exercise, Gtapcour, gtapcour_path, load, replicate, results, shock
+from equilibria.gtapcour import ClosureConfig, Exercise, GTAPCOUR, gtapcour_path, load, replicate, results, shock
 
 data, closure = load("gtapcour_28x3"), ClosureConfig.enfenr()
 ex = Exercise(
-    Gtapcour(dataset=data, closure=closure),
+    GTAPCOUR(dataset=data, closure=closure),
     gtapcour_path(),
     shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
 )
@@ -318,7 +318,7 @@ runs, is held to 1.5e-3 points on Pyomo: it is our step error at 8/16 steps.
 takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
 evidence are in
 `specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
-`Gtapcour(backend="family")` runs the same recipes as JAX arrays with no
+`GTAPCOUR(backend="family")` runs the same recipes as JAX arrays with no
 Pyomo model: it matches Pyomo within 1e-9 in every cell
 (`specs/templates/gtapcour/changes/archive/2026-12-06-gtapcour-jax/`). There a
 run walks its shock once, as a Hermite path of 8 nodes

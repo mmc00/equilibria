@@ -314,12 +314,12 @@ pieces exist, but the bridge is not finished. Measured on 2026-10-28 with the
 ```python
 from pathlib import Path
 
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 from equilibria.templates.pep_calibration_unified_excel import PEPModelCalibratorExcel
 from equilibria.templates.pep_pyomo.pep_pyomo_equations import build_pep_model
 from equilibria.templates.pep_pyomo.pep_pyomo_solver import solve_pep
 
-run_mip_to_sam(Path("data/sam_tests/simple_mip.xlsx"), output_path=Path("sam.xlsx"))
+mip_to_sam(Path("data/sam_tests/simple_mip.xlsx"), output_path=Path("sam.xlsx"))
 
 # dynamic_sets=True lee sectores y hogares de la SAM; sin eso el calibrador
 # espera las etiquetas de la PEP de referencia y calibra en cero.

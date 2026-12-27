@@ -5,14 +5,14 @@ A manual pipeline to convert a SAM between formats and apply adjustments in sequ
 Recommended simple API (centered on `SAM`):
 
 ```python
-from equilibria.sam_tools import export_sam, parse_sam, run_ieem_to_pep
+from equilibria.sam_tools import export_sam, parse_sam, ieem_to_pep
 
 # leer/escribir sin exponer metadatos internos
 sam = parse_sam("data/sam.xlsx", "excel")
 export_sam(sam, "output/sam.gdx", output_format="gdx")
 
 # IEEM raw -> PEP en una llamada
-result = run_ieem_to_pep(
+result = ieem_to_pep(
     "data/matriz_contabilidad_social_2016.xlsx",
     "data/mapping_template.xlsx",
     output_path="output/sam_cri_pep_compatible.xlsx",

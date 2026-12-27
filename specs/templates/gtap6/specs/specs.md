@@ -1,6 +1,6 @@
 # templates/gtap6 specification
 
-Last synced: 2026-12-23
+Last synced: 2026-12-26
 
 ## Purpose
 
@@ -18,7 +18,7 @@ templates (`templates/gtap`), the JAX backend (`port-to-jax`).
 ### Requirement: GTAP 6.2 from blocks in levels
 Source: change gtap6-levels-template, ADR-0001, ADR-0011
 
-`Gtap6(dataset=..., closure=...)` must build Purdue's GTAP 6.2 (`gtap.tab`) in
+`GTAP6(dataset=..., closure=...)` must build Purdue's GTAP 6.2 (`gtap.tab`) in
 levels from blocks on Pyomo for `gtap6_3x3`, `gtap6_10x7` and `gtap6_20x41`
 with no code change between datasets, with every base market price equal to 1,
 and its recipe must run `base` (calibrate), `check` (replicate) and the shock
@@ -69,7 +69,7 @@ datasets, at the tolerance the maintainer sets after the measurement.
 ### Requirement: GTAP 6.2 on the family backend
 Source: change gtap6-jax, ADR-0011, ADR-0014
 
-`Gtap6(backend="family")` must run every recipe of the template with no Pyomo
+`GTAP6(backend="family")` must run every recipe of the template with no Pyomo
 model, with the same fixed cells and active rows as the Pyomo single-period
 model, and every recorded GEMSIM run of `gtap6_3x3` and `gtap6_10x7` must pass
 the template's GEMSIM bounds and match the Pyomo route within 1e-9 of

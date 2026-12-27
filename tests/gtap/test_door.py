@@ -10,7 +10,7 @@ def test_same_objects() -> None:
     from equilibria.blocks.gtap.overwrite import overwrite
     from equilibria.core.exercise import Exercise
     from equilibria.gtap._load import load
-    from equilibria.gtap._replicate import Gtap7Replication, replicate
+    from equilibria.gtap._replicate import GTAPReplication, replicate
     from equilibria.gtap._results import GTAPResults, results
     from equilibria.gtap._shock import shock
     from equilibria.report import summary
@@ -26,7 +26,7 @@ def test_same_objects() -> None:
         "Exercise": Exercise,
         "GTAP": GTAP,
         "GTAPResults": GTAPResults,
-        "Gtap7Replication": Gtap7Replication,
+        "GTAPReplication": GTAPReplication,
         "experiments": experiments,
         "gtap_static": gtap_static,
         "load": load,

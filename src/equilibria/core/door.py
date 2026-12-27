@@ -52,9 +52,9 @@ class DoorSpec:
 #: The public model doors; ``check_door`` runs on each.
 DOORS: tuple[DoorSpec, ...] = (
     DoorSpec("equilibria.gtap", "GTAP", "gtap_static", "gtap_default"),
-    DoorSpec("equilibria.gtap6", "Gtap6", "gtap6_path", "std"),
-    DoorSpec("equilibria.gtapcour", "Gtapcour", "gtapcour_path", "enfenr"),
-    DoorSpec("equilibria.manage", "ManageTemplate", "manage_one_year", "baseline"),
+    DoorSpec("equilibria.gtap6", "GTAP6", "gtap6_path", "std"),
+    DoorSpec("equilibria.gtapcour", "GTAPCOUR", "gtapcour_path", "enfenr"),
+    DoorSpec("equilibria.manage", "MANAGE", "manage_one_year", "baseline"),
 )
 
 #: Template classes without a door yet, and why (what unblocks it).

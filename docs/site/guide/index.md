@@ -33,7 +33,7 @@ matrices, one page per (model × reference): GTAP 7 —
 [against GEMPACK](gtapcour_parity_matrix.md); MANAGE-WB
 [against GAMS](manage_parity_matrix.md).
 
-**Reference** — the [API reference](../api/index.md) and the
+**Reference** — the [names that do not change](stable_names.md), the [API reference](../api/index.md) and the
 [changelog](../changelog.md).
 
 The {doc}`example gallery <../gallery/index>` complements these chapters

@@ -1,6 +1,6 @@
 """MANAGE's 2015 solve against GAMS, cell by cell, at the maintainer's tolerance.
 
-``Exercise(ManageTemplate()).run()`` solves the 9,452-row 2015 system (the core
+``Exercise(MANAGE()).run()`` solves the 9,452-row 2015 system (the core
 and the reporting rows of groups L and M) with IPOPT.
 
 - ``test_matches_gams[2014|2015]``: every cell of every family against
@@ -33,15 +33,15 @@ from equilibria.core.exercise import Exercise
 from equilibria.sources import reference
 from equilibria.templates.manage.convert import read_dict
 from equilibria.templates.manage.parity import families, gdx_solution, model_solution
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 YEAR = "2015"
 MAP = Path(__file__).parents[3] / "src/equilibria/compare/maps/manage.yaml"
 
 
 @pytest.fixture(scope="module")
-def template(bau_path: Path) -> ManageTemplate:
-    return ManageTemplate(bau_path=bau_path)
+def template(bau_path: Path) -> MANAGE:
+    return MANAGE(bau_path=bau_path)
 
 
 @pytest.fixture(scope="module")

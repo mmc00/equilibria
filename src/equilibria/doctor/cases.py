@@ -170,20 +170,22 @@ GTAPCOUR = Classes(
 
 def gtap6(data: Any = None, closure: Any = None) -> list[Check]:
     """GTAP 6.2; ``closure`` defaults to the standard one."""
-    from equilibria.gtap6 import ClosureConfig, Gtap6, gtap6_path, load, shock
+    from equilibria.gtap6 import GTAP6 as template
+    from equilibria.gtap6 import ClosureConfig, gtap6_path, load, shock
 
     data = load(data or "gtap6_3x3") if _is_source(data) else data
     closure = closure or ClosureConfig.std()
-    return _gtap6_family(Gtap6, gtap6_path, shock, data, closure, GTAP6)
+    return _gtap6_family(template, gtap6_path, shock, data, closure, GTAP6)
 
 
 def gtapcour(data: Any = None, closure: Any = None) -> list[Check]:
     """GTAPCOUR; ``closure`` defaults to free entry with no rationalization."""
-    from equilibria.gtapcour import ClosureConfig, Gtapcour, gtapcour_path, load, shock
+    from equilibria.gtapcour import GTAPCOUR as template
+    from equilibria.gtapcour import ClosureConfig, gtapcour_path, load, shock
 
     data = load(data or "gtapcour_28x3") if _is_source(data) else data
     closure = closure or ClosureConfig.enfenr()
-    return _gtap6_family(Gtapcour, gtapcour_path, shock, data, closure, GTAPCOUR)
+    return _gtap6_family(template, gtapcour_path, shock, data, closure, GTAPCOUR)
 
 
 def _gtap6_family(
@@ -350,10 +352,10 @@ def manage(data: Any = None, closure: Any = None) -> list[Check]:
     """MANAGE-WB, on Pyomo, one year ahead. It is dynamic, so two of the four do not
     apply as they stand."""
     from equilibria.manage import (
+        MANAGE,
         Change,
         ClosureConfig,
         Exercise,
-        ManageTemplate,
         Shock,
         cells_over,
         load,
@@ -366,7 +368,7 @@ def manage(data: Any = None, closure: Any = None) -> list[Check]:
     closure = (closure or ClosureConfig.baseline()).holding(policy, data)
     ran = fly(
         Exercise(
-            ManageTemplate(dataset=data, closure=closure),
+            MANAGE(dataset=data, closure=closure),
             manage_shock_year(steps=policy.steps),
             shock=shock(policy, data, closure),
         )

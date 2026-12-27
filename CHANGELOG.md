@@ -9,6 +9,16 @@ commit log.
 
 ## [Unreleased]
 
+### Added
+- Docs: `docs/site/guide/stable_names.md` lists the names that do not change from 1.0.0 on.
+
+### Changed
+- **The names of the models are regular**: `Gtap6` is `GTAP6`, `Gtapcour` is `GTAPCOUR`,
+  `ManageTemplate` is `MANAGE` and `Gtap7Replication` is `GTAPReplication`. The classes beside
+  them change in the same way (`Gtap6Results` is `GTAP6Results`, `ManageResults` is
+  `MANAGEResults`, `ManageReplication` is `MANAGEReplication`). There is no alias.
+- `run_mip_to_sam` is `mip_to_sam`, and `run_ieem_to_pep` is `ieem_to_pep`.
+
 ## [0.12.0] — 2026-12-26
 
 A large model on the family backend fits in a laptop: a 40x50 solves with under 9 GB, where it

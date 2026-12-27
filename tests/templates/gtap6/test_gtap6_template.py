@@ -8,20 +8,20 @@ from typing import Any, cast
 
 import pytest
 
-from equilibria.templates.gtap6.template import Gtap6, count_free_and_rows, run_exercise
+from equilibria.templates.gtap6.template import GTAP6, count_free_and_rows, run_exercise
 
 
 @pytest.mark.parametrize("dataset", ["gtap6_3x3", "gtap6_10x7"])
 @pytest.mark.parametrize("closure", ["std", "unemp"])
 def test_square(dataset: str, closure: Any) -> None:
-    pm = cast("Any", Gtap6(dataset=dataset, closure=closure).period_model())
+    pm = cast("Any", GTAP6(dataset=dataset, closure=closure).period_model())
     free, rows = count_free_and_rows(pm)
     assert free == rows
 
 
 @pytest.mark.parametrize("closure", ["std", "unemp"])
 def test_closure_cells(closure: Any) -> None:
-    pm = cast("Any", Gtap6(dataset="gtap6_3x3", closure=closure).period_model())
+    pm = cast("Any", GTAP6(dataset="gtap6_3x3", closure=closure).period_model())
     assert pm.QO["Capital", "EU_28"].fixed
     assert pm.QO["UnSkLab", "USA"].fixed
     assert pm.QO["UnSkLab", "EU_28"].fixed == (closure == "std")

@@ -23,7 +23,7 @@ import numpy as np
 from equilibria.templates.gtap6.data import resolve_source
 from equilibria.templates.gtap6.reports import Result
 from equilibria.templates.gtap6.updated import VALUE_HEADERS, write_updated_database
-from equilibria.templates.gtapcour.cmf import GtapcourRun, read_cmf_run
+from equilibria.templates.gtapcour.cmf import GTAPCOURRun, read_cmf_run
 from equilibria.templates.gtapcour.data import BUNDLED, BUNDLED_DIR, load_gtapcour
 from equilibria.templates.gtapcour.parity import (
     COURNOT_VALUES,
@@ -65,7 +65,7 @@ def next_database(
 
 def chain_run(
     source: str | Path,
-    first: str | tuple[str, GtapcourRun],
+    first: str | tuple[str, GTAPCOURRun],
     second: Path,
     folder: Path,
     nodes: int = NODES,

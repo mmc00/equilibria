@@ -23,7 +23,7 @@ from equilibria.babel.gempack.cmf import (
     tablo_domains,
 )
 from equilibria.sources import iter_sources, reference
-from equilibria.templates.gtap6.data import Gtap6Data, load_gtap6, tablo
+from equilibria.templates.gtap6.data import GTAP6Data, load_gtap6, tablo
 
 EXOGENOUS: frozenset[str] = frozenset(
     {
@@ -52,7 +52,7 @@ CLOSURES: tuple[Closure, ...] = ("std", "unemp")
 
 
 @dataclass(frozen=True)
-class Gtap6Run:
+class GTAP6Run:
     closure: Closure
     shocks: Shocks  # {GEMPACK variable: {cell: value}}
     exogenous: frozenset[Cell]  # after the swaps
@@ -62,7 +62,7 @@ def domains() -> dict[str, tuple[str, ...]]:
     return tablo_domains(tablo())
 
 
-def expected_cells(closure: Closure, data: Gtap6Data) -> frozenset[Cell]:
+def expected_cells(closure: Closure, data: GTAP6Data) -> frozenset[Cell]:
     """The exogenous cells of ``closure`` on ``data``, from its definition:
     ``EXOGENOUS`` over the TABLO domains, and for ``unemp`` the ``UNEMP_SWAP``.
     A base with no recorded runs gets the closure every recorded run uses."""
@@ -87,7 +87,7 @@ def expected_cells(closure: Closure, data: Gtap6Data) -> frozenset[Cell]:
     return frozenset(cells)
 
 
-def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:
+def read_run(path: Path, data: GTAP6Data) -> GTAP6Run:
     run = read_cmf(path, data.sets(), domains(), skip=CORRSENS_SKIP)
     if run.names != EXOGENOUS:
         extra, missing = run.names - EXOGENOUS, EXOGENOUS - run.names
@@ -101,7 +101,7 @@ def read_run(path: Path, data: Gtap6Data) -> Gtap6Run:
         closure = "unemp"
     else:
         raise ValueError(f"{path}: swaps {run.swaps} are not the unemp closure's")
-    return Gtap6Run(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
+    return GTAP6Run(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
 
 
 def experiments(dataset: str) -> list[str]:
@@ -137,7 +137,7 @@ def run_cmf(dataset: str, experiment: str) -> Path:
     return gemsim_run(dataset, experiment) / "run.cmf"
 
 
-def load_run(dataset: str, experiment: str) -> Gtap6Run:
+def load_run(dataset: str, experiment: str) -> GTAP6Run:
     return read_run(run_cmf(dataset, experiment), load_gtap6(dataset))
 
 

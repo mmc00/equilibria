@@ -1,7 +1,7 @@
 """One MANAGE block group alone, the other groups' variables fixed, and its rows
 evaluated at a GAMS point as GAMS scales them.
 
-``ManageTemplate.create_model(groups=...)`` does not exist yet (plan, Task 9), so
+``MANAGE.create_model(groups=...)`` does not exist yet (plan, Task 9), so
 the residual tests build a ``Model`` of one group here, with a ``Given`` block
 that declares every variable the group uses and no block of it declares.
 """

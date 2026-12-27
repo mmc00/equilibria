@@ -22,7 +22,7 @@ here as ``Shock``s:
   the baseline leaves free (``e_rshrGDPGov`` then drops out, model.inc:3328).
 
 A shock fixes its cells: those the baseline leaves free (``Shock.hold``) go to
-``ManageTemplate(hold=...)``, which removes them from the free masks before the
+``MANAGE(hold=...)``, which removes them from the free masks before the
 blocks are built (the closure is in the masks); the levels are set by the
 ``apply_shock`` step from the exercise's shock (``Shock.levels``).
 
@@ -49,7 +49,7 @@ from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
-from equilibria.templates.manage.data import ManageData
+from equilibria.templates.manage.data import MANAGEData
 from equilibria.templates.manage.steps import (
     advance_year,
     members,
@@ -67,7 +67,7 @@ class Change:
     ``cells`` gives (a function of the GAMS run's sets)."""
 
     var: str
-    cells: Callable[[ManageData], tuple[Key, ...]]
+    cells: Callable[[MANAGEData], tuple[Key, ...]]
     scale: float = 1.0
     add: float = 0.0
 
@@ -81,7 +81,7 @@ class Shock:
     changes: tuple[Change, ...]
     steps: int = 1
 
-    def levels(self, data: ManageData) -> dict[str, dict[Key, tuple[float, float]]]:
+    def levels(self, data: MANAGEData) -> dict[str, dict[Key, tuple[float, float]]]:
         """The exercise's shock: ``{var: {cell: (scale, add)}}``."""
         out: dict[str, dict[Key, tuple[float, float]]] = {}
         for c in self.changes:
@@ -89,32 +89,32 @@ class Shock:
                 out.setdefault(c.var, {})[key] = (c.scale, c.add)
         return out
 
-    def cells(self, data: ManageData) -> tuple[tuple[str, Key], ...]:
+    def cells(self, data: MANAGEData) -> tuple[tuple[str, Key], ...]:
         """Every ``(var, cell)`` the shock fixes."""
         return tuple((c.var, k) for c in self.changes for k in c.cells(data))
 
 
-def _all(*key: str) -> Callable[[ManageData], tuple[Key, ...]]:
+def _all(*key: str) -> Callable[[MANAGEData], tuple[Key, ...]]:
     return lambda _data: (key,)
 
 
 def _over(set_name: str, *, before: Key = (), after: Key = ()):  # noqa: ANN202
     """One cell per member of ``set_name``, between ``before`` and ``after``."""
 
-    def cells(data: ManageData) -> tuple[Key, ...]:
+    def cells(data: MANAGEData) -> tuple[Key, ...]:
         return tuple((*before, m, *after) for m in sorted(members(data, set_name)))
 
     return cells
 
 
-def cell(*key: str) -> Callable[[ManageData], tuple[Key, ...]]:
+def cell(*key: str) -> Callable[[MANAGEData], tuple[Key, ...]]:
     """The one cell ``key`` (none for a scalar): a ``Change``'s ``cells``."""
     return _all(*key)
 
 
 def cells_over(
     set_name: str, *, before: Key = (), after: Key = ()
-) -> Callable[[ManageData], tuple[Key, ...]]:
+) -> Callable[[MANAGEData], tuple[Key, ...]]:
     """One cell per member of ``set_name`` of the run, between ``before`` and
     ``after``: a ``Change``'s ``cells`` (``cells_over("iImp")``: every import)."""
     return _over(set_name, before=before, after=after)
@@ -152,7 +152,7 @@ SHOCKS: dict[str, Shock] = {
 }
 
 
-def _arity(var: str, data: ManageData) -> int | None:
+def _arity(var: str, data: MANAGEData) -> int | None:
     """The number of indices of ``var`` (no year, no vintage ``""``), from any
     record of the run; ``None`` when it has none (the GDX leaves out zeros)."""
     for k in data.base.get(var, {}):
@@ -162,7 +162,7 @@ def _arity(var: str, data: ManageData) -> int | None:
     return None
 
 
-def unknown_cells(shock: Shock, data: ManageData) -> list[tuple[str, Key]]:
+def unknown_cells(shock: Shock, data: MANAGEData) -> list[tuple[str, Key]]:
     """The ``(var, cell)`` of ``shock`` that cannot be cells of ``var``: a label
     no set of the run has (a typo), or another number of indices. (A cell the
     GDX has no record of can still be one: the GDX leaves out zero levels.)"""
@@ -176,9 +176,9 @@ def unknown_cells(shock: Shock, data: ManageData) -> list[tuple[str, Key]]:
     ]
 
 
-def hold_cells(shock: Shock, data: ManageData) -> tuple[tuple[str, Key], ...]:
+def hold_cells(shock: Shock, data: MANAGEData) -> tuple[tuple[str, Key], ...]:
     """The cells ``shock`` fixes that GAMS's baseline leaves free in the solve
-    year: ``ManageTemplate(hold=...)`` takes them out of the free masks. A cell
+    year: ``MANAGE(hold=...)`` takes them out of the free masks. A cell
     the variable does not have is an error (it would be held at 0)."""
     if bad := unknown_cells(shock, data):
         raise ValueError(_not_cells(shock.name, bad))
@@ -360,15 +360,15 @@ def manage_shock_year(solver: Solver | None = None, steps: int = 1) -> Recipe:
 
 
 def shock_exercise(name: str, template: Any = None) -> Any:
-    """``Exercise`` of shock ``name`` on ``template`` (a ``ManageTemplate``; a
+    """``Exercise`` of shock ``name`` on ``template`` (a ``MANAGE``; a
     default one when ``None``), built with the shock's hold cells."""
     from equilibria.core.exercise import Exercise
-    from equilibria.templates.manage.template import ManageTemplate
+    from equilibria.templates.manage.template import MANAGE
 
     shock = SHOCKS[name]
-    base = template if template is not None else ManageTemplate()
+    base = template if template is not None else MANAGE()
     data = base.data()
-    held = ManageTemplate(
+    held = MANAGE(
         bau_path=base.bau_path,
         include_reporting=base.include_reporting,
         hold=hold_cells(shock, data),

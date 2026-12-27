@@ -25,16 +25,16 @@ rebalanced. A default run records 13 steps: an initial validation and the ones b
 
 ## One-shot conversion
 
-The simplest entry point is :func:`equilibria.sam_tools.run_mip_to_sam`,
+The simplest entry point is :func:`equilibria.sam_tools.mip_to_sam`,
 which loads the MIP, runs every step, balances the SAM, and returns a
 result object with both the final SAM and the per-step report.
 
 ```python
 from pathlib import Path
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
 # A 3-sector MIP shipped with the tests; point this at your own file.
-result = run_mip_to_sam(
+result = mip_to_sam(
     Path("data/sam_tests/simple_mip.xlsx"),
     va_factor_shares={"L": 0.65, "K": 0.35},
     ras_max_iter=200,
@@ -71,14 +71,14 @@ The choice matters. With the MIP of Bolivia in 10 sectors, where the products ar
 
 ## What is checked when a MIP loads
 
-`run_mip_to_sam` and `load_mip_excel` stop, and name the cell or the account, when:
+`mip_to_sam` and `load_mip_excel` stop, and name the cell or the account, when:
 
 - a cell has text or is not a number (an empty cell is a zero);
 - the industries are not the products in the same order, or one is repeated;
 - a total or an empty name is between the products or the final demands;
 - the value added or the imports are missing, or are in a place where they would be lost;
 - a final demand is not of households, government, investment or exports
-  (`run_mip_to_sam`).
+  (`mip_to_sam`).
 
 A MIP that does not balance by more than 0.01 % loads with a warning that names the products and
 industries, and the step above balances it. It is an error when it still does not balance.

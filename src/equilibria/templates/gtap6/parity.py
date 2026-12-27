@@ -26,7 +26,7 @@ import numpy as np
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6.calibration import SCALE
 from equilibria.templates.gtap6.cmf import gemsim_run
-from equilibria.templates.gtap6.data import Gtap6Data
+from equilibria.templates.gtap6.data import GTAP6Data
 from equilibria.templates.gtap6.reports import Result, State, percent
 from equilibria.templates.gtap6.updated import STATE_OF as _STATE_OF
 from equilibria.templates.gtap6.updated import VALUE_HEADERS
@@ -86,7 +86,7 @@ CELL_EXCEPTIONS: dict[tuple[str, str, str, str], CellException] = {
 }  # fmt: skip
 
 
-def viws_identity_gap(d: Gtap6Data) -> np.ndarray:
+def viws_identity_gap(d: GTAP6Data) -> np.ndarray:
     """``(VXWD + sum_m VTWR - VIWS) / VIWS`` of the base data (0 where VIWS is
     0): the TABLO's identity VIWS = VXWD + margins, which the levels model
     enforces and the HAR need not hold."""
@@ -95,7 +95,7 @@ def viws_identity_gap(d: Gtap6Data) -> np.ndarray:
     return np.where(live, (ident - d.viws) / np.where(live, d.viws, 1.0), 0.0)
 
 
-def value_identity_cells(d: Gtap6Data) -> np.ndarray:
+def value_identity_cells(d: GTAP6Data) -> np.ndarray:
     """Exception 2 (maintainer, 2026-12-03): every VIWS cell is compared
     against GEMSIM's updated ``VXWD + sum_m VTWR`` instead of its updated VIWS;
     these are the cells where that matters (counted, and pinned by a data
@@ -113,7 +113,7 @@ def value_identity_cells(d: Gtap6Data) -> np.ndarray:
     return np.abs(viws_identity_gap(d)) > TOL_VALUES
 
 
-def dead_cells(d: Gtap6Data) -> dict[str, np.ndarray]:
+def dead_cells(d: GTAP6Data) -> dict[str, np.ndarray]:
     """Per TABLO variable, the cells with zero base data (True: excluded)."""
     vfa = d.vdfa + d.vifa
     vva = d.evfa.sum(axis=0)
@@ -233,7 +233,7 @@ def read_reference(dataset: str, experiment: str) -> dict[str, tuple[list, np.nd
     return out
 
 
-def _check_order(name: str, sets: list, d: Gtap6Data) -> None:
+def _check_order(name: str, sets: list, d: GTAP6Data) -> None:
     """Our arrays use the TABLO's set orders; the reference must too."""
     known = {k: tuple(e.lower() for e in v) for k, v in d.sets().items()}
     for axis in sets:
@@ -242,7 +242,7 @@ def _check_order(name: str, sets: list, d: Gtap6Data) -> None:
             raise ValueError(f"{name}: reference axis {axis} is not a set of the data")
 
 
-def compare_run(ours: Result, d: Gtap6Data, dataset: str, experiment: str,
+def compare_run(ours: Result, d: GTAP6Data, dataset: str, experiment: str,
                 values: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
                 exceptions: dict[tuple[str, str, str, str], CellException] | None = None,
                 ) -> RunGaps:  # fmt: skip
@@ -325,7 +325,7 @@ def value_growth(s0: State, sk: State) -> dict[str, np.ndarray]:
     return {h: lnr(_STATE_OF[h](sk), _STATE_OF[h](s0)) for h in VALUE_HEADERS}
 
 
-def _compare_values(values: dict[str, tuple[np.ndarray, np.ndarray]], d: Gtap6Data,
+def _compare_values(values: dict[str, tuple[np.ndarray, np.ndarray]], d: GTAP6Data,
                     dataset: str, experiment: str, gaps: RunGaps) -> None:  # fmt: skip
     path = gemsim_run(dataset, experiment) / "updated.har"
     upd = read_har(path, select_headers=list(VALUE_HEADERS))

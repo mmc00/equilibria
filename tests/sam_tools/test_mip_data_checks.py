@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 from equilibria.sam_tools.mip_loader import MIPData, load_mip_excel
 from equilibria.sam_tools.mip_raw_excel import MIPRawSAM
 
@@ -19,7 +19,7 @@ FINAL = ["HH", "GOV", "INV", "EXP"]
 
 
 def raw_table() -> pd.DataFrame:
-    """The sheet of ``run_mip_to_sam``: what each industry pays is what it sells."""
+    """The sheet of ``mip_to_sam``: what each industry pays is what it sells."""
     rows = [
         [25, 10, 15, 27, 14, 10, 19],
         [25, 50, 30, 19, 9, 6, 11],
@@ -164,7 +164,7 @@ def test_the_option_balances_the_mip(option: str, tmp_path: Path) -> None:
 def test_the_option_changes_the_sam(tmp_path: Path) -> None:
     path = unbalanced_raw(tmp_path)
     runs = {
-        option: run_mip_to_sam(path, balancing_method=option)
+        option: mip_to_sam(path, balancing_method=option)
         for option in ("none", "gras", "sut_ras")
     }
     for option, run in runs.items():
@@ -180,21 +180,21 @@ def test_the_option_changes_the_sam(tmp_path: Path) -> None:
 def test_what_an_option_cannot_do_is_an_error(tmp_path: Path) -> None:
     path = unbalanced_raw(tmp_path)
     with pytest.raises(ValueError, match="entropy does not keep a negative cell"):
-        run_mip_to_sam(path, balancing_method="entropy")
+        mip_to_sam(path, balancing_method="entropy")
     with pytest.raises(ValueError, match="unknown balancing method 'grass'"):
         MIPRawSAM.from_mip_excel(path).balance_mip("grass")
 
 
 def test_a_balanced_mip_is_left_as_it_is(tmp_path: Path) -> None:
     path = save(raw_table(), tmp_path)
-    first = run_mip_to_sam(path, balancing_method="none").sam.to_dataframe()
+    first = mip_to_sam(path, balancing_method="none").sam.to_dataframe()
     for option in ("ras", "gras", "sut_ras", "entropy"):
-        after = run_mip_to_sam(path, balancing_method=option).sam.to_dataframe()
+        after = mip_to_sam(path, balancing_method=option).sam.to_dataframe()
         pd.testing.assert_frame_equal(after, first)
 
 
 def test_product_tax_rates_say_that_they_do_nothing(tmp_path: Path) -> None:
     with pytest.warns(UserWarning, match="product_tax_rates is not used"):
-        run_mip_to_sam(
+        mip_to_sam(
             save(raw_table(), tmp_path), product_tax_rates={"effective_rate": 0.08}
         )

@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 
 from equilibria.gtapcour import (
+    GTAPCOUR,
     ClosureConfig,
     Exercise,
-    Gtapcour,
     experiments,
     gtapcour_path,
     load,
@@ -21,7 +21,7 @@ from equilibria.gtapcour import (
 def test_a_users_shock_through_the_door() -> None:
     data, closure = load("gtapcour_28x3"), ClosureConfig.enfenr()
     ex = Exercise(
-        Gtapcour(dataset=data, closure=closure),
+        GTAPCOUR(dataset=data, closure=closure),
         gtapcour_path(steps=2),
         shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
     )
