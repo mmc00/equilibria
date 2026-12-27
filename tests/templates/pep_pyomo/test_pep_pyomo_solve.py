@@ -12,6 +12,8 @@ from pathlib import Path
 import pytest
 
 from equilibria._local_refs import path_capi_src
+from equilibria.babel.gdx.reader import read_gdx, read_variable_values
+from equilibria.sources import dataset_dir, reference
 
 ROOT = Path(__file__).resolve().parents[3]
 SAM = ROOT / "src/equilibria/templates/reference/pep2/data/SAM-V2_0.gdx"
@@ -156,159 +158,102 @@ def test_nlp_mcp_mirror(state):
     )
 
 
-MCP_REF = ROOT / "src/equilibria/templates/reference/pep2/scripts/Results_mcp.gdx"
-MCP_REF_SIM1 = (
-    ROOT / "src/equilibria/templates/reference/pep2/scripts/Results_mcp_sim1.gdx"
-)
-_GDXDUMP = "/Library/Frameworks/GAMS.framework/Versions/53/Resources/gdxdump"
+CELLS = 400  # the GAMS variable cells the Pyomo model has, less LEON (the Walras slack)
 
 
-def _read_gams_var_levels(gdx_path):
-    """Parse the .L levels of every Variable in a raw-symbol GAMS gdx (via gdxdump),
-    handling scalar-inline (`Variable NAME desc /L v, M v /;`) and matrix
-    (`Variable NAME(*) desc / 'k'.L v, … /`). Returns {(var, idx): level}, idx None/str/tuple."""
-    import re
-    import subprocess
-
-    txt = subprocess.run(
-        [_GDXDUMP, str(gdx_path)], capture_output=True, text=True
-    ).stdout
-    out, cur = {}, None
-    for line in txt.splitlines():
-        sm = re.match(
-            r"\s*(?:free|positive)?\s*Variable\s+([A-Za-z_]+)\s+.*?/L\s+([-\d.E+]+)",
-            line,
-        )
-        if sm and "(" not in line.split("/")[0]:
-            out[(sm.group(1), None)] = float(sm.group(2))
-            continue
-        hm = re.match(r"\s*(?:free|positive)?\s*Variable\s+([A-Za-z_]+)\(", line)
-        if hm:
-            cur = hm.group(1)
-            continue
-        if cur:
-            rm = re.match(r"\s*(.+?)\.L\s+([-\d.E+]+)", line)
-            if rm:
-                kp = rm.group(1).replace("'", "").strip()
-                idx = tuple(kp.split(".")) if "." in kp else kp
-                out[(cur, idx)] = float(rm.group(2))
-            if line.strip().endswith("/;"):
-                cur = None
-    return out
+def _gams_cells(experiment):
+    """Every variable cell of a recorded GAMS-native MCP result: {(name, index): record}."""
+    folder = reference("pep2", "gams", form="mcp", experiment=experiment)
+    data = read_gdx(folder / "results.gdx")
+    return {
+        (s["name"], index): record
+        for s in data["symbols"]
+        if s["type_name"] == "variable"
+        for index, record in read_variable_values(data, s["name"]).items()
+    }
 
 
-def _diff_mcp_vs_gams(m, gams):
-    """Cell-by-cell match of a solved Pyomo MCP model against parsed GAMS levels.
-    Returns (ok, total, bad_list). LEON (Walras slack) excluded."""
-    from pyomo.environ import value
-
-    tot = ok = 0
-    bad = []
-
-    def match(a, b):
-        return abs(a - b) <= 1e-4 + 1e-4 * max(abs(a), abs(b))
-
-    for (vname, idx), gval in gams.items():
-        if vname.lower() == "leon":
-            continue
-        pv = m.find_component(vname)
-        if pv is None:
-            continue
-        try:
-            pval = float(value(pv[idx] if idx is not None else pv, exception=False))
-        except Exception:
-            continue
-        tot += 1
-        if match(pval, gval):
-            ok += 1
-        else:
-            bad.append((vname, idx, pval, gval))
-    return ok, tot, bad
+@pytest.fixture
+def path_capi(monkeypatch):
+    """path_capi_python from its checkout, where the environment has not installed it."""
+    monkeypatch.syspath_prepend(str(path_capi_src()))
 
 
-@pytest.mark.skipif(
-    not SAM.exists() or not MCP_REF.exists(),
-    reason="pep2 SAM or GAMS-native MCP reference not present",
-)
-def test_mcp_matches_gams_native_mcp(state):
-    """The Pyomo MCP solve must match the GAMS-NATIVE MCP (Results_mcp.gdx, from
-    PEP-1-1_v2_1_mcp_solve.gms: MODEL /ALL/ + SOLVE USING MCP, base case) cell-by-cell —
-    same formulation, same PATH engine, so the solver tolerance cancels. This is the
-    definitive fidelity gate for the MCP form (100% / 285 economic cells). Skips cleanly
-    if PATH or gdxdump is unavailable."""
-    import sys
+def _solve_mcp(state):
+    """The MCP form solved with PATH, as {(name, index): value}."""
+    from pyomo.environ import Var, value
 
-    src = str(path_capi_src())
-    if Path(src).exists() and src not in sys.path:
-        sys.path.insert(0, src)
-    if importlib.util.find_spec("path_capi_python") is None:
-        pytest.skip("path_capi_python unavailable for MCP solve")
-    if not Path(_GDXDUMP).exists():
-        pytest.skip("gdxdump (GAMS) unavailable")
     from equilibria.templates.pep_pyomo.pep_pyomo_equations import build_pep_model
-    from equilibria.templates.pep_pyomo.pep_pyomo_solver import (
-        _ensure_path_lib,
-        solve_pep,
-    )
+    from equilibria.templates.pep_pyomo.pep_pyomo_solver import solve_pep
 
-    _ensure_path_lib()
-    gams = _read_gams_var_levels(MCP_REF)
     m = build_pep_model(state, variant="base", form="mcp")
     r = solve_pep(m)
     assert r.code == 1, f"MCP solve did not converge: {r.message}"
-    ok, tot, bad = _diff_mcp_vs_gams(m, gams)
-    assert tot > 200, f"too few comparable cells ({tot}) — gdx read likely broke"
-    assert not bad, f"MCP↔GAMS mismatches ({ok}/{tot}): {bad[:5]}"
+    return {
+        (v.name, i if isinstance(i, tuple) else () if i is None else (i,)): float(x)
+        for v in m.component_objects(Var, active=True)
+        for i in v
+        if (x := value(v[i], exception=False)) is not None
+    }
 
 
-@pytest.mark.skipif(
-    not SAM.exists() or not MCP_REF_SIM1.exists(),
-    reason="pep2 SAM or GAMS SIM1 MCP reference not present",
-)
-def test_mcp_sim1_shock_matches_gams():
-    """The SIM1 counterfactual (−25% export tax: `ttix.fx=ttixO*0.75`) applied in Python via
-    apply_sim1_export_tax_cut, solved as MCP, must match the GAMS-native SIM1 MCP
-    (Results_mcp_sim1.gdx) cell-by-cell — the base+shock cycle closed on one engine. GAMS
-    moves GDP_BP 46707→46748.2084; Python must land there too (proves the MCP actually
-    re-solves the shock, not early-exits at base). Skips cleanly without PATH/gdxdump.
+def _assert_matches_gams(ours, gams):
+    """Every GAMS cell has its Pyomo cell, and the two agree to 1e-6 relative (the
+    largest difference measured is 1.6e-9; of the zeros, 1e-6, in VSTK). The only cells the Pyomo model may lack are
+    the ones GAMS fixes (world prices, tax rates): there they are data, not unknowns."""
+    missing = [k for k, r in gams.items() if k not in ours and r["lower"] != r["upper"]]
+    assert not missing, f"free in GAMS, not in the Pyomo model: {missing[:5]}"
+    cells = [k for k in gams if k in ours and k[0] != "LEON"]
+    assert len(cells) == CELLS
+    bad = {
+        k: (ours[k], gams[k]["level"])
+        for k in cells
+        if ours[k] != pytest.approx(gams[k]["level"], rel=1e-6, abs=2e-6)
+    }
+    assert not bad, f"{len(bad)}/{len(cells)} differ: {list(bad.items())[:5]}"
 
-    Uses a FRESH calibration (not the module `state` fixture) because the shock mutates
-    ttixO in place — sharing it would contaminate the base-case tests."""
-    import sys
 
-    from pyomo.environ import value
+@pytest.mark.needs_path
+def test_mcp_matches_gams_native_mcp(state, path_capi):
+    """The base case against the GAMS-native MCP (``MODEL /ALL/`` + ``SOLVE USING
+    MCP``): same formulation, same PATH, so what is left is model fidelity."""
+    _assert_matches_gams(_solve_mcp(state), _gams_cells("base"))
 
-    src = str(path_capi_src())
-    if Path(src).exists() and src not in sys.path:
-        sys.path.insert(0, src)
-    if importlib.util.find_spec("path_capi_python") is None:
-        pytest.skip("path_capi_python unavailable for MCP solve")
-    if not Path(_GDXDUMP).exists():
-        pytest.skip("gdxdump (GAMS) unavailable")
+
+@pytest.mark.needs_path
+def test_mcp_sim1_shock_matches_gams(path_capi):
+    """The 25 % cut of the export tax (``ttix.fx = ttixO*0.75``) against the same shock
+    in GAMS, in levels and in the change from the base, so the shock really moves the
+    model. Calibrates afresh: the shock mutates ``ttixO`` in place."""
     from equilibria.templates.pep_calibration_unified import PEPModelCalibrator
-    from equilibria.templates.pep_pyomo.pep_pyomo_equations import build_pep_model
     from equilibria.templates.pep_pyomo.pep_pyomo_scenarios import (
         apply_sim1_export_tax_cut,
     )
-    from equilibria.templates.pep_pyomo.pep_pyomo_solver import (
-        _ensure_path_lib,
-        solve_pep,
-    )
 
-    _ensure_path_lib()
-    gams = _read_gams_var_levels(MCP_REF_SIM1)
-    state = PEPModelCalibrator(sam_file=SAM, val_par_file=VALPAR).calibrate()  # fresh
-    apply_sim1_export_tax_cut(state)  # ttixO *= 0.75, in place, before build
-    m = build_pep_model(state, variant="base", form="mcp")
-    r = solve_pep(m)
-    assert r.code == 1, f"SIM1 MCP solve did not converge: {r.message}"
-    gdp = float(value(m.GDP_BP, exception=False))
-    assert abs(gdp - 46748.2084) < 1.0, (
-        f"SIM1 GDP_BP={gdp}, expected ~46748.2084 (base is 46707)"
-    )
-    ok, tot, bad = _diff_mcp_vs_gams(m, gams)
-    assert tot > 200, f"too few comparable cells ({tot})"
-    assert not bad, f"SIM1 MCP↔GAMS mismatches ({ok}/{tot}): {bad[:5]}"
+    def calibrated():
+        return PEPModelCalibrator(sam_file=SAM, val_par_file=VALPAR).calibrate()
+
+    shocked = calibrated()
+    apply_sim1_export_tax_cut(shocked)
+    ours, gams = _solve_mcp(shocked), _gams_cells("export_tax_cut25")
+    _assert_matches_gams(ours, gams)
+
+    ours0, gams0 = _solve_mcp(calibrated()), _gams_cells("base")
+    change = {
+        k: 100 * (gams[k]["level"] / gams0[k]["level"] - 1)
+        for k in gams
+        if k in ours and k[0] != "LEON" and abs(gams0[k]["level"]) > 1e-6
+    }
+    assert sum(abs(x) > 0.01 for x in change.values()) > 200
+    for k, x in change.items():
+        assert 100 * (ours[k] / ours0[k] - 1) == pytest.approx(x, abs=1e-6), k
+
+
+def test_recorded_gams_ran_on_the_calibrated_data():
+    """GAMS read the same SAM and parameters as the files the Pyomo model calibrates."""
+    for name in ("SAM-V2_0.gdx", "VAL_PAR.gdx"):
+        recorded = dataset_dir("pep2") / name
+        assert recorded.read_bytes() == (SAM.parent / name).read_bytes(), name
 
 
 @pytest.mark.skipif(not SAM.exists(), reason="pep2 SAM not present")

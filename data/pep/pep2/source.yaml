@@ -1,0 +1,11 @@
+kind: data
+model: pep
+dataset: pep2
+source: the SAM and the parameters distributed with PEP-1-1 v2.1, the same files as
+  src/equilibria/templates/reference/pep2/data
+license: CC BY-NC-SA 3.0
+outputs:
+  SAM-V2_0.gdx: 9645f9cacc65f3d3d3d855fb3b515cff9cd28e281023fba50bb6800104dceda3
+  VAL_PAR.gdx: 3905db62ef0252e165afebc9b453967ebd7f7ac7cd6a5ba775cd8f0693ffb341
+status: verified
+notes: ''

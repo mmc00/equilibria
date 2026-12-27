@@ -192,7 +192,7 @@ uv run pytest tests/templates/pep_pyomo/test_pep_pyomo_solve.py
 They check that the benchmark holds in 95 of the 96 equation families (the
 one exception is a documented imbalance of the reference data), that the NLP
 and MCP forms land on the same point, and that the MCP matches the GAMS-native
-MCP for the base and SIM1. The two MCP-vs-GAMS tests read
-`Results_mcp.gdx` and `Results_mcp_sim1.gdx`, which are not in the repository
-yet, so they skip unless you produce them with GAMS. The measured results are
+MCP for the base and SIM1. The two MCP-vs-GAMS tests
+read the GAMS results recorded in `data/pep/pep2/`, so they need PATH but not
+GAMS. The measured results are
 in the {doc}`PEP coverage matrix <pep_coverage_matrix>`.

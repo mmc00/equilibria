@@ -38,7 +38,7 @@ def _pep_table(rows) -> str:
             str(r.cells),
             mx.cell(
                 mx.num(r.match_note, _match_tone(r.match_note)),
-                mx.chip("local", "neutral"),
+                mx.chip(r.ci_status, "neutral"),
             ),
             mx.ref(r.gate),
             mx.ref(r.ref),
@@ -51,9 +51,10 @@ def _pep_table(rows) -> str:
 _LEGEND = mx.legend(
     '<span class="mx-li"><b>match</b> is the measured snapshot; the named '
     "pytest gate re-measures and enforces it</span>"
-    '<span class="mx-li">' + mx.chip("local", "neutral")
-    + " every row needs PATH/IPOPT + GAMS refs — no solver-free CI gate "
-    "(the PEP reference is a solved GDX, not a .nl dump)</span>"
+    '<span class="mx-li">' + mx.chip("ci", "neutral")
+    + " runs on every pull request, against the GAMS result recorded in "
+    "<code>data/pep/</code>; " + mx.chip("local", "neutral")
+    + " is run by hand</span>"
 )
 
 
@@ -90,9 +91,9 @@ def render() -> str:
         "equation↔variable pairing). The `sim1` row is the reference "
         "counterfactual — a 25% export-tax cut (`ttix.fx=ttixO*0.75`) — "
         "applied faithfully in Python by scaling the `ttixO` benchmark before "
-        "build. Run: `pytest tests/templates/pep_pyomo/test_pep_pyomo_solve.py` "
-        "(the two MCP rows skip unless `Results_mcp.gdx` and "
-        "`Results_mcp_sim1.gdx`, produced with GAMS, are present).",
+        "build. In both rows the largest difference is 1.6e-9, relative. The "
+        "GAMS results are in `data/pep/pep2/`, so the tests need PATH but not "
+        "GAMS. Run: `pytest tests/templates/pep_pyomo/test_pep_pyomo_solve.py`.",
         "",
         mx.raw(_pep_table(mcp_rows())),
         "",

@@ -65,7 +65,9 @@ data/
     gtaptp14_3x2/             Japan-ROW 3x2 data (HAR + default.prm) + gemsim_<experiment>/ results
   gtaptp14_shocks/            tools and .cmf files that record GTAPTP14 with GEMSIM, 2 shocks x Gragg and Euler (kind: model)
   gtaptp14_rungtap/           tools that record the same jobs with RunGTAP's GTAPTP14.exe on a Windows VM (kind: model)
-  pep/ ...
+  pep/
+    gams/                     PEP-1-1 v2.1 solved as an MCP, base and export-tax cut, and the script that runs it (kind: model)
+    pep2/                     its SAM and parameters + gams_mcp_<experiment>/ results
   gdx_tests/                  GDX format specimens for the reader tests (specimens/: one folder per generator)
   solver_tests/               solver output files (.sol) for the backend tests
   sam_tests/                  input-output tables for the sam_tools tests
