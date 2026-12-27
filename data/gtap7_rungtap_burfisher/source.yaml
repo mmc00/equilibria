@@ -1,0 +1,12 @@
+kind: model
+model: gtap7_rungtap_burfisher
+source: Tools of this repo (MAR-326) that record the nus333 and 9x10 GEMPACK references
+  with RunGTAP 3.75's own gtapv7.exe, gtapuv7.exe and sltohta.exe on a Windows VM,
+  no GEMPACK licence. burfisher_vm_job.py solves one record, with the command files
+  of data/gtap7/gempack/tools and the ssh side of data/gtap7_rungtap/tools, both imported,
+  not edited; regenerate.py lists the records and runs each under write_source.
+outputs:
+  tools/burfisher_vm_job.py: 0ffcc35a2d02ab70136c6d30e1bc05f94930f9d8c762ae79360de0cf1e63ce56
+  tools/regenerate.py: c108444df95bbf0e41207892ee5ffcd17f9ef8a455d65857a8ce04170ec550b1
+status: verified
+notes: ''
