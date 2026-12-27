@@ -9,6 +9,12 @@ commit log.
 
 ## [Unreleased]
 
+### Fixed
+- PEP solved with PATH (`form="mcp"`) could report a solution with one equation of intermediate
+  demand open, and values off by up to 0.03 %. It depended on rounding, so on the machine. Each
+  equation is now paired with a variable of its own, and a solve with an open equation is
+  reported as not converged. The IPOPT form (`form="nlp"`) was not affected.
+
 ## [1.0.0] — 2026-12-26
 
 The first stable version. The names in

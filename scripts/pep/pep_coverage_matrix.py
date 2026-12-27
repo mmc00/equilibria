@@ -7,8 +7,8 @@ by the SAME engine so the solver tolerance cancels (the NLP-vs-NLP / MCP-vs-MCP 
 
   * "nlp"    — Pyomo NLP (IPOPT, raw model) vs the GAMS CNS reference (Results.gdx,
                val* layout). Scenario `base`.
-  * "mcp"    — Pyomo MCP (PATH) vs the GAMS-NATIVE MCP reference (Results_mcp.gdx /
-               Results_mcp_sim1.gdx, raw-symbol layout). Scenarios `base` and `sim1`
+  * "mcp"    — Pyomo MCP (PATH) vs the GAMS-NATIVE MCP results recorded in
+               data/pep/pep2/gams_mcp_*/ (raw-symbol layout). Scenarios `base` and `sim1`
                (the −25% export-tax shock, `ttix.fx=ttixO*0.75`).
   * "mirror" — Pyomo NLP vs Pyomo MCP (both solved from the same benchmark). Proves
                the two forms land on the identical point. Scenario `base`.
@@ -17,8 +17,8 @@ by the SAME engine so the solver tolerance cancels (the NLP-vs-NLP / MCP-vs-MCP 
 
 `match_note` is the MEASURED snapshot for humans (a live gate re-measures it — it is
 not asserted from here). `gate` names the pytest that enforces the row. `ci_status`:
-`local` needs PATH+GAMS (run by hand / the local gate); PEP has no solver-free CI gate
-(unlike GTAP's .nl coefficient gate) because the reference is a solved GDX.
+`ci` runs on every PR (the GAMS result is recorded in data/ and CI installs PATH);
+`local` is run by hand.
 
 `scripts/pep/gen_pep_coverage_doc.py` renders docs/site/guide/pep_coverage_matrix.md;
 test_pep_coverage_matrix.py keeps the committed doc in sync.
@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-CI_STATUSES = {"local"}
+CI_STATUSES = {"ci", "local"}
 KINDS = {"nlp", "mcp", "mirror", "variant"}
 FORMS = {"nlp", "mcp", "both"}
 
@@ -40,7 +40,7 @@ class Row:
     cells: int         # comparable cells at parity (measured)
     match_note: str    # measured snapshot, e.g. "100% (317 cells)"
     gate: str          # the pytest that enforces this row
-    ci_status: str     # "local"
+    ci_status: str     # "ci" | "local"
     ref: str           # reference provenance
 
 
@@ -51,10 +51,10 @@ ROWS: list[Row] = [
     Row("nlp", "base", "nlp", 317, "100%", "test_faithful_at_benchmark",
         "local", "Results.gdx (GAMS CNS, val*)"),
     # --- MCP form vs the GAMS-native MCP reference (base + the SIM1 shock) ---
-    Row("mcp", "base", "mcp", 367, "100%", "test_mcp_matches_gams_native_mcp",
-        "local", "Results_mcp.gdx (GAMS /ALL/ MCP)"),
-    Row("mcp", "sim1", "mcp", 314, "100% (GDP_BP 46707→46748.2)", "test_mcp_sim1_shock_matches_gams",
-        "local", "Results_mcp_sim1.gdx (GAMS MCP, ttix·0.75)"),
+    Row("mcp", "base", "mcp", 400, "100%", "test_mcp_matches_gams_native_mcp",
+        "ci", "data/pep/pep2/gams_mcp_base (GAMS /ALL/ MCP)"),
+    Row("mcp", "sim1", "mcp", 400, "100% (GDP_BP 46707→46748.2)", "test_mcp_sim1_shock_matches_gams",
+        "ci", "data/pep/pep2/gams_mcp_export_tax_cut25 (GAMS MCP, ttix·0.75)"),
     # --- NLP↔MCP mirror (both Pyomo forms land on the same point) ---
     Row("mirror", "base", "both", 466, "100%", "test_nlp_mcp_mirror",
         "local", "self (NLP vs MCP, LEON excl)"),

@@ -1,0 +1,42 @@
+kind: result
+model: pep
+dataset: pep2
+tool: gams
+tool_version: 53.5.0
+variant:
+  form: mcp
+  experiment: export_tax_cut25
+generated_from:
+  model:
+    path: pep/gams
+    sha256:
+      PEP-1-1_v2_1_mcp_sim1.gms: 4aabb6d224ac3878d5abaa1839020075cb930d9b15a6afad07131d1fcceff8b0
+      PEP-1-1_v2_1_mcp_solve.gms: 9864b796f1ae386961f2678e59d778e709cad9cb2c525a9de1d05c219ce7809e
+      tools/gams_job.py: 8438d567186900bee214a45bac06fe2261d23751f6e1dc6fdf1c223eb35f6c73
+  data:
+    path: pep/pep2
+    sha256:
+      SAM-V2_0.gdx: 9645f9cacc65f3d3d3d855fb3b515cff9cd28e281023fba50bb6800104dceda3
+      VAL_PAR.gdx: 3905db62ef0252e165afebc9b453967ebd7f7ac7cd6a5ba775cd8f0693ffb341
+solver:
+  name: PATH
+command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/pep/gams/tools/gams_job.py
+  run --experiment export_tax_cut25 --model-dir /Users/marmol/orca/workspaces/equilibria/jax/data/pep/gams
+  --data-dir /Users/marmol/orca/workspaces/equilibria/jax/data/pep/pep2 --out /Users/marmol/orca/workspaces/equilibria/jax/data/pep/pep2/gams_mcp_export_tax_cut25
+  --gams gams --tool-version 53.5.0
+equilibria_commit: 23bd9255
+exit:
+  code: 0
+outputs:
+  results.gdx: 05396854b8505dcd1bb3da209d0989928b61198aed0209fe64e31a5cf036b8a4
+run:
+  date: '2026-12-27T00:40:43-06:00'
+  duration_s: 1.147
+  machine:
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
+status: verified
+notes: 'PEP-1-1_v2_1_mcp_sim1.gms: one solve, normal completion, optimal; results.gdx
+  is the Results_mcp_sim1.gdx it unloads.'

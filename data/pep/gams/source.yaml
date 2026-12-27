@@ -1,0 +1,10 @@
+kind: model
+model: pep
+source: PEP-1-1 v2.1 (Robichaud, Lemelin, Maisonnave and Decaluwe, July 2013, CC BY-NC-SA
+  3.0) solved as an MCP; tools/gams_job.py (this repo) runs it
+outputs:
+  PEP-1-1_v2_1_mcp_sim1.gms: 4aabb6d224ac3878d5abaa1839020075cb930d9b15a6afad07131d1fcceff8b0
+  PEP-1-1_v2_1_mcp_solve.gms: 9864b796f1ae386961f2678e59d778e709cad9cb2c525a9de1d05c219ce7809e
+  tools/gams_job.py: 8438d567186900bee214a45bac06fe2261d23751f6e1dc6fdf1c223eb35f6c73
+status: verified
+notes: ''

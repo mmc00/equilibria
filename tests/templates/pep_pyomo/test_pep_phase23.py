@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from equilibria.sources import reference
+
 ROOT = Path(__file__).resolve().parents[3]
-SAM = ROOT / "src/equilibria/templates/reference/pep2/data/SAM-V2_0.gdx"
-MCP_REF = ROOT / "src/equilibria/templates/reference/pep2/scripts/Results_mcp.gdx"
 GAMS = "/Library/Frameworks/GAMS.framework/Versions/53/Resources/gams"
 GDXDUMP = "/Library/Frameworks/GAMS.framework/Versions/53/Resources/gdxdump"
 
@@ -72,10 +72,6 @@ def _read_pyomo_origin(gdx, names):
 
 
 @pytest.mark.skipif(
-    not SAM.exists() or not MCP_REF.exists(),
-    reason="pep2 SAM or MCP reference not present",
-)
-@pytest.mark.skipif(
     not Path(GAMS).exists() or not Path(GDXDUMP).exists(),
     reason="GAMS/gdxdump unavailable",
 )
@@ -113,7 +109,8 @@ def test_pep_phase2_3_translation_faithful(tmp_path):
     )
 
     # phase-3: de-scalarize + diff vs gams-native MCP
-    native = _read_native(MCP_REF)
+    mcp = reference("pep2", "gams", form="mcp", experiment="base")
+    native = _read_native(mcp / "results.gdx")
     pyomo = _read_pyomo_origin(origin, names)
     keys = [k for k in (set(native) & set(pyomo)) if k[0] != "LEON"]
     assert len(keys) > 200, (
