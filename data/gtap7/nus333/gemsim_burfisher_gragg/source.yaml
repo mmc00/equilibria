@@ -1,0 +1,11 @@
+kind: data
+model: gtap7
+dataset: nus333_gemsim_burfisher_gragg
+source: readme.md describing the Gragg reruns of Burfisher's exercises (the gemsim_burfisher_gragg/<exp>/
+  records). Moved from tests/fixtures/gtap7_gempack/burfisher_gragg/readme.md at 40a2abc6
+  and rewritten for the record layout (phase 3b)
+license: equilibria documentation (MIT, as the package)
+outputs:
+  readme.md: f9530e6dd7ae39dadc5e9facba5f1c824e27b6e3a2c5fb8033f769ca49e087a7
+status: verified
+notes: ''
