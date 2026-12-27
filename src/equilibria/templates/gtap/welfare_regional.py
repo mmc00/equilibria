@@ -1,18 +1,20 @@
-"""EV del hogar regional con la definicion de GTAP (gtapv7.tab, seccion 11).
+"""EV of the regional household with the GTAP definition (gtapv7.tab, section 11).
 
-GTAP define el EV como el ingreso que, con los precios de antes del shock fijos,
-alcanza la utilidad ``u`` de despues, menos el ingreso de antes
-(``EV(r) = INCOMEEV(r)/100 * yev(r)``, con el sistema "sombra" del hogar regional:
-consumo privado CDE, gobierno y ahorro con sus parametros de distribucion).
+GTAP defines EV as the income that, with the pre-shock prices held fixed, reaches
+the post-shock utility ``u``, minus the pre-shock income
+(``EV(r) = INCOMEEV(r)/100 * yev(r)``, with the "shadow" system of the regional
+household: CDE private consumption, government and saving with their distribution
+parameters).
 
-En niveles es el mismo bloque del hogar del modelo con otros datos: se toman sus
-propias filas del periodo (``eq_yc`` ... ``eq_u``), los precios ``pa``/``pg``/``psave``
-pasan a los del periodo de referencia, ``u`` queda en la del periodo, y el ingreso
-``regy`` y el reparto del hogar quedan libres. Resolver ese sistema cuadrado da el
-ingreso equivalente; el EV es ese ingreso menos ``regy`` de referencia. Usar las filas
-del modelo evita copiar a mano parametros que el modelo lleva plegados (betas, CDE).
+In levels it is the same household block of the model with other data: its own
+rows of the period are taken (``eq_yc`` ... ``eq_u``), the prices
+``pa``/``pg``/``psave`` move to those of the reference period, ``u`` stays at that
+of the period, and the income ``regy`` and the household split are left free.
+Solving that square system gives the equivalent income; EV is that income minus the
+reference ``regy``. Using the model rows avoids copying by hand parameters that the
+model carries folded in (betas, CDE).
 
-El modelo queda como estaba (valores y fijaciones).
+The model is left as it was (values and fixings).
 """
 
 from __future__ import annotations
@@ -21,9 +23,9 @@ from typing import Any
 
 import numpy as np
 
-# El bloque del hogar regional: cuadrado (14 familias de filas y de variables). Con
-# utilidad Cobb-Douglas eq_uh usa las cantidades del hogar (xaa[., hhd]): por eso van
-# tambien la demanda (eq_xc) y su copia en xaa (eq_xaa_hhd), que en CDE no cambian nada.
+# The regional household block: square (14 families of rows and of variables). With
+# Cobb-Douglas utility eq_uh uses the household quantities (xaa[., hhd]): so demand
+# (eq_xc) and its copy in xaa (eq_xaa_hhd) go in too; in CDE they change nothing.
 _EQS = (
     "eq_yc", "eq_yg", "eq_rsav", "eq_phi", "eq_phip", "eq_uh", "eq_ug",
     "eq_us", "eq_u", "eq_xg_agg", "eq_zcons", "eq_xcshr", "eq_xc", "eq_xaa_hhd",
@@ -79,14 +81,14 @@ def _solve_shadow(rows: list, free: list, tol: float = 1e-12, maxit: int = 50) -
             t /= 2
         f = g
     raise RuntimeError(
-        f"sistema sombra del EV sin converger: |F| = {np.max(np.abs(f)):.2e}"
+        f"EV shadow system did not converge: |F| = {np.max(np.abs(f)):.2e}"
     )
 
 
 def regional_ev(
     m: Any, period: str = "shock", ref: str = "check", shadow: dict | None = None
 ) -> dict[str, float]:
-    """EV del hogar regional de ``period`` a precios de ``ref``, en unidades de ``regy``.
+    """Regional household EV of ``period`` at ``ref`` prices, in units of ``regy``.
 
     ``shadow``: a dict that receives the shadow system's solution,
     ``shadow[var][index] = (level at ref, shadow level)`` for every unknown of
@@ -103,7 +105,8 @@ def regional_ev(
         prices = [v for v in involved if v.parent_component().local_name in _PRICES]
         if len(free) != len(rows):
             raise ValueError(
-                f"{r}: el bloque del hogar no es cuadrado ({len(rows)} filas, {len(free)} vars)"
+                f"{r}: the household block is not square "
+                f"({len(rows)} rows, {len(free)} vars)"
             )
         saved = {id(v): (v, v.value, v.fixed) for v in [*free, *prices, m.u[r, period]]}
         try:

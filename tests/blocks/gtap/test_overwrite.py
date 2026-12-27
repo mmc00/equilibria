@@ -357,7 +357,7 @@ def test_target_con_dominios_distintos_falla():
 
     edit = BlockEdit(None, {}, [])
     edit.target("t", ("USA",), quantity=lambda m, r: 1.0, domains=("r",))
-    with pytest.raises(ValueError, match="dominios"):
+    with pytest.raises(ValueError, match="domains"):
         edit.target("t", ("USA",), quantity=lambda m, r: 1.0, domains=("rp",))
 
     def ini(m, r):
@@ -367,7 +367,7 @@ def test_target_con_dominios_distintos_falla():
         def __init__(self, doms):
             self.targets = {"t": Target(doms, [(("USA",), ini)])}
 
-    with pytest.raises(ValueError, match="dominios"):
+    with pytest.raises(ValueError, match="domains"):
         collect_targets([_B(("r",)), _B(("rp",))])
     got = collect_targets([_B(("r",)), _B(("r",))])
     assert got == {"t": Target(("r",), [(("USA",), ini), (("USA",), ini)])}

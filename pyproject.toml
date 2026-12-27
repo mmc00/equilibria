@@ -52,10 +52,10 @@ dependencies = [
     "certifi>=2026.1.4",
     "click>=8.4.1",
     "scipy>=1.15.3",
-    # Pyomo lo declara solo en su extra "optional", pero PyNumero (el motor del
-    # Jacobiano) no se puede ni importar sin el: sin packaging, `pip install
-    # equilibria` da un DeferredImportError al resolver. En el repo entraba de
-    # rebote por mypy, asi que el agujero solo se ve en un venv limpio.
+    # Pyomo declares it only in its "optional" extra, but PyNumero (the Jacobian
+    # engine) cannot even be imported without it: without packaging, `pip install
+    # equilibria` gives a DeferredImportError when solving. In the repo it came in
+    # indirectly through mypy, so the hole only shows in a clean venv.
     "packaging>=23.0",
     # end-of-solve panel (equilibria.report)
     "rich>=13",
@@ -204,9 +204,9 @@ har-oracle = [
 ]
 
 [tool.uv]
-# El uv.lock fija el stack numerico con el que se midieron las tablas del paper
-# (Python 3.12.8): el 20x41 cae con Pyomo 6.9.5 / SciPy 1.17.1 y replica la
-# Tabla 1 con estas. Solo restringe el lock; `pip install` sigue con los minimos.
+# uv.lock pins the numeric stack the paper's tables were measured with
+# (Python 3.12.8): the 20x41 fails with Pyomo 6.9.5 / SciPy 1.17.1 and reproduces
+# Table 1 with these. It only constrains the lock; `pip install` keeps the minimums.
 constraint-dependencies = [
     "pyomo==6.10.1",
     "scipy==1.18.0; python_version >= '3.12'",

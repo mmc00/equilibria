@@ -1,8 +1,8 @@
 """
-Ejemplo de uso del lector GDX.
+Usage example of the GDX reader.
 
-Este script demuestra cómo usar el módulo equilibria.babel.gdx.reader
-para leer archivos GDX completos.
+This script shows how to use the module equilibria.babel.gdx.reader
+to read whole GDX files.
 """
 
 from pathlib import Path
@@ -22,33 +22,33 @@ from equilibria.babel.gdx.reader import (
 
 
 def main():
-    """Ejemplo de lectura completa de un archivo GDX."""
-    # Ruta al archivo GDX de prueba
+    """Example of reading a whole GDX file."""
+    # Path to the test GDX file
     fixtures_dir = Path(__file__).resolve().parents[2] / "data" / "gdx_tests" / "specimens" / "simple"
     gdx_file = fixtures_dir / "simple_test.gdx"
 
     if not gdx_file.exists():
-        print(f"Archivo no encontrado: {gdx_file}")
-        print("Generalo con: cd data/gdx_tests/specimens/simple && gams simple.gms")
+        print(f"File not found: {gdx_file}")
+        print("Generate it with: cd data/gdx_tests/specimens/simple && gams simple.gms")
         return
 
     print("=" * 70)
-    print("EJEMPLO: Lectura completa de archivo GDX")
+    print("EXAMPLE: Full reading of a GDX file")
     print("=" * 70)
     print()
 
-    # 1. Leer el archivo GDX completo
-    print("1. Leyendo archivo GDX...")
+    # 1. Read the whole GDX file
+    print("1. Reading GDX file...")
     gdx_data = read_gdx(gdx_file)
-    print(f"   Archivo: {gdx_data['filepath']}")
-    print(f"   Versión GDX: {gdx_data['header']['version']}")
-    print(f"   Plataforma: {gdx_data['header']['platform']}")
+    print(f"   File: {gdx_data['filepath']}")
+    print(f"   GDX version: {gdx_data['header']['version']}")
+    print(f"   Platform: {gdx_data['header']['platform']}")
     print(f"   Producer: {gdx_data['header']['producer']}")
     print()
 
-    # 2. Listar todos los símbolos
-    print("2. Símbolos en el archivo:")
-    print(f"   Total: {len(gdx_data['symbols'])} símbolos")
+    # 2. List all symbols
+    print("2. Symbols in the file:")
+    print(f"   Total: {len(gdx_data['symbols'])} symbols")
     for sym in gdx_data["symbols"]:
         print(
             f"   - {sym['name']:15s} ({sym['type_name']:10s}) "
@@ -56,63 +56,63 @@ def main():
         )
     print()
 
-    # 3. Listar elementos únicos (UEL)
+    # 3. List unique elements (UEL)
     print("3. Unique Element List (UEL):")
     elements = gdx_data["elements"]
-    print(f"   Total elementos: {len(elements)}")
-    print(f"   Elementos: {', '.join(elements[:10])}")
+    print(f"   Total elements: {len(elements)}")
+    print(f"   Elements: {', '.join(elements[:10])}")
     if len(elements) > 10:
-        print(f"   ... y {len(elements) - 10} más")
+        print(f"   ... and {len(elements) - 10} more")
     print()
 
-    # 4. Obtener sets
+    # 4. Get sets
     print("4. Sets:")
     sets = get_sets(gdx_data)
     for s in sets:
         print(f"   - {s['name']}: {s['description']}")
         try:
             set_elements = read_set_elements(gdx_data, s["name"])
-            print(f"     Elementos: {set_elements[:5]}")
+            print(f"     Elements: {set_elements[:5]}")
             if len(set_elements) > 5:
-                print(f"     ... y {len(set_elements) - 5} más")
+                print(f"     ... and {len(set_elements) - 5} more")
         except Exception as e:
-            print(f"     Error leyendo elementos: {e}")
+            print(f"     Error reading elements: {e}")
     print()
 
-    # 5. Obtener parámetros
-    print("5. Parámetros:")
+    # 5. Get parameters
+    print("5. Parameters:")
     params = get_parameters(gdx_data)
     for p in params:
         print(f"   - {p['name']}: {p['description']}")
-        print(f"     Dimensión: {p['dimension']}, Records: {p['records']}")
+        print(f"     Dimension: {p['dimension']}, Records: {p['records']}")
         try:
             values = read_parameter_values(gdx_data, p["name"])
             if values:
-                print(f"     Valores leídos: {len(values)}")
-                # Mostrar algunos valores de ejemplo
+                print(f"     Values read: {len(values)}")
+                # Show some sample values
                 sample_items = list(values.items())[:3]
                 for key, val in sample_items:
                     print(f"       {key} = {val}")
                 if len(values) > 3:
-                    print(f"       ... y {len(values) - 3} más")
+                    print(f"       ... and {len(values) - 3} more")
             else:
-                print("     (Sin valores leídos)")
+                print("     (No values read)")
         except Exception as e:
-            print(f"     Error leyendo valores: {e}")
+            print(f"     Error reading values: {e}")
     print()
 
-    # 6. Obtener variables
+    # 6. Get variables
     print("6. Variables:")
     variables = get_variables(gdx_data)
     if variables:
         for v in variables:
             print(f"   - {v['name']}: {v['description']}")
-            print(f"     Dimensión: {v['dimension']}, Records: {v['records']}")
+            print(f"     Dimension: {v['dimension']}, Records: {v['records']}")
             try:
                 values = read_variable_values(gdx_data, v["name"])
                 if values:
-                    print(f"     Valores leídos: {len(values)}")
-                    # Mostrar un valor de ejemplo con todos los atributos
+                    print(f"     Values read: {len(values)}")
+                    # Show a sample value with all its attributes
                     sample_items = list(values.items())[:2]
                     for key, attrs in sample_items:
                         print(f"       {key}:")
@@ -122,56 +122,56 @@ def main():
                         print(f"         upper:    {attrs['upper']}")
                         print(f"         scale:    {attrs['scale']}")
                 else:
-                    print("     (Sin valores leídos)")
+                    print("     (No values read)")
             except Exception as e:
-                print(f"     Error leyendo valores: {e}")
+                print(f"     Error reading values: {e}")
     else:
-        print("   (No hay variables en este archivo)")
+        print("   (No variables in this file)")
     print()
 
-    # 7. Obtener ecuaciones
-    print("7. Ecuaciones:")
+    # 7. Get equations
+    print("7. Equations:")
     equations = get_equations(gdx_data)
     if equations:
         for eq in equations:
             print(f"   - {eq['name']}: {eq['description']}")
-            print(f"     Dimensión: {eq['dimension']}, Records: {eq['records']}")
+            print(f"     Dimension: {eq['dimension']}, Records: {eq['records']}")
             try:
                 values = read_equation_values(gdx_data, eq["name"])
                 if values:
-                    print(f"     Valores leídos: {len(values)}")
+                    print(f"     Values read: {len(values)}")
                     sample_items = list(values.items())[:2]
                     for key, attrs in sample_items:
                         print(f"       {key}:")
                         print(f"         level:    {attrs['level']}")
                         print(f"         marginal: {attrs['marginal']}")
                 else:
-                    print("     (Sin valores leídos)")
+                    print("     (No values read)")
             except Exception as e:
-                print(f"     Error leyendo valores: {e}")
+                print(f"     Error reading values: {e}")
     else:
-        print("   (No hay ecuaciones en este archivo)")
+        print("   (No equations in this file)")
     print()
 
-    # 8. Buscar un símbolo específico
-    print("8. Búsqueda de símbolo específico:")
+    # 8. Search for a specific symbol
+    print("8. Search for a specific symbol:")
     symbol_name = "sam"
     symbol = get_symbol(gdx_data, symbol_name)
     if symbol:
-        print(f"   Símbolo encontrado: {symbol_name}")
-        print(f"   Tipo: {symbol['type_name']}")
-        print(f"   Dimensión: {symbol['dimension']}")
+        print(f"   Symbol found: {symbol_name}")
+        print(f"   Type: {symbol['type_name']}")
+        print(f"   Dimension: {symbol['dimension']}")
         print(f"   Records: {symbol['records']}")
-        print(f"   Descripción: {symbol['description']}")
+        print(f"   Description: {symbol['description']}")
         if symbol["type_name"] == "parameter":
             values = read_parameter_values(gdx_data, symbol_name)
-            print(f"   Valores leídos: {len(values)}")
+            print(f"   Values read: {len(values)}")
     else:
-        print(f"   Símbolo '{symbol_name}' no encontrado")
+        print(f"   Symbol '{symbol_name}' not found")
     print()
 
     print("=" * 70)
-    print("Lectura completa finalizada exitosamente!")
+    print("Full reading finished successfully!")
     print("=" * 70)
 
 

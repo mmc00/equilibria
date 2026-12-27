@@ -1,18 +1,19 @@
-"""Como se declara una variable en un bloque GTAP.
+"""How a variable is declared in a GTAP block.
 
-Dos formas, y la diferencia es el PISO: un precio lleva piso relativo celda a
-celda (`floors.price_floor` sobre su init), una cantidad lleva una cota
-uniforme. Ese cuerpo de 8 lineas estaba copiado en los cinco bloques que
-declaran variables —dos helpers locales cada uno, `_q` y `_price`, 10
-definiciones para 78 llamadas— mas una copia suelta en `kapEnd`.
+Two ways, and the difference is the FLOOR: a price carries a relative floor cell
+by cell (`floors.price_floor` over its init), a quantity carries a uniform
+bound. That 8-line body was copied in the five blocks that declare variables
+—two local helpers each, `_q` and `_price`, 10 definitions for 78 calls— plus a
+loose copy in `kapEnd`.
 
-Vivio un tiempo dentro de `floors.py`, pero `declare_quantity_var` no aplica
-ningun piso: estaba en un modulo llamado como la regla que no usa. Aqui el
-modulo se llama por lo que hace, y `floors` vuelve a ser solo la regla.
+It lived for a while inside `floors.py`, but `declare_quantity_var` applies no
+floor: it was in a module named after the rule it does not use. Here the module
+is named after what it does, and `floors` is again only the rule.
 
-Las vars con cota o dominio PROPIOS (xft, kstock, dintx/mintx, xw, walras, los
-agregados Fisher) no pasan por aqui y se declaran a mano en su bloque;
-`tests/blocks/gtap/test_floors.py` lleva la lista con el motivo de cada una.
+The vars with their OWN bound or domain (xft, kstock, dintx/mintx, xw, walras,
+the Fisher aggregates) do not go through here and are declared by hand in their
+block; `tests/blocks/gtap/test_floors.py` keeps the list with the reason for
+each one.
 """
 
 from __future__ import annotations
@@ -24,17 +25,17 @@ from equilibria.core.variables import Variable
 
 
 def declare_price_var(variables: dict, name: str, doms, init) -> None:
-    """Declara una variable de PRECIO: piso relativo celda a celda.
+    """Declare a PRICE variable: relative floor cell by cell.
 
-    El `lower` sale de `price_floor` aplicado sobre el init, asi que cada celda
-    lleva su propio piso. Era el mismo cuerpo de 8 lineas copiado en los cinco
-    bloques que declaran precios (38 llamadas), mas una copia suelta en kapEnd.
+    The `lower` comes from `price_floor` applied over the init, so each cell
+    carries its own floor. It was the same 8-line body copied in the five blocks
+    that declare prices (38 calls), plus a loose copy in kapEnd.
 
-    `otypes=[float]` NO es decorativo: sin el, `np.vectorize` levanta
-    `ValueError` sobre un array vacio, y `ptmg` se declara sobre el set de
-    margenes (`_price("ptmg", ("m",), np.ones(nm))`). Hoy ningun dataset tiene
-    ese set vacio (3, 5, 10 y 15 elementos en los cuatro), asi que era latente,
-    no un fallo vivo.
+    `otypes=[float]` is NOT decorative: without it, `np.vectorize` raises
+    `ValueError` on an empty array, and `ptmg` is declared over the margins set
+    (`_price("ptmg", ("m",), np.ones(nm))`). Today no dataset has that set empty
+    (3, 5, 10 and 15 elements in the four of them), so it was latent, not a live
+    failure.
     """
     variables[name] = Variable(
         name=name,
@@ -54,11 +55,11 @@ def declare_quantity_var(
     lower: float = 0.0,
     dom: str = "NonNegativeReals",
 ) -> None:
-    """Declara una variable de CANTIDAD/NIVEL: cota uniforme, sin piso relativo.
+    """Declare a QUANTITY/LEVEL variable: uniform bound, no relative floor.
 
-    Los cinco bloques tenian este mismo cuerpo con TRES firmas distintas
-    (unos sin `lower`, otros sin `dom`); los defaults de aqui reproducen las
-    tres exactamente, asi que ningun llamador cambia de comportamiento.
+    The five blocks had this same body with THREE different signatures (some
+    without `lower`, others without `dom`); the defaults here reproduce the
+    three exactly, so no caller changes behavior.
     """
     variables[name] = Variable(
         name=name,

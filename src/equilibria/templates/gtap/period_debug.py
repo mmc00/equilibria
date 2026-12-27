@@ -1,24 +1,24 @@
-"""Herramientas de depuracion justo antes de resolver un periodo del driver.
+"""Debugging tools that run right before the driver solves a period.
 
-Todas se activan con una variable de entorno que lleva el periodo en MAYUSCULAS
-(``P`` = BASE / CHECK / SHOCK) y son no-op si no esta puesta:
+All of them are turned on with an environment variable that carries the period in
+UPPERCASE (``P`` = BASE / CHECK / SHOCK) and are a no-op if it is not set:
 
-  EQUILIBRIA_DEBUG_PROBE_PF_<P>=r,f       imprime la semilla de pf/pft/xf/xft de
-                                          (r,f) y los residuos de sus ecuaciones
-  EQUILIBRIA_DEBUG_EXPORT_NL_<P>=ruta     escribe el modelo preparado a .nl y para
-  EQUILIBRIA_DEBUG_EXPORT_GMS_<P>=ruta    escribe el modelo preparado a .gms (como
-                                          NLP maximize walras) y para
-  EQUILIBRIA_DEBUG_EXPORT_NL_<P>_NLP=ruta .nl reformulado como NLP maximize walras
-                                          (la rama ifMCP=0 de GAMS) y para
-  EQUILIBRIA_DEBUG_SOLVE_NLP_<P>_REPORT=ruta  resuelve ese NLP con IPOPT en proceso
-                                          y escribe los peores residuos a JSON
+  EQUILIBRIA_DEBUG_PROBE_PF_<P>=r,f       print the pf/pft/xf/xft seed of
+                                          (r,f) and the residuals of its equations
+  EQUILIBRIA_DEBUG_EXPORT_NL_<P>=path     write the prepared model to .nl and stop
+  EQUILIBRIA_DEBUG_EXPORT_GMS_<P>=path    write the prepared model to .gms (as
+                                          NLP maximize walras) and stop
+  EQUILIBRIA_DEBUG_EXPORT_NL_<P>_NLP=path .nl reformulated as NLP maximize walras
+                                          (the GAMS ifMCP=0 branch) and stop
+  EQUILIBRIA_DEBUG_SOLVE_NLP_<P>_REPORT=path  solve that NLP with IPOPT in process
+                                          and write the worst residuals to JSON
 
-Las exportaciones lanzan RuntimeError a proposito: paran la corrida justo antes
-del solve.  Los nombres para el check son los de siempre
+The exports raise RuntimeError on purpose: they stop the run right before the
+solve.  The names for check are the usual ones
 (EQUILIBRIA_DEBUG_EXPORT_NL_CHECK, ...).
 
-El driver llama a ``debug_before_solve`` antes de resolver cada periodo; en el
-shock, despues de aplicar el arancel o el instrumento (ve lo que resuelve PATH).
+The driver calls ``debug_before_solve`` before solving each period; in the shock,
+after applying the tariff or the instrument (it sees what PATH solves).
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ def _in_period(idx, period: str) -> bool:
 
 
 def _walras_as_objective(m, period: str, attr: str):
-    """Reformula el periodo como NLP maximize walras (GAMS ifMCP=0): apaga
-    eq_walras[period] y expone walras[period], libre, como objetivo."""
+    """Reformulate the period as NLP maximize walras (GAMS ifMCP=0): turn off
+    eq_walras[period] and expose walras[period], free, as the objective."""
     from pyomo.environ import Objective, maximize
 
     eq_walras = getattr(m, "eq_walras", None)
@@ -143,13 +143,13 @@ def _solve_nlp_report(m, period: str, path: str, var: str) -> None:
     wvd = _walras_as_objective(m, period, "_nlp_walras_objective")
     opt = SolverFactory("ipopt")
     opt.options["max_iter"] = 1000
-    # Escalado por gradiente para celdas SAM casi nulas (xd~1e-6 con sigma 3.87):
-    # la escala unitaria trata una fila 1e-6 como una O(1).
+    # Gradient-based scaling for near-zero SAM cells (xd~1e-6 with sigma 3.87):
+    # unit scaling treats a 1e-6 row like an O(1) one.
     opt.options["nlp_scaling_method"] = "gradient-based"
     opt.options["bound_relax_factor"] = 0
     opt.options["mu_strategy"] = "adaptive"
     opt.options["tol"] = 1e-7
-    # EQUILIBRIA_IPOPT_OPTS='{"mu_strategy":"monotone",...}' para A/B de opciones.
+    # EQUILIBRIA_IPOPT_OPTS='{"mu_strategy":"monotone",...}' for A/B of options.
     override = os.environ.get("EQUILIBRIA_IPOPT_OPTS")
     if override:
         for k, v in json.loads(override).items():
@@ -170,7 +170,7 @@ def _solve_nlp_report(m, period: str, path: str, var: str) -> None:
 
 
 def debug_before_solve(m, period: str) -> None:
-    """Corre las herramientas pedidas por variable de entorno para ``period``."""
+    """Run the tools requested by environment variable for ``period``."""
     P = period.upper()
     env = os.environ.get
 
@@ -188,7 +188,7 @@ def debug_before_solve(m, period: str) -> None:
     var = f"EQUILIBRIA_DEBUG_EXPORT_GMS_{P}"
     path = env(var)
     if path:
-        # El escritor GAMS necesita un objetivo; el CNS/MCP no tiene.
+        # The GAMS writer needs an objective; the CNS/MCP has none.
         _walras_as_objective(m, period, "_nlp_walras_objective_gms")
         m.write(path, format="gams", io_options={"symbolic_solver_labels": True})
         print(f"[export] wrote {period}-period .gms to {path}", file=sys.stderr)

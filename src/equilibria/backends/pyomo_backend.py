@@ -505,9 +505,9 @@ class PyomoBackend(Backend):
 
         results = self._solver_results
 
-        # iterations no existe en los resultados de Ipopt ni de PATH via AMPL, time
-        # falta en un .sol leido aparte (AttributeError), y message puede venir sin
-        # valor ("<undefined>").
+        # iterations does not exist in Ipopt or PATH results via AMPL, time is
+        # missing in a .sol read separately (AttributeError), and message may come
+        # with no value ("<undefined>").
         return {
             "status": str(results.solver.status),
             "termination": str(results.solver.termination_condition),

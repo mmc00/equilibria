@@ -118,7 +118,7 @@ def test_un_valor_no_reconocido_LEVANTA(monkeypatch):
     class ModeloConTypo:
         _sp_source = "monolit"  # falta la 'h'
 
-    with pytest.raises(ValueError, match="no reconocido"):
+    with pytest.raises(ValueError, match="not recognized"):
         _cuenta_monolitos(ModeloConTypo(), monkeypatch)
 
     monkeypatch.setenv("EQUILIBRIA_GTAP_REF_MODEL", "BASURA_XYZ")
@@ -126,5 +126,5 @@ def test_un_valor_no_reconocido_LEVANTA(monkeypatch):
     class ModeloSinMarcador:
         pass
 
-    with pytest.raises(ValueError, match="no reconocido"):
+    with pytest.raises(ValueError, match="not recognized"):
         _cuenta_monolitos(ModeloSinMarcador(), monkeypatch)

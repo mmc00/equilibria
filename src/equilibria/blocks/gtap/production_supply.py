@@ -105,7 +105,7 @@ class ProductionSupplyBlock(Block):
         _param("gx_param", dp.gx_param_data(p, s), ("r", "a", "i"))
         _param("xscale", dp.xscale_data(p, s), ("r", "aa"), default=1.0)
         _param("p_ax", dp.p_ax_data(p, s), ("r", "a", "i"))
-        # prdtx_rai es instrumento del ShockBlock (Var fija); la calibracion usa
+        # prdtx_rai is a ShockBlock instrument (fixed Var); the calibration uses
         # _prdtx (benchmark makb/maks).
         _param("xflag", dp.xflag_data(p, s), ("r", "a", "i"))
         # gd_share/ge_share shared with TRADE_CET (both declarations must be identical);
@@ -128,7 +128,7 @@ class ProductionSupplyBlock(Block):
 
         na, ni, nr = len(acts), len(comms), len(regions)
         bm = p.benchmark
-        # xp init = sum maks (cal.gms:167, ver _vom_init); x = makb; xs/xds benchmark.
+        # xp init = sum maks (cal.gms:167, see _vom_init); x = makb; xs/xds benchmark.
         # Quantity inits do not affect the form/domain gates (bounds are (0,None));
         # a faithful benchmark seed is used (deep fallback chains omitted — they
         # only refine INIT LEVELS, which Task-5's composer re-settles).
@@ -311,8 +311,8 @@ class ProductionSupplyBlock(Block):
                 if value(pva) <= 0:
                     return None
                 ratio = px / pva
-                # lambdava es el instrumento (ShockBlock, Var fija): el shock de
-                # avaall entra solo en el periodo que lo fija (model.gms:540).
+                # lambdava is the instrument (ShockBlock, fixed Var): the avaall
+                # shock enters only in the period that fixes it (model.gms:540).
                 shift = m.axp[r, a] * m.lambdava[r, a]
                 return m.va[r, a] == ava_val * m.xp[r, a] * ratio**sigmap * shift ** (
                     sigmap - 1
@@ -615,9 +615,9 @@ class ProductionSupplyBlock(Block):
     # init helpers (monolith get_*_init logic — the parts that set price floors)
     # ------------------------------------------------------------------
     def _vom_init(self, r: str, a: str) -> float:
-        """xp init = sum_i maks (cal.gms:167 por cero ganancia: px*xp = sum p*x con
-        x = makb y p = ps/(1+prdtx), cal.gms:285-293). nd + evfb (el monolito,
-        2799-2830) deja afuera los impuestos sobre factores (pfa*xf = evfp)."""
+        """xp init = sum_i maks (cal.gms:167 by zero profit: px*xp = sum p*x with
+        x = makb and p = ps/(1+prdtx), cal.gms:285-293). nd + evfb (the monolith,
+        2799-2830) leaves out the factor taxes (pfa*xf = evfp)."""
         bm = self.params.benchmark
         nd = sum(
             float(bm.vdfp.get((r, i, a), 0.0) or 0.0)

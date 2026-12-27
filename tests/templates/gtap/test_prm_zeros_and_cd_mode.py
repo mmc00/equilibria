@@ -421,7 +421,7 @@ def test_subpar_mixto_avisa(tmp_path):
     with warnings.catch_warnings(record=True) as capturados:
         warnings.simplefilter("always")
         eqs.build_model()
-        avisos = [str(x.message) for x in capturados if "SUBPAR=0 en" in str(x.message)]
+        avisos = [str(x.message) for x in capturados if "SUBPAR=0 in" in str(x.message)]
 
     assert len(avisos) == 1, (
         f"se esperaba 1 aviso de SUBPAR mixto, hubo {len(avisos)}: {avisos[:2]}"
@@ -465,7 +465,7 @@ def test_prm_sin_header_subp_avisa(tmp_path):
             default_path=destino,
             baserate_path=paths["baserate_path"],
         )
-        avisos = [str(x.message) for x in capturados if "header SUBP" in str(x.message)]
+        avisos = [str(x.message) for x in capturados if "SUBP header" in str(x.message)]
 
     assert avisos, "sin header SUBP hay que avisar, no caer a CDE en silencio"
     assert not p.elasticities.subpar, "se esperaba subpar vacio sin el header"
@@ -492,7 +492,7 @@ def test_pairing_y_fix_endowments_juntos_avisan():
         warnings.simplefilter("always")
         h.apply_closure(cl)
         avisos = [
-            str(x.message) for x in capturados if "incompatibles" in str(x.message)
+            str(x.message) for x in capturados if "incompatible" in str(x.message)
         ]
 
     assert avisos, (

@@ -1,8 +1,8 @@
 """
-Ejemplo práctico de lectura de parámetros multidimensionales desde GDX.
+Practical example of reading multidimensional parameters from GDX.
 
-Este ejemplo muestra cómo leer y trabajar con parámetros de 3+ dimensiones,
-típicos en modelos CGE (Computable General Equilibrium).
+This example shows how to read and use parameters with 3+ dimensions,
+typical of CGE (Computable General Equilibrium) models.
 """
 
 from pathlib import Path
@@ -11,29 +11,29 @@ from equilibria.babel.gdx.reader import read_gdx, read_parameter_values
 
 
 def example_3d_parameter():
-    """Ejemplo con parámetro 3D: trade flows por origen, destino y bien."""
+    """Example with a 3D parameter: trade flows by origin, destination and good."""
     print("="*60)
-    print("Ejemplo 1: Parámetro 3D - Flujos de Comercio")
+    print("Example 1: 3D Parameter - Trade Flows")
     print("="*60)
 
-    # En un modelo CGE real, podrías tener:
+    # In a real CGE model, you could have:
     # PARAMETER TRADE(i,r,rp) "Trade flows from region r to rp for good i"
 
     gdx_file = Path("data/gdx_tests/specimens/multidim_test/multidim_test.gdx")
     if not gdx_file.exists():
-        print("⚠️  Archivo de prueba no encontrado")
-        print("Ejecutar: cd data/gdx_tests/specimens/multidim_test && gams generate_multidim_test.gms")
+        print("⚠️  Test file not found")
+        print("Run: cd data/gdx_tests/specimens/multidim_test && gams generate_multidim_test.gms")
         return
 
     data = read_gdx(gdx_file)
 
-    # Leer parámetro 3D sparse
+    # Read sparse 3D parameter
     trade_flows = read_parameter_values(data, "p3d_sparse")
 
-    print(f"\nTotal de flujos comerciales: {len(trade_flows)}")
-    print("\nFlujos por bien:")
+    print(f"\nTotal trade flows: {len(trade_flows)}")
+    print("\nFlows by good:")
 
-    # Agrupar por primera dimensión (bien)
+    # Group by the first dimension (good)
     by_good = {}
     for (good, origin, dest), value in trade_flows.items():
         if good not in by_good:
@@ -47,107 +47,107 @@ def example_3d_parameter():
 
 
 def example_4d_parameter():
-    """Ejemplo con parámetro 4D: IO table por sector, producto, región, tiempo."""
+    """Example with a 4D parameter: IO table by sector, product, region, time."""
     print("\n" + "="*60)
-    print("Ejemplo 2: Parámetro 4D - Tabla Input-Output")
+    print("Example 2: 4D Parameter - Input-Output Table")
     print("="*60)
 
     gdx_file = Path("data/gdx_tests/specimens/multidim_test/multidim_test.gdx")
     if not gdx_file.exists():
-        print("⚠️  Archivo de prueba no encontrado")
+        print("⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
 
-    # Leer parámetro 4D sparse
+    # Read sparse 4D parameter
     io_table = read_parameter_values(data, "p4d_sparse")
 
-    print(f"\nTotal de coeficientes IO: {len(io_table)}")
+    print(f"\nTotal IO coefficients: {len(io_table)}")
 
-    # Analizar por región
+    # Analyse by region
     by_region = {}
     for (region, sector, product, factor), value in io_table.items():
         if region not in by_region:
             by_region[region] = []
         by_region[region].append(((sector, product, factor), value))
 
-    print("\nCoeficientes por región:")
+    print("\nCoefficients by region:")
     for region, coeffs in sorted(by_region.items()):
-        print(f"\n  {region}: {len(coeffs)} coeficientes")
-        for (sector, product, factor), value in sorted(coeffs)[:3]:  # Mostrar primeros 3
+        print(f"\n  {region}: {len(coeffs)} coefficients")
+        for (sector, product, factor), value in sorted(coeffs)[:3]:  # Show the first 3
             print(f"    {sector}.{product}.{factor}: {value:,.0f}")
         if len(coeffs) > 3:
-            print(f"    ... y {len(coeffs)-3} más")
+            print(f"    ... and {len(coeffs)-3} more")
 
 
 def example_slicing():
-    """Ejemplo de slicing: extraer sub-tablas de parámetros multidimensionales."""
+    """Slicing example: extract sub-tables of multidimensional parameters."""
     print("\n" + "="*60)
-    print("Ejemplo 3: Slicing de Parámetros Multidimensionales")
+    print("Example 3: Slicing Multidimensional Parameters")
     print("="*60)
 
     gdx_file = Path("data/gdx_tests/specimens/multidim_test/multidim_test.gdx")
     if not gdx_file.exists():
-        print("⚠️  Archivo de prueba no encontrado")
+        print("⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     io_table = read_parameter_values(data, "p4d_sparse")
 
-    # Slice 1: Fijar región = 'i1'
-    print("\nSlice para región 'i1':")
+    # Slice 1: Fix region = 'i1'
+    print("\nSlice for region 'i1':")
     region_i1 = {
         (s, p, f): v
         for (r, s, p, f), v in io_table.items()
         if r == 'i1'
     }
-    print(f"  {len(region_i1)} coeficientes")
+    print(f"  {len(region_i1)} coefficients")
     for key, val in list(region_i1.items())[:3]:
         print(f"    {key}: {val}")
 
-    # Slice 2: Fijar sector = 'j1'
-    print("\nSlice para sector 'j1':")
+    # Slice 2: Fix sector = 'j1'
+    print("\nSlice for sector 'j1':")
     sector_j1 = {
         (r, p, f): v
         for (r, s, p, f), v in io_table.items()
         if s == 'j1'
     }
-    print(f"  {len(sector_j1)} coeficientes")
+    print(f"  {len(sector_j1)} coefficients")
     for key, val in list(sector_j1.items())[:3]:
         print(f"    {key}: {val}")
 
-    # Slice 3: Matriz 2D (región, factor) para sector='j1', producto='k1'
-    print("\nMatriz 2D para sector='j1', producto='k1':")
+    # Slice 3: 2D matrix (region, factor) for sector='j1', product='k1'
+    print("\n2D matrix for sector='j1', product='k1':")
     matrix_2d = {
         (r, f): v
         for (r, s, p, f), v in io_table.items()
         if s == 'j1' and p == 'k1'
     }
     if matrix_2d:
-        print("  Región  Factor  Valor")
+        print("  Region  Factor  Value")
         print("  " + "-"*30)
         for (r, f), v in sorted(matrix_2d.items()):
             print(f"  {r:6}  {f:6}  {v:,.0f}")
     else:
-        print("  (vacía)")
+        print("  (empty)")
 
 
 def example_aggregation():
-    """Ejemplo de agregación: sumar valores sobre dimensiones."""
+    """Aggregation example: sum values over dimensions."""
     print("\n" + "="*60)
-    print("Ejemplo 4: Agregación de Parámetros")
+    print("Example 4: Parameter Aggregation")
     print("="*60)
 
     gdx_file = Path("data/gdx_tests/specimens/multidim_test/multidim_test.gdx")
     if not gdx_file.exists():
-        print("⚠️  Archivo de prueba no encontrado")
+        print("⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     io_table = read_parameter_values(data, "p4d_sparse")
 
-    # Agregación 1: Total por región
-    print("\nTotal por región:")
+    # Aggregation 1: Total by region
+    print("\nTotal by region:")
     by_region = {}
     for (region, sector, product, factor), value in io_table.items():
         by_region[region] = by_region.get(region, 0) + value
@@ -155,8 +155,8 @@ def example_aggregation():
     for region, total in sorted(by_region.items()):
         print(f"  {region}: {total:,.0f}")
 
-    # Agregación 2: Total por sector (sumando sobre regiones, productos, factores)
-    print("\nTotal por sector:")
+    # Aggregation 2: Total by sector (summing over regions, products, factors)
+    print("\nTotal by sector:")
     by_sector = {}
     for (region, sector, product, factor), value in io_table.items():
         by_sector[sector] = by_sector.get(sector, 0) + value
@@ -164,8 +164,8 @@ def example_aggregation():
     for sector, total in sorted(by_sector.items()):
         print(f"  {sector}: {total:,.0f}")
 
-    # Agregación 3: Matriz region × factor (sumando sobre sector y producto)
-    print("\nMatriz región × factor:")
+    # Aggregation 3: region × factor matrix (summing over sector and product)
+    print("\nRegion × factor matrix:")
     matrix = {}
     for (region, sector, product, factor), value in io_table.items():
         key = (region, factor)
@@ -198,5 +198,5 @@ if __name__ == "__main__":
     example_aggregation()
 
     print("\n" + "="*60)
-    print("✅ Ejemplos completados")
+    print("✅ Examples completed")
     print("="*60)

@@ -128,8 +128,8 @@ def main():
     print("Example 4: Creating Custom Blocks")
     print("=" * 70)
 
-    # Los bloques se componen por import directo: se importa la clase y se
-    # instancia. Ver docs/notes/architecture/no_block_registry.md.
+    # Blocks are composed by direct import: you import the class and
+    # instantiate it. See docs/notes/architecture/no_block_registry.md.
     print("\n" + "-" * 70)
     print("Step 1: Creating Custom Block Instance")
     print("-" * 70)

@@ -262,9 +262,10 @@ def code_digest(files: Iterable[Path]) -> str:
     return h.hexdigest()[:24]
 
 
-# calls whose text only tells the user something
+# calls whose text only tells the user something (``require_blocks`` puts it in its error)
 _MESSAGE_CALLS = frozenset(
     ("warn", "warning", "info", "debug", "error", "exception", "critical", "print")
+    + ("require_blocks",)
 )
 
 

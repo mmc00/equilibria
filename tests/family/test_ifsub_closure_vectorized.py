@@ -142,7 +142,7 @@ def test_failing_macro_raises_with_cell_names(monkeypatch):
     monkeypatch.setattr(gbm, "_apply_ifsub_closure", poison)
     gbm.compose_block_state(p, p.sets, closure(), rr)
     assert len(seen) == 2 and seen[0] == seen[1]
-    assert "macro fallido: xmgm" in seen[0] or "macro fallido: pwmg" in seen[0]
+    assert "failed macro: xmgm" in seen[0] or "failed macro: pwmg" in seen[0]
 
 
 # --- perturbed states ---------------------------------------------------------------

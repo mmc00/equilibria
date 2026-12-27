@@ -7,6 +7,7 @@ TBL65B (Burfisher): ``swap qe("LABOR","USA") = pebfactreal("LABOR","USA")`` and
 
 from __future__ import annotations
 
+import importlib.util
 import math
 from typing import cast
 
@@ -22,7 +23,10 @@ pytestmark = pytest.mark.integration
 UNEMP = ClosureConfig.unemp({"LABOR": ["USA"]})
 FAMILY_ENV = {
     "EQUILIBRIA_GTAP_SOLVER": "scipy_newton_tr",
-    "EQUILIBRIA_GTAP_TR_LINSOLVE": "mumps",
+    # what the family road takes by itself: "direct" where MUMPS is not installed
+    "EQUILIBRIA_GTAP_TR_LINSOLVE": (
+        "mumps" if importlib.util.find_spec("mumps") else "direct"
+    ),
     "EQUILIBRIA_GTAP_SOLVE_NLP": "1",
 }
 

@@ -68,7 +68,7 @@ def cache_key(
     """
     from equilibria.blocks.gtap.overwrite import overwrite
 
-    # Un hook @overwrite del notebook cambia el modelo y no esta en la clave.
+    # A notebook @overwrite hook changes the model and is not in the key.
     if overwrite.unkeyed_active():
         return None
     # The ref GDX only seeds, but its values land in the built model: key on its

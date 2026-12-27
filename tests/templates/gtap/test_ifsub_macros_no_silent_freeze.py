@@ -103,5 +103,5 @@ def test_un_macro_que_falla_LEVANTA_en_vez_de_congelar_el_init(monkeypatch):
 
     monkeypatch.setattr(M, "_apply_ifsub_closure", _con_macro_roto, raising=True)
 
-    with pytest.raises(RuntimeError, match="no pudo fijar"):
+    with pytest.raises(RuntimeError, match="could not fix"):
         _sp_ifsub()

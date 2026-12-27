@@ -294,7 +294,7 @@ def load_ieem_raw_excel_table(
 
 
 class IEEMRawSAM(SAM):
-    """SAM helper especializado para cargar y transformar tablas IEEM sin procesar."""
+    """SAM helper specialised in loading and transforming raw IEEM tables."""
 
     @classmethod
     def from_ieem_excel(

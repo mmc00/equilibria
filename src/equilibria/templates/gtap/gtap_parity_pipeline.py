@@ -1977,9 +1977,9 @@ class GTAPParityRunner:
             raise ValueError("Provide either gdx_file or sets_gdx")
 
         self.contract = build_gtap_contract({"closure": closure})
-        # Import local: el monolito es referencia manual y este pipeline se importa
-        # en cadena desde `templates.gtap.__init__` (via altertax), lo que hacia que
-        # CUALQUIER import del paquete lo cargara.
+        # Local import: the monolith is a manual reference and this pipeline is
+        # imported in a chain from `templates.gtap.__init__` (via altertax), which
+        # made ANY import of the package load it.
         from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
 
         self.equations = GTAPModelEquations(

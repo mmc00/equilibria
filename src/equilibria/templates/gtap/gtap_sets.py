@@ -628,19 +628,19 @@ class GTAPSets:
 
 
 # ---------------------------------------------------------------------------
-# declare_pyomo_sets — los Sets de Pyomo que comparten TODOS los modelos GTAP
+# declare_pyomo_sets — the Pyomo Sets that ALL GTAP models share
 # ---------------------------------------------------------------------------
 def declare_pyomo_sets(model: Any, sets: Any) -> None:
-    """Declarar sobre ``model`` los Sets de Pyomo del modelo GTAP.
+    """Declare on ``model`` the Pyomo Sets of the GTAP model.
 
-    Extraido de ``GTAPModelEquations._add_sets`` (gtap_model_equations.py:751), que
-    era el ULTIMO uso en tiempo de ejecucion que el camino de BLOQUES le hacia al
-    monolito: ``GTAPMultiPeriodModel.__init__`` construia un ``GTAPModelEquations``
-    entero solo para llamarle este metodo desde ``build_sets``.
+    Extracted from ``GTAPModelEquations._add_sets`` (gtap_model_equations.py:751),
+    which was the LAST runtime use that the BLOCKS path made of the monolith:
+    ``GTAPMultiPeriodModel.__init__`` built a whole ``GTAPModelEquations`` only to
+    call this method on it from ``build_sets``.
 
-    No hay nada del monolito aqui: la funcion lee ``sets`` y declara Sets. Vive en
-    este modulo, que es el de conjuntos, para que ambos modelos la compartan sin
-    que uno dependa del otro.
+    There is nothing of the monolith here: the function reads ``sets`` and declares
+    Sets. It lives in this module, which is the sets one, so that both models share
+    it without one depending on the other.
     """
     from pyomo.environ import Set
 

@@ -268,8 +268,8 @@ def evaluate_eq29_eq39_against_gams(
     EQ39_j: TIP(j) = ttip(j) * PP(j) * XST(j)
     EQ40_i: TIC(i) = [ttic(i)/(1+ttic(i))] * [PD(i)*DD(i) + PM(i)*IM(i)]
     """
-    # Centinela: resolver en tiempo de USO, no de import. El default era
-    # una ruta fija a GAMS 48, valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import. The default was a fixed
+    # path to GAMS 48, valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 
@@ -426,8 +426,8 @@ def evaluate_eq79_eq84_against_gams(
     EQ79_i: PC(i)*Q(i) = PM(i)*IM(i) + PD(i)*DD(i)
     EQ84_i: Q(i) = sum_h C(i,h) + CG(i) + INV(i) + VSTK(i) + DIT(i) + MRGN(i)
     """
-    # Centinela: resolver en tiempo de USO, no de import. El default era
-    # una ruta fija a GAMS 48, valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import. The default was a fixed
+    # path to GAMS 48, valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 
@@ -558,8 +558,8 @@ def evaluate_levels_against_gams(
 
     Only compares entries where Python has the corresponding field/key.
     """
-    # Centinela: resolver en tiempo de USO, no de import. El default era
-    # una ruta fija a GAMS 48, valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import. The default was a fixed
+    # path to GAMS 48, valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 
@@ -690,8 +690,8 @@ def evaluate_residual_parity_against_gams(
     Instead of requiring small absolute residuals, this checks whether Python
     reproduces the same residual pattern as the selected GAMS baseline.
     """
-    # Centinela: resolver en tiempo de USO, no de import. El default era
-    # una ruta fija a GAMS 48, valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import. The default was a fixed
+    # path to GAMS 48, valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 
@@ -768,8 +768,8 @@ def evaluate_results_baseline_compatibility(
     For scenario slices (SIM1, ...), anchor parity is checked against BASE and
     we also require the requested slice to be present in Results.gdx.
     """
-    # Centinela: resolver en tiempo de USO, no de import. El default era
-    # una ruta fija a GAMS 48, valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import. The default was a fixed
+    # path to GAMS 48, valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 

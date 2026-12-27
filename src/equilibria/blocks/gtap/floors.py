@@ -1,39 +1,39 @@
-"""El piso numerico que el monolito aplica a los precios.
+"""The numeric floor the monolith applies to prices.
 
-Es una regla del dominio, no una utilidad: el monolito no deja que un precio
-baje de `max(1e-8, 1e-3 * init)`, y los seis bloques que declaran variables de
-precio tienen que aplicar EL MISMO piso o el gate de paridad se mueve.
+It is a domain rule, not a utility: the monolith does not let a price go below
+`max(1e-8, 1e-3 * init)`, and the six blocks that declare price variables have to
+apply THE SAME floor or the parity gate moves.
 
-Vivia copiada palabra por palabra en los seis (mas una septima copia muerta en
-`closure.py`), con sus dos constantes al lado: dieciocho declaraciones para una
-sola regla. Los cuerpos coincidian, pero los docstrings ya habian divergido en
-la procedencia — tres decian monolito 5295-5356 y tres 5298-5379 — que es como
-empieza a derivar una copia antes de que el numero cambie.
+It lived copied word for word in the six (plus a seventh dead copy in
+`closure.py`), with its two constants next to it: eighteen declarations for a
+single rule. The bodies matched, but the docstrings had already diverged on the
+provenance — three said monolith 5295-5356 and three 5298-5379 — which is how a
+copy starts to drift before the number changes.
 
-PROCEDENCIA (medida, no deducida): el piso del monolito es UN solo sitio,
-`templates/gtap/gtap_model_equations.py:4454-4458`, con sus constantes
-nombradas en 4450-4451 (`MIN_QUANTITY`, `GAMS_REL_LOWER_BOUND`). Los tres
-rangos que citaban las copias (5295-5356, 5298-5379 y el 5298-5385 de
-`blocks/gtap/__init__.py:77`) NO contienen el piso: esa zona es construccion de
-ecuaciones. Las tres referencias estaban caducadas.
+PROVENANCE (measured, not deduced): the monolith floor is in ONE place only,
+`templates/gtap/gtap_model_equations.py:4454-4458`, with its constants named at
+4450-4451 (`MIN_QUANTITY`, `GAMS_REL_LOWER_BOUND`). The three ranges the copies
+cited (5295-5356, 5298-5379 and the 5298-5385 of
+`blocks/gtap/__init__.py:77`) do NOT contain the floor: that area is equation
+construction. The three references were stale.
 
-DIFERENCIA CONOCIDA con el monolito, anterior a este modulo y deliberada: el
-monolito hace `continue` cuando `init <= 0` y deja la variable SIN cota; los
-bloques vectorizan sobre el array entero, asi que esas celdas reciben
-`PRICE_FLOOR_ABS`. El gate de paridad corre verde con esa diferencia.
+KNOWN DIFFERENCE from the monolith, older than this module and deliberate: the
+monolith does `continue` when `init <= 0` and leaves the variable WITHOUT a
+bound; the blocks vectorize over the whole array, so those cells get
+`PRICE_FLOOR_ABS`. The parity gate runs green with that difference.
 """
 
 from __future__ import annotations
 
-#: Piso absoluto: ningun precio baja de aqui, ni siquiera con init<=0.
+#: Absolute floor: no price goes below this, not even with init<=0.
 PRICE_FLOOR_ABS = 1e-8
 
-#: Piso relativo al valor inicial, para precios cuya escala no es ~1.
+#: Floor relative to the initial value, for prices whose scale is not ~1.
 PRICE_FLOOR_REL = 1e-3
 
 
 def price_floor(init: float | None) -> float:
-    """Piso del monolito: max(1e-8, 1e-3*init) para init>0.
+    """Monolith floor: max(1e-8, 1e-3*init) for init>0.
 
     `gtap_model_equations.py:4454-4458` (_set_relative_positive_lower_bound).
     """

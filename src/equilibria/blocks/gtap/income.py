@@ -123,9 +123,9 @@ class IncomeBlock(Block):
 
         # -------- calibration loop (monolith 2258-2785), shared with DEMAND ------
         calib = dp.demand_income_params(p, s, residual_region=self.residual_region)
-        # eveq/cveq son CDE-only en GAMS (model.gms:1322/1328): bajo Cobb-Douglas,
-        # con bh=0, degeneran a `sum alphaa == 1`, cierta para cualquier ev/cv.
-        # Se saltan en esas regiones; gtap_block_model fija ev/cv ahi.
+        # eveq/cveq are CDE-only in GAMS (model.gms:1322/1328): under Cobb-Douglas,
+        # with bh=0, they degenerate to `sum alphaa == 1`, true for any ev/cv.
+        # They are skipped in those regions; gtap_block_model fixes ev/cv there.
         cd_regs = dp.cd_regions(p, s)
 
         def _calib_param(name, doms):
@@ -142,7 +142,7 @@ class IncomeBlock(Block):
         _calib_param("betas", ("r",))
         _calib_param("depr", ("r",))
         _calib_param("fdepr", ("r",))
-        # pop es instrumento del ShockBlock (Var fija), no Param.
+        # pop is a ShockBlock instrument (fixed Var), not a Param.
         _calib_param("c_share", ("r", "i"))
         _calib_param("alphaa_hhd", ("r", "i"))
         _calib_param("bh", ("r", "i"))
@@ -161,7 +161,7 @@ class IncomeBlock(Block):
         # them). fcttx/fctts mutable (monolith 5077-5094), referenced unwrapped.
         _shared_param("xfflag", dp.xfflag_data(p, s), ("r", "f", "a"))
         _shared_param("xflag", dp.xflag_data(p, s), ("r", "a", "i"))
-        # prdtx_rai/fcttx/imptx son instrumentos del ShockBlock (Vars fijas).
+        # prdtx_rai/fcttx/imptx are ShockBlock instruments (fixed Vars).
         _shared_param("fctts", dp.fctts_data(p, s), ("r", "f", "a"), mutable=True)
         _shared_param("xscale", dp.xscale_data(p, s), ("r", "aa"), default=1.0)
 
@@ -226,12 +226,12 @@ class IncomeBlock(Block):
         )
         # ytax/ytaxTot/ytax_ind/ytaxshr: within=Reals FREE (4756-4782).
         ny = len(gy)
-        # Las diez corrientes se siembran UNA POR UNA desde el benchmark (monolito
-        # get_ytax_stream_init, 3721). Sembrarlas en cero dejaba eq_ytax violada en
-        # el arranque para mt/et/fs --las tres que no salen de una diferencia de
-        # valores del SAM sino de una tasa por una base-- con residual hasta 0.32 en
-        # eq_ytax[ROW,mt]. Eso sesgaba ytax_ind = ytaxTot - ytax[dt] y, por la
-        # identidad eq_regy, sesgaba regy (2.1% en EGY, 0.5-1.2% en el resto).
+        # The ten streams are seeded ONE BY ONE from the benchmark (monolith
+        # get_ytax_stream_init, 3721). Seeding them at zero left eq_ytax violated at
+        # the start for mt/et/fs --the three that do not come from a difference of
+        # SAM values but from a rate on a base-- with residual up to 0.32 in
+        # eq_ytax[ROW,mt]. That biased ytax_ind = ytaxTot - ytax[dt] and, through the
+        # identity eq_regy, biased regy (2.1% in EGY, 0.5-1.2% in the rest).
         _q("ytax", ("r", "gy"), ytax_init, lower=float("-inf"), dom="Reals")
         _q(
             "ytaxTot",
@@ -388,13 +388,14 @@ class IncomeBlock(Block):
                     total = 0.0
                     for ag in agents:
                         for i in model.i:
-                            # GAMS ytaxeq lee dintx (model.gms:645), fijo por
-                            # periodo: aca es el instrumento dintx_tgt, asi un shock
-                            # llega a la recaudacion. NO la Var dintx endogena: misma
-                            # solucion, pero acopla 2700 celdas mas en 15x10 y PATH
-                            # cae en otra raiz (pure ifSUB=1 shock 100% -> 88,34%).
+                            # GAMS ytaxeq reads dintx (model.gms:645), fixed per
+                            # period: here it is the dintx_tgt instrument, so a shock
+                            # reaches the revenue. NOT the endogenous dintx Var: same
+                            # solution, but it couples 2700 more cells in 15x10 and
+                            # PATH lands on another root (pure ifSUB=1 shock 100% ->
+                            # 88.34%).
                             dintx = model.dintx_tgt[r, i, ag]
-                            # Idem con mintx: el instrumento, no la Var endogena.
+                            # Same with mintx: the instrument, not the endogenous Var.
                             mintx = model.mintx_tgt[r, i, ag]
                             scale = model.xscale[r, ag] if ag in model.a else 1.0
                             total += (
@@ -411,8 +412,8 @@ class IncomeBlock(Block):
                         if rr != r:
                             continue
                         etax = _etax_value(r, i, rp)
-                        # exptx: el instrumento (txs), no el literal de benchmark.
-                        # Mismas celdas que antes (las de rtxs): no agrega acoples.
+                        # exptx: the instrument (txs), not the benchmark literal.
+                        # Same cells as before (those of rtxs): adds no couplings.
                         total += (
                             (model.exptx[r, i, rp] + etax)
                             * model.pe[r, i, rp]
@@ -448,9 +449,9 @@ class IncomeBlock(Block):
                             kappa = float(taxes.kappaf_activity.get((r, f, a), 0.0))
                             if kappa == 0.0:
                                 kappa = float(taxes.kappaf.get((r, f), 0.0))
-                            # Las celdas con kappaf de benchmark 0 no entran (como
-                            # antes: no agrega acoples); las demas leen el
-                            # instrumento (tinc), no el literal.
+                            # Cells with benchmark kappaf 0 do not enter (as
+                            # before: adds no couplings); the others read the
+                            # instrument (tinc), not the literal.
                             if kappa == 0.0:
                                 continue
                             total += (
@@ -717,8 +718,8 @@ class IncomeBlock(Block):
                     return None
                 return sum(terms) == 1.0
 
-        # Si TODAS las regiones son Cobb-Douglas no queda ninguna fila: la
-        # ecuacion no se registra (el backend rechaza una ecuacion vacia).
+        # If ALL regions are Cobb-Douglas no row is left: the equation is not
+        # registered (the backend rejects an empty equation).
         if set(regions) - cd_regs:
             equations.append(EqEv())
 
@@ -747,8 +748,8 @@ class IncomeBlock(Block):
                     return None
                 return sum(terms) == 1.0
 
-        # Si TODAS las regiones son Cobb-Douglas no queda ninguna fila: la
-        # ecuacion no se registra (el backend rechaza una ecuacion vacia).
+        # If ALL regions are Cobb-Douglas no row is left: the equation is not
+        # registered (the backend rejects an empty equation).
         if set(regions) - cd_regs:
             equations.append(EqCv())
 
@@ -765,13 +766,13 @@ class IncomeBlock(Block):
         return max(fi - dep, 0.0)
 
     def _regy_init(self, r, ytax_ind=None):
-        """``regy = facty + ytax_ind`` — la identidad de ``eq_regy`` (monolito 7465).
+        """``regy = facty + ytax_ind`` — the ``eq_regy`` identity (monolith 7465).
 
-        ``ytax_ind`` llega ya calculado como la suma de las corrientes sembradas
-        menos ``dt``, que es lo que ``eq_ytax_ind`` exige. La forma agregada de
-        :func:`dp._compute_ytax_ind_bench` suma los mismos conceptos pero por otra
-        via (``dt`` no entra dividido por ``xscale``), asi que difiere de la suma de
-        corrientes; usar aquella dejaba ``eq_regy`` sin cerrar en el seed.
+        ``ytax_ind`` arrives already computed as the sum of the seeded streams
+        minus ``dt``, which is what ``eq_ytax_ind`` requires. The aggregate form of
+        :func:`dp._compute_ytax_ind_bench` adds the same concepts but another
+        way (``dt`` does not enter divided by ``xscale``), so it differs from the sum
+        of streams; using it left ``eq_regy`` not closing in the seed.
         """
         if ytax_ind is None:
             ytax_ind = dp._compute_ytax_ind_bench(self.params, self.sets, r)

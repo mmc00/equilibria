@@ -23,14 +23,14 @@ VA_SUBSIDY_BASES: tuple[VaSubsidyBasis, ...] = ("gams", "gempack")
 
 
 def va_subsidy_basis(params: Any) -> VaSubsidyBasis:
-    """El signo del subsidio que lleva ``params`` ("gams" si no tiene)."""
+    """The subsidy sign ``params`` carries ("gams" if it has none)."""
     return check_basis(getattr(params, "va_subsidy_basis", "gams"))
 
 
 def check_basis(basis: str) -> VaSubsidyBasis:
     if basis not in VA_SUBSIDY_BASES:
         raise ValueError(
-            f"va_subsidy_basis={basis!r}: tiene que ser uno de {VA_SUBSIDY_BASES}"
+            f"va_subsidy_basis={basis!r}: it has to be one of {VA_SUBSIDY_BASES}"
         )
     return basis  # type: ignore[return-value]
 
@@ -58,7 +58,7 @@ def factor_wedge_values(
 def factor_wedge_rates(
     benchmark: Any, r: str, f: str, a: str, basis: VaSubsidyBasis = "gams"
 ) -> tuple[float, float]:
-    """(fcttx, fctts) del factor (r, f, a); (0, 0) si EVFB <= 0."""
+    """(fcttx, fctts) of factor (r, f, a); (0, 0) if EVFB <= 0."""
     evfb = float(benchmark.evfb.get((r, f, a), 0.0) or 0.0)
     if evfb <= 0.0:
         return 0.0, 0.0
@@ -69,7 +69,7 @@ def factor_wedge_rates(
 def factor_wedge_rate(
     benchmark: Any, r: str, f: str, a: str, basis: VaSubsidyBasis = "gams"
 ) -> float:
-    """fcttx + fctts del factor (r, f, a); 0 si EVFB <= 0."""
+    """fcttx + fctts of factor (r, f, a); 0 if EVFB <= 0."""
     evfb = float(benchmark.evfb.get((r, f, a), 0.0) or 0.0)
     if evfb <= 0.0:
         return 0.0

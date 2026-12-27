@@ -43,9 +43,9 @@ DEFAULT_SAM_FILE = (
 DEFAULT_VAL_PAR_FILE = (
     REPO_ROOT / "src/equilibria/templates/reference/pep2/data/VAL_PAR.xlsx"
 )
-#: `None` = resolver en tiempo de USO (`locate_gdxdump`). Era una ruta
-#: absoluta a GAMS 48: solo valida en el Mac del autor, y ademas la v48
-#: ya no pasa el servidor de licencias.
+#: `None` = resolve at USE time (`locate_gdxdump`). It was an absolute path
+#: to GAMS 48: valid only on the author's Mac, and v48 no longer passes
+#: the licence server either.
 DEFAULT_GDXDUMP_BIN: str | None = None
 DEFAULT_CRI_ACCOUNTS = {
     "gvt": "gvt",

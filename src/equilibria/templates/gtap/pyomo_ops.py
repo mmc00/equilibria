@@ -16,7 +16,7 @@ from equilibria.templates.gtap import period_rules as _rules
 
 
 def mp_index(indexed: bool, sp_idx, active_period: str):
-    """Indice multi-periodo de la celda ``sp_idx`` del modelo de un periodo."""
+    """Multi-period index of cell ``sp_idx`` of the single-period model."""
     if not indexed:
         return (active_period,)
     if isinstance(sp_idx, tuple):
@@ -25,7 +25,7 @@ def mp_index(indexed: bool, sp_idx, active_period: str):
 
 
 def benchmark_factor_wedge(params):
-    """r, f, a -> fcttx + fctts del benchmark, con el signo del cierre (0 sin datos)."""
+    """r, f, a -> benchmark fcttx + fctts, with the closure sign (0 without data)."""
     bm = getattr(params, "benchmark", None)
     basis = va_subsidy_basis(params)
 

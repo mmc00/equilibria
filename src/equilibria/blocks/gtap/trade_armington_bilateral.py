@@ -133,13 +133,14 @@ class ArmingtonBilateralBlock(Block):
 
         _param("tmarg", dp.tmarg_data(p, s), ("r", "i", "rp"))
         _param("amgm", dp.amgm_data(p, s), ("m", "r", "i", "rp"))
-        # lambdamg es instrumento del ShockBlock (Var fija), (margen, origen, bien, destino).
+        # lambdamg is a ShockBlock instrument (fixed Var), (margin, source, good,
+        # destination).
         _param("xw_flag", dp.xw_flag_data(p, s), ("r", "i", "rp"), mutable=True)
         _param("xet_flag", dp.xet_flag_data(p, s), ("r", "i"), mutable=True)
         _param("gw_share", dp.gw_share_data(p, s), ("r", "i", "rp"), mutable=True)
         # imptx: mutable in the monolith (5017), referenced UNWRAPPED in eq_pmeq
         # -> stays symbolic. Indexed (r,i,rp) = (exporter,commodity,importer).
-        # imptx es instrumento del ShockBlock (Var fija), (exportador, bien, importador).
+        # imptx is a ShockBlock instrument (fixed Var), (exporter, good, importer).
         # shared with PRODUCTION_SUPPLY / FACTOR (dedup by name); declared so a
         # standalone armington build resolves io_param/p_io/lambdaio/xscale.
         _param("io_param", dp.io_param_data(p, s), ("r", "i", "a"))
@@ -334,9 +335,9 @@ class ArmingtonBilateralBlock(Block):
                         pm_init[_je, _ji, _jr] = max(_vmsb / _xw, 1e-8)
         _price("pm", ("rp", "i", "r"), pm_init)
         _price("pmcif", ("rp", "i", "r"), pmcif_init)
-        # pefob = (1+exptx)*pe (cal.gms:319), con pe=1 en la base. GAMS no resuelve
-        # el periodo base: este nivel es la referencia de Fisher de gdpmp/rgdpmp
-        # (mqgdp con t0). En 1 corria gdpmp base de ROW en sum (pefob-1)*xw.
+        # pefob = (1+exptx)*pe (cal.gms:319), with pe=1 at base. GAMS does not solve
+        # the base period: this level is the Fisher reference of gdpmp/rgdpmp
+        # (mqgdp with t0). At 1 the base gdpmp of ROW was off by sum (pefob-1)*xw.
         pefob_init = np.ones((nr, ni, nrp))
         for _jr, _r in enumerate(regions):
             for _ji, _i in enumerate(comms):
@@ -413,12 +414,12 @@ class ArmingtonBilateralBlock(Block):
         # eqs (instruments.INLINE_EQS: eq_xweq reads imptx). if_sub=False → plain
         # report Var (the Task-4 comp-stat form). Args are (exporter, commodity,
         # importer) = (rp, i, r), matching the monolith macro signatures.
-        # Bajo ifSUB delegan en blocks/gtap/_ifsub_macros (la misma fuente que
-        # Income y ProductionSupply): asi cada instancia M_PM[e,c,imp] es UNA
-        # expresion compartida por xweq, pmteq, gdpmp e ytax, en vez de una copia
-        # por fila. Antes estas formulas estaban duplicadas aca; sus lookups de
-        # chipm/mtax/etax caen en el mismo default que los del modulo (ningun
-        # contenedor de params los define; verificado en los 6 gtap7_*).
+        # Under ifSUB they delegate to blocks/gtap/_ifsub_macros (the same source as
+        # Income and ProductionSupply): this way each M_PM[e,c,imp] instance is ONE
+        # expression shared by xweq, pmteq, gdpmp and ytax, instead of one copy
+        # per row. Before, these formulas were duplicated here; their lookups of
+        # chipm/mtax/etax fall to the same default as the module's (no params
+        # container defines them; verified in the 6 gtap7_*).
         def _m_pwmg(model, e, c, imp):
             if if_sub:
                 return mac.m_pwmg(model, p, e, c, imp)
@@ -565,8 +566,8 @@ class ArmingtonBilateralBlock(Block):
 
             def build_expression(self, pyomo_model, indices):
                 r, i, aa = indices
-                # El objetivo es el instrumento dintx_tgt (ShockBlock): GAMS fija
-                # dintx por periodo (iterloop.gms:32).
+                # The target is the dintx_tgt instrument (ShockBlock): GAMS fixes
+                # dintx per period (iterloop.gms:32).
                 return pyomo_model.dintx[r, i, aa] == pyomo_model.dintx_tgt[r, i, aa]
 
         equations.append(EqDintxeq())
@@ -577,7 +578,7 @@ class ArmingtonBilateralBlock(Block):
 
             def build_expression(self, pyomo_model, indices):
                 r, i, aa = indices
-                # El objetivo es el instrumento mintx_tgt (ShockBlock), como dintx.
+                # The target is the mintx_tgt instrument (ShockBlock), like dintx.
                 return pyomo_model.mintx[r, i, aa] == pyomo_model.mintx_tgt[r, i, aa]
 
         equations.append(EqMintxeq())
@@ -940,7 +941,7 @@ class ArmingtonBilateralBlock(Block):
                 r, i, rp = indices
                 if value(model.xw_flag[r, i, rp]) <= 0.0:
                     return None
-                # GAMS pefobeq (model.gms:1034) lee exptx(t): el instrumento (txs).
+                # GAMS pefobeq (model.gms:1034) reads exptx(t): the instrument (txs).
                 etax = _etax_value(r, i, rp)
                 return (
                     model.pefob[r, i, rp]

@@ -125,7 +125,7 @@ from equilibria.blocks.gtap.trade_cet import TradeCETBlock
 
 # Dependency order (leaf first). ShockBlock + the 7 migrated units.
 GTAP_BLOCK_ORDER = [
-    # Primero: declara los instrumentos que leen los demas (m.lambdava, ...).
+    # First: it declares the instruments the others read (m.lambdava, ...).
     ShockBlock,
     TradeCETBlock,
     ProductionSupplyBlock,

@@ -1,11 +1,11 @@
-"""residual_region="auto": la region residual la elige el modelo.
+"""residual_region="auto": the model chooses the residual region.
 
-Vive aca, abajo de los constructores, para que TODA entrada que recibe una
-residual la resuelva: build_block_model, build_block_single_period,
+It lives here, below the builders, so that EVERY entry point that receives a
+residual region resolves it: build_block_model, build_block_single_period,
 GTAPMultiPeriodModel, GTAPModelEquations, gtap_sparse/gtap_loglevels,
-calibrate_base y build_sp_reference. Un "auto" sin resolver no casa con
-ninguna region: eq_walras sumaria TODAS y eq_yi no omitiria ninguna, un modelo
-equivocado sin error.
+calibrate_base and build_sp_reference. An unresolved "auto" matches no region:
+eq_walras would sum ALL of them and eq_yi would skip none, a wrong model with no
+error.
 """
 
 from __future__ import annotations

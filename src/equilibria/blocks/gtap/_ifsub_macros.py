@@ -24,16 +24,16 @@ from collections.abc import Callable, Generator, Iterator
 from contextvars import ContextVar
 from typing import Any
 
-# Compartir cada instancia de macro (p.ej. M_PM[e,c,imp]) entre todas las filas que
-# la usan, en vez de construir una copia por fila. Solo dentro de ``sharing()``, que
-# abre ``build_block_single_period``: fuera (el driver reconstruye filas con params
-# ya cambiados) cada llamada arma su expresion, como antes.
+# Share each macro instance (e.g. M_PM[e,c,imp]) among all the rows that use it,
+# instead of building one copy per row. Only inside ``sharing()``, which
+# ``build_block_single_period`` opens: outside (the driver rebuilds rows with
+# params already changed) each call builds its own expression, as before.
 _SHARED: ContextVar[dict | None] = ContextVar("_ifsub_shared", default=None)
 
 
 @contextlib.contextmanager
 def sharing() -> Generator[dict]:
-    """Abre el registro de instancias compartidas; lo devuelve para la copia."""
+    """Open the registry of shared instances; return it for the copy."""
     memo: dict = {}
     token = _SHARED.set(memo)
     try:
@@ -43,7 +43,7 @@ def sharing() -> Generator[dict]:
 
 
 def shared(model: Any, name: str, idx: tuple, build: Callable[[], Any]) -> Any:
-    """La instancia ``name[idx]`` de ``model``: la misma expresion en cada uso."""
+    """The ``name[idx]`` instance of ``model``: the same expression in every use."""
     memo = _SHARED.get()
     if memo is None:
         return build()

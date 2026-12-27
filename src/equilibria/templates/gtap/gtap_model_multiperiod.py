@@ -1,6 +1,7 @@
-"""GTAP altertax MULTI-PERIODO builder. NO toca el single-period gtap_model_equations.
-Arma un ConcreteModel con eje t={base,check,shock} presente (estructura del loop(tsim)
-de GAMS) para que los enlaces Fisher inter-temporales sean filas del Jacobiano."""
+"""GTAP altertax MULTI-PERIOD builder. Does NOT touch the single-period
+gtap_model_equations. Builds a ConcreteModel with an axis t={base,check,shock}
+(the structure of the GAMS loop(tsim)) so that the inter-temporal Fisher links are
+Jacobian rows."""
 
 from __future__ import annotations
 
@@ -19,13 +20,13 @@ _astuple = as_key
 
 
 class _SharedCopies(dict):
-    """Sustituciones de un periodo que copian las expresiones compartidas a pedido.
+    """Substitutions of one period that copy shared expressions on demand.
 
-    ``ExpressionReplacementVisitor`` pregunta ``id(hijo) in substitute`` por cada
-    nodo. Si el hijo es una instancia compartida del SP, se copia la primera vez
-    (con estas mismas sustituciones, asi lo anidado tambien se comparte) y las
-    filas siguientes reciben esa misma copia. Las claves son ids de objetos que el
-    SP mantiene vivos, asi que no se reciclan durante la copia.
+    ``ExpressionReplacementVisitor`` asks ``id(child) in substitute`` for every
+    node. If the child is a shared instance of the SP, it is copied the first time
+    (with these same substitutions, so nested ones are shared too) and the
+    following rows get that same copy. The keys are ids of objects that the SP
+    keeps alive, so they are not recycled during the copy.
     """
 
     def __init__(self, base: dict, shared: dict) -> None:
@@ -37,7 +38,7 @@ class _SharedCopies(dict):
         if dict.__contains__(self, key):
             return True
         expr = self._shared.get(key)
-        # El visitor tambien consulta la raiz que se esta copiando: esa no.
+        # The visitor also asks about the root being copied: not that one.
         if expr is None or key in self._copying:
             return False
         from pyomo.core.expr.visitor import ExpressionReplacementVisitor
@@ -67,27 +68,27 @@ class GTAPMultiPeriodModel:
         self.residual_region = residual_region
 
     def _build_sp(self) -> ConcreteModel:
-        """Construye el modelo de periodo simple que la reflexion multiperiodo lee.
+        """Build the single-period model that the multi-period reflection reads.
 
-        Punto de extension: toda la maquinaria de abajo --reflexion de Vars,
-        sustitucion de Constraints, filas Fisher-- necesita UN modelo SP y no le
-        importa quien lo construyo. ``GTAPBlockMultiPeriodModel`` lo sobrescribe
-        para entregar el modelo compuesto por bloques; antes lograba lo mismo
-        haciendole monkey-patch a ``GTAPModelEquations.build_model``.
+        Extension point: all the machinery below (Var reflection, Constraint
+        substitution, Fisher rows) needs ONE SP model and does not care who built
+        it. ``GTAPBlockMultiPeriodModel`` overrides it to return the block-composed
+        model; before, it got the same by monkey-patching
+        ``GTAPModelEquations.build_model``.
 
-        Instancia fresca en cada llamada, como hacian los sitios que reemplaza:
-        ``build_model()`` muta el builder, asi que reusar uno solo acoplaria
-        llamadas que hoy son independientes.
+        A fresh instance on every call, as the sites it replaces did:
+        ``build_model()`` mutates the builder, so reusing a single one would couple
+        calls that are independent today.
 
-        El import es LOCAL a proposito: el monolito es referencia manual, y el
-        camino de bloques sobrescribe este metodo, asi que no debe cargarlo solo
-        por construir un modelo multiperiodo.
+        The import is LOCAL on purpose: the monolith is a manual reference, and the
+        block path overrides this method, so it must not load it just for building
+        a multi-period model.
         """
         from equilibria.blocks.gtap.overwrite import require_blocks
 
         from .gtap_model_equations import GTAPModelEquations
 
-        require_blocks("GTAPMultiPeriodModel (monolito)")
+        require_blocks("GTAPMultiPeriodModel (monolith)")
         return GTAPModelEquations(
             self.sets,
             self.params,
@@ -99,7 +100,7 @@ class GTAPMultiPeriodModel:
         from pyomo.environ import Param
 
         m = ConcreteModel()
-        declare_pyomo_sets(m, self.sets)  # r,a,i,f,... actuales
+        declare_pyomo_sets(m, self.sets)  # current r,a,i,f,...
         m.t = Set(initialize=list(PERIODS), ordered=True)
         m.t0 = Set(initialize=["base"], ordered=True)
 
@@ -177,15 +178,15 @@ class GTAPMultiPeriodModel:
             doc="margin-good share in total margin demand",
         )
 
-        # Esta clase construye sus ecuaciones con el MONOLITO, asi que lo declara.
-        # El driver replica `.fixed`/`lb`/`ub` desde un SP de referencia y la
-        # fuente tiene que ser la misma que construyo el modelo: mezclarlas deja
-        # el fixing desalineado (medido en gtap7_3x3 pure ifSUB=1, codes
+        # This class builds its equations with the MONOLITH, so it declares it.
+        # The driver replicates `.fixed`/`lb`/`ub` from a reference SP and the
+        # source has to be the same one that built the model: mixing them leaves
+        # the fixing misaligned (measured in gtap7_3x3 pure ifSUB=1, codes
         # {base:1, check:0, shock:0}).
         #
-        # Se marca EXPLICITAMENTE en vez de dejar que el driver lo deduzca de la
-        # ausencia del atributo: un default implicito hace que cualquier modelo
-        # nuevo herede el monolito por olvido, que es justo lo que F3 retira.
+        # It is marked EXPLICITLY instead of letting the driver infer it from the
+        # missing attribute: an implicit default makes any new model inherit the
+        # monolith by oversight, which is just what F3 removes.
         m._sp_source = "monolith"
 
         return m
@@ -200,15 +201,15 @@ class GTAPMultiPeriodModel:
         Init: all periods get the single-period benchmark value (base=check=shock).
         The within/domain is preserved from the single-period VarData.
 
-        Devuelve el SP que leyo (sin modificarlo), para que el llamador se lo pase
-        a ``build_equations_all_periods(m, sp=...)`` y no se arme otro igual.
+        Returns the SP it read (without modifying it), so that the caller passes it
+        to ``build_equations_all_periods(m, sp=...)`` and another one is not built.
         """
         from pyomo.environ import NonNegativeReals, Var
 
-        # Modelo de periodo simple temporal del que leer las familias de Var.
-        # build_model() corre apply_production_scaling + align_xi_xaa_post_scaling,
-        # asi que los init reflejados son los valores post-escalado consistentes con
-        # el benchmark, que son los que el solver usa de warm-start.
+        # Temporary single-period model to read the Var families from.
+        # build_model() runs apply_production_scaling + align_xi_xaa_post_scaling,
+        # so the reflected inits are the post-scaling values consistent with the
+        # benchmark, which are the ones the solver uses as warm start.
         sp_model = self._build_sp()
 
         periods = list(PERIODS)
@@ -461,9 +462,10 @@ class GTAPMultiPeriodModel:
         index — no del_component / re-merge. Produces a byte-identical model (same
         active constraints, same bodies) at a fraction of the build cost.
 
-        ``sp``: el SP que devolvio ``build_vars``, si el llamador lo tiene. Asi las
-        Var y las filas salen del MISMO SP y se arma uno menos (20x41: ~8 % del
-        tiempo, perfil 2026-10-14). Sin el, se arma uno fresco como antes.
+        ``sp``: the SP that ``build_vars`` returned, if the caller has it. That way
+        the Var and the rows come from the SAME SP and one less is built (20x41:
+        ~8 % of the time, profile 2026-10-14). Without it, a fresh one is built as
+        before.
         """
         from pyomo.core.expr.visitor import ExpressionReplacementVisitor
         from pyomo.environ import Constraint, Param, Var
@@ -473,8 +475,8 @@ class GTAPMultiPeriodModel:
         if sp is None:
             sp = self._build_sp()
 
-        # Instancias de macro compartidas por varias filas del SP (ver
-        # build_block_single_period): se copian una vez por periodo, no por fila.
+        # Macro instances shared by several SP rows (see build_block_single_period):
+        # they are copied once per period, not once per row.
         shared = getattr(sp, "_ifsub_shared", None) or {}
 
         # Per-period substitute dicts: id(sp_var[k]) -> m_var[(*k, period)].
@@ -769,17 +771,18 @@ class GTAPMultiPeriodModel:
         m.eq_pgdpmp = Constraint(all_rt, rule=_pgdpmp_rule)
 
         # ── cross-period Fisher rows for pabs, pfact, pwfact ─────────────────────
-        # xscale es un Param invariante en el tiempo (escalado de produccion) que
-        # NO se refleja como Var en el modelo multiperiodo, asi que hay que
-        # leerlo aparte.
+        # xscale is a time-invariant Param (production scaling) that is NOT
+        # reflected as a Var in the multi-period model, so it must be read
+        # separately.
         #
-        # Antes esto construia un modelo de periodo simple ENTERO y lo tiraba
-        # (`del _sp_tmp`) solo para leer este Param.  Por la via del monolito ese
-        # SP son 3,4M de celdas en 20x41 — y mientras se construya, el monolito es
-        # dependencia de runtime (F3).
+        # Before, this built a WHOLE single-period model and threw it away
+        # (`del _sp_tmp`) only to read this Param.  Through the monolith that SP is
+        # 3.4M cells in 20x41, and while it is built the monolith is a runtime
+        # dependency (F3).
         #
-        # `xscale_data` lo deriva de los params, sin modelo.  Medido identico celda
-        # a celda: 104 celdas en gtap7_3x3 / 5x5 / 10x7, diferencia 0,0 exacta.
+        # `xscale_data` derives it from the params, with no model.  Measured
+        # identical cell by cell: 104 cells in gtap7_3x3 / 5x5 / 10x7, difference
+        # exactly 0.0.
         from equilibria.blocks.gtap._derived_params import xscale_data
 
         _xs = xscale_data(self.params, self.sets)
@@ -823,29 +826,31 @@ class GTAPMultiPeriodModel:
         # Delete intra-period eq_pabs / eq_pfact / eq_pwfact.
         # (After 3 calls to build_equations_intra each overwrites the previous, so only
         # the 'shock' entries remain — but we delete them all to avoid any duplicate binding.)
+        # eq_mfr_*/eq_mfw_* are the auxiliary aggregates with which the BLOCKS model
+        # splits the wide sum of ITS intra-period eq_pfact/eq_pwfact
+        # (closure.py:216-341; the monolith inlines those sums and does not declare
+        # them, so here they are None).
         #
-        # eq_mfr_*/eq_mfw_* son los agregados auxiliares con que el modelo de BLOQUES
-        # parte la suma ancha de SU eq_pfact/eq_pwfact intra-periodo (closure.py:216-341;
-        # el monolito inlinea esas sumas y no los declara, asi que aqui son None).
+        # They are EXACT DUPLICATES of the mq_factr_*/mq_factw_* that the
+        # cross-period version below declares: same sum, same width (151 vars), same
+        # period. Measured in gtap7_15x10 shock: mq_factr_ss[USA]=16.014072 with
+        # residual 0, and mfr_ss[USA]=15.605181 with residual 0.409 -- the same
+        # aggregate, one well seeded and the other with the old seed. Blocks emitted
+        # 66 aggregate rows where the monolith emits 33.
         #
-        # Son DUPLICADOS EXACTOS de los mq_factr_*/mq_factw_* que declara la version
-        # cross-periodo de abajo: misma suma, mismo ancho (151 vars), mismo periodo.
-        # Medido en gtap7_15x10 shock: mq_factr_ss[USA]=16.014072 con residual 0, y
-        # mfr_ss[USA]=15.605181 con residual 0.409 -- el mismo agregado, uno bien
-        # sembrado y otro con el seed viejo. Bloques emitia 66 filas de agregados donde
-        # el monolito emite 33.
+        # WHY IT BREAKS (measured, not deduced): the 33 extra rows leave the system
+        # OVERDETERMINED, and `deactivate_zero_unique_var_eqs` squares it by
+        # deactivating a REAL equation -- measured: `eq_xseq[USA,VegFruit]` in check
+        # and shock, the physical supply balance xs == xds + xet.
+        # _closure_patches.py:437 itself warns that dropping eq_xseq "breaks the
+        # physical balance and lands a spurious root": that is exactly what happened
+        # (pf/pft[USA,*] at the floor 1e-3).
         #
-        # POR QUE ROMPE (medido, no deducido): las 33 de mas dejan el sistema
-        # SOBREDETERMINADO, y `deactivate_zero_unique_var_eqs` lo cuadra desactivando una
-        # ecuacion REAL -- medido: `eq_xseq[USA,VegFruit]` en check y shock, el balance
-        # fisico de oferta xs == xds + xet. El propio _closure_patches.py:437 advierte
-        # que soltar eq_xseq "breaks the physical balance and lands a spurious root":
-        # es exactamente lo que pasaba (pf/pft[USA,*] al floor 1e-3).
-        #
-        # O sea: la definicion redundante NO mueve el equilibrio por si misma (no podria:
-        # define una variable que nadie consume). Lo mueve la ecuacion que el squaring
-        # SACRIFICA para compensarla. Sembrar los agregados de forma consistente no
-        # arregla nada -- se midio, pft sigue en 0.001.
+        # So: the redundant definition does NOT move the equilibrium by itself (it
+        # could not: it defines a variable nothing consumes). What moves it is the
+        # equation that the squaring SACRIFICES to compensate. Seeding the
+        # aggregates consistently fixes nothing -- it was measured, pft stays at
+        # 0.001.
         for cname in (
             "eq_pabs",
             "eq_pfact",
@@ -861,13 +866,14 @@ class GTAPMultiPeriodModel:
             if comp is not None:
                 m.del_component(comp)
 
-        # Borrar la fila deja la Var sin ecuacion que la determine: una COLUMNA
-        # HUERFANA, que cambia el sistema igual que la fila (ver el caso de 2026-07 con
-        # pfa/pfy bajo ifSUB). Se BORRA la Var, no se fija: fijarla al valor del seed la
-        # congela en una suma obsoleta, y estos agregados son sumas DEFINIDAS --
-        # `refresh_fisher_aggregates` existe justo porque un valor rancio aqui deja
-        # residual en las filas Fisher (medido antes: la shock se estanca en PATH
-        # code=0). Como no las consume nadie, lo correcto es que desaparezcan.
+        # Deleting the row leaves the Var with no equation to determine it: an ORPHAN
+        # COLUMN, which changes the system the same as the row (see the 2026-07 case
+        # with pfa/pfy under ifSUB). The Var is DELETED, not fixed: fixing it at the
+        # seed value freezes it at an obsolete sum, and these aggregates are DEFINED
+        # sums -- `refresh_fisher_aggregates` exists precisely because a stale value
+        # here leaves a residual in the Fisher rows (measured before: the shock
+        # stalls in PATH code=0). Since nothing consumes them, the right thing is
+        # that they disappear.
         for _vname in ("mfr_bs", "mfr_sb", "mfr_ss", "mfw_bs", "mfw_sb", "mfw_ss"):
             _vcomp = getattr(m, _vname, None)
             if _vcomp is not None:
@@ -1077,10 +1083,10 @@ class GTAPMultiPeriodModel:
         if not gdx_path.is_file():
             raise FileNotFoundError(f"seed GDX not found: {gdx_path}")
 
-        # Era una busqueda propia con GAMS 48 y Current a mano, y ordenaba las
-        # versiones de Windows como TEXTO ("9" por delante de "53"). El
-        # resolutor compartido hace PATH -> instalaciones, Current primero y
-        # luego version numerica descendente.
+        # It used to be a search of its own with GAMS 48 and Current by hand, and it
+        # sorted the Windows versions as TEXT ("9" ahead of "53"). The shared
+        # resolver does PATH -> installations, Current first and then version number
+        # in descending order.
         from equilibria.babel.gdx.gdxdump import locate_gdxdump
 
         GDXDUMP = locate_gdxdump() or "gdxdump"

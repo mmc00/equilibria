@@ -61,7 +61,7 @@ from equilibria.sam_tools.parsers import export_sam, parse_sam
 __all__ = [
     # Core SAM class
     "SAM",
-    # Auditoría universal
+    # Universal audit
     "audit_sam",
     "AnchorSpec",
     "AuditResult",

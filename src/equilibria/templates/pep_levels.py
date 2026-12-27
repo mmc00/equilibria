@@ -22,9 +22,9 @@ from equilibria.babel.gdx.reader import read_gdx, read_parameter_values
 from equilibria.simulations.pep_compare import get_solution_value
 from equilibria.templates.pep_model_equations import PEPModelVariables
 
-#: `None` = resolver en tiempo de USO (`locate_gdxdump`). Era una ruta
-#: absoluta a GAMS 48: solo valida en el Mac del autor, y ademas la v48
-#: ya no pasa el servidor de licencias.
+#: `None` = resolve at USE time (`locate_gdxdump`). It used to be an absolute
+#: path to GAMS 48: valid only on the author's Mac, and besides v48 no longer
+#: passes the license server.
 DEFAULT_GDXDUMP_BIN: str | None = None
 _SCENARIOS = {"base", "sim1", "var"}
 _NUM_RE = re.compile(r"([-+]?\d+(?:\.\d+)?(?:[Ee][-+]?\d+)?)")
@@ -132,8 +132,8 @@ class GAMSLevelsExtractor:
     def _resolve_gdxdump_binary(self) -> Path | None:
         raw = str(self.gdxdump_bin or "").strip()
         if not raw:
-            # Sin ruta explicita se busca la instalacion; antes aqui habia una
-            # ruta fija a GAMS 48, valida solo en el Mac del autor.
+            # With no explicit path the installation is searched for; there used to
+            # be a fixed path to GAMS 48 here, valid only on the author's Mac.
             ubicado = locate_gdxdump()
             return Path(ubicado) if ubicado else None
 

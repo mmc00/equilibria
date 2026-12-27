@@ -99,9 +99,9 @@ SYMBOL_TYPE_NAMES: dict[int, str] = {
 _ZLIB_CMF_CANDIDATES: bytes = bytes([0x78])
 _ZLIB_FLG_CANDIDATES: bytes = bytes([0x9C, 0x01, 0xDA, 0x5E, 0x1D])
 
-# Tamano del bloque de compresion de GAMS: una seccion comprimida se parte en
-# bloques de 32768 bytes DESCOMPRIMIDOS, cada uno su propio stream zlib precedido
-# de 3 bytes de cabecera. Un bloque mas corto que esto es el ultimo de la seccion.
+# GAMS compression block size: a compressed section is split into blocks of
+# 32768 UNCOMPRESSED bytes, each its own zlib stream preceded by a 3-byte
+# header. A block shorter than this is the last one of the section.
 _GDX_ZLIB_BLOCK: int = 32768
 
 
@@ -911,14 +911,14 @@ def _section_at_offset(raw_data: bytes, data_offset: int) -> bytes:
         )  # -1 drops the pascal-prefix byte
         return raw_data[start:end]
 
-    # Una seccion comprimida NO es un unico stream zlib: GAMS la parte en BLOQUES
-    # de 32768 bytes descomprimidos (medido en el GDX 10x7: pa 1264 de 2940 records
-    # si se lee solo el primero). Cada bloque lleva 3 bytes de cabecera: un flag
-    # (1 = zlib, 0 = guardado SIN comprimir) y su largo en disco, u16 big-endian.
-    # El flag 0 aparece para secciones chicas dentro de un GDX comprimido (31 en el
-    # 3x3); tratarlas como zlib las devolvia VACIAS (rorgeq: 0 de 2 records).
-    # Verificado: en los 771 bloques zlib del 3x3 y 10x7 el largo es exactamente el
-    # del stream.
+    # A compressed section is NOT a single zlib stream: GAMS splits it into BLOCKS
+    # of 32768 uncompressed bytes (measured in the 10x7 GDX: pa 1264 of 2940 records
+    # if only the first one is read). Each block has a 3-byte header: a flag
+    # (1 = zlib, 0 = stored UNcompressed) and its length on disk, u16 big-endian.
+    # Flag 0 shows up for small sections inside a compressed GDX (31 in the
+    # 3x3); treating them as zlib returned them EMPTY (rorgeq: 0 of 2 records).
+    # Verified: in the 771 zlib blocks of the 3x3 and 10x7 the length is exactly
+    # that of the stream.
     chunks: list[bytes] = []
     pos = data_offset
     while True:
@@ -935,7 +935,7 @@ def _section_at_offset(raw_data: bytes, data_offset: int) -> bytes:
             )
         chunks.append(out)
         pos += 3 + n
-        # Un bloque corto es el ultimo de la seccion.
+        # A short block is the last one of the section.
         if len(out) < _GDX_ZLIB_BLOCK:
             break
     expanded = b"".join(chunks)
