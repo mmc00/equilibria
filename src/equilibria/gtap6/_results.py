@@ -18,9 +18,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
+from equilibria.templates.gtap6.closure import GTAP6ClosureConfig
 from equilibria.templates.gtap6.cmf import Closure, domains, expected_cells
-from equilibria.templates.gtap6.data import Gtap6Data
+from equilibria.templates.gtap6.data import GTAP6Data
 from equilibria.templates.gtap6.parity import path_states
 from equilibria.templates.gtap6.reports import Result, percent, richardson
 from equilibria.templates.gtap6.reports import results as path_results
@@ -33,7 +33,7 @@ SUMMARY: tuple[str, ...] = ("EV", "u", "qgdp", "qxwreg", "qiwreg")
 
 
 @dataclass
-class Gtap6Results:
+class GTAP6Results:
     """% changes (or changes) of a solved exercise by GEMPACK variable.
 
     ``tables[var]``: one ``DataFrame`` per variable, indexed by its TABLO sets in
@@ -84,11 +84,11 @@ def _gtap6() -> PathModel:
         data=lambda template: template.data(),
         exogenous=expected_cells,
         levels_shock=levels_shock,
-        closure_name=lambda c: c.closure if isinstance(c, Gtap6ClosureConfig) else c,
+        closure_name=lambda c: c.closure if isinstance(c, GTAP6ClosureConfig) else c,
     )
 
 
-def results(ex: Any, *, richardson: bool = True) -> Gtap6Results:
+def results(ex: Any, *, richardson: bool = True) -> GTAP6Results:
     """The results of the solved exercise ``ex`` (see the module docstring).
 
     Raises ``RuntimeError`` before ``ex.run()`` or when a period did not solve
@@ -97,7 +97,7 @@ def results(ex: Any, *, richardson: bool = True) -> Gtap6Results:
     return read_results(ex, _gtap6(), richardson=richardson)
 
 
-def read_results(ex: Any, model: PathModel, *, richardson: bool = True) -> Gtap6Results:
+def read_results(ex: Any, model: PathModel, *, richardson: bool = True) -> GTAP6Results:
     """``results`` for any ``PathModel``."""
     if ex.model is None:
         raise RuntimeError("run the exercise first: ex.run()")
@@ -152,7 +152,7 @@ def _path_result(ex: Any, model: PathModel) -> Result:
 
 def _tables(
     ours: Result, sets: dict[str, tuple[str, ...]], dom: dict[str, tuple[str, ...]]
-) -> Gtap6Results:
+) -> GTAP6Results:
     tables: dict[str, pd.DataFrame] = {}
     for name, (kind, raw) in ours.items():
         values = np.asarray(percent(kind, np.asarray(raw, dtype=float)))
@@ -169,13 +169,13 @@ def _tables(
         table = tables.get(name)
         if table is not None and len(table) == len(reg):
             summary[name] = table.iloc[:, 0].to_numpy()
-    return Gtap6Results(tables=tables, summary=summary)
+    return GTAP6Results(tables=tables, summary=summary)
 
 
 def shock(
     gempack: Mapping[str, Mapping[Any, float]],
-    data: Gtap6Data,
-    closure: Closure | Gtap6ClosureConfig,
+    data: GTAP6Data,
+    closure: Closure | GTAP6ClosureConfig,
 ) -> dict:
     """``gempack`` (``{GEMPACK variable: {cell: % change}}``) as the exercise's
     shock, after checking it: every variable is one of GTAP 6.2's, every label

@@ -35,7 +35,7 @@ import numpy as np
 from equilibria.babel.har.reader import read_har
 from equilibria.templates.gtap6 import parity as p6
 from equilibria.templates.gtap6.reports import Result, percent, richardson
-from equilibria.templates.gtapcour.cmf import GtapcourRun, reference_run
+from equilibria.templates.gtapcour.cmf import GTAPCOURRun, reference_run
 
 # runs walked in more steps (K, 2K); every other run is (4, 8)
 STEPS_FTA: tuple[str, ...] = ("ftenfenr", "ftenfetr", "ftnefenr", "ftnefetr",
@@ -138,7 +138,7 @@ def richardson_run(
     solver: Callable[[], Any] | None = None,
     backend: Literal["pyomo", "family"] = "pyomo",
     keep: Callable[[int, Any], None] | None = None,
-    run: GtapcourRun | None = None,
+    run: GTAPCOURRun | None = None,
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray]]:
     """Ours for one recorded run on ``backend``: the K and 2K paths combined
     by Richardson (``steps_for`` unless ``steps`` is given), gtap6's
@@ -195,7 +195,7 @@ def hermite_run(
     nodes: int = NODES,
     solver: Callable[[], Any] | None = None,
     keep: Callable[[Any], None] | None = None,
-    run: GtapcourRun | None = None,
+    run: GTAPCOURRun | None = None,
 ) -> tuple[Result, dict[str, tuple[np.ndarray, np.ndarray]], dict[str, np.ndarray]]:
     """Ours for one recorded run on the family backend, as ``richardson_run``
     returns it, from one path of ``nodes`` steps: each step started from the

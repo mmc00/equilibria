@@ -20,7 +20,7 @@ SUMMARY: tuple[str, ...] = ("rgdpmp", "pgdpmp", "cpi", "rTotExp", "rtotimp")
 
 
 @dataclass
-class ManageResults:
+class MANAGEResults:
     """A solved MANAGE year by variable.
 
     ``tables[var]``: one ``DataFrame`` per variable of the model, one row per
@@ -53,7 +53,7 @@ def _table(model: Any, name: str) -> pd.DataFrame:
     return out
 
 
-def results(ex: Any) -> ManageResults:
+def results(ex: Any) -> MANAGEResults:
     """The tables and the macro summary of a run exercise (``ex.run()``). A free
     quantity or price whose 2014 level changes sign in 2015 is logged as a
     WARNING (``shocks.sign_flips``): the solve reached another root; raise
@@ -77,4 +77,4 @@ def results(ex: Any) -> ManageResults:
             "solve reached another root; raise Shock.steps",
             len(flips), BASE, YEAR, shown,
         )  # fmt: skip
-    return ManageResults(tables=tables, summary=summary)
+    return MANAGEResults(tables=tables, summary=summary)

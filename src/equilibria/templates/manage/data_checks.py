@@ -23,7 +23,7 @@ from equilibria.babel.har.checks import stop
 from equilibria.babel.sam_checks import BALANCE_FLOOR, SHOWN, not_numbers, unbalanced
 
 if TYPE_CHECKING:
-    from equilibria.templates.manage.data import ManageData
+    from equilibria.templates.manage.data import MANAGEData
 
 Cells = Mapping[tuple[str, ...], float]
 
@@ -66,7 +66,7 @@ def check_symbols(
     stop(path, problems)
 
 
-def check_manage(data: ManageData, path: Path) -> None:
+def check_manage(data: MANAGEData, path: Path) -> None:
     """Raise one ``ValueError`` with everything wrong in the data (GDP = 100,000)."""
     params = {k.lower(): v for k, v in data.params.items()}
     sets = {k.lower(): frozenset(e[0] for e in v) for k, v in data.sets.items()}
@@ -90,7 +90,7 @@ def check_manage(data: ManageData, path: Path) -> None:
     stop(path, _not_the_sam(data, sam, sets))
 
 
-def _not_levels(data: ManageData) -> list[str]:
+def _not_levels(data: MANAGEData) -> list[str]:
     """Levels that are not numbers, and parameters that are not (an elasticity may be
     infinite, which is GAMS's perfect substitution)."""
     bad = [
@@ -114,7 +114,7 @@ def _first(lines: list[str]) -> list[str]:
 
 
 def _not_the_sam(
-    data: ManageData, sam: Cells, sets: Mapping[str, frozenset[str]]
+    data: MANAGEData, sam: Cells, sets: Mapping[str, frozenset[str]]
 ) -> list[str]:
     """One line per 2014 level that is not the flow of the SAM it was calibrated from."""
     base = {name.lower(): cells for name, cells in data.base.items()}

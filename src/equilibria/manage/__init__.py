@@ -3,7 +3,7 @@
 It only gathers the existing pieces (ADR-0012), so you still build each one and see it::
 
     from equilibria.manage import (
-        Change, ClosureConfig, Exercise, ManageTemplate, Shock, cells_over, load,
+        Change, ClosureConfig, Exercise, MANAGE, Shock, cells_over, load,
         manage_shock_year, results, shock,
     )
 
@@ -11,7 +11,7 @@ It only gathers the existing pieces (ADR-0012), so you still build each one and 
     s = Shock("tariff_cut", (Change("tImp", cells_over("iImp"), scale=0.8),), steps=3)
     closure = ClosureConfig.baseline().holding(s, data)
     ex = Exercise(
-        ManageTemplate(dataset=data, closure=closure),
+        MANAGE(dataset=data, closure=closure),
         manage_shock_year(steps=s.steps),
         shock=shock(s, data, closure),
     )
@@ -24,18 +24,18 @@ A ``Shock`` is a GAMS shock file written as data: each ``Change`` fixes its cell
 at ``scale`` times last year's level plus ``add``. ``holding`` holds the cells
 the shock fixes that the baseline leaves free. Every name is the same object as
 in its own module (``ClosureConfig`` is ``templates.manage.closure.
-ManageClosureConfig``, ``load`` is ``templates.manage.data.load_manage``), except
-``results``, ``ManageResults``, ``shock``, ``replicate``, ``ManageReplication``
+MANAGEClosureConfig``, ``load`` is ``templates.manage.data.load_manage``), except
+``results``, ``MANAGEResults``, ``shock``, ``replicate``, ``MANAGEReplication``
 and ``experiments``, which are new. The old import paths keep working.
 """
 
 from __future__ import annotations
 
 from equilibria.core.exercise import Exercise
-from equilibria.manage._replicate import ManageReplication, experiments, replicate
-from equilibria.manage._results import ManageResults, results
+from equilibria.manage._replicate import MANAGEReplication, experiments, replicate
+from equilibria.manage._results import MANAGEResults, results
 from equilibria.manage._shock import shock
-from equilibria.templates.manage.closure import ManageClosureConfig as ClosureConfig
+from equilibria.templates.manage.closure import MANAGEClosureConfig as ClosureConfig
 from equilibria.templates.manage.data import load_manage as load
 from equilibria.templates.manage.recipe import manage_one_year
 from equilibria.templates.manage.shocks import (
@@ -46,16 +46,16 @@ from equilibria.templates.manage.shocks import (
     cells_over,
     manage_shock_year,
 )
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 __all__ = [
     "SHOCKS",
     "Change",
     "ClosureConfig",
     "Exercise",
-    "ManageReplication",
-    "ManageResults",
-    "ManageTemplate",
+    "MANAGEReplication",
+    "MANAGEResults",
+    "MANAGE",
     "Shock",
     "cell",
     "cells_over",

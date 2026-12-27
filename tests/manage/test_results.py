@@ -8,13 +8,13 @@ import logging
 import pytest
 
 from equilibria.core.exercise import Exercise
-from equilibria.manage._results import SUMMARY, ManageResults, results
+from equilibria.manage._results import SUMMARY, MANAGEResults, results
 from equilibria.manage._shock import shock
-from equilibria.templates.manage.closure import ManageClosureConfig
+from equilibria.templates.manage.closure import MANAGEClosureConfig
 from equilibria.templates.manage.data import load_manage
 from equilibria.templates.manage.recipe import manage_one_year
 from equilibria.templates.manage.shocks import SHOCKS, manage_shock_year, shock_exercise
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 pytestmark = pytest.mark.needs_ipopt
 
@@ -23,9 +23,9 @@ pytestmark = pytest.mark.needs_ipopt
 def ran() -> Exercise:
     """vat_up (one step, the fastest recorded shock) through the door."""
     data, s = load_manage(), SHOCKS["vat_up"]
-    c = ManageClosureConfig.baseline().holding(s, data)
+    c = MANAGEClosureConfig.baseline().holding(s, data)
     ex = Exercise(
-        ManageTemplate(dataset=data, closure=c),
+        MANAGE(dataset=data, closure=c),
         manage_shock_year(steps=s.steps),
         shock=shock(s, data, c),
     )
@@ -35,7 +35,7 @@ def ran() -> Exercise:
 
 def test_tables_read_the_model(ran: Exercise) -> None:
     r = results(ran)
-    assert isinstance(r, ManageResults)
+    assert isinstance(r, MANAGEResults)
     assert ran.model is not None
     assert set(r.tables) == set(ran.model.var_names())
     for name in ("rgdpmp", "xp"):
@@ -71,4 +71,4 @@ def test_sign_flips_warn(ran: Exercise, monkeypatch, caplog) -> None:  # noqa: A
 
 def test_before_run_raises() -> None:
     with pytest.raises(RuntimeError, match=r"ex\.run\(\)"):
-        results(Exercise(ManageTemplate(), manage_one_year()))
+        results(Exercise(MANAGE(), manage_one_year()))

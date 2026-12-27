@@ -1,6 +1,6 @@
 # templates/gtapcour specification
 
-Last synced: 2026-12-23
+Last synced: 2026-12-26
 
 ## Purpose
 
@@ -22,7 +22,7 @@ templates (`templates/gtap`), the JAX backend (`port-to-jax`), GTAPTP14
 ### Requirement: GTAPCOUR from blocks in levels
 Source: change gtapcour-levels-template, ADR-0001, ADR-0004, ADR-0011
 
-`Gtapcour(dataset="gtapcour_28x3", closure=...)` must build RunGTAP's GTAPCOUR
+`GTAPCOUR(dataset="gtapcour_28x3", closure=...)` must build RunGTAP's GTAPCOUR
 (`gtapcour.tab`) in levels from gtap6's blocks on Pyomo, with every base market
 price equal to 1, the supply price of each oligopoly cell replaced by
 `@overwrite` (`PS AC_MARKUP = TO PM`), and Morocco's oligopoly output tax
@@ -78,7 +78,7 @@ go by header name and map the truncated `CNTtech_*` headers by shape.
 ### Requirement: GTAPCOUR on the family backend
 Source: change gtapcour-jax, change gtapcour-hermite-path, ADR-0011, ADR-0014
 
-`Gtapcour(backend="family")` must run every recipe of the template with no
+`GTAPCOUR(backend="family")` must run every recipe of the template with no
 Pyomo model, with the same fixed cells and active rows as the Pyomo
 single-period model, and must match the Pyomo route within 1e-9 of
 `|JAX - Pyomo| / max(|Pyomo|, 1)` in every cell of every period. Every

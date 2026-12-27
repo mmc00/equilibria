@@ -12,7 +12,7 @@ import pytest
 
 from equilibria.templates.gtap6.calibration import SCALE, calibrate
 from equilibria.templates.gtap6.data import load_gtap6
-from equilibria.templates.gtap6.template import Gtap6
+from equilibria.templates.gtap6.template import GTAP6
 
 
 def _residuals(pm) -> dict[str, float]:  # noqa: ANN001
@@ -26,7 +26,7 @@ def _residuals(pm) -> dict[str, float]:  # noqa: ANN001
 
 @pytest.mark.parametrize("dataset", ["gtap6_3x3", "gtap6_10x7"])
 def test_rows_at_base(dataset: str) -> None:
-    res = _residuals(Gtap6(dataset=dataset).period_model())
+    res = _residuals(GTAP6(dataset=dataset).period_model())
     off = {k for k, v in res.items() if v > 1e-12}
     assert off == {"e_y_con", "e_qim_con", "e_qst_con"}
     # scaled units: float32 noise of 1e6-USD data (regional income ~10 scaled,
@@ -49,7 +49,7 @@ def test_cet_rows_with_negative_sigma() -> None:
     """The sluggish endowments' CET is CESTree with sigma = ETRAE < 0
     (Decision 6a): at hand-made prices the CET's closed forms satisfy the
     tree's rows, revenue is exhausted and supply rises with its own price."""
-    pm = cast("Any", Gtap6(dataset="gtap6_3x3").period_model())
+    pm = cast("Any", GTAP6(dataset="gtap6_3x3").period_model())
     cal = calibrate(load_gtap6("gtap6_3x3"))
     o = "Land.EU_28"
     eta = -1.0  # ETRAE(Land), default.prm

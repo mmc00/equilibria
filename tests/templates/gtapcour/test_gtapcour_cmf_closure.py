@@ -14,7 +14,7 @@ from equilibria.templates.gtapcour.cmf import (
     read_cmf_run,
 )
 from equilibria.templates.gtapcour.data import load_gtapcour
-from equilibria.templates.gtapcour.template import Gtapcour
+from equilibria.templates.gtapcour.template import GTAPCOUR
 
 DS = "gtapcour_28x3"
 SWAP = 'swap qo("UnSkLab","MOR") = pfactreal("UnSkLab","MOR");\n'
@@ -31,13 +31,13 @@ def test_swap_gives_enuntr(tmp_path: Path) -> None:
 
 def test_cmf_closure_square_on_pyomo() -> None:
     cells = expected_cells("enfenr", load_gtapcour(DS))
-    Gtapcour(closure=cells).period_model()
+    GTAPCOUR(closure=cells).period_model()
 
 
 def test_cmf_closure_not_square_raises() -> None:
     cells = expected_cells("enfenr", load_gtapcour(DS)) - {("qo", ("UnSkLab", "MOR"))}
     with pytest.raises(ValueError, match="command-file closure.*free"):
-        Gtapcour(closure=cells).period_model()
+        GTAPCOUR(closure=cells).period_model()
 
 
 def test_database_without_the_unemployment_region(

@@ -106,11 +106,11 @@ limits).
 Morocco halves its import tariff power `tms` on textiles (`txt`) from the EU:
 
 ```python
-from equilibria.gtapcour import ClosureConfig, Exercise, Gtapcour, gtapcour_path, results, shock
+from equilibria.gtapcour import ClosureConfig, Exercise, GTAPCOUR, gtapcour_path, results, shock
 
 closure = ClosureConfig.enfenr()  # entry of firms, full employment, no tax rule
 ex = Exercise(
-    Gtapcour(dataset=data, closure=closure, backend="family"),  # JAX; omit for Pyomo
+    GTAPCOUR(dataset=data, closure=closure, backend="family"),  # JAX; omit for Pyomo
     gtapcour_path(),
     shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, closure),
 )
@@ -158,7 +158,7 @@ fixed tax-revenue ratio). The six combinations GEMPACK was run with are
 
 ```python
 ne = Exercise(
-    Gtapcour(dataset=data, closure=ClosureConfig.nefenr(), backend="family"),
+    GTAPCOUR(dataset=data, closure=ClosureConfig.nefenr(), backend="family"),
     gtapcour_path(),
     shock=shock({"tms": {("txt", "EU", "MOR"): -50.0}}, data, "nefenr"),
 )

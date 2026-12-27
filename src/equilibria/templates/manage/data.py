@@ -93,7 +93,7 @@ def is_fixed(name: str, record: dict[str, float], level: float) -> bool:
 
 
 @dataclass(frozen=True)
-class ManageData:
+class MANAGEData:
     """What the calibration may read of the GAMS run (solve units)."""
 
     sets: dict[str, tuple[tuple[str, ...], ...]]
@@ -166,7 +166,7 @@ def _yearly(key: tuple[str, ...]) -> bool:
     return bool(key) and key[-1] in YEARS
 
 
-def load_bau(path: Path) -> ManageData:
+def load_bau(path: Path) -> MANAGEData:
     """The calibration of the GAMS run in ``path`` (a ``GHA_BaU.gdx``). Wrong data are
     a ``ValueError`` that names each problem (``data_checks``)."""
     gdx = _open(Path(path))
@@ -187,7 +187,7 @@ def load_bau(path: Path) -> ManageData:
                 fixed.setdefault(name, {})[key] = level
             if _yearly(key) and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
-    data = ManageData(
+    data = MANAGEData(
         dict(gdx.sets), params, base, fixed, dict(gdx.scale), path=Path(path)
     )
     check_manage(data, Path(path))
@@ -223,7 +223,7 @@ def bundled_gdx(name: str) -> Path:
     return reference(name, "gams", **BUNDLED[name]) / GDX
 
 
-def load_manage(source: str | os.PathLike = "gha_gtap9") -> ManageData:
+def load_manage(source: str | os.PathLike = "gha_gtap9") -> MANAGEData:
     """MANAGE's calibration from a GAMS baseline run: a bundled base
     (``"gha_gtap9"``), a ``GHA_BaU.gdx`` file, or a folder holding one. A
     missing file is a ``FileNotFoundError`` that names the folder and the file."""
@@ -241,5 +241,5 @@ def load_manage(source: str | os.PathLike = "gha_gtap9") -> ManageData:
 
 
 @cache
-def _load(path: Path) -> ManageData:
+def _load(path: Path) -> MANAGEData:
     return load_bau(path)

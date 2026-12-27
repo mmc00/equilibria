@@ -28,7 +28,7 @@ State the behavior in one or two sentences using "must" or "shall".
 ### Requirement: There is one SAM class
 Source: MAR-268, ADR-0016, change one-sam-class
 
-`load_sam_4d`, `load_pep_sam`, `parse_sam`, `run_mip_to_sam` and `run_ieem_to_pep` must return
+`load_sam_4d`, `load_pep_sam`, `parse_sam`, `mip_to_sam` and `ieem_to_pep` must return
 a `SAM` or a child of it. Its accounts must be names, or tuples with a category and a name. It
 must have the same accounts, in the order of the rows, in the rows and the columns, and must
 raise a `ValueError` when an account is repeated or is only on one side. It must not change
@@ -68,7 +68,7 @@ Source: MAR-330, change ieem-load-time-data-checks
 account). It must keep the sign of every cell and, with negative cells, use GRAS (Junius and
 Oosterhaven, 2003). `balance_sam_ras`, `SAM.balance_ras` and `run_manual_pipeline` must raise a
 `ValueError` that names the accounts when one still does not balance by more than 0.01 %.
-`run_ieem_to_pep` must warn when the SAM it returns does not balance.
+`ieem_to_pep` must warn when the SAM it returns does not balance.
 
 - WHEN a SAM has no negative cell THEN the result is the one of RAS.
 
@@ -104,7 +104,7 @@ by more than 0.01 % must load and warn, with its name.
 ### Requirement: The balancing method of a MIP is the one that is asked for
 Source: MAR-330, change mip-load-time-data-checks
 
-`run_mip_to_sam` must balance the MIP with `balancing_method` before it becomes a SAM, and leave
+`mip_to_sam` must balance the MIP with `balancing_method` before it becomes a SAM, and leave
 the cost of each industry, the value added and the imports as they are. It must raise a
 `ValueError` when the method does not reach a balance, changes the sign of a final demand, or
 does not exist. The final SAM must be balanced with GRAS, and it must be an error when an

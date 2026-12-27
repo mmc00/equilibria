@@ -48,7 +48,7 @@ from equilibria.templates.manage.shocks import (
     sign_flips,
 )
 from equilibria.templates.manage.steps import members
-from equilibria.templates.manage.template import ManageTemplate
+from equilibria.templates.manage.template import MANAGE
 
 YEAR = "2015"
 NAMES = tuple(SHOCKS)
@@ -70,7 +70,7 @@ def _base_gdx() -> Path:
 def shocked(request):  # noqa: ANN001, ANN201
     """One shock's Python run: ``(name, exercise, codes)``."""
     name = request.param
-    exercise = shock_exercise(name, ManageTemplate(bau_path=_base_gdx()))
+    exercise = shock_exercise(name, MANAGE(bau_path=_base_gdx()))
     codes = exercise.run()
     return name, exercise, codes
 
@@ -136,7 +136,7 @@ def test_tariff_shifters_make_timp_the_shock() -> None:
 def test_second_run_identical() -> None:
     """A second run of one exercise (a stepped shock) gives the same 2015
     vector, bit for bit: the step path starts anew in each run."""
-    exercise = shock_exercise("tariff_half", ManageTemplate(bau_path=_base_gdx()))
+    exercise = shock_exercise("tariff_half", MANAGE(bau_path=_base_gdx()))
 
     def vector() -> dict:
         exercise.run()

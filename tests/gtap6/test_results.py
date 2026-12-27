@@ -10,13 +10,13 @@ import numpy as np
 import pytest
 
 from equilibria.core.exercise import Exercise
-from equilibria.gtap6._results import Gtap6Results, results, shock
+from equilibria.gtap6._results import GTAP6Results, results, shock
 from equilibria.templates.gtap6.cmf import load_run
 from equilibria.templates.gtap6.data import load_gtap6
 from equilibria.templates.gtap6.parity import richardson_run
 from equilibria.templates.gtap6.recipe import gtap6_path
 from equilibria.templates.gtap6.reports import percent
-from equilibria.templates.gtap6.template import Gtap6, levels_shock
+from equilibria.templates.gtap6.template import GTAP6, levels_shock
 
 # every test solves the model: Newton with MUMPS on the ASL evaluator
 pytestmark = [pytest.mark.needs_asl, pytest.mark.needs_mumps]
@@ -29,7 +29,7 @@ def _exercise(
 ) -> Exercise:
     run = load_run(DATASET, RUN)
     return Exercise(
-        Gtap6(dataset=DATASET, closure=run.closure, divisia=divisia),
+        GTAP6(dataset=DATASET, closure=run.closure, divisia=divisia),
         gtap6_path(steps=steps),
         shock=levels_shock(run.shocks),
     )
@@ -78,7 +78,7 @@ def test_single_path_runs_no_second_path(solved: Exercise, caplog) -> None:  # n
 
 def test_tables_and_summary(solved: Exercise) -> None:
     r = results(solved, richardson=False)
-    assert isinstance(r, Gtap6Results)
+    assert isinstance(r, GTAP6Results)
     qxs = r.tables["qxs"]
     assert list(qxs.index.names) == ["TRAD_COMM", "REG", "REG"]
     assert ("Food", "EU_28", "ROW") in qxs.index
@@ -107,14 +107,14 @@ def test_shock_checks_names_and_cells() -> None:
 
 def test_shock_accepts_what_the_template_accepts() -> None:
     """A one-index cell as a plain string, the ClosureConfig itself and any case
-    in the variable name, as Gtap6 and levels_shock take them."""
-    from equilibria.templates.gtap6.closure import Gtap6ClosureConfig
+    in the variable name, as GTAP6 and levels_shock take them."""
+    from equilibria.templates.gtap6.closure import GTAP6ClosureConfig
 
     d = load_gtap6(DATASET)
     pop: dict[str, dict[tuple[str, ...], float]] = {"pop": {("USA",): 1.0}}
     assert shock({"pop": {"USA": 1.0}}, d, "std") == levels_shock(pop)
     tms: dict[tuple[str, ...], float] = {("Food", "EU_28", "ROW"): -10.0}
-    assert shock({"tms": tms}, d, Gtap6ClosureConfig.std()) == levels_shock(
+    assert shock({"tms": tms}, d, GTAP6ClosureConfig.std()) == levels_shock(
         {"tms": tms}
     )
     assert shock({"TMS": tms}, d, "std") == levels_shock({"tms": tms})

@@ -128,18 +128,18 @@ model on the data and checks the calibration, a tariff shock, Walras' law and ho
 
 ## Step 2: Your own shock
 
-An `Exercise` puts three pieces together: the template (`Gtap6`: the base and
+An `Exercise` puts three pieces together: the template (`GTAP6`: the base and
 the closure), the recipe (`gtap6_path`: the shock applied in steps) and the
 shock. You write the shock as in a GEMPACK command file: a variable, a cell
 and a percent change. Here ROW cuts by 10 % its import tariff power `tms` on
 food from the EU:
 
 ```python
-from equilibria.gtap6 import ClosureConfig, Exercise, Gtap6, gtap6_path, results, shock
+from equilibria.gtap6 import ClosureConfig, Exercise, GTAP6, gtap6_path, results, shock
 
 closure = ClosureConfig.std()  # GTAP's standard closure
 ex = Exercise(
-    Gtap6(dataset=data, closure=closure),
+    GTAP6(dataset=data, closure=closure),
     gtap6_path(),
     shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
 )
@@ -215,7 +215,7 @@ wage of unskilled labour in EU_28 is fixed and its employment adjusts:
 
 ```python
 u = Exercise(
-    Gtap6(dataset=data, closure=ClosureConfig.unemp()),
+    GTAP6(dataset=data, closure=ClosureConfig.unemp()),
     gtap6_path(),
     shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, "unemp"),
 )
@@ -232,14 +232,14 @@ Unskilled employment in EU_28 grows by 0.21 %, and EU_28's welfare gain rises
 from 9,448 to 17,735 US$ million. Other closures (swaps) are not offered yet:
 only these two are checked against GEMSIM.
 
-The solve runs on Pyomo by default. `Gtap6(..., backend="family")` runs the
+The solve runs on Pyomo by default. `GTAP6(..., backend="family")` runs the
 same model as JAX arrays, with no Pyomo model: it matches Pyomo within 1e-9 in
 every cell and is the way to run `gtap6_20x41`, which is past the 3-minute cap on
 Pyomo (ADR-0014).
 
 <!-- fragmento -->
 ```python
-fast = Gtap6(dataset="gtap6_20x41", closure=ClosureConfig.std(), backend="family")
+fast = GTAP6(dataset="gtap6_20x41", closure=ClosureConfig.std(), backend="family")
 ```
 
 ## Step 5: Check that it replicates GEMSIM

@@ -61,7 +61,7 @@ Complete:
 ✅ Savings-investment closure
 ```
 
-**The Gap**: `run_mip_to_sam()` fills this gap by disaggregating and extending the MIP structure using external parameters.
+**The Gap**: `mip_to_sam()` fills this gap by disaggregating and extending the MIP structure using external parameters.
 
 ## What is a MIP?
 
@@ -227,16 +227,16 @@ tax_rates = {
 
 **Absolute minimum** (everything uses defaults):
 ```python
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
-run_mip_to_sam("mip.xlsx")  # Uses all defaults
+mip_to_sam("mip.xlsx")  # Uses all defaults
 ```
 
 **Recommended** (at least factor shares from national data):
 ```python
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
-run_mip_to_sam(
+mip_to_sam(
     "mip.xlsx",
     va_factor_shares={"L": 0.68, "K": 0.32}  # From national accounts
 )
@@ -244,7 +244,7 @@ run_mip_to_sam(
 
 **Best practice** (all country-specific data):
 ```text
-run_mip_to_sam(
+mip_to_sam(
     "mip.xlsx",
     va_factor_shares={"L": 0.68, "K": 0.32},
     tax_rates={"production_tax": 0.12, "import_tariff": 0.06},
@@ -257,10 +257,10 @@ run_mip_to_sam(
 ### Minimal Example (Using Defaults)
 
 ```python
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
 # Convert MIP to SAM using literature-based defaults
-result = run_mip_to_sam(
+result = mip_to_sam(
     input_path="path/to/mip_2020.xlsx",
     output_path="path/to/sam_2020.xlsx"
 )
@@ -273,9 +273,9 @@ print(f"Final SAM saved to: {result.output_path}")
 ### Recommended Example (With Country-Specific Data)
 
 ```python
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
-result = run_mip_to_sam(
+result = mip_to_sam(
     input_path="data/mip_ecuador_2020.xlsx",
 
     # Factor shares from national accounts
@@ -382,10 +382,10 @@ va_factor_shares = {
 
 ## Function Reference
 
-### `run_mip_to_sam()`
+### `mip_to_sam()`
 
 ```text
-def run_mip_to_sam(
+def mip_to_sam(
     input_path: Path | str,
     *,
     # Disaggregation parameters
@@ -648,7 +648,7 @@ X.ser         5
 ### Check Conversion Quality
 
 ```python
-result = run_mip_to_sam("mip.xlsx", output_path="sam.xlsx")
+result = mip_to_sam("mip.xlsx", output_path="sam.xlsx")
 
 # 1. Check balance
 final_balance = result.steps[-1]["balance"]
@@ -681,12 +681,12 @@ pieces exist, but the bridge is not finished. Measured on 2026-10-28 with the
 ```python
 from pathlib import Path
 
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 from equilibria.templates.pep_calibration_unified_excel import PEPModelCalibratorExcel
 from equilibria.templates.pep_pyomo.pep_pyomo_equations import build_pep_model
 from equilibria.templates.pep_pyomo.pep_pyomo_solver import solve_pep
 
-run_mip_to_sam(Path("data/sam_tests/simple_mip.xlsx"), output_path=Path("sam.xlsx"))
+mip_to_sam(Path("data/sam_tests/simple_mip.xlsx"), output_path=Path("sam.xlsx"))
 
 # dynamic_sets=True reads the sectors and households from the SAM;
 # without it the calibrator expects the PEP reference labels and calibrates zeros.
@@ -807,9 +807,9 @@ tax_rates = {
 ```python
 from pathlib import Path
 
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
-result = run_mip_to_sam(
+result = mip_to_sam(
     Path("data/sam_tests/simple_mip.xlsx"),  # your MIP here
     va_factor_shares={"L": 0.67, "K": 0.33},
     output_path=Path("sam.xlsx"),

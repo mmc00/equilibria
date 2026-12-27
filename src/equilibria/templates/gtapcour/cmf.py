@@ -25,7 +25,7 @@ from typing import Literal
 
 from equilibria.babel.gempack.cmf import Cell, Shocks, read_cmf, tablo_domains
 from equilibria.sources import SourceRecord, iter_sources, reference
-from equilibria.templates.gtapcour.data import BUNDLED_DIR, GtapcourData, load_gtapcour
+from equilibria.templates.gtapcour.data import BUNDLED_DIR, GTAPCOURData, load_gtapcour
 
 Closure = Literal["enfenr", "enfetr", "enuntr", "nefenr", "nefetr", "neuntr"]
 CLOSURES: tuple[Closure, ...] = ("enfenr", "enfetr", "enuntr", "nefenr", "nefetr",
@@ -44,7 +44,7 @@ UNEMP_REGION, UNEMP_ENDOWMENT = "MOR", "UnSkLab"
 
 
 @dataclass(frozen=True)
-class GtapcourRun:
+class GTAPCOURRun:
     closure: Closure | None  # None: a Command-file closure, none of the six
     shocks: Shocks  # {GEMPACK variable: {cell: value}}
     exogenous: frozenset[Cell]
@@ -70,7 +70,7 @@ def domains() -> dict[str, tuple[str, ...]]:
     return tablo_domains(tablo())
 
 
-def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
+def expected_cells(closure: Closure, data: GTAPCOURData) -> frozenset[Cell]:
     """The exogenous cells of ``closure`` on ``data``, from the switches."""
     if closure not in CLOSURES:
         raise ValueError(f"gtapcour: no closure {closure!r}; known {CLOSURES}")
@@ -102,7 +102,7 @@ def expected_cells(closure: Closure, data: GtapcourData) -> frozenset[Cell]:
 
 
 def closure_cells(
-    closure: Closure | frozenset[Cell], data: GtapcourData
+    closure: Closure | frozenset[Cell], data: GTAPCOURData
 ) -> frozenset[Cell]:
     """The exogenous cells of a named closure, or the cells themselves."""
     if isinstance(closure, str):
@@ -110,7 +110,7 @@ def closure_cells(
     return frozenset(closure)
 
 
-def read_cmf_run(path: Path, data: GtapcourData) -> GtapcourRun:
+def read_cmf_run(path: Path, data: GTAPCOURData) -> GTAPCOURRun:
     """Any Command file's closure (its swaps applied) and shocks; ``closure``
     names one of the six when the cells are one of them."""
     run = read_cmf(path, data.sets(), domains())
@@ -123,11 +123,11 @@ def read_cmf_run(path: Path, data: GtapcourData) -> GtapcourRun:
         if run.exogenous == cells:
             named = c
             break
-    return GtapcourRun(closure=named, shocks=run.shocks,
+    return GTAPCOURRun(closure=named, shocks=run.shocks,
                        exogenous=run.exogenous)  # fmt: skip
 
 
-def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
+def read_run(path: Path, data: GTAPCOURData) -> GTAPCOURRun:
     run = read_cmf(path, data.sets(), domains())
     sets = data.sets()
     has_unemp = UNEMP_REGION in sets["REG"] and UNEMP_ENDOWMENT in sets["ENDW_COMM"]
@@ -140,7 +140,7 @@ def read_run(path: Path, data: GtapcourData) -> GtapcourRun:
         raise ValueError(f"{path}: the exogenous cells are none of the six closures")
     if run.swaps:
         raise ValueError(f"{path}: swaps {run.swaps}: the six closures have none")
-    return GtapcourRun(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
+    return GTAPCOURRun(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
 
 
 # The steps of a dataset's main runs when they come from RunGTAP's gtapcour.exe
@@ -209,5 +209,5 @@ def reference_run(dataset: str, experiment: str) -> Path:
     return reference(dataset, "gempack", experiment=experiment, steps=steps)
 
 
-def load_run(dataset: str, experiment: str) -> GtapcourRun:
+def load_run(dataset: str, experiment: str) -> GTAPCOURRun:
     return read_run(gemsim_run(dataset, experiment) / "run.cmf", load_gtapcour(dataset))

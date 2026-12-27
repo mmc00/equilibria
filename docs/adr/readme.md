@@ -22,5 +22,6 @@ ADR supersedes the old one. Create one with
 | [0014](0014-pyomo-runs-stop-at-three-minutes.md) | A Pyomo run stops at three minutes; large datasets run on JAX |
 | [0015](0015-one-parent-for-the-balancing-methods.md) | Every balancing method has one parent, and balances a SAM or a MIP |
 | [0016](0016-one-sam-class.md) | One SAM class, with accounts of one or more labels |
+| [0017](0017-names-that-do-not-change-after-1-0.md) | A short list of names does not change after 1.0.0 |
 
 Vocabulary: [`docs/glossary.md`](../glossary.md).

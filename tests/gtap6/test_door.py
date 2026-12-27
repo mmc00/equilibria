@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 
 from equilibria.gtap6 import (
+    GTAP6,
     ClosureConfig,
     Exercise,
-    Gtap6,
     experiments,
     gtap6_path,
     load,
@@ -23,7 +23,7 @@ def test_a_users_shock_through_the_door() -> None:
     data = load("gtap6_3x3")
     closure = ClosureConfig.std()
     ex = Exercise(
-        Gtap6(dataset=data, closure=closure),
+        GTAP6(dataset=data, closure=closure),
         gtap6_path(steps=2),
         shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
     )

@@ -13,7 +13,7 @@ import pytest
 
 from equilibria.templates.gtap6.calibration import SCALE, calibrate
 from equilibria.templates.gtap6.data import VALUES, load_gtap6
-from equilibria.templates.gtap6.template import Gtap6, run_exercise
+from equilibria.templates.gtap6.template import GTAP6, run_exercise
 
 
 def test_tiny_flow_holds_homogeneity() -> None:
@@ -40,7 +40,7 @@ def test_newton_matches_ipopt_3x3() -> None:
             assert v == pytest.approx(b.value(name, k, "step_2"), rel=1e-8, abs=1e-14)
 
 
-class _Shrunk(Gtap6):
+class _Shrunk(GTAP6):
     """3x3 with every value multiplied by one factor (``DPSM`` is a sum of
     shares, not a value): the data stay balanced and the economy is the same
     up to the unit, but its smallest live trade flow is 1e-24 after

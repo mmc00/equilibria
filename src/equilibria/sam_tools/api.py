@@ -4,8 +4,8 @@ This module provides the main entry points for converting Input-Output matrices
 (MIP) to Social Accounting Matrices (SAM) compatible with CGE models like PEP.
 
 Key functions:
-- run_mip_to_sam: Convert MIP to SAM with flexible balancing options
-- run_ieem_to_pep: Convert IEEM SAM format to PEP format
+- mip_to_sam: Convert MIP to SAM with flexible balancing options
+- ieem_to_pep: Convert IEEM SAM format to PEP format
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ DEFAULT_IEEM_SHEET = "MCS2016"
 
 
 class IEEMToPEPResult(NamedTuple):
-    """Result object returned by :func:`run_ieem_to_pep`."""
+    """Result object returned by :func:`ieem_to_pep`."""
 
     sam: SAM
     steps: list[dict[str, Any]]
@@ -132,7 +132,7 @@ def _identity_commodity_to_sector(sam: SAM) -> dict[str, str]:
     return {elem: elem for cat, elem in sam.row_keys if str(cat).strip().lower() == "i"}
 
 
-def run_ieem_to_pep(
+def ieem_to_pep(
     input_path: Path | str,
     mapping_path: Path | str,
     *,
@@ -241,7 +241,7 @@ def run_ieem_to_pep(
 
 
 class MIPToSAMResult(NamedTuple):
-    """Result object returned by :func:`run_mip_to_sam`."""
+    """Result object returned by :func:`mip_to_sam`."""
 
     sam: SAM
     steps: list[dict[str, Any]]
@@ -249,7 +249,7 @@ class MIPToSAMResult(NamedTuple):
     report_path: Path | None
 
 
-def run_mip_to_sam(
+def mip_to_sam(
     input_path: Path | str,
     *,
     # Disaggregation parameters
@@ -320,7 +320,7 @@ def run_mip_to_sam(
 
     Example:
         >>> # Basic usage with GRAS balancing
-        >>> result = run_mip_to_sam(
+        >>> result = mip_to_sam(
         ...     "data/mip_bolivia.xlsx",
         ...     balancing_method="gras",
         ...     va_factor_shares={"L": 0.39, "K": 0.61},
@@ -472,6 +472,6 @@ __all__ = [
     "BalancingMethod",
     "IEEMToPEPResult",
     "MIPToSAMResult",
-    "run_ieem_to_pep",
-    "run_mip_to_sam",
+    "ieem_to_pep",
+    "mip_to_sam",
 ]

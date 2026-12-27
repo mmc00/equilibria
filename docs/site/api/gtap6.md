@@ -8,11 +8,11 @@ are new.
 
 <!-- fragmento -->
 ```python
-from equilibria.gtap6 import ClosureConfig, Exercise, Gtap6, gtap6_path, load, results, shock
+from equilibria.gtap6 import ClosureConfig, Exercise, GTAP6, gtap6_path, load, results, shock
 
 data, closure = load("gtap6_3x3"), ClosureConfig.std()
 ex = Exercise(
-    Gtap6(dataset=data, closure=closure),
+    GTAP6(dataset=data, closure=closure),
     gtap6_path(),
     shock=shock({"tms": {("Food", "EU_28", "ROW"): -10.0}}, data, closure),
 )
@@ -27,6 +27,6 @@ The guide: {doc}`../guide/gtap6_quickstart`; the evidence:
 .. automodule:: equilibria.gtap6
    :exclude-members: Exercise
 
-.. autoclass:: equilibria.templates.gtap6.closure.Gtap6ClosureConfig
+.. autoclass:: equilibria.templates.gtap6.closure.GTAP6ClosureConfig
    :members: std, unemp
 ```

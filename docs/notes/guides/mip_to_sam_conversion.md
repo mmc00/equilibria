@@ -203,9 +203,9 @@ print(f"Industry error: {result.error_industry:.2f}")
 ### Step 4: Convert to SAM
 
 ```python
-from equilibria.sam_tools import run_mip_to_sam
+from equilibria.sam_tools import mip_to_sam
 
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip_balanced.xlsx",
     balancing_method="gras",
     va_factor_shares={"L": 0.39, "K": 0.61},
@@ -244,7 +244,7 @@ assert max_diff < 1e-6, "SAM not balanced!"
 Generalized RAS for matrices with negative values (Junius & Oosterhaven, 2003).
 
 ```text
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="gras",
     ...
@@ -261,7 +261,7 @@ result = run_mip_to_sam(
 Classic iterative proportional fitting for non-negative matrices.
 
 ```text
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="ras",
     ...
@@ -278,7 +278,7 @@ result = run_mip_to_sam(
 Supply-Use Table RAS for simultaneous balancing.
 
 ```text
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="sut_ras",
     ...
@@ -296,7 +296,7 @@ RAS with a tiny number in the empty cells (`FilledRAS`). Despite its name it is 
 cross entropy of Robinson, Cattaneo and El-Said (2001).
 
 ```text
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="entropy",
     ...
@@ -312,7 +312,7 @@ result = run_mip_to_sam(
 Use when input MIP is already balanced.
 
 ```text
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip_balanced.xlsx",
     balancing_method="none",
     ...
@@ -325,14 +325,14 @@ result = run_mip_to_sam(
 
 ### 5.1 Product Tax Rates
 
-`product_tax_rates` is not used: the SAM stays at basic prices, and `run_mip_to_sam` warns.
+`product_tax_rates` is not used: the SAM stays at basic prices, and `mip_to_sam` warns.
 
 ### 5.2 Factor Shares
 
 Distribution of VA between L and K:
 
 ```python
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     va_factor_shares={"L": 0.65, "K": 0.35},
     # If MIP already has L/K disaggregated, this is ignored
@@ -344,7 +344,7 @@ result = run_mip_to_sam(
 Factor income distribution to institutions:
 
 ```python
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     factor_to_household_shares={
         "L": {"hh": 0.93, "gvt": 0.07},
@@ -401,7 +401,7 @@ Products/goods corresponding to MIP products.
 
 **Solution**:
 ```python
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="gras",  # Prioritizes PIB = 0
 )
@@ -423,7 +423,7 @@ result = run_mip_to_sam(
 
 **Solution**:
 ```python
-result = run_mip_to_sam(
+result = mip_to_sam(
     "mip.xlsx",
     balancing_method="gras",  # Handles negatives
 )

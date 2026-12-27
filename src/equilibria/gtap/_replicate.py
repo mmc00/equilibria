@@ -17,7 +17,7 @@ SHOCK_STEPS = (0.25, 0.5, 0.75, 1.0)
 
 
 @dataclass
-class Gtap7Replication:
+class GTAPReplication:
     """The comparison of one run; ``over_tolerance()`` lists the cells past their
     tolerance (``gtap7.yaml``) and the cells one side lacks."""
 
@@ -40,7 +40,7 @@ def replicate(
     experiment: str,
     *,
     backend: Literal["pyomo", "family"] = "pyomo",
-) -> Gtap7Replication:
+) -> GTAPReplication:
     """Run the recorded GEMSIM run ``experiment`` of ``dataset`` (its parameter file,
     closure and shock, read from its ``run.cmf``) on ``backend`` and compare every
     cell with GEMSIM's, in levels. ``.over_tolerance()`` is empty when the run
@@ -85,4 +85,4 @@ def replicate(
         shock=shock(run.shock, params, run.closure),
     )
     ex.run()
-    return Gtap7Replication(compare_run(ex, dataset, experiment))
+    return GTAPReplication(compare_run(ex, dataset, experiment))

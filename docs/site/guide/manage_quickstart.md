@@ -97,9 +97,9 @@ the next year adds capital, debt and population to the last one.
 ## Step 2: The baseline year
 
 ```python
-from equilibria.manage import Exercise, ManageTemplate, manage_one_year, results
+from equilibria.manage import Exercise, MANAGE, manage_one_year, results
 
-ex = Exercise(ManageTemplate(dataset=data), manage_one_year())
+ex = Exercise(MANAGE(dataset=data), manage_one_year())
 ex.run()                       # 2014 calibrated, 2015 solved (about 12 s)
 print(results(ex).summary.round(4))
 #                         2014         2015   pct
@@ -132,7 +132,7 @@ from equilibria.manage import Change, ClosureConfig, Shock, cells_over, manage_s
 cut = Shock("tariff_cut", (Change("tImp", cells_over("iImp"), scale=0.8),), steps=3)
 closure = ClosureConfig.baseline().holding(cut, data)
 ex = Exercise(
-    ManageTemplate(dataset=data, closure=closure),
+    MANAGE(dataset=data, closure=closure),
     manage_shock_year(steps=cut.steps),
     shock=shock(cut, data, closure),
 )
@@ -184,7 +184,7 @@ print(experiments())
 r = replicate("vat_up")
 print(r)
 print(r.over_tolerance())
-# ManageReplication('vat_up'; 2014: 162973/162973 cells; 2015: 165978/165978 cells)
+# MANAGEReplication('vat_up'; 2014: 162973/162973 cells; 2015: 165978/165978 cells)
 # []
 ```
 

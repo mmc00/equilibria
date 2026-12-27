@@ -19,7 +19,7 @@ from equilibria.templates.gtapcour.cmf import (
 )
 from equilibria.templates.gtapcour.data import load_gtapcour
 from equilibria.templates.gtapcour.template import (
-    Gtapcour,
+    GTAPCOUR,
     gtapcour_path,
     refuse_shock,
 )
@@ -94,7 +94,7 @@ def test_a_cmf_of_no_known_closure_raises(tmp_path) -> None:  # noqa: ANN001
 
 @pytest.mark.parametrize("closure", CLOSURES)
 def test_square(closure: Any) -> None:
-    pm = Gtapcour(closure=closure).period_model()
+    pm = GTAPCOUR(closure=closure).period_model()
     free, rows = count_free_and_rows(pm)
     assert free == rows == 22776
 
@@ -103,7 +103,7 @@ def test_homogeneity() -> None:
     """The numeraire up 1 %: every price and value up 1 %, no quantity and no
     Cournot variable moves (ZETA is a ratio of values, the markups ratios of
     prices)."""
-    ex = Exercise(Gtapcour(closure="nefetr"), gtapcour_path(steps=1),
+    ex = Exercise(GTAPCOUR(closure="nefetr"), gtapcour_path(steps=1),
                   shock={"PFACTWLD": {(): 1.0}})  # fmt: skip
     ex.run()
     m = ex.model
@@ -149,7 +149,7 @@ def test_shocks_the_levels_rows_hold_for() -> None:
 
 
 def test_the_shock_step_refuses_before_solving() -> None:
-    ex = Exercise(Gtapcour(), gtapcour_path(steps=1),
+    ex = Exercise(GTAPCOUR(), gtapcour_path(steps=1),
                   shock={"OSCALE": {("txt", "MOR"): 1.0}})  # fmt: skip
     with pytest.raises(ValueError, match="OSCALE"):
         ex.run()
@@ -160,7 +160,7 @@ def test_gtapcour_rows_are_exact_at_base() -> None:
     gtap6's own rows carry the HAR's float32 noise (income 1.2e-6)."""
     from equilibria.templates.manage.residuals import block_residuals
 
-    pm = Gtapcour(closure="nefenr").period_model()
+    pm = GTAPCOUR(closure="nefenr").period_model()
     families = ("e_zeta", "e_delast", "e_cdr", "e_scale", "e_qof", "e_cv", "e_acm",
                 "e_mcm", "e_entry", "e_oscale", "e_del_ttaxr", "e_ps")  # fmt: skip
     res = block_residuals(pm, families)
@@ -173,7 +173,7 @@ def test_the_shock_moves_by_equal_amounts_per_step() -> None:
     """GEMSIM's path: step k of K puts a shocked cell at start (1 + (k/K) pct),
     -50 % in two steps is 0.75 then 0.5 of the start, not 0.7071 then 0.5."""
     cell = ("txt", "EU", "MOR")
-    ex = Exercise(Gtapcour(), gtapcour_path(steps=2), shock={"TMS": {cell: -50.0}})
+    ex = Exercise(GTAPCOUR(), gtapcour_path(steps=2), shock={"TMS": {cell: -50.0}})
     ex.run()
     m = ex.model
     assert m is not None

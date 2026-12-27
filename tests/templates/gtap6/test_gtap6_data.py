@@ -131,27 +131,27 @@ def test_unknown_source_names_the_three_places() -> None:
 
 
 def test_template_from_a_folder_builds_the_same_model(tmp_path) -> None:  # noqa: ANN001
-    from equilibria.templates.gtap6.template import Gtap6, count_free_and_rows
+    from equilibria.templates.gtap6.template import GTAP6, count_free_and_rows
 
     folder = _copy_base("gtap6_3x3", tmp_path)
-    by_name = count_free_and_rows(Gtap6(dataset="gtap6_3x3").period_model())
-    assert count_free_and_rows(Gtap6(dataset=folder).period_model()) == by_name
+    by_name = count_free_and_rows(GTAP6(dataset="gtap6_3x3").period_model())
+    assert count_free_and_rows(GTAP6(dataset=folder).period_model()) == by_name
     assert (
-        count_free_and_rows(Gtap6(dataset=load_gtap6(folder)).period_model()) == by_name
+        count_free_and_rows(GTAP6(dataset=load_gtap6(folder)).period_model()) == by_name
     )
 
 
 def test_edited_data_is_an_error_not_a_silent_reload() -> None:
-    """The template reads its base from the folder: a Gtap6Data edited in memory
+    """The template reads its base from the folder: a GTAP6Data edited in memory
     would be replaced by the files, so it is an error."""
     import dataclasses
 
-    from equilibria.templates.gtap6.template import Gtap6
+    from equilibria.templates.gtap6.template import GTAP6
 
     d = load_gtap6("gtap6_3x3")
-    assert Gtap6(dataset=d).data() is d  # the loaded object itself is fine
+    assert GTAP6(dataset=d).data() is d  # the loaded object itself is fine
     with pytest.raises(ValueError, match="folder"):
-        Gtap6(dataset=dataclasses.replace(d, esubm=d.esubm * 2))
+        GTAP6(dataset=dataclasses.replace(d, esubm=d.esubm * 2))
 
 
 def test_a_relative_folder_is_cached_by_its_resolved_path(

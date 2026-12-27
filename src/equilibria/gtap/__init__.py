@@ -24,7 +24,7 @@ cell (``[]`` = replicates GEMSIM).
 Every name is the same object as in its own module (``ClosureConfig`` is
 ``templates.gtap.gtap_contract.GTAPClosureConfig``, ``experiments`` is
 ``templates.gtap.cmf.experiments``, ``rate_cut`` is ``templates.gtap.rate_cut.rate_cut``),
-except ``load``, ``results``, ``shock``, ``replicate`` and ``Gtap7Replication``, which
+except ``load``, ``results``, ``shock``, ``replicate`` and ``GTAPReplication``, which
 are new. The old import paths keep working.
 """
 
@@ -33,7 +33,7 @@ from __future__ import annotations
 from equilibria.blocks.gtap.overwrite import overwrite
 from equilibria.core.exercise import Exercise
 from equilibria.gtap._load import load
-from equilibria.gtap._replicate import Gtap7Replication, replicate
+from equilibria.gtap._replicate import GTAPReplication, replicate
 from equilibria.gtap._results import GTAPResults, results
 from equilibria.gtap._shock import shock
 from equilibria.report import summary
@@ -49,7 +49,7 @@ __all__ = [
     "Exercise",
     "GTAP",
     "GTAPResults",
-    "Gtap7Replication",
+    "GTAPReplication",
     "experiments",
     "gtap_static",
     "load",

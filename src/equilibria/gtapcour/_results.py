@@ -11,10 +11,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from equilibria.gtap6._results import Gtap6Results, PathModel, check_shock, read_results
-from equilibria.templates.gtapcour.closure import GtapcourClosureConfig
+from equilibria.gtap6._results import GTAP6Results, PathModel, check_shock, read_results
+from equilibria.templates.gtapcour.closure import GTAPCOURClosureConfig
 from equilibria.templates.gtapcour.cmf import Closure, domains, expected_cells
-from equilibria.templates.gtapcour.data import GtapcourData
+from equilibria.templates.gtapcour.data import GTAPCOURData
 from equilibria.templates.gtapcour.reports import path_states
 from equilibria.templates.gtapcour.reports import results as path_results
 from equilibria.templates.gtapcour.template import (
@@ -24,9 +24,9 @@ from equilibria.templates.gtapcour.template import (
 )
 
 
-class GtapcourResults(Gtap6Results):
+class GTAPCOURResults(GTAP6Results):
     """% changes (or changes) of a solved GTAPCOUR exercise by GEMPACK variable,
-    with gtap6's ``tables`` and ``summary`` (``Gtap6Results``); the Cournot
+    with gtap6's ``tables`` and ``summary`` (``GTAP6Results``); the Cournot
     variables (``firms``, ``markup`` ...) are in ``tables`` over ``OLIG_COMM``."""
 
 
@@ -40,11 +40,11 @@ def _gtapcour() -> PathModel:
         data=lambda template: template.cournot_data(),
         exogenous=expected_cells,
         levels_shock=levels_shock,
-        closure_name=lambda c: c.closure if isinstance(c, GtapcourClosureConfig) else c,
+        closure_name=lambda c: c.closure if isinstance(c, GTAPCOURClosureConfig) else c,
     )
 
 
-def results(ex: Any, *, richardson: bool = True) -> GtapcourResults:
+def results(ex: Any, *, richardson: bool = True) -> GTAPCOURResults:
     """The results of the solved GTAPCOUR exercise ``ex`` (see the module
     docstring). Raises ``RuntimeError`` before ``ex.run()`` or when a period did
     not solve (``Exercise.require_solved``). The large FTA
@@ -52,13 +52,13 @@ def results(ex: Any, *, richardson: bool = True) -> GtapcourResults:
     them in 8/16 steps on Pyomo (``gtapcour_path(steps=8)``) and as a Hermite
     path of 8 nodes on JAX (``replicate``)."""
     out = read_results(ex, _gtapcour(), richardson=richardson)
-    return GtapcourResults(tables=out.tables, summary=out.summary)
+    return GTAPCOURResults(tables=out.tables, summary=out.summary)
 
 
 def shock(
     gempack: Mapping[str, Mapping[Any, float]],
-    data: GtapcourData,
-    closure: Closure | GtapcourClosureConfig,
+    data: GTAPCOURData,
+    closure: Closure | GTAPCOURClosureConfig,
 ) -> dict:
     """``gempack`` (``{GEMPACK variable: {cell: % change}}``) as the exercise's
     shock, after checking it as gtap6's ``shock`` does: every variable is one
