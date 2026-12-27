@@ -32,17 +32,15 @@ def test_levels_match_gempack(altax_run):
 
 def test_levels_fall_back_to_the_sl4_when_there_is_no_levels_har(altax_run, tmp_path):
     """A GEMPACK folder with ``solution.sl4`` and no ``sl4levels.har``: the levels are read
-    from the solution itself (``from_har`` reads an ``.sl4``). The burfisher altax run kept
-    no levels in its ``.sl4`` (no ``PLEV``: that is why ``sl4levels_altax.har`` was
-    exported), so here the fallback is shown by the reader's own clear error about it."""
-    from equilibria.compare.errors import CompareError
+    from the solution itself (``from_har`` reads an ``.sl4``), and they pass the gate."""
     from equilibria.family.altertax.gates import gempack_files
 
     for f in ("updated.har", "solution.sl4", "summary.har", "decomp.har", "volume.har"):
         shutil.copy(altax_gem() / f, tmp_path / f)
     assert gempack_files(tmp_path)["levels"].name == "solution.sl4"
-    with pytest.raises(CompareError, match="PLEV"):
-        compare_levels(altax_run, tmp_path)
+    report = compare_levels(altax_run, tmp_path)
+    assert report.overall["cells"] > 0
+    assert levels_ok(report), _worst(report)
 
 
 def test_compare_missing_reference_raises(tmp_path):
