@@ -12,3 +12,5 @@ they run on every pull request.
 
 - WHEN a cell differs by more than 1e-6, relative, THEN the test fails and names it.
 - WHEN a GAMS variable has no cell in the Pyomo model THEN the test fails.
+- WHEN PATH stops with an equation open by more than 1e-4 THEN the solve is reported as not
+  converged, whatever PATH says.

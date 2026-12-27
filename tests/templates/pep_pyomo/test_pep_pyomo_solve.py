@@ -249,6 +249,35 @@ def test_mcp_sim1_shock_matches_gams(path_capi):
         assert 100 * (ours[k] / ours0[k] - 1) == pytest.approx(x, abs=1e-6), k
 
 
+@pytest.mark.needs_path
+@pytest.mark.parametrize("seed", range(1, 9))
+def test_mcp_does_not_depend_on_rounding(path_capi, seed):
+    """A start moved by 1e-14 gives the same solution. When the equations and variables
+    were paired in list order, PATH called it solved with one equation of intermediate
+    demand open by up to 0.1 in 13 of 30 such starts, and on the CI machine with none."""
+    import random
+
+    from pyomo.environ import Var
+
+    from equilibria.templates.pep_calibration_unified import PEPModelCalibrator
+    from equilibria.templates.pep_pyomo.pep_pyomo_equations import build_pep_model
+    from equilibria.templates.pep_pyomo.pep_pyomo_scenarios import (
+        apply_sim1_export_tax_cut,
+    )
+    from equilibria.templates.pep_pyomo.pep_pyomo_solver import solve_pep
+
+    shocked = PEPModelCalibrator(sam_file=SAM, val_par_file=VALPAR).calibrate()
+    apply_sim1_export_tax_cut(shocked)
+    m = build_pep_model(shocked, variant="base", form="mcp")
+    rng = random.Random(seed)
+    for v in m.component_data_objects(Var, active=True):
+        if not v.fixed and v.value:
+            v.set_value(v.value * (1 + rng.uniform(-1, 1) * 1e-14))
+    r = solve_pep(m)
+    assert r.code == 1, r.message
+    assert r.max_residual < 1e-5
+
+
 def test_recorded_gams_ran_on_the_calibrated_data():
     """GAMS read the same SAM and parameters as the files the Pyomo model calibrates."""
     for name in ("SAM-V2_0.gdx", "VAL_PAR.gdx"):

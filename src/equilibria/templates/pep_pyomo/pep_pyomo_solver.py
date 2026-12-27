@@ -18,6 +18,7 @@ from typing import Any
 
 from pyomo.environ import Constraint, SolverFactory, Var, value
 
+from equilibria.solver._closure_patches import structural_matching
 from equilibria.solver.capped import capped_solve
 
 
@@ -182,16 +183,25 @@ def _solve_mcp(m, tol: float) -> PEPSolveResult:
             max_residual=float("nan"),
             message="path_capi_bridge solver unavailable",
         )
-    # Pass the exact free-variable list so the bridge doesn't infer it (its inference
-    # excludes now-fixed structural-zero cells that still appear in market/income eqs,
-    # giving a spurious expr≠var mismatch). The model is square (358 free vars = 358 eqs).
-    from pyomo.environ import Var
-
+    # The bridge pairs equation i with variable i, by position, and PATH accepts any
+    # residual of the right sign in an equation whose variable sits at its bound. In list
+    # order, eq9[othind,ser] got DI[adm,ind], which is zero: PATH could report "optimal"
+    # with that equation open by 0.04. So each equation gets a variable of its own, and the
+    # intermediate demands, the only ones that can be zero, get the one they define.
     free_vars = [v for v in m.component_data_objects(Var, active=True) if not v.fixed]
+    rows = list(m.component_data_objects(Constraint, active=True))
+    paired = structural_matching(
+        rows, free_vars, forced_pairs=[(m.eq9[k].name, m.DI[k].name) for k in m.eq9]
+    )
     try:
         # PyomoTimeCapExceeded (ADR-0014) is a BaseException: not caught below.
         res = capped_solve(
-            opt, m, what="PEP PATH", load_solutions=True, variables=free_vars
+            opt,
+            m,
+            what="PEP PATH",
+            load_solutions=True,
+            constraints=rows,
+            variables=paired,
         )
         tc = str(res.solver.termination_condition)
     except Exception as e:  # noqa: BLE001
@@ -199,7 +209,8 @@ def _solve_mcp(m, tol: float) -> PEPSolveResult:
             code=2, max_residual=float("nan"), message=f"PATH solve error: {e}"
         )
     resid = _max_residual(m)
-    ok = tc in ("optimal", "feasible") or resid <= max(tol * 100, 1e-4)
+    # PATH's word is not enough (see the pairing above): every equation has to close.
+    ok = resid <= max(tol * 100, 1e-4)
     return PEPSolveResult(
         code=1 if ok else 2,
         max_residual=resid,

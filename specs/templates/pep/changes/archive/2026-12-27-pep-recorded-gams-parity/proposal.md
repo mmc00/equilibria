@@ -13,7 +13,9 @@ the documentation states.
 - The GAMS results of the base and of the 25 % cut of the export tax are recorded in
   `data/pep/pep2/`, with the programs and the script that produce them in `data/pep/gams/`.
 - The tests read them with no GAMS, compare every cell and fail when one is missing.
+- The first CI run found that the solver could stop at a wrong point: equations and variables
+  were paired in list order. They are now paired by structure, as in GTAP.
 
 ## Out of scope
 
-- Any change to the model.
+- The equations, the calibration and the IPOPT form.
