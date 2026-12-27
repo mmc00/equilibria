@@ -252,3 +252,15 @@ def test_lee_un_sl4_de_gempack_directo(tmp_path):
     assert r.exit_code == 0, r.output
     assert "output" in r.output
     assert "100.00" in r.output
+
+
+def test_the_command_speaks_english(ex3):
+    """The help and the summary are what a user of any country reads."""
+    groups = CliRunner().invoke(main, ["--help"]).output
+    assert "check an installation or a model, and compare two solutions" in groups
+    help_text = _run("--help").output
+    assert "Compare the solutions A and B" in help_text
+    assert "Position of the period dimension" in help_text
+    head = _run(*ex3).output.splitlines()[0].split()
+    assert head[:3] == ["variable", "cells", "pass%"]
+    assert head[-6:] == ["median", "max", "max_cell", "missing_a", "missing_b", "excl"]

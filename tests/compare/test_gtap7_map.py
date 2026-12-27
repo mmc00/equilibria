@@ -84,7 +84,7 @@ def test_sin_las_variables_armadas_es_error_no_exclusion() -> None:
     mod = _script()
     levels, xscale = mod.load_eq_json(O.EX15_EQ)
     raw = from_dict(levels, period_dim=-1, params={"xscale": xscale})
-    with pytest.raises(MappingError, match="no existe en a"):
+    with pytest.raises(MappingError, match="is not in a"):
         compare(
             raw,
             mod.gempack_side(O.EX15_HAR, BASEDATA, UPDATED),

@@ -1,8 +1,8 @@
-"""equilibria.compare: compara dos soluciones del mismo modelo, celda por celda, en niveles.
+"""equilibria.compare: compares two solutions of the same model, cell by cell, in levels.
 
-Las fuentes (GAMS ``.gdx``, un modelo Pyomo resuelto o un dict) producen una
-:class:`Solution`; el usuario declara la correspondencia en un :class:`Mapping`;
-:func:`compare` alinea, mide y devuelve un :class:`Report`::
+A source (a GAMS ``.gdx``, a GEMPACK ``.sl4``, a solved Pyomo model or a dict) gives a
+:class:`Solution`; the user says in a :class:`Mapping` what corresponds to what;
+:func:`compare` pairs the cells, measures them and returns a :class:`Report`::
 
     from equilibria.compare import Mapping, compare, from_gdx, from_pyomo
 
@@ -14,10 +14,10 @@ Las fuentes (GAMS ``.gdx``, un modelo Pyomo resuelto o un dict) producen una
     )
     print(report.summary)
 
-Desde la terminal (ver :mod:`equilibria.compare.cli`)::
+From the terminal (see :mod:`equilibria.compare.cli`)::
 
     equilibria compare gams.gdx equilibria.json --map map.yaml --period-dim -1 \
-        --out reporte.json --fail-below 99
+        --out report.json --fail-below 99
 """
 
 from equilibria.compare.errors import CompareError, MappingError

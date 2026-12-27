@@ -103,7 +103,7 @@ def test_exclusion_por_celda_con_where_vacio_es_error():
 
 def test_exclusion_por_celda_con_elementos_que_no_son_lista_es_error():
     e = {"var": "q", "where": {"FP": "NatRes"}, "why": "x"}
-    with pytest.raises(MappingError, match="lista"):
+    with pytest.raises(MappingError, match="list"):
         Mapping.from_dict(_con_exclusion(e))
 
 

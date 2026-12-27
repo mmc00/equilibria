@@ -492,7 +492,7 @@ EX12_QO = {
 }
 EX12_PERIODS = ["pre", "post"]
 EX12_LEVA_ONLY_PERIODS = ["post"]
-EX12_NO_LEVEL_WHY = "sin nivel en GEMPACK"
+EX12_NO_LEVEL_WHY = "no level in GEMPACK"
 EX12_CONVERSION_HINT = "export_sl4_levels.py"
 
 # ---------------------------------------------------------------------------
@@ -732,7 +732,7 @@ EX16_QO_PRE = {
     ("MFG", "ROW"): 31702725.67132671,
     ("SER", "ROW"): 46936497.20200284,
 }
-EX16_NO_LEVEL_WHY = "sin nivel en GEMPACK"
+EX16_NO_LEVEL_WHY = "no level in GEMPACK"
 
 # ---------------------------------------------------------------------------
 # Example 17 — a LARGE .sl4: gtap7_15x10 tm10 capFlex (issues #148, #133).

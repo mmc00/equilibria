@@ -103,5 +103,5 @@ def test_variable_pyomo_inexistente_es_compare_error():
 
 
 def test_celda_repetida_en_un_dict_es_compare_error():
-    with pytest.raises(CompareError, match="repetida"):
+    with pytest.raises(CompareError, match="repeated"):
         from_dict({"x": {"a": 1.0, ("a",): 2.0}}, period="t")

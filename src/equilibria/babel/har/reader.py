@@ -366,13 +366,13 @@ def _read_dense_2d(
             1 <= r0 <= r1 + 1 <= rows + 1 and 1 <= c0 <= c1 + 1 <= cols + 1
         ):
             raise ValueError(
-                f"HAR header {name!r}: el registro {j - 1} dice {r_rows}x{r_cols}, "
-                f"filas {r0}-{r1}, columnas {c0}-{c1}; la cabecera es {rows}x{cols}"
+                f"HAR header {name!r}: record {j - 1} says {r_rows}x{r_cols}, "
+                f"rows {r0}-{r1}, columns {c0}-{c1}; the header is {rows}x{cols}"
             )
         need = _DENSE_2D_DATA_OFFSET + 4 * nr * nc
         if len(rec) < need:
             raise ValueError(
-                f"HAR header {name!r}: el registro {j - 1} trae {len(rec)} bytes, "
+                f"HAR header {name!r}: record {j - 1} has {len(rec)} bytes, "
                 f"necesita {need} para {nr}x{nc}"
             )
         values = struct.unpack_from(f"<{nr * nc}{code}", rec, _DENSE_2D_DATA_OFFSET)

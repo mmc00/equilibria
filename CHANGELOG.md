@@ -18,6 +18,11 @@ commit log.
   them change in the same way (`Gtap6Results` is `GTAP6Results`, `ManageResults` is
   `MANAGEResults`, `ManageReplication` is `MANAGEReplication`). There is no alias.
 - `run_mip_to_sam` is `mip_to_sam`, and `run_ieem_to_pep` is `ieem_to_pep`.
+- **The `equilibria` command speaks English**: the help, the errors and the summary of
+  `equilibria compare` (`celdas` is `cells`, `pasan%` is `pass%`, and so on), the reasons in the
+  maps that come with it, and the report of `audit_sam`. Code that looks for the old text in
+  them needs the new one. The JSON and the CSV of a comparison keep their keys.
+- The package is no longer marked as an alpha.
 
 ## [0.12.0] — 2026-12-26
 

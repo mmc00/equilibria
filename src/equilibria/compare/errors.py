@@ -1,15 +1,15 @@
-"""Errores de :mod:`equilibria.compare`: una sola familia.
+"""Errors of :mod:`equilibria.compare`: one family.
 
-:class:`CompareError` es la base (subclase de ``ValueError``); :class:`MappingError`
-la especializa para un mapeo incompleto o incoherente.
+:class:`CompareError` is the base (a ``ValueError``); :class:`MappingError` is the one
+for a map that is incomplete or contradicts itself.
 """
 
 from __future__ import annotations
 
 
 class CompareError(ValueError):
-    """Una fuente, un mapeo o una llamada a ``compare`` no se puede usar tal cual."""
+    """A source, a map or a call to ``compare`` cannot be used as it is."""
 
 
 class MappingError(CompareError):
-    """El mapeo esta incompleto o es incoherente."""
+    """The map is incomplete or contradicts itself."""

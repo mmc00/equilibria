@@ -1,10 +1,10 @@
-"""Report: resultado de :func:`compare` y su exportacion.
+"""Report: the result of :func:`compare`, and how to export it.
 
-Todo lo que no se compara queda declarado: celdas sin pareja (``unmatched``),
-variables excluidas con su motivo (``excluded``), celdas excluidas por el mapeo
-(``exclusions`` con su motivo y conteo, ``excluded_cells`` una por una) y periodos
-que solo existen en un lado (``periods_only_in_a``/``_b``). Una celda excluida no
-se mide: nunca cuenta como que pasa ni como sin pareja.
+Everything that is not compared is declared: unpaired cells (``unmatched``), excluded
+variables with the reason (``excluded``), cells excluded by the map (``exclusions`` with the
+reason and the count, ``excluded_cells`` one by one) and periods that only one side has
+(``periods_only_in_a``/``_b``). An excluded cell is not measured: it counts neither as one
+that passes nor as an unpaired one.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from equilibria.compare.solution import Index, Solution
 
 @dataclass(frozen=True)
 class Cell:
-    """Una pareja comparada. ``index`` en el orden de dims de A, con nombres comunes."""
+    """One compared pair. ``index`` in the order of the dims of A, with the common names."""
 
     variable: str
     period: str
@@ -38,7 +38,7 @@ class Cell:
 
 @dataclass(frozen=True)
 class Unmatched:
-    """Una celda presente en un lado y ausente en el otro (``missing_in``)."""
+    """A cell that one side has and the other does not (``missing_in``)."""
 
     variable: str
     period: str
@@ -48,19 +48,20 @@ class Unmatched:
 
 @dataclass(frozen=True)
 class Exclusion:
-    """Una exclusion por celda del mapeo y cuantas celdas saco (``cells``).
+    """A cell exclusion of the map and how many cells it took out (``cells``).
 
-    Una celda que cumple varias exclusiones cuenta en la primera declarada."""
+    A cell that meets several exclusions counts in the first one declared.
+    """
 
     variable: str
-    where: dict[str, list[str]]  # incluye "period" si la exclusion lo restringe
+    where: dict[str, list[str]]  # with "period" if the exclusion limits it
     why: str
     cells: int
 
 
 @dataclass(frozen=True)
 class ExcludedCell:
-    """Una celda excluida; ``a``/``b`` son ``None`` si falta en ese lado."""
+    """An excluded cell; ``a``/``b`` are ``None`` if that side does not have it."""
 
     variable: str
     period: str
@@ -142,21 +143,20 @@ class Report:
         }
 
     def to_json(self, path: str | Path | None = None, *, indent: int | None = 2) -> str:
-        """JSON del reporte; si se da ``path``, ademas lo escribe ahi."""
+        """The report as JSON; with ``path``, it is also written there."""
         text = json.dumps(self.to_dict(), indent=indent)
         if path is not None:
             Path(path).write_text(text)
         return text
 
     def to_csv(self, path: str | Path | None = None) -> str:
-        """CSV del reporte, una fila por celda; si se da ``path``, ademas lo escribe.
+        """The report as CSV, one row per cell; with ``path``, it is also written there.
 
-        Columnas ``variable, period, index, a, b, d, status``. ``index`` une los
-        elementos con ``"."`` (como GAMS: ``USA.Food``). ``status`` es ``pass``,
-        ``fail``, ``missing_in_a``, ``missing_in_b`` o ``excluded``; una celda sin
-        pareja deja ``a``, ``b`` y ``d`` vacios; una excluida deja ``d`` vacio (no se
-        mide) y ``a``/``b`` vacios si falta en ese lado. Primero las parejas, luego
-        las sin pareja, luego las excluidas.
+        Columns ``variable, period, index, a, b, d, status``. ``index`` joins the elements with
+        ``"."`` (as GAMS: ``USA.Food``). ``status`` is ``pass``, ``fail``, ``missing_in_a``,
+        ``missing_in_b`` or ``excluded``; an unpaired cell leaves ``a``, ``b`` and ``d`` empty; an
+        excluded one leaves ``d`` empty (it is not measured), and ``a``/``b`` empty if that side
+        does not have it. First the pairs, then the unpaired cells, then the excluded ones.
         """
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
@@ -195,24 +195,25 @@ class Report:
 
 
 def _pass_pct_all(s: dict[str, Any]) -> float | None:
-    """% de celdas que pasan sobre parejas + sin pareja (una celda que falta nunca
-    pasa); ``None`` si no hay ninguna. Las excluidas no cuentan."""
+    """% of cells that pass over pairs + unpaired (a missing cell never passes); ``None`` if
+    there are none. The excluded ones do not count.
+    """
     total = s["cells"] + s["missing_in_a"] + s["missing_in_b"]
     return None if total == 0 else 100.0 * s["passed"] / total
 
 
 def compare(a: Solution, b: Solution, mapping: Mapping, reference: str = "b") -> Report:
-    """Compara ``a`` y ``b`` en niveles, celda por celda, segun ``mapping``.
+    """Compares ``a`` and ``b`` in levels, cell by cell, as ``mapping`` says.
 
-    ``reference`` es el lado del denominador de ``d = |A-B| / max(|ref|, abs_floor)``.
-    Solo se comparan los periodos (ya renombrados) presentes en los dos lados. Las
-    celdas que cumplen una exclusion por celda del mapeo (``where``) no se miden: van
-    a ``Report.excluded_cells`` y su conteo a ``Report.exclusions``.
+    ``reference`` is the side in the denominator of ``d = |A-B| / max(|ref|, abs_floor)``.
+    Only the periods (already renamed) that both sides have are compared. The cells that meet
+    a cell exclusion of the map (``where``) are not measured: they go to
+    ``Report.excluded_cells`` and their count to ``Report.exclusions``.
     """
     if reference not in ("a", "b"):
-        raise CompareError(f"reference debe ser 'a' o 'b', no {reference!r}")
-    # Una variable sin nivel en una fuente (GEMPACK, NOLV) no se compara: queda
-    # excluida y declarada con su motivo, nunca omitida en silencio.
+        raise CompareError(f"reference must be 'a' or 'b', not {reference!r}")
+    # A variable with no level in a source (GEMPACK, NOLV) is not compared: it is
+    # excluded and declared with the reason, never left out in silence.
     no_level: dict[str, str] = {}
     for vm in mapping.variables:
         for side, sol in (("a", a), ("b", b)):
