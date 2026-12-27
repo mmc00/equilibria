@@ -6,7 +6,8 @@ of the old-driver run, except three pages recorded by MAR-249 from their own run
 closure; under the old closure they printed the old lines unchanged, f3fadc04) and the
 new ``gtap_closures.md``; and ``gtapcour_quickstart.md``, recorded by MAR-325 from the
 page as it ran on Pyomo on ``main`` (a6310f7c) before it moved to the JAX backend, so
-the JAX page is held to the Pyomo lines. The core driver prints its solve differently (codes
+the JAX page is held to the Pyomo lines. The GTAP lines of ``README.md`` are those of
+``gtap_quickstart.md``, which runs the same exercise (1.0.0). The core driver prints its solve differently (codes
 ``"optimal"`` instead of ``1``; no Pyomo bound warnings on the Johansen path), so
 the comparison keeps only the results. Dropped: the solver chatter, the ``codes:``
 line (each notebook asserts its codes itself), Pyomo's warnings, the body of the
