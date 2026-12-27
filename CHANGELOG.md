@@ -9,11 +9,19 @@ commit log.
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-27
+
+One fix, in PEP solved with PATH. No name changes, and the numbers of the other models do not.
+
 ### Fixed
 - PEP solved with PATH (`form="mcp"`) could report a solution with one equation of intermediate
   demand open, and values off by up to 0.03 %. It depended on rounding, so on the machine. Each
   equation is now paired with a variable of its own, and a solve with an open equation is
   reported as not converged. The IPOPT form (`form="nlp"`) was not affected.
+
+### Changed
+- The two GAMS programs of the PEP MCP parity tests are in the repository, in `data/pep/gams/`, and
+  no longer in the installed package.
 
 ## [1.0.0] — 2026-12-26
 

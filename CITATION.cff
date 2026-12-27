@@ -14,8 +14,8 @@ authors:
     given-names: "Marlon"
     email: "dracomarmol@gmail.com"
     orcid: "https://orcid.org/0000-0002-9452-9356"
-version: "1.0.0"
-date-released: "2026-12-26"
+version: "1.0.1"
+date-released: "2026-12-27"
 license: MIT
 repository-code: "https://github.com/mmc00/equilibria"
 url: "https://github.com/mmc00/equilibria"

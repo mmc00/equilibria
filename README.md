@@ -53,7 +53,7 @@ Templates today: **GTAP Standard 7** (multi-period, both `ifSUB` modes),
 pip install "equilibria[path]"
 ```
 
-The release on PyPI is `1.0.0`. [These names](https://equilibria.readthedocs.io/en/latest/guide/stable_names.html)
+The release on PyPI is `1.0.1`. [These names](https://equilibria.readthedocs.io/en/latest/guide/stable_names.html)
 do not change in any 1.x version.
 
 The `path` extra installs [`path-capi-python`](https://pypi.org/project/path-capi-python/),
