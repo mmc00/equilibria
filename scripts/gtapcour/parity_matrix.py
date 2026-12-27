@@ -23,7 +23,7 @@ from pathlib import Path
 
 from equilibria.gtapcour import experiments, replicate
 from equilibria.sources import reference
-from equilibria.templates.gtapcour.cmf import CLOSURES, VM_STEPS
+from equilibria.templates.gtapcour.cmf import CLOSURES, MAIN_STEPS
 from equilibria.templates.gtapcour.data import load_gtapcour
 from equilibria.templates.gtapcour.parity import (
     NODES,
@@ -80,7 +80,7 @@ def row(dataset: str, experiment: str) -> str:
 
 def chain_row(dataset: str, first: str, second: str) -> str:
     started = time.perf_counter()
-    ref = reference(dataset, "gempack", experiment=second, steps=VM_STEPS)
+    ref = reference(dataset, "gempack", experiment=second, steps=MAIN_STEPS)
     with tempfile.TemporaryDirectory() as tmp:
         ours, values, ends, folder = chain_run(
             dataset, first, ref / "run.cmf", Path(tmp) / "period1"

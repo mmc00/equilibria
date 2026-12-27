@@ -83,9 +83,9 @@ def test_unknown_closure_raises() -> None:
 
 
 def test_a_cmf_of_no_known_closure_raises(tmp_path) -> None:  # noqa: ANN001
-    from equilibria.templates.gtapcour.cmf import gemsim_run
+    from equilibria.templates.gtapcour.cmf import main_run
 
-    text = (gemsim_run(DS, "ftenfenr") / "run.cmf").read_text()
+    text = (main_run(DS, "ftenfenr") / "run.cmf").read_text()
     bad = tmp_path / "run.cmf"
     bad.write_text(text.replace("entryslack\n", "\n"))  # no entry switch
     with pytest.raises(ValueError, match="none of the six closures"):

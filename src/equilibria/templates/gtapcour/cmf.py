@@ -1,6 +1,6 @@
-"""GTAPCOUR's GEMSIM command files: the closure and the shock of a run.
+"""GTAPCOUR's GEMPACK command files: the closure and the shock of a run.
 
-Every recorded run (``data/gtapcour/<dataset>/gemsim_<experiment>/run.cmf``)
+Every recorded run (``data/gtapcour/<dataset>/gempack_<experiment>/run.cmf``)
 is ``Exogenous ... ; Rest Endogenous;`` with no swap, over sets its ``xset``
 lines define. The closures differ in three switches (design, "Closures"):
 
@@ -143,18 +143,9 @@ def read_run(path: Path, data: GTAPCOURData) -> GTAPCOURRun:
     return GTAPCOURRun(closure=closure, shocks=run.shocks, exogenous=run.exogenous)
 
 
-# The steps of a dataset's main runs when they come from RunGTAP's gtapcour.exe
-# on the VM rather than GEMSIM (gtapcour_3x3 and gtapcour_7x5 have no GEMSIM
-# runs: data/gtapcour_datasets/tools/record_vm.py).
-VM_STEPS = "20-40-60"
-
-
-def _main_tool(dataset: str) -> str:
-    """``gemsim`` when ``dataset`` has GEMSIM runs, else ``gempack`` (the VM's)."""
-    tools = {
-        r.tool for r in iter_sources() if r.kind == "result" and r.dataset == dataset
-    }
-    return "gemsim" if "gemsim" in tools else "gempack"
+# The steps of a dataset's main runs: RunGTAP's gtapcour.exe on the maintainer's
+# own VM, no GEMPACK licence (data/gtapcour_rungtap/tools/record_vm.py).
+MAIN_STEPS = "20-40-60"
 
 
 def _period2(record: SourceRecord) -> bool:
@@ -164,33 +155,28 @@ def _period2(record: SourceRecord) -> bool:
 
 
 def experiments(dataset: str) -> list[str]:
-    """The single-shock experiments recorded for ``dataset`` with GEMSIM, or with
-    gtapcour.exe at 20-40-60 when it has no GEMSIM runs, sorted; period 2 of a
-    chain is not one of them."""
-    tool = _main_tool(dataset)
+    """The single-shock experiments recorded for ``dataset`` at 20-40-60, sorted;
+    period 2 of a chain is not one of them."""
     return sorted(
         {
             str(r.variant["experiment"])
             for r in iter_sources()
             if r.kind == "result"
             and r.dataset == dataset
-            and r.tool == tool
-            and (tool == "gemsim" or r.variant.get("steps") == VM_STEPS)
+            and r.tool == "gempack"
+            and r.variant.get("steps") == MAIN_STEPS
             and not _period2(r)
         }
     )
 
 
-def gemsim_run(dataset: str, experiment: str) -> Path:
-    """The folder of the main run of ``experiment`` (its ``run.cmf`` is the
-    closure and the shock): GEMSIM's, or gtapcour.exe's at 20-40-60 when the
-    dataset has no GEMSIM runs."""
-    if _main_tool(dataset) == "gemsim":
-        return reference(dataset, "gemsim", experiment=experiment)
-    return reference(dataset, "gempack", experiment=experiment, steps=VM_STEPS)
+def main_run(dataset: str, experiment: str) -> Path:
+    """The folder of the main run of ``experiment``, gtapcour.exe's at 20-40-60
+    (its ``run.cmf`` is the closure and the shock)."""
+    return reference(dataset, "gempack", experiment=experiment, steps=MAIN_STEPS)
 
 
-# The reference a run is compared against where it is not GEMSIM's 20-40-60
+# The reference a run is compared against where it is not the main one, 20-40-60
 # (maintainer, 2026-12-05): the FTA runs move qxs(sgp,EU,MOR) by +3714 %, where
 # GEMPACK's own step error at 20-40-60 is 5.4e-3 points (RunGTAP's gtapcour.exe
 # at 40-80-120 moves that cell by that much, toward the levels template), so
@@ -205,9 +191,9 @@ def reference_run(dataset: str, experiment: str) -> Path:
     """The folder of the run the parity compares ``experiment`` against."""
     steps = REFERENCE_RUNS.get((dataset, experiment))
     if steps is None:
-        return gemsim_run(dataset, experiment)
+        return main_run(dataset, experiment)
     return reference(dataset, "gempack", experiment=experiment, steps=steps)
 
 
 def load_run(dataset: str, experiment: str) -> GTAPCOURRun:
-    return read_run(gemsim_run(dataset, experiment) / "run.cmf", load_gtapcour(dataset))
+    return read_run(main_run(dataset, experiment) / "run.cmf", load_gtapcour(dataset))

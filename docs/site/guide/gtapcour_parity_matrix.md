@@ -12,8 +12,8 @@ but have no bound yet. The shocks: `endow`, `exptax` and `prod` (as in
 (multilateral liberalisation); the closures: the six of
 {doc}`gtapcour_quickstart`, Step 3.
 
-The datasets: `gtapcour_28x3`, RunGTAP's own (Morocco, EU, ROW; 17 runs, the
-GEMSIM records and, for the FTA runs, gtapcour.exe at 40-80-120), and two built
+The datasets: `gtapcour_28x3`, RunGTAP's own (Morocco, EU, ROW; 17 runs of
+gtapcour.exe at 20-40-60 and, for the FTA runs, at 40-80-120), and two built
 from public RunGTAP data with GTAPCOUR's Cournot headers added (MAR-290; six runs
 each, gtapcour.exe at 20-40-60): `gtapcour_3x3` (BOOK3X3: USA, EU, ROW; its
 RORDELTA = 0) and `gtapcour_10x10` (TP07: CHN plays Morocco, E_U the EU).
