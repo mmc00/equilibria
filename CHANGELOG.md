@@ -9,6 +9,14 @@ commit log.
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-26
+
+The first stable version. The names in
+[Names that do not change](https://equilibria.readthedocs.io/en/latest/guide/stable_names.html)
+stay in every 1.x version: the doors of GTAP 7, GTAP 6.2, GTAPCOUR and MANAGE-WB, the SAM tools,
+the data readers, `equilibria.compare` and the `equilibria` command. **Some names change one last
+time**, with no alias: see Changed. The numbers of the models do not change.
+
 ### Added
 - Docs: `docs/site/guide/stable_names.md` lists the names that do not change from 1.0.0 on.
 

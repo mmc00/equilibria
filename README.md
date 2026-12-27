@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="equilibria logo" width="120"/>
+<img src="https://raw.githubusercontent.com/mmc00/equilibria/main/docs/assets/logo.svg" alt="equilibria logo" width="120"/>
 
 # equilibria
 
@@ -20,7 +20,7 @@
 [Installation](#installation) •
 [Quick Start](#quick-start) •
 [Documentation](https://equilibria.readthedocs.io/) •
-[Roadmap](docs/roadmap.md) •
+[Roadmap](https://github.com/mmc00/equilibria/blob/main/docs/roadmap.md) •
 [Contributing](#contributing)
 
 </div>
@@ -53,8 +53,8 @@ Templates today: **GTAP Standard 7** (multi-period, both `ifSUB` modes),
 pip install "equilibria[path]"
 ```
 
-The release on PyPI is `0.12.0`. From 1.0.0 on, [these names](https://equilibria.readthedocs.io/en/latest/guide/stable_names.html)
-do not change.
+The release on PyPI is `1.0.0`. [These names](https://equilibria.readthedocs.io/en/latest/guide/stable_names.html)
+do not change in any 1.x version.
 
 The `path` extra installs [`path-capi-python`](https://pypi.org/project/path-capi-python/),
 which MCP solves use. The PATH solver itself is not on PyPI; get it from its authors:
@@ -108,30 +108,23 @@ for where equilibria looks for the PATH libraries.
 ### GTAP: a tariff shock
 
 ```python
-from equilibria import load_bundled
-from equilibria.core.exercise import Exercise
-from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-from equilibria.templates.gtap.recipe import gtap_static
-from equilibria.templates.gtap.template import GTAP
-from equilibria.templates.gtap.welfare_regional import regional_ev
-
-params = load_bundled("gtap", "nus333")  # ships in the package
-closure = GTAPClosureConfig(
-    name="base", closure_type="MCP", capital_mobility="sluggish",
-    fix_endowments=False, fix_taxes=False, fix_technology=False,
-    if_sub=False, numeraire="pnum",
+from equilibria.gtap import (
+    GTAP, ClosureConfig, Exercise, gtap_static, load, regional_ev, results, shock,
 )
-# +10% on the tariff power of US manufacturing exports to ROW, as in a GEMPACK .EXP
+
+params = load("nus333")  # ships in the package
+closure = ClosureConfig.gtap_default()
+# +10% on the power of ROW's tariff on US manufactures, as in a GEMPACK .EXP
 ex = Exercise(
     GTAP(params, closure, residual_region="ROW"),
     gtap_static("gtap", solve_check=True),
-    shock={"imptx": {("USA", "MFG", "ROW"): 10.0}},
+    shock=shock({"tms": {("MFG", "USA", "ROW"): 10.0}}, params, closure),
 )
-results = ex.run()
-m = ex.model.pyomo  # the solved model
+run = ex.run()
 
-print(results["shock"]["code"])  # optimal
-print(regional_ev(m))            # {'USA': -0.1079..., 'ROW': 0.0885...}
+print(run["shock"]["code"])         # optimal
+print(regional_ev(ex.model.pyomo))  # {'USA': -0.1243..., 'ROW': 0.1059...}
+print(results(ex))                  # welfare, real GDP and trade by region
 ```
 
 The exercise solves `check → shock` in one go, as GAMS's `loop(tsim)`; the base
@@ -196,7 +189,7 @@ period; a shock is one instrument cell that differs in the `shock` period;
 the driver follows a recipe and holds no model logic. The
 [architecture overview](https://equilibria.readthedocs.io/en/latest/guide/architecture.html)
 explains it with pictures, and each rule is an Architecture Decision Record
-in [`docs/adr/`](docs/adr/).
+in [`docs/adr/`](https://github.com/mmc00/equilibria/tree/main/docs/adr/).
 
 ## Status
 
@@ -204,7 +197,7 @@ What matches what, measured: the
 [GTAP coverage matrix against GAMS](https://equilibria.readthedocs.io/en/latest/guide/gtap7_coverage_matrix.html),
 the [one against GEMPACK](https://equilibria.readthedocs.io/en/latest/guide/gtap7_coverage_matrix_gempack.html),
 and the [PEP coverage matrix](https://equilibria.readthedocs.io/en/latest/guide/pep_coverage_matrix.html).
-What comes next: [docs/roadmap.md](docs/roadmap.md).
+What comes next: [docs/roadmap.md](https://github.com/mmc00/equilibria/blob/main/docs/roadmap.md).
 
 ## Examples
 
@@ -220,7 +213,7 @@ python examples/cge/example_01_basic_setup.py
 ## Citation
 
 If you use **equilibria** in your research, please cite it. GitHub's
-"Cite this repository" button reads [`CITATION.cff`](CITATION.cff); the
+"Cite this repository" button reads [`CITATION.cff`](https://github.com/mmc00/equilibria/blob/main/CITATION.cff); the
 archived releases are on Zenodo:
 
 ```bibtex
@@ -248,8 +241,8 @@ shock, and which cell.
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+We welcome contributions! See [CONTRIBUTING.md](https://github.com/mmc00/equilibria/blob/main/CONTRIBUTING.md) for guidelines.
+Everyone taking part follows the [Code of Conduct](https://github.com/mmc00/equilibria/blob/main/CODE_OF_CONDUCT.md).
 
 ### Dev quickstart
 
@@ -260,7 +253,7 @@ prek run --all-files
 ```
 
 Hooks are fast hygiene only (format / lint / type, no solver). Use `prek`, not
-`pre-commit` — same config, faster runner. See [CONTRIBUTING.md](CONTRIBUTING.md)
+`pre-commit` — same config, faster runner. See [CONTRIBUTING.md](https://github.com/mmc00/equilibria/blob/main/CONTRIBUTING.md)
 for the `ty` ratchet and the separate parity gates.
 
 ---
@@ -281,7 +274,7 @@ license from the [Center for Global Trade Analysis](https://www.gtap.agecon.purd
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/mmc00/equilibria/blob/main/LICENSE) for details.
 
 ---
 
