@@ -379,17 +379,17 @@ class GTAPClosureConfig(ModelClosureConfig):
     fix_technology: bool = True
     fix_endowments: bool = True
     fix_world_prices: bool = False
-    # Emular el pairing de factores de GAMS (model.gms:1413):
-    #   xfteq.xft   -> eq_xfteq determina xft (con etaf=0 es xft == aft)
-    #   pfteq       -> SIN .var: fila libre; pft lo determina el resto del nido
-    # Sin esto hay dos estados, y ninguno es el de GAMS:
-    #   fix_endowments=True  -> xft fija y eq_xfteq desactivada; pft se empareja
-    #                           contra eq_pfteq (el vaciado), que con xft fija es
-    #                           redundante.
-    #   fix_endowments=False -> xft y pft libres con eq_xfteq y eq_pfteq activas;
-    #                           pero eq_xfteq NO CONTIENE pft cuando etaf=0
-    #                           (d(body)/d(pft) = 0), asi que emparejar pft ahi lo
-    #                           deja sin ancla y su valor oscila con el cierre.
+    # Emulate the GAMS factor pairing (model.gms:1413):
+    #   xfteq.xft   -> eq_xfteq determines xft (with etaf=0 it is xft == aft)
+    #   pfteq       -> NO .var: free row; pft is determined by the rest of the nest
+    # Without this there are two states, and neither is the GAMS one:
+    #   fix_endowments=True  -> xft fixed and eq_xfteq deactivated; pft is paired
+    #                           against eq_pfteq (the emptied one), which with xft
+    #                           fixed is redundant.
+    #   fix_endowments=False -> xft and pft free with eq_xfteq and eq_pfteq active;
+    #                           but eq_xfteq does NOT CONTAIN pft when etaf=0
+    #                           (d(body)/d(pft) = 0), so pairing pft there leaves it
+    #                           with no anchor and its value swings with the closure.
     gams_factor_pairing: bool = False
 
     # Fixed and endogenous variables

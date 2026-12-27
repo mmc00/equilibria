@@ -362,8 +362,8 @@ def evaluate_strict_gams_baseline_compatibility(
     require_manifest: bool = False,
 ) -> BaselineCompatibilityReport:
     """Evaluate whether strict-gams baseline is compatible with current state."""
-    # Centinela: resolver en tiempo de USO, no de import. El default era una
-    # ruta absoluta a GAMS 48 — valida solo en el Mac del autor.
+    # Sentinel: resolve at USE time, not at import time. The default was an
+    # absolute path to GAMS 48 — valid only on the author's Mac.
     if gdxdump_bin is None:
         gdxdump_bin = locate_gdxdump() or "gdxdump"
 

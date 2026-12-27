@@ -505,8 +505,8 @@ def fctts_data(params: Any, sets: Any) -> dict[tuple[str, str, str], float]:
 # ARMINGTON + BILATERAL unit (monolith 2167-2252, 6038-6631, 2993-3145)
 # ----------------------------------------------------------------------------
 
-# Las etiquetas viven en `agents.py` (capa baja). Los alias cortos son solo
-# comodidad local para las cadenas de `elif aa == ...` de abajo.
+# The labels live in `agents.py` (low layer). The short aliases are only a
+# local convenience for the `elif aa == ...` chains below.
 _HHD = GTAP_HOUSEHOLD_AGENT
 _GOV = GTAP_GOVERNMENT_AGENT
 _INV = GTAP_INVESTMENT_AGENT
@@ -893,8 +893,8 @@ def _compute_ytax_ind_bench(params: Any, sets: Any, region: str) -> float:
     for (exporter, i, importer), rate in taxes.imptx.items():
         if importer == region:
             total += float(rate) * _f(bm.vcif.get((exporter, i, region), 0.0))
-    # ft + fs: impuesto + subsidio a los factores sobre las claves de evfb
-    # (_va_wedge: ftrv - fbep con gams, ftrv + fbep con gtap7_gempack)
+    # ft + fs: factor tax + subsidy over the evfb keys
+    # (_va_wedge: ftrv - fbep with gams, ftrv + fbep with gtap7_gempack)
     for rr, f, a in [(r_, f_, a_) for (r_, f_, a_) in bm.evfb if r_ == region]:
         total += _va_wedge(params, bm, region, f, a)
     return total
@@ -903,16 +903,17 @@ def _compute_ytax_ind_bench(params: Any, sets: Any, region: str) -> float:
 def ytax_stream_bench(
     params: Any, sets: Any, region: str, gy: str, xscale: Any = None
 ) -> float:
-    """Valor de una corriente de ``ytax`` en el benchmark — monolito 3721-3856.
+    """Value of one ``ytax`` stream at the benchmark — monolith 3721-3856.
 
-    El benchmark es un equilibrio: ``eq_ytax[r,gy]`` debe cumplirse ya en el
-    punto de arranque. Sembrar la Var en cero deja diez filas violadas (residual
-    hasta 0.32 en ``mt``), lo que sesga ``ytax_ind`` y, por ``eq_regy``, ``regy``.
+    The benchmark is an equilibrium: ``eq_ytax[r,gy]`` must already hold at the
+    starting point. Seeding the Var at zero leaves ten rows violated (residual
+    up to 0.32 in ``mt``), which biases ``ytax_ind`` and, through ``eq_regy``,
+    ``regy``.
 
-    Las corrientes son las mismas que suma :func:`_compute_ytax_ind_bench`, aqui
-    desglosadas una por una. ``dt`` --el unico stream que ``ytax_ind`` excluye--
-    divide por ``xscale``, asi que necesita el modelo ya escalado; los demas se
-    calculan solo con el benchmark.
+    The streams are the same ones :func:`_compute_ytax_ind_bench` adds up, here
+    broken down one by one. ``dt`` --the only stream ``ytax_ind`` excludes--
+    divides by ``xscale``, so it needs the model already scaled; the others are
+    computed from the benchmark alone.
     """
     bm = params.benchmark
     taxes = params.taxes
@@ -935,8 +936,8 @@ def ytax_stream_bench(
         return total
 
     if gy == "fs":
-        # fs = -FBEP (gams) o +FBEP (gtap7_gempack). FBEP se guarda NEGATIVO en el HAR: con el
-        # signo de GAMS la corriente es positiva; con gtap7_gempack, negativa.
+        # fs = -FBEP (gams) or +FBEP (gtap7_gempack). FBEP is stored NEGATIVE in the
+        # HAR: with the GAMS sign the stream is positive; with gtap7_gempack, negative.
         basis = va_subsidy_basis(params)
         for rr, f, a in [(r_, f_, a_) for (r_, f_, a_) in bm.evfb if r_ == region]:
             total += factor_wedge_values(bm, region, f, a, basis)[1]
@@ -987,8 +988,8 @@ def ytax_stream_bench(
         return total
 
     if gy == "mt":
-        # GAMS ytax(r,'mt') = Σ imptx*pmcif*xw = imptx*VCIF (el valor CIF), NO
-        # imptx*vmsb: vmsb sobreestima por el margen CIF-vs-mercado.
+        # GAMS ytax(r,'mt') = Σ imptx*pmcif*xw = imptx*VCIF (the CIF value), NOT
+        # imptx*vmsb: vmsb overstates by the CIF-vs-market margin.
         for (exporter, i, importer), rate in taxes.imptx.items():
             if importer == region:
                 total += float(rate) * _f(bm.vcif.get((exporter, i, region), 0.0))
@@ -1026,17 +1027,17 @@ def calibrate_betas(
     savings_total: float,
     regy: float,
 ) -> tuple[float, float, float, float, float]:
-    """``(phiP, betaP, betaG, betaS, phi)`` de una region, como GTAP.
+    """``(phiP, betaP, betaG, betaS, phi)`` of one region, as GTAP does it.
 
-    phiP = Σ xcshr·eh en el dato (eq_phip; en CD, Σ xcshr = 1). Con el INCPAR
-    estandar da 1 (a 1e-6); con uno editado (climatechange.prm, ME9) no. GTAP
-    (gtapv7.tab: UTILELAS, DPARPRIV/GOV/SAVE) calibra, con sp/sg/ss las
-    participaciones del ingreso ``regy``:
+    phiP = Σ xcshr·eh in the data (eq_phip; under CD, Σ xcshr = 1). With the
+    standard INCPAR it gives 1 (to 1e-6); with an edited one (climatechange.prm,
+    ME9) it does not. GTAP (gtapv7.tab: UTILELAS, DPARPRIV/GOV/SAVE) calibrates,
+    with sp/sg/ss the shares of income ``regy``:
     phi = phiP·sp + sg + ss, betaP = phiP·sp/phi, betaG = sg/phi, betaS = ss/phi,
-    escaladas para que sumen sp + sg + ss (con phiP = 1, las participaciones). Asi
-    yc = betaP·(phi/phiP)·regY = sp·regY: el check reproduce el dato. GAMS
-    (cal.gms) resuelve betaCal SOLO en el periodo base y deja el check con las
-    participaciones: su check no reproduce el dato cuando phiP != 1.
+    scaled so they add up to sp + sg + ss (with phiP = 1, the shares). So
+    yc = betaP·(phi/phiP)·regY = sp·regY: the check reproduces the data. GAMS
+    (cal.gms) solves betaCal ONLY in the base period and leaves the check with the
+    shares: its check does not reproduce the data when phiP != 1.
     """
     sp = private_total / regy if regy > 0.0 else 0.0
     sg = government_total / regy if regy > 0.0 else 0.0
@@ -1056,19 +1057,19 @@ def calibrate_betas(
 
 
 def cd_regions(params: Any, sets: Any) -> frozenset[str]:
-    """Regiones con utilidad privada Cobb-Douglas: las que traen SUBPAR=0.
+    """Regions with Cobb-Douglas private utility: those that carry SUBPAR=0.
 
-    GAMS tiene dos formas funcionales y elige con ``%utility%`` al compilar
-    (model.gms:761-795): CD no es la CDE con bh=0 -- esa es singular, divide por
-    bh -- sino otra rama. Como en el monolito (PR #89), aca el modo lo decide el
-    DATO: un SUBPAR=0 (el cargador conserva esos ceros) pide Cobb-Douglas.
-    SUBPAR ausente es 1.0, o sea CDE.
+    GAMS has two functional forms and picks one with ``%utility%`` at compile
+    time (model.gms:761-795): CD is not the CDE with bh=0 -- that one is singular,
+    it divides by bh -- but another branch. As in the monolith (PR #89), here the
+    DATA decides the mode: a SUBPAR=0 (the loader keeps those zeros) asks for
+    Cobb-Douglas. A missing SUBPAR is 1.0, that is CDE.
 
-    ``%utility%`` es global en GAMS; un .prm con SUBPAR mixto dentro de una region,
-    o regiones CD junto a regiones CDE, no tiene equivalente: se construye igual
-    (la region con algun cero entera en CD) y se AVISA. Los avisos salen con
-    ``stacklevel=1`` para que Python los muestre una vez aunque la calibracion,
-    los bloques y el fijado de ev/cv llamen aca cada uno.
+    ``%utility%`` is global in GAMS; a .prm with mixed SUBPAR within a region,
+    or CD regions next to CDE regions, has no equivalent: it is built anyway
+    (the region with any zero goes fully CD) and a WARNING is issued. The
+    warnings are issued with ``stacklevel=1`` so Python shows them once even
+    though the calibration, the blocks and the fixing of ev/cv each call here.
     """
     out = set()
     comms = list(sets.i)
@@ -1083,18 +1084,18 @@ def cd_regions(params: Any, sets: Any) -> frozenset[str]:
             continue
         if len(cd_here) < len(comms):
             warnings.warn(
-                f"{r}: SUBPAR=0 en {sorted(cd_here)} pero no en "
-                f"{sorted(set(comms) - cd_here)}. GAMS no puede representar eso "
-                "(`%utility%` es global); la region entera va en modo Cobb-Douglas.",
+                f"{r}: SUBPAR=0 in {sorted(cd_here)} but not in "
+                f"{sorted(set(comms) - cd_here)}. GAMS cannot represent that "
+                "(`%utility%` is global); the whole region uses Cobb-Douglas mode.",
                 RuntimeWarning,
                 stacklevel=1,
             )
         out.add(r)
     if out and len(out) < len(list(sets.r)):
         warnings.warn(
-            f"Regiones Cobb-Douglas {sorted(out)} junto a regiones CDE "
-            f"{sorted(set(sets.r) - out)}. GAMS no puede representar eso "
-            "(`%utility%` es global); cada region usa su forma.",
+            f"Cobb-Douglas regions {sorted(out)} next to CDE regions "
+            f"{sorted(set(sets.r) - out)}. GAMS cannot represent that "
+            "(`%utility%` is global); each region uses its own form.",
             RuntimeWarning,
             stacklevel=1,
         )
@@ -1102,7 +1103,7 @@ def cd_regions(params: Any, sets: Any) -> frozenset[str]:
 
 
 def pop_value(params: Any, region: str) -> float:
-    """Poblacion de benchmark de ``region`` (1.0 si falta)."""
+    """Benchmark population of ``region`` (1.0 if missing)."""
     raw = params.benchmark.pop
     val = raw.get(region)
     if val is None:
@@ -1282,8 +1283,8 @@ def demand_income_params(
             )
             eh_val = float(el.incpar.get((region, commodity), 1.0) or 1.0)
             if region in _cd:
-                # Cobb-Douglas: bh queda en su valor real (0). Ninguna ecuacion CD
-                # lo usa, y la CDE, que divide por el, no se construye.
+                # Cobb-Douglas: bh keeps its real value (0). No CD equation uses
+                # it, and the CDE, which divides by it, is not built.
                 _bh = el.subpar.get((region, commodity), 1.0)
                 bh_val = 1.0 if _bh is None else float(_bh)
             else:
@@ -1298,9 +1299,10 @@ def demand_income_params(
 
         yc_pc = yc_bench / max(pop_data[(region,)], 1e-12) if yc_bench > 0.0 else 0.0
         yc_pc = max(yc_pc, 1e-12)
-        # cal.gms:762-767 bajo CD: alphaa = xcshr normalizado a sumar 1, zcons =
-        # alphaa. El yc de xcshr se cancela al normalizar: queda la share del gasto
-        # privado, la misma magnitud que auh (abajo) ya eleva en prod xa^share.
+        # cal.gms:762-767 under CD: alphaa = xcshr normalized to add up to 1, zcons =
+        # alphaa. The yc of xcshr cancels in the normalization: what is left is the
+        # private spending share, the same magnitude auh (below) already raises in
+        # prod xa^share.
         _cd_alpha_sum = (
             sum(
                 v / max(yc_bench, 1e-12)
@@ -1315,7 +1317,7 @@ def demand_income_params(
             xcshr_val = private_val / max(yc_bench, 1e-12) if private_val > 0.0 else 0.0
             bh_val = bh_data[(region, commodity)]
             eh_val = eh_data[(region, commodity)]
-            pa_val = 1.0  # GAMS numerario initialization
+            pa_val = 1.0  # GAMS numeraire initialization
             uh_val = 1.0  # GAMS benchmark utility initialization
             if region in _cd:
                 alpha_cd = xcshr_val / _cd_alpha_sum if _cd_alpha_sum > 0.0 else 0.0

@@ -339,17 +339,16 @@ def _read_respse(
 def _read_dense_2d(
     name: str, records: list[bytes], i: int, code: str, dtype: type
 ) -> tuple[np.ndarray, int]:
-    """Datos de una cabecera 2IFULL/2RFULL (``code`` "i" o "f"), que empiezan en el
-    registro ``i + 1``; devuelve (arreglo filas x columnas, indice del registro
-    siguiente).
+    """Data of a 2IFULL/2RFULL header (``code`` "i" or "f"), starting at record
+    ``i + 1``; returns (rows x columns array, index of the next record).
 
-    La meta (registro ``i``) trae filas y columnas en sus enteros finales. Cada
-    registro de datos trae, desde el byte 4, 7 enteros: registros que quedan
-    (contando este), filas, columnas, fila inicial, fila final, columna inicial y
-    columna final (1-based); sus valores empiezan en wire.DENSE_2D_DATA_OFFSET.
-    Un arreglo vacio (OREL de 0x1) trae un rango vacio: fila final = inicial - 1.
-    Un arreglo grande viene partido en varios registros seguidos (CUMS del 20x41:
-    695122 reales en 174 registros de 3996), sin registros de cabecera entre ellos.
+    The meta (record ``i``) holds rows and columns in its last integers. Each
+    data record holds, from byte 4, 7 integers: records left (counting this
+    one), rows, columns, first row, last row, first column and last column
+    (1-based); its values start at wire.DENSE_2D_DATA_OFFSET.
+    An empty array (0x1 OREL) has an empty range: last row = first - 1.
+    A large array comes split into several consecutive records (CUMS of the 20x41:
+    695122 reals in 174 records of 3996), with no header records between them.
     """
     meta = records[i]
     rows = _INT.unpack_from(meta, 84)[0]
@@ -373,7 +372,7 @@ def _read_dense_2d(
         if len(rec) < need:
             raise ValueError(
                 f"HAR header {name!r}: record {j - 1} has {len(rec)} bytes, "
-                f"necesita {need} para {nr}x{nc}"
+                f"needs {need} for {nr}x{nc}"
             )
         values = struct.unpack_from(f"<{nr * nc}{code}", rec, _DENSE_2D_DATA_OFFSET)
         arr[r0 - 1 : r1, c0 - 1 : c1] = np.array(values, dtype=dtype).reshape(
@@ -384,7 +383,7 @@ def _read_dense_2d(
             break
     if filled != rows * cols:
         raise ValueError(
-            f"HAR header {name!r}: sus registros cubren {filled} de {rows * cols} valores"
+            f"HAR header {name!r}: its records cover {filled} of {rows * cols} values"
         )
     return arr, j
 

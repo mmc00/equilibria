@@ -87,14 +87,14 @@ class FactorBlock(Block):
         _param("gf_share", dp.gf_share_data(p, s), ("r", "f", "a"))
         _param("af_param", dp.af_param_data(p, s), ("r", "f", "a"))
         # aft/etaf: closure_name default gtap_standard -> etaf=0 (gate oracle).
-        # aft0: la dotacion de benchmark (calibracion: guard de eq_xfteq, krat de
-        # eq_kstock). El instrumento del shock qe es la Var aft del ShockBlock.
+        # aft0: the benchmark endowment (calibration: guard of eq_xfteq, krat of
+        # eq_kstock). The instrument of the qe shock is the ShockBlock Var aft.
         _param("aft0", dp.aft_data(p, s), ("r", "f"))
         _param("etaf", dp.etaf_data(p, s), ("r", "f"))
         # fcttx/fctts: mutable in the monolith (5077-5094) and referenced UNWRAPPED
         # in eq_pfaeq (6835) -> they must stay symbolic (mutable) so the expression
         # prints fctts[...]/fcttx[...] not the folded literal. See bridge mutable=.
-        # fcttx es instrumento del ShockBlock (Var fija); fctts sigue Param.
+        # fcttx is a ShockBlock instrument (fixed Var); fctts is still a Param.
         _param("fctts", dp.fctts_data(p, s), ("r", "f", "a"), mutable=True)
         # xscale shared with PRODUCTION_SUPPLY (dedup by name); declared here so a
         # standalone factor build resolves model.xscale[r,a] in eq_xft/eq_pfeq.
@@ -169,12 +169,12 @@ class FactorBlock(Block):
         )
         kstock_init = np.array([max(self._kstock_init(r), 0.0) for r in regions])
         kapend_init = np.array([max(self._kapend_init(r), 0.0) for r in regions])
-        # kstock: cantidad con piso ABSOLUTO (no relativo — su init es ~45-123,
-        # aplicarle price_floor subiria la cota x4.5 millones).
+        # kstock: quantity with an ABSOLUTE floor (not relative — its init is
+        # ~45-123, applying price_floor to it would raise the bound x4.5 million).
         declare_quantity_var(
             variables, "kstock", ("r",), kstock_init, lower=PRICE_FLOOR_ABS
         )
-        # kapEnd es un precio: piso relativo celda a celda, como los demas.
+        # kapEnd is a price: relative floor cell by cell, like the others.
         declare_price_var(variables, "kapEnd", ("r",), kapend_init)
         declare_quantity_var(variables, "arent", ("r",), np.full(nr, 0.05))
         variables["rorc"] = Variable(
@@ -333,7 +333,7 @@ class FactorBlock(Block):
                     omegaf = _omegaf(r, f)
                     if omegaf == float("inf"):
                         return pfy == model.pft[r, f]
-                    # kappaf: el instrumento (tinc), no el literal de benchmark.
+                    # kappaf: the instrument (tinc), not the benchmark literal.
                     kappa = model.kappaf[r, f, a]
                     denom = (
                         model.xscale[r, a] * model.gf_share[r, f, a] * model.xft[r, f]
@@ -345,7 +345,7 @@ class FactorBlock(Block):
                     omegaf = _omegaf(r, f)
                     if omegaf == float("inf"):
                         return pfy == model.pft[r, f]
-                    # kappaf: el instrumento (tinc), no el literal de benchmark.
+                    # kappaf: the instrument (tinc), not the benchmark literal.
                     kappa = model.kappaf[r, f, a]
                     denom = (
                         model.xscale[r, a] * model.gf_share[r, f, a] * model.xft[r, f]
@@ -420,7 +420,7 @@ class FactorBlock(Block):
                 r, f, a = indices
                 if value(model.xfflag[r, f, a]) <= 0.0:
                     return None
-                # GAMS pfyeq (model.gms:1121) lee kappaf(t): el instrumento.
+                # GAMS pfyeq (model.gms:1121) reads kappaf(t): the instrument.
                 return model.pfy[r, f, a] == model.pf[r, f, a] * (
                     1.0 - model.kappaf[r, f, a]
                 )
@@ -478,10 +478,10 @@ class FactorBlock(Block):
         Returns ``{var_name: {body: value}}`` for the check slice, where ``body``
         is the index tuple without the trailing period (a bare scalar for 1-D).
 
-        ``model``: el modelo multiperiodo YA construido con estos mismos params,
-        cierre y residual (build_block_model lo pasa). El settle corre sobre el y
-        despues se restaura su estado (templates/gtap/model_state.py), en vez de
-        construir un segundo modelo identico.
+        ``model``: the multiperiod model ALREADY built with these same params,
+        closure and residual (build_block_model passes it). The settle runs on it and
+        then its state is restored (templates/gtap/model_state.py), instead of
+        building a second identical model.
         """
         from equilibria.blocks.gtap import seed_cache
         from equilibria.core.driver import fly
@@ -491,7 +491,7 @@ class FactorBlock(Block):
         from equilibria.templates.gtap.residual_region import resolve_residual_region
         from equilibria.templates.gtap.template import GTAP
 
-        # La clave del seed cache lleva la region, no "auto".
+        # The seed cache key carries the region, not "auto".
         residual_region = resolve_residual_region(
             params, sets, closure, residual_region
         )
@@ -506,7 +506,7 @@ class FactorBlock(Block):
             _label = "gtap"
         from equilibria.blocks.gtap.overwrite import overwrite
 
-        # Un hook @overwrite cambia el settle y no esta en la clave: sin cache.
+        # An @overwrite hook changes the settle and is not in the key: no cache.
         key = (
             None
             if overwrite.unkeyed_active()
@@ -561,7 +561,7 @@ class FactorBlock(Block):
 
     @staticmethod
     def _settled_check_point(m) -> dict[str, dict]:
-        """El punto del check (sin instrumentos exogenos) como {var: {body: val}}."""
+        """The check point (no exogenous instruments) as {var: {body: val}}."""
         from pyomo.environ import Var
         from pyomo.environ import value as _V
 
@@ -569,9 +569,9 @@ class FactorBlock(Block):
 
         settled: dict[str, dict] = {}
         for v in m.component_objects(Var, active=True):
-            # Los instrumentos de shock son exogenos (fijos en su benchmark): no
-            # son parte del punto asentado y el driver no los re-siembra. Salvo las
-            # celdas que un hook @overwrite volvio endogenas.
+            # Shock instruments are exogenous (fixed at their benchmark): they are
+            # not part of the settled point and the driver does not re-seed them.
+            # Except the cells an @overwrite hook made endogenous.
             exo = exogenous_test(m, v.name)
             for idx in v:
                 if exo(idx):

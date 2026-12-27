@@ -47,32 +47,33 @@ def sp_ref_reusable(prev_closure, closure) -> bool:
 
 
 def _drop_duplicate_fisher_aggregates(sp) -> int:
-    """Quitar del SP de bloques los agregados Fisher duplicados.
+    """Remove the duplicate Fisher aggregates from the blocks SP.
 
-    Son duplicados EXACTOS de los `mq_factr_*`/`mq_factw_*` que declara la
-    version cross-periodo: misma suma, mismo ancho, mismo periodo.  La
-    maquinaria multiperiodo ya los borra —`gtap_model_multiperiod`
-    `build_equations_fisher`, con el diagnostico completo— pero el SP que pide
-    este modulo nunca pasa por ahi.
+    They are EXACT duplicates of the `mq_factr_*`/`mq_factw_*` that the
+    cross-period version declares: same sum, same width, same period.  The
+    multi-period machinery already deletes them (`gtap_model_multiperiod`
+    `build_equations_fisher`, with the full diagnosis), but the SP that this
+    module asks for never goes through there.
 
-    Sin esto el sistema queda SOBREDETERMINADO y
-    `_closure_patches.deactivate_zero_unique_var_eqs` lo cuadra desactivando
-    una ecuacion REAL: medido `eq_xseq[USA,VegFruit]` en check y shock —el
-    balance fisico xs == xds + xet—, con el gate MCP de gtap7_15x10 pure
-    ifSUB=1 en 87,00% contra un piso de 99%.
+    Without this the system is OVERDETERMINED and
+    `_closure_patches.deactivate_zero_unique_var_eqs` squares it by deactivating
+    a REAL equation: measured `eq_xseq[USA,VegFruit]` in check and shock (the
+    physical balance xs == xds + xet), with the MCP gate of gtap7_15x10 pure
+    ifSUB=1 at 87.00% against a floor of 99%.
 
-    Se borra la Var ademas de la ecuacion: quitar la fila y dejar la columna
-    deja un HUERFANO, que altera el sistema igual que la fila.  Y se borra en
-    vez de fijarla porque son sumas DEFINIDAS — un valor rancio deja residual
-    en las filas Fisher (por eso existe `refresh_fisher_aggregates`).  Como no
-    las consume nadie, lo correcto es que desaparezcan.
+    The Var is deleted as well as the equation: removing the row and leaving the
+    column leaves an ORPHAN, which alters the system the same as the row.  And it
+    is deleted instead of fixed because they are DEFINED sums: a stale value
+    leaves a residual in the Fisher rows (that is why
+    `refresh_fisher_aggregates` exists).  Since nothing consumes them, the right
+    thing is that they disappear.
     """
-    # Los nombres se IMPORTAN de donde se declaran (blocks/gtap/closure.py) en
-    # vez de recopiarlos: la lista vivia duplicada en cinco ficheros, asi que
-    # anadir un septimo agregado obligaba a acordarse de todos.  El import va
-    # DENTRO de la funcion porque este modulo no tiene imports de `equilibria`
-    # a primer nivel — todos son diferidos, para no reintroducir el ciclo que
-    # ya mordio en __init__.py.
+    # The names are IMPORTED from where they are declared (blocks/gtap/closure.py)
+    # instead of being copied: the list lived duplicated in five files, so adding
+    # a seventh aggregate meant remembering all of them.  The import goes INSIDE
+    # the function because this module has no `equilibria` imports at top level:
+    # they are all deferred, so as not to bring back the cycle that already bit in
+    # __init__.py.
     from equilibria.blocks.gtap.closure import FISHER_AUX_EQS, FISHER_AUX_VARS
 
     n = 0
@@ -85,94 +86,95 @@ def _drop_duplicate_fisher_aggregates(sp) -> int:
         sp.del_component(comp)
         n += 1
     if faltan:
-        # Un nombre que ya no aparece NO es benigno: si el agregado sigue vivo
-        # bajo otro nombre, el sistema vuelve a quedar sobredeterminado y
-        # `deactivate_zero_unique_var_eqs` cuadra sacrificando una ecuacion
-        # REAL —medido `eq_xseq[USA,VegFruit]`, el balance fisico xs==xds+xet,
-        # con el gate MCP de gtap7_15x10 en 87,00%—.  El sintoma aparece lejos
-        # de aqui, asi que se levanta en el sitio.
+        # A name that no longer appears is NOT benign: if the aggregate is still
+        # alive under another name, the system is overdetermined again and
+        # `deactivate_zero_unique_var_eqs` squares it by sacrificing a REAL
+        # equation (measured `eq_xseq[USA,VegFruit]`, the physical balance
+        # xs==xds+xet, with the MCP gate of gtap7_15x10 at 87.00%).  The symptom
+        # shows up far from here, so it raises on the spot.
         raise RuntimeError(
-            "_drop_duplicate_fisher_aggregates no encontro estos componentes en "
-            f"el SP de bloques: {faltan}. Si se renombraron, actualiza "
-            "FISHER_AUX_EQS/FISHER_AUX_VARS en blocks/gtap/closure.py; si "
-            "dejaron de emitirse, quita la "
-            "entrada. Dejarlo pasar reintroduce la sobredeterminacion."
+            "_drop_duplicate_fisher_aggregates did not find these components in "
+            f"the blocks SP: {faltan}. If they were renamed, update "
+            "FISHER_AUX_EQS/FISHER_AUX_VARS in blocks/gtap/closure.py; if "
+            "they are no longer emitted, remove the "
+            "entry. Letting it pass brings back the overdetermination."
         )
     return n
 
 
 def build_sp_reference(sets, params, closure, residual_region, model=None):
-    """El modelo de periodo simple del que se leen `.fixed` / `lb` / `ub`.
+    """The single-period model from which `.fixed` / `lb` / `ub` are read.
 
-    F3: esto era `GTAPModelEquations(...).build_model()` — el MONOLITO — en
-    tres sitios (base, check, shock).  En 20x41 son 3,4M de celdas construidas
-    para leer tres atributos, y mientras ocurra el monolito es dependencia de
-    RUNTIME.
+    F3: this was `GTAPModelEquations(...).build_model()` (the MONOLITH) in
+    three places (base, check, shock).  In 20x41 that is 3.4M cells built to
+    read three attributes, and while it happens the monolith is a RUNTIME
+    dependency.
 
-    Bloques produce el mismo fixing.  Medido (closure altertax, tras d9e6d49),
-    SP del monolito vs `build_block_single_period`:
+    Blocks produce the same fixing.  Measured (altertax closure, after d9e6d49),
+    monolith SP vs `build_block_single_period`:
 
-        gtap7_3x3    1.330 celdas comunes, `.fixed` distinto = 0
-        gtap7_10x7  20.145 celdas comunes, `.fixed` distinto = 0
+        gtap7_3x3    1,330 common cells, different `.fixed` = 0
+        gtap7_10x7  20,145 common cells, different `.fixed` = 0
 
-    Las celdas que SOLO existen en el monolito (470 y 5.063) son los 30
-    shifters muertos (dtxshft, afeall, lambdaf, ...), que no aparecen en
-    ninguna ecuacion: no hay nada que replicar, y bloques no las declara.
+    The cells that exist ONLY in the monolith (470 and 5,063) are the 30 dead
+    shifters (dtxshft, afeall, lambdaf, ...), which appear in no equation:
+    there is nothing to replicate, and blocks do not declare them.
 
-    `EQUILIBRIA_GTAP_REF_MODEL=monolith` vuelve al camino viejo.
+    `EQUILIBRIA_GTAP_REF_MODEL=monolith` goes back to the old path.
 
-    El corte estuvo bloqueado por dos cosas, las dos ya arregladas:
+    The cut was blocked by two things, both now fixed:
 
-    - 33 filas Fisher duplicadas que solo sobrevivian en esta ruta
+    - 33 duplicate Fisher rows that survived only on this route
       (`_drop_duplicate_fisher_aggregates`, cf2c1b0).
-    - Los 9 vars de reporte ifSUB se congelaban a "su valor actual", lo que
-      volvia DEFINITIVA la diferencia de init entre las dos rutas — medido
-      `pwmg` en 0.001 (monolito) vs 1.0 (bloques), factor 1000, y el gate MCP
-      de gtap7_15x10 pure ifSUB=1 en 87%. Ahora se recalculan desde su macro
+    - The 9 ifSUB report vars were frozen at "their current value", which made
+      the init difference between the two routes PERMANENT (measured `pwmg` at
+      0.001 (monolith) vs 1.0 (blocks), factor 1000, and the MCP gate of
+      gtap7_15x10 pure ifSUB=1 at 87%). Now they are recomputed from their macro
       (f654f63).
     """
     import os
 
-    # La fuente TIENE que coincidir con la clase que construyo `model`: un
-    # modelo del monolito con un SP de bloques deja el fixing desalineado
-    # —medido en gtap7_3x3 pure ifSUB=1: codes {base:1, check:0, shock:0}, y
-    # test_ifsub_primary_block_consistent en frac_agree 0.00%—. A model built by
+    # The source HAS to match the class that built `model`: a monolith model with
+    # a blocks SP leaves the fixing misaligned (measured in gtap7_3x3 pure
+    # ifSUB=1: codes {base:1, check:0, shock:0}, and
+    # test_ifsub_primary_block_consistent at frac_agree 0.00%). A model built by
     # hand with the monolith is caught here instead of in each caller.
-    # El monolito hay que PEDIRLO: o el modelo se declara "monolith"
-    # (GTAPMultiPeriodModel lo hace en build_sets), o se fuerza por entorno.
+    # The monolith has to be ASKED for: either the model declares itself
+    # "monolith" (GTAPMultiPeriodModel does so in build_sets), or it is forced
+    # through the environment.
     #
-    # Antes un modelo SIN marcador caia al monolito, que era lo conservador
-    # mientras las dos clases convivian sin declararse.  Ahora las dos declaran,
-    # asi que el default implicito solo servia para que un modelo nuevo heredara
-    # el monolito por olvido — lo contrario de lo que F3 persigue.  Sin marcador
-    # => BLOQUES.
-    # Los dos valores se VALIDAN.  Antes solo se comparaba `== "monolith"`, asi
-    # que cualquier otra cosa —incluido un typo como "monolit", o el "blocks"
-    # que un test creia que pedia bloques— caia al default en silencio.  Medido:
-    # poner "BASURA_XYZ" en la env var dejaba pasar el test igual.
+    # Before, a model WITHOUT a marker fell to the monolith, which was the
+    # conservative choice while the two classes coexisted without declaring
+    # themselves.  Now both declare, so the implicit default only served for a new
+    # model to inherit the monolith by oversight: the opposite of what F3 aims
+    # for.  No marker => BLOCKS.
+    # Both values are VALIDATED.  Before, only `== "monolith"` was compared, so
+    # anything else (including a typo like "monolit", or the "blocks" that a test
+    # believed asked for blocks) fell to the default in silence.  Measured:
+    # putting "BASURA_XYZ" in the env var still let the test pass.
     _VALIDOS = ("monolith", "blocks")
 
     _src = getattr(model, "_sp_source", None)
     if _src is not None and _src not in _VALIDOS:
         raise ValueError(
-            f"_sp_source={_src!r} no reconocido (esperado uno de {_VALIDOS}). "
-            "Un valor desconocido caia a bloques en silencio."
+            f"_sp_source={_src!r} not recognized (expected one of {_VALIDOS}). "
+            "An unknown value used to fall back to blocks in silence."
         )
 
     _env = os.environ.get("EQUILIBRIA_GTAP_REF_MODEL")
     if _env is not None and _env not in _VALIDOS:
         raise ValueError(
-            f"EQUILIBRIA_GTAP_REF_MODEL={_env!r} no reconocido (esperado uno de "
+            f"EQUILIBRIA_GTAP_REF_MODEL={_env!r} not recognized (expected one of "
             f"{_VALIDOS})."
         )
 
-    # El monolito hay que pedirlo; la env var manda sobre el marcador del modelo.
+    # The monolith must be asked for; the env var overrides the model's marker.
     _pide_monolito = _env == "monolith" or (_env is None and _src == "monolith")
     if _pide_monolito:
         from equilibria.blocks.gtap.overwrite import require_blocks
         from equilibria.templates.gtap import GTAPModelEquations
 
-        require_blocks("build_sp_reference (monolito)")
+        require_blocks("build_sp_reference (monolith)")
 
         return GTAPModelEquations(
             sets, params, closure, residual_region=residual_region
@@ -187,23 +189,23 @@ def build_sp_reference(sets, params, closure, residual_region, model=None):
 
 class SPSnapshot:
     """What the reference replication (``replicate_reference``) reads from a
-    referencia, sin el modelo: por variable, las celdas fijas con su valor y las
-    celdas con cota con ``(lb, ub)``.
+    reference, without the model: per variable, the fixed cells with their value and
+    the bounded cells with ``(lb, ub)``.
 
-    El modelo de referencia (3,4M vars en 20x41) solo se construye para leerle esto;
-    guardar la foto en vez del modelo deja liberarlo apenas se construye y permite
-    reusarla entre corridas (ver ``SPReferenceCache.cached``)."""
+    The reference model (3.4M vars in 20x41) is only built to read this from it;
+    keeping the snapshot instead of the model lets it be freed as soon as it is built
+    and lets it be reused between runs (see ``SPReferenceCache.cached``)."""
 
     __slots__ = ("fixed", "bounds")
 
     def __init__(self, fixed: dict, bounds: dict) -> None:
-        # nombre -> (indexada?, [(indice, valor)]) / [(indice, lb, ub)]
+        # name -> (indexed?, [(index, value)]) / [(index, lb, ub)]
         self.fixed = fixed
         self.bounds = bounds
 
 
 def sp_snapshot(sp_model) -> SPSnapshot:
-    """La foto de ``sp_model`` que consumen las dos replicas."""
+    """The snapshot of ``sp_model`` that the two replicas consume."""
     from pyomo.environ import Var
 
     fixed: dict = {}
@@ -224,13 +226,13 @@ def sp_snapshot(sp_model) -> SPSnapshot:
     return SPSnapshot(fixed, bounds)
 
 
-# Foto del modelo de referencia compartida entre las corridas que reciben el mismo
-# objeto ``params``: id(params) -> (ref debil a params, clave, SPSnapshot).  Por id
-# y no como clave debil porque ``GTAPParameters`` no es hasheable (dataclass con
-# igualdad); la ref debil confirma que el id sigue siendo de ese objeto y un
-# finalizador borra la entrada cuando ``params`` muere.  Fuera de los atributos de
-# ``params`` y de ``m``: el cache del modelo los serializa, y su clave digiere todos
-# los atributos de ``params``.
+# Snapshot of the reference model shared between the runs that receive the same
+# ``params`` object: id(params) -> (weak ref to params, key, SPSnapshot).  By id
+# and not as a weak key because ``GTAPParameters`` is not hashable (dataclass with
+# equality); the weak ref confirms that the id still belongs to that object and a
+# finalizer deletes the entry when ``params`` dies.  Kept outside the attributes of
+# ``params`` and of ``m``: the model cache serializes them, and its key digests all
+# the attributes of ``params``.
 _SHARED_SP_REF: dict[int, tuple[weakref.ref, str, Any]] = {}
 
 
@@ -261,8 +263,8 @@ class SPReferenceCache:
         self._sp_ref_closure = None
 
     def build(self, m, params, closure):
-        """Foto (``SPSnapshot``) del modelo de un periodo con ``closure``; el modelo
-        Pyomo se suelta apenas se lee."""
+        """Snapshot (``SPSnapshot``) of the one-period model with ``closure``; the
+        Pyomo model is released as soon as it is read."""
         return sp_snapshot(
             build_sp_reference(
                 params.sets, params, closure, self.residual_region, model=m
@@ -270,9 +272,9 @@ class SPReferenceCache:
         )
 
     def cached(self, m, params, closure, period: str):
-        """Foto del modelo de un periodo con ``closure``.  Se guarda la del base y
-        se reutiliza mientras el cierre no cambie (el check gtap usa el mismo); una
-        construida para otro cierre se usa y se descarta.
+        """Snapshot of the one-period model with ``closure``.  The base's is kept
+        and reused while the closure does not change (the gtap check uses the same
+        one); one built for another closure is used and discarded.
 
         Also shared between runs on the SAME ``params`` object: the base
         calibration (on another ``m``) and the run each make their own cache, and
@@ -299,14 +301,14 @@ class SPReferenceCache:
         return snap
 
     def _shared_key(self, m, params, closure) -> str | None:
-        """Clave por CONTENIDO de todo lo que entra al modelo de referencia (params,
-        cierre, region residual, fuente del modelo y codigo), o ``None`` si no se
-        puede compartir.
+        """Key by CONTENT of everything that goes into the reference model (params,
+        closure, residual region, model source and code), or ``None`` if it cannot
+        be shared.
 
-        De ``m``, ``build_sp_reference`` solo lee la fuente (``_sp_source``, que
-        ``EQUILIBRIA_GTAP_REF_MODEL`` pisa).  Con un hook ``@overwrite`` activo no
-        se comparte: cambia el modelo y no esta en la clave (igual que el cache
-        del modelo)."""
+        From ``m``, ``build_sp_reference`` only reads the source (``_sp_source``,
+        which ``EQUILIBRIA_GTAP_REF_MODEL`` overrides).  With an active
+        ``@overwrite`` hook it is not shared: it changes the model and is not in the
+        key (same as the model cache)."""
         import os
 
         from equilibria.blocks.gtap.fingerprint import fingerprint

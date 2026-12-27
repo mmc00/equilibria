@@ -1,33 +1,33 @@
-"""Localizacion de referencias externas (GAMS, GEMPACK, PATH) por entorno.
+"""Locate external references (GAMS, GEMPACK, PATH) through the environment.
 
-Estas rutas apuntan a material que NO se versiona: los .gdx/.har de referencia que
-produce GAMS, el checkout de path-capi-python y la instalacion de
-Julia. Antes estaban fijas al disco del autor, asi que en cualquier otra maquina los
-tests que dependen de ellas fallaban o se saltaban sin explicar que faltaba.
+These paths point to material that is NOT versioned: the reference .gdx/.har files
+that GAMS produces, the path-capi-python checkout and the Julia
+install. They used to be fixed to the author's disk, so on any other machine the
+tests that depend on them failed or were skipped without saying what was missing.
 
-Salvo :func:`ref_gdx`, todas devuelven un ``Path`` exista o no —nunca ``None``— porque
-quien llama suele encadenar ``.exists()`` a nivel de modulo. Comprobar la existencia y
-decidir entre saltar o fallar es responsabilidad de quien llama.
+Except for :func:`ref_gdx`, they all return a ``Path`` whether it exists or not
+—never ``None``— because callers usually chain ``.exists()`` at module level.
+Checking that it exists and deciding whether to skip or fail is up to the caller.
 
-Variables reconocidas:
+Recognised variables:
 
 ``EQUILIBRIA_REFS_DIR``
-    Raiz de los .gdx de referencia generados con GAMS (por defecto
+    Root of the reference .gdx files generated with GAMS (default
     ``~/proyectos2/equilibria_refs``).
 ``EQUILIBRIA_NUS333_DIR``
-    Paquete NUS333 de Burfisher (por defecto ``data/gtap7/nus333`` del repo).
+    Burfisher's NUS333 package (default ``data/gtap7/nus333`` of the repo).
 ``EQUILIBRIA_PATH_CAPI_SRC``
-    Directorio ``src`` del checkout de path-capi-python (por defecto
+    ``src`` directory of the path-capi-python checkout (default
     ``~/proyectos/path-capi-python/src``).
 ``EQUILIBRIA_PATH_CAPI_LIB_DIR``
-    Directorio con libpath/liblusol (por defecto, la cache del proyecto).
+    Directory with libpath/liblusol (default, the project's cache).
 ``EQUILIBRIA_CGE_BABEL_DIR``
-    Fuentes .gms del GTAP 7 estandar usadas como referencia (por defecto
+    .gms sources of standard GTAP 7 used as reference (default
     ``~/proyectos2/cge_babel``).
 ``EQUILIBRIA_JULIA_BIN``
-    Binario de Julia (por defecto, el del PATH o el de juliaup).
+    Julia binary (default, the one on PATH or juliaup's).
 ``EQUILIBRIA_JULIA_PKG``
-    Checkout de GlobalTradeAnalysisProjectModelV7.jl (por defecto
+    Checkout of GlobalTradeAnalysisProjectModelV7.jl (default
     ``~/proyectos/GlobalTradeAnalysisProjectModelV7.jl``).
 """
 
@@ -57,12 +57,12 @@ def _por_entorno(variable: str, defecto: str) -> Path:
 
 
 def refs_dir() -> Path:
-    """Raiz de los .gdx de referencia de GAMS. Puede no existir."""
+    """Root of the GAMS reference .gdx files. It may not exist."""
     return _por_entorno("EQUILIBRIA_REFS_DIR", "~/proyectos2/equilibria_refs")
 
 
 def ref_gdx(*partes: str) -> Path | None:
-    """Un .gdx concreto bajo :func:`refs_dir`, o ``None`` si no esta."""
+    """One given .gdx under :func:`refs_dir`, or ``None`` if it is not there."""
     ruta = refs_dir().joinpath(*partes)
     return ruta if ruta.exists() else None
 
@@ -71,33 +71,33 @@ _REPO = Path(__file__).resolve().parents[2]
 
 
 def nus333_dir() -> Path:
-    """Paquete NUS333 de Burfisher: ``data/gtap7/nus333`` del repo, salvo que
-    ``EQUILIBRIA_NUS333_DIR`` apunte a otra copia. Fuera del repo (equilibria
-    instalado) no hay ``data/`` y sin la variable es un error."""
+    """Burfisher's NUS333 package: ``data/gtap7/nus333`` of the repo, unless
+    ``EQUILIBRIA_NUS333_DIR`` points to another copy. Outside the repo (equilibria
+    installed) there is no ``data/``, and without the variable it is an error."""
     valor = os.environ.get("EQUILIBRIA_NUS333_DIR")
     return Path(valor).expanduser() if valor else dataset_dir("nus333")
 
 
 def path_capi_src() -> Path:
-    """``src`` del checkout de path-capi-python. Puede no existir.
+    """``src`` of the path-capi-python checkout. It may not exist.
 
-    Devuelve siempre un ``Path`` —nunca ``None``— porque quien llama suele
-    encadenar ``.exists()`` a nivel de modulo; devolver ``None`` rompia la
-    recoleccion de tests en una maquina sin el checkout.
+    It always returns a ``Path`` —never ``None``— because callers usually
+    chain ``.exists()`` at module level; returning ``None`` broke test
+    collection on a machine without the checkout.
     """
     return _por_entorno("EQUILIBRIA_PATH_CAPI_SRC", "~/proyectos/path-capi-python/src")
 
 
 def cge_babel_dir() -> Path:
-    """Fuentes .gms de referencia del GTAP 7 estandar. Puede no existir."""
+    """Reference .gms sources of standard GTAP 7. They may not exist."""
     return _por_entorno("EQUILIBRIA_CGE_BABEL_DIR", "~/proyectos2/cge_babel")
 
 
 def julia_bin() -> Path:
-    """Binario de Julia. Puede no existir (p. ej. en CI).
+    """Julia binary. It may not exist (e.g. in CI).
 
-    Se busca en ``EQUILIBRIA_JULIA_BIN``, luego en el PATH, y por ultimo en la
-    instalacion de juliaup del usuario.
+    Looked up in ``EQUILIBRIA_JULIA_BIN``, then on PATH, and last in the
+    user's juliaup install.
     """
     explicito = os.environ.get("EQUILIBRIA_JULIA_BIN")
     if explicito:
@@ -109,20 +109,20 @@ def julia_bin() -> Path:
 
 
 def julia_pkg_dir() -> Path:
-    """Checkout de GlobalTradeAnalysisProjectModelV7.jl. Puede no existir."""
+    """Checkout of GlobalTradeAnalysisProjectModelV7.jl. It may not exist."""
     return _por_entorno(
         "EQUILIBRIA_JULIA_PKG", "~/proyectos/GlobalTradeAnalysisProjectModelV7.jl"
     )
 
 
 def path_capi_lib_dir() -> Path:
-    """Directorio con libpath/liblusol.
+    """Directory with libpath/liblusol.
 
-    Los .dylib no se versionan y viven en la cache del checkout principal, no en
-    cada worktree. Se busca, en orden: EQUILIBRIA_PATH_CAPI_LIB_DIR, la cache del
-    directorio actual, y la del checkout principal. Devuelve el primero que
-    contenga libpath; si ninguno lo tiene, la cache del directorio actual (asi el
-    mensaje de error apunta a donde el usuario esperaria ponerlo).
+    The .dylib files are not versioned and live in the main checkout's cache, not
+    in each worktree. Looked up, in order: EQUILIBRIA_PATH_CAPI_LIB_DIR, the
+    cache of the current directory, and that of the main checkout. Returns the
+    first one that contains libpath; if none has it, the current directory's
+    cache (so the error message points to where the user would expect to put it).
     """
     candidatos = []
     explicito = os.environ.get("EQUILIBRIA_PATH_CAPI_LIB_DIR")
@@ -158,13 +158,13 @@ def path_capi_libs() -> tuple[Path, Path | None]:
 
 
 def path_capi_lib_names() -> tuple[str, ...]:
-    """Nombres posibles de la libreria PATH en esta plataforma.
+    """Possible names of the PATH library on this platform.
 
-    El .dylib de macOS ARM era el unico nombre reconocido hasta 2026-09-21, asi
-    que en Linux la deteccion daba False aunque la libreria estuviera al lado:
-    el upstream publica `libpath50.so` (ELF x86-64) en path_5.0.05_Linux64.zip,
-    no un .dylib. Se listan varios porque el binario oficial y el que compila
-    uno mismo no coinciden en sufijo.
+    The macOS ARM .dylib was the only recognised name until 2026-09-21, so
+    on Linux detection gave False even with the library right there:
+    upstream publishes `libpath50.so` (ELF x86-64) in path_5.0.05_Linux64.zip,
+    not a .dylib. Several are listed because the official binary and the one you
+    build yourself do not share a suffix.
     """
     import sys
 
@@ -178,7 +178,7 @@ def path_capi_lib_names() -> tuple[str, ...]:
 
 
 def path_capi_lusol_names() -> tuple[str, ...]:
-    """Nombres posibles de LUSOL, companera de la libreria PATH."""
+    """Possible names of LUSOL, the companion of the PATH library."""
     import sys
 
     if sys.platform == "darwin":
@@ -191,10 +191,10 @@ def path_capi_lusol_names() -> tuple[str, ...]:
 
 
 def path_capi_lib() -> Path:
-    """Ruta a la libreria PATH de esta plataforma (exista o no).
+    """Path to this platform's PATH library (whether it exists or not).
 
-    Devuelve el primer nombre que exista; si ninguno, el primer candidato, para
-    que el mensaje de error apunte a lo que se esperaba encontrar.
+    Returns the first name that exists; if none does, the first candidate, so
+    that the error message points to what was expected.
     """
     d = path_capi_lib_dir()
     for nombre in path_capi_lib_names():
@@ -204,7 +204,7 @@ def path_capi_lib() -> Path:
 
 
 def path_capi_lusol() -> Path:
-    """Ruta a LUSOL de esta plataforma (exista o no)."""
+    """Path to this platform's LUSOL (whether it exists or not)."""
     d = path_capi_lib_dir()
     for nombre in path_capi_lusol_names():
         if (d / nombre).exists():

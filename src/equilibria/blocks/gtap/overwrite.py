@@ -1,10 +1,10 @@
-"""``@overwrite``: modificar un bloque GTAP desde el notebook de un ejercicio.
+"""``@overwrite``: modify a GTAP block from the notebook of an exercise.
 
 A notebook is an exercise. Its hooks are registered on the block's CLASS and last
 the whole process, so everything that builds blocks sees them: ``build_block_model``,
 the single-period reference model (``sp_reference.build_sp_reference``) and the
 calibration.
-El hook corre despues del ``setup`` original del bloque y recibe un ``BlockEdit``::
+The hook runs after the original ``setup`` of the block and gets a ``BlockEdit``::
 
     @overwrite(ShockBlock, period="shock")
     def unemployment(b):
@@ -15,14 +15,15 @@ El hook corre despues del ``setup`` original del bloque y recibe un ``BlockEdit`
         b.equation("eq_wreal", ("USA", "LABOR"),
                    lambda m, r, f: m.pft[r, f] == value(m.pft[r, f]) * ppriv_tornqvist(m, r))
 
-El cierre cambia SOLO en el shock, como el ``swap`` de GEMPACK y el de GAMS (compStat):
-en base y check rige el cierre estandar (la celda fija, sin la fila nueva), asi que el
-check sigue replicando el benchmark. ``period`` solo acepta ``"shock"``.
+The closure changes ONLY in the shock, like the GEMPACK ``swap`` and the GAMS one
+(compStat): base and check follow the standard closure (the cell fixed, without the
+new row), so the check still replicates the benchmark. ``period`` only accepts
+``"shock"``.
 
-Un objetivo de cantidad (TBL94: la produccion -1%; ME9A: el PIB real) se declara con
-``b.target``: una Var nueva, registrada como instrumento y fija en 1, y la fila
-``quantity[shock] = target[shock] x quantity[check]``. El shock entra como % con
-``shocks.apply_shock`` (un objetivo es "pct": -1 es el factor 0.99)::
+A quantity target (TBL94: output -1%; ME9A: real GDP) is declared with
+``b.target``: a new Var, registered as an instrument and fixed at 1, and the row
+``quantity[shock] = target[shock] x quantity[check]``. The shock enters as a % with
+``shocks.apply_shock`` (a target is "pct": -1 is the factor 0.99)::
 
     @overwrite(ShockBlock, period="shock")
     def regulation(b):
@@ -30,10 +31,10 @@ Un objetivo de cantidad (TBL94: la produccion -1%; ME9A: el PIB real) se declara
         b.target("qca_target", ("USA", "MFG", "MFG"),
                  quantity=lambda m, r, a, i: m.x[r, a, i], domains=("r", "a", "i"))
 
-La regla de ``equation`` (y ``quantity``) se escribe sobre el modelo de UN periodo
-(sin ``t``). Al construirse, las Vars tienen sus niveles de base (cal.gms), asi que
-``value(...)`` dentro de una regla de ``equation`` es una constante de BASE; para
-anclar al check (que en ME9 no reproduce la base) usar ``b.target``.
+The rule of ``equation`` (and ``quantity``) is written over the ONE-period model
+(without ``t``). When it is built, the Vars have their base levels (cal.gms), so
+``value(...)`` inside an ``equation`` rule is a BASE constant; to anchor to the
+check (which in ME9 does not reproduce the base) use ``b.target``.
 
 Hooks last for the whole process, so the hooks of one exercise would change the next
 exercise built in the same process (#214). ``build_block_model`` warns
@@ -56,7 +57,7 @@ from equilibria.core.symbolic_equations import SymbolicEquation
 
 Hook = Callable[["BlockEdit"], None]
 
-# clase del bloque -> {nombre de la funcion: hook}, en orden de registro.
+# block class -> {function name: hook}, in registration order.
 _HOOKS: dict[type, dict[str, Hook]] = {}
 
 # (block class, hook name) -> number of top-level builds done when it was registered.
@@ -75,12 +76,12 @@ class StaleOverwriteWarning(UserWarning):
     """A model is built with ``@overwrite`` hooks left from a previous build (#214)."""
 
 
-# Orden en que se busca el set de cada etiqueta de una celda (``equation``).
+# Order in which the set of each label of a cell is searched (``equation``).
 _SET_ORDER = ("r", "f", "a", "i", "aa", "rp")
 
 
 class Target(NamedTuple):
-    """Un objetivo de ``b.target``: sus dominios y sus celdas ``(celda, quantity)``."""
+    """A ``b.target`` target: its domains and its ``(cell, quantity)`` cells."""
 
     domains: tuple[str, ...]
     cells: list[tuple[tuple, Callable[..., Any]]]
@@ -92,20 +93,20 @@ def _merge_target(
     domains: tuple[str, ...],
     cells: list[tuple[tuple, Callable[..., Any]]],
 ) -> None:
-    """Suma ``cells`` al objetivo ``name`` de ``store``; falla si cambian los dominios."""
+    """Add ``cells`` to target ``name`` of ``store``; fail if the domains change."""
     known = store.setdefault(name, Target(domains, []))
     if known.domains != domains:
-        raise ValueError(f"target {name!r}: dominios {domains} != {known.domains}")
+        raise ValueError(f"target {name!r}: domains {domains} != {known.domains}")
     known.cells.extend(cells)
 
 
 def target_row(name: str) -> str:
-    """El nombre de la fila de un objetivo de ``b.target``."""
+    """The name of the row of a ``b.target`` target."""
     return f"eq_{name}"
 
 
 class _Row(NamedTuple):
-    """Una familia de filas de ``b.equation``: sus dominios y ``{celda: regla}``."""
+    """A family of ``b.equation`` rows: its domains and ``{cell: rule}``."""
 
     domains: tuple[str, ...]
     rules: dict[tuple, Callable[..., Any]]
@@ -134,18 +135,18 @@ class _Row(NamedTuple):
 
 
 class _Overwrite:
-    """El decorador, mas ``clear``/``registered``/``active`` (para tests y el cache)."""
+    """The decorator, plus ``clear``/``registered``/``active`` (tests and the cache)."""
 
     def __call__(self, cls: type, period: str = SHOCK) -> Callable[[Hook], Hook]:
         if period != SHOCK:
             raise ValueError(
-                f"@overwrite: period={period!r}; el cierre solo cambia en el "
-                f"{SHOCK!r} (en base y check rige el estandar)"
+                f"@overwrite: period={period!r}; the closure only changes in the "
+                f"{SHOCK!r} (base and check follow the standard one)"
             )
 
         def deco(fn: Hook) -> Hook:
-            # Clave = nombre de la funcion: re-ejecutar la celda del notebook
-            # reemplaza el hook en vez de apilarlo.
+            # Key = function name: re-running the notebook cell replaces the hook
+            # instead of stacking it.
             name = getattr(fn, "__name__", repr(fn))
             _HOOKS.setdefault(cls, {})[name] = fn
             _STAMPS[(cls, name)] = _BUILDS
@@ -253,17 +254,18 @@ overwrite = _Overwrite()
 
 
 def require_blocks(where: str) -> None:
-    """Falla si hay hooks activos: ``where`` construye el modelo SIN bloques (el
-    monolito), asi que los ignoraria en silencio."""
+    """Fail if there are active hooks: ``where`` builds the model WITHOUT blocks (the
+    monolith), so it would ignore them silently."""
     if overwrite.active():
         raise RuntimeError(
-            f"{where}: hay hooks @overwrite activos y el monolito no los aplica; "
-            "usar el camino de bloques (sin EQUILIBRIA_GTAP_REF_MODEL=monolith)"
+            f"{where}: there are active @overwrite hooks and the monolith does not "
+            "apply them; use the blocks path (without "
+            "EQUILIBRIA_GTAP_REF_MODEL=monolith)"
         )
 
 
 class BlockEdit:
-    """Lo que un hook puede cambiar de un bloque ya armado por su ``setup``."""
+    """What a hook can change in a block already built by its ``setup``."""
 
     def __init__(self, set_manager: Any, variables: dict, equations: list) -> None:
         self.set_manager = set_manager
@@ -274,13 +276,13 @@ class BlockEdit:
         self._rows: dict[str, _Row] = {}
 
     def endogenous(self, name: str, cell: tuple) -> None:
-        """La celda ``cell`` del instrumento ``name`` deja de ser exogena, solo en el
-        shock: en base y check sigue fija en su benchmark."""
+        """Cell ``cell`` of instrument ``name`` stops being exogenous, only in the
+        shock: in base and check it stays fixed at its benchmark."""
         from equilibria.blocks.gtap.shock import SHOCK_INSTRUMENTS
 
         if name not in SHOCK_INSTRUMENTS:
             raise ValueError(
-                f"{name!r} no es un instrumento del ShockBlock; instrumentos: "
+                f"{name!r} is not a ShockBlock instrument; instruments: "
                 f"{sorted(SHOCK_INSTRUMENTS)}"
             )
         self._endogenous.setdefault(name, set()).add(tuple(cell))
@@ -292,15 +294,15 @@ class BlockEdit:
         rule: Callable[..., Any],
         domains: tuple[str, ...] | None = None,
     ) -> None:
-        """Agrega la fila ``name`` sobre la celda ``cell``: ``rule(m, *cell)``, solo en
-        el shock. Llamarla otra vez con el mismo nombre suma otra celda a la familia."""
+        """Add row ``name`` over cell ``cell``: ``rule(m, *cell)``, only in the
+        shock. Calling it again with the same name adds another cell to the family."""
         cell = tuple(cell)
         doms = tuple(domains) if domains is not None else self._domains(cell)
         row = self._rows.setdefault(name, _Row(doms, {}))
         if row.domains != doms:
-            raise ValueError(f"equation {name!r}: dominios {doms} != {row.domains}")
+            raise ValueError(f"equation {name!r}: domains {doms} != {row.domains}")
         if cell in row.rules:
-            raise ValueError(f"equation {name!r}: la celda {cell} ya tiene fila")
+            raise ValueError(f"equation {name!r}: cell {cell} already has a row")
         row.rules[cell] = rule
 
     def target(
@@ -310,15 +312,15 @@ class BlockEdit:
         quantity: Callable[..., Any],
         domains: tuple[str, ...] | None = None,
     ) -> None:
-        """Declara el objetivo ``name`` sobre ``quantity(m, *cell)``.
+        """Declare target ``name`` over ``quantity(m, *cell)``.
 
-        ``name`` es una Var nueva, registrada como instrumento y fija en 1 en los 3
-        periodos (se agrega despues de todos los bloques, ``add_targets``). La fila
-        ``eq_<name>`` vive solo en el shock: ``quantity[shock] = name[shock] x
-        quantity[check]`` (``shock_only``), como el ``swap`` de GEMPACK. En el
-        modelo de un periodo (sin check) ancla a la base SIN escalar: la constante se
-        lee al construir la fila, antes de ``apply_production_scaling``; el
-        multiperiodo la reescribe."""
+        ``name`` is a new Var, registered as an instrument and fixed at 1 in the 3
+        periods (it is added after all the blocks, ``add_targets``). The row
+        ``eq_<name>`` lives only in the shock: ``quantity[shock] = name[shock] x
+        quantity[check]`` (``shock_only``), like the GEMPACK ``swap``. In the
+        one-period model (no check) it anchors to the base WITHOUT scaling: the
+        constant is read when the row is built, before ``apply_production_scaling``;
+        the multiperiod model rewrites it."""
         from pyomo.environ import value
 
         cell = tuple(cell)
@@ -334,19 +336,19 @@ class BlockEdit:
         )
 
     def endogenized(self) -> dict[str, set[tuple]]:
-        """Las celdas que ``endogenous`` libero, por instrumento."""
+        """The cells ``endogenous`` freed, by instrument."""
         return {k: set(v) for k, v in self._endogenous.items()}
 
     def declared_targets(self) -> dict[str, Target]:
-        """Los objetivos que declaro ``target``."""
+        """The targets ``target`` declared."""
         return {k: Target(t.domains, list(t.cells)) for k, t in self._targets.items()}
 
     def row_names(self) -> set[str]:
-        """Los nombres de las filas que agregaron ``equation`` y ``target``."""
+        """The names of the rows ``equation`` and ``target`` added."""
         return set(self._rows)
 
     def row_equations(self) -> list[SymbolicEquation]:
-        """Las filas de ``equation`` y ``target``, una familia por nombre."""
+        """The rows of ``equation`` and ``target``, one family per name."""
         return [row.symbolic(name) for name, row in self._rows.items()]
 
     def _domains(self, cell: tuple) -> tuple[str, ...]:
@@ -358,14 +360,14 @@ class BlockEdit:
                     break
             else:
                 raise ValueError(
-                    f"la etiqueta {label!r} no esta en ningun set {_SET_ORDER}; "
-                    "pasar domains= explicitamente"
+                    f"label {label!r} is not in any set {_SET_ORDER}; "
+                    "pass domains= explicitly"
                 )
         return tuple(doms)
 
 
 class _HookedBlock(Block):
-    """Envuelve un bloque y le aplica los hooks de su clase despues del ``setup``."""
+    """Wrap a block and apply the hooks of its class after ``setup``."""
 
     inner: Any = None
     hooks: list[Any] = []
@@ -387,7 +389,7 @@ class _HookedBlock(Block):
 
 
 def with_overwrites(block: Any) -> Any:
-    """El bloque tal cual si su clase no tiene hooks; si no, envuelto."""
+    """The block as is if its class has no hooks; otherwise, wrapped."""
     hooks = list(_HOOKS.get(type(block), {}).values())
     if not hooks:
         return block
@@ -404,7 +406,7 @@ def with_overwrites(block: Any) -> Any:
 
 
 def endogenous_cells(blocks: list[Any]) -> dict[str, frozenset[tuple]]:
-    """Las celdas de instrumento que los hooks volvieron endogenas."""
+    """The instrument cells the hooks made endogenous."""
     out: dict[str, set[tuple]] = {}
     for b in blocks:
         for name, cells in getattr(b, "endogenous", {}).items():
@@ -413,12 +415,12 @@ def endogenous_cells(blocks: list[Any]) -> dict[str, frozenset[tuple]]:
 
 
 def shock_rows(blocks: list[Any]) -> frozenset[str]:
-    """Los nombres de las filas que agregaron los hooks (rigen solo en el shock)."""
+    """The names of the rows the hooks added (they apply only in the shock)."""
     return frozenset(n for b in blocks for n in getattr(b, "rows", ()))
 
 
 def collect_targets(blocks: list[Any]) -> dict[str, Target]:
-    """Los objetivos que declararon los hooks de todos los bloques."""
+    """The targets the hooks of all the blocks declared."""
     out: dict[str, Target] = {}
     for b in blocks:
         for name, t in getattr(b, "targets", {}).items():
@@ -427,18 +429,20 @@ def collect_targets(blocks: list[Any]) -> dict[str, Target]:
 
 
 def add_targets(model: Any, targets: dict[str, Target]) -> None:
-    """Agrega al ``equilibria.model.Model`` ya armado la Var de cada objetivo, en 1.
+    """Add the Var of each target, at 1, to the built ``equilibria.model.Model``.
 
-    Va despues de todos los bloques y no pasa por ``add_block`` (que acepta un
-    nombre compartido si la declaracion es identica: ``ev``/``cv``/``pwfact``), asi
-    que un objetivo con nombre ya usado tiene que fallar aca.
+    It goes after all the blocks and does not go through ``add_block`` (which
+    accepts a shared name if the declaration is identical: ``ev``/``cv``/``pwfact``),
+    so a target with a name already used has to fail here.
     """
     from equilibria.blocks.gtap import _derived_params as dp
     from equilibria.core.variables import Variable
 
     for name, t in targets.items():
         if name in model.variable_manager:
-            raise ValueError(f"target {name!r}: ya hay una variable con ese nombre")
+            raise ValueError(
+                f"target {name!r}: there is already a variable with that name"
+            )
         elems = [list(model.set_manager.get(d)) for d in t.domains]
         model.add_variable(
             Variable(
@@ -453,7 +457,7 @@ def add_targets(model: Any, targets: dict[str, Target]) -> None:
 
 
 class _PeriodIndex:
-    """``var[k]`` de un periodo: ``var[(*k, t)]`` del modelo multiperiodo."""
+    """``var[k]`` of one period: ``var[(*k, t)]`` of the multiperiod model."""
 
     def __init__(self, var: Any, period: str) -> None:
         self._var = var
@@ -464,13 +468,13 @@ class _PeriodIndex:
 
 
 class _AtPeriod:
-    """Vista de UN periodo del modelo multiperiodo: ``v[k]`` es ``v[(*k, t)]``.
+    """View of ONE period of the multiperiod model: ``v[k]`` is ``v[(*k, t)]``.
 
-    Deja evaluar una regla escrita para el modelo de un periodo (``quantity`` de
-    ``b.target``) sobre las Vars de cualquier periodo. Una Var escalar del modelo de
-    un periodo esta indexada solo por el periodo: se devuelve su celda. Solo traduce
-    Vars: otro componente indexado (un Param o una Expression por periodo) falla, en
-    vez de leerse sin el periodo."""
+    It lets a rule written for the one-period model (``quantity`` of
+    ``b.target``) be evaluated on the Vars of any period. A scalar Var of the
+    one-period model is indexed only by the period: its cell is returned. It only
+    translates Vars: any other indexed component (a per-period Param or
+    Expression) fails, instead of being read without the period."""
 
     def __init__(self, m: Any, period: str) -> None:
         self._m = m
@@ -486,18 +490,18 @@ class _AtPeriod:
             return _PeriodIndex(comp, self._t)
         if callable(getattr(comp, "is_indexed", None)) and comp.is_indexed():
             raise ValueError(
-                f"b.target: la regla quantity lee {name!r}, que esta indexado y no "
-                "es una Var; solo se pueden leer Vars (se traducen al periodo)"
+                f"b.target: the quantity rule reads {name!r}, which is indexed and is "
+                "not a Var; only Vars can be read (they are translated to the period)"
             )
         return comp
 
 
 def shock_only(m: Any) -> None:
-    """Deja las filas de los hooks solo en el shock y ancla las de ``b.target`` al
+    """Leave the hook rows only in the shock and anchor the ``b.target`` rows to the
     check: ``quantity[shock] = target[shock] x quantity[check]``.
 
-    Corre despues de reflejar las filas del modelo de un periodo (en todos los
-    periodos o en uno, ``build_equations_intra``); es idempotente."""
+    It runs after mirroring the rows of the one-period model (in all the periods
+    or in one, ``build_equations_intra``); it is idempotent."""
     rows = getattr(m, "_shock_rows", None) or frozenset()
     for name in rows:
         con = getattr(m, name, None)
@@ -564,13 +568,13 @@ def sqrt(x: Any) -> Any:
 
 
 def ppriv_tornqvist(m: Any, r: str) -> Any:
-    """Indice Tornqvist del consumo de hogares de ``r`` contra la base.
+    """Tornqvist index of household consumption of ``r`` against the base.
 
-    ``ln T = sum_i 1/2 (s_i,0 + s_i) ln(pa_i / pa_i,0)``, con
-    ``s_i = pa*xaa(hhd) / sum pa*xaa(hhd)``. Es el ``ppriv`` de GEMPACK (un Divisia)
-    en un paso: en TBL65A, el Divisia sobre el camino de GAMS da +9,2576, el
-    Tornqvist +9,2574 y ``ppriv`` +9,2580. Las constantes de base se leen al
-    construir la fila, cuando las Vars tienen sus niveles de base.
+    ``ln T = sum_i 1/2 (s_i,0 + s_i) ln(pa_i / pa_i,0)``, with
+    ``s_i = pa*xaa(hhd) / sum pa*xaa(hhd)``. It is GEMPACK's ``ppriv`` (a Divisia)
+    in one step: in TBL65A, the Divisia over the GAMS path gives +9.2576, the
+    Tornqvist +9.2574 and ``ppriv`` +9.2580. The base constants are read when the
+    row is built, when the Vars have their base levels.
     """
     from pyomo.environ import value
 

@@ -119,15 +119,15 @@ __all__ = [
 
 
 def __getattr__(name: str):
-    """Carga perezosa del monolito.
+    """Lazy load of the monolith.
 
-    ``gtap_model_equations`` es REFERENCIA MANUAL (ver su docstring): ningun gate
-    salvo ``nl`` lo mide, y el camino vivo es el compuesto por bloques. Importarlo
-    aqui de forma eager hacia que CUALQUIER ``import equilibria.templates.gtap``
-    --incluidos los tests que solo ejercitan bloques-- construyera ese modulo.
+    ``gtap_model_equations`` is a MANUAL REFERENCE (see its docstring): no gate
+    except ``nl`` measures it, and the live path is the one composed from blocks.
+    Importing it here eagerly made ANY ``import equilibria.templates.gtap``
+    --including tests that only exercise blocks-- build that module.
 
-    ``from equilibria.templates.gtap import GTAPModelEquations`` sigue funcionando;
-    solo que ahora paga el import quien de verdad lo usa.
+    ``from equilibria.templates.gtap import GTAPModelEquations`` still works;
+    only now the import is paid by whoever really uses it.
     """
     if name == "GTAPModelEquations":
         from equilibria.templates.gtap.gtap_model_equations import (

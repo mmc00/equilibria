@@ -19,10 +19,10 @@ live in ``gtap_benchmark_scaling`` and are shared with the monolith, which keeps
 them as one-line delegators — they mutate the model's VarData by name
 (``hasattr``-guarded), so they operate correctly on the block model.
 
-Este modulo ya NO importa el monolito. La reflexion multi-periodo heredada de
-``GTAPMultiPeriodModel`` pide su modelo SP a ``_build_sp()``, que esta clase
-sobrescribe; antes habia que hacerle monkey-patch a
-``GTAPModelEquations.build_model``. Ver ``docs/notes/architecture/monolith_vs_blocks.md``.
+This module NO longer imports the monolith. The multi-period reflection inherited
+from ``GTAPMultiPeriodModel`` asks ``_build_sp()`` for its SP model, and this class
+overrides it; before, it had to monkey-patch
+``GTAPModelEquations.build_model``. See ``docs/notes/architecture/monolith_vs_blocks.md``.
 
 :class:`GTAPBlockMultiPeriodModel` subclasses ``GTAPMultiPeriodModel`` and swaps the
 single-period model source to the block-composed SP model by overriding
@@ -55,7 +55,7 @@ from equilibria.templates.gtap.gtap_benchmark_scaling import (
     apply_production_scaling,
 )
 from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
-from equilibria.templates.gtap.residual_region import (  # noqa: F401 — API publica
+from equilibria.templates.gtap.residual_region import (  # noqa: F401 — public API
     AUTO,
     resolve_residual_region,
 )
@@ -186,13 +186,13 @@ _IFSUB_REPORT_VARS = (
 
 
 def _aridad(fn) -> int:
-    """Cuantos INDICES toma un macro de ifSUB.
+    """How many INDICES an ifSUB macro takes.
 
-    Los macros tienen forma ``fn(model, p, *indices)`` —salvo los que llevan
-    ``mode``, que es un indice mas—, asi que la aridad se lee de la firma en vez
-    de fijarla: ``len(k) == 3`` dejaba fuera a ``m_xmgm``, que toma cuatro
-    ``(mode, e, c, imp)``, y lo condenaba al init congelado aunque su macro
-    existiera.
+    The macros have the form ``fn(model, p, *indices)`` (except those that take
+    ``mode``, which is one more index), so the arity is read from the signature
+    instead of being fixed: ``len(k) == 3`` left out ``m_xmgm``, which takes four
+    ``(mode, e, c, imp)``, and condemned it to the frozen init although its macro
+    existed.
     """
     import inspect
 
@@ -243,7 +243,7 @@ def _ifsub_macro_map() -> dict[str, Any]:
         "pmcif": mac.m_pmcif,
         "pm": mac.m_pm,
         "xwmg": mac.m_xwmg,
-        # xmgm toma CUATRO indices (mode, e, c, imp), no tres.
+        # xmgm takes FOUR indices (mode, e, c, imp), not three.
         "xmgm": mac.m_xmgm,
     }
 
@@ -251,12 +251,12 @@ def _ifsub_macro_map() -> dict[str, Any]:
 def _raise_ifsub_failures(macro_fallos: list[str], fix_fallos: list[str]) -> None:
     if macro_fallos or fix_fallos:
         raise RuntimeError(
-            "_apply_ifsub_closure no pudo fijar los vars de reporte ifSUB desde "
-            "su macro. Degradar al init en silencio es el bug que este camino "
-            "arregla, asi que se levanta.\n"
+            "_apply_ifsub_closure could not fix the ifSUB report vars from "
+            "their macro. Silently falling back to the init is the bug this path "
+            "fixes, so it raises.\n"
             + "\n".join(
-                [f"  macro fallido: {m}" for m in macro_fallos[:10]]
-                + [f"  fix fallido:   {m}" for m in fix_fallos[:10]]
+                [f"  failed macro: {m}" for m in macro_fallos[:10]]
+                + [f"  failed fix:   {m}" for m in fix_fallos[:10]]
             )
         )
 
@@ -277,26 +277,27 @@ def _apply_ifsub_closure_cells(
     that spurious DOF. Makes the reflected multi-period block model square like the
     monolith MP.
 
-    QUE valor se fija importa: sin ecuacion que los determine, el valor fijado ES el
-    definitivo. ``pfa``/``pfy`` se recalculan desde su MACRO (el monolito hace lo
-    mismo: ``_fix_component(model.pfa[r,f,a], value(_m_pfa(r,f,a)))``, 7156), no se
-    congela el seed. El seed de ``pfa`` es ``pf*(1+rtf)`` con ``rtf`` = wedge NETO,
-    que en un factor subsidiado tiene el signo cambiado: en ``gtap7_15x10``,
-    ``pfa[USA,Land,Grains]`` quedaba en 0.5652 en vez de 1.6240 (``rtf`` = -0.4578
-    frente al wedge descompuesto ``1 + ftrv/evfb - fbep/evfb`` = 1.5579).
+    WHICH value is fixed matters: with no equation to determine them, the fixed value
+    IS the final one. ``pfa``/``pfy`` are recomputed from their MACRO (the monolith
+    does the same: ``_fix_component(model.pfa[r,f,a], value(_m_pfa(r,f,a)))``, 7156);
+    the seed is not frozen. The seed of ``pfa`` is ``pf*(1+rtf)`` with ``rtf`` = NET
+    wedge, which has the wrong sign for a subsidized factor: in ``gtap7_15x10``,
+    ``pfa[USA,Land,Grains]`` stayed at 0.5652 instead of 1.6240 (``rtf`` = -0.4578
+    against the decomposed wedge ``1 + ftrv/evfb - fbep/evfb`` = 1.5579).
 
-    CORRECCION (F3, 2026-09-23): este docstring decia que congelar los otros
-    siete al init era inocuo y que esto "NO es la causa del fallo del MCP con
-    bloques". Las dos afirmaciones eran FALSAS, y medirlas es lo que cerro F3:
+    CORRECTION (F3, 2026-09-23): this docstring said that freezing the other
+    seven at the init was harmless and that this "is NOT the cause of the MCP
+    failure with blocks". Both claims were FALSE, and measuring them is what
+    closed F3:
 
-    - Congelar el init hace DEFINITIVA la diferencia entre rutas. Medido `pwmg`
-      en 0.001 (monolito) vs 1.0 (bloques), factor 1000, y 11.118 celdas
-      realmente distintas al resolver el shock.
-    - Extender el mapa de macros de 2 a 9 entradas llevo el gate MCP de
-      gtap7_15x10 pure ifSUB=1 del 87,00% a verde. Esto SI era la causa.
+    - Freezing the init makes the difference between routes PERMANENT. Measured
+      `pwmg` at 0.001 (monolith) vs 1.0 (blocks), factor 1000, and 11,118 cells
+      really different when solving the shock.
+    - Extending the macro map from 2 to 9 entries took the MCP gate of
+      gtap7_15x10 pure ifSUB=1 from 87.00% to green. This WAS the cause.
 
-    Los NUEVE se recalculan ahora desde su macro. Si un macro falla se LEVANTA:
-    degradar al init en silencio es justo el bug que este camino arregla."""
+    All NINE are now recomputed from their macro. If a macro fails it RAISES:
+    silently falling back to the init is exactly the bug this path fixes."""
     from pyomo.environ import value
 
     n = 0
@@ -312,52 +313,52 @@ def _apply_ifsub_closure_cells(
         # otherwise be reflected. Deactivating the component makes it skipped.
         n += sum(1 for idx in comp if comp[idx].active)
         comp.deactivate()
-    # Recalcular desde el MACRO antes de fijar — para los NUEVE, no solo
-    # pfa/pfy.  Congelar "el valor actual" hace que la diferencia de init entre
-    # las dos rutas (el monolito re-valua los precios tras el escalado, bloques
-    # siembra del benchmark) se vuelva DEFINITIVA: sin ecuacion que los
-    # determine, el valor fijado es el resultado.
+    # Recompute from the MACRO before fixing, for all NINE, not only
+    # pfa/pfy.  Freezing "the current value" makes the init difference between
+    # the two routes (the monolith revalues prices after scaling, blocks seed
+    # from the benchmark) PERMANENT: with no equation to determine them, the
+    # fixed value is the result.
     #
-    # Medido en gtap7_15x10 pure ifSUB=1, valores congelados en el SP:
-    #   pp_rai 2100/2250 distintos (0.99180445 vs 1.0)
-    #   pefob   660/1500            (1.0000035  vs 1.0)
-    #   pwmg    352/1500            (0.001      vs 1.0)  <- factor 1000
-    # y 11.118 celdas realmente distintas en el modelo multiperiodo al resolver
-    # el shock (separando 52.455 de puro ruido de coma flotante).
+    # Measured in gtap7_15x10 pure ifSUB=1, values frozen in the SP:
+    #   pp_rai 2100/2250 different (0.99180445 vs 1.0)
+    #   pefob   660/1500           (1.0000035  vs 1.0)
+    #   pwmg    352/1500           (0.001      vs 1.0)  <- factor 1000
+    # and 11,118 cells really different in the multi-period model when solving
+    # the shock (separating 52,455 of pure floating-point noise).
     _macro = _ifsub_macro_map()
     for var_name in var_names:
         v = pm.component(var_name)
         if v is None:
             continue
         fn = _macro.get(var_name) if params is not None else None
-        # Una vez por variable: leer la firma por celda eran 168.750 llamadas a
-        # inspect.signature en gtap7_15x10 (~1 s del build medido; el perfilador
-        # marcaba 3,7 s porque infla las llamadas chicas).
+        # Once per variable: reading the signature per cell was 168,750 calls to
+        # inspect.signature in gtap7_15x10 (~1 s of the measured build; the
+        # profiler showed 3.7 s because it inflates small calls).
         aridad = _aridad(fn) if fn is not None else None
         for k in v:
             vd = v[k]
             if vd.fixed:
                 continue
             target = None
-            # Un macro solo aplica si su aridad casa con la del indice: `xmgm`
-            # toma cuatro (mode, e, c, imp) y el resto tres.
+            # A macro only applies if its arity matches that of the index: `xmgm`
+            # takes four (mode, e, c, imp) and the rest three.
             usa_macro = fn is not None and isinstance(k, tuple) and len(k) == aridad
             if usa_macro:
                 try:
                     target = float(value(fn(pm, params, *k)))
-                except Exception as exc:  # noqa: BLE001 — se acumula y se re-lanza
-                    # NO se degrada al init en silencio: ese es exactamente el
-                    # bug que este camino arregla (congelar el init vuelve
-                    # DEFINITIVA la diferencia entre rutas — medido `pwmg` en
-                    # 0.001 vs 1.0, factor 1000).  Un macro que falla es un
-                    # defecto, no un caso a tolerar.
+                except Exception as exc:  # noqa: BLE001 — collected and re-raised
+                    # It does NOT silently fall back to the init: that is exactly
+                    # the bug this path fixes (freezing the init makes the
+                    # difference between routes PERMANENT; measured `pwmg` at
+                    # 0.001 vs 1.0, factor 1000).  A macro that fails is a
+                    # defect, not a case to tolerate.
                     _macro_fallos.append(f"{var_name}{k}: {type(exc).__name__} {exc}")
                 else:
                     if target is None:
-                        _macro_fallos.append(f"{var_name}{k}: el macro devolvio None")
+                        _macro_fallos.append(f"{var_name}{k}: the macro returned None")
             if target is None:
                 target = float(value(vd))
-            # Respetar las cotas de la Var, como el monolito (_fix_component, 7116).
+            # Respect the Var bounds, like the monolith (_fix_component, 7116).
             lb, ub = vd.lb, vd.ub
             if lb is not None and target < float(lb):
                 target = float(lb)
@@ -365,10 +366,10 @@ def _apply_ifsub_closure_cells(
                 target = float(ub)
             try:
                 vd.fix(target)
-            except Exception as exc:  # noqa: BLE001 — se re-lanza abajo
-                # Una celda que no se fija deja una columna libre sin ecuacion
-                # que la determine: el sistema queda no cuadrado y el sintoma
-                # aparece lejos de aqui.  Se acumula y se levanta al final.
+            except Exception as exc:  # noqa: BLE001 — re-raised below
+                # A cell that cannot be fixed leaves a free column with no equation
+                # to determine it: the system is not square and the symptom shows
+                # up far from here.  It is collected and raised at the end.
                 _fix_fallos.append(f"{var_name}{k}: {type(exc).__name__} {exc}")
 
     _raise_ifsub_failures(_macro_fallos, _fix_fallos)
@@ -376,26 +377,26 @@ def _apply_ifsub_closure_cells(
 
 
 def _fix_no_demand_cells(pm: Any) -> int:
-    """Fijar las celdas SIN DEMANDA, como hace el monolito.
+    """Fix the cells WITH NO DEMAND, as the monolith does.
 
-    Dos reglas, transcritas de gtap_model_equations:
+    Two rules, transcribed from gtap_model_equations:
 
-    - ``pa[r,i,aa] = 1.0`` cuando el agente no absorbe ni domestico ni
-      importado (monolito 2743-2750).  En GAMS estas combinaciones las filtran
-      los flags de dominio de las ecuaciones.
-    - ``xaa[r,i,tmg] = 0.0`` en las celdas sin absorcion de margen (monolito
-      5183-5190).  El bloque ya SALTA la fila ``eq_xaa_tmg`` en esas celdas
-      (``EqXaaTmg`` retorna ``None``, commit 65c628c) pero NO fijaba la
-      columna: fila quitada sin columna quitada deja el sistema no cuadrado,
-      que es justo lo que el comentario de ese bloque dice que hay que evitar.
+    - ``pa[r,i,aa] = 1.0`` when the agent absorbs neither domestic nor
+      imported goods (monolith 2743-2750).  In GAMS these combinations are
+      filtered by the domain flags of the equations.
+    - ``xaa[r,i,tmg] = 0.0`` in cells with no margin absorption (monolith
+      5183-5190).  The block already SKIPS the ``eq_xaa_tmg`` row in those cells
+      (``EqXaaTmg`` returns ``None``, commit 65c628c) but did NOT fix the
+      column: a row removed without removing the column leaves the system not
+      square, which is just what that block's comment says must be avoided.
 
-    La condicion de ``pa`` se LEE del modelo ya compuesto (``xda``/``xma``) en
-    vez de re-derivar la ``agent_trade_cache`` del monolito: esas dos Vars se
-    inicializan de los mismos valores de benchmark, y duplicar la cache seria
-    una segunda fuente de verdad que puede desincronizarse.  Verificado que
-    selecciona el MISMO conjunto de celdas que el monolito.
+    The ``pa`` condition is READ from the composed model (``xda``/``xma``)
+    instead of re-deriving the monolith's ``agent_trade_cache``: those two Vars
+    are initialized from the same benchmark values, and duplicating the cache
+    would be a second source of truth that can drift.  Verified to select the
+    SAME set of cells as the monolith.
 
-    Devuelve cuantas celdas fijo.
+    Returns how many cells it fixed.
     """
     from pyomo.environ import value as _V
 
@@ -437,13 +438,13 @@ def _fix_no_demand_cells(pm: Any) -> int:
 
 
 def _fix_cd_welfare(pm: Any, params: Any, sets: Any) -> int:
-    """Fijar ev/cv en las regiones Cobb-Douglas.
+    """Fix ev/cv in the Cobb-Douglas regions.
 
-    ``eq_ev``/``eq_cv`` no existen bajo CD (CDE-only en GAMS, model.gms:1322/1328;
-    el bloque INCOME las salta). Una fila que se salta necesita su columna fijada o
-    el MCP pierde la cuadratura -- el ``holdfixed`` de GAMS. Se fijan en su valor de
-    inicializacion: bajo CD no hay ecuacion que defina el bienestar, asi que ev/cv
-    NO son resultados. Devuelve cuantas celdas fijo.
+    ``eq_ev``/``eq_cv`` do not exist under CD (CDE-only in GAMS,
+    model.gms:1322/1328; the INCOME block skips them). A skipped row needs its
+    column fixed or the MCP is no longer square: GAMS ``holdfixed``. They are fixed
+    at their initialization value: under CD no equation defines welfare, so ev/cv
+    are NOT results. Returns how many cells it fixed.
     """
     from pyomo.environ import value as _V
 
@@ -463,22 +464,22 @@ def _fix_cd_welfare(pm: Any, params: Any, sets: Any) -> int:
 
 
 def _fix_instruments(pm: Any) -> int:
-    """Fijar los instrumentos de shock en su valor de benchmark y registrarlos.
+    """Fix the shock instruments at their benchmark value and register them.
 
-    Son exogenos (GAMS los fija por periodo): sin fila propia, una columna libre
-    romperia la cuadratura del MCP. ``_exogenous_instruments`` le dice al driver
-    que no los libere ni los re-siembre. Devuelve cuantas celdas fijo.
+    They are exogenous (GAMS fixes them per period): with no row of their own, a
+    free column would break the squareness of the MCP. ``_exogenous_instruments``
+    tells the driver not to unfix or reseed them. Returns how many cells it fixed.
     """
     from equilibria.blocks.gtap.shock import SHOCK_INSTRUMENTS
     from equilibria.templates.gtap.instruments import is_free_cell
 
-    # Celdas que un hook @overwrite volvio endogenas: quedan libres solo en el shock
-    # (y en el SP). La marca la pone build_block_single_period al construir el SP, y
-    # build_vars la copia del SP al multiperiodo.
+    # Cells that an @overwrite hook made endogenous: they stay free only in the shock
+    # (and in the SP). build_block_single_period sets the mark when it builds the SP,
+    # and build_vars copies it from the SP to the multi-period model.
     endo = getattr(pm, "_endogenous_instrument_cells", None) or {}
     n = 0
     present = []
-    # Los objetivos de @overwrite (b.target) son instrumentos como los del ShockBlock.
+    # The @overwrite targets (b.target) are instruments like the ShockBlock ones.
     for name in (*SHOCK_INSTRUMENTS, *(getattr(pm, "_targets", None) or {})):
         var = getattr(pm, name, None)
         if var is None:
@@ -527,8 +528,8 @@ def compose_block_sp(
 
     units = []
     for cls in _block_classes():
-        # Los hooks @overwrite del notebook (si los hay) se aplican aca, asi que los
-        # ve todo el que construye un SP: build_block_model, el driver y la calibracion.
+        # The notebook's @overwrite hooks (if any) are applied here, so everyone who
+        # builds an SP sees them: build_block_model, the driver and the calibration.
         unit = with_overwrites(
             _mk_unit(
                 cls,
@@ -647,10 +648,10 @@ def build_block_single_period(
     )
     if_sub = bool(getattr(closure, "if_sub", False))
     backend = PyomoBackend()
-    # Cada instancia de macro ifSUB (M_PM[e,c,imp], ...) se arma UNA vez y la
-    # comparten todas las filas que la usan; la copia multiperiodo
-    # (build_equations_all_periods) la copia una vez por periodo. En 20x41 las
-    # copias por fila eran ~2/3 de los nodos de expresion.
+    # Each ifSUB macro instance (M_PM[e,c,imp], ...) is built ONCE and shared by
+    # all the rows that use it; the multi-period copy (build_equations_all_periods)
+    # copies it once per period. In 20x41 the per-row copies were ~2/3 of the
+    # expression nodes.
     with mac.sharing() as _shared:
         backend.build(model)
     pm = backend.pyomo_model
@@ -661,9 +662,9 @@ def build_block_single_period(
     pm._shock_rows = shock_rows(units)
 
     if apply_scaling:
-        # El escalado de benchmark vive en su propio modulo: muta los VarData del
-        # modelo por nombre (con guarda hasattr), asi que corre sobre el modelo
-        # compuesto por bloques igual que sobre el build_model() del monolito.
+        # The benchmark scaling lives in its own module: it mutates the model's
+        # VarData by name (with a hasattr guard), so it runs on the block-composed
+        # model the same as on the monolith's build_model().
         ctx = ScalingContext(
             params=params,
             sets=sets,
@@ -672,9 +673,9 @@ def build_block_single_period(
         apply_production_scaling(pm, ctx)
         align_xi_xaa_post_scaling(pm, ctx)
 
-        # Composer carry (blocks/gtap/__init__.py item 3): el bloque CLOSURE seedea
-        # pf0/xf0/mqfact*_bb desde el benchmark SIN escalar; el monolito los
-        # snapshotea del modelo YA escalado. Va aqui, con los niveles definitivos.
+        # Composer carry (blocks/gtap/__init__.py item 3): the CLOSURE block seeds
+        # pf0/xf0/mqfact*_bb from the UN-scaled benchmark; the monolith snapshots
+        # them from the already SCALED model. It goes here, with the final levels.
         apply_fisher_snapshot_overwrite(pm)
 
     if if_sub:
@@ -701,39 +702,39 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
     """
 
     def _block_sp(self) -> ConcreteModel:
-        """El modelo SP compuesto por bloques.
+        """The block-composed SP model.
 
-        Punto de extension de las SUBCLASES: ``GTAPLogLevelsMultiPeriodModel`` lo
-        sobrescribe para entregar el modelo log-envuelto. Mantener el nombre es lo
-        que hace que esa cadena siga funcionando.
+        Extension point for SUBCLASSES: ``GTAPLogLevelsMultiPeriodModel`` overrides
+        it to return the log-wrapped model. Keeping the name is what keeps that
+        chain working.
         """
         return build_block_single_period(
             self.params, self.sets, self.closure, self.residual_region
         )
 
     def build_sets(self) -> ConcreteModel:
-        """Marca el modelo con su origen, ademas de construir los sets.
+        """Mark the model with its origin, in addition to building the sets.
 
-        El driver replica `.fixed`/`lb`/`ub` desde un SP de referencia y la
-        fuente TIENE que ser la misma que construyo el modelo: mezclar un
-        modelo del monolito con un SP de bloques deja el fixing desalineado
-        —medido en gtap7_3x3 pure ifSUB=1: codes {base:1, check:0, shock:0}—.
+        The driver replicates `.fixed`/`lb`/`ub` from a reference SP and the
+        source HAS to be the same one that built the model: mixing a monolith
+        model with a blocks SP leaves the fixing misaligned (measured in
+        gtap7_3x3 pure ifSUB=1: codes {base:1, check:0, shock:0}).
         """
         m = super().build_sets()
         m._sp_source = "blocks"
         return m
 
     def _build_sp(self) -> ConcreteModel:
-        """El modelo SP que la reflexion multiperiodo del padre va a leer.
+        """The SP model that the parent's multi-period reflection will read.
 
-        Unico punto de divergencia con ``GTAPMultiPeriodModel``: el padre llama a
-        este metodo cada vez que necesita un SP, asi que sobrescribirlo basta para
-        que TODA su maquinaria --reflexion de Vars, sustitucion de Constraints,
-        filas Fisher-- opere sobre bloques. Antes esto se conseguia haciendole
-        monkey-patch a ``GTAPModelEquations.build_model``.
+        The only point where it differs from ``GTAPMultiPeriodModel``: the parent
+        calls this method each time it needs an SP, so overriding it is enough for
+        ALL its machinery (Var reflection, Constraint substitution, Fisher rows) to
+        work on blocks. Before, this was done by monkey-patching
+        ``GTAPModelEquations.build_model``.
 
-        Delega en ``_block_sp`` para que las subclases sigan teniendo un unico
-        punto que sobrescribir.
+        Delegates to ``_block_sp`` so that subclasses still have a single point to
+        override.
         """
         return self._block_sp()
 
@@ -741,8 +742,8 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
         """Reflect Var families from the block SP model (×3 periods).
 
         Copy of the parent's reflection with the SP source swapped to the block
-        model. Kept in lockstep with ``GTAPMultiPeriodModel.build_vars``: tambien
-        devuelve el SP que leyo, para ``build_equations_all_periods(m, sp=...)``.
+        model. Kept in lockstep with ``GTAPMultiPeriodModel.build_vars``: it also
+        returns the SP it read, for ``build_equations_all_periods(m, sp=...)``.
         """
         from pyomo.environ import NonNegativeReals, Var
 
@@ -795,10 +796,10 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
             doc = v.doc if hasattr(v, "doc") and v.doc else ""
             setattr(m, name, Var(new_index, within=domain, initialize=init_fn, doc=doc))
 
-        # Instrumentos de shock (ShockBlock): la reflexion los copia por periodo pero
-        # no copia el .fixed. Se fijan aca, en los 3 periodos, en su valor de
-        # benchmark, para que TODO camino de construccion (build_block_model o los
-        # gates, que arman el modelo paso a paso) los tenga fijos y registrados. Si
+        # Shock instruments (ShockBlock): the reflection copies them per period but
+        # does not copy .fixed. They are fixed here, in the 3 periods, at their
+        # benchmark value, so that EVERY build path (build_block_model or the gates,
+        # which build the model step by step) has them fixed and registered. If they
         # were left free, replicate_reference would fix them at the shock SP's value
         # and the +10% tariff would enter every equation live.
         m._endogenous_instrument_cells = dict(
@@ -810,7 +811,7 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
         return sp_model
 
     def build_equations_all_periods(self, m: ConcreteModel, *args, **kwargs) -> None:
-        """La reflexion del padre, y despues las filas de @overwrite solo en el shock
+        """The parent's reflection, then the @overwrite rows only in the shock
         (``shock_only``)."""
         from equilibria.blocks.gtap.overwrite import shock_only
 
@@ -818,7 +819,7 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
         shock_only(m)
 
     def build_equations_intra(self, m: ConcreteModel, period: str) -> None:
-        """Igual que ``build_equations_all_periods``, un periodo por vez."""
+        """Same as ``build_equations_all_periods``, one period at a time."""
         from equilibria.blocks.gtap.overwrite import shock_only
 
         super().build_equations_intra(m, period)
@@ -916,15 +917,16 @@ def _build_block_model(
     m = mp.build_sets()
     sp = mp.build_vars(m)
     mp.build_equations_all_periods(m, sp=sp)
-    del sp  # que no viva mas que el build
+    del sp  # so it does not outlive the build
     mp.build_equations_fisher(m)
-    # Los instrumentos ya quedaron fijos y registrados en build_vars; el registro
-    # viaja con el modelo (y con el cache de modelos).
+    # The instruments are already fixed and registered in build_vars; the registry
+    # travels with the model (and with the model cache).
     m._residual_region = residual_region
     m._base_calibrated = base_calibrated
     m._settled_seed = None
-    # fctts no es componente del multiperiodo (se pliega a literal); shocks.apply_shock
-    # lo lee para pasar el % GEMPACK de tfe a niveles de fcttx.
+    # fctts is not a component of the multi-period model (it is folded into a
+    # literal); shocks.apply_shock reads it to turn the GEMPACK % of tfe into
+    # fcttx levels.
     from equilibria.blocks.gtap import _derived_params as _dp
 
     m._fctts = _dp.fctts_data(params, sets)
@@ -932,8 +934,8 @@ def _build_block_model(
         from equilibria.blocks.gtap.factor import FactorBlock
 
         _fb = FactorBlock(sets=sets, params=params)
-        # El settle corre sobre ESTE m y lo deja como estaba: antes armaba un
-        # segundo modelo identico (en 15x10, 8 de los 14,5 s de la calibracion).
+        # The settle runs on this SAME m and leaves it as it was: before, it built a
+        # second identical model (in 15x10, 8 of the 14.5 s of the calibration).
         m._settled_seed = _fb.calibrate_base(
             params, sets, closure, residual_region, ref_gdx=None, model=m
         )
@@ -1124,10 +1126,10 @@ def apply_fisher_snapshot_overwrite(pm: ConcreteModel) -> dict[str, Any]:
         )
         rebuilt.append("eq_pfact")
 
-    # Reseedear las Vars auxiliares. Las filas reconstruidas calculan el agregado
-    # post-escalado, pero el nivel de mfw_*/mfr_* sigue en el valor con que las
-    # seedeo el bloque (sin escalar): dejarlo asi mete un residual de ~2 en
-    # eq_pfact, justo donde el benchmark debe empezar en cero.
+    # Reseed the auxiliary Vars. The rebuilt rows compute the post-scaling
+    # aggregate, but the level of mfw_*/mfr_* stays at the value the block seeded
+    # them with (unscaled): leaving it so puts a residual of ~2 in eq_pfact, just
+    # where the benchmark must start at zero.
     _fisher_reseed(pm, _agg, regions)
 
     return {

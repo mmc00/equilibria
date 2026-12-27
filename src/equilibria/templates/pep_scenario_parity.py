@@ -31,9 +31,9 @@ DEFAULT_VAL_PAR_FILE = (
 DEFAULT_RESULTS_GDX = (
     REPO_ROOT / "src/equilibria/templates/reference/pep2/scripts/Results.gdx"
 )
-#: `None` = resolver en tiempo de USO (`locate_gdxdump`). Era una ruta
-#: absoluta a GAMS 48: solo valida en el Mac del autor, y ademas la v48
-#: ya no pasa el servidor de licencias.
+#: `None` = resolve at USE time (`locate_gdxdump`). It used to be an absolute
+#: path to GAMS 48: valid only on the author's Mac, and besides v48 no longer
+#: passes the license server.
 DEFAULT_GDXDUMP_BIN: str | None = None
 
 

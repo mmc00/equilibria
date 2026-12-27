@@ -1,23 +1,24 @@
-"""Convencion del ``.har`` de NIVELES de una solucion GEMPACK (``sl4levels_*.har``).
+"""Convention of the LEVELS ``.har`` of a GEMPACK solution (``sl4levels_*.har``).
 
-Lo escribe ``data/gtap7/gempack/tools/export_sl4_levels.py`` y lo lee
-:func:`equilibria.compare.from_har`. Esta es la UNICA definicion de la convencion:
+``data/gtap7/gempack/tools/export_sl4_levels.py`` writes it and
+:func:`equilibria.compare.from_har` reads it. This is the ONLY definition of the
+convention:
 
-* LEVA (post-simulacion): cabecera = el id numerico del ``sl4dump`` (``"0052"``),
-  ``long_name`` copiado del ``sl4dump`` (``"qo # output of activity ... #"``).
-* LEVB (pre-simulacion): cabecera ``"B"`` + los 3 ultimos digitos de ese id
-  (``"B052"``) y ``long_name`` = ``LEVB_PREFIX`` + el del ``sl4dump``.
-* Una variable SIN nivel en el SL4 (centinela ``NO_LEVEL`` en las dos columnas) no
-  tiene LEVA ni LEVB: su nombre va, uno por elemento, en la cabecera de caracteres
-  ``NO_LEVEL_HEADER`` (siempre escrita, vacia si no hay).
-* Un ``.har`` sin ``B***`` ni ``NOLV`` es un fixture LEVA-only anterior a #127, que
-  puede traer el centinela 1e10 como si fuera un nivel.
-* Un ``.har`` de CAMBIOS % (``sl4dump_*.har``, salida HAR de sltoht) trae las
-  cabeceras ``PERCENT_CHANGE_HEADERS``; uno de niveles, ninguna (medido sobre los
-  fixtures: 73 ``sl4dump_*`` las traen todas, 7 ``sl4levels_*`` ninguna).
+* LEVA (post-simulation): header = the numeric ``sl4dump`` id (``"0052"``),
+  ``long_name`` copied from ``sl4dump`` (``"qo # output of activity ... #"``).
+* LEVB (pre-simulation): header ``"B"`` + the last 3 digits of that id
+  (``"B052"``) and ``long_name`` = ``LEVB_PREFIX`` + the ``sl4dump`` one.
+* A variable with NO level in the SL4 (sentinel ``NO_LEVEL`` in both columns) has
+  neither LEVA nor LEVB: its name goes, one per element, in the character header
+  ``NO_LEVEL_HEADER`` (always written, empty if there is none).
+* A ``.har`` with no ``B***`` and no ``NOLV`` is a LEVA-only fixture from before
+  #127, which may hold the 1e10 sentinel as if it were a level.
+* A % CHANGES ``.har`` (``sl4dump_*.har``, sltoht's HAR output) has the
+  ``PERCENT_CHANGE_HEADERS`` headers; a levels one has none (measured on the
+  fixtures: all 73 ``sl4dump_*`` have them, none of the 7 ``sl4levels_*``).
 
-:func:`equilibria.babel.har.sl4.read_sl4_levels` lee los mismos niveles directo del
-``.sl4``, sin sltoht.
+:func:`equilibria.babel.har.sl4.read_sl4_levels` reads the same levels straight from
+the ``.sl4``, without sltoht.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ import re
 
 from equilibria.babel.har.wire import LONG_NAME_WIDTH
 
-NO_LEVEL = 1.0e10  # centinela de GEMPACK: "esta variable no tiene nivel"
+NO_LEVEL = 1.0e10  # GEMPACK sentinel: "this variable has no level"
 NO_LEVEL_HEADER = "NOLV"
 NO_LEVEL_LONG_NAME = "variables with NO level in the SL4 (sentinel 1e10): no LEVA/LEVB"
 LEVB_PREFIX = "LEVB "
@@ -44,7 +45,7 @@ def is_levb_header(hid: str) -> bool:
 
 
 def levb_header(hid: str) -> str:
-    """Cabecera LEVB de la cabecera LEVA ``hid``: "B" + id[1:] ("0052" -> "B052")."""
+    """LEVB header of the LEVA header ``hid``: "B" + id[1:] ("0052" -> "B052")."""
     if not is_leva_header(hid):
         raise ValueError(
             f"sl4dump header {hid!r} is not a numeric id 0000-0999; "
@@ -54,11 +55,11 @@ def levb_header(hid: str) -> str:
 
 
 def levb_long_name(long_name: str) -> str:
-    """``long_name`` de LEVB: ``LEVB_PREFIX`` + el de LEVA, cortado al limite de 70
-    bytes del HAR (sin los blancos finales, como hace el lector)."""
+    """LEVB ``long_name``: ``LEVB_PREFIX`` + the LEVA one, cut at the HAR limit of 70
+    bytes (without trailing blanks, as the reader does)."""
     return (LEVB_PREFIX + long_name)[:LONG_NAME_WIDTH].rstrip()
 
 
 def variable_name(long_name: str) -> str:
-    """Nombre de la variable en un ``long_name`` de LEVA (``"qo # output ... #"`` -> ``"qo"``)."""
+    """Variable name in a LEVA ``long_name`` (``"qo # output ... #"`` -> ``"qo"``)."""
     return (long_name or "").split("#", 1)[0].strip()

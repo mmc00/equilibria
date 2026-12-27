@@ -28,10 +28,10 @@ from equilibria.babel.gdx.gdxdump import (
 )
 from equilibria.babel.gdx.reader import read_gdx, read_parameter_values
 
-# Definidas en blocks/gtap/agents.py (la capa baja que tambien las usa) y
-# re-exportadas aqui, que es donde las buscan los consumidores existentes.
-# Antes vivian aqui y obligaban a blocks/gtap/_derived_params.py a importar
-# hacia arriba, blocks -> templates.
+# Defined in blocks/gtap/agents.py (the low layer that also uses them) and
+# re-exported here, which is where existing consumers look for them.
+# They used to live here and forced blocks/gtap/_derived_params.py to import
+# upwards, blocks -> templates.
 from equilibria.blocks.gtap._cd import UnitSigma, check_unit_sigma
 from equilibria.blocks.gtap.agents import (  # noqa: F401
     GTAP_FINAL_DEMAND_AGENTS,
@@ -513,17 +513,17 @@ class GTAPElasticities:
         har = read_har(default_path)
         check_elasticities(har, sets, default_path)
         if "SUBP" not in har:
-            # Sin el header, subpar queda vacio y cada bh cae al default 1.0, que
-            # es CDE — indistinguible de un .prm que pida SUBPAR=1 a proposito.
-            # Un dataset Cobb-Douglas de verdad correria CDE en silencio, que es
-            # exactamente el bug que keep_zeros arregla un nivel mas abajo.
+            # Without the header, subpar stays empty and every bh falls to the
+            # default 1.0, which is CDE — the same as a .prm that asks for
+            # SUBPAR=1 on purpose. A real Cobb-Douglas dataset would silently run
+            # CDE, which is exactly the bug keep_zeros fixes one level below.
             import warnings
 
             warnings.warn(
-                f"{default_path.name} no trae el header SUBP: subpar queda vacio y "
-                "bh cae al default 1.0 (CDE) para todas las celdas. Si el dataset "
-                "era Cobb-Douglas (SUBPAR=0), va a correr la forma funcional "
-                "equivocada sin avisar de nuevo.",
+                f"{default_path.name} has no SUBP header: subpar stays empty and "
+                "bh falls to the default 1.0 (CDE) for all cells. If the dataset "
+                "was Cobb-Douglas (SUBPAR=0), it will run the wrong functional "
+                "form without warning again.",
                 RuntimeWarning,
                 stacklevel=2,
             )
@@ -540,13 +540,13 @@ class GTAPElasticities:
             *,
             keep_zeros: bool = False,
         ) -> dict:
-            # keep_zeros va por header, NO para todos. Prenderlo aca adentro lo
-            # aplicaba a los 12 y cambiaba el significado de "clave ausente" para
-            # los otros 11: ESBT/ESBQ/ESBI son todo ceros en nus333, asi que
-            # pasaban de ausentes a presentes-en-0.0, y los consumidores no usan
-            # el mismo default (path_capi.py:425 y calibration_compare.py:250
-            # ponen 1.0; gtap_model_equations.py:1640 pone 0.0) => 1.0 -> 0.0 en
-            # dos call sites. Medido. Solo SUBP necesita conservar el cero.
+            # keep_zeros is set per header, NOT for all. Turning it on in here
+            # applied it to all 12 and changed the meaning of "missing key" for
+            # the other 11: ESBT/ESBQ/ESBI are all zeros in nus333, so they went
+            # from missing to present-at-0.0, and the consumers do not use the
+            # same default (path_capi.py:425 and calibration_compare.py:250 use
+            # 1.0; gtap_model_equations.py:1640 uses 0.0) => 1.0 -> 0.0 at two
+            # call sites. Measured. Only SUBP needs to keep the zero.
             return GTAPBenchmarkValues._har_to_dict(
                 har, header, sets, set_order, reorder, scale=1.0, keep_zeros=keep_zeros
             )
@@ -560,11 +560,11 @@ class GTAPElasticities:
         self.etraq.update(_h("ETRQ", ["ACTS", "REG"], r10))
         self.esubq.update(_h("ESBQ", ["COMM", "REG"], r10))
         self.incpar.update(_h("INCP", ["COMM", "REG"], r10))
-        # En un .prm un cero de SUBPAR es un valor con significado, no ausencia de
-        # dato: SUBPAR=0 es Cobb-Douglas (Burfisher 3e nota 5, pag. 126 — "all
-        # substitution parameters as zero"). Descartarlo dejaba subpar VACIO y el
-        # modelo caia al default 1.0, o sea el caso "Cobb-Douglas" corria con
-        # bh=1.0. INCP no lo necesita: no tiene un solo cero en ningun dataset.
+        # In a .prm a SUBPAR zero is a value with a meaning, not missing data:
+        # SUBPAR=0 is Cobb-Douglas (Burfisher 3e note 5, page 126 — "all
+        # substitution parameters as zero"). Dropping it left subpar EMPTY and
+        # the model fell to the default 1.0, so the "Cobb-Douglas" case ran with
+        # bh=1.0. INCP does not need it: it has no zero in any dataset.
         self.subpar.update(_h("SUBP", ["COMM", "REG"], r10, keep_zeros=True))
         self.esubg.update(_h("ESBG", ["REG"], None))
         self.esubi.update(_h("ESBI", ["REG"], None))
@@ -766,7 +766,7 @@ class GTAPCalibratedShares:
             # that made PATH/IPOPT diverge on gtap7_15x10 (GTAP 11). Verified on
             # the GTAP 11 15x10: -fbep/evfb reproduced GAMS's fctts
             # (EU_28,Land,OtherCrops=0.510902) exactly.
-            # Con gtap7_gempack, fctts = +fbep/evfb (la cuna de los datos).
+            # With gtap7_gempack, fctts = +fbep/evfb (the wedge of the data).
             # One definition (blocks/gtap/factor_wedge.pfa_bench): the exact CD
             # price dual of the VA nest takes its constant from the same price.
             return pfa_bench(benchmark, taxes, r, f, a, va_subsidy_basis)
@@ -808,7 +808,7 @@ class GTAPCalibratedShares:
                     )
                     if evfb_val <= 0.0:
                         continue
-                    # fctts = -fbep/evfb con gams, +fbep/evfb con gtap7_gempack
+                    # fctts = -fbep/evfb with gams, +fbep/evfb with gtap7_gempack
                     # (subsidy), fcttx = ftrv/evfb (tax) —
                     # the two faithful factor-wedge sources (HAR FBEP/FTRV),
                     # NOT rtf=evfp/evfb-1 (which conflates them into a wrong net).
@@ -1185,11 +1185,12 @@ class GTAPBenchmarkValues:
         )
 
     def base_investment(self, region: str, commodities: Any) -> float:
-        """Inversion base yi[r] = Σ_i max(demanda de inversion resuelta, 1e-8).
+        """Base investment yi[r] = Σ_i max(resolved investment demand, 1e-8).
 
-        Es el get_benchmark_yi del monolito (Σ_i get_vim_init): la demanda RESUELTA
-        (_resolve_final_demand_split de vim/vdip/vmip), no la matriz vim cruda. La
-        usan la semilla de yi (bloque Income) y residual_region="auto".
+        It is the get_benchmark_yi of the monolith (Σ_i get_vim_init): the
+        RESOLVED demand (_resolve_final_demand_split of vim/vdip/vmip), not the
+        raw vim matrix. The yi seed (Income block) and residual_region="auto"
+        use it.
         """
         return sum(
             max(self.get_investment_demand(region, i)[0], 1e-8) for i in commodities
@@ -1242,11 +1243,11 @@ class GTAPBenchmarkValues:
             set_order: GEMPACK dimension names in HAR order, e.g. ['COMM','REG'].
             reorder: Index permutation from HAR order to internal key order, or None.
             scale: Scalar multiplier (use 1e-6 for monetary values).
-            keep_zeros: conservar las celdas con valor 0.0. Para valores
-                MONETARIOS un cero es ausencia de flujo y descartarlo ahorra
-                memoria, que es el default. Para ELASTICIDADES un cero es un
-                valor con significado —SUBPAR=0 es Cobb-Douglas— y descartarlo
-                hace que el modelo caiga a un default distinto sin avisar.
+            keep_zeros: keep the cells with value 0.0. For MONETARY values a
+                zero means no flow and dropping it saves memory, which is the
+                default. For ELASTICITIES a zero is a value with a meaning
+                —SUBPAR=0 is Cobb-Douglas— and dropping it makes the model fall
+                to a different default without warning.
         """
         import itertools
 
@@ -2671,8 +2672,8 @@ class GTAPParameters:
         default_factory=GTAPCalibratedShares
     )  # GAMS-style calibrated shares
     shifts: GTAPShiftParameters = field(default_factory=GTAPShiftParameters)
-    # Signo del subsidio a los factores del cierre (build_block_model lo fija) y
-    # el signo con que se calibro de verdad (set_va_subsidy_basis los compara)
+    # Sign of the factor subsidy of the closure (build_block_model sets it) and
+    # the sign actually used to calibrate (set_va_subsidy_basis compares them)
     va_subsidy_basis: VaSubsidyBasis = "gams"
     _calibrated_basis: VaSubsidyBasis = field(default="gams", repr=False)
     # CES nests at sigma = 1 of the closure (set_unit_sigma): "gams" = the 1.01
@@ -2777,12 +2778,12 @@ class GTAPParameters:
         self._calibrate()
 
     def set_va_subsidy_basis(self, basis: VaSubsidyBasis) -> None:
-        """Fija el signo del subsidio a los factores y recalibra si hace falta.
+        """Set the sign of the factor subsidy and recalibrate if needed.
 
-        La calibracion corre al cargar, antes de saber el cierre; el cierre
-        gtap7_gempack la rehace con la cuna de los datos (ver
-        :func:`factor_wedge_rates`). Se compara contra el signo con que se calibro
-        de verdad (``_calibrated_basis``), no contra el atributo.
+        Calibration runs on load, before the closure is known; the gtap7_gempack
+        closure redoes it with the wedge of the data (see
+        :func:`factor_wedge_rates`). The comparison is against the sign actually
+        used to calibrate (``_calibrated_basis``), not against the attribute.
         """
         self.va_subsidy_basis = check_basis(basis)
         if self._calibrated_basis != basis:
@@ -2806,7 +2807,7 @@ class GTAPParameters:
             self._calibrate()
 
     def _calibrate(self) -> None:
-        """Calibra (and, ava, io, af, gx) con el signo actual y lo anota."""
+        """Calibrate (and, ava, io, af, gx) with the current sign and record it."""
         self.calibrated.calibrate_from_benchmark(
             self.benchmark,
             self.elasticities,

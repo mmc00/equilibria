@@ -22,6 +22,7 @@ commit log.
   `equilibria compare` (`celdas` is `cells`, `pasan%` is `pass%`, and so on), the reasons in the
   maps that come with it, and the report of `audit_sam`. Code that looks for the old text in
   them needs the new one. The JSON and the CSV of a comparison keep their keys.
+- The errors and warnings of every model are in English, and so are the examples.
 - The package is no longer marked as an alpha.
 
 ## [0.12.0] — 2026-12-26

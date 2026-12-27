@@ -1,25 +1,25 @@
-"""GTAP model equations, monolithic implementation — REFERENCIA MANUAL.
+"""GTAP model equations, monolithic implementation — MANUAL REFERENCE.
 
 .. warning::
 
-   **Este modulo ya no es la implementacion viva.** El modelo que se ejercita y
-   se mide contra GAMS es el compuesto por bloques
-   (``gtap_block_model.GTAPBlockMultiPeriodModel``). Codigo nuevo debe usar ese.
+   **This module is no longer the live implementation.** The model that is run
+   and measured against GAMS is the one composed from blocks
+   (``gtap_block_model.GTAPBlockMultiPeriodModel``). New code must use that one.
 
-   El monolito se conserva como REFERENCIA LEGIBLE: es una transcripcion
-   directa de las ecuaciones de GAMS en un solo archivo, util para consultar
-   como esta escrita una ecuacion o para comparar a mano cuando bloques y GAMS
-   divergen. No lo importes en produccion, tests nuevos ni gates.
+   The monolith is kept as a READABLE REFERENCE: it is a direct transcription of
+   the GAMS equations in a single file. It is useful to look up how an equation is
+   written, or to compare by hand when blocks and GAMS diverge. Do not import it
+   in production, new tests or gates.
 
-   Los gates ``nlp`` (14/14) y ``mcp`` (18/18) construyen BLOQUES desde
-   2026-09-17. El unico gate que todavia mide este modulo es ``nl``, y es
-   deliberado: compara el ``.nl`` EMITIDO contra el de GAMS --una comparacion
-   estructural, no de solve-- y no tiene equivalente en bloques.
+   The ``nlp`` (14/14) and ``mcp`` (18/18) gates build BLOCKS since 2026-09-17.
+   The only gate that still measures this module is ``nl``, and this is on
+   purpose: it compares the EMITTED ``.nl`` with the GAMS one --a structural
+   comparison, not a solve comparison-- and it has no equivalent in blocks.
 
-   Contexto y decision: ``docs/notes/architecture/monolith_vs_blocks.md``.
+   Context and decision: ``docs/notes/architecture/monolith_vs_blocks.md``.
 
-Implementa el modelo GTAP CGE completo: todas las ecuaciones estan escritas
-para formar un sistema cuadrado resoluble.
+It implements the full GTAP CGE model: all equations are written to form a
+square system that can be solved.
 """
 
 from __future__ import annotations
@@ -510,11 +510,11 @@ class GTAPModelEquations:
 
         return model
 
-    # --- escalado de benchmark -------------------------------------------
-    # Las cuatro funciones viven en ``gtap_benchmark_scaling``: el composer de
-    # bloques las necesita y antes construia un GTAPModelEquations entero solo
-    # para tomarlas prestadas. Estos delegadores mantienen intacta la API del
-    # monolito, que sigue siendo el oraculo de paridad contra GAMS.
+    # --- benchmark scaling ------------------------------------------------
+    # The four functions live in ``gtap_benchmark_scaling``: the block composer
+    # needs them and used to build a whole GTAPModelEquations only to borrow
+    # them. These delegators keep the monolith API intact. The monolith is still
+    # the parity oracle against GAMS.
 
     def _scaling_context(self) -> _ScalingContext:
         return _ScalingContext(
@@ -636,8 +636,8 @@ class GTAPModelEquations:
 
         from equilibria.babel.gdx.gdxdump import locate_gdxdump
 
-        # Era una ruta fija a GAMS 48: fuera de esa maquina el `.exists()`
-        # fallaba y esto devolvia {} EN SILENCIO, sin leer nada.
+        # It was a fixed path to GAMS 48: outside that machine the `.exists()`
+        # failed and this returned {} SILENTLY, without reading anything.
         gdxdump = locate_gdxdump()
         if gdxdump is None or not candidate_paths:
             return {}
@@ -775,9 +775,9 @@ class GTAPModelEquations:
         return {}
 
     def _add_sets(self, model: ConcreteModel) -> None:
-        """Add sets. Delega en ``gtap_sets.declare_pyomo_sets`` (misma declaracion,
-        funcion libre) para que el modelo multiperiodo no necesite instanciar este
-        builder solo para declarar Sets."""
+        """Add sets. Delegates to ``gtap_sets.declare_pyomo_sets`` (same declaration,
+        free function) so that the multiperiod model does not need to instantiate
+        this builder only to declare Sets."""
         from equilibria.templates.gtap.gtap_sets import declare_pyomo_sets
 
         declare_pyomo_sets(model, self.sets)
@@ -1442,13 +1442,13 @@ class GTAPModelEquations:
         chif_data: dict[tuple[str], float] = {}
         eh_data: dict[tuple[str, str], float] = {}
         bh_data: dict[tuple[str, str], float] = {}
-        # (r,i) que piden utilidad Cobb-Douglas via SUBPAR=0. La CDE no puede
-        # representarlos (divide por bh); el modo CD si, y es el que GAMS
-        # selecciona con `%utility% eq CD`. Se llena abajo y decide el modo.
+        # (r,i) that ask for Cobb-Douglas utility via SUBPAR=0. The CDE cannot
+        # represent them (it divides by bh); the CD mode can, and it is the one
+        # GAMS selects with `%utility% eq CD`. Filled below; it decides the mode.
         _cd_requested: set[tuple[str, str]] = set()
-        # Regiones que terminan en modo CD. Lo consultan eq_zcons, eq_phip y
-        # eq_uh para elegir la forma funcional, como el $(%utility% eq CD) de
-        # GAMS. Vacio = todo CDE, que es el caso normal.
+        # Regions that end up in CD mode. eq_zcons, eq_phip and eq_uh read it to
+        # choose the functional form, like the $(%utility% eq CD) of GAMS.
+        # Empty = all CDE, which is the normal case.
         self._cd_regions: set[str] = set()
         alphaa_hhd_data: dict[tuple[str, str], float] = {}
         self._zcons_init_data: dict[tuple[str, str], float] = {}
@@ -1496,7 +1496,7 @@ class GTAPModelEquations:
 
         from equilibria.blocks.gtap._derived_params import calibrate_betas, cd_regions
 
-        # Solo el conjunto: los avisos de SUBPAR mixto los da el modo CD de abajo.
+        # Only the set: the mixed SUBPAR warnings come from the CD mode below.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             _cd_regs = cd_regions(self.params, self.sets)
@@ -1622,8 +1622,8 @@ class GTAPModelEquations:
             vst_r = sum(self._vst_value(region, i) for i in self.sets.i)
             savf_bar_data[(region,)] = vcif_r - vfob_r - vst_r
 
-            # betaCal como GTAP (_derived_params.calibrate_betas): betaP/betaG/betaS
-            # sobre el regY del INGRESO (factY + yTaxInd), con phiP = Σ xcshr·eh.
+            # betaCal as GTAP (_derived_params.calibrate_betas): betaP/betaG/betaS
+            # over the INCOME regY (factY + yTaxInd), with phiP = Σ xcshr·eh.
             regy_income_for_beta = regy_income  # = facty_bench + ytax_ind_bench
             phip, betap, betag, betas, phi = calibrate_betas(
                 {c: _private_total(region, c) for c in self.sets.i},
@@ -1681,55 +1681,55 @@ class GTAPModelEquations:
                 )
                 _eh_raw = self.params.elasticities.incpar.get((region, commodity))
                 eh_val = 1.0 if _eh_raw is None else float(_eh_raw)
-                # SUBPAR ausente -> default 1.0. SUBPAR=0 es OTRA COSA: pide una
-                # utilidad Cobb-Douglas, que en GAMS es un MODO APARTE
-                # (`%utility% eq CD`, model.gms:765/795: zcons = alphaa, sin
-                # dividir por bh). La CDE con bh=0 es singular en los dos modelos
-                # por igual — model.gms:793 divide por bh(r,i,t) igual que aca.
-                # equilibria solo implementa la CDE, asi que no puede representar
-                # ese caso: se sustituye por 1.0 y SE AVISA, en vez de callarlo.
+                # SUBPAR absent -> default 1.0. SUBPAR=0 is SOMETHING ELSE: it
+                # asks for a Cobb-Douglas utility, which in GAMS is a SEPARATE
+                # MODE (`%utility% eq CD`, model.gms:765/795: zcons = alphaa,
+                # without dividing by bh). The CDE with bh=0 is singular in both
+                # models alike — model.gms:793 divides by bh(r,i,t) as here.
+                # equilibria only implements the CDE, so it cannot represent that
+                # case: 1.0 is used instead and A WARNING is raised, not hidden.
                 _bh_raw = self.params.elasticities.subpar.get((region, commodity))
                 if _bh_raw is None:
                     bh_val = 1.0
                 else:
                     bh_val = float(_bh_raw)
                     if abs(bh_val) < 1e-12:
-                        # SUBPAR=0 no es un dato invalido: pide utilidad
-                        # Cobb-Douglas. Se registra y el modo CD (abajo) usa las
-                        # ecuaciones de model.gms:765/781/794, que NO dividen por
-                        # bh. bh queda en 0.0, que es su valor real.
+                        # SUBPAR=0 is not invalid data: it asks for Cobb-Douglas
+                        # utility. It is recorded and the CD mode (below) uses
+                        # the equations of model.gms:765/781/794, which do NOT
+                        # divide by bh. bh stays at 0.0, its real value.
                         _cd_requested.add((region, commodity))
                 eh_data[(region, commodity)] = eh_val
                 bh_data[(region, commodity)] = bh_val
                 xcshr_val = (
                     private_val / max(yc_bench, 1e-12) if private_val > 0.0 else 0.0
                 )
-                # El denominador de la CDE divide por bh; en modo CD no se usa,
-                # y bh puede ser 0. Se salta para no dividir por cero.
+                # The CDE denominator divides by bh; CD mode does not use it,
+                # and bh can be 0. It is skipped to avoid dividing by zero.
                 if xcshr_val > 0.0 and abs(bh_val) > 1e-12:
                     cde_alpha_den += xcshr_val / bh_val
 
-            # El modo lo decide el DATO, no una opcion: si los (r,i) de esta
-            # region piden CD via SUBPAR=0, la region va en CD. Es lo que hace
-            # GAMS al compilar con `%utility% eq CD` (cal.gms:758,
-            # model.gms:765/781/794), donde el modo es GLOBAL al modelo.
+            # The DATA decides the mode, not an option: if the (r,i) of this
+            # region ask for CD via SUBPAR=0, the region goes in CD. This is what
+            # GAMS does when compiled with `%utility% eq CD` (cal.gms:758,
+            # model.gms:765/781/794), where the mode is GLOBAL to the model.
             #
-            # Un .prm con SUBPAR mixto dentro de una region no tiene equivalente
-            # en GAMS: `%utility%` es una sola constante de compilacion. Aca se
-            # resuelve por region y se AVISA, porque elegir en silencio una de
-            # las dos formas para un dato que pide las dos daria un resultado
-            # que no corresponde a ninguna.
+            # A .prm with mixed SUBPAR inside a region has no equivalent in GAMS:
+            # `%utility%` is a single compile-time constant. Here it is resolved
+            # per region and A WARNING is raised, because silently choosing one
+            # of the two forms for data that asks for both would give a result
+            # that matches neither.
             _cd_here = {i for rr, i in _cd_requested if rr == region}
             _region_is_cd = bool(_cd_here)
             if _region_is_cd and len(_cd_here) < len(self.sets.i):
                 import warnings as _w
 
                 _w.warn(
-                    f"{region}: SUBPAR=0 en {sorted(_cd_here)} pero no en "
-                    f"{sorted(set(self.sets.i) - _cd_here)}. GAMS no puede "
-                    "representar eso (`%utility%` es global); la region entera "
-                    "va en modo Cobb-Douglas. Revisa el .prm si no era la "
-                    "intencion.",
+                    f"{region}: SUBPAR=0 in {sorted(_cd_here)} but not in "
+                    f"{sorted(set(self.sets.i) - _cd_here)}. GAMS cannot "
+                    "represent that (`%utility%` is global); the whole region "
+                    "goes in Cobb-Douglas mode. Check the .prm if this was not "
+                    "intended.",
                     RuntimeWarning,
                     stacklevel=2,
                 )
@@ -1738,11 +1738,11 @@ class GTAPModelEquations:
                 yc_bench / max(pop_data[(region,)], 1e-12) if yc_bench > 0.0 else 0.0
             )
             yc_pc = max(yc_pc, 1e-12)
-            # cal.gms:762-766: alphaa = xcshr, normalizado a sumar 1 sobre i.
-            # xcshr = private_val/yc, asi que al normalizar el yc se cancela y
-            # queda private_val/private_total = private_share_data. Es la misma
-            # magnitud que ya usa la calibracion de auh (cal.gms:768 eleva xa a
-            # alphaa), asi que auh queda consistente sin tocarlo.
+            # cal.gms:762-766: alphaa = xcshr, normalized to sum to 1 over i.
+            # xcshr = private_val/yc, so yc cancels when normalizing and what is
+            # left is private_val/private_total = private_share_data. It is the
+            # same quantity the auh calibration already uses (cal.gms:768 raises
+            # xa to alphaa), so auh stays consistent without touching it.
             _cd_alpha_sum = 0.0
             if _region_is_cd:
                 for commodity in self.sets.i:
@@ -1759,8 +1759,8 @@ class GTAPModelEquations:
                 pa_val = 1.0  # GAMS numerario initialization
                 uh_val = 1.0  # GAMS benchmark utility initialization
                 if _region_is_cd:
-                    # cal.gms:762-767 — alphaa = xcshr, normalizado a sumar 1, y
-                    # zcons = alphaa. Nada de bh: en CD no aparece.
+                    # cal.gms:762-767 — alphaa = xcshr, normalized to sum to 1,
+                    # and zcons = alphaa. No bh: it does not appear in CD.
                     _a = xcshr_val / _cd_alpha_sum if _cd_alpha_sum > 0.0 else 0.0
                     alphaa_hhd_data[(region, commodity)] = _a
                     zcons_init_data[(region, commodity)] = _a
@@ -6156,11 +6156,11 @@ class GTAPModelEquations:
         # UTILITY AND SAVINGS BLOCK (GAMS phiPeq/uh/ug/us/ueq/psave)
         # ========================================================================
 
-        # Factor auxiliar del consumo (GAMS zconseq, model.gms:760-765).
+        # Auxiliary consumption factor (GAMS zconseq, model.gms:760-765).
         #   CDE: zcons = alphaa * bh * pa^bh * uh^(eh*bh) * (yc/pop)^(-bh)
         #   CD:  zcons = alphaa                            <- model.gms:765
-        # GAMS elige con $(%utility% eq CDE) / $(%utility% eq CD); aca el modo
-        # sale del dato (SUBPAR=0 en el .prm) y vive en self._cd_regions.
+        # GAMS chooses with $(%utility% eq CDE) / $(%utility% eq CD); here the
+        # mode comes from the data (SUBPAR=0 in the .prm), in self._cd_regions.
         def eq_zcons_rule(model, r, i):
             share = value(model.c_share[r, i])
             alpha = value(model.alphaa_hhd[r, i])
@@ -6196,10 +6196,10 @@ class GTAPModelEquations:
 
         model.eq_xcshr = Constraint(model.r, model.i, rule=eq_xcshr_rule)
 
-        # Elasticidad del gasto respecto de la utilidad (GAMS phiPeq,
+        # Elasticity of expenditure with respect to utility (GAMS phiPeq,
         # model.gms:780-782).
         #   CDE: phip = sum_i xcshr*eh
-        #   CD:  phip = sum_i xcshr        <- sin eh; en CD la elasticidad es 1
+        #   CD:  phip = sum_i xcshr        <- no eh; in CD the elasticity is 1
         def eq_phip_rule(model, r):
             if r in self._cd_regions:
                 return model.phip[r] == sum(
@@ -6257,17 +6257,17 @@ class GTAPModelEquations:
 
         model.eq_pi = Constraint(model.r, rule=eq_pi_rule)
 
-        # Utilidad privada (GAMS uheq, model.gms:792-795)
+        # Private utility (GAMS uheq, model.gms:792-795)
         #   CDE: 0 = 1 - sum_i zcons/bh
-        #   CD:  0 = uh - auh * prod_i xa^alphaa      <- la Cobb-Douglas misma
-        # En CD el divisor bh no aparece, que es justo por lo que la CDE no
-        # puede representar SUBPAR=0.
+        #   CD:  0 = uh - auh * prod_i xa^alphaa      <- the Cobb-Douglas itself
+        # In CD the divisor bh does not appear, which is exactly why the CDE
+        # cannot represent SUBPAR=0.
         # Substituting zcons from eq_zcons: zcons/bh = alphaa*pa^bh*uh^(eh*bh)*(yc/pop)^(-bh)
         # This form contains uh explicitly so PATH sees a non-zero ∂/∂uh Jacobian column.
         # Without substitution, eq_uh has zero ∂/∂uh and PATH leaves uh at its lower bound.
         def eq_uh_rule(model, r):
             if r in self._cd_regions:
-                # prod_i xa^alphaa sobre los i con demanda. xa es xaa[r,i,'hhd'].
+                # prod_i xa^alphaa over the i with demand. xa is xaa[r,i,'hhd'].
                 prod = 1.0
                 n_terms = 0
                 for i in model.i:
@@ -6875,13 +6875,13 @@ class GTAPModelEquations:
 
         # Welfare measures (GAMS eveq / cveq) for the representative household.
         #
-        # Ambas son CDE-only en GAMS: `$(... and (%utility% eq CDE))`
-        # (model.gms:1322 y :1328). Bajo CD no existen, y con razon: con bh=0 los
-        # dos factores exponenciales valen 1 y la ecuacion degenera a
-        # `sum_i alphaa == 1`, que es cierta para CUALQUIER ev/cv (medido: el
-        # residuo es 0.00e+00 con ev entre 0,5 y 1e6). O sea que dejarlas activas
-        # bajo CD no mide el bienestar: deja ev/cv como DOF libre y el solver las
-        # pone donde quiera. Se saltan, como en GAMS.
+        # Both are CDE-only in GAMS: `$(... and (%utility% eq CDE))`
+        # (model.gms:1322 and :1328). Under CD they do not exist, and for good
+        # reason: with bh=0 the two exponential factors equal 1 and the equation
+        # degenerates to `sum_i alphaa == 1`, which is true for ANY ev/cv
+        # (measured: the residual is 0.00e+00 with ev between 0.5 and 1e6). So
+        # leaving them active under CD does not measure welfare: it leaves ev/cv
+        # as a free DOF and the solver puts them anywhere. Skipped, as in GAMS.
         def eq_ev_rule(model, r):
             if r in self._cd_regions:
                 return Constraint.Skip
@@ -6913,7 +6913,7 @@ class GTAPModelEquations:
         # GAMS keeps eveq active so welfare ev tracks shock state. Activate to match.
 
         def eq_cv_rule(model, r):
-            # CDE-only en GAMS (model.gms:1328); ver el comentario de eq_ev.
+            # CDE-only in GAMS (model.gms:1328); see the eq_ev comment.
             if r in self._cd_regions:
                 return Constraint.Skip
             terms = []
@@ -6941,13 +6941,13 @@ class GTAPModelEquations:
         model.eq_cv = Constraint(model.r, rule=eq_cv_rule)
         # GAMS keeps cveq active so welfare cv tracks shock state. Activate to match.
 
-        # Cuadratura del MCP: eq_ev/eq_cv se saltan en las regiones CD (ver arriba),
-        # asi que hay que FIJAR ev/cv ahi — una variable fijada por cada fila que se
-        # salta. Sin esto quedan 2 vars sin ecuacion por region CD y el sistema deja
-        # de ser cuadrado. Es el mismo mecanismo que el `holdfixed` de GAMS.
-        # El valor es el de inicializacion (yc): bajo CD no hay ecuacion que defina
-        # el bienestar, asi que ev/cv NO son resultados que se puedan leer — quedan
-        # marcados como tales, no calculados a medias.
+        # MCP squareness: eq_ev/eq_cv are skipped in the CD regions (see above),
+        # so ev/cv must be FIXED there — one fixed variable for each row that is
+        # skipped. Without this, 2 vars per CD region have no equation and the
+        # system is no longer square. Same mechanism as the GAMS `holdfixed`.
+        # The value is the initialization one (yc): under CD no equation defines
+        # welfare, so ev/cv are NOT results that can be read — they are marked as
+        # such, not half computed.
         for _r_cd in self._cd_regions:
             for _v in (model.ev[_r_cd], model.cv[_r_cd]):
                 _v.fix(value(_v))

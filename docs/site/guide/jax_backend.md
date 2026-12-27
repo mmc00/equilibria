@@ -419,7 +419,8 @@ older box is safe.
 A photo is a Pyomo run saved in `data/gtap7/<dataset>/equilibria_pyomo-photo_<tag>/`:
 the final value of every variable, with its bounds and fixed flag. It is read by
 `src/equilibria/family/photos.py`. The tests do not run Pyomo: they compare against
-the photo. A change in a file only the Pyomo route runs makes a photo stale;
+the photo. A change in a file only the Pyomo route runs makes a photo stale
+(comments, docstrings and the text of messages do not count);
 `scripts/family/regen_photos.py --dataset <dataset>` retakes it, from a run on
 the core with a photo camera (in the MUMPS env).
 

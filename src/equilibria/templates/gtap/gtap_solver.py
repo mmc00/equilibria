@@ -94,7 +94,7 @@ class GTAPSolver:
         >>> solver = GTAPSolver(model, closure, solver_name="ipopt")
         >>> result = solver.solve()
         >>> if result.success:
-        ...     print(f"Converged in {result.iterations} iterations")  # None: no lo dio
+        ...     print(f"Converged in {result.iterations} iterations")  # None: not reported
     """
 
     def __init__(
@@ -330,8 +330,9 @@ class GTAPSolver:
         if closure.numeraire and hasattr(self.model, closure.numeraire):
             var = getattr(self.model, closure.numeraire)
             if closure.numeraire_mode == "fixed_benchmark":
-                # Registrado en el ShockBlock (pnum), ya viene fijo por periodo y el
-                # del shock puede llevar un shock (GTAPV7: +10 %): no se pisa.
+                # Registered in the ShockBlock (pnum), it already comes fixed per
+                # period and the shock one may carry a shock (GTAPV7: +10 %): it is
+                # not overwritten.
                 exo = closure.numeraire in getattr(
                     self.model, "_exogenous_instruments", ()
                 )
@@ -377,10 +378,10 @@ class GTAPSolver:
                     getattr(self.model, con_name).deactivate()
             logger.debug("Fixed tax rates")
 
-        # Pairing de factores fiel a GAMS (model.gms:1413 "xfteq.xft, ..., pfteq,").
-        # xft queda LIBRE emparejada a eq_xfteq, y eq_pfteq pasa a fila libre: se
-        # cumple pero no determina ninguna variable, igual que en el MCP de GAMS.
-        # pft lo determina el resto del nido de factores (eq_pfeq).
+        # Factor pairing faithful to GAMS (model.gms:1413 "xfteq.xft, ..., pfteq,").
+        # xft stays FREE paired with eq_xfteq, and eq_pfteq becomes a free row: it
+        # holds but determines no variable, the same as in the GAMS MCP.
+        # pft is determined by the rest of the factor nest (eq_pfeq).
         if getattr(closure, "gams_factor_pairing", False):
             if hasattr(self.model, "eq_pfteq"):
                 freed = 0
@@ -388,19 +389,20 @@ class GTAPSolver:
                     if self.model.eq_pfteq[idx].active:
                         self.model.eq_pfteq[idx].deactivate()
                         freed += 1
-                logger.debug("GAMS factor pairing: %d eq_pfteq como fila libre", freed)
+                logger.debug("GAMS factor pairing: %d eq_pfteq as free row", freed)
 
         # Fix endowments.
-        # Los dos cierres se pisan: el pairing deja xft LIBRE emparejada a
-        # eq_xfteq, y fix_endowments la FIJA. Son incompatibles, no acumulables,
-        # asi que pedir ambos es una contradiccion en la config — y resolverla en
-        # silencio a favor de uno deja al usuario creyendo que corrio el otro.
+        # The two closures collide: the pairing leaves xft FREE paired with
+        # eq_xfteq, and fix_endowments FIXES it. They are incompatible, not
+        # cumulative, so asking for both is a contradiction in the config — and
+        # resolving it silently in favour of one leaves the user believing the
+        # other one ran.
         if closure.fix_endowments and getattr(closure, "gams_factor_pairing", False):
             warnings.warn(
-                "closure pide fix_endowments=True Y gams_factor_pairing=True, que "
-                "son incompatibles: el pairing deja xft libre (emparejada a "
-                "eq_xfteq, model.gms:1413) y fix_endowments la fija. Gana el "
-                "pairing y fix_endowments se IGNORA. Elegi uno.",
+                "closure asks for fix_endowments=True AND gams_factor_pairing=True, "
+                "which are incompatible: the pairing leaves xft free (paired with "
+                "eq_xfteq, model.gms:1413) and fix_endowments fixes it. The pairing "
+                "wins and fix_endowments is IGNORED. Choose one.",
                 RuntimeWarning,
                 stacklevel=2,
             )
@@ -1292,8 +1294,8 @@ class GTAPSolver:
         if hasattr(self.model, "walras"):
             walras_val = value(self.model.walras)
 
-        # Iteraciones y mensaje del solver. Si el solver no da el conteo, None:
-        # desconocido, no 0.
+        # Solver iterations and message. If the solver gives no count, None:
+        # unknown, not 0.
         solver_message = pyomo_results.solver_message(results)
         iterations = pyomo_results.solver_iterations(results)
 

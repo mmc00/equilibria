@@ -1,13 +1,12 @@
-"""Foto y restauracion del estado mutable de un modelo multiperiodo.
+"""Snapshot and restore of the mutable state of a multi-period model.
 
-Para que ``calibrate_base`` resuelva el settle SOBRE el modelo ya construido en vez
-de armar un segundo modelo identico (en 20x41 era una construccion entera, ~45%
-de la calibracion). El settle muta el modelo de muchas formas (valores, fijados,
-cotas, dominios, filas activas, params mutables, componentes y atributos que agrega
-el driver); en vez de perseguir cada sitio, se fotografia todo lo mutable y se
-vuelve atras. Lo que no esta aca es inmutable para el driver: la estructura de
-indices y las expresiones de cada fila (se guarda la referencia y se repone si
-alguien la cambia).
+So that ``calibrate_base`` solves the settle ON the model already built instead of
+assembling a second identical model (on 20x41 that was a whole build, ~45% of the
+calibration). The settle mutates the model in many ways (values, fixings, bounds,
+domains, active rows, mutable params, components and attributes added by the
+driver); instead of chasing each site, everything mutable is snapshotted and rolled
+back. What is not here is immutable for the driver: the index structure and the
+expressions of each row (the reference is kept and put back if someone changes it).
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ from typing import Any
 from pyomo.core.base.component import Component
 from pyomo.environ import ConcreteModel, Constraint, Param, Suffix, Var
 
-# Atributos internos de cualquier bloque Pyomo: no se tocan.
+# Internal attributes of any Pyomo block: they are not touched.
 _BLOCK_INTERNOS = frozenset(ConcreteModel().__dict__)
 
 
@@ -42,7 +41,7 @@ def _atributos(m: Any) -> dict[str, Any]:
 
 
 def capture(m: Any) -> ModelState:
-    """Fotografia lo que el driver puede mutar al resolver ``m``."""
+    """Snapshot what the driver may mutate when solving ``m``."""
     st = ModelState()
     st.componentes = dict(m.component_map())
     st.activos = [
@@ -60,13 +59,13 @@ def capture(m: Any) -> ModelState:
             for pd in p.values():
                 st.params.append((pd, pd._value))
     for s in m.component_objects(Suffix, descend_into=True):
-        # Suffix es un ComponentMap (claves no hasheables): se guarda como lista.
+        # Suffix is a ComponentMap (unhashable keys): it is stored as a list.
         st.sufijos.append((s, list(s.items())))
     return st
 
 
 def restore(m: Any, st: ModelState) -> None:
-    """Deja ``m`` como estaba en ``capture``."""
+    """Leave ``m`` as it was at ``capture``."""
     actuales = dict(m.component_map())
     for nombre, obj in actuales.items():
         if st.componentes.get(nombre) is not obj:

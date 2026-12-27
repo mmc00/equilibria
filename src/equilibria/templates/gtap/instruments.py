@@ -1,8 +1,9 @@
-"""Fijar un shock en un instrumento registrado (ShockBlock), solo en el periodo shock.
+"""Fix a shock on a registered instrument (ShockBlock), only in the shock period.
 
-Equivale a GAMS `x.fx(..., 'shock') = v`: el instrumento es una Var fija en los
-3 periodos y el driver no la libera ni la re-siembra (``_exogenous_instruments``).
-El shock en % de GEMPACK se escribe con ``shocks.apply_shock``, que llama a esta.
+It is the same as GAMS `x.fx(..., 'shock') = v`: the instrument is a Var fixed in
+the 3 periods and the driver does not free or reseed it
+(``_exogenous_instruments``). A GEMPACK percent shock is written with
+``shocks.apply_shock``, which calls this one.
 """
 
 from __future__ import annotations
@@ -12,16 +13,16 @@ from typing import Any
 
 from equilibria.blocks.gtap.periods import CHECK, PERIODS, SHOCK, as_key
 
-# Filas que leen cada instrumento. Su celda del periodo tiene que estar viva: si no,
-# el shock no entra al modelo y el solve igual da code=1 (p.ej. ``aft`` de un
-# factor con ``xftflag<=0``, donde eq_xfteq no se genera).
+# Rows that read each instrument. Its cell for the period must be live: if not, the
+# shock does not enter the model and the solve still gives code=1 (e.g. ``aft`` of
+# a factor with ``xftflag<=0``, where eq_xfteq is not generated).
 INSTRUMENT_EQS: dict[str, tuple[str, ...]] = {
     "lambdava": ("eq_va", "eq_pxeq"),
     "aft": ("eq_xfteq",),
-    # Solo las filas con el MISMO indice que el instrumento. Bajo ifSUB eq_pmeq y
-    # eq_pfaeq se apagan (el impuesto entra por los macros M_*): la celda se
-    # rechaza con un error claro en vez de perderse, salvo que una fila de
-    # INLINE_EQS la lea.
+    # Only the rows with the SAME index as the instrument. Under ifSUB eq_pmeq and
+    # eq_pfaeq are off (the tax enters through the M_* macros): the cell is
+    # rejected with a clear error instead of being lost, unless an INLINE_EQS
+    # row reads it.
     "imptx": ("eq_pmeq",),
     "prdtx_rai": ("eq_pp_rai",),
     "fcttx": ("eq_pfaeq",),
@@ -33,33 +34,34 @@ INSTRUMENT_EQS: dict[str, tuple[str, ...]] = {
     "lambdaf": ("eq_xfeq",),
     "axp": ("eq_pxeq",),
     "lambdam": ("eq_xweq",),
-    # Bajo ifSUB eq_xmgm se apaga (M_XMGM inline): la celda se rechaza.
+    # Under ifSUB eq_xmgm is off (M_XMGM inline): the cell is rejected.
     "lambdamg": ("eq_xmgm",),
     "pnum": ("eq_pnum",),
 }
 
-# Bajo ifSUB la fila de INSTRUMENT_EQS se apaga y el instrumento entra inline (macro
-# M_*) en otra fila de la misma celda: M_PM lleva imptx a eq_xweq.  Cuenta solo si
-# esa fila viva LEE la Var (bajo ifSUB=0 eq_xweq lee la Var pm, no imptx).
+# Under ifSUB the INSTRUMENT_EQS row is off and the instrument enters inline (M_*
+# macro) in another row of the same cell: M_PM takes imptx to eq_xweq.  It counts
+# only if that live row READS the Var (under ifSUB=0 eq_xweq reads pm, not imptx).
 INLINE_EQS: dict[str, tuple[str, ...]] = {
     "imptx": ("eq_xweq",),
 }
 
-# Tasas de impuesto: la cota es la potencia 1+t > 0 (un subsidio, t<0, es valido).
-# El resto son shifters o dotaciones: valor > 0.
+# Tax rates: the bound is the power 1+t > 0 (a subsidy, t<0, is valid).
+# The rest are shifters or endowments: value > 0.
 TAX_INSTRUMENTS = frozenset(
     {"imptx", "prdtx_rai", "fcttx", "dintx_tgt", "mintx_tgt", "exptx"}
 )
-# kappaf es la tasa sobre el ingreso: la potencia es 1/(1-kappaf), asi que la
-# cota es kappaf < 1 (kappaf<0, un subsidio, es valido).
+# kappaf is the income tax rate: the power is 1/(1-kappaf), so the bound is
+# kappaf < 1 (kappaf<0, a subsidy, is valid).
 INCOME_TAX_INSTRUMENTS = frozenset({"kappaf"})
 
-# Los shocks van solo al periodo SHOCK: un shock en 'check'/'base' no lo detecta el
-# driver (le sumaria el arancel) y la copia base->check de F3.5 lo pisaria.
+# Shocks go only to the SHOCK period: the driver does not detect a shock in
+# 'check'/'base' (it would add the tariff) and the F3.5 base->check copy would
+# overwrite it.
 
 
 def instrument_cell(idx: Any) -> tuple:
-    """La celda de un indice de instrumento, sin el periodo (SP o multiperiodo)."""
+    """The cell of an instrument index, without the period (SP or multiperiod)."""
     k = as_key(idx)
     if k and k[-1] in PERIODS:
         k = k[:-1]
@@ -67,9 +69,9 @@ def instrument_cell(idx: Any) -> tuple:
 
 
 def is_free_cell(idx: Any, libres: frozenset | set) -> bool:
-    """True si la celda ``idx`` es una de las que un hook ``@overwrite`` libero y su
-    periodo es el shock (o no tiene periodo: el modelo de un periodo). En base y
-    check rige el cierre estandar: la celda sigue fija."""
+    """True if cell ``idx`` is one of those freed by an ``@overwrite`` hook and its
+    period is the shock (or it has no period: the one-period model). In base and
+    check the standard closure applies: the cell stays fixed."""
     k = as_key(idx)
     if k and k[-1] in PERIODS and k[-1] != SHOCK:
         return False
@@ -85,20 +87,20 @@ def _always(_idx: Any) -> bool:
 
 
 def period_key(index: tuple, period: str) -> Any:
-    """Clave de la celda ``index`` en ``period``: ``(*index, period)``, o ``period``
-    solo si el instrumento no tiene indices (``pnum``, indexado solo por t: Pyomo
-    no acepta la tupla de un elemento como clave)."""
+    """Key of cell ``index`` in ``period``: ``(*index, period)``, or just ``period``
+    if the instrument has no indices (``pnum``, indexed only by t: Pyomo does not
+    accept a one-element tuple as a key)."""
     return (*index, period) if index else period
 
 
 def exogenous_test(m: Any, name: str) -> Callable[[Any], bool]:
-    """Para la Var ``name`` de ``m``: una funcion ``idx -> es instrumento exogeno``.
+    """For Var ``name`` of ``m``: a function ``idx -> is an exogenous instrument``.
 
-    Un instrumento registrado (``_exogenous_instruments``) es exogeno —fijo por
-    periodo, el driver no lo libera ni lo re-siembra— salvo en las celdas que un hook
-    ``@overwrite`` volvio endogenas (``_endogenous_instrument_cells``): esas son una
-    variable mas, solo en el shock (``is_free_cell``). Se resuelve una vez por Var,
-    no por celda.
+    A registered instrument (``_exogenous_instruments``) is exogenous —fixed per
+    period, the driver does not free or reseed it— except in the cells that an
+    ``@overwrite`` hook made endogenous (``_endogenous_instrument_cells``): those
+    are one more variable, only in the shock (``is_free_cell``). It is resolved
+    once per Var, not per cell.
     """
     if name not in getattr(m, "_exogenous_instruments", frozenset()):
         return _never
@@ -109,12 +111,12 @@ def exogenous_test(m: Any, name: str) -> Callable[[Any], bool]:
 
 
 def is_exogenous(m: Any, name: str, idx: Any) -> bool:
-    """True si la celda ``idx`` de ``name`` es un instrumento exogeno."""
+    """True if cell ``idx`` of ``name`` is an exogenous instrument."""
     return exogenous_test(m, name)(idx)
 
 
 def _labels(component: Any, region: str | None, *, live: bool = False) -> list:
-    """Segundo indice de las celdas 'shock' de ``region`` (solo activas si live)."""
+    """Second index of the 'shock' cells of ``region`` (only active ones if live)."""
     if component is None:
         return []
     return sorted(
@@ -127,7 +129,7 @@ def _labels(component: Any, region: str | None, *, live: bool = False) -> list:
 
 
 def _read_inline(m: Any, name: str, idx: tuple) -> bool:
-    """True si una fila viva de ``INLINE_EQS[name]`` en ``idx`` lee ``name[idx]``."""
+    """True if a live row of ``INLINE_EQS[name]`` at ``idx`` reads ``name[idx]``."""
     from pyomo.core.expr.visitor import identify_variables
 
     var = getattr(m, name)[idx]
@@ -141,13 +143,13 @@ def _read_inline(m: Any, name: str, idx: tuple) -> bool:
 
 
 def check_instrument_cell(m: Any, name: str, index: tuple) -> None:
-    """ValueError si la celda ``name[*index, 'shock']`` no puede llevar un shock.
+    """ValueError if cell ``name[*index, 'shock']`` cannot take a shock.
 
-    Falla si la celda no existe (nombrando los indices validos de esa region), si
-    ninguna fila viva de ``INSTRUMENT_EQS`` (o de ``INLINE_EQS``) la lee, o si es
-    ``aft`` con ``xft``
-    fijada (el solver desactivaria eq_xfteq). En los tres casos el shock se
-    perderia con code=1.
+    It fails if the cell does not exist (naming the valid indices of that region),
+    if no live row of ``INSTRUMENT_EQS`` (or of ``INLINE_EQS``) reads it, or if it
+    is ``aft`` with ``xft``
+    fixed (the solver would deactivate eq_xfteq). In all three cases the shock
+    would be lost with code=1.
     """
     var = getattr(m, name, None)
     idx = period_key(index, SHOCK)
@@ -174,9 +176,9 @@ def check_instrument_cell(m: Any, name: str, index: tuple) -> None:
 
 
 def check_shock_cell(m: Any, name: str, index: tuple) -> None:
-    """ValueError si ``name[*index, 'shock']`` no puede llevar un shock: el nombre
-    no es un instrumento registrado, la celda es endogena (@overwrite) o no la lee
-    ninguna fila viva (``check_instrument_cell``)."""
+    """ValueError if ``name[*index, 'shock']`` cannot take a shock: the name is not
+    a registered instrument, the cell is endogenous (@overwrite) or no live row
+    reads it (``check_instrument_cell``)."""
     registered = getattr(m, "_exogenous_instruments", frozenset())
     if name not in registered:
         raise ValueError(
@@ -190,10 +192,10 @@ def check_shock_cell(m: Any, name: str, index: tuple) -> None:
 
 
 def check_shock_value(name: str, index: tuple, new: float, check: float) -> None:
-    """ValueError si ``new`` sale del dominio de ``name`` (> 0; en un impuesto,
-    1 + t > 0; en kappaf, 1 - kappaf > 0) o si es igual al valor ``check`` de la
-    celda: un shock que no cambia nada no se ve (``shocks.shock_of``) y el driver
-    aplicaria en su lugar el arancel +10% por defecto."""
+    """ValueError if ``new`` is outside the domain of ``name`` (> 0; for a tax,
+    1 + t > 0; for kappaf, 1 - kappaf > 0) or if it equals the ``check`` value of
+    the cell: a shock that changes nothing is not seen (``shocks.shock_of``) and
+    the driver would apply the default +10% tariff instead."""
     idx = period_key(index, SHOCK)
     if new == check:
         raise ValueError(
@@ -218,11 +220,11 @@ def fix_instrument_shock(
     factor: float | None = None,
     value: float | None = None,
 ) -> float:
-    """Fijar ``name[*index, 'shock']`` en ``value`` o en ``factor`` x su valor de
-    ``'check'`` (el benchmark: aplicar el mismo shock dos veces da lo mismo que una).
+    """Fix ``name[*index, 'shock']`` at ``value`` or at ``factor`` x its ``'check'``
+    value (the benchmark: applying the same shock twice gives the same as once).
 
-    Devuelve el valor fijado. ValueError si no se da exactamente uno de
-    factor/value, o en los casos de ``check_shock_cell`` y ``check_shock_value``.
+    Returns the value fixed. ValueError if not exactly one of factor/value is
+    given, or in the cases of ``check_shock_cell`` and ``check_shock_value``.
     """
     from pyomo.environ import value as _v
 

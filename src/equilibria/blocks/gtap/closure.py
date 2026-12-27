@@ -45,18 +45,19 @@ from equilibria.core.parameters import Parameter
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.core.variables import Variable
 
-# Los agregados Fisher auxiliares que declara este bloque, en UN solo sitio.
+# The auxiliary Fisher aggregates this block declares, in ONE place.
 #
-# Existen en dos sabores que calculan LO MISMO: la version cross-periodo
-# (`mq_factr_*`/`mq_factw_*`, que emite `gtap_model_multiperiod`) y estos
-# auxiliares por periodo.  En el modelo multiperiodo conviven y el sistema queda
-# SOBREDETERMINADO: `deactivate_zero_unique_var_eqs` lo cuadra desactivando una
-# ecuacion REAL —medido `eq_xseq[USA,VegFruit]`, el balance fisico
-# xs == xds + xet, con el gate MCP de gtap7_15x10 pure ifSUB=1 en 87,00%—.
+# They exist in two flavors that compute THE SAME: the cross-period version
+# (`mq_factr_*`/`mq_factw_*`, emitted by `gtap_model_multiperiod`) and these
+# per-period auxiliaries.  In the multiperiod model they coexist and the system
+# ends up OVERDETERMINED: `deactivate_zero_unique_var_eqs` squares it by
+# deactivating a REAL equation —measured `eq_xseq[USA,VegFruit]`, the physical
+# balance xs == xds + xet, with the MCP gate of gtap7_15x10 pure ifSUB=1 at
+# 87.00%—.
 #
-# Por eso el driver los borra del SP de referencia.  Los nombres vivian
-# copiados en cinco ficheros; se exportan aqui, donde se DECLARAN, para que
-# anadir un septimo agregado no obligue a recordar cinco listas sueltas.
+# That is why the driver deletes them from the reference SP.  The names lived
+# copied in five files; they are exported here, where they are DECLARED, so that
+# adding a seventh aggregate does not require remembering five separate lists.
 FISHER_AUX_EQS: tuple[str, ...] = (
     "eq_mfr_bs",
     "eq_mfr_sb",

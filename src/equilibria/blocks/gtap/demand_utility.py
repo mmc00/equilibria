@@ -96,8 +96,8 @@ class DemandUtilityBlock(Block):
 
         # -------- calibration loop (monolith 2258-2785), shared with INCOME -----
         calib = dp.demand_income_params(p, s, residual_region=self.residual_region)
-        # Regiones Cobb-Douglas (SUBPAR=0): eq_zcons, eq_phip y eq_uh toman la rama
-        # `$(%utility% eq CD)` de model.gms:765/781/794. Vacio = todo CDE.
+        # Cobb-Douglas regions (SUBPAR=0): eq_zcons, eq_phip and eq_uh take the
+        # `$(%utility% eq CD)` branch of model.gms:765/781/794. Empty = all CDE.
         cd_regs = dp.cd_regions(p, s)
 
         def _param(name, doms, calib_key=None):
@@ -123,8 +123,8 @@ class DemandUtilityBlock(Block):
         _param("aug", ("r",))
         _param("aus", ("r",))
         _param("au", ("r",))
-        # auh solo lo usa eq_uh en su forma Cobb-Douglas (model.gms:794); se
-        # registra solo entonces, asi el modelo CDE no cambia ni en su firma.
+        # auh is used only by eq_uh in its Cobb-Douglas form (model.gms:794); it is
+        # registered only then, so the CDE model does not change even in signature.
         if cd_regs:
             _param("auh", ("r",))
         _param("betap", ("r",))
@@ -134,7 +134,7 @@ class DemandUtilityBlock(Block):
         # below in that case, seeded at the calibrated share (GAMS cal.gms:621).
         if self.savf_flag != "capFixDp":
             _param("betas", ("r",))
-        # pop es instrumento del ShockBlock (Var fija), no Param.
+        # pop is a ShockBlock instrument (fixed Var), not a Param.
         _param("depr", ("r",))
         _param("fdepr", ("r",))
         _param("rorflex", ("r",))
@@ -209,7 +209,7 @@ class DemandUtilityBlock(Block):
         _q("zcons", ("r", "i"), self._zcons_init(regions, comms, calib))
         _q("phip", ("r",), self._phip_init(regions, calib))
         _q("phi", ("r",), self._phi_init(regions, calib))
-        # xg = yg/pg con yg = sum pa*xa(gov) y pa = pg = 1 en la base (cal.gms:257-258).
+        # xg = yg/pg with yg = sum pa*xa(gov) and pa = pg = 1 at base (cal.gms:257-258).
         _q("xg_agg", ("r",), self._vgm_init(regions, comms).sum(axis=1))
         # savf/chif: within=Reals FREE (4928-4936).
         # savf init = savf_bar (get_savf_init, capFix closure). Left at zeros this
@@ -375,7 +375,7 @@ class DemandUtilityBlock(Block):
                 m = pyomo_model
                 (r,) = indices
                 if r in cd_regs:
-                    # model.gms:781: en CD la elasticidad del gasto es 1, sin eh.
+                    # model.gms:781: under CD the expenditure elasticity is 1, no eh.
                     return m.phip[r] == sum(
                         m.xcshr[r, i] for i in m.i if value(m.c_share[r, i]) > 0.0
                     )
@@ -461,7 +461,7 @@ class DemandUtilityBlock(Block):
                 m = pyomo_model
                 (r,) = indices
                 if r in cd_regs:
-                    # model.gms:794: uh = auh * prod_i xa^alphaa, la Cobb-Douglas.
+                    # model.gms:794: uh = auh * prod_i xa^alphaa, the Cobb-Douglas.
                     prod = 1.0
                     n_terms = 0
                     for i in m.i:
@@ -600,12 +600,12 @@ class DemandUtilityBlock(Block):
 
             def build_expression(self, pyomo_model, indices):
                 m = pyomo_model
-                # GTAP v7 (E_psave): psave = chiSave*pi con chiSave = sum invwgt*pi /
-                # sum savwgt*pi, asi el ahorro mundial vale lo que la inversion
-                # mundial. La forma de GAMS (chiSaveeq) divide por psave, que ya
-                # lleva chiSave: chiSave**2, la mitad del ajuste en logaritmos.
-                # Pesos fijos del base: el modelo multiperiodo cambia esta fila en
-                # check/shock por un Tornqvist (build_equations_fisher).
+                # GTAP v7 (E_psave): psave = chiSave*pi with chiSave = sum invwgt*pi /
+                # sum savwgt*pi, so world saving is worth what world investment is
+                # worth. The GAMS form (chiSaveeq) divides by psave, which already
+                # carries chiSave: chiSave**2, half the adjustment in logarithms.
+                # Fixed base weights: the multiperiod model replaces this row in
+                # check/shock with a Tornqvist (build_equations_fisher).
                 numer = sum(m.invwgt[r] * m.pi[r] for r in m.r)
                 denom = sum(m.savwgt[r] * m.pi[r] for r in m.r)
                 return m.chiSave * denom == numer
@@ -717,7 +717,7 @@ class DemandUtilityBlock(Block):
                 cap_return = 0.0
                 for f in capital_factors:
                     for a in m.a:
-                        # GAMS arenteq (model.gms:1145) lee kappaf(t): el instrumento.
+                        # GAMS arenteq (model.gms:1145) reads kappaf(t): the instrument.
                         cap_return += (
                             (1.0 - m.kappaf[r, f, a])
                             * m.pf[r, f, a]

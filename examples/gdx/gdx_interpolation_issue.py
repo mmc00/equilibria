@@ -1,144 +1,144 @@
 """
-Demostración del problema de interpolación geométrica vs aritmética en GDX.
+Demonstration of the geometric vs arithmetic interpolation problem in GDX.
 
-Este script muestra la limitación actual del lector GDX en el manejo
-de secuencias geométricas comprimidas.
+This script shows the GDX reader's current limitation in handling
+compressed geometric sequences.
 """
 
 
 def demonstrate_arithmetic_interpolation():
     """
-    Demuestra cómo funciona la interpolación aritmética (actual).
+    Shows how arithmetic interpolation (the current one) works.
     """
     print("=" * 70)
-    print("INTERPOLACIÓN ARITMÉTICA (Implementada actualmente)")
+    print("ARITHMETIC INTERPOLATION (Currently implemented)")
     print("=" * 70)
 
-    # Secuencia aritmética: a, a+d, a+2d, a+3d, ...
-    print("\n1. Secuencia aritmética: 10, 20, 30, 40, 50")
-    print("   Progresión: a + n*d donde d = 10")
+    # Arithmetic sequence: a, a+d, a+2d, a+3d, ...
+    print("\n1. Arithmetic sequence: 10, 20, 30, 40, 50")
+    print("   Progression: a + n*d where d = 10")
 
-    # GDX almacena solo los extremos
-    print("\n   GDX almacena: [10, 50] (solo 2 valores)")
-    print("   Records esperados: 5")
+    # GDX stores only the end points
+    print("\n   GDX stores: [10, 50] (only 2 values)")
+    print("   Expected records: 5")
 
-    # Interpolación lineal
+    # Linear interpolation
     val1, val2 = 10, 50
     n_records = 5
     delta = (val2 - val1) / (n_records - 1)
 
-    print(f"\n   Delta calculado: ({val2} - {val1}) / {n_records-1} = {delta}")
-    print("\n   Valores reconstruidos:")
+    print(f"\n   Computed delta: ({val2} - {val1}) / {n_records-1} = {delta}")
+    print("\n   Reconstructed values:")
 
     for i in range(n_records):
         interpolated = val1 + i * delta
         print(f"      [{i}] = {val1} + {i} * {delta} = {interpolated}")
 
-    print("\n   ✅ CORRECTO: Los valores reconstruidos coinciden con los originales")
+    print("\n   ✅ CORRECT: The reconstructed values match the original ones")
 
 
 def demonstrate_geometric_problem():
     """
-    Demuestra el PROBLEMA con secuencias geométricas.
+    Shows the PROBLEM with geometric sequences.
     """
     print("\n\n" + "=" * 70)
-    print("INTERPOLACIÓN GEOMÉTRICA (Problema actual)")
+    print("GEOMETRIC INTERPOLATION (Current problem)")
     print("=" * 70)
 
-    # Secuencia geométrica: a, a*r, a*r², a*r³, ...
-    print("\n2. Secuencia geométrica: 1, 2, 4, 8, 16")
-    print("   Progresión: a * r^n donde r = 2")
+    # Geometric sequence: a, a*r, a*r², a*r³, ...
+    print("\n2. Geometric sequence: 1, 2, 4, 8, 16")
+    print("   Progression: a * r^n where r = 2")
 
-    # GDX almacena solo los extremos
-    print("\n   GDX almacena: [1, 16] (solo 2 valores)")
-    print("   Records esperados: 5")
+    # GDX stores only the end points
+    print("\n   GDX stores: [1, 16] (only 2 values)")
+    print("   Expected records: 5")
 
-    # Lo que HACE el código actual (INCORRECTO para geométricas)
+    # What the current code DOES (WRONG for geometric ones)
     val1, val2 = 1, 16
     n_records = 5
     delta = (val2 - val1) / (n_records - 1)
 
-    print(f"\n   ❌ Delta aritmético (INCORRECTO): ({val2} - {val1}) / {n_records-1} = {delta}")
-    print("\n   Valores reconstruidos (INCORRECTOS):")
+    print(f"\n   ❌ Arithmetic delta (WRONG): ({val2} - {val1}) / {n_records-1} = {delta}")
+    print("\n   Reconstructed values (WRONG):")
 
     for i in range(n_records):
         interpolated_wrong = val1 + i * delta
-        actual = 2 ** i  # El valor correcto sería 2^i
+        actual = 2 ** i  # The correct value would be 2^i
         error = abs(interpolated_wrong - actual)
         print(f"      [{i}] = {val1} + {i} * {delta} = {interpolated_wrong:.2f} "
-              f"(esperado: {actual}, error: {error:.2f})")
+              f"(expected: {actual}, error: {error:.2f})")
 
-    # Lo que DEBERÍA hacer (CORRECTO)
-    print("\n   ✅ Lo que DEBERÍA hacer (interpolación geométrica):")
+    # What it SHOULD do (CORRECT)
+    print("\n   ✅ What it SHOULD do (geometric interpolation):")
     print(f"      Ratio: ({val2} / {val1}) ^ (1/{n_records-1}) = {(val2/val1)**(1/(n_records-1)):.4f}")
 
     ratio = (val2 / val1) ** (1 / (n_records - 1))
 
-    print("\n   Valores correctos con interpolación geométrica:")
+    print("\n   Correct values with geometric interpolation:")
     for i in range(n_records):
         interpolated_correct = val1 * (ratio ** i)
         actual = 2 ** i
         print(f"      [{i}] = {val1} * {ratio:.4f}^{i} = {interpolated_correct:.2f} "
-              f"(esperado: {actual})")
+              f"(expected: {actual})")
 
 
 def demonstrate_detection_challenge():
     """
-    Muestra el desafío de detectar automáticamente el tipo de progresión.
+    Shows the challenge of detecting the progression type automatically.
     """
     print("\n\n" + "=" * 70)
-    print("DESAFÍO: Detección automática del tipo de progresión")
+    print("CHALLENGE: Automatic detection of the progression type")
     print("=" * 70)
 
-    print("\nProblema: GDX no marca explícitamente si una secuencia es")
-    print("aritmética o geométrica.")
+    print("\nProblem: GDX does not explicitly mark whether a sequence is")
+    print("arithmetic or geometric.")
 
-    print("\n¿Cómo detectar?")
-    print("  - Si tenemos 3+ valores almacenados, podemos verificar:")
-    print("    • Aritmética: v2-v1 == v3-v2")
-    print("    • Geométrica: v2/v1 == v3/v2")
+    print("\nHow to detect it?")
+    print("  - If we have 3+ stored values, we can check:")
+    print("    • Arithmetic: v2-v1 == v3-v2")
+    print("    • Geometric: v2/v1 == v3/v2")
 
-    print("\n  - Con solo 2 valores (caso común), es IMPOSIBLE saber")
-    print("    si es aritmética o geométrica sin contexto adicional")
+    print("\n  - With only 2 values (a common case), it is IMPOSSIBLE to know")
+    print("    whether it is arithmetic or geometric without more context")
 
-    print("\nEjemplo ambiguo: [10, 40]")
-    print("  Aritmética: 10, 20, 30, 40 (d=10)")
-    print("  Geométrica: 10, 20, 40, 80 (r=2)")
-    print("  → ¡Ambos son válidos!")
+    print("\nAmbiguous example: [10, 40]")
+    print("  Arithmetic: 10, 20, 30, 40 (d=10)")
+    print("  Geometric: 10, 20, 40, 80 (r=2)")
+    print("  → Both are valid!")
 
 
 def suggest_workarounds():
     """
-    Sugiere soluciones temporales.
+    Suggests temporary solutions.
     """
     print("\n\n" + "=" * 70)
-    print("SOLUCIONES Y WORKAROUNDS")
+    print("SOLUTIONS AND WORKAROUNDS")
     print("=" * 70)
 
-    print("\n1. CORTO PLAZO:")
-    print("   - Documentar la limitación (✅ ya hecho)")
-    print("   - Usar valores explícitos en GAMS para parámetros geométricos")
-    print("   - Ejemplo en GAMS:")
+    print("\n1. SHORT TERM:")
+    print("   - Document the limitation (✅ already done)")
+    print("   - Use explicit values in GAMS for geometric parameters")
+    print("   - Example in GAMS:")
     print("     Parameter growth(t);")
-    print("     growth(t) = power(1.05, ord(t));  * Calcular explícitamente")
-    print("     * NO: growth(t) = 1, 1.05, 1.1025, ...  * Evitar compresión")
+    print("     growth(t) = power(1.05, ord(t));  * Compute explicitly")
+    print("     * NO: growth(t) = 1, 1.05, 1.1025, ...  * Avoid compression")
 
-    print("\n2. MEDIANO PLAZO:")
-    print("   - Implementar detección heurística:")
-    print("     • Si todos los valores son positivos y ratio constante → geométrica")
-    print("     • Si diferencias constantes → aritmética")
-    print("   - Requiere al menos 3 valores almacenados")
+    print("\n2. MEDIUM TERM:")
+    print("   - Implement heuristic detection:")
+    print("     • If all values are positive and the ratio is constant → geometric")
+    print("     • If differences are constant → arithmetic")
+    print("   - Requires at least 3 stored values")
 
-    print("\n3. LARGO PLAZO:")
-    print("   - Analizar formato binario GDX más profundamente")
-    print("   - Buscar flags o marcadores que indiquen el tipo de compresión")
-    print("   - Ingeniería inversa de más casos de prueba")
+    print("\n3. LONG TERM:")
+    print("   - Analyse the GDX binary format in more depth")
+    print("   - Look for flags or markers that tell the compression type")
+    print("   - Reverse engineer more test cases")
 
 
 def main():
-    """Función principal."""
+    """Main function."""
     print("\n" + "=" * 70)
-    print("PROBLEMA: Interpolación Geométrica vs Aritmética en GDX")
+    print("PROBLEM: Geometric vs Arithmetic Interpolation in GDX")
     print("=" * 70)
 
     demonstrate_arithmetic_interpolation()
@@ -147,14 +147,14 @@ def main():
     suggest_workarounds()
 
     print("\n\n" + "=" * 70)
-    print("CONCLUSIÓN")
+    print("CONCLUSION")
     print("=" * 70)
-    print("\nEl lector GDX actual:")
-    print("  ✅ Funciona CORRECTAMENTE para secuencias aritméticas")
-    print("  ❌ Produce valores INCORRECTOS para secuencias geométricas")
-    print("  ⚠️  No puede distinguir automáticamente entre ambos tipos")
-    print("\nRecomendación: Evitar compresión GDX para parámetros con")
-    print("crecimiento exponencial hasta que se implemente soporte completo.")
+    print("\nThe current GDX reader:")
+    print("  ✅ Works CORRECTLY for arithmetic sequences")
+    print("  ❌ Produces WRONG values for geometric sequences")
+    print("  ⚠️  Cannot tell the two types apart automatically")
+    print("\nRecommendation: Avoid GDX compression for parameters with")
+    print("exponential growth until full support is implemented.")
     print("=" * 70 + "\n")
 
 

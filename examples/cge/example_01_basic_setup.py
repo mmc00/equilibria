@@ -41,7 +41,7 @@ def main():
     )
     print(f"\nSectors (J): {sectors}")
 
-    # Convencion de los bloques: F = factores, I = commodities.
+    # Convention of the blocks: F = factors, I = commodities.
     factors = Set(
         name="F",
         elements=("labor", "capital"),

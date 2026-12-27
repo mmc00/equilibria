@@ -18,30 +18,30 @@ _VARIABLE_LEVEL_PATTERN = re.compile(
 )
 
 
-#: Cuantos componentes de version se comparan. Rellenar a una longitud fija
-#: evita que la tupla mas corta gane: sin esto `53.5` quedaba DETRAS de `53`,
-#: porque `(-53,)` < `(-53, -5)`.
+#: How many version components are compared. Padding to a fixed length keeps
+#: the shorter tuple from winning: without it `53.5` sorted AFTER `53`,
+#: because `(-53,)` < `(-53, -5)`.
 _COMPONENTES_VERSION = 4
 
 
 def _orden_de_version(directorio: str) -> tuple[int, tuple[int, ...]]:
-    """Clave de orden para los directorios de instalacion de GAMS.
+    """Sort key for GAMS install directories.
 
-    `Current` es el symlink a la instalacion activa y va primero. El resto se
-    ordena por version NUMERICA descendente: ordenarlos como texto pone "9"
-    por delante de "53" y de "48", que es justo lo que se quiere evitar.
+    `Current` is the symlink to the active install and goes first. The rest are
+    sorted by NUMERIC version, descending: sorting them as text puts "9"
+    ahead of "53" and "48", which is exactly what we want to avoid.
 
-    Los digitos se buscan en el nombre del directorio Y en el de su padre
-    porque las dos convenciones difieren: macOS pone la version en el padre
-    (`Versions/53/Resources`) y Linux en el propio nombre
-    (`/opt/gams/gams48.1_x64`). Mirar solo el padre dejaba a TODAS las
-    instalaciones de Linux empatadas en "sin version", con el orden entre
-    ellas al azar.
+    The digits are looked for in the directory name AND in its parent's,
+    because the two conventions differ: macOS puts the version in the parent
+    (`Versions/53/Resources`) and Linux in the name itself
+    (`/opt/gams/gams48.1_x64`). Looking only at the parent left ALL Linux
+    installs tied at "no version", in random order among
+    themselves.
     """
     p = Path(directorio)
     if p.name == "Current" or p.parent.name == "Current":
         return (0, ())
-    # El nombre propio manda (Linux); si no trae digitos, el del padre (macOS).
+    # The own name wins (Linux); if it has no digits, the parent's (macOS).
     digitos = re.findall(r"\d+", p.name) or re.findall(r"\d+", p.parent.name)
     partes = tuple(-int(d) for d in digitos[:_COMPONENTES_VERSION])
     relleno = partes + (0,) * (_COMPONENTES_VERSION - len(partes))
@@ -49,16 +49,16 @@ def _orden_de_version(directorio: str) -> tuple[int, tuple[int, ...]]:
 
 
 def locate_gdxdump() -> str | None:
-    """Donde esta `gdxdump`, el binario que lee los .gdx de GAMS.
+    """Where `gdxdump`, the binary that reads GAMS .gdx files, is.
 
-    Era una ruta absoluta a GAMS 48 dentro del paquete PUBLICADO: funcionaba en
-    el Mac del autor y en ninguna otra maquina, y ademas el servidor de
-    licencias dejo de aceptar la v48 (HTTP 400, "Node ID for category 2 not
-    defined"), asi que tambien dejo de funcionar ahi.
+    It used to be an absolute path to GAMS 48 inside the PUBLISHED package: it
+    worked on the author's Mac and on no other machine, and the licence server
+    also stopped accepting v48 (HTTP 400, "Node ID for category 2 not
+    defined"), so it stopped working there too.
 
-    Orden: `EQUILIBRIA_GDXDUMP` (escape hatch explicito) -> PATH -> las rutas de
-    instalacion habituales, `Current` primero y luego version numerica
-    descendente. `None` si no aparece: quien llama decide si saltar o fallar.
+    Order: `EQUILIBRIA_GDXDUMP` (explicit escape hatch) -> PATH -> the usual
+    install paths, `Current` first and then numeric version, descending.
+    `None` if not found: the caller decides whether to skip or fail.
     """
     if explicito := os.environ.get("EQUILIBRIA_GDXDUMP"):
         return explicito

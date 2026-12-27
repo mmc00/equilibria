@@ -69,50 +69,50 @@ def _env_override(**overrides: str | None):
                 os.environ[k] = old
 
 
-# Contador de factorizaciones simbolicas de MUMPS. Lo incrementa el camino
-# newton_tr con EQUILIBRIA_GTAP_TR_LINSOLVE=mumps; lo leen
-# scripts/gtap/bench_symbolic_reuse.py y test_mumps_symbolic_reuse.py.
-# Vivia en scripts/gtap/run_gtap.py y quedo atras cuando c11ae22 (#72) movio el
-# solver aca: el `globals()["_SYMBOLIC_FACT_COUNT"] += 1` lanzaba KeyError, el
-# except lo reportaba como "MUMPS FAILED" con INFOG(1)=0 -- o sea, MUMPS en si
-# habia terminado bien -- y el trust-region caia a otro backend y se estancaba.
+# Counter of MUMPS symbolic factorisations. It is incremented by the newton_tr
+# path with EQUILIBRIA_GTAP_TR_LINSOLVE=mumps and read by
+# scripts/gtap/bench_symbolic_reuse.py and test_mumps_symbolic_reuse.py.
+# It lived in scripts/gtap/run_gtap.py and was left behind when c11ae22 (#72) moved
+# the solver here: `globals()["_SYMBOLIC_FACT_COUNT"] += 1` raised KeyError, the
+# except reported it as "MUMPS FAILED" with INFOG(1)=0 -- that is, MUMPS itself
+# had finished fine -- and the trust-region fell to another backend and stalled.
 _SYMBOLIC_FACT_COUNT = 0
 
 
 def _make_stdio_encode_safe() -> None:
-    """Evita que un print decorativo aborte el solve en una consola no-UTF-8.
+    """Keep a decorative print from aborting the solve on a non-UTF-8 console.
 
-    path_capi_python.pyomo_adapter imprime el progreso con emojis
-    ("🔍 Building Jacobian structure...").  En
-    una consola cp1252 -- Windows es-ES, por ejemplo -- ese print lanza
-    UnicodeEncodeError, la excepcion sube por
-    build_nonlinear_from_equality_constraints y la atrapa el except de mas
-    abajo, que la devuelve como status=failed / residual=inf SIN
-    termination_code.  El driver lo traduce a code=0 y queda un fallo que no
-    menciona ni el encoding ni el print: medido en gtap7_3x3, codes
-    {base:1, check:0, shock:0} con PATH sin llamarse una sola vez.
+    path_capi_python.pyomo_adapter prints its progress with emojis
+    ("🔍 Building Jacobian structure...").  On
+    a cp1252 console -- Spanish (Spain) Windows, for example -- that print raises
+    UnicodeEncodeError, the exception goes up through
+    build_nonlinear_from_equality_constraints and the except further
+    down catches it and returns it as status=failed / residual=inf WITHOUT a
+    termination_code.  The driver turns it into code=0 and what is left is a
+    failure that mentions neither the encoding nor the print: measured in
+    gtap7_3x3, codes {base:1, check:0, shock:0} with PATH never called.
 
-    Se cambia solo el manejo de errores del stream, no su encoding, asi que la
-    consola sigue mostrando lo que puede y lo que no entra sale como caracter
-    de reemplazo en vez de voltear la corrida.  El adapter es un repo externo
-    con commit pinneado, asi que el arreglo va de este lado.
+    Only the stream's error handling changes, not its encoding, so the console
+    still shows what it can and what does not fit comes out as a replacement
+    character instead of bringing down the run.  The adapter is an external repo
+    with a pinned commit, so the fix goes on this side.
     """
-    # Solo estos cuatro handlers sustituyen un caracter que el codec no tiene.
-    # "surrogateescape" NO alcanza, aunque suene tolerante: round-trip-ea
-    # surrogates sueltos y sigue tirando UnicodeEncodeError con un emoji -- y
-    # es justo el default de stdout en esta plataforma, asi que una guarda
-    # `!= "strict"` dejaba el stream sin tocar y el bug intacto.
+    # Only these four handlers substitute a character the codec does not have.
+    # "surrogateescape" is NOT enough, though it sounds tolerant: it round-trips
+    # lone surrogates and still raises UnicodeEncodeError on an emoji -- and it
+    # is exactly stdout's default on this platform, so a `!= "strict"` guard
+    # left the stream untouched and the bug intact.
     _SEGUROS = ("replace", "backslashreplace", "xmlcharrefreplace", "ignore")
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is None:
             continue
         if (getattr(stream, "errors", None) or "") in _SEGUROS:
-            continue  # ya es tolerante
+            continue  # already tolerant
         try:
             reconfigure(errors="replace")
         except (OSError, ValueError):
-            pass  # stream no reconfigurable; no es critico
+            pass  # stream cannot be reconfigured; not critical
 
 
 def _default_jacobian_eval_mode() -> str:
@@ -152,20 +152,20 @@ def _asl_available() -> bool:
 
 
 def _resolver_gtap_mode(model, explicito: bool | None) -> bool:
-    """Decide el modo puro-GTAP: argumento explicito > marcador > default.
+    """Decide pure-GTAP mode: explicit argument > marker > default.
 
-    No es un flag cualquiera. Gobierna `protect_xseq` y, mas abajo, el
-    emparejamiento MCP HARD de `eq_xseq` — la fila de balance fisico que GAMS
-    declara free-row. Apagarlo por accidente no rompe nada de forma visible:
-    `deactivate_zero_unique_var_eqs` desactiva una ecuacion REAL para cuadrar el
-    sistema y el solve aterriza en otra raiz (ver
-    docs/notes/architecture/, y el caso medido de eq_xseq[USA,VegFruit]).
+    This is not just any flag. It drives `protect_xseq` and, further down, the
+    HARD MCP pairing of `eq_xseq` — the physical balance row that GAMS
+    declares as a free-row. Turning it off by accident breaks nothing visibly:
+    `deactivate_zero_unique_var_eqs` deactivates a REAL equation to make the
+    system square and the solve lands on another root (see
+    docs/notes/architecture/, and the measured case of eq_xseq[USA,VegFruit]).
 
-    Por eso el modo se PASA. El marcador `model._gtap_mode` que estampa el
-    driver sigue valiendo como respaldo —hay llamadores que no pueden pasar el
-    argumento todavia—, pero deja de ser el unico canal: un `getattr` con
-    default `False` hace que OLVIDAR la escritura sea indistinguible de
-    declarar altertax.
+    That is why the mode is PASSED. The `model._gtap_mode` marker the driver
+    stamps still counts as a fallback —some callers cannot pass the argument
+    yet—, but it is no longer the only channel: a `getattr` with default
+    `False` makes FORGETTING to write it indistinguishable from declaring
+    altertax.
     """
     if explicito is not None:
         return bool(explicito)
@@ -708,10 +708,10 @@ def _build_xi_block_diagnostics(
     }
 
 
-# Parejas declaradas en el `model gtap` de GAMS que el emparejamiento no puede
-# reasignar (modo gtap): si Hopcroft-Karp mueve pf/pfy/pd a otra fila, un precio
-# en su piso vuelve desigualdad una fila que no es la suya (raiz espuria en
-# nus333 ME9C: pf en el piso con eq_pfyeq violada en 1,08).
+# Pairs declared in GAMS's `model gtap` that the matching may not reassign
+# (gtap mode): if Hopcroft-Karp moves pf/pfy/pd to another row, a price at its
+# floor turns a row that is not its own into an inequality (spurious root in
+# nus333 ME9C: pf at the floor with eq_pfyeq violated by 1.08).
 _GAMS_HARD_PAIR_EQS = ("eq_pfeq", "eq_pfyeq", "eq_pdeq")
 
 
@@ -733,10 +733,10 @@ def _is_unpaired_fixed_factor(model, idx) -> bool:
 
 
 def _relative_floor_vars(*, gtap_mode: bool) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(precios, niveles) que reciben piso 0.001*valor antes de PATH.
+    """(prices, levels) that get a 0.001*value floor before PATH.
 
-    En modo gtap solo los que acota GAMS: pft es libre (iterloop.gms:79
-    comentada) y yc/phi/phip/regy tambien (cal.gms:646-650)."""
+    In gtap mode only those GAMS bounds: pft is free (iterloop.gms:79 is
+    commented out) and so are yc/phi/phip/regy (cal.gms:646-650)."""
     if gtap_mode:
         return ("pmt", "pmcif", "pefob", "px", "pd", "pf", "pwmg"), ("uh", "ug", "us")
     return (
@@ -1376,7 +1376,7 @@ def _run_path_capi_nonlinear_full(
         # contain the paired var in their body (the MCP complementarity does), so the
         # adjacency check must be skipped; PATH's positional pairing tolerates it as
         # long as the full Jacobian stays nonsingular.
-        if _gtap_mode:  # ya resuelto arriba: mismo valor en los dos usos
+        if _gtap_mode:  # already resolved above: same value in both uses
             _omegax = getattr(getattr(params, "elasticities", None), "omegax", {}) or {}
             _eq_xseq = getattr(model, "eq_xseq", None)
             if _eq_xseq is not None:
@@ -2218,8 +2218,8 @@ def _run_path_capi_nonlinear_full(
         if os.environ.get("EQUILIBRIA_DEBUG_NLP_VIA_GAMS"):
             # Prepend GAMS to PATH only for this solve — restoring it after,
             # so the library never leaves the caller's PATH modified.
-            # El directorio del GAMS instalado, no una ruta fija de macOS: se
-            # deduce de donde esta `gdxdump`, que vive junto al binario `gams`.
+            # The directory of the installed GAMS, not a fixed macOS path: it is
+            # derived from where `gdxdump` is, which sits next to the `gams` binary.
             from equilibria.babel.gdx.gdxdump import locate_gdxdump
 
             _gd = locate_gdxdump()
@@ -2916,9 +2916,9 @@ def _run_path_capi_nonlinear_full(
                     "user-scaling" if _britz_user_scaling else "none"
                 )
             opt.options["max_iter"] = 1000
-            # Ver _DEFAULT_IPOPT_REQUIRED_INFEASIBILITY_REDUCTION: 20x41 37.4->20.2 min
-            # con residual 25.000x mejor. Se aplica ANTES del override de
-            # EQUILIBRIA_IPOPT_OPTS, que sigue ganando si lo especifica.
+            # See _DEFAULT_IPOPT_REQUIRED_INFEASIBILITY_REDUCTION: 20x41 37.4->20.2
+            # min with a residual 25,000x better. Applied BEFORE the
+            # EQUILIBRIA_IPOPT_OPTS override, which still wins if it specifies it.
             opt.options["required_infeasibility_reduction"] = (
                 _default_ipopt_required_infeasibility_reduction()
             )
@@ -3079,10 +3079,10 @@ def _run_path_capi_nonlinear_full(
             jacobian_eval_mode=jacobian_eval_mode,
         )
     except Exception as exc:
-        # El mensaje viajaba solo dentro del dict y el driver reporta nada mas
-        # que code/residual, asi que el fallo real quedaba invisible.
+        # The message travelled only inside the dict and the driver reports nothing
+        # but code/residual, so the real failure stayed invisible.
         print(
-            f"[nonlinear-full] FALLO armando los callbacks: "
+            f"[nonlinear-full] FAILED to build the callbacks: "
             f"{type(exc).__name__}: {exc}",
             file=sys.stderr,
             flush=True,

@@ -32,17 +32,17 @@ def _ensure_path_lib() -> None:
     from equilibria._local_refs import path_capi_lib, path_capi_lusol
     from equilibria.babel.gdx.gdxdump import locate_gdxdump
 
-    # path_capi_lib() resuelve por plataforma (.dylib en macOS, .so en Linux);
-    # antes se buscaba el nombre de macOS ARM a secas y en Linux no encontraba
-    # nada aunque la libreria estuviera en la misma carpeta.
+    # path_capi_lib() resolves by platform (.dylib on macOS, .so on Linux); before,
+    # only the macOS ARM name was looked up, and on Linux nothing was found even
+    # though the library was in the same folder.
     candidatos = [
         path_capi_lib(),
         Path.cwd() / ".cache" / "path_capi" / "libpath50.silicon.dylib",
     ]
-    # La libpath que trae el propio GAMS, en la instalacion que haya: era una
-    # ruta fija a la v53 en macOS, asi que en Linux o con otra version no
-    # encontraba nada. `locate_gdxdump` da el directorio; los nombres varian
-    # por plataforma y version, asi que se prueban por patron.
+    # The libpath that GAMS itself ships, in whatever installation there is: it was
+    # a fixed path to v53 on macOS, so on Linux or with another version nothing
+    # was found. `locate_gdxdump` gives the directory; the names vary by platform
+    # and version, so they are tried by pattern.
     if (_gd := locate_gdxdump()) is not None:
         candidatos += sorted(Path(_gd).parent.glob("libpath*"), reverse=True)
     for cand in candidatos:

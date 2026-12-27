@@ -1,7 +1,7 @@
-"""Aplicar un shock al modelo multiperiodo: escribirlo en el bloque shock.
+"""Apply a shock to the multiperiod model: write it in the shock block.
 
-El shock vive en el ShockBlock: cada instrumento es una Var fija por periodo, y el
-shock es que su celda del periodo ``shock`` difiera de la del ``check`` (GAMS
+The shock lives in the ShockBlock: each instrument is a Var fixed per period, and
+the shock is that its ``shock`` period cell differs from the ``check`` one (GAMS
 ``x.fx(..., 'shock') = v``). It is written before any period is prepared: by the
 recipe's first step (``steps.write_exercise_shock``, the shock of ``Exercise``) or by
 hand with ``apply_shock`` on a built model; the steps read it from the model
@@ -10,24 +10,24 @@ hand with ``apply_shock`` on a built model; the steps read it from the model
     apply_shock(m, {"imptx": {("ROW", "MFG", "USA"): 8.6637},
                     "aft":   {("USA", "CAPITAL"): 10.0}})
 
-Cada numero es el % de GEMPACK y la conversion a niveles la decide el
-instrumento (``GEMPACK_KIND``), sobre su valor del check:
+Each number is the GEMPACK percent and the instrument decides the conversion to
+levels (``GEMPACK_KIND``), over its check value:
 
-  pct          % directo del instrumento (avaall, qe, afeall...)   x*(1+p)
-  power        % de la potencia 1+t (tms, to, tpdall)              (1+t)*(1+p)-1
-  power_kappa  % de la potencia 1/(1-kappaf) (tinc)                1-(1-k)/(1+p)
-  power_fct    % de 1+fctts+fcttx (tfe); fcttx absorbe el cambio
+  pct          direct % of the instrument (avaall, qe, afeall...)  x*(1+p)
+  power        % of the power 1+t (tms, to, tpdall)                (1+t)*(1+p)-1
+  power_kappa  % of the power 1/(1-kappaf) (tinc)                  1-(1-k)/(1+p)
+  power_fct    % of 1+fctts+fcttx (tfe); fcttx absorbs the change
 
-``uniform(pct)`` en lugar del mapa de celdas pone ``pct`` en toda celda del
-instrumento que puede llevar un shock (GEMPACK ``Shock tm = uniform 3``):
+``uniform(pct)`` instead of the cell map puts ``pct`` on every cell of the
+instrument that can take a shock (GEMPACK ``Shock tm = uniform 3``):
 
     apply_shock(m, {"imptx": uniform(3)})
 
-Con ``levels=True`` cada numero es el valor en niveles de la celda.  Aplicar el
-mismo shock dos veces da lo mismo que una: la conversion parte del check.
+With ``levels=True`` each number is the value of the cell in levels.  Applying the
+same shock twice gives the same as once: the conversion starts from check.
 
-Sin shock en el modelo el driver aplica ``apply_default_tariff``: el arancel +10 %
-de la Tabla 1 del paper y de los gates contra GAMS, escrito igual que los demas.
+With no shock in the model the driver applies ``apply_default_tariff``: the +10 %
+tariff of Table 1 of the paper and of the gates against GAMS, written like the rest.
 """
 
 from __future__ import annotations
@@ -44,8 +44,8 @@ from equilibria.templates.gtap.instruments import (
     period_key,
 )
 
-# Como se lee el % de GEMPACK de cada instrumento del ShockBlock.  Los objetivos
-# de @overwrite (b.target) son factores sobre el check: "pct".
+# How the GEMPACK percent of each ShockBlock instrument is read.  The @overwrite
+# targets (b.target) are factors over check: "pct".
 GEMPACK_KIND: dict[str, str] = {
     "lambdava": "pct",
     "aft": "pct",
@@ -111,15 +111,15 @@ def reject_uniform(shock: Mapping[str, Any], where: str) -> None:
 
 
 def gempack_kind(name: str) -> str:
-    """Como se lee el % de GEMPACK de ``name`` (ver ``GEMPACK_KIND``)."""
+    """How the GEMPACK percent of ``name`` is read (see ``GEMPACK_KIND``)."""
     return GEMPACK_KIND.get(name, "pct")
 
 
 def shocked(kind: str, chk: Any, f: Any, fs: Any = 0.0) -> Any:
-    """El valor shockeado desde el de check ``chk``, con ``f`` = 1+pct/100.
+    """The shocked value from the check one ``chk``, with ``f`` = 1+pct/100.
 
-    Vale con numeros y con expresiones GAMS en texto (gen_burfisher_gams.py la usa
-    para escribir el mismo shock en el oraculo). ``fs``: fctts de la celda.
+    Works with numbers and with GAMS expressions as text (gen_burfisher_gams.py
+    uses it to write the same shock in the oracle). ``fs``: fctts of the cell.
     """
     if kind == "pct":
         return chk * f
@@ -133,7 +133,7 @@ def shocked(kind: str, chk: Any, f: Any, fs: Any = 0.0) -> Any:
 
 
 def _level(m: Any, name: str, cell: tuple, pct: float) -> float:
-    """Valor en niveles de ``name[*cell, 'shock']`` para el % GEMPACK ``pct``."""
+    """Level value of ``name[*cell, 'shock']`` for the GEMPACK percent ``pct``."""
     from pyomo.environ import value
 
     g = 1.0 + float(pct) / 100.0
@@ -143,7 +143,7 @@ def _level(m: Any, name: str, cell: tuple, pct: float) -> float:
     kind = gempack_kind(name)
     fs = 0.0
     if kind == "power_fct":
-        # La potencia es 1+fctts+fcttx y fctts no se mueve.
+        # The power is 1+fctts+fcttx and fctts does not move.
         fctts = getattr(m, "_fctts", None)
         if fctts is None:
             raise ValueError(
@@ -156,14 +156,14 @@ def _level(m: Any, name: str, cell: tuple, pct: float) -> float:
 def apply_shock(
     m: Any, shock: Shock, *, levels: bool = False
 ) -> dict[str, dict[tuple, float]]:
-    """Escribe ``shock`` ({instrumento: {celda: %}}) en el periodo shock de ``m``.
+    """Write ``shock`` ({instrument: {cell: %}}) in the shock period of ``m``.
 
-    Todo o nada: valida y convierte TODAS las celdas antes de fijar ninguna, asi un
-    error no deja el modelo con medio shock.  Devuelve los valores en niveles
-    fijados.  ValueError si un instrumento no esta registrado, si una celda no
-    existe, es endogena o ninguna fila viva la lee, si un % no es > -100, si un
-    valor sale del dominio del instrumento, o si deja la celda en su valor del
-    check (un 0%: el driver no veria shock y aplicaria su arancel +10%).
+    All or nothing: it validates and converts ALL cells before fixing any, so an
+    error does not leave the model with half a shock.  Returns the level values
+    fixed.  ValueError if an instrument is not registered, if a cell does not
+    exist, is endogenous or no live row reads it, if a % is not > -100, if a
+    value is outside the domain of the instrument, or if it leaves the cell at its
+    check value (a 0%: the driver would see no shock and apply its +10% tariff).
     """
     from pyomo.environ import value
 
@@ -182,7 +182,7 @@ def apply_shock(
         cells = expand_uniform(name, spec, cells_of)
         for cell, x in cells.items():
             cell = tuple(cell)
-            check_shock_cell(m, name, cell)  # antes de leer su check
+            check_shock_cell(m, name, cell)  # before reading its check
             v = float(x) if levels else _level(m, name, cell, x)
             chk = float(value(getattr(m, name)[period_key(cell, CHECK)]))
             check_shock_value(name, cell, v, chk)
@@ -198,12 +198,12 @@ DEFAULT_TARIFF_PCT = 10.0
 
 
 def apply_default_tariff(m: Any, *, gtap_mode: bool) -> dict[str, dict[tuple, float]]:
-    """Escribe el arancel +10 % por defecto en ``imptx``, como GAMS fija ``tm``.
+    """Write the default +10 % tariff in ``imptx``, as GAMS fixes ``tm``.
 
-    gtap: +10 % sobre la potencia 1+t (``GEMPACK_KIND``) en toda ruta que alguna
-    fila viva lee, la diagonal domestica incluida (0 -> 0,1).  altertax: la tasa por
-    1,1, asi que una tasa 0 queda en 0 y esa celda no se toca.  Las celdas que
-    ninguna fila lee (sin comercio) no llevan shock: no entrarian al modelo.
+    gtap: +10 % on the power 1+t (``GEMPACK_KIND``) on every route that some live
+    row reads, the domestic diagonal included (0 -> 0.1).  altertax: the rate
+    times 1.1, so a 0 rate stays 0 and that cell is not touched.  Cells that no
+    row reads (no trade) take no shock: they would not enter the model.
     """
     from pyomo.environ import value
 
@@ -227,7 +227,7 @@ def apply_default_tariff(m: Any, *, gtap_mode: bool) -> dict[str, dict[tuple, fl
 
 
 def _can_take_shock(m: Any, name: str, cell: tuple) -> bool:
-    """``check_shock_cell`` como predicado: solo su ValueError dice que no."""
+    """``check_shock_cell`` as a predicate: only its ValueError says no."""
     try:
         check_shock_cell(m, name, cell)
     except ValueError:
@@ -236,8 +236,8 @@ def _can_take_shock(m: Any, name: str, cell: tuple) -> bool:
 
 
 def _shocked_cells(m: Any, name: str) -> Iterator[tuple]:
-    """Indices 'shock' de ``name`` cuyo valor difiere del 'check' (sin las celdas
-    endogenas de @overwrite)."""
+    """'shock' indices of ``name`` whose value differs from 'check' (without the
+    @overwrite endogenous cells)."""
     from pyomo.environ import value
 
     var = getattr(m, name, None)
@@ -254,8 +254,8 @@ def _shocked_cells(m: Any, name: str) -> Iterator[tuple]:
 
 
 def shock_of(m: Any) -> list[str]:
-    """Etiquetas ``nombre(celda)`` de las celdas del bloque shock que difieren del
-    check: el shock del modelo.  Vacia = sin shock (el driver aplica entonces
+    """Labels ``name(cell)`` of the shock block cells that differ from check: the
+    shock of the model.  Empty = no shock (the driver then applies
     ``apply_default_tariff``)."""
     return [
         f"{name}{tuple(k[:-1]) if isinstance(k, tuple) else ()}"
@@ -265,11 +265,12 @@ def shock_of(m: Any) -> list[str]:
 
 
 def check_endowment_shock_entered(m: Any) -> None:
-    """Tras un solve convergido: RuntimeError si un shock de dotacion (``aft``) no
-    llego a la solucion.  code=1 solo no lo garantiza: si eq_xfteq se hubiera
-    apagado, xft queda suelto y el solve igual converge.  Se evalua la fila
-    ``xft = aft*(pft/pabs)**etaf`` del shock (este activa o no) con el aft
-    shockeado; con etaf=0 es exactamente "xft se movio el factor del shock"."""
+    """After a converged solve: RuntimeError if an endowment shock (``aft``) did
+    not reach the solution.  code=1 alone does not guarantee it: if eq_xfteq had
+    been switched off, xft is left loose and the solve still converges.  It
+    evaluates the row ``xft = aft*(pft/pabs)**etaf`` of the shock (active or not)
+    with the shocked aft; with etaf=0 it is exactly "xft moved by the shock
+    factor"."""
     from pyomo.environ import value
 
     eq = getattr(m, "eq_xfteq", None)

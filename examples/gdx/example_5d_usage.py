@@ -1,8 +1,8 @@
 """
-Ejemplo práctico de uso de parámetros 5D en modelos CGE.
+Practical example of using 5D parameters in CGE models.
 
-Los parámetros 5D son comunes en modelos CGE avanzados que consideran
-múltiples dimensiones como: sector, producto, región origen, región destino, tiempo.
+5D parameters are common in advanced CGE models that consider
+several dimensions such as: sector, product, origin region, destination region, time.
 """
 
 from pathlib import Path
@@ -12,33 +12,33 @@ from equilibria.babel.gdx.reader import read_gdx, read_parameter_values
 
 def example_5d_trade_matrix():
     """
-    Ejemplo: Matriz de comercio 5D
-    Dimensiones: sector × producto × región_origen × región_destino × año
+    Example: 5D trade matrix
+    Dimensions: sector × product × origin_region × destination_region × year
     """
     print("="*70)
-    print("Ejemplo: Matriz de Comercio 5D")
+    print("Example: 5D Trade Matrix")
     print("="*70)
-    print("\nEn un modelo CGE multi-regional con series de tiempo, podríamos tener:")
+    print("\nIn a multi-region CGE model with time series, we could have:")
     print("PARAMETER TRADE(sector, product, region_from, region_to, year)")
-    print("\nDimensiones:")
-    print("  1. Sector de producción (i)")
-    print("  2. Producto comercializado (j)")
-    print("  3. Región origen (k)")
-    print("  4. Región destino (m)")
-    print("  5. Año/periodo (n)")
+    print("\nDimensions:")
+    print("  1. Production sector (i)")
+    print("  2. Traded product (j)")
+    print("  3. Origin region (k)")
+    print("  4. Destination region (m)")
+    print("  5. Year/period (n)")
 
     gdx_file = Path("data/gdx_tests/specimens/5d_test/test_5d.gdx")
     if not gdx_file.exists():
-        print("\n⚠️  Archivo de prueba no encontrado")
+        print("\n⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     trade = read_parameter_values(data, "p5d_sparse")
 
-    print(f"\n📊 Total de flujos comerciales: {len(trade)}")
+    print(f"\n📊 Total trade flows: {len(trade)}")
 
-    # Analizar por región origen
-    print("\n🌎 Flujos por región origen:")
+    # Analyse by origin region
+    print("\n🌎 Flows by origin region:")
     by_origin = {}
     for (sector, product, origin, dest, period), value in trade.items():
         if origin not in by_origin:
@@ -46,53 +46,53 @@ def example_5d_trade_matrix():
         by_origin[origin].append(((sector, product, dest, period), value))
 
     for origin, flows in sorted(by_origin.items()):
-        print(f"\n  Región {origin}: {len(flows)} flujos")
+        print(f"\n  Region {origin}: {len(flows)} flows")
         for (s, p, d, t), v in sorted(flows)[:3]:
             print(f"    {s}.{p} → {d} ({t}): {v:,.0f}")
         if len(flows) > 3:
-            print(f"    ... y {len(flows)-3} más")
+            print(f"    ... and {len(flows)-3} more")
 
 
 def example_5d_io_coefficients():
     """
-    Ejemplo: Coeficientes Input-Output 5D
-    Dimensiones: sector_comprador × sector_vendedor × región × factor × tiempo
+    Example: 5D Input-Output Coefficients
+    Dimensions: buyer_sector × seller_sector × region × factor × time
     """
     print("\n" + "="*70)
-    print("Ejemplo: Coeficientes Input-Output 5D")
+    print("Example: 5D Input-Output Coefficients")
     print("="*70)
-    print("\nTabla IO multidimensional:")
+    print("\nMultidimensional IO table:")
     print("PARAMETER IO(buyer_sector, seller_sector, region, factor, period)")
 
     gdx_file = Path("data/gdx_tests/specimens/5d_test/test_5d.gdx")
     if not gdx_file.exists():
-        print("\n⚠️  Archivo de prueba no encontrado")
+        print("\n⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     io_table = read_parameter_values(data, "p5d_dense")
 
-    print(f"\n📊 Total de coeficientes: {len(io_table)}")
+    print(f"\n📊 Total coefficients: {len(io_table)}")
 
-    # Crear matriz 2D para visualización: sector × región (promediando otras dims)
-    print("\n📈 Matriz agregada (sector × región):")
+    # Build a 2D matrix to display: sector × region (averaging the other dims)
+    print("\n📈 Aggregated matrix (sector × region):")
     matrix = {}
     for (sector, product, region, factor, period), value in io_table.items():
         key = (sector, region)
         matrix[key] = matrix.get(key, 0) + value
 
-    # Obtener dimensiones únicas
+    # Get the unique dimensions
     sectors = sorted(set(s for s, r in matrix))
     regions = sorted(set(r for s, r in matrix))
 
-    # Imprimir cabecera
+    # Print the header
     print(f"\n  {'Sector':>8}", end="")
     for r in regions:
         print(f"  {r:>10}", end="")
     print(f"  {'Total':>10}")
     print("  " + "-" * (12 + len(regions) * 12 + 12))
 
-    # Imprimir filas
+    # Print the rows
     for s in sectors:
         print(f"  {s:>8}", end="")
         row_total = 0
@@ -102,7 +102,7 @@ def example_5d_io_coefficients():
             print(f"  {val:>10,.0f}", end="")
         print(f"  {row_total:>10,.0f}")
 
-    # Totales por columna
+    # Column totals
     print("  " + "-" * (12 + len(regions) * 12 + 12))
     print(f"  {'Total':>8}", end="")
     grand_total = 0
@@ -114,48 +114,48 @@ def example_5d_io_coefficients():
 
 
 def example_5d_advanced_slicing():
-    """Operaciones avanzadas de slicing en 5D."""
+    """Advanced slicing operations in 5D."""
     print("\n" + "="*70)
-    print("Ejemplo: Slicing Avanzado en 5D")
+    print("Example: Advanced Slicing in 5D")
     print("="*70)
 
     gdx_file = Path("data/gdx_tests/specimens/5d_test/test_5d.gdx")
     if not gdx_file.exists():
-        print("\n⚠️  Archivo de prueba no encontrado")
+        print("\n⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     full_data = read_parameter_values(data, "p5d_sparse")
 
-    print(f"\n📊 Dataset completo: {len(full_data)} puntos de datos")
+    print(f"\n📊 Full dataset: {len(full_data)} data points")
 
-    # Slice 1: Fijar 2 dimensiones (región origen y destino)
-    print("\n🔍 Slice 1: Región origen='k2', Región destino='m2'")
+    # Slice 1: Fix 2 dimensions (origin and destination region)
+    print("\n🔍 Slice 1: Origin region='k2', destination region='m2'")
     slice1 = {
         (s, p, t): v
         for (s, p, o, d, t), v in full_data.items()
         if o == 'k2' and d == 'm2'
     }
-    print(f"  Resultados: {len(slice1)} puntos")
+    print(f"  Results: {len(slice1)} points")
     for key, val in list(slice1.items())[:5]:
         print(f"    {key}: {val:,.0f}")
 
-    # Slice 2: Extraer serie temporal (fijar todas menos tiempo)
-    print("\n📅 Slice 2: Serie temporal para sector='i1', producto='j2', origen='k1', destino='m1'")
+    # Slice 2: Extract a time series (fix all but time)
+    print("\n📅 Slice 2: Time series for sector='i1', product='j2', origin='k1', destination='m1'")
     time_series = {
         t: v
         for (s, p, o, d, t), v in full_data.items()
         if s == 'i1' and p == 'j2' and o == 'k1' and d == 'm1'
     }
     if time_series:
-        print(f"  Períodos encontrados: {sorted(time_series.keys())}")
+        print(f"  Periods found: {sorted(time_series.keys())}")
         for t, v in sorted(time_series.items()):
             print(f"    {t}: {v:,.0f}")
     else:
-        print("  (no hay datos para esta combinación)")
+        print("  (no data for this combination)")
 
-    # Slice 3: Matriz 2D de cualquier par de dimensiones
-    print("\n📊 Slice 3: Matriz (sector × producto) para origen='k2', destino='m2', periodo='n1'")
+    # Slice 3: 2D matrix of any pair of dimensions
+    print("\n📊 Slice 3: Matrix (sector × product) for origin='k2', destination='m2', period='n1'")
     matrix_2d = {
         (s, p): v
         for (s, p, o, d, t), v in full_data.items()
@@ -181,37 +181,37 @@ def example_5d_advanced_slicing():
                     print(f"  {'—':>8}", end="")
             print()
     else:
-        print("  (no hay datos para esta combinación)")
+        print("  (no data for this combination)")
 
 
 def example_5d_aggregations():
-    """Agregaciones sofisticadas en múltiples dimensiones."""
+    """Elaborate aggregations over several dimensions."""
     print("\n" + "="*70)
-    print("Ejemplo: Agregaciones Múltiples en 5D")
+    print("Example: Multiple Aggregations in 5D")
     print("="*70)
 
     gdx_file = Path("data/gdx_tests/specimens/5d_test/test_5d.gdx")
     if not gdx_file.exists():
-        print("\n⚠️  Archivo de prueba no encontrado")
+        print("\n⚠️  Test file not found")
         return
 
     data = read_gdx(gdx_file)
     full_data = read_parameter_values(data, "p5d_dense")
 
-    print(f"\n📊 Dataset: {len(full_data)} valores")
+    print(f"\n📊 Dataset: {len(full_data)} values")
 
-    # Agregación 1: Reducir a 3D (sumar sobre dim 4 y 5)
-    print("\n📉 Agregación 1: Reducir 5D → 3D (sumar sobre m y n)")
+    # Aggregation 1: Reduce to 3D (sum over dims 4 and 5)
+    print("\n📉 Aggregation 1: Reduce 5D → 3D (sum over m and n)")
     agg_3d = {}
     for (s, p, r, f, t), v in full_data.items():
         key = (s, p, r)
         agg_3d[key] = agg_3d.get(key, 0) + v
-    print(f"  Resultado: {len(agg_3d)} combinaciones")
+    print(f"  Result: {len(agg_3d)} combinations")
     for key, val in list(agg_3d.items())[:5]:
         print(f"    {key}: {val:,.0f}")
 
-    # Agregación 2: Reducir a 2D (diferentes combinaciones)
-    print("\n📉 Agregación 2: Reducir 5D → 2D (sector × región)")
+    # Aggregation 2: Reduce to 2D (different combinations)
+    print("\n📉 Aggregation 2: Reduce 5D → 2D (sector × region)")
     agg_2d_sr = {}
     for (s, p, r, f, t), v in full_data.items():
         key = (s, r)
@@ -233,15 +233,15 @@ def example_5d_aggregations():
             print(f"  {val:>8,.0f}", end="")
         print()
 
-    # Agregación 3: Total por dimensión individual
-    print("\n📊 Agregación 3: Totales por cada dimensión")
+    # Aggregation 3: Total by single dimension
+    print("\n📊 Aggregation 3: Totals by each dimension")
 
     dimensions = [
         ("Sector", 0),
-        ("Producto", 1),
-        ("Región", 2),
+        ("Product", 1),
+        ("Region", 2),
         ("Factor", 3),
-        ("Período", 4),
+        ("Period", 4),
     ]
 
     for dim_name, dim_idx in dimensions:
@@ -262,5 +262,5 @@ if __name__ == "__main__":
     example_5d_aggregations()
 
     print("\n" + "="*70)
-    print("✅ Todos los ejemplos de 5D completados")
+    print("✅ All 5D examples completed")
     print("="*70)

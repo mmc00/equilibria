@@ -11,12 +11,12 @@ from typing import Any, Protocol
 
 
 class _NamedBlock(Protocol):
-    """Lo unico que este modulo necesita de un bloque: su nombre.
+    """The only thing this module needs from a block: its name.
 
-    Antes se anotaba con `blocks.base.Block` bajo TYPE_CHECKING, o sea `core/`
-    (capa baja) apuntando a `blocks/` (capa alta). Un Protocol estructural da
-    el mismo tipado sin la dependencia invertida, y de paso deja claro que aqui
-    no se usa nada mas del bloque.
+    It used to be annotated with `blocks.base.Block` under TYPE_CHECKING, that is,
+    `core/` (low layer) pointing at `blocks/` (high layer). A structural Protocol
+    gives the same typing without the inverted dependency, and also makes clear
+    that nothing else of the block is used here.
     """
 
     @property

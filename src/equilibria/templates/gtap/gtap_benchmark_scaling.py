@@ -1,23 +1,23 @@
-"""Escalado de benchmark GTAP: lleva los seeds al punto de GAMS ``cal.gms``.
+"""GTAP benchmark scaling: takes the seeds to the GAMS ``cal.gms`` point.
 
-Estas cuatro funciones son el ULTIMO paso antes de construir ecuaciones: re-valuan
-los niveles iniciales del modelo para que el warm-start coincida con GAMS. No
-declaran ecuaciones ni variables —solo mutan ``VarData`` por nombre, con guarda
-``hasattr``—, asi que corren igual sobre el modelo del monolito
-(``GTAPModelEquations.build_model``) que sobre el compuesto por bloques
+These four functions are the LAST step before building equations: they revalue the
+initial levels of the model so that the warm-start matches GAMS. They declare no
+equations or variables --they only mutate ``VarData`` by name, with a ``hasattr``
+guard-- so they run the same on the monolith model
+(``GTAPModelEquations.build_model``) as on the one composed from blocks
 (``gtap_block_model.build_block_single_period``).
 
-Vivian como metodos privados de ``GTAPModelEquations``. El composer de bloques
-las necesitaba, y para llamarlas construia un ``GTAPModelEquations`` entero solo
-para tomarle prestados dos metodos privados —un shim que hacia parecer que los
-bloques dependen de las ecuaciones del monolito, cuando lo unico que comparten es
-este escalado—. Extraerlas deja esa relacion explicita.
+They used to be private methods of ``GTAPModelEquations``. The block composer
+needed them, and to call them it built a whole ``GTAPModelEquations`` only to
+borrow two private methods --a shim that made it look as if the blocks depended on
+the monolith equations, when the only thing they share is this scaling--.
+Extracting them makes that relation explicit.
 
-El monolito conserva los cuatro metodos como delegadores de una linea: sigue
-siendo el ORACULO de paridad contra GAMS y su comportamiento no cambia.
+The monolith keeps the four methods as one-line delegators: it is still the parity
+ORACLE against GAMS and its behaviour does not change.
 
-El estado que necesitan —``params``, ``sets``, ``residual_region``,
-``is_counterfactual``— viaja en un :class:`ScalingContext` en vez de en ``self``.
+The state they need --``params``, ``sets``, ``residual_region``,
+``is_counterfactual``-- travels in a :class:`ScalingContext` instead of in ``self``.
 """
 
 from __future__ import annotations
@@ -47,10 +47,10 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class ScalingContext:
-    """Lo que el escalado necesita saber del modelo, sin el modelo entero.
+    """What the scaling needs to know about the model, without the whole model.
 
-    ``GTAPModelEquations`` y el composer de bloques lo construyen igual; es la
-    frontera que sustituye al ``self`` del monolito.
+    ``GTAPModelEquations`` and the block composer build it the same way; it is the
+    boundary that replaces the monolith's ``self``.
     """
 
     params: GTAPParameters | Any
@@ -653,18 +653,18 @@ def _refresh_macro_initial_state(model: ConcreteModel, ctx: ScalingContext) -> N
                     value(model.betag[r]) * value(model.phi[r]) * regy_raw
                 )
         if hasattr(model, "rsav") and r in model.rsav:
-            # GAMS cal.gms fija rsav.l(r) = save(r), sin condicion de signo, asi
-            # que se usa el save del benchmark SIEMPRE que exista --incluido cuando
-            # es NEGATIVO--. La rama de respaldo (betas*phi*regy_raw) deriva si
-            # regy_raw no coincide con el regY de GAMS, y solo vale cuando el SAM no
-            # trae `save`.
+            # GAMS cal.gms sets rsav.l(r) = save(r), with no sign condition, so the
+            # benchmark save is used ALWAYS when it exists --including when it is
+            # NEGATIVE--. The fallback branch (betas*phi*regy_raw) drifts if
+            # regy_raw does not match the GAMS regY, and it is only valid when the
+            # SAM has no `save`.
             #
-            # El guard era `> 0.0`, asi que una region DISSAVER caia al respaldo: en
-            # gtap7_3x4, EGY (save=-0.0123) se sembraba en -0.01208, un 2.1% fuera de
-            # GAMS. En `pure` el solve lo absorbe, pero en `altertax` --donde los
-            # impuestos se mueven y regY se recalcula-- arrancar sesgado manda la
-            # region entera a otra rama: 15 celdas de EGY ~1% fuera, y el gate NLP de
-            # bloques cae de 99.8% a 98.3%.
+            # The guard was `> 0.0`, so a DISSAVER region fell to the fallback: in
+            # gtap7_3x4, EGY (save=-0.0123) was seeded at -0.01208, 2.1% off GAMS.
+            # In `pure` the solve absorbs it, but in `altertax` --where taxes move
+            # and regY is recomputed-- a biased start sends the whole region to
+            # another branch: 15 EGY cells ~1% off, and the block NLP gate drops
+            # from 99.8% to 98.3%.
             save_bench = ctx.params.benchmark.save.get(str(r), None)
             if save_bench is not None and abs(float(save_bench)) > 1e-12:
                 model.rsav[r].set_value(float(save_bench))

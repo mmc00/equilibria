@@ -1,9 +1,9 @@
-"""Niveles de una solucion GEMPACK leidos directo del ``.sl4``, sin sltoht.
+"""Levels of a GEMPACK solution read straight from the ``.sl4``, without sltoht.
 
-El ``.sl4`` es un archivo HAR. Ademas de los cambios %, trae los niveles pre (LEVB) y
-post (LEVA) de cada variable que los tiene, en un solo arreglo con punteros. Este
-modulo los ubica por variable; :mod:`equilibria.babel.har.sl4_levels` es la
-convencion del ``.har`` de niveles que escribe ``export_sl4_levels.py``.
+The ``.sl4`` is a HAR file. Besides the % changes, it holds the pre (LEVB) and
+post (LEVA) levels of every variable that has them, in one array with pointers. This
+module locates them per variable; :mod:`equilibria.babel.har.sl4_levels` is the
+convention of the levels ``.har`` that ``export_sl4_levels.py`` writes.
 """
 
 from __future__ import annotations
@@ -14,36 +14,36 @@ from pathlib import Path
 
 import numpy as np
 
-HAS_LEVEL = "y"  # LVOK de una variable con nivel
+HAS_LEVEL = "y"  # LVOK of a variable with a level
 
 
 @dataclass(frozen=True)
 class Sl4Levels:
-    """Niveles de una variable del ``.sl4``: pre (LEVB) y post (LEVA), con la forma
-    de sus conjuntos. Un escalar tiene ``set_elements == []`` y forma ``()``."""
+    """Levels of one ``.sl4`` variable: pre (LEVB) and post (LEVA), with the shape
+    of its sets. A scalar has ``set_elements == []`` and shape ``()``."""
 
     set_elements: list[list[str]]
     pre: np.ndarray
     post: np.ndarray
 
 
-# Cabeceras del .sl4 que hacen falta para ubicar los niveles de cada variable. Todas
-# las por-variable son de la lista de la SOLUCION (condensadas + backsolved); las de
-# todo el modelo (VCSP/VCSN, VCNI) traen ademas las omitidas y no se alinean con VARS.
+# Headers of the .sl4 needed to locate the levels of each variable. All the
+# per-variable ones follow the SOLUTION list (condensed + backsolved); those of the
+# whole model (VCSP/VCSN, VCNI) also hold the omitted ones and do not align with VARS.
 _LAYOUT_HEADERS = (
-    "VARS",  # nombres de las variables
-    "VCNA",  # cuantos argumentos tiene cada una
-    "VCAR",  # numero de conjunto (1-based en STNM) de cada argumento, seguidos
-    "SSZ",  # tamano de cada conjunto
-    "ELAD",  # donde empiezan sus elementos en STEL (1-based)
-    "STEL",  # elementos de todos los conjuntos
+    "VARS",  # variable names
+    "VCNA",  # how many arguments each one has
+    "VCAR",  # set number (1-based in STNM) of each argument, in sequence
+    "SSZ",  # size of each set
+    "ELAD",  # where its elements start in STEL (1-based)
+    "STEL",  # elements of all the sets
 )
 _SL4_HEADERS = (
     *_LAYOUT_HEADERS,
-    "LVOK",  # "y" si la variable tiene nivel
-    "PLEV",  # donde empiezan sus niveles en LEVB/LEVA (1-based)
-    "LEVB",  # niveles pre-simulacion
-    "LEVA",  # niveles post-simulacion
+    "LVOK",  # "y" if the variable has a level
+    "PLEV",  # where its levels start in LEVB/LEVA (1-based)
+    "LEVB",  # pre-simulation levels
+    "LEVA",  # post-simulation levels
 )
 
 
@@ -84,12 +84,12 @@ def _col(headers: dict) -> Callable[[str], np.ndarray]:
 
 
 def read_sl4_levels(path: str | Path) -> dict[str, Sl4Levels | None]:
-    """Niveles de cada variable de una solucion GEMPACK, leidos del ``.sl4``.
+    """Levels of every variable of a GEMPACK solution, read from the ``.sl4``.
 
-    ``None`` = la variable no tiene nivel en el ``.sl4`` (``LVOK`` != "y"). Las celdas
-    van en el orden de FORTRAN (primer indice mas rapido), como el ``sl4dump``. Los
-    niveles son REAL*4 en el archivo. ``ValueError`` si falta una cabecera o un
-    puntero sale de ``LEVB``/``LEVA``.
+    ``None`` = the variable has no level in the ``.sl4`` (``LVOK`` != "y"). Cells
+    are in FORTRAN order (first index fastest), as in ``sl4dump``. Levels are
+    REAL*4 in the file. ``ValueError`` if a header is missing or a pointer
+    goes outside ``LEVB``/``LEVA``.
     """
     headers, names, sets_of = _layout(path, ("LVOK", "PLEV", "LEVB", "LEVA"))
     col = _col(headers)
@@ -108,8 +108,8 @@ def read_sl4_levels(path: str | Path) -> dict[str, Sl4Levels | None]:
         p0 = int(first_level[i]) - 1
         if p0 < 0 or p0 + n > pre_all.size:
             raise ValueError(
-                f"{path}: los niveles de {name!r} ({n} celdas desde {p0 + 1}) salen "
-                f"de LEVB/LEVA ({pre_all.size})"
+                f"{path}: the levels of {name!r} ({n} cells from {p0 + 1}) go "
+                f"outside LEVB/LEVA ({pre_all.size})"
             )
         out[name] = Sl4Levels(
             set_elements,

@@ -1,15 +1,15 @@
-"""Leer los campos de ``results.solver`` de Pyomo sin sus trampas.
+"""Read the fields of Pyomo's ``results.solver`` without its traps.
 
-``results.solver`` es un ListContainer:
+``results.solver`` is a ListContainer:
 
-- ``.get()`` no delega al primer elemento y devuelve siempre el default;
-- el atributo si delega, pero un campo no declarado (``iterations``, ``time``)
-  lanza ``AttributeError`` y uno declarado sin valor (``message``) vuelve como
-  ``UndefinedData``, que es verdadero y ``str()`` convierte en "<undefined>";
-- el lector ``.sol`` escapa ":" como "\\x3a" en el mensaje.
+- ``.get()`` does not delegate to the first element and always returns the default;
+- attribute access does delegate, but an undeclared field (``iterations``, ``time``)
+  raises ``AttributeError`` and a declared one with no value (``message``) comes back
+  as ``UndefinedData``, which is truthy and ``str()`` turns into "<undefined>";
+- the ``.sol`` reader escapes ":" as "\\x3a" in the message.
 
-Ningun solver AMPL llena ``iterations`` (medido con Ipopt 3.14.19 y PATH 4.7.03 /
-5.0.05); PATH da el conteo en su mensaje ("50 iterations (0 for crash); ...").
+No AMPL solver fills ``iterations`` (measured with Ipopt 3.14.19 and PATH 4.7.03 /
+5.0.05); PATH gives the count in its message ("50 iterations (0 for crash); ...").
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 
 
 def solver_field(results: Any, name: str) -> Any:
-    """Un campo de ``results.solver``, o None si el solver no lo dio."""
+    """One field of ``results.solver``, or None if the solver did not give it."""
     from pyomo.opt.results.container import UndefinedData
 
     val = getattr(results.solver, name, None)
@@ -27,21 +27,21 @@ def solver_field(results: Any, name: str) -> Any:
 
 
 def solver_message(results: Any) -> str | None:
-    """El mensaje del solver, sin el escape "\\x3a" del lector ``.sol``; None si no hay."""
+    """Solver message without the ``.sol`` reader's "\\x3a" escape; None if absent."""
     msg = solver_field(results, "message")
     return None if msg is None else str(msg).replace("\\x3a", ":")
 
 
 def iterations_from_message(message: str) -> int | None:
-    """El conteo de un mensaje AMPL como "68 iterations (0 for crash); ..." (PATH)."""
+    """The count in an AMPL message like "68 iterations (0 for crash); ..." (PATH)."""
     match = re.search(r"(\d+) iterations", message)
     return int(match.group(1)) if match else None
 
 
 def solver_iterations(results: Any) -> int | None:
-    """Las iteraciones que informa el solver: el campo si existe, si no su mensaje.
+    """Iterations the solver reports: the field if present, else from its message.
 
-    None si no las informa (Ipopt via AMPL, por ejemplo): desconocido, no 0.
+    None if it does not report them (Ipopt via AMPL, e.g.): unknown, not 0.
     """
     iterations = solver_field(results, "iterations")
     if iterations is not None:
