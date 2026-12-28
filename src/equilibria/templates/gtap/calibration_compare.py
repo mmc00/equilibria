@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from equilibria.blocks.gtap._derived_params import etrae_value
 from equilibria.templates.gtap.gtap_parameters import (
     GTAP_GOVERNMENT_AGENT,
     GTAP_HOUSEHOLD_AGENT,
@@ -488,27 +489,13 @@ def _compute_omegaf_from_python(params: GTAPParameters) -> dict[tuple[str, ...],
         low = str(name).lower()
         return "natres" in low or low in ("nrs", "natres")
 
-    def _lookup_etrae(region: str, factor: str) -> float:
-        raw = elasticities.etrae
-        for key in ((factor, region), (region, factor), factor):
-            try:
-                val = raw.get(key)  # type: ignore[arg-type]
-            except Exception:
-                val = None
-            if val is not None:
-                try:
-                    return float(val)
-                except (TypeError, ValueError):
-                    continue
-        return float("inf")
-
     for region in sets.r:
         for factor in sets.mf:
             omegaf[(region, factor)] = float("inf")
         for factor in sets.sf:
             if _is_natres_factor(factor):
                 continue
-            etrae = _lookup_etrae(region, factor)
+            etrae = etrae_value(elasticities, region, factor, float("inf"))
             if etrae is None:
                 etrae = float("inf")
             if etrae == float("inf"):

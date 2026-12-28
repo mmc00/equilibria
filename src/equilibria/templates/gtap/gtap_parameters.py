@@ -135,7 +135,8 @@ class GTAPElasticities:
     )  # (r, i) - source for sigmas
 
     # Factor mobility elasticities
-    etrae: dict[str, float] = field(default_factory=dict)  # f
+    # (r, f). A key with the factor alone sets every region, over the data's values.
+    etrae: dict[tuple[str, str] | str, float] = field(default_factory=dict)
     omegaf: dict[tuple[str, str], float] = field(
         default_factory=dict
     )  # (r, f) CET factor mobility
@@ -571,13 +572,8 @@ class GTAPElasticities:
         self.rorflex.update(_h("RFLX", ["REG"], None))
         self.sigmam.update(_h("ESBS", ["MARG"], None))
 
-        # ETRE: (ENDW, REG) in HAR, but etrae is keyed only by factor (f).
-        # Values may be 0.0 (mobile factor) — load including zeros.
-        if "ETRE" in har:
-            etre_arr = har["ETRE"].array  # (ENDW, REG)
-            for if_, f in enumerate(sets.f):
-                vals = [float(etre_arr[if_, ir]) for ir in range(len(sets.r))]
-                self.etrae[f] = sum(vals) / len(vals) if vals else 0.0
+        # 0.0 is a value (a mobile factor), not missing data.
+        self.etrae.update(_h("ETRE", ["ENDW", "REG"], r10, keep_zeros=True))
 
         self.initialize_nested_elasticities(sets)
 

@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from equilibria.blocks.gtap._derived_params import etrae_value
 from equilibria.sources import DATA_ROOT
 from equilibria.templates.gtap.gtap_benchmark_scaling import (
     ScalingContext as _ScalingContext,
@@ -1460,21 +1461,6 @@ class GTAPModelEquations:
         aft_data: dict[tuple[str, str], float] = {}
         etaf_data: dict[tuple[str, str], float] = {}
 
-        def _lookup_etrae(region: str, factor: str) -> float:
-            # GTAP ETRAE may come keyed as (fp,r) or (r,fp), depending on source.
-            raw = self.params.elasticities.etrae
-            for key in ((factor, region), (region, factor), factor):
-                try:
-                    val = raw.get(key)  # type: ignore[arg-type]
-                except Exception:
-                    val = None
-                if val is not None:
-                    try:
-                        return float(val)
-                    except (TypeError, ValueError):
-                        continue
-            return 0.0
-
         def _private_total(region: str, commodity: str) -> float:
             total, _, _ = self.params.benchmark.get_private_demand(region, commodity)
             return float(total or 0.0)
@@ -1574,7 +1560,9 @@ class GTAPModelEquations:
                         # Altertax keeps the -etrae form (byte-identical).
                         etaf_data[(region, factor)] = 0.0
                     else:
-                        etaf_data[(region, factor)] = _lookup_etrae(region, factor)
+                        etaf_data[(region, factor)] = etrae_value(
+                            self.params.elasticities, region, factor
+                        )
 
             facty_bench = max(factor_income - vdep, 0.0)
             ytax_ind_bench = self._compute_ytax_ind_bench(region)
@@ -5856,7 +5844,7 @@ class GTAPModelEquations:
             # GAMS: mobile factors default to inf; sluggish come from -etrae.
             if factor in self.sets.mf:
                 return float("inf")
-            etrae = self.params.elasticities.etrae.get(factor, float("inf"))
+            etrae = etrae_value(self.params.elasticities, region, factor, float("inf"))
             if etrae == float("inf"):
                 return float("inf")
             return -float(etrae)

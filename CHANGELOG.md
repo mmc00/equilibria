@@ -21,6 +21,10 @@ commit log.
   `params.sets.cap = ["CapRes"]` (GAMS `cap(fp)`, TABLO `ENDWC`), read from the data if they have
   it. Without it, the factors named capital, cap, k or kap are used, as before; if there is none,
   the error says what to set. Before, a second capital factor was left out with no error.
+- GTAP v7: `ETRAE`, the elasticity that moves land between activities, is read by region, as in
+  GAMS and TABLO: `params.elasticities.etrae[(region, factor)]`. Before, every region took the
+  average; no dataset of the repo changes, because each has one value for all its regions.
+  `etrae["Land"] = -0.5` still sets every region.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a
