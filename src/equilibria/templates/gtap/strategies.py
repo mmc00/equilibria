@@ -3,7 +3,7 @@
 * ``in_steps``: the shocked instruments go from check to shock in fractions, each
   solve starting from the previous one, as GEMPACK's Gragg path.
 * ``once_then_in_steps``: one solve; on JAX, if it does not converge, the same shock
-  from the same start in ``RETRY_STEPS``.
+  from the same start in steps, halved while one does not converge.
 * ``johansen``: one linear step from check, the first-order response, as
   GEMPACK's Johansen method.
 
@@ -26,10 +26,11 @@ from equilibria.templates.gtap.period_rules import JOHANSEN_STEP
 
 _log = logging.getLogger(__name__)
 
-#: Fractions of the shock when Newton does not reach it in one solve. On GTAP 10A 40x10
-#: with tariffs +10 % the import price of gas (elasticity 34.4) stalls it, and half the
-#: shock first solves it (MAR-371).
-RETRY_STEPS = (0.5, 1.0)
+#: Length of the steps when Newton does not reach the shock in one solve, as a fraction
+#: of it: the first, and the shortest one tried. On GTAP 10A 40x10 with tariffs +10 % the
+#: import price of gas (elasticity 34.4) stalls it, and half the shock first solves it
+#: (MAR-371); an activity of 26 dollars needs shorter steps (MAR-370).
+RETRY_STEP, SHORTEST_STEP = 0.5, 0.0625
 
 Shocked = tuple[str, Index, float, float]
 
@@ -67,6 +68,19 @@ def _full(chk: float, full: float) -> float:
     return full
 
 
+def _part(lam: float) -> Callable[[float, float], float]:
+    """The level of a shocked cell at the fraction ``lam`` of the shock (``in_steps``)."""
+
+    def at(chk: float, full: float) -> float:
+        if lam == 1.0:
+            return full
+        if chk > 0.0 and full > 0.0:
+            return chk * (full / chk) ** lam
+        return chk + lam * (full - chk)
+
+    return at
+
+
 def in_steps(lambdas: Sequence[float]) -> Strategy:
     """Solve the shock in steps ``lambdas`` (fractions; 1.0 is appended when
     missing). At step ``λ`` a shocked cell is ``check·(shock/check)**λ`` (the
@@ -81,15 +95,7 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
         cells = _require(shocked_cells(model))
         status = ""
         for lam in steps:
-
-            def at(chk: float, full: float, lam: float = lam) -> float:
-                if lam == 1.0:
-                    return full
-                if chk > 0.0 and full > 0.0:
-                    return chk * (full / chk) ** lam
-                return chk + lam * (full - chk)
-
-            _fix_at(model, cells, at)
+            _fix_at(model, cells, _part(lam))
             status = solver(model)
             _log.info("[shock steps] λ=%.3f status=%s", lam, status)
             if status != "optimal":
@@ -100,29 +106,56 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
     return strategy
 
 
-def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
-    """Solve the shock in one go. On the family (JAX) backend, a solve that does not
-    converge is tried again in ``RETRY_STEPS``, from the point the first one started at.
-    Pyomo keeps its one solve: PATH takes other steps, and a run has a time cap."""
-    if getattr(model, "backend", "pyomo") != "family":
-        return solve_once(model, solver)
+def _levels(model: PeriodModel) -> dict[str, np.ndarray]:
     # numbers only: this copy is alive during the solve, the peak of the run's memory
-    start = {
+    return {
         name: np.fromiter(model.values(name, "shock").values(), dtype=float)
         for name in model.var_names()
     }
+
+
+def _put_back(model: PeriodModel, point: dict[str, np.ndarray]) -> None:
+    for name, levels in point.items():
+        cells = model.values(name, "shock")  # same cells, same order as in ``point``
+        model.set_values(name, "shock", dict(zip(cells, levels.tolist(), strict=True)))
+
+
+def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
+    """Solve the shock in one go. On the family (JAX) backend, a solve that does not
+    converge is tried again in steps of ``RETRY_STEP``, from the point the first one
+    started at. A step that does not converge is tried again at half its length, from the
+    last point solved, down to ``SHORTEST_STEP``; the length never grows back.
+    Pyomo keeps its one solve: PATH takes other steps, and a run has a time cap."""
+    if getattr(model, "backend", "pyomo") != "family":
+        return solve_once(model, solver)
+    point = _levels(model)
     status = solver(model)
-    if status == "optimal" or not shocked_cells(model):
+    if status == "optimal":
+        return status
+    cells = shocked_cells(model)
+    if not cells:
         return status
     warnings.warn(
         f"the shock did not solve in one go ({status}): trying again in steps "
-        f"{RETRY_STEPS}. gtap_static(shock_steps=...) sets the steps from the start",
+        f"of {RETRY_STEP} of it, or shorter. gtap_static(shock_steps=...) sets the steps from the start",
         stacklevel=2,
     )
-    for name, levels in start.items():
-        cells = model.values(name, "shock")  # same cells, same order as in ``start``
-        model.set_values(name, "shock", dict(zip(cells, levels.tolist(), strict=True)))
-    return in_steps(RETRY_STEPS)(model, solver)
+    done, step = 0.0, RETRY_STEP
+    while done < 1.0:
+        _put_back(model, point)
+        _fix_at(model, cells, _part(done + step))
+        status = solver(model)
+        _log.info("[shock steps] λ=%.4f status=%s", done + step, status)
+        if status == "optimal":
+            done += step
+            if done < 1.0:
+                point = _levels(model)
+        elif step > SHORTEST_STEP:
+            step /= 2.0
+        else:
+            _fix_at(model, cells, _full)
+            break
+    return status
 
 
 def _richardson(f: Sequence[float], h: float) -> float:

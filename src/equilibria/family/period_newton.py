@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import logging
 import os
 import sys
 from collections.abc import Mapping
@@ -26,6 +27,14 @@ if TYPE_CHECKING:  # run_setup imports ICNTL6_FAMILY from here
     from equilibria.family.run_setup import FamilyRun
 ICNTL6_FAMILY = 7  # MUMPS ICNTL(6) on the family squared system (Pyomo keeps 0)
 CODE_RESIDUAL = 1e-5  # code 1 needs ||F||_inf below this, as ``_ok_sr``
+
+
+# code 1 also needs every row below this in its own size (``own_size_scales``). A wrong
+# value of a tiny cell is off by 1e-2 or more, an ordinary solved shock by 1e-5 or less
+# (a foreign saving near zero under capFlex), and that one must not move (MAR-370)
+OWN_SIZE_RESIDUAL = 1e-3
+# a cell smaller than this (1 dollar, for a value) is measured as if it were this big
+OWN_SIZE_FLOOR = 1e-12
 
 
 # (reltol, ftol) of the solve in progress; set by ``_solve_period_inner`` from the run
@@ -49,7 +58,6 @@ def family_linsolve(env: Mapping[str, str] | None = None) -> str:
     global _warned_no_mumps
     import importlib
     import importlib.util
-    import logging
 
     env = os.environ if env is None else env
     if env.get(LINSOLVE_ENV) is not None:
@@ -83,6 +91,23 @@ def release_free_memory() -> None:
             ctypes.CDLL("libc.so.6").malloc_trim(0)
 
 
+def own_size_scales(J: Any, x0: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """``(col, row)``: factors that measure each cell and each row in its own size.
+
+    ``col`` is the size of the cell at the start, for the cells under 1. ``row`` undoes
+    the largest entry of the row of ``J`` (the Jacobian at ``x0``) times ``col``, when that
+    is under 1. An export of 6 dollars is 6e-12 in the model's units: any value of it, even
+    a negative one, leaves a residual far below the solver's absolute tolerance, and
+    ``row * F`` shows it (MAR-370)."""
+    size = np.abs(x0)
+    col = np.where((size > 0) & (size < 1), np.maximum(size, OWN_SIZE_FLOOR), 1.0)
+    m = J.tocsr()
+    big = np.zeros(m.shape[0])
+    entries = np.abs(m.data) * col[m.indices]
+    np.maximum.at(big, np.repeat(np.arange(m.shape[0]), np.diff(m.indptr)), entries)
+    return col, 1.0 / np.where(big > 0, np.minimum(big, 1.0), 1.0)
+
+
 def _newton(
     ss: Any, sq: Squared, border: Any = None, order: Any = None
 ) -> tuple[Any, float, int]:
@@ -95,6 +120,8 @@ def _newton(
     ``NEWTON_MUMPS`` set); the family pairing is the system's own column order, and
     MUMPS runs with ICNTL(6)=7. ``code`` is 1 iff Newton succeeded and the residual of
     the squared system is below ``CODE_RESIDUAL`` (``_ok_sr``), else 2 as the Pyomo path.
+    A point with a row above ``OWN_SIZE_RESIDUAL`` in its own size is solved further, in
+    those sizes, and is code 2 if that does not converge.
     ``_NEWTON_TOL`` (the run's ``newton_tol``, set around the call) replaces the
     environment's two stopping tolerances. ``_MUMPS_KEEP`` (the run's ``mumps``, set
     the same way): a MUMPS analysis kept from the previous solve is reused when the
@@ -138,14 +165,13 @@ def _newton(
         release_free_memory()  # what the matrix was made from, before it is factored
         return out
 
-    release_free_memory()  # what the square and the system build are done with
-    with phase("newton_other"):  # analysis, factor, solve and the TR logic
-        res = newton_tr(
-            timed_F,
-            timed_J,
-            np.clip(x0, lb, ub),
-            lb,
-            ub,
+    def solve(f, jac, start, low, up, fscale, reltol, ftol):
+        return newton_tr(
+            f,
+            jac,
+            start,
+            low,
+            up,
             colperm=np.arange(n),  # row k is paired with column k
             fscale=fscale,
             reltol=reltol,
@@ -166,9 +192,59 @@ def _newton(
             mumps_keep=_MUMPS_KEEP.get(),
             mumps_order=order if border is None and linsolve == "mumps" else None,
         )
+
+    release_free_memory()  # what the square and the system build are done with
+    start = np.clip(x0, lb, ub)
+    with phase("newton_other"):  # analysis, factor, solve and the TR logic
+        res = solve(timed_F, timed_J, start, lb, ub, fscale, reltol, ftol)
     with phase("residual_check"):
-        resid = float(np.linalg.norm(F(np.clip(res.x, lb, ub)), np.inf))
-    return res, resid, 1 if (bool(res.success) and resid < CODE_RESIDUAL) else 2
+        f = F(np.clip(res.x, lb, ub))
+        resid = float(np.linalg.norm(f, np.inf))
+    if not (bool(res.success) and resid < CODE_RESIDUAL):
+        return res, resid, 2
+
+    with phase("residual_check"):
+        col, row = own_size_scales(J(start), start)
+        own = np.abs(row * f)
+    worst = int(own.argmax())
+    if own[worst] < OWN_SIZE_RESIDUAL:
+        return res, resid, 1
+    import scipy.sparse as sp
+
+    log = logging.getLogger(__name__)
+    log.info(
+        "%s is off by %.1e of its own size: solving on with tiny cells in their own size",
+        row_names[worst],
+        own[worst],
+    )
+    with phase("newton_other"):
+        fine = solve(
+            lambda z: row * timed_F(z * col),
+            lambda z: (sp.diags(row) @ timed_J(z * col) @ sp.diags(col)).tocsr(),
+            np.clip(res.x, lb, ub) / col,
+            lb / col,
+            ub / col,
+            None,
+            0.0,
+            None,
+        )
+    fine.x = np.clip(np.asarray(fine.x) * col, lb, ub)
+    fine.nit += res.nit
+    with phase("residual_check"):
+        f = F(fine.x)
+        resid = float(np.linalg.norm(f, np.inf))
+        own = np.abs(row * f)
+    worst = int(own.argmax())
+    # not ``fine.success``: Newton may stop short of its own, stricter, tolerance
+    if resid < CODE_RESIDUAL and own[worst] < OWN_SIZE_RESIDUAL:
+        return fine, resid, 1
+    log.warning(
+        "not solved: %s is off by %.1e of its own size, a cell too small for the "
+        "solver's tolerance",
+        row_names[worst],
+        own[worst],
+    )
+    return fine, resid, 2
 
 
 def _period_system(run: FamilyRun, mp1: MPArrays, period: str) -> tuple[Any, Any, Any]:

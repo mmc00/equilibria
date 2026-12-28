@@ -207,6 +207,7 @@ tests/family/test_mp_arrays.py
 tests/family/test_mp_build.py
 tests/family/test_mumps_order.py
 tests/family/test_newton_family.py
+tests/family/test_newton_own_size.py
 tests/family/test_overwrite_pairing.py
 tests/family/test_overwrite_targets.py
 tests/family/test_packed.py

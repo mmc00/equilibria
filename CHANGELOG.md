@@ -9,6 +9,16 @@ commit log.
 
 ## [Unreleased]
 
+### Fixed
+- GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a
+  trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
+  on when one is off, and a period that still has one ends as not solved, with a warning that
+  names it. The other results do not change.
+
+### Changed
+- GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a
+  step that does not solve is halved again, down to 1/16 of the shock (before: two steps).
+
 ## [1.0.1] — 2026-12-27
 
 One fix, in PEP solved with PATH. No name changes, and the numbers of the other models do not.
