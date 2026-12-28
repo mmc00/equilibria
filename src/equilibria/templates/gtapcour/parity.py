@@ -1,7 +1,7 @@
-"""GTAPCOUR against GEMSIM, cell by cell: gtap6's comparison
+"""GTAPCOUR against GEMPACK, cell by cell: gtap6's comparison
 (``gtap6.parity.compare_run``) over GTAPCOUR's reports.
 
-The reference of a run (``cmf.reference_run``: GEMSIM 20-40-60, or RunGTAP's
+The reference of a run (``cmf.reference_run``: gtapcour.exe at 20-40-60, or RunGTAP's
 gtapcour.exe at 40-80-120 for the five FTA runs) is its ``sl4dump.har`` (252
 variables, named by their long name: the order of the headers is not gtap6's)
 and its ``updated.har``
@@ -248,7 +248,7 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 zero_below: dict[str, float] | None = None,
                 ) -> RunGaps:  # fmt: skip
     """Every cell of every variable against the run's reference
-    (``cmf.reference_run``: GEMSIM 20-40-60, or the 40-80-120 records of the
+    (``cmf.reference_run``: gtapcour.exe at 20-40-60, or the 40-80-120 records of the
     FTA runs), as gtap6's ``compare_run`` does it: zero-data cells excluded
     and counted, a NaN gap raises, every reference variable must be ours.
     ``values`` (gtap6's 24 headers) and ``ends`` (``CVR``, ``SCAL``) are

@@ -11,8 +11,9 @@ import pytest
 
 from equilibria.babel.gempack.cmf import read_cmf, tablo_domains
 from equilibria.babel.har.reader import read_har
-from equilibria.sources import dataset_dir, iter_sources, reference
+from equilibria.sources import dataset_dir
 from equilibria.templates.gtap6.data import load_gtap6
+from equilibria.templates.gtapcour.cmf import experiments, main_run
 
 SETS = {
     "REG": ("MOR", "EU", "ROW"),
@@ -130,23 +131,15 @@ def _gtapcour_sets() -> dict[str, tuple[str, ...]]:
     return sets
 
 
-def _experiments() -> list[str]:
-    return sorted(
-        str(r.variant["experiment"])
-        for r in iter_sources()
-        if r.kind == "result" and r.dataset == DS and r.tool == "gemsim"
-    )
-
-
 def test_gtapcour_has_17_runs() -> None:
-    assert len(_experiments()) == 17
+    assert len(experiments(DS)) == 17
 
 
-@pytest.mark.parametrize("experiment", _experiments())
+@pytest.mark.parametrize("experiment", experiments(DS))
 def test_every_gtapcour_run_reads(experiment: str) -> None:
     sets = _gtapcour_sets()
     run = read_cmf(
-        reference(DS, "gemsim", experiment=experiment) / "run.cmf",
+        main_run(DS, experiment) / "run.cmf",
         sets,
         tablo_domains(TAB),
     )
@@ -160,7 +153,7 @@ def test_every_gtapcour_run_reads(experiment: str) -> None:
 
 def test_gtapcour_fta_shock_cells() -> None:
     run = read_cmf(
-        reference(DS, "gemsim", experiment="ftenfenr") / "run.cmf",
+        main_run(DS, "ftenfenr") / "run.cmf",
         _gtapcour_sets(),
         tablo_domains(TAB),
     )
@@ -172,7 +165,7 @@ def test_gtapcour_fta_shock_cells() -> None:
 
 def test_gtapcour_unemployment_closure_cells() -> None:
     run = read_cmf(
-        reference(DS, "gemsim", experiment="ftneuntr") / "run.cmf",
+        main_run(DS, "ftneuntr") / "run.cmf",
         _gtapcour_sets(),
         tablo_domains(TAB),
     )

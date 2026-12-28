@@ -183,14 +183,14 @@ def test_case_by_folder_equals_by_name(tmp_path: Any) -> None:
     from pathlib import Path
 
     from equilibria.sources import dataset_dir
-    from equilibria.templates.gtapcour.cmf import gemsim_run, load_run, read_cmf_run
+    from equilibria.templates.gtapcour.cmf import load_run, main_run, read_cmf_run
     from equilibria.templates.gtapcour.data import load_gtapcour
     from equilibria.templates.gtapcour.parity import compare_run, hermite_run
 
     case = Path(tmp_path) / "case"
     shutil.copytree(dataset_dir(DS), case)
     ref = case / "ref"
-    shutil.copytree(gemsim_run(DS, "endow_enfenr"), ref)
+    shutil.copytree(main_run(DS, "endow_enfenr"), ref)
     data = load_gtapcour(case)
     run = read_cmf_run(ref / "run.cmf", data)
     named = load_run(DS, "endow_enfenr")

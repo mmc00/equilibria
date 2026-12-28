@@ -10,7 +10,7 @@ import pytest
 
 from equilibria.templates.gtapcour.cmf import (
     expected_cells,
-    gemsim_run,
+    main_run,
     read_cmf_run,
 )
 from equilibria.templates.gtapcour.data import load_gtapcour
@@ -23,7 +23,7 @@ SWAP = 'swap qo("UnSkLab","MOR") = pfactreal("UnSkLab","MOR");\n'
 def test_swap_gives_enuntr(tmp_path: Path) -> None:
     data = load_gtapcour(DS)
     path = tmp_path / "run.cmf"
-    path.write_text((gemsim_run(DS, "mlenfetr") / "run.cmf").read_text() + SWAP)
+    path.write_text((main_run(DS, "mlenfetr") / "run.cmf").read_text() + SWAP)
     run = read_cmf_run(path, data)
     assert run.exogenous == expected_cells("enuntr", data)
     assert run.closure == "enuntr"
@@ -49,7 +49,7 @@ def test_database_without_the_unemployment_region(
 
     monkeypatch.setattr(cmf, "UNEMP_REGION", "XXX")
     path = tmp_path / "run.cmf"
-    path.write_text((gemsim_run(DS, "mlenfetr") / "run.cmf").read_text() + SWAP)
+    path.write_text((main_run(DS, "mlenfetr") / "run.cmf").read_text() + SWAP)
     run = cmf.read_cmf_run(path, load_gtapcour(DS))
     assert run.closure is None
     assert ("pfactreal", ("UnSkLab", "MOR")) in run.exogenous
