@@ -1,4 +1,10 @@
-## MODIFIED Requirements
+## REMOVED Requirements
+
+### Requirement: A shock Newton does not reach is tried in two steps
+
+Replaced by "A shock Newton does not reach is tried in steps".
+
+## ADDED Requirements
 
 ### Requirement: A shock Newton does not reach is tried in steps
 Source: changes shock-retry-in-steps (MAR-371) and shock-steps-halved (MAR-370)

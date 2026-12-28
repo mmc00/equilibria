@@ -29,7 +29,7 @@ _log = logging.getLogger(__name__)
 #: Length of the steps when Newton does not reach the shock in one solve, as a fraction
 #: of it: the first, and the shortest one tried. On GTAP 10A 40x10 with tariffs +10 % the
 #: import price of gas (elasticity 34.4) stalls it, and half the shock first solves it
-#: (MAR-371); an activity of 26 dollars needs shorter steps (MAR-370).
+#: (MAR-371); the 3x3 with Uruguay on its own needs shorter steps (MAR-370).
 RETRY_STEP, SHORTEST_STEP = 0.5, 0.0625
 
 Shocked = tuple[str, Index, float, float]
