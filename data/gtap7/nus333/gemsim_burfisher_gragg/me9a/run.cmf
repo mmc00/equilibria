@@ -1,11 +1,11 @@
-auxiliary files = "C:\Documentos\proyectos\equilibria\runs\gempack_work\gtapuv7_levels\gtapuv7_levels";
+auxiliary files = "gtapuv7";
 file GTAPSETS = sets.har;
 file GTAPDATA = basedata.har;
-file GTAPSUM = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\me9a\summary.har";
-file WELVIEW = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\me9a\decomp.har";
-file GTAPVOL = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\me9a\volume.har";
-updated file GTAPDATA = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\me9a\updated.har";
-solution file = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\me9a\solution";
+file GTAPSUM = "summary.har";
+file WELVIEW = "decomp.har";
+file GTAPVOL = "volume.har";
+updated file GTAPDATA = "updated.har";
+solution file = "solution";
 CPU = yes;
 NDS = yes;
 file gtapPARM = climatechange.prm;

@@ -217,6 +217,12 @@ def structure_problems(
     return bad
 
 
+def rungtap_worded(updated: dict[str, HeaderArray]) -> bool:
+    """Whether RunGTAP's compiled program wrote this ``updated.har``: it words the long
+    names of the data headers its own way; GEMSIM kept those of the input data."""
+    return updated["DVER"].long_name.strip() == "version of GTAP Data Base"
+
+
 def miss_is_bounded(err: float, ref: float) -> bool:
     """A known miss keeps its sign and stays within 1.5x of its measured error."""
     return err * ref > 0 and abs(err) <= KNOWN_MISS_FACTOR * abs(ref)
@@ -972,7 +978,8 @@ def compare_all(
     naming it. The known-miss waivers apply only to the nus333 ALTAX reference.
     ``labels`` (compare header long names): ``None`` = off for a RunGTAP folder (its
     solution is a ``sl4dump.har``, its tab words the data headers differently), on
-    otherwise."""
+    otherwise. ``updated.har``'s are never compared with a file RunGTAP's program wrote
+    (``rungtap_worded``)."""
     files = gempack_files(gempack_dir)
     if labels is None:
         labels = files["pct (solution.sl4)"].name != SL4_DUMP
@@ -981,9 +988,12 @@ def compare_all(
     waivers = waivers_for(run.dataset_dir, sl4)
     # first: the % changes keep the zero-base cells the levels gate reads
     pct = pct_changes(run)
+    updated = read_har(str(files["updated"]))
     outputs = [
         report_levels(run, gempack_dir, basedata),
-        report_updated(updated_headers(run), read_har(str(files["updated"])), labels),
+        report_updated(
+            updated_headers(run), updated, labels and not rungtap_worded(updated)
+        ),
         report_summary(
             summary_headers(run),
             read_har(str(files["summary"])),

@@ -5,29 +5,30 @@
   
  Licence file: C:\GP\licen.gem
   
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
  
+  (Licence file "C:\GP\licen.gem" not found - model size limited.)
+  
  
      << COPYRIGHT 1987-2018: CoPS/Impact and KPSOFT >>
  
   Current directory is: <work>
   
  
-  Full path name of running EXE is: C:\runGTAP375\gtapv7.exe
+  Full path name of running EXE is: C:\rungtap375\gtapv7.exe
   Fortran compiler = GF64   version 6.4.0 64 bit
   BLAS library: OpenBlas
-  OPENMP number of threads: 10
+  OPENMP number of threads: 8
   Gempack source corresponds to revision 1156.
-"wmic" no se reconoce como un comando interno o externo,
-programa o archivo por lotes ejecutable.
+gtapv7.exe : ERROR:
+At line:1 char:162
++ ... pv7.axt' .; & 'C:\rungtap375\gtapv7.exe' -cmf 'altertax.cmf' *> solve ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Description = Access denied
+
   Operating System is Unknwon/ Error retrieving info
  
  
@@ -69,7 +70,7 @@ programa o archivo por lotes ejecutable.
   --> Reading the Command file.
   
  ! altertax closure, tms rate +10% on every flow - GEMPACK / GTAPv7
- Auxiliary files = C:\runGTAP375\gtapv7 ;
+ Auxiliary files = gtapv7 ;
  
  file GTAPSETS = sets.har ;
  file GTAPDATA = basedata.har ;
@@ -117,11 +118,11 @@ programa o archivo por lotes ejecutable.
  
   Auxiliary Statement File
   ---------------------
- (Opened, as binary, existing file 'C:\runGTAP375\gtapv7.axs'.)
+ (Opened, as binary, existing file 'C:\rungtap375\gtapv7.axs'.)
  
   Auxiliary Table File
   -----------------
- (Opened, as header, existing file 'C:\runGTAP375\gtapv7.axt'.)
+ (Opened, as header, existing file 'C:\rungtap375\gtapv7.axt'.)
  
   !  This file was created at 13:49:08 on 09-SEP-2020 by the program
   !    <TABLO  Version 7.0   August 2018>
@@ -209,7 +210,7 @@ programa o archivo por lotes ejecutable.
   (Data file with logical name 'GTAPPARM')
  (Opened, as header, existing file 'parameters.prm'.)
  
-  !  This file was created at 11:37:15 on 09-NOV-2026 by the program
+  !  This file was created at 09:53:39 on 27-DEC-2026 by the program
   !    <ALTPARv7.for 09-SEP-2020> [ALTPARv7.tab]
   !  which accesses some of the routines in the GEMPACK software release
   !    <GEMPACK Release 12.1.003   January 2020>
@@ -2367,9 +2368,9 @@ programa o archivo por lotes ejecutable.
      (Number of nonzeros is 2, all on the LHS.)
      Submatrix for variable 'CNTkb'
      (Number of nonzeros is 2, all on the LHS.)
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.09 seconds.]
+ [CPU for formulas and equations is 0.06 seconds.]
  Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
@@ -2414,7 +2415,7 @@ programa o archivo por lotes ejecutable.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Second cumulative solution obtained.)
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Third cumulative solution obtained.)
  [CPU for simulation is 0.02 seconds.]
@@ -2545,7 +2546,7 @@ programa o archivo por lotes ejecutable.
  
   (Writing the Data Work file.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.11 seconds.]
+  [CPU for step 1 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -2572,18 +2573,18 @@ programa o archivo por lotes ejecutable.
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4694.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 9-pass calculation.)
@@ -2592,7 +2593,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 2 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.00 seconds.]
+  [CPU for step 2 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -2639,7 +2640,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.02 seconds.]
+  [CPU for step 3 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -2681,12 +2682,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 9-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.00 seconds.]
+  [CPU for step 4 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -2696,9 +2697,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2347 nonzeros in those parts of
       the equations calculated for this step.)
@@ -2733,7 +2734,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 5 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.02 seconds.]
+  [CPU for step 5 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
@@ -2775,12 +2776,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 9-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.00 seconds.]
+  [CPU for step 6 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -2810,15 +2811,15 @@ programa o archivo por lotes ejecutable.
    [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4694.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 9-pass calculation.)
@@ -2827,7 +2828,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 7 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 7 is 0.02 seconds.]
+  [CPU for step 7 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  
@@ -2900,18 +2901,18 @@ programa o archivo por lotes ejecutable.
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Failed reusing strong connect permutation: recomputing pivot structure
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4696.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 9-pass calculation.)
@@ -2921,13 +2922,13 @@ programa o archivo por lotes ejecutable.
   (Beginning the update after pass 9 of this 9-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 9 is 0.03 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 9 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 9-pass calculation is: less than one second.
- [CPU for all of this 8-step calculation is 0.20 seconds.]
+ [CPU for all of this 8-step calculation is 0.14 seconds.]
  Elapsed time for all this 8-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 17-pass calculation.
@@ -2937,12 +2938,12 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 17-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.06 seconds.]
+  [CPU for backsolve is 0.08 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.06 seconds.]
+  [CPU for step 1 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -2989,7 +2990,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 2 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.02 seconds.]
+  [CPU for step 2 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -3359,12 +3360,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 10 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 10 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 10 is 0.02 seconds.]
+  [CPU for step 10 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 10 is: less than one second.
  
@@ -3391,18 +3392,18 @@ programa o archivo por lotes ejecutable.
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4694.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 17-pass calculation.)
@@ -3411,7 +3412,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 11 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 11 is 0.00 seconds.]
+  [CPU for step 11 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 11 is: less than one second.
  
@@ -3453,12 +3454,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 12 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 12 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.02 seconds.]
+  [CPU for step 12 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 12 is: less than one second.
  
@@ -3500,12 +3501,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 13 of this 17-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 13 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.00 seconds.]
+  [CPU for step 13 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -3552,7 +3553,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 14 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.02 seconds.]
+  [CPU for step 14 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
@@ -3594,12 +3595,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 15 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 15 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 15 is 0.02 seconds.]
+  [CPU for step 15 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 15 is: less than one second.
  
@@ -3700,7 +3701,7 @@ programa o archivo por lotes ejecutable.
   Elapsed time for step 17 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 17-pass calculation is: less than one second.
- [CPU for all of this 16-step calculation is 0.20 seconds.]
+ [CPU for all of this 16-step calculation is 0.19 seconds.]
  Elapsed time for all this 16-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 33-pass calculation.
@@ -3710,12 +3711,12 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 33-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.08 seconds.]
+  [CPU for backsolve is 0.05 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.08 seconds.]
+  [CPU for step 1 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -3725,9 +3726,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2348 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3762,7 +3763,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 2 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.00 seconds.]
+  [CPU for step 2 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -3809,7 +3810,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.02 seconds.]
+  [CPU for step 3 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -3856,7 +3857,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 4 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.00 seconds.]
+  [CPU for step 4 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -3903,7 +3904,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 5 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.02 seconds.]
+  [CPU for step 5 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
@@ -3949,8 +3950,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 33-pass calculation.)
-  [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.00 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 6 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -3997,7 +3998,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 7 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 7 is 0.02 seconds.]
+  [CPU for step 7 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  
@@ -4054,9 +4055,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2347 nonzeros in those parts of
       the equations calculated for this step.)
@@ -4079,10 +4080,10 @@ programa o archivo por lotes ejecutable.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4694.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 33-pass calculation.)
@@ -4137,8 +4138,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 10 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 10 is 0.02 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 10 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 10 is: less than one second.
  
@@ -4180,12 +4181,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 11 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 11 is 0.00 seconds.]
+  [CPU for step 11 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 11 is: less than one second.
  
@@ -4227,12 +4228,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 12 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 12 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.02 seconds.]
+  [CPU for step 12 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 12 is: less than one second.
  
@@ -4274,12 +4275,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 13 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 13 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.00 seconds.]
+  [CPU for step 13 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -4321,12 +4322,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 14 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 14 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.02 seconds.]
+  [CPU for step 14 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
@@ -4373,7 +4374,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 15 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 15 is 0.02 seconds.]
+  [CPU for step 15 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 15 is: less than one second.
  
@@ -4383,9 +4384,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2347 nonzeros in those parts of
       the equations calculated for this step.)
@@ -4420,7 +4421,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 16 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 16 is 0.00 seconds.]
+  [CPU for step 16 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 16 is: less than one second.
  
@@ -4462,12 +4463,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 17 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 17 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 17 is 0.02 seconds.]
+  [CPU for step 17 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 17 is: less than one second.
  
@@ -4502,10 +4503,10 @@ programa o archivo por lotes ejecutable.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4696.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 18 of this 33-pass calculation.)
@@ -4514,7 +4515,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 18 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 18 is 0.00 seconds.]
+  [CPU for step 18 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 18 is: less than one second.
  
@@ -4556,12 +4557,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 19 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 19 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 19 is 0.02 seconds.]
+  [CPU for step 19 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 19 is: less than one second.
  
@@ -4608,7 +4609,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 20 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 20 is 0.00 seconds.]
+  [CPU for step 20 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 20 is: less than one second.
  
@@ -4650,12 +4651,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 21 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 21 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 21 is 0.02 seconds.]
+  [CPU for step 21 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 21 is: less than one second.
  
@@ -4697,12 +4698,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 22 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 22 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 22 is 0.00 seconds.]
+  [CPU for step 22 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 22 is: less than one second.
  
@@ -4737,10 +4738,10 @@ programa o archivo por lotes ejecutable.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4694.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 23 of this 33-pass calculation.)
@@ -4749,7 +4750,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 23 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 23 is 0.02 seconds.]
+  [CPU for step 23 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 23 is: less than one second.
  
@@ -4823,13 +4824,13 @@ programa o archivo por lotes ejecutable.
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4696.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
@@ -4889,8 +4890,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 26 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 26 is 0.02 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 26 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 26 is: less than one second.
  
@@ -4932,12 +4933,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 27 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 27 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 27 is 0.00 seconds.]
+  [CPU for step 27 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 27 is: less than one second.
  
@@ -5031,7 +5032,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 29 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 29 is 0.02 seconds.]
+  [CPU for step 29 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 29 is: less than one second.
  
@@ -5078,19 +5079,19 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 30 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 30 is 0.00 seconds.]
+  [CPU for step 30 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 30 is: less than one second.
  
   --->  Beginning pass number 31 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2348 nonzeros in those parts of
       the equations calculated for this step.)
@@ -5125,7 +5126,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 31 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 31 is 0.02 seconds.]
+  [CPU for step 31 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 31 is: less than one second.
  
@@ -5161,9 +5162,9 @@ programa o archivo por lotes ejecutable.
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
-  [CPU time for solution accuracy check is 0.02 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 32 of this 33-pass calculation.)
@@ -5200,18 +5201,18 @@ programa o archivo por lotes ejecutable.
   Reusing strong connect permutations
   ReUse of pivots successful
    [CPU time for GPLU analysis is 0.00 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4698.)
   [CPU time for LU decomposition is 0.00 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
  [CPU for simulation is 0.00 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 33 of this 33-pass calculation.)
   [CPU for backsolve is 0.00 seconds.]
@@ -5220,14 +5221,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the update after pass 33 of this 33-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.03 seconds.]
-  [CPU for step 33 is 0.05 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 33 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 33 is:  1 seconds.
+  Elapsed time for step 33 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 33-pass calculation is:  1 seconds.
- [CPU for all of this 32-step calculation is 0.39 seconds.]
- Elapsed time for all this 32-step calculation is:  1 seconds.
+  of this 33-pass calculation is: less than one second.
+ [CPU for all of this 32-step calculation is 0.28 seconds.]
+ Elapsed time for all this 32-step calculation is: less than one second.
  
   ---> Beginning the extrapolation.
  
@@ -5277,7 +5278,7 @@ programa o archivo por lotes ejecutable.
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
  
   (Final cumulative solution written to Solution file.)
- [CPU for extrapolation is 0.02 seconds.]
+ [CPU for extrapolation is 0.00 seconds.]
  Elapsed time for extrapolation is: less than one second.
  
   NEXT SUMMARY IS FOR ALL UPDATED DATA
@@ -5724,14 +5725,14 @@ programa o archivo por lotes ejecutable.
  (Written real array, size 3x2, header "MPCQ".)
  Writing VOSCHK(COMM,ACTS,REG)
  (Written real array, size 3x3x2, header "VOCQ".)
- [CPU for reads, formulas etc is 0.03 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Completing the Solution Coefficients (SLC) file.)
  
   [Finished the Post-sim Job.]
   
-  [Total CPU is 1.12 seconds.]
+  [Total CPU is 0.75 seconds.]
  
   (Minimum values for successful completion seem to be:
     MMNZ=4698, MMNZ1=4698, MMNZ2=4698.)
@@ -5756,5 +5757,5 @@ programa o archivo por lotes ejecutable.
   (The program has completed without error.)
   (The program has completed without warnings.)
   
-  Total elapsed time is:  2 seconds.
+  Total elapsed time is:  9 seconds.
  (Output has also been written to log file 'altertax.log'.)

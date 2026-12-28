@@ -1,5 +1,5 @@
 ! NUS333 uniform 10% shock to import tariff power (tm) - GEMPACK / GTAPv7
-Auxiliary files = C:\runGTAP375\gtapv7 ;
+Auxiliary files = gtapv7 ;
 
 ! Input data files - NUS333 dataset (identical to equilibria's NUS333)
 file GTAPSETS = sets.har ;

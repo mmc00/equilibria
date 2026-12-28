@@ -13,6 +13,7 @@ from equilibria._local_refs import nus333_dir
 from equilibria.babel.har.reader import read_har
 from equilibria.family.altertax.gates import (
     TEXT_HEADERS,
+    rungtap_worded,
     structure_problems,
     updated_failures,
 )
@@ -47,7 +48,20 @@ def test_updated_headers(headers):
 
 
 def test_updated_har_shapes_match_gempack(headers, gempack):
-    assert not structure_problems(headers, gempack, UPDATED_HEADERS)
+    assert rungtap_worded(gempack)  # so the long names are checked below instead
+    assert not structure_problems(headers, gempack, UPDATED_HEADERS, labels=False)
+
+
+def test_updated_long_names_are_those_of_the_input_data(headers, altax_run):
+    """equilibria keeps the wording of the package's own basedata.har."""
+    base = read_har(str(altax_run.dataset_dir / "basedata.har"))
+    assert not rungtap_worded(base)
+    names = [n for n in UPDATED_HEADERS if n in base and n not in TEXT]
+    assert len(names) >= 30
+    differ = [
+        n for n in names if headers[n].long_name.strip() != base[n].long_name.strip()
+    ]
+    assert not differ
 
 
 def test_updated_matches_gempack(headers, gempack):

@@ -2,7 +2,7 @@ kind: result
 model: gtap7
 dataset: nus333
 tool: sltoht
-tool_version: 11.3.004
+tool_version: rungtap-3.75
 variant:
   experiment: tbl63a
   method: gragg
@@ -10,23 +10,10 @@ phases:
 - shock
 generated_from:
   model:
-    path: gtap7/gempack
+    path: gtap7/gempack_rungtap375
     sha256:
-      tools/_job_cli.py: e7f25cc85890c54cc879fae36c6e2e132bdfc5b8f8d3a9b307a772b449f7dd5d
-      tools/burfisher_job.py: 653c50361576302a9a1f55ab704d607b60b9800594cf5bc5c2db5fe906425ed4
-      tools/cmf/9x10_tm10_dpsaveswap.cmf: 97842333032392ea8e0e543b9520465829a33488c1dab68657176f72a6032a1f
-      tools/cmf/gtap7_20x41_tm10_dpsaveswap.cmf: fba601626927290a341865a55e99e52320135180286fe34fcc72a277aebc8154
-      tools/cmf/nus333_tm10_dpsaveswap.cmf: ac916d48f03c5c02db91be028377765e9e6672c0c89c627f88465076053e8d0b
-      tools/export_sl4_levels.py: d3fe47958ee23e21c778b467a650007edcfe0b08390fec1af0a5ce97f3ea1c45
-      tools/gemsim_job.py: 5feb9074e7e0fda993dbe0b9ac6a3553be42e9301dc959b10889a0467bee65c5
-      tools/levels_job.py: aa4073da35de5ab1504cb3bc3e555b2f0c05bf9f80eed1f88d6be3f77d733d5d
-      tools/make_levels_tab.py: 52e58f847f0033b2dcc3c223cbdf99993638633d4a524057adf71d1c583bb80a
-      tools/regenerate_gempack.py: ecb1099c39fb686315c0b5a2e7935d6a7481578475688980aa84f6345d5b94a6
-      tools/regenerate_paper.py: 80f057d8c274ee06d1d34a09b369eedc2e54b05f341a8bd1e9b23f53553222b6
-      tools/release_check.py: 7ef240328c439d32ff203b6a30d4a84f39266c6a4b082d314977c34866241b5e
-      tools/run_gempack_matrix.py: dad828823ecafc5b55022454e35d83e0a0d5e200ee6e5e5d4ca1acc16af0ff6d
-      tools/swap_job.py: 850f58385cceba171d9451ac5d89b75f6d1d2e32c455e93a423a990357a33902
-      tools/target_shocks.py: 983253cd6adac881107450837959cde36a371a1d2e2ec819f967c61fa015f4cc
+      gtapv7.sti: a3279021f72413ed3519031dd5ffbe2a893f7c770c0d8267a174415d8abc7a87
+      gtapv7.tab: 67cb2c6793fc40b3e14d8ce997ab1d66920b03800d0d0f3897c7a1bf0d5d2836
   data:
     path: gtap7/nus333
     sha256:
@@ -138,41 +125,76 @@ generated_from:
       usmfgesubm10.prm: c3e15331909a6a58af60e4be74843a3c7cd978889cfb7231c9fbf327bf2f8ab4
       usmfgesubm3.pel: 20a72c3ae119424e8788592e5a92bc48c46f6195ddf5d7dd439cb45eba0b08ec
       usmfgesubm3.prm: 7e797836c4d324c3fc231170845368f1f733221a1514e98dbdaeacb5edfca902
+  tools:
+    path: gtap7_rungtap_burfisher
+    sha256:
+      tools/burfisher_vm_job.py: 0ffcc35a2d02ab70136c6d30e1bc05f94930f9d8c762ae79360de0cf1e63ce56
+      tools/regenerate.py: c108444df95bbf0e41207892ee5ffcd17f9ef8a455d65857a8ce04170ec550b1
+  vm_tools:
+    path: gtap7_rungtap
+    sha256:
+      tools/regenerate.py: 7728316951cf118320af55557f4097c5e57434feae53644d5fd733c5dd23b960
+      tools/vm_job.py: ccd32b8284917c67373cd0ae9687d932e88fe052bf541bacb4edc8d2bdb06b21
+  job_tools:
+    path: gtap7/gempack
+    sha256:
+      tools/_job_cli.py: e7f25cc85890c54cc879fae36c6e2e132bdfc5b8f8d3a9b307a772b449f7dd5d
+      tools/altertax_job.py: d462b9cdc54f6682d013ef4ae88aec25816f88cb4dd3c6c4cc20f1960c743b1b
+      tools/burfisher_job.py: 653c50361576302a9a1f55ab704d607b60b9800594cf5bc5c2db5fe906425ed4
+      tools/cmf/9x10_tm10_dpsaveswap.cmf: 97842333032392ea8e0e543b9520465829a33488c1dab68657176f72a6032a1f
+      tools/cmf/gtap7_20x41_tm10_dpsaveswap.cmf: fba601626927290a341865a55e99e52320135180286fe34fcc72a277aebc8154
+      tools/cmf/nus333_tm10_dpsaveswap.cmf: ac916d48f03c5c02db91be028377765e9e6672c0c89c627f88465076053e8d0b
+      tools/export_sl4_levels.py: d3fe47958ee23e21c778b467a650007edcfe0b08390fec1af0a5ce97f3ea1c45
+      tools/gemsim_job.py: 5feb9074e7e0fda993dbe0b9ac6a3553be42e9301dc959b10889a0467bee65c5
+      tools/levels_job.py: aa4073da35de5ab1504cb3bc3e555b2f0c05bf9f80eed1f88d6be3f77d733d5d
+      tools/make_levels_tab.py: 52e58f847f0033b2dcc3c223cbdf99993638633d4a524057adf71d1c583bb80a
+      tools/regenerate_altertax.py: fc82331149bc76f5e981f96444c3707dd9043ef18d6b8c363f5bd1ff17f6cd17
+      tools/regenerate_paper.py: 80f057d8c274ee06d1d34a09b369eedc2e54b05f341a8bd1e9b23f53553222b6
+      tools/release_check.py: 7ef240328c439d32ff203b6a30d4a84f39266c6a4b082d314977c34866241b5e
+      tools/run_gempack_matrix.py: dad828823ecafc5b55022454e35d83e0a0d5e200ee6e5e5d4ca1acc16af0ff6d
+      tools/swap_job.py: 850f58385cceba171d9451ac5d89b75f6d1d2e32c455e93a423a990357a33902
+      tools/target_shocks.py: 983253cd6adac881107450837959cde36a371a1d2e2ec819f967c61fa015f4cc
   solution:
     path: gtap7/nus333/gemsim_burfisher_gragg/tbl63a
     sha256:
-      decomp.har: a2eee8c4bb3c2407637f3836c264e361580e51ccc06b19568f3154d92f71fc9c
-      gemsim_console.txt: d59b688c112894ae4e5ab49296ea9f451095dec296c0bf82eff8b63d2d3b539d
-      run.cmf: e4663949bd0d619bc95341c60b1a5285e9aa89c48dec47c500929339868af163
-      solution.sl4: 2dc6c38354a50ac56c93d5b4d41a205339cb4c74b9660b10f8a1704d2ae7d45d
-      summary.har: cada7a97b359919c1e3188f01fb02a7e314c2dfcfc648afad8082f96217db110
-      updated.har: 2e2cd771b1e3844a1100a3ba775e09cafa3fa37e2312c7a9fc9d44ee6ffc7ef8
-      volume.har: e18f348c50ac17f592bafe95515f9afea44387b285b9651150007e1e701a7d91
+      decomp.har: 5cc1138c50d7d188b38d1d2f96b40c00349257c2ef7c8c52a119e0e41a9f36e3
+      gemsim_console.txt: fccc14d4b9c44fdaf735617127f8c490aae10a36a3f560bfef4417bb70cd1770
+      run.cmf: beea36cccaaab679b750f757e2ec54dee0153223b089649ac57936c82483402c
+      solution.sl4: b0de7fc7d24832c95ffc042ad260080eae7281b745eaea2db711c2efcce81400
+      summary.har: 1de877bc1f23a014790cdcd374ba54cb1272bee3b3f0155b8e91e0bebfd465b5
+      updated.har: d75a0b7276ff912f474c50a3105ccb4e7f198f5ef1dfe8785eed4ec131487e2c
+      vm.txt: 71b11f0e0c5023c9975a5689efaa8d9652a99d71ea3b1ad3ec09ba0dc6a882aa
+      volume.har: 894d6b0e66479d777424035e80fd433c98a5220329d9bce908f9f8923fb6ddc8
 external:
-  sltoht.exe:
-    path: C:\GP\sltoht.exe
-    sha256: 8f9b37c53d42cae5272fc70576abb0f5bd4c62ea0fa97896c25e8d6f02a91d20
-    release: 11.3.004
-command: '''C:\Documentos\proyectos\equilibria\.venv\Scripts\python.exe'' ''C:\Documentos\proyectos\equilibria\data\gtap7\gempack\tools\levels_job.py''
-  dump --solution ''C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gemsim_burfisher_gragg\tbl63a''
-  --sltoht ''C:\GP\sltoht.exe'' --levels --out ''C:\Documentos\proyectos\equilibria\data\gtap7\nus333\sltoht_burfisher_gragg\tbl63a''
-  --expect-release 11.3.004 --work ''C:\Documentos\proyectos\equilibria\runs\gempack_work''
-  --release sltoht.exe=11.3.004'
-equilibria_commit: fd9d7696
+  rungtap.zip:
+    path: /Users/marmol/Downloads/rungtap_v375_202205.zip
+    sha256: e0aded9a42ff05eb95d85d90a6409c0c6ee1c9b719668aee0f8d44b08801aa6e
+    release: 3.75-202205
+solver:
+  name: sltohta
+command: /Users/marmol/proyectos/Pedro/.venv/bin/python /Users/marmol/proyectos/equilibria.worktrees/mar-326-own-runs/data/gtap7_rungtap_burfisher/tools/burfisher_vm_job.py
+  dump --solution /Users/marmol/proyectos/equilibria.worktrees/mar-326-own-runs/data/gtap7/nus333/gemsim_burfisher_gragg/tbl63a
+  --levels six --host rungtap@rungtap-vm --rungtap 'C:\rungtap375' --out /Users/marmol/proyectos/equilibria.worktrees/mar-326-own-runs/data/gtap7/nus333/sltoht_burfisher_gragg/tbl63a
+equilibria_commit: 379c2059
 exit:
   code: 0
 outputs:
-  export_console.txt: 4c5303107ac0af35c94d8d6119e7c706396f3972580db66f97c3216bed9620fe
-  sl4dump.har: c754c652fa490ad0e6c407a885ad52b50624c2bd3f202be267b30091915169fb
-  sl4levels.har: 2403aeb46bd80225d58aa8c5a68727de85ade84a5e37bda9b4fe8db872c5a522
-  sltoht_console.txt: 1c785667eb075a869db34877f7687ab4acb644b8a294cf71d1acd5b390d12d34
+  levels_console.txt: c6770392cc01d3b84650849e186fb8d3b38f06ed914766fbb4dd0a6cd0eeabd1
+  sl4dump.har: ca8927e4a72cd18ffd5e954c2c5dfd0a3ce41deccbf9a6a3e8443c70b3dcdaea
+  sl4levels.har: e20f3fec7d82a18a108bbe2a7f0584a60c944e972ebdf1831afce9d64bca1265
+  sltoht_console.txt: 546e389a507f6dd6fd8b724bbcf61ca66c532b75540c3c026e3c1585487589a4
+  vm.txt: d9d542fb03ecd04b057bf9e32389a680749663aa49918ff69da21812c6cfb537
 run:
-  date: '2026-11-04T17:32:32-06:00'
-  duration_s: 15.263
+  date: '2026-12-27T09:57:00-06:00'
+  duration_s: 5.402
   machine:
-    os: Windows 11 (10.0.26200)
-    cpu: 13th Gen Intel(R) Core(TM) i7-1365U
-    cores: 10
-    ram_gb: 31.4
+    os: macOS 26.2 (Darwin 25.2.0)
+    cpu: Apple M3 Pro
+    cores: 11
+    ram_gb: 18.0
 status: verified
-notes: ''
+notes: Solved on a Windows VM over ssh by RunGTAP 3.75's sltohta.exe, no GEMPACK licence;
+  the tool name is the one the record had before, so reference() finds it. The levels
+  of y, qinv, rore, pinv, pva and pe are pre*(1+pct/100) from the percent changes,
+  not GEMSIM on a TAB with those levels added. The machine block is the Mac that ran
+  write_source; vm.txt names the VM and the sha256 of the programs.

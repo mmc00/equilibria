@@ -1,5 +1,5 @@
 ! altertax closure, tms rate +10% on every flow - GEMPACK / GTAPv7
-Auxiliary files = C:\runGTAP375\gtapv7 ;
+Auxiliary files = gtapv7 ;
 
 file GTAPSETS = sets.har ;
 file GTAPDATA = basedata.har ;

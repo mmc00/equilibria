@@ -6,6 +6,6 @@ source: readme.md describing the book's runs of Burfisher's exercises (the gempa
   and rewritten for the record layout (phase 3b)
 license: equilibria documentation (MIT, as the package)
 outputs:
-  readme.md: 1475b6350bb835de9dae451e4c9664a39d9db9975dea38a73224faa44963e241
+  readme.md: 384360d12fcda7db06d301269009c0df25094742b0fd79e2fac9ee11dc8510a5
 status: verified
 notes: ''

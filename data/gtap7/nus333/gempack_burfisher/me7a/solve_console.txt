@@ -5,29 +5,30 @@
   
  Licence file: C:\GP\licen.gem
   
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
  
+  (Licence file "C:\GP\licen.gem" not found - model size limited.)
+  
  
      << COPYRIGHT 1987-2018: CoPS/Impact and KPSOFT >>
  
-  Current directory is: C:\Documentos\proyectos\equilibria\runs\gempack_work\package\me7a
+  Current directory is: <work>
   
  
-  Full path name of running EXE is: C:\runGTAP375\gtapuv7.exe
+  Full path name of running EXE is: C:\rungtap375\gtapuv7.exe
   Fortran compiler = GF64   version 6.4.0 64 bit
   BLAS library: OpenBlas
-  OPENMP number of threads: 10
+  OPENMP number of threads: 8
   Gempack source corresponds to revision 1156.
-"wmic" no se reconoce como un comando interno o externo,
-programa o archivo por lotes ejecutable.
+gtapuv7.exe : ERROR:
+At line:1 char:168
++ ... uv7.axt' .; & 'C:\rungtap375\gtapuv7.exe' -cmf 'run.cmf' *> solve_con ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Description = Access denied
+
   Operating System is Unknwon/ Error retrieving info
  
  
@@ -59,25 +60,23 @@ programa o archivo por lotes ejecutable.
   Help for an option : ?<opt>      Help on all options     : ??
   Redisplay options  : /           Finish option selection : Carriage return
   
- (Opened, as text, existing file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\run.cmf'.)
+ (Opened, as text, existing file 'run.cmf'.)
   (Taking inputs from a command file.)
- (Opened, as text, existing file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\run.cmf'.)
+ (Opened, as text, existing file 'run.cmf'.)
  
   !  (There is no CREATION information on this file.)
   
  
   --> Reading the Command file.
   
- auxiliary files = "C:\runGTAP375\gtapuv7";
+ auxiliary files = "gtapuv7";
  file GTAPSETS = sets.har;
  file GTAPDATA = basedata.har;
- file GTAPSUM = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\summary.har";
- file WELVIEW = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\decomp.har";
- file GTAPVOL = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\volume.har";
- updated file GTAPDATA = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\updated.har";
- solution file = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution";
+ file GTAPSUM = "summary.har";
+ file WELVIEW = "decomp.har";
+ file GTAPVOL = "volume.har";
+ updated file GTAPDATA = "updated.har";
+ solution file = "solution";
  CPU = yes;
  NDS = yes;
  file gtapPARM = default.prm;
@@ -126,11 +125,11 @@ programa o archivo por lotes ejecutable.
  
   Auxiliary Statement File
   ---------------------
- (Opened, as binary, existing file 'C:\runGTAP375\gtapuv7.axs'.)
+ (Opened, as binary, existing file 'C:\rungtap375\gtapuv7.axs'.)
  
   Auxiliary Table File
   -----------------
- (Opened, as header, existing file 'C:\runGTAP375\gtapuv7.axt'.)
+ (Opened, as header, existing file 'C:\rungtap375\gtapuv7.axt'.)
  
   !  This file was created at 13:50:00 on 09-SEP-2020 by the program
   !    <TABLO  Version 7.0   August 2018>
@@ -184,14 +183,10 @@ programa o archivo por lotes ejecutable.
   (Number of subintervals is 1.)
  (Range test of initial values will produce warnings.)
   (Model is ''.   Version number is 1.)
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.sl4'.)
- (Solution file is
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.sl4'.)
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.slc'.)
- (Opened, as text, existing file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\run.cmf'.)
+ (Opened new header file 'solution.sl4'.)
+ (Solution file is 'solution.sl4'.)
+ (Opened new header file 'solution.slc'.)
+ (Opened, as text, existing file 'run.cmf'.)
  
   !  (There is no CREATION information on this file.)
   
@@ -227,21 +222,17 @@ programa o archivo por lotes ejecutable.
   
  
   (Data file with logical name 'GTAPSUM')
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\summary.har'.)
+ (Opened new header file 'summary.har'.)
  
   (Data file with logical name 'WELVIEW')
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\decomp.har'.)
+ (Opened new header file 'decomp.har'.)
  
   (Data file with logical name 'GTAPVOL')
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\volume.har'.)
+ (Opened new header file 'volume.har'.)
  
   UPDATED VERSION OF DATA FILE WITH LOGICAL NAME 'GTAPDATA
   ---------------------------------------------------------
- (Opened new header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\updated.har'.)
+ (Opened new header file 'updated.har'.)
  
   --->  Beginning the preliminary pass (aimed at sets and subsets).
  Set 'REG'
@@ -338,8 +329,8 @@ programa o archivo por lotes ejecutable.
  Set 'S@IndTaxes'
    [Set has size 1.]
  'S@IndTaxes' as a subset of 'GDPIN'
- [CPU for reads, formulas etc is 0.08 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
+ [CPU for reads, formulas etc is 0.00 seconds.]
+ Elapsed time for reads, formulas etc is:  1 seconds.
  
   ------- MODEL REPORT ------
   The un-condensed model contains:
@@ -606,8 +597,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'GDPEXP'
   Formula for 'GDPEXP'
   Formula for 'GDPEXP'
- (Opened, for writing, header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\summary.har'.)
+ (Opened, for writing, header file 'summary.har'.)
  Writing GDPEXP(REG,GDPEX)
  (Written real array, size 2x6, header "GDPE".)
   Formula for 'GDP'
@@ -1023,8 +1013,8 @@ programa o archivo por lotes ejecutable.
   Formula for 'C00460'
   Formula for 'C00461'
   Formula for 'C00462'
- [CPU for reads, formulas etc is 0.28 seconds.]
- Elapsed time for reads, formulas etc is:  1 seconds.
+ [CPU for reads, formulas etc is 0.05 seconds.]
+ Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
  
@@ -2341,8 +2331,8 @@ programa o archivo por lotes ejecutable.
      (Number of nonzeros is 2, all on the LHS.)
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.47 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for formulas and equations is 0.08 seconds.]
+ Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
   --------------------------------
@@ -2356,14 +2346,12 @@ programa o archivo por lotes ejecutable.
   
  ME7A - Trade War 1 - US tariff on ROW MFG
  [Solution method is gragg. Steps = 2,4,6.]
- [CMF file: C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfish
- er\me7a\run.cmf]
+ [CMF file: run.cmf]
  
    Total number (of components) chosen to
     be XAC-retained is 1212.
   
- (Opened new binary file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.cdk'.)
+ (Opened new binary file 'solution.cdk'.)
  
   (Beginning simulation for pass number 1 of a 3-pass simulation.)
  
@@ -2374,13 +2362,13 @@ programa o archivo por lotes ejecutable.
  
   (Calculating the LU decomposition.)
   Karp-Sipser Initialization matched 479 rows corresponding to 99.38%
-   [CPU time for GPLU analysis is 0.00 seconds.]
+   [CPU time for GPLU analysis is 0.02 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4890.)
-  [CPU time for LU decomposition is 0.00 seconds.]
+  [CPU time for LU decomposition is 0.02 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
@@ -2392,8 +2380,9 @@ programa o archivo por lotes ejecutable.
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Third cumulative solution obtained.)
  [CPU for simulation is 0.02 seconds.]
- Elapsed time for simulation is:  1 seconds.
- Elapsed time to do up to first solve (this subinterval) is  2 seconds.
+ Elapsed time for simulation is: less than one second.
+ Elapsed time to do up to first solve (this subinterval) is
+   less than one second.
  
   (Beginning the backsolve after pass 1 of this 3-pass calculation.)
   Backsolving for variable 'aint using equation 'E_aint'
@@ -2465,7 +2454,7 @@ programa o archivo por lotes ejecutable.
   Backsolving for variable 'CNTqfd using equation 'E_CNTqfd'
   Backsolving for variable 'CNTqpm using equation 'E_CNTqpm'
   Backsolving for variable 'pfactreal using equation 'E_pfactreal'
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 3-pass calculation.)
@@ -2516,9 +2505,9 @@ programa o archivo por lotes ejecutable.
  
   (Writing the Data Work file.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.52 seconds.]
+  [CPU for step 1 is 0.09 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 1 is:  2 seconds.
+  Elapsed time for step 1 is: less than one second.
  
   --->  Beginning pass number 2 of 3-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2554,11 +2543,11 @@ programa o archivo por lotes ejecutable.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 3-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 3-pass calculation.)
@@ -2573,9 +2562,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2445 nonzeros in those parts of
       the equations calculated for this step.)
@@ -2605,20 +2594,20 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 3-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 3 of this 3-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.08 seconds.]
-  [CPU for step 3 is 0.11 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 3 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
   of this 3-pass calculation is: less than one second.
- [CPU for all of this 2-step calculation is 0.72 seconds.]
- Elapsed time for all this 2-step calculation is:  2 seconds.
+ [CPU for all of this 2-step calculation is 0.14 seconds.]
+ Elapsed time for all this 2-step calculation is:  1 seconds.
  
   --->  Beginning pass number 1 of 5-pass calculation.
  [CPU for simulation is 0.00 seconds.]
@@ -2627,14 +2616,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 5-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.30 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 0.09 seconds.]
+  Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 5-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.30 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is:  1 seconds.
+  [CPU for step 1 is 0.09 seconds.]
+  Elapsed time for update is: less than one second.
+  Elapsed time for step 1 is: less than one second.
  
   --->  Beginning pass number 2 of 5-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2642,9 +2631,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2445 nonzeros in those parts of
       the equations calculated for this step.)
@@ -2659,27 +2648,27 @@ programa o archivo por lotes ejecutable.
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4890.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 5-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 5-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.03 seconds.]
+  [CPU for step 2 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -2721,12 +2710,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 5-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 3 of this 5-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.03 seconds.]
+  [CPU for step 3 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -2773,7 +2762,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 4 of this 5-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.03 seconds.]
+  [CPU for step 4 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -2808,27 +2797,27 @@ programa o archivo por lotes ejecutable.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4890.)
   [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.00 seconds.]
+ [CPU for simulation is 0.02 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 5-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 5 of this 5-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.08 seconds.]
-  [CPU for step 5 is 0.09 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 5 is 0.03 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 5-pass calculation is:  1 seconds.
- [CPU for all of this 4-step calculation is 0.50 seconds.]
- Elapsed time for all this 4-step calculation is:  1 seconds.
+  of this 5-pass calculation is: less than one second.
+ [CPU for all of this 4-step calculation is 0.16 seconds.]
+ Elapsed time for all this 4-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 7-pass calculation.
  [CPU for simulation is 0.00 seconds.]
@@ -2837,14 +2826,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 7-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.31 seconds.]
-  Elapsed time for backsolve is:  1 seconds.
+  [CPU for backsolve is 0.06 seconds.]
+  Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.31 seconds.]
-  Elapsed time for update is:  1 seconds.
-  Elapsed time for step 1 is:  1 seconds.
+  [CPU for step 1 is 0.06 seconds.]
+  Elapsed time for update is: less than one second.
+  Elapsed time for step 1 is: less than one second.
  
   --->  Beginning pass number 2 of 7-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2884,12 +2873,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 7-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.02 seconds.]
+  [CPU for step 2 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -2931,12 +2920,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 7-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 3 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.00 seconds.]
+  [CPU for step 3 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -2946,9 +2935,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 2445 nonzeros in those parts of
       the equations calculated for this step.)
@@ -2978,12 +2967,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 7-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.05 seconds.]
+  [CPU for step 4 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -3025,12 +3014,12 @@ programa o archivo por lotes ejecutable.
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 7-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 5 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.06 seconds.]
+  [CPU for step 5 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
@@ -3057,27 +3046,27 @@ programa o archivo por lotes ejecutable.
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.02 seconds.]
+   [CPU time for GPLU analysis is 0.00 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 4890.)
-  [CPU time for LU decomposition is 0.02 seconds.]
+  [CPU time for LU decomposition is 0.00 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 7-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 7-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.03 seconds.]
+  [CPU for step 6 is 0.00 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -3115,7 +3104,7 @@ programa o archivo por lotes ejecutable.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.02 seconds.]
+ [CPU for simulation is 0.00 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 7-pass calculation.)
@@ -3125,14 +3114,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the update after pass 7 of this 7-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.03 seconds.]
-  [CPU for step 7 is 0.06 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 7 is 0.02 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 7-pass calculation is:  1 seconds.
- [CPU for all of this 6-step calculation is 0.53 seconds.]
- Elapsed time for all this 6-step calculation is:  1 seconds.
+  of this 7-pass calculation is: less than one second.
+ [CPU for all of this 6-step calculation is 0.11 seconds.]
+ Elapsed time for all this 6-step calculation is: less than one second.
  
   ---> Beginning the extrapolation.
  
@@ -3185,7 +3174,7 @@ programa o archivo por lotes ejecutable.
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
  
   (Final cumulative solution written to Solution file.)
- [CPU for extrapolation is 0.09 seconds.]
+ [CPU for extrapolation is 0.00 seconds.]
  Elapsed time for extrapolation is: less than one second.
  
   NEXT SUMMARY IS FOR ALL UPDATED DATA
@@ -3454,7 +3443,7 @@ programa o archivo por lotes ejecutable.
    [Set has size 3.]
   Formula for 'UCOM2COMM'
   Formula for 'UACT2ACTS'
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   --->  Beginning pass number 3 of 3-pass calculation.
@@ -3468,8 +3457,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'WELFARE'
   Formula for 'WELFARE'
   Formula for 'WELFARE'
- (Opened, for writing, header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\decomp.har'.)
+ (Opened, for writing, header file 'decomp.har'.)
  Writing WELFARE(REG,COLUMN)
  (Written real array, size 2x7, header "A".)
   Formula for 'UCOM2COMM'
@@ -3596,8 +3584,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'DQO'
   Formula for 'DQC'
   Formula for 'DTOT'
- (Opened, for writing, header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\volume.har'.)
+ (Opened, for writing, header file 'volume.har'.)
  Writing DQXS(COMM,REG,REG)
  (Written real array, size 3x2x2, header "DQXS".)
  Writing DQDS(COMM,REG)
@@ -3622,8 +3609,7 @@ programa o archivo por lotes ejecutable.
  (Written real array, size 3x2, header "DQGD".)
  Writing DQGM(COMM,REG)
  (Written real array, size 3x2, header "DQGM".)
- (Opened, for writing, header file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\summary.har'.)
+ (Opened, for writing, header file 'summary.har'.)
  Writing VDBCHK(COMM,REG)
  (Written real array, size 3x2, header "VMCQ".)
  Writing TRDCHK(COMM,REG,REG)
@@ -3634,14 +3620,14 @@ programa o archivo por lotes ejecutable.
  (Written real array, size 3x2, header "MPCQ".)
  Writing VOSCHK(COMM,ACTS,REG)
  (Written real array, size 3x3x2, header "VOCQ".)
- [CPU for reads, formulas etc is 0.11 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Completing the Solution Coefficients (SLC) file.)
  
   [Finished the Post-sim Job.]
   
-  [Total CPU is 3.80 seconds.]
+  [Total CPU is 0.59 seconds.]
  
   (Minimum values for successful completion seem to be:
     MMNZ=4890, MMNZ1=4890, MMNZ2=4890.)
@@ -3658,14 +3644,12 @@ programa o archivo por lotes ejecutable.
  
   Maximum residual ratio across whole simulation is 8.5809788E-08
   
- (Solution file is
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.sl4'.)
- (Opened, as binary, existing file
-   'C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\solution.cdk'.)
+ (Solution file is 'solution.sl4'.)
+ (Opened, as binary, existing file 'solution.cdk'.)
  
-  (Inputs have been taken from the Command file "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\me7a\run.cmf")
+  (Inputs have been taken from the Command file "<work>\run.cmf")
  
   (The program has completed without error.)
   (The program has completed without warnings.)
   
-  Total elapsed time is: 12 seconds.
+  Total elapsed time is:  9 seconds.

@@ -5,29 +5,30 @@
   
  Licence file: C:\GP\licen.gem
   
-     -------------------------------------------------------
-    !            GEMPACK Software System Licence            !
-    !  Source Code Licence for the GEMPACK Software System  !
-    !                 Licence No.  GFM-1415                 !
-    !          Licence for Release 11.0 of GEMPACK          !
-    !               Ministry of Foreign Trade               !
-    !             PO Box 297-1007 Centro Colon,             !
-    !                      Costa Rica                       !
-     -------------------------------------------------------
  
+  (Licence file "C:\GP\licen.gem" not found - model size limited.)
+  
  
      << COPYRIGHT 1987-2018: CoPS/Impact and KPSOFT >>
  
-  Current directory is: C:\Documentos\proyectos\equilibria\runs\gempack_work\swap\9x10_gempack_tm10_s8-16-32_dpsaveswap
+  Current directory is: <work>
   
  
-  Full path name of running EXE is: C:\runGTAP375\gtapv7.exe
+  Full path name of running EXE is: C:\rungtap375\gtapv7.exe
   Fortran compiler = GF64   version 6.4.0 64 bit
   BLAS library: OpenBlas
-  OPENMP number of threads: 10
+  OPENMP number of threads: 8
   Gempack source corresponds to revision 1156.
-"wmic" no se reconoce como un comando interno o externo,
-programa o archivo por lotes ejecutable.
+gtapv7.exe : ERROR:
+At line:1 char:171
++ ... pv7.axt' .; & 'C:\rungtap375\gtapv7.exe' -cmf 'run.cmf' *> solve_cons ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Description = Access denied
+
   Operating System is Unknwon/ Error retrieving info
  
  
@@ -68,11 +69,11 @@ programa o archivo por lotes ejecutable.
  
   --> Reading the Command file.
   
- ! 9x10 uniform 10% shock to import tariff power (tm) — GEMPACK / GTAPv7
+ ! 9x10 uniform 10% shock to import tariff power (tm) ΓÇö GEMPACK / GTAPv7
  ! Mirrors equilibria's capFix closure with residual_region="NAmerica":
  ! all non-residual regions have their savf pinned to baseline via the
  ! standard `swap dpsave(r) = del_tbalry(r)` recipe.
- Auxiliary files = C:\runGTAP375\gtapv7 ;
+ Auxiliary files = gtapv7 ;
  
  file GTAPSETS = sets.har ;
  file GTAPDATA = basedata.har ;
@@ -132,11 +133,11 @@ programa o archivo por lotes ejecutable.
  
   Auxiliary Statement File
   ---------------------
- (Opened, as binary, existing file 'C:\runGTAP375\gtapv7.axs'.)
+ (Opened, as binary, existing file 'C:\rungtap375\gtapv7.axs'.)
  
   Auxiliary Table File
   -----------------
- (Opened, as header, existing file 'C:\runGTAP375\gtapv7.axt'.)
+ (Opened, as header, existing file 'C:\rungtap375\gtapv7.axt'.)
  
   !  This file was created at 13:49:08 on 09-SEP-2020 by the program
   !    <TABLO  Version 7.0   August 2018>
@@ -1047,7 +1048,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'C00487'
   Formula for 'C00488'
   Formula for 'C00489'
- [CPU for reads, formulas etc is 0.12 seconds.]
+ [CPU for reads, formulas etc is 0.03 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
@@ -2397,10 +2398,10 @@ programa o archivo por lotes ejecutable.
      (Number of nonzeros is 10, all on the LHS.)
      Submatrix for variable 'CNTkb'
      (Number of nonzeros is 10, all on the LHS.)
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.03 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.17 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
+ [CPU for formulas and equations is 0.09 seconds.]
+ Elapsed time for formulas and equations is: less than one second.
  
   CUMULATIVELY-RETAINED ENDOGENOUS
   --------------------------------
@@ -2437,7 +2438,7 @@ programa o archivo por lotes ejecutable.
  
   (Calculating the LU decomposition.)
   Karp-Sipser Initialization matched 5983 rows corresponding to 98.66%
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
  
@@ -2446,23 +2447,24 @@ programa o archivo por lotes ejecutable.
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
    Coefficients is about        0.4 and        0.1 MB respectively.]
-   [CPU time for MA48B is 0.09 seconds.]
+   [CPU time for MA48B is 0.03 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225656.)
-  [CPU time for LU decomposition is 0.19 seconds.]
+  [CPU time for LU decomposition is 0.08 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
-  (Cumulative solution obtained.)
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
-  (Second cumulative solution obtained.)
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
+  (Cumulative solution obtained.)
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
+  (Second cumulative solution obtained.)
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
   (Third cumulative solution obtained.)
- [CPU for simulation is 0.31 seconds.]
+ [CPU for simulation is 0.12 seconds.]
  Elapsed time for simulation is: less than one second.
- Elapsed time to do up to first solve (this subinterval) is  1 seconds.
+ Elapsed time to do up to first solve (this subinterval) is
+   less than one second.
  
   (Beginning the backsolve after pass 1 of this 9-pass calculation.)
   Backsolving for variable 'aint using equation 'E_aint'
@@ -2587,9 +2589,9 @@ programa o archivo por lotes ejecutable.
  
   (Writing the Data Work file.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.50 seconds.]
+  [CPU for step 1 is 0.22 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 1 is:  1 seconds.
+  Elapsed time for step 1 is: less than one second.
  
   --->  Beginning pass number 2 of 9-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2601,13 +2603,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 2 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=2, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2615,31 +2617,35 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Failed reusing strong connect permutation: recomputing pivot structure
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.06 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214777.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 211616.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.14 seconds.]
+  [CPU for step 2 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -2653,13 +2659,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70229 nonzeros in those parts of
+  (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 3 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70229.)
+    in the left hand side matrix is 70235.)
   [KSTEPA=3, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2667,6 +2673,10 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -2674,18 +2684,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 1812 out of 3383
      The pivot elements stability of 0.08529 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.08 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 218057.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 217934.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 9-pass calculation.)
@@ -2694,7 +2704,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.14 seconds.]
+  [CPU for step 3 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -2704,17 +2714,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70232 nonzeros in those parts of
+  (There are now 70229 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 4 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70232.)
+    in the left hand side matrix is 70229.)
   [KSTEPA=4, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2722,6 +2732,10 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -2729,18 +2743,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 738 out of 3373
      The pivot elements stability of 0.08848 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.12 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226034.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226026.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 9-pass calculation.)
@@ -2748,8 +2762,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 9-pass calculation.)
-  [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.16 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 4 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -2763,13 +2777,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70219 nonzeros in those parts of
+  (There are now 70225 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 5 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70219.)
+    in the left hand side matrix is 70225.)
   [KSTEPA=5, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2777,34 +2791,38 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.05 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
-   Elapsed time for MA48B is:  1 seconds.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226008.)
-  [CPU time for LU decomposition is 0.08 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+   [CPU time for MA48B is 0.00 seconds.]
+   Elapsed time for MA48B is: less than one second.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226028.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.08 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 5 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.11 seconds.]
+  [CPU for step 5 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 5 is:  1 seconds.
+  Elapsed time for step 5 is: less than one second.
  
   --->  Beginning pass number 6 of 9-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -2812,17 +2830,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70229 nonzeros in those parts of
+  (There are now 70222 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 6 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70229.)
+    in the left hand side matrix is 70222.)
   [KSTEPA=6, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2830,6 +2848,10 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -2837,27 +2859,27 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 2779 out of 3385
      The pivot elements stability of 0.09934 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.06 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225825.)
-  [CPU time for LU decomposition is 0.08 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225573.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 6 is 0.11 seconds.]
+  [CPU for step 6 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -2871,13 +2893,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70215 nonzeros in those parts of
+  (There are now 70225 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 7 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70215.)
+    in the left hand side matrix is 70225.)
   [KSTEPA=7, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2885,6 +2907,10 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -2892,18 +2918,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 760 out of 3384
      The pivot elements stability of 0.09640 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 237573.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233249.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 9-pass calculation.)
@@ -2911,8 +2937,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 7 of this 9-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 7 is 0.16 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 7 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  
@@ -2926,13 +2952,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70229 nonzeros in those parts of
+  (There are now 70222 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 8 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70229.)
+    in the left hand side matrix is 70222.)
   [KSTEPA=8, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2940,6 +2966,10 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -2947,27 +2977,27 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 741 out of 3376
      The pivot elements stability of 0.09471 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221887.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221731.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.08 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 8 of this 9-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 8 is 0.12 seconds.]
+  [CPU for step 8 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 8 is: less than one second.
  
@@ -2981,13 +3011,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70216 nonzeros in those parts of
+  (There are now 70225 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 9-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70216.)
+    in the left hand side matrix is 70225.)
   [KSTEPA=9, NPASSA=9]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -2995,42 +3025,44 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 3193 out of 3381
-     The pivot elements stability of 0.09915 is less than GPLUHarwellReuseU
-  Only part of previous pivots have been reused
+  ReUse of pivots successful
    [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222248.)
-  [CPU time for LU decomposition is 0.08 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221742.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.08 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 9-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 9 of this 9-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 9 is 0.11 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 9 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 9-pass calculation is:  1 seconds.
- [CPU for all of this 8-step calculation is 1.58 seconds.]
- Elapsed time for all this 8-step calculation is:  2 seconds.
+  of this 9-pass calculation is: less than one second.
+ [CPU for all of this 8-step calculation is 0.80 seconds.]
+ Elapsed time for all this 8-step calculation is: less than one second.
  
   --->  Beginning pass number 1 of 17-pass calculation.
  [CPU for simulation is 0.00 seconds.]
@@ -3039,12 +3071,12 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 17-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.14 seconds.]
+  [CPU for backsolve is 0.06 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 1 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.14 seconds.]
+  [CPU for step 1 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 1 is: less than one second.
  
@@ -3054,9 +3086,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3072,34 +3104,38 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 738 out of 3381
+  Failed Reusing pivots in subblock 137 for pivot 738 out of 3388
      The pivot elements stability of 0.09579 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222955.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 219818.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.14 seconds.]
+  [CPU for step 2 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -3109,10 +3145,10 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
- Elapsed time for formulas and equations is: less than one second.
+ [CPU for equations is 0.02 seconds.]
+ Elapsed time for equations is:  1 seconds.
+ [CPU for formulas and equations is 0.02 seconds.]
+ Elapsed time for formulas and equations is:  1 seconds.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
   
@@ -3127,34 +3163,38 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 741 out of 3377
+  Failed Reusing pivots in subblock 137 for pivot 741 out of 3378
      The pivot elements stability of 0.07508 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.16 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.03 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 216020.)
-  [CPU time for LU decomposition is 0.19 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 220111.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.22 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 17-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 3 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.25 seconds.]
+  [CPU for step 3 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is:  1 seconds.
  
@@ -3164,9 +3204,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3182,32 +3222,36 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 216020.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 220111.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 17-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 17-pass calculation.)
-  [CPU for update is 0.00 seconds.]
-  [CPU for step 4 is 0.17 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 4 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 4 is: less than one second.
  
@@ -3217,17 +3261,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 5 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=5, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3235,46 +3279,50 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 1812 out of 3385
+  Failed Reusing pivots in subblock 137 for pivot 1812 out of 3377
      The pivot elements stability of 0.08523 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.17 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221808.)
-  [CPU time for LU decomposition is 0.20 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 229193.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for solution accuracy check is 0.02 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.22 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 5 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.27 seconds.]
+  [CPU for step 5 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
   --->  Beginning pass number 6 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3290,25 +3338,29 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 909 out of 3379
+  Failed Reusing pivots in subblock 137 for pivot 909 out of 3387
      The pivot elements stability of 0.08363 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.20 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 234775.)
-  [CPU time for LU decomposition is 0.23 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225371.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.25 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 17-pass calculation.)
@@ -3316,8 +3368,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 17-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 6 is 0.30 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 6 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -3331,13 +3383,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 7 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=7, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3345,36 +3397,40 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 740 out of 3387
+  Failed Reusing pivots in subblock 137 for pivot 740 out of 3390
      The pivot elements stability of 0.08908 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.14 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.05 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226840.)
-  [CPU time for LU decomposition is 0.17 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 236763.)
+  [CPU time for LU decomposition is 0.06 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.19 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.06 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 7 of this 17-pass calculation.)
-  [CPU for update is 0.00 seconds.]
-  [CPU for step 7 is 0.20 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 7 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 7 is:  1 seconds.
+  Elapsed time for step 7 is: less than one second.
  
   --->  Beginning pass number 8 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -3382,9 +3438,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3400,32 +3456,36 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226840.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 236788.)
+  [CPU time for LU decomposition is 0.03 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 8 of this 17-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 8 is 0.20 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 8 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 8 is: less than one second.
  
@@ -3435,17 +3495,17 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=9, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3453,52 +3513,58 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.09 seconds.]
+  Failed Reusing pivots in subblock 137 for pivot 3146 out of 3379
+     The pivot elements stability of 0.09992 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226840.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 237629.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 9 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 9 is 0.16 seconds.]
+  [CPU for step 9 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  
   --->  Beginning pass number 10 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 10 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=10, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3506,34 +3572,38 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 2776 out of 3379
+  Failed Reusing pivots in subblock 137 for pivot 2779 out of 3379
      The pivot elements stability of 0.09981 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 224350.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214582.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 10 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 10 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 10 is 0.17 seconds.]
+  [CPU for step 10 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 10 is: less than one second.
  
@@ -3547,13 +3617,13 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 11 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=11, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3561,52 +3631,58 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.14 seconds.]
+  Failed Reusing pivots in subblock 137 for pivot 3252 out of 3379
+     The pivot elements stability of 0.09840 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 224350.)
-  [CPU time for LU decomposition is 0.17 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214564.)
+  [CPU time for LU decomposition is 0.03 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.17 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 11 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 11 is 0.22 seconds.]
+  [CPU for step 11 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 11 is: less than one second.
  
   --->  Beginning pass number 12 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70229 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 12 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70229.)
   [KSTEPA=12, NPASSA=17]
   [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
@@ -3614,42 +3690,40 @@ programa o archivo por lotes ejecutable.
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 760 out of 3378
+  Failed Reusing pivots in subblock 137 for pivot 760 out of 3379
      The pivot elements stability of 0.09913 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.06 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
- 
-  Total memory currently used for all arrays is approximately 6.72 megabytes.
-  [This includes memory relating to current values:    MMNZ=357981, MMNZ1=357981 and MMNZ2=158802.]
-  [Add about 5-10 megabytes for the memory used by the code.]
-  [Total memory currently allocated for Coefficients and Updated
-   Coefficients is about        0.4 and        0.1 MB respectively.]
-   [CPU time for MA48B is 0.12 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 238654.)
-  [CPU time for LU decomposition is 0.23 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 229916.)
+  [CPU time for LU decomposition is 0.06 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.25 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.06 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 12 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 12 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.28 seconds.]
+  [CPU for step 12 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 12 is:  1 seconds.
+  Elapsed time for step 12 is: less than one second.
  
   --->  Beginning pass number 13 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -3657,52 +3731,56 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 13 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=13, NPASSA=17]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 2247 out of 3378
+  Failed Reusing pivots in subblock 137 for pivot 2247 out of 3386
      The pivot elements stability of 0.09990 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.12 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226749.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 219491.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 13 of this 17-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 13 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.20 seconds.]
+  [CPU for step 13 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -3712,105 +3790,113 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70229 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 14 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70229.)
   [KSTEPA=14, NPASSA=17]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226749.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 219503.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
-  [CPU time for solution accuracy check is 0.02 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 14 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 14 of this 17-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.16 seconds.]
+  [CPU for step 14 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
   --->  Beginning pass number 15 of 17-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.00 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70225 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 15 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70225.)
   [KSTEPA=15, NPASSA=17]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 738 out of 3391
+  Failed Reusing pivots in subblock 137 for pivot 738 out of 3384
      The pivot elements stability of 0.09503 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.16 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232019.)
-  [CPU time for LU decomposition is 0.19 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232989.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.19 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 15 of this 17-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 15 of this 17-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 15 is 0.23 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 15 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 15 is: less than one second.
  
@@ -3832,29 +3918,33 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70229.)
   [KSTEPA=16, NPASSA=17]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232001.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233003.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 16 of this 17-pass calculation.)
@@ -3862,8 +3952,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 16 of this 17-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 16 is 0.14 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 16 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 16 is: less than one second.
  
@@ -3877,54 +3967,60 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70234 nonzeros in those parts of
+  (There are now 70226 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 17 of a 17-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70234.)
+    in the left hand side matrix is 70226.)
   [KSTEPA=17, NPASSA=17]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+  Failed Reusing pivots in subblock 137 for pivot 3125 out of 3384
+     The pivot elements stability of 0.09978 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.05 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232018.)
-  [CPU time for LU decomposition is 0.11 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 234322.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 17 of this 17-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 17 of this 17-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.06 seconds.]
-  [CPU for step 17 is 0.20 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 17 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 17 is:  1 seconds.
+  Elapsed time for step 17 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 17-pass calculation is:  4 seconds.
- [CPU for all of this 16-step calculation is 3.44 seconds.]
- Elapsed time for all this 16-step calculation is:  4 seconds.
+  of this 17-pass calculation is:  1 seconds.
+ [CPU for all of this 16-step calculation is 1.11 seconds.]
+ Elapsed time for all this 16-step calculation is:  1 seconds.
  
   --->  Beginning pass number 1 of 33-pass calculation.
  [CPU for simulation is 0.00 seconds.]
@@ -3933,14 +4029,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the backsolve after pass 1 of this 33-pass calculation.)
  
   (Reading pre-sim values from the current SLC file.)
-  [CPU for backsolve is 0.22 seconds.]
-  Elapsed time for backsolve is: less than one second.
+  [CPU for backsolve is 0.06 seconds.]
+  Elapsed time for backsolve is:  1 seconds.
  
   (Beginning the update after pass 1 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 1 is 0.22 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 1 is: less than one second.
+  [CPU for step 1 is 0.06 seconds.]
+  Elapsed time for update is:  1 seconds.
+  Elapsed time for step 1 is:  1 seconds.
  
   --->  Beginning pass number 2 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -3948,9 +4044,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -3960,40 +4056,44 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70235.)
   [KSTEPA=2, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 738 out of 3378
+  Failed Reusing pivots in subblock 137 for pivot 738 out of 3384
      The pivot elements stability of 0.09536 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.16 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 220899.)
-  [CPU time for LU decomposition is 0.19 seconds.]
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.20 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 2 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 2 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 2 is 0.23 seconds.]
+  [CPU for step 2 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 2 is: less than one second.
  
@@ -4005,7 +4105,7 @@ programa o archivo por lotes ejecutable.
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -4015,12 +4115,16 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70235.)
   [KSTEPA=3, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -4028,18 +4132,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 743 out of 3373
      The pivot elements stability of 0.09542 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.17 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.05 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
   (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232963.)
-  [CPU time for LU decomposition is 0.22 seconds.]
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.23 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 3 of this 33-pass calculation.)
@@ -4048,7 +4152,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 3 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 3 is 0.27 seconds.]
+  [CPU for step 3 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 3 is: less than one second.
  
@@ -4059,23 +4163,27 @@ programa o archivo por lotes ejecutable.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
- Elapsed time for equations is:  1 seconds.
+ Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
- Elapsed time for formulas and equations is:  1 seconds.
-  (There are now 70235 nonzeros in those parts of
+ Elapsed time for formulas and equations is: less than one second.
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 4 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=4, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -4083,29 +4191,29 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 741 out of 3378
      The pivot elements stability of 0.09932 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.17 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 212150.)
-  [CPU time for LU decomposition is 0.19 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 212144.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.20 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 4 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 4 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 4 is 0.23 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 4 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 4 is:  1 seconds.
+  Elapsed time for step 4 is: less than one second.
  
   --->  Beginning pass number 5 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4125,12 +4233,16 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70235.)
   [KSTEPA=5, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -4138,18 +4250,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 2684 out of 3378
      The pivot elements stability of 0.09989 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.14 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.05 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226026.)
-  [CPU time for LU decomposition is 0.19 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225123.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.22 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 5 of this 33-pass calculation.)
@@ -4158,7 +4270,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 5 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 5 is 0.23 seconds.]
+  [CPU for step 5 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 5 is: less than one second.
  
@@ -4168,50 +4280,54 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 6 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=6, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226026.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225117.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 6 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 6 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 6 is 0.19 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 6 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 6 is: less than one second.
  
@@ -4221,9 +4337,9 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.00 seconds.]
+ [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
   (There are now 70235 nonzeros in those parts of
       the equations calculated for this step.)
@@ -4233,38 +4349,42 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70235.)
   [KSTEPA=7, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 226026.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 225123.)
+  [CPU time for LU decomposition is 0.03 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.17 seconds.]
+ [CPU for simulation is 0.03 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 7 of this 33-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 7 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 7 is 0.20 seconds.]
+  [CPU for step 7 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 7 is: less than one second.
  
@@ -4274,24 +4394,28 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 8 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=8, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -4299,29 +4423,29 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 1812 out of 3380
      The pivot elements stability of 0.09671 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.17 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.05 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222880.)
-  [CPU time for LU decomposition is 0.20 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221950.)
+  [CPU time for LU decomposition is 0.06 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.22 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.06 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 8 of this 33-pass calculation.)
   [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 8 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 8 is 0.27 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 8 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 8 is:  1 seconds.
+  Elapsed time for step 8 is: less than one second.
  
   --->  Beginning pass number 9 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4329,52 +4453,54 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 9 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=9, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 3167 out of 3385
-     The pivot elements stability of 0.09973 is less than GPLUHarwellReuseU
-  Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.12 seconds.]
+  ReUse of pivots successful
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 223089.)
-  [CPU time for LU decomposition is 0.16 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221950.)
+  [CPU time for LU decomposition is 0.03 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
-  [CPU time for solution accuracy check is 0.02 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.19 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 9 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 9 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 9 is 0.23 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 9 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 9 is: less than one second.
  
@@ -4396,31 +4522,35 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70232.)
   [KSTEPA=10, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 909 out of 3385
+  Failed Reusing pivots in subblock 137 for pivot 909 out of 3376
      The pivot elements stability of 0.09189 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 216334.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 217715.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.08 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 10 of this 33-pass calculation.)
@@ -4428,8 +4558,8 @@ programa o archivo por lotes ejecutable.
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 10 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 10 is 0.17 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 10 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 10 is: less than one second.
  
@@ -4443,105 +4573,113 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 11 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=11, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 1810 out of 3377
+  Failed Reusing pivots in subblock 137 for pivot 1810 out of 3378
      The pivot elements stability of 0.09560 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.12 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 229231.)
-  [CPU time for LU decomposition is 0.16 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 223493.)
+  [CPU time for LU decomposition is 0.06 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.19 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 11 of this 33-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 11 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 11 is 0.22 seconds.]
+  [CPU for step 11 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 11 is: less than one second.
  
   --->  Beginning pass number 12 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
+ [CPU for equations is 0.02 seconds.]
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 12 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=12, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 739 out of 3372
+  Failed Reusing pivots in subblock 137 for pivot 739 out of 3379
      The pivot elements stability of 0.09666 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.16 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222953.)
-  [CPU time for LU decomposition is 0.17 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 232952.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.17 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.06 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 12 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 12 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 12 is 0.20 seconds.]
+  [CPU for step 12 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 12 is:  1 seconds.
+  Elapsed time for step 12 is: less than one second.
  
   --->  Beginning pass number 13 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4553,48 +4691,52 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 13 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=13, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 2856 out of 3379
-     The pivot elements stability of 0.09994 is less than GPLUHarwellReuseU
+  Failed Reusing pivots in subblock 137 for pivot 3151 out of 3386
+     The pivot elements stability of 0.09985 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222738.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233027.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 13 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 13 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 13 is 0.19 seconds.]
+  [CPU for step 13 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 13 is: less than one second.
  
@@ -4604,50 +4746,54 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 14 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=14, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222721.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233025.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 14 of this 33-pass calculation.)
-  [CPU for backsolve is 0.03 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 14 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 14 is 0.17 seconds.]
+  [CPU for step 14 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 14 is: less than one second.
  
@@ -4657,50 +4803,56 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 15 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=15, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.12 seconds.]
+  Failed Reusing pivots in subblock 137 for pivot 3242 out of 3386
+     The pivot column was marked as dense and filtered
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222738.)
-  [CPU time for LU decomposition is 0.16 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233029.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.17 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 15 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 15 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 15 is 0.22 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 15 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 15 is: less than one second.
  
@@ -4714,48 +4866,52 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 16 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=16, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.09 seconds.]
-   Elapsed time for  GPLU analysis is: less than one second.
+   [CPU time for GPLU analysis is 0.03 seconds.]
+   Elapsed time for  GPLU analysis is:  1 seconds.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222721.)
-  [CPU time for LU decomposition is 0.12 seconds.]
-  Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233027.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is:  1 seconds.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
- Elapsed time for simulation is: less than one second.
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is:  1 seconds.
  
   (Beginning the backsolve after pass 16 of this 33-pass calculation.)
   [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 16 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 16 is 0.17 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 16 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 16 is: less than one second.
+  Elapsed time for step 16 is:  1 seconds.
  
   --->  Beginning pass number 17 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4767,48 +4923,50 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70235 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 17 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70235.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=17, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 3264 out of 3381
-     The pivot elements stability of 0.09903 is less than GPLUHarwellReuseU
-  Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.08 seconds.]
+  ReUse of pivots successful
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 222738.)
-  [CPU time for LU decomposition is 0.11 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233029.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.14 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 17 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 17 of this 33-pass calculation.)
-  [CPU for update is 0.00 seconds.]
-  [CPU for step 17 is 0.16 seconds.]
+  [CPU for update is 0.02 seconds.]
+  [CPU for step 17 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 17 is: less than one second.
  
@@ -4818,54 +4976,56 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 18 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=18, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 3192 out of 3381
-     The pivot elements stability of 0.09977 is less than GPLUHarwellReuseU
-  Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+  ReUse of pivots successful
+   [CPU time for GPLU analysis is 0.03 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 223006.)
-  [CPU time for LU decomposition is 0.14 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 233027.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 18 of this 33-pass calculation.)
   [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 18 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 18 is 0.20 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 18 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 18 is:  1 seconds.
+  Elapsed time for step 18 is: less than one second.
  
   --->  Beginning pass number 19 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -4885,31 +5045,35 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70232.)
   [KSTEPA=19, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 2779 out of 3381
+  Failed Reusing pivots in subblock 137 for pivot 2779 out of 3385
      The pivot elements stability of 0.09982 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230672.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214571.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 19 of this 33-pass calculation.)
@@ -4918,64 +5082,11 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 19 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 19 is 0.17 seconds.]
+  [CPU for step 19 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 19 is: less than one second.
  
   --->  Beginning pass number 20 of 33-pass calculation.
-  [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
- Elapsed time for reads, formulas etc is: less than one second.
- 
-  [Starting TGCSM2W submatrices]
- [CPU for equations is 0.00 seconds.]
- Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
- Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
-      the equations calculated for this step.)
-  
- 
-  (Beginning simulation for pass number 20 of a 33-pass simulation.)
-   (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
-  [KSTEPA=20, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
-    slowing down this sim considerably. A suitable
-    "start with MMNZ = <value> ;" statement
-     may speed things up.]
-   [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
-    decomposition".][TopicID:gpd3.13.3]
- 
-  (Calculating the LU decomposition.)
-  Reusing permutations for zero free diagonal
-  Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.09 seconds.]
-   Elapsed time for  GPLU analysis is: less than one second.
-  [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
-   Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230660.)
-  [CPU time for LU decomposition is 0.12 seconds.]
-  Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
-  [CPU time for solution accuracy check is 0.00 seconds.]
-  (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
- Elapsed time for simulation is: less than one second.
- 
-  (Beginning the backsolve after pass 20 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
-  Elapsed time for backsolve is: less than one second.
- 
-  (Beginning the update after pass 20 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 20 is 0.17 seconds.]
-  Elapsed time for update is: less than one second.
-  Elapsed time for step 20 is: less than one second.
- 
-  --->  Beginning pass number 21 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
  [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
@@ -4985,6 +5096,65 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
+  (There are now 70230 nonzeros in those parts of
+      the equations calculated for this step.)
+  
+ 
+  (Beginning simulation for pass number 20 of a 33-pass simulation.)
+   (Total number of nonzero entries 
+    in the left hand side matrix is 70230.)
+  [KSTEPA=20, NPASSA=33]
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
+    slowing down this sim considerably. A suitable
+    "start with MMNZ = <value> ;" statement
+     may speed things up.]
+   [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
+    decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
+ 
+  (Calculating the LU decomposition.)
+  Reusing permutations for zero free diagonal
+  Reusing strong connect permutations
+  Failed Reusing pivots in subblock 137 for pivot 3252 out of 3379
+     The pivot elements stability of 0.09961 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.03 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
+  [Calling MA48BG.]
+   [CPU time for MA48B is 0.02 seconds.]
+   Elapsed time for MA48B is: less than one second.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214567.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for solution accuracy check is 0.00 seconds.]
+  (Cumulative solution obtained.)
+ [CPU for simulation is 0.05 seconds.]
+ Elapsed time for simulation is: less than one second.
+ 
+  (Beginning the backsolve after pass 20 of this 33-pass calculation.)
+  [CPU for backsolve is 0.00 seconds.]
+  Elapsed time for backsolve is: less than one second.
+ 
+  (Beginning the update after pass 20 of this 33-pass calculation.)
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 20 is 0.05 seconds.]
+  Elapsed time for update is: less than one second.
+  Elapsed time for step 20 is: less than one second.
+ 
+  --->  Beginning pass number 21 of 33-pass calculation.
+  [Copying all updated values for use in this pass.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
+ Elapsed time for reads, formulas etc is: less than one second.
+ 
+  [Starting TGCSM2W submatrices]
+ [CPU for equations is 0.02 seconds.]
+ Elapsed time for equations is: less than one second.
+ [CPU for formulas and equations is 0.02 seconds.]
+ Elapsed time for formulas and equations is: less than one second.
   (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
@@ -4993,38 +5163,42 @@ programa o archivo por lotes ejecutable.
    (Total number of nonzero entries 
     in the left hand side matrix is 70232.)
   [KSTEPA=21, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.09 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230672.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214571.)
+  [CPU time for LU decomposition is 0.03 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.00 seconds.]
+  [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 21 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 21 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 21 is 0.16 seconds.]
+  [CPU for step 21 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 21 is: less than one second.
  
@@ -5038,46 +5212,50 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70223 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 22 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70223.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=22, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.06 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230651.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 214567.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 22 of this 33-pass calculation.)
-  [CPU for backsolve is 0.00 seconds.]
+  [CPU for backsolve is 0.02 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 22 of this 33-pass calculation.)
-  [CPU for update is 0.02 seconds.]
-  [CPU for step 22 is 0.12 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 22 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 22 is: less than one second.
  
@@ -5091,103 +5269,111 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70229 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 23 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70229.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=23, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 759 out of 3378
+  Failed Reusing pivots in subblock 137 for pivot 759 out of 3379
      The pivot elements stability of 0.09921 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.12 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221895.)
-  [CPU time for LU decomposition is 0.14 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221903.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.16 seconds.]
+ [CPU for simulation is 0.06 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 23 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 23 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 23 is 0.17 seconds.]
+  [CPU for step 23 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 23 is: less than one second.
  
   --->  Beginning pass number 24 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
- [CPU for reads, formulas etc is 0.02 seconds.]
+ [CPU for reads, formulas etc is 0.00 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
  [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70224 nonzeros in those parts of
+  (There are now 70230 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 24 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70224.)
+    in the left hand side matrix is 70230.)
   [KSTEPA=24, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.06 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+   [CPU time for GPLU analysis is 0.05 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221886.)
-  [CPU time for LU decomposition is 0.08 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221899.)
+  [CPU time for LU decomposition is 0.05 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
- Elapsed time for simulation is:  1 seconds.
+ [CPU for simulation is 0.06 seconds.]
+ Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 24 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 24 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 24 is 0.12 seconds.]
+  [CPU for step 24 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
-  Elapsed time for step 24 is:  1 seconds.
+  Elapsed time for step 24 is: less than one second.
  
   --->  Beginning pass number 25 of 33-pass calculation.
   [Copying all updated values for use in this pass.]
@@ -5199,37 +5385,41 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70226 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 25 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70226.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=25, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.06 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221891.)
-  [CPU time for LU decomposition is 0.08 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221903.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 25 of this 33-pass calculation.)
@@ -5238,7 +5428,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 25 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 25 is 0.11 seconds.]
+  [CPU for step 25 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 25 is: less than one second.
  
@@ -5248,24 +5438,28 @@ programa o archivo por lotes ejecutable.
  Elapsed time for reads, formulas etc is: less than one second.
  
   [Starting TGCSM2W submatrices]
- [CPU for equations is 0.02 seconds.]
+ [CPU for equations is 0.00 seconds.]
  Elapsed time for equations is: less than one second.
- [CPU for formulas and equations is 0.02 seconds.]
+ [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70224 nonzeros in those parts of
+  (There are now 70227 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 26 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70224.)
+    in the left hand side matrix is 70227.)
   [KSTEPA=26, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -5273,18 +5467,18 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 3219 out of 3381
      The pivot elements stability of 0.09993 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.06 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221885.)
-  [CPU time for LU decomposition is 0.08 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221894.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 26 of this 33-pass calculation.)
@@ -5293,7 +5487,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 26 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 26 is 0.12 seconds.]
+  [CPU for step 26 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 26 is: less than one second.
  
@@ -5307,46 +5501,50 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 27 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=27, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.05 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221891.)
-  [CPU time for LU decomposition is 0.08 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 221902.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.08 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 27 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 27 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 27 is 0.09 seconds.]
+  [CPU for step 27 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 27 is: less than one second.
  
@@ -5360,20 +5558,24 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.02 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70221 nonzeros in those parts of
+  (There are now 70224 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 28 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70221.)
+    in the left hand side matrix is 70224.)
   [KSTEPA=28, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
@@ -5381,27 +5583,27 @@ programa o archivo por lotes ejecutable.
   Failed Reusing pivots in subblock 137 for pivot 738 out of 3381
      The pivot elements stability of 0.09803 is less than GPLUHarwellReuseU
   Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.11 seconds.]
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231624.)
-  [CPU time for LU decomposition is 0.12 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230980.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.12 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 28 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 28 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 28 is 0.17 seconds.]
+  [CPU for step 28 is 0.08 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 28 is: less than one second.
  
@@ -5415,46 +5617,52 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 29 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=29, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+  Failed Reusing pivots in subblock 137 for pivot 3260 out of 3384
+     The pivot elements stability of 0.09974 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.05 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231641.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231000.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 29 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 29 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 29 is 0.12 seconds.]
+  [CPU for step 29 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 29 is: less than one second.
  
@@ -5468,37 +5676,41 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70221 nonzeros in those parts of
+  (There are now 70224 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 30 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70221.)
+    in the left hand side matrix is 70224.)
   [KSTEPA=30, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231624.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230980.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
-  [CPU time for MA48C/MA28I is 0.02 seconds.]
+  [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 30 of this 33-pass calculation.)
@@ -5507,7 +5719,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 30 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 30 is 0.12 seconds.]
+  [CPU for step 30 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 30 is: less than one second.
  
@@ -5521,37 +5733,43 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 31 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=31, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.08 seconds.]
+  Failed Reusing pivots in subblock 137 for pivot 3259 out of 3384
+     The pivot elements stability of 0.09894 is less than GPLUHarwellReuseU
+  Only part of previous pivots have been reused
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
    [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231641.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231000.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.09 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 31 of this 33-pass calculation.)
@@ -5560,7 +5778,7 @@ programa o archivo por lotes ejecutable.
  
   (Beginning the update after pass 31 of this 33-pass calculation.)
   [CPU for update is 0.02 seconds.]
-  [CPU for step 31 is 0.11 seconds.]
+  [CPU for step 31 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 31 is: less than one second.
  
@@ -5574,48 +5792,50 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70221 nonzeros in those parts of
+  (There are now 70219 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 32 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70221.)
+    in the left hand side matrix is 70219.)
   [KSTEPA=32, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
-  Failed Reusing pivots in subblock 137 for pivot 3126 out of 3392
-     The pivot elements stability of 0.09994 is less than GPLUHarwellReuseU
-  Only part of previous pivots have been reused
-   [CPU time for GPLU analysis is 0.08 seconds.]
-   Elapsed time for  GPLU analysis is:  1 seconds.
+  ReUse of pivots successful
+   [CPU time for GPLU analysis is 0.03 seconds.]
+   Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.02 seconds.]
+   [CPU time for MA48B is 0.00 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231487.)
-  [CPU time for LU decomposition is 0.09 seconds.]
-  Elapsed time for LU decomposition is:  1 seconds.
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 230974.)
+  [CPU time for LU decomposition is 0.03 seconds.]
+  Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.02 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is:  1 seconds.
  
   (Beginning the backsolve after pass 32 of this 33-pass calculation.)
-  [CPU for backsolve is 0.02 seconds.]
+  [CPU for backsolve is 0.00 seconds.]
   Elapsed time for backsolve is: less than one second.
  
   (Beginning the update after pass 32 of this 33-pass calculation.)
   [CPU for update is 0.00 seconds.]
-  [CPU for step 32 is 0.12 seconds.]
+  [CPU for step 32 is 0.05 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 32 is:  1 seconds.
  
@@ -5629,37 +5849,41 @@ programa o archivo por lotes ejecutable.
  Elapsed time for equations is: less than one second.
  [CPU for formulas and equations is 0.00 seconds.]
  Elapsed time for formulas and equations is: less than one second.
-  (There are now 70227 nonzeros in those parts of
+  (There are now 70232 nonzeros in those parts of
       the equations calculated for this step.)
   
  
   (Beginning simulation for pass number 33 of a 33-pass simulation.)
    (Total number of nonzero entries 
-    in the left hand side matrix is 70227.)
+    in the left hand side matrix is 70232.)
   [KSTEPA=33, NPASSA=33]
-  [Have been 2 extra reallocations of MMNZ,MMNZ1. This may be
+  [Have been 1 extra reallocations of MMNZ,MMNZ1. This may be
     slowing down this sim considerably. A suitable
     "start with MMNZ = <value> ;" statement
      may speed things up.]
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
  
   (Calculating the LU decomposition.)
   Reusing permutations for zero free diagonal
   Reusing strong connect permutations
   ReUse of pivots successful
-   [CPU time for GPLU analysis is 0.06 seconds.]
+   [CPU time for GPLU analysis is 0.03 seconds.]
    Elapsed time for  GPLU analysis is: less than one second.
   [Calling MA48BG.]
-   [CPU time for MA48B is 0.03 seconds.]
+   [CPU time for MA48B is 0.02 seconds.]
    Elapsed time for MA48B is: less than one second.
-  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231504.)
-  [CPU time for LU decomposition is 0.09 seconds.]
+  (Minimum size of MMNZ and MMNZ1 to allow LU decomposition by MA48 is 231000.)
+  [CPU time for LU decomposition is 0.05 seconds.]
   Elapsed time for LU decomposition is: less than one second.
   [CPU time for MA48C/MA28I is 0.00 seconds.]
   [CPU time for solution accuracy check is 0.00 seconds.]
   (Cumulative solution obtained.)
- [CPU for simulation is 0.11 seconds.]
+ [CPU for simulation is 0.05 seconds.]
  Elapsed time for simulation is: less than one second.
  
   (Beginning the backsolve after pass 33 of this 33-pass calculation.)
@@ -5669,14 +5893,14 @@ programa o archivo por lotes ejecutable.
   (Beginning the update after pass 33 of this 33-pass calculation.)
  
   (Writing the UC5/6/7 file.)
-  [CPU for update is 0.03 seconds.]
-  [CPU for step 33 is 0.16 seconds.]
+  [CPU for update is 0.00 seconds.]
+  [CPU for step 33 is 0.06 seconds.]
   Elapsed time for update is: less than one second.
   Elapsed time for step 33 is: less than one second.
  Elapsed time to do after-first-LU-decomp part
-  of this 33-pass calculation is:  6 seconds.
- [CPU for all of this 32-step calculation is 5.84 seconds.]
- Elapsed time for all this 32-step calculation is:  6 seconds.
+  of this 33-pass calculation is:  3 seconds.
+ [CPU for all of this 32-step calculation is 2.09 seconds.]
+ Elapsed time for all this 32-step calculation is:  3 seconds.
  
   ---> Beginning the extrapolation.
  
@@ -5684,46 +5908,46 @@ programa o archivo por lotes ejecutable.
  
         SUMMARY OF CONVERGENCE RESULTS                  Number   Min Figs Agree
         ------------------------------                  ------   --------------
-   XMA  Three extrapolations equal to machine accuracy   30292         6
-   C0   Confidence that the result is zero                   7
-   FC0  Fair confidence that the result is zero            199
-   CX   Confidence in the extrapolated result             3475         1
-   FCX  Fair confidence in the extrapolated result         251         1
-   MVC  Monotonic, results very close together             153         5
-   MN0  Monotonic, results near zero                        26         0
-   MC?  Monotonic, appears to be converging                243         0
-   MD?  Monotonic, but may be diverging                     57         0
-   MD!  Monotonic, but appears to be diverging              78         0
-   OVC  Oscillating, but results very close together        92         5
-   ON0  Oscillating, but results near zero                  58         0
-   OC?  Oscillating, but appears to be converging          266         0
-   OD?  Oscillating and may be diverging                    72         0
-   OD!  Oscillating and appears to be diverging             95         0
+   XMA  Three extrapolations equal to machine accuracy   30687         6
+   C0   Confidence that the result is zero                  10
+   FC0  Fair confidence that the result is zero            209
+   CX   Confidence in the extrapolated result             3117         1
+   FCX  Fair confidence in the extrapolated result         252         1
+   MVC  Monotonic, results very close together             133         5
+   MN0  Monotonic, results near zero                        19         0
+   MC?  Monotonic, appears to be converging                237         0
+   MD?  Monotonic, but may be diverging                     52         0
+   MD!  Monotonic, but appears to be diverging              88         0
+   OVC  Oscillating, but results very close together        96         5
+   ON0  Oscillating, but results near zero                  55         0
+   OC?  Oscillating, but appears to be converging          251         0
+   OD?  Oscillating and may be diverging                    73         0
+   OD!  Oscillating and appears to be diverging             85         0
  
-   76 results are judged accurate to 0 figures.
+   68 results are judged accurate to 0 figures.
    53 results are judged accurate to 1 figures.
-   66 results are judged accurate to 2 figures.
-   181 results are judged accurate to 3 figures.
-   658 results are judged accurate to 4 figures.
-   3742 results are judged accurate to 5 figures.
-   30382 results are judged accurate to 6 figures.
+   75 results are judged accurate to 2 figures.
+   165 results are judged accurate to 3 figures.
+   625 results are judged accurate to 4 figures.
+   3371 results are judged accurate to 5 figures.
+   30788 results are judged accurate to 6 figures.
  
   Above is for linearised variables.
   Below are for levels values of percent-change and change results.
   
-   39 results are judged accurate to 0 figures.
-   43 results are judged accurate to 1 figures.
-   65 results are judged accurate to 2 figures.
-   178 results are judged accurate to 3 figures.
-   591 results are judged accurate to 4 figures.
-   1640 results are judged accurate to 5 figures.
-   32808 results are judged accurate to 6 figures.
+   43 results are judged accurate to 0 figures.
+   34 results are judged accurate to 1 figures.
+   80 results are judged accurate to 2 figures.
+   163 results are judged accurate to 3 figures.
+   581 results are judged accurate to 4 figures.
+   1611 results are judged accurate to 5 figures.
+   32852 results are judged accurate to 6 figures.
  
   (The summary above covers all endogenous variables.)
   
  
-  Total memory currently used for all arrays is approximately 6.72 megabytes.
-  [This includes memory relating to current values:    MMNZ=357981, MMNZ1=357981 and MMNZ2=158802.]
+  Total memory currently used for all arrays is approximately 5.81 megabytes.
+  [This includes memory relating to current values:    MMNZ=238381, MMNZ1=238381 and MMNZ2=158802.]
   [Add about 5-10 megabytes for the memory used by the code.]
   [Total memory currently allocated for Coefficients and Updated
    Coefficients is about        0.4 and        0.1 MB respectively.]
@@ -5732,7 +5956,7 @@ programa o archivo por lotes ejecutable.
  [Deallocated MMNZ memory before TGCMST call (TGGSBS1).]
  
   (Final cumulative solution written to Solution file.)
- [CPU for extrapolation is 0.06 seconds.]
+ [CPU for extrapolation is 0.02 seconds.]
  Elapsed time for extrapolation is: less than one second.
  
   NEXT SUMMARY IS FOR ALL UPDATED DATA
@@ -5740,13 +5964,12 @@ programa o archivo por lotes ejecutable.
  
         SUMMARY OF CONVERGENCE RESULTS                  Number   Min Figs Agree
         ------------------------------                  ------   --------------
-   XMA  Three extrapolations equal to machine accuracy   13121         6
-   CX   Confidence in the extrapolated result               89         4
-   MVC  Monotonic, results very close together               1         6
+   XMA  Three extrapolations equal to machine accuracy   13128         6
+   CX   Confidence in the extrapolated result               83         4
  
    18 results are judged accurate to 4 figures.
-   71 results are judged accurate to 5 figures.
-   13122 results are judged accurate to 6 figures.
+   65 results are judged accurate to 5 figures.
+   13128 results are judged accurate to 6 figures.
  
  
   Variable accuracy "face" number is 9 (out of 10).
@@ -5950,7 +6173,7 @@ programa o archivo por lotes ejecutable.
   Formula for 'VOSCHK'
   (Number of ZERO DIVIDED BY ZERO operations was 800.)
     ( Default value used was 0.000000. )
- [CPU for reads, formulas etc is 0.00 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Writing the Solution Coefficients (SLC) file.)
@@ -6182,26 +6405,30 @@ programa o archivo por lotes ejecutable.
  (Written real array, size 10x10, header "MPCQ".)
  Writing VOSCHK(COMM,ACTS,REG)
  (Written real array, size 10x9x10, header "VOCQ".)
- [CPU for reads, formulas etc is 0.05 seconds.]
+ [CPU for reads, formulas etc is 0.02 seconds.]
  Elapsed time for reads, formulas etc is: less than one second.
  
   (Completing the Solution Coefficients (SLC) file.)
  
   [Finished the Post-sim Job.]
   
-  [Total CPU is 11.52 seconds.]
+  [Total CPU is 4.14 seconds.]
  
   (Minimum values for successful completion seem to be:
-    MMNZ=238654, MMNZ1=238654, MMNZ2=238654.)
+    MMNZ=237629, MMNZ1=237629, MMNZ2=237629.)
  
   %% ADVICE. During this run MMNZ,MMNZ1 were
-       reallocated 2 times. This may have
+       reallocated 1 times. This may have
      slowed down this run considerably.
    We strongly suggest that you include an appropriate
      statement of the form "start with mmnz = <value> ;"
        in your Command file.
    [See Section 32.3 of the GEMPACK Manual, "MMNZ: Allocating memory for the LU
     decomposition".][TopicID:gpd3.13.3]
+   The reference given above is for the version of GPMANUAL.HTM dated
+   17 December 2019. A local copy of GPMANUAL.HTM was not found. Download
+   the appropriate version at:
+     http://www.gempack.com/gpmanual-archive.htm.
    [Be guided by the minimum values shown just above.]
  
   Total memory currently used for all arrays is approximately 3.38 megabytes.
@@ -6214,15 +6441,15 @@ programa o archivo por lotes ejecutable.
     been reported earlier - search for "most memory".]
   
  
-  Maximum residual ratio across whole simulation is 1.1876215E-07
+  Maximum residual ratio across whole simulation is 8.8785974E-08
   
  (Solution file is 'run.sl4'.)
  (Opened, as binary, existing file 'run.cdk'.)
  
-  (Inputs have been taken from the Command file "C:\Documentos\proyectos\equilibria\runs\gempack_work\swap\9x10_gempack_tm10_s8-16-32_dpsaveswap\run.cmf")
+  (Inputs have been taken from the Command file "<work>\run.cmf")
  
   (The program has completed without error.)
   (The program has completed without warnings.)
   
-  Total elapsed time is: 12 seconds.
+  Total elapsed time is: 13 seconds.
  (Output has also been written to log file 'run.log'.)

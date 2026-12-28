@@ -11,6 +11,7 @@ import pytest
 
 from equilibria.babel.har.reader import read_har
 from equilibria.family.altertax.gates import (
+    POST_CHECKS,
     SUMMARY_LEVELS,
     ULP_CHECKS,
     ULP_LIMIT,
@@ -218,12 +219,14 @@ def test_pre_levels_are_the_summary_of_basedata(altax_run, headers):
 
 def test_formulas_on_gempack_updated_data(gempack):
     """The post-sim formulas applied to GEMPACK's own updated database give GEMPACK's
-    ``*Q`` headers where float32 sums allow (TRCQ, MPCQ); VMCQ and VTCQ are the same
-    accumulation-order noise as VMCK and VTCK."""
+    ``*Q`` headers: VOCQ and GDPE at TOL_SUMMARY, and the float32 residuals (``POST_CHECKS``,
+    ~0) by the gate's rule, within ULP_LIMIT ulp of their flow."""
     upd = read_har(str(altax_gem() / "updated.har"))
-    s = summary_from_database(numeric_headers(upd))
-    assert not _failing(s, gempack, ["TRCQ", "MPCQ", "VOCQ", "GDPE"])
-    assert {"VMCQ", "VTCQ"} <= set(_failing(s, gempack, ["VMCQ", "VTCQ"]))
+    db = numeric_headers(upd)
+    s, flows = summary_from_database(db), _flows(db)
+    assert not _failing(s, gempack, ["VOCQ", "GDPE"])
+    ulps = {n: float(np.max(check_ulps(n, s, gempack, flows))) for n in POST_CHECKS}
+    assert max(ulps.values()) <= ULP_LIMIT, ulps
 
 
 def test_levels_carry_the_shock(altax_run, gempack):

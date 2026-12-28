@@ -1,11 +1,11 @@
-auxiliary files = "C:\runGTAP375\gtapuv7";
+auxiliary files = "gtapuv7";
 file GTAPSETS = sets.har;
 file GTAPDATA = basedata.har;
-file GTAPSUM = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\tbl93\summary.har";
-file WELVIEW = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\tbl93\decomp.har";
-file GTAPVOL = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\tbl93\volume.har";
-updated file GTAPDATA = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\tbl93\updated.har";
-solution file = "C:\Documentos\proyectos\equilibria\data\gtap7\nus333\gempack_burfisher\tbl93\solution";
+file GTAPSUM = "summary.har";
+file WELVIEW = "decomp.har";
+file GTAPVOL = "volume.har";
+updated file GTAPDATA = "updated.har";
+solution file = "solution";
 CPU = yes;
 NDS = yes;
 file gtapPARM = default.prm;

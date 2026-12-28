@@ -44,10 +44,11 @@ data/
     nus333/
       gempack_burfisher/<exp>/               Burfisher's book experiments (gtapuv7.exe)
       sltoht_burfisher/<exp>/                their sl4dump (+ levels for tbl45a, me9c, gtapv7)
-      gemsim_burfisher_gragg/<exp>/          the same with Gragg 2-4-6 on the levels TAB
+      gemsim_burfisher_gragg/<exp>/          the same with Gragg 2-4-6
       sltoht_burfisher_gragg/<exp>/          their sl4dump and levels
       gempack_tm<k>_s8-16-32_dpsaveswap/     tm 1-10 with the retired swap closure
     9x10/ ...
+  gtap7_rungtap_burfisher/    tools that record nus333 and 9x10 with RunGTAP's own programs on a Windows VM, no GEMPACK licence (kind: model)
   horridge_simple/            Horridge's SIMPLE (kind: model) and its gemsim_<experiment>/ results
   gtap6/
     gempack_purdue62/         Purdue GTAP 6.2 gtap.tab, decomp.tab, init.cmf, unchanged (kind: model)
@@ -236,6 +237,9 @@ Made on the Windows machine (`scripts/windows/README.md`): the matrix by
   `.exe`, the `C:\GP` programs, and what `tablo` compiles (`.gss`, `.gst`).
   `check_tree()` does not read it.
 - **`notes`** says when Windows did not start a program and the job retried it.
+- **`nus333` and `9x10`** (`tool_version: rungtap-3.75`): RunGTAP 3.75's own programs
+  on a Windows VM, no GEMPACK licence (`gtap7_rungtap_burfisher/`, MAR-326). Their
+  `gemsim` records keep the tool name of the first runs; `vm.txt` names the program.
 - **Variant keys**: `shock` (percent), `steps` (`"8-16-32"`), `closure`
   (`capFlex`, `capFix`, or `dpsaveSwap`, the retired `swap dpsave = del_tbalry`
   of `runs/`), `experiment` and `method` (`book` or `gragg`) for Burfisher's
