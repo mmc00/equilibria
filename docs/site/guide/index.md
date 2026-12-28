@@ -8,7 +8,8 @@ The documentation is organized in five areas — this page is the map.
 
 **Start here** — [Installation](installation.md), then the
 [architecture overview](architecture.md) for how the framework fits
-together.
+together. The [comparison with other CGE tools](comparison.md) says when to use
+another one.
 
 **Templates** — the [templates overview](templates.md) lists every model
 template and its parity status; then per-template guides:
