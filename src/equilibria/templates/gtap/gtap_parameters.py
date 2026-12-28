@@ -1507,7 +1507,7 @@ class GTAPTaxRates:
     # Direct taxes
     kappaf: dict[tuple[str, str], float] = field(
         default_factory=dict
-    )  # (r, f) - Income tax rate
+    )  # (r, f) - Income tax rate of the cells without one; no loader fills it
     kappaf_activity: dict[tuple[str, str, str], float] = field(
         default_factory=dict
     )  # (r, f, a) - Activity-level wedges
@@ -1817,9 +1817,8 @@ class GTAPTaxRates:
 
         # GAMS cal.gms:
         #   kappaf = (EVFB - EVOS) / EVFB   when EVFB > 0
+        # Cell by cell, with no average by factor: a cell without a rate has no tax.
         kappaf_activity_rates: dict[tuple[str, str, str], float] = {}
-        kappaf_aggregate_num: dict[tuple[str, str], float] = defaultdict(float)
-        kappaf_aggregate_den: dict[tuple[str, str], float] = defaultdict(float)
         for (r, f, a), evfb in benchmark.evfb.items():
             evfb_val = float(evfb)
             if evfb_val <= 0.0:
@@ -1828,19 +1827,8 @@ class GTAPTaxRates:
             rate = (evfb_val - evos_val) / evfb_val
             if abs(rate) > 1e-12:
                 kappaf_activity_rates[(r, f, a)] = rate
-            kappaf_aggregate_num[(r, f)] += evfb_val - evos_val
-            kappaf_aggregate_den[(r, f)] += evfb_val
         if kappaf_activity_rates:
             self.kappaf_activity = kappaf_activity_rates
-        kappaf_rates: dict[tuple[str, str], float] = {}
-        for key, den in kappaf_aggregate_den.items():
-            if den <= 0.0:
-                continue
-            rate = kappaf_aggregate_num[key] / den
-            if abs(rate) > 1e-12:
-                kappaf_rates[key] = rate
-        if kappaf_rates:
-            self.kappaf = kappaf_rates
 
         rtpd_rates: dict[tuple[str, str, str], float] = {}
         rtpi_rates: dict[tuple[str, str, str], float] = {}

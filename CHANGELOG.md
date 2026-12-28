@@ -25,6 +25,9 @@ commit log.
   GAMS and TABLO: `params.elasticities.etrae[(region, factor)]`. Before, every region took the
   average; no dataset of the repo changes, because each has one value for all its regions.
   `etrae["Land"] = -0.5` still sets every region.
+- GTAP v7: an activity whose data have no income tax on a factor keeps a rate of 0. Before, it took
+  the average rate of that factor in the region, already in the base. Of the datasets in the
+  repository only 20x41 has such cells, and their average is at most 7.2e-8.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a

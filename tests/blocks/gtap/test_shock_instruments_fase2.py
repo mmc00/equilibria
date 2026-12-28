@@ -138,7 +138,6 @@ def _without_income_tax(p, region, factor):
         if key[:2] == (region, factor):
             p.benchmark.evos[key] = evfb
             p.taxes.kappaf_activity.pop(key, None)
-    p.taxes.kappaf.pop((region, factor), None)
     return p
 
 
@@ -165,3 +164,26 @@ def test_a_new_income_tax_enters_the_revenue():
     )
     assert revenue > 0
     assert abs(value(row.body) - before) == pytest.approx(revenue, rel=1e-9)
+
+
+def test_a_zero_income_tax_stays_zero_when_other_activities_pay():
+    """kappaf is the rate of each cell, (EVFB - EVOS)/EVFB (cal.gms). An activity
+    with no tax keeps 0: it does not take the average rate of its factor."""
+    from pyomo.environ import value
+
+    p = _params()
+    cell = next(k for k, v in p.benchmark.evfb.items() if v > 0 and k[1] == "UnSkLab")
+    p.benchmark.evos[cell] = p.benchmark.evfb[cell]
+    p.taxes = type(p.taxes)()
+    p.taxes.load_from_har(DATASET / "baserate.har", p.sets, p.benchmark)
+
+    m = _single_period(p)
+    others = [
+        k
+        for k, v in p.benchmark.evfb.items()
+        if v > 0 and k[:2] == cell[:2] and k != cell
+    ]
+    assert value(m.kappaf[cell]) == 0.0
+    assert others
+    assert all(value(m.kappaf[k]) > 0 for k in others)
+    assert value(m.pf[cell]) == pytest.approx(1.0)
