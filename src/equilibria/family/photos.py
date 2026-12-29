@@ -30,11 +30,12 @@ REGEN = (
 
 # Newton's stopping test for the photos the usual one leaves short; the family run
 # compared with the photo must use the same. On 20x41 the usual 1e-6 is met one step
-# early: 7 cells of SAU ForestryW end 4e-5 off a 1e-10 solve (MAR-371).
+# early: 7 cells of SAU ForestryW end 4e-5 off a 1e-10 solve (MAR-371). 1e-9 can be met
+# early too (residual 3.9e-10, the same cells 4e-8 off), so it is 1e-10.
 TIGHT_NEWTON: dict[str, dict[str, str]] = {
     "gtap7_20x41": {
-        "EQUILIBRIA_GTAP_TR_RELTOL": "1e-9",
-        "EQUILIBRIA_GTAP_TR_FTOL": "1e-10",
+        "EQUILIBRIA_GTAP_TR_RELTOL": "1e-10",
+        "EQUILIBRIA_GTAP_TR_FTOL": "1e-11",
     },
 }
 
