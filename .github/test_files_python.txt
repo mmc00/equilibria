@@ -50,6 +50,7 @@ tests/blocks/gtap/test_fixed_factor_pairing.py
 tests/blocks/gtap/test_floors.py
 tests/blocks/gtap/test_model_cache.py
 tests/blocks/gtap/test_overwrite.py
+tests/blocks/gtap/test_paa_relative_row.py
 tests/blocks/gtap/test_pmteq_relative_row.py
 tests/blocks/gtap/test_production_supply_init.py
 tests/blocks/gtap/test_seed_cache_prune.py
@@ -387,6 +388,7 @@ tests/templates/gtap/test_diff_core_key_lookup.py
 tests/templates/gtap/test_driver_default_is_blocks.py
 tests/templates/gtap/test_driver_ref_model_source.py
 tests/templates/gtap/test_env_hygiene.py
+tests/templates/gtap/test_etrae_by_region.py
 tests/templates/gtap/test_f3_5_base_calib.py
 tests/templates/gtap/test_fisher_no_sp_build.py
 tests/templates/gtap/test_fix_instrument_shock.py

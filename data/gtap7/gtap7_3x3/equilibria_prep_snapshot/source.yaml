@@ -7,6 +7,6 @@ source: 'equilibria prep snapshot of gtap (equilibria.backends.prep_snapshot, MA
   with: uv run python scripts/dev/regen_prep_snapshot.py --template gtap'
 license: equilibria output (MIT, as the package)
 outputs:
-  prep_snapshot.json: e58e4caffa7f41b895d2ff9491f1ebb2a48250d29ac8c689b8ef29db245295a3
+  prep_snapshot.json: 4200992b280ff77659376dc731fb3e92b46c6046e4d2c3a2783a398c16e33f23
 status: verified
 notes: ''

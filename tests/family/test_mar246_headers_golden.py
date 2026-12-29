@@ -8,7 +8,8 @@ decomposition headers, within 1e-12 relative + 1e-12 absolute (a run is bit-iden
 on one machine). The decomposition and volume headers get the 1e-7 absolute floor of
 ``test_altertax_on_core.py``: they are sums of level differences that cancel, so
 another CPU moves them more (Linux CI vs the Mac golden: volume up to 5e-9 absolute on
-values up to 4.2, every other section within 1e-12).
+values up to 4.2, every other section within 1e-12). Re-recorded for MAR-396 (a factor's tax
+rate stays 0 where the data have none): only four ``pfy`` report cells of LAND changed.
 """
 
 from __future__ import annotations

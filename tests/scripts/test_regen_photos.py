@@ -46,7 +46,7 @@ def test_the_largest_photo_is_solved_tighter() -> None:
     """At the default tolerance 20x41 stops one Newton step early, 4e-5 off."""
     names = ("EQUILIBRIA_GTAP_TR_RELTOL", "EQUILIBRIA_GTAP_TR_FTOL")
     env = _script().child_env({}, "gtap7_20x41")
-    assert [float(env[n]) for n in names] == [1e-9, 1e-10]
+    assert [float(env[n]) for n in names] == [1e-10, 1e-11]
     env = _script().child_env({}, "gtap7_3x3")
     assert [float(env[n]) for n in names] == [1e-6, 1e-7]
 

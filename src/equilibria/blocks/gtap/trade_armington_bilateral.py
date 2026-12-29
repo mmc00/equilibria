@@ -702,10 +702,13 @@ class ArmingtonBilateralBlock(Block):
                         ((1.0 + model.dintx[r, i, aa]) * model.pd[r, i]) ** alphad
                         * ((1.0 + model.mintx[r, i, aa]) * model.pmt[r, i]) ** alpham
                     )
-                return model.pa[r, i, aa] ** expo == (
-                    alphad * ((1.0 + model.dintx[r, i, aa]) * model.pd[r, i]) ** expo
-                    + alpham * ((1.0 + model.mintx[r, i, aa]) * model.pmt[r, i]) ** expo
-                )
+                # GAMS paeq divided by pa**expo, as eq_pmteq below: with a large sigma
+                # (gas, ~17) both sides of the original vanish when prices rise and an
+                # absolute tolerance accepts any pa (MAR-373).
+                pa = model.pa[r, i, aa]
+                pdp = (1.0 + model.dintx[r, i, aa]) * model.pd[r, i]
+                pmp = (1.0 + model.mintx[r, i, aa]) * model.pmt[r, i]
+                return alphad * (pdp / pa) ** expo + alpham * (pmp / pa) ** expo == 1.0
 
         equations.append(EqPaa())
 

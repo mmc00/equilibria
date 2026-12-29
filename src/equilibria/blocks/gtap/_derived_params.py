@@ -429,20 +429,16 @@ def gf_share_data(
     return out
 
 
-def _lookup_etrae(params: Any, region: str, factor: str) -> float:
-    """etrae lookup by (f,r)/(r,f)/f — monolith 2292-2311."""
-    raw = params.elasticities.etrae
-    for key in ((factor, region), (region, factor), factor):
-        try:
-            val = raw.get(key)
-        except Exception:
-            val = None
-        if val is not None:
-            try:
-                return float(val)
-            except (TypeError, ValueError):
-                continue
-    return 0.0
+def etrae_value(
+    elasticities: Any, region: str, factor: str, default: float = 0.0
+) -> float:
+    """ETRAE(factor, region). The factor alone comes first: only the user writes that
+    key, to give every region the same value."""
+    raw = elasticities.etrae
+    for key in (factor, (region, factor), (factor, region)):
+        if raw.get(key) is not None:
+            return float(raw[key])
+    return default
 
 
 def _aft_etaf(params: Any, sets: Any, closure_name: str = "gtap_standard"):
@@ -482,7 +478,9 @@ def _aft_etaf(params: Any, sets: Any, closure_name: str = "gtap_standard"):
                     # the -etrae form (byte-identical). Monolith 2394-2401.
                     etaf[(region, factor)] = 0.0
                 else:
-                    etaf[(region, factor)] = _lookup_etrae(params, region, factor)
+                    etaf[(region, factor)] = etrae_value(
+                        params.elasticities, region, factor
+                    )
     return aft, etaf
 
 

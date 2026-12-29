@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from equilibria.blocks.gtap._derived_params import capital_factors, etrae_value
 from equilibria.sources import DATA_ROOT
 from equilibria.templates.gtap.gtap_benchmark_scaling import (
     ScalingContext as _ScalingContext,
@@ -1460,21 +1461,6 @@ class GTAPModelEquations:
         aft_data: dict[tuple[str, str], float] = {}
         etaf_data: dict[tuple[str, str], float] = {}
 
-        def _lookup_etrae(region: str, factor: str) -> float:
-            # GTAP ETRAE may come keyed as (fp,r) or (r,fp), depending on source.
-            raw = self.params.elasticities.etrae
-            for key in ((factor, region), (region, factor), factor):
-                try:
-                    val = raw.get(key)  # type: ignore[arg-type]
-                except Exception:
-                    val = None
-                if val is not None:
-                    try:
-                        return float(val)
-                    except (TypeError, ValueError):
-                        continue
-            return 0.0
-
         def _private_total(region: str, commodity: str) -> float:
             total, _, _ = self.params.benchmark.get_private_demand(region, commodity)
             return float(total or 0.0)
@@ -1574,7 +1560,9 @@ class GTAPModelEquations:
                         # Altertax keeps the -etrae form (byte-identical).
                         etaf_data[(region, factor)] = 0.0
                     else:
-                        etaf_data[(region, factor)] = _lookup_etrae(region, factor)
+                        etaf_data[(region, factor)] = etrae_value(
+                            self.params.elasticities, region, factor
+                        )
 
             facty_bench = max(factor_income - vdep, 0.0)
             ytax_ind_bench = self._compute_ytax_ind_bench(region)
@@ -2634,7 +2622,8 @@ class GTAPModelEquations:
             if vkb > 0.0:
                 return max(vkb, 1e-8)
             total = sum(
-                self.params.benchmark.vfm.get((r, "Capital", a), 0.0)
+                self.params.benchmark.vfm.get((r, f, a), 0.0)
+                for f in capital_factors(self.sets)
                 for a in self.sets.a
             )
             return max(total, 1e-8)
@@ -5547,11 +5536,12 @@ class GTAPModelEquations:
                     == model.pdp[r, i, aa] ** alphad * model.pmp[r, i, aa] ** alpham
                 )
             # CES case
-            return (
-                model.pa[r, i, aa] ** expo
-                == alphad * model.pdp[r, i, aa] ** expo
-                + alpham * model.pmp[r, i, aa] ** expo
-            )
+            # Divided by pa**expo, as the block (MAR-373).
+            # pdp and pmp written out: the form test compares the two texts.
+            pa = model.pa[r, i, aa]
+            pdp = (1.0 + model.dintx[r, i, aa]) * model.pd[r, i]
+            pmp = (1.0 + model.mintx[r, i, aa]) * model.pmt[r, i]
+            return alphad * (pdp / pa) ** expo + alpham * (pmp / pa) ** expo == 1.0
 
         model.eq_paa = Constraint(model.r, model.i, model.aa, rule=eq_paa_rule)
 
@@ -5856,7 +5846,7 @@ class GTAPModelEquations:
             # GAMS: mobile factors default to inf; sluggish come from -etrae.
             if factor in self.sets.mf:
                 return float("inf")
-            etrae = self.params.elasticities.etrae.get(factor, float("inf"))
+            etrae = etrae_value(self.params.elasticities, region, factor, float("inf"))
             if etrae == float("inf"):
                 return float("inf")
             return -float(etrae)
@@ -6055,14 +6045,8 @@ class GTAPModelEquations:
         def eq_kstock_rule(model, r):
             # GAMS kstockeq: krat(r)*kstock(r) = sum(cap, xft(r,cap))
             # krat = xft.l / kstock.l at benchmark (cal.gms:413)
-            capital_factors = [
-                f for f in model.f if str(f).lower() in ("capital", "cap", "k", "kap")
-            ]
-            if not capital_factors:
-                return Constraint.Skip
-            xft_bench_total = sum(
-                float(value(model.aft[r, f])) for f in capital_factors
-            )
+            cap_factors = capital_factors(self.sets)
+            xft_bench_total = sum(float(value(model.aft[r, f])) for f in cap_factors)
             vkb_val = self.params.benchmark.vkb.get(r)
             if vkb_val is None:
                 vkb_val = self.params.benchmark.vkb.get((r,), 0.0)
@@ -6070,9 +6054,7 @@ class GTAPModelEquations:
             if kstock_bench <= 0.0 or xft_bench_total <= 0.0:
                 return Constraint.Skip
             krat = xft_bench_total / kstock_bench
-            return krat * model.kstock[r] == sum(
-                model.xft[r, f] for f in capital_factors
-            )
+            return krat * model.kstock[r] == sum(model.xft[r, f] for f in cap_factors)
 
         model.eq_kstock = Constraint(model.r, rule=eq_kstock_rule)
 
@@ -6453,13 +6435,9 @@ class GTAPModelEquations:
         model.eq_kapEnd = Constraint(model.r, rule=eq_kapend_rule)
 
         def eq_arent_rule(model, r):
-            capital_factors = [
-                f for f in model.f if str(f).lower() in ("capital", "cap", "k", "kap")
-            ]
-            if not capital_factors:
-                return model.arent[r] == 0.0
+            cap_factors = capital_factors(self.sets)
             cap_return = 0.0
-            for f in capital_factors:
+            for f in cap_factors:
                 for a in model.a:
                     kappa = float(self.params.taxes.kappaf_activity.get((r, f, a), 0.0))
                     cap_return += (

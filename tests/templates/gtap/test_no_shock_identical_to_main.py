@@ -35,6 +35,8 @@ point and the residuals were both rewritten on this repo's own src; the file nam
 keep the commit of origin.
 Regenerated 2026-12-22 (eq_pmteq written relative to pmt, MAR-371): 27 of 3390 rows
 change, all eq_pmteq; the point is the same.
+Regenerated 2026-12-29 (eq_paa written relative to pa, MAR-373): 171 of 3390 rows
+change, all eq_paa; the point is the same.
 
 Regenerate ONLY when the model or the data change on purpose:
     python tests/templates/gtap/test_no_shock_identical_to_main.py <repo_root> <out> [<point>]

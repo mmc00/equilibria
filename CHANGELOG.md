@@ -32,6 +32,16 @@ commit log.
   `params.sets.cap = ["CapRes"]` (GAMS `cap(fp)`, TABLO `ENDWC`), read from the data if they have
   it. Without it, the factors named capital, cap, k or kap are used, as before; if there is none,
   the error says what to set. Before, a second capital factor was left out with no error.
+- GTAP v7: `ETRAE`, the elasticity that moves land between activities, is read by region, as in
+  GAMS and TABLO: `params.elasticities.etrae[(region, factor)]`. Before, every region took the
+  average; no dataset of the repo changes, because each has one value for all its regions.
+  `etrae["Land"] = -0.5` still sets every region.
+- GTAP v7: an activity whose data have no income tax on a factor keeps a rate of 0. Before, it took
+  the average rate of that factor in the region, already in the base. Of the datasets in the
+  repository only 20x41 has such cells, and their average is at most 7.2e-8.
+- GTAP v7: the equation of the price each buyer pays (`eq_paa`) is written relative to that price,
+  as the one of the import price already was. Before, when a good with a large elasticity (gas)
+  became several times dearer, a solver could accept a wrong price. No wrong result is known.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a

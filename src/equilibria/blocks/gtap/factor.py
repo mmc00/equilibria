@@ -212,7 +212,7 @@ class FactorBlock(Block):
                 return float(omega)
             if factor in mf:
                 return float("inf")
-            etrae = el.etrae.get(factor, float("inf"))
+            etrae = dp.etrae_value(el, region, factor, float("inf"))
             if etrae == float("inf"):
                 return float("inf")
             return -float(etrae)

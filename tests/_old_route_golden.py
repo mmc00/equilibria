@@ -19,7 +19,11 @@ test_routes_helper and test_gtap_template_builders, two identical runs, codes
 unchanged (altertax shock still 0); they also hold the core to itself. MAR-371
 (eq_pmteq relative to pmt) re-recorded the ``family_*`` cases with
 ``scripts/dev/record_mar369_family.py``: codes, rows and flags unchanged; the old
-capFix levels were up to 6.5e-6 off a 1e-13 solve, the new ones 4e-11. Each case is
+capFix levels were up to 6.5e-6 off a 1e-13 solve, the new ones 4e-11. MAR-396 (a factor's
+tax rate stays 0 where the data have none) and MAR-373 (eq_paa relative to pa) re-recorded
+every case with its own test's steps, two identical runs, codes unchanged: only ``kappaf``
+and ``pfy`` of cells with no factor flow change, and the levels of the capFlex family run
+and of four other runs by up to 4e-6. Each case is
 the old side of one old-vs-core equality test. The core is compared against it with
 a tolerance (``tests/_golden.py``): another CPU moves the last bits.
 """

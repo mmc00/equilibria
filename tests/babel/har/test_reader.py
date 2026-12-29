@@ -254,7 +254,7 @@ def test_gtap_elasticities_load_from_har():
     assert elast.esubd[("USA", "AGR")] > 0
     assert ("USA", "AGR") in elast.esubm
     assert ("USA", "AGR") in elast.esubva
-    assert "LAND" in elast.etrae
+    assert ("USA", "LAND") in elast.etrae
 
 
 def test_gtap_taxes_load_from_har():

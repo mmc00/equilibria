@@ -576,9 +576,7 @@ equations:
   why: 'Sluggish branch of eq_pfeq: CET allocation with omegaf = -ETRAE. Mobility comes from the
     EFLG header of the .prm (gtapv7.tab:192-215), not from ETRAE; the GAMS 2018 code reads it
     from sets.har instead (the mobility error reported to van der Mensbrugghe, 07-12-2026). When
-    omegaf is not given, equilibria reads ETRE by factor, averaged over regions (gtap_parameters.py),
-    while the .tab has ETRAE(e,r): exact only when ETRE is the same in every region, as in all
-    59 parameter files under data/ (checked 08-12-2026).'
+    omegaf is not given, equilibria reads ETRAE(e,r) by factor and region, as the .tab.'
   desc: allocation of sluggish endowments across sectors
 - tablo: E_pe2
   corong_eq: 71
