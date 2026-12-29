@@ -24,7 +24,12 @@ def _folder(source: str | os.PathLike) -> Path:
     )
 
 
-def load(source: str | os.PathLike, prm: str = "default.prm") -> GTAPParameters:
+def load(
+    source: str | os.PathLike,
+    prm: str = "default.prm",
+    *,
+    drop_below: float | None = None,
+) -> GTAPParameters:
     """The parameters of a GTAP dataset, read from its HAR files.
 
     ``source`` is looked up in this order: the name of a base shipped with the package
@@ -34,6 +39,11 @@ def load(source: str | os.PathLike, prm: str = "default.prm") -> GTAPParameters:
     ``baserate.har``. ``prm`` picks the elasticities file of that folder
     (``"default.prm"``, ``"altertax.prm"``, ``"3x3ces.prm"``...). A missing file is a
     ``FileNotFoundError`` that names the folder and the file.
+
+    ``drop_below`` (million dollars; default: nothing is dropped) leaves out the
+    activities that sell less than that and balances the accounts of the base again. A
+    warning lists them. Use it when tiny activities stop the solver; ``0.1`` is enough
+    for a GTAP 10A 40x41.
     """
     folder = _folder(source)
     files = {n: folder / n for n in ("basedata.har", "sets.har", prm)}
@@ -47,5 +57,6 @@ def load(source: str | os.PathLike, prm: str = "default.prm") -> GTAPParameters:
         sets_path=files["sets.har"],
         default_path=files[prm],
         baserate_path=baserate if baserate.exists() else None,
+        drop_below=drop_below,
     )
     return params

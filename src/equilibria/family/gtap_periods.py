@@ -24,6 +24,7 @@ from equilibria.family.periods import (
     paired_cells,
     positions,
 )
+from equilibria.family.why_stalled import Stuck, explain
 from equilibria.templates.gtap.period_model import FLOOR_RTOL, Reference, Staged
 
 
@@ -39,6 +40,8 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
         self.last_solve: dict[str, Any] | None = None
         self._solved_period: str | None = None
         self.run_checks: dict[str, RunCheck] = {}
+        self.stuck: Stuck | None = None  # the last solve, when it did not converge
+        self.solved_share: float | None = None  # of the shock, by steps (strategies)
 
     # ── exogeneity ─────────────────────────────────────────────────────────
 
@@ -138,6 +141,16 @@ class GTAPFamilyPeriodModel(FamilyPeriodModel):
             return math.nan
         r = self.last_solve.get("residual")
         return math.inf if r is None else float(r)
+
+    def why_not_solved(self, period: str) -> str:
+        """In words, where the last solve of ``period`` got stuck and what to try; empty
+        when Newton did not run."""
+        if self.stuck is None or self._solved_period != period:
+            return ""
+        why = explain(self.stuck, self.run.params, self.run.savf_flag)
+        if period == "shock" and self.solved_share:
+            why = f"It solved up to {self.solved_share:.1%} of the shock. {why}"
+        return why
 
     # ── the solved point ───────────────────────────────────────────────────
 

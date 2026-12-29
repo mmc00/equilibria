@@ -162,6 +162,18 @@ is solved in one go; on JAX, if that does not converge, a warning says so and it
 again in steps of 0.5. A step that does not converge is halved, down to 0.0625. For a large
 shock, set the steps yourself.
 
+If it still does not solve, a warning says how much of the shock was solved, where the solver
+got stuck and what to try; `ex.codes["shock"]["why"]` keeps the text. The place decides the
+advice:
+
+| Stuck on | What it may mean | What to try |
+|---|---|---|
+| The whole economy of a country | With `capFlex`, a country that lives on foreign saving may have no solution for the full shock | `savf_flag="capFix"` (another assumption, so another question), a smaller shock, or the country grouped with others |
+| One commodity | Imports that replace each other very easily (gas), or a producer of a few dollars | Shorter steps, the commodity grouped with another, or `load(..., drop_below=0.1)` |
+| Nothing clear | The numbers do not tell | A smaller shock or shorter steps |
+
+It says where to look. It does not prove the cause.
+
 `unemp` writes, for one run, the two `@overwrite` hooks below (the form any closure
 with no name still takes): `aft` endogenous in the `ShockBlock` and the wage row in
 the `ClosureBlock`. A factor can be unemployed in several regions

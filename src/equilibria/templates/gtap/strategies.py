@@ -81,6 +81,12 @@ def _part(lam: float) -> Callable[[float, float], float]:
     return at
 
 
+def _note_share(model: Any, done: float) -> None:
+    """Leave on a model that can say why it did not solve how far the steps got."""
+    if hasattr(model, "solved_share"):
+        model.solved_share = done
+
+
 def in_steps(lambdas: Sequence[float]) -> Strategy:
     """Solve the shock in steps ``lambdas`` (fractions; 1.0 is appended when
     missing). At step ``λ`` a shocked cell is ``check·(shock/check)**λ`` (the
@@ -93,7 +99,7 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
 
     def strategy(model: PeriodModel, solver: Solver) -> str:
         cells = _require(shocked_cells(model))
-        status = ""
+        status, done = "", 0.0
         for lam in steps:
             _fix_at(model, cells, _part(lam))
             status = solver(model)
@@ -101,6 +107,8 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
             if status != "optimal":
                 _fix_at(model, cells, _full)
                 break
+            done = lam
+        _note_share(model, done)
         return status
 
     return strategy
@@ -155,6 +163,7 @@ def once_then_in_steps(model: PeriodModel, solver: Solver) -> str:
         else:
             _fix_at(model, cells, _full)
             break
+    _note_share(model, done)
     return status
 
 

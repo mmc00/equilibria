@@ -148,6 +148,7 @@ class FamilyRun:
     # = the check's value
     savf_targets: Any = field(default=None, repr=False)
     residual_region: str = ""  # the resolved residual region of the run
+    savf_flag: str = "capFix"  # the capital account of the route's closure
     # (reltol, ftol) of every Newton solve of the run; None = the environment's
     # EQUILIBRIA_GTAP_TR_RELTOL / _FTOL
     newton_tol: tuple[float, float] | None = None
@@ -279,6 +280,7 @@ def prepare_run(
         regions=[str(r) for r in params.sets.r],
         if_sub=bool(getattr(closure, "if_sub", False)),
         residual_region=str(residual_region),
+        savf_flag=getattr(closure, "savf_flag", "capFix"),
         newton_tol=newton_tol,
         settle_key=_settle_base_key(
             params, closure, residual_region, ref_gdx, newton_tol
