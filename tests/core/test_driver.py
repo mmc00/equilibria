@@ -134,6 +134,18 @@ def test_a_solver_that_raises_is_reported_and_the_next_period_still_runs() -> No
     assert log[-1] == "shock:after"
 
 
+def test_a_model_that_can_say_why_a_period_failed_is_asked() -> None:
+    m = model()
+    m.why_not_solved = lambda period: f"Stuck on gas in {period}."
+    plan = logging_plan([], "code 2")
+    good = logging_plan([], "optimal")
+    recipe = Recipe(PERIODS, {"calibrate": good, "replicate": good, "shock": plan})
+    with pytest.warns(UserWarning, match="period shock did not solve. Stuck on gas"):
+        results = fly(m, recipe)
+    assert results["shock"]["why"] == "Stuck on gas in shock."
+    assert "why" not in results["check"]
+
+
 def test_after_steps_see_the_status() -> None:
     seen: list[str | None] = []
 

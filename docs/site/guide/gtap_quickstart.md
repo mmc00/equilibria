@@ -57,6 +57,12 @@ account, the cell and the gap when:
 It cannot see a flow that is wrong only before or after tax: the data still balance, at
 another tax rate.
 
+A detailed aggregation can have activities that sell a few thousand dollars, and they can
+stop the solver. `load(source, drop_below=0.1)` leaves out those that sell less than 0.1
+million dollars. The other flows then move a little, so that all the accounts above hold
+again; tax rates do not move. A warning lists what was dropped. Imports that competed with a
+dropped producer can give another result, so say in your work that you used it.
+
 ## Step 1: Inspect the dataset
 
 ```python

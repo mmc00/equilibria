@@ -35,7 +35,8 @@ def check_run(exercise: Any) -> list[Check]:
                     f"{period}: solver",
                     MISSING,
                     f"ended with {code!r}",
-                    "try a smaller shock, or gtap_static(shock_steps=...)",
+                    result.get("why")
+                    or "try a smaller shock, or gtap_static(shock_steps=...)",
                 )
             )
             continue

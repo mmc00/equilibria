@@ -1286,8 +1286,12 @@ class GTAPBenchmarkValues:
             result[key] = val
         return result
 
-    def load_from_har(self, basedata_path: Path, sets: GTAPSets) -> None:
-        """Load benchmark values from a GEMPACK basedata.har file.
+    def load_from_har(
+        self, basedata_path: Path, sets: GTAPSets, drop_below: float | None = None
+    ) -> None:
+        """Load benchmark values from a GEMPACK basedata.har file, without the
+        activities that sell less than ``drop_below`` million dollars, if given
+        (``gtap_drop_tiny``).
 
         Raises ``ValueError`` if a header is missing or the flows do not balance
         (``gtap_data_checks``)."""
@@ -1296,6 +1300,11 @@ class GTAPBenchmarkValues:
 
         har = read_har(basedata_path)
         check_basedata(har, sets, basedata_path)
+        if drop_below is not None:
+            from equilibria.templates.gtap.gtap_drop_tiny import drop_tiny
+
+            har = drop_tiny(har, sets, drop_below)
+            check_basedata(har, sets, basedata_path)
         self._fill(har, sets)
 
     def _fill(self, har: dict, sets: GTAPSets) -> None:
@@ -2718,7 +2727,7 @@ class GTAPParameters:
         sets_path: Path,
         default_path: Path,
         baserate_path: Path | None = None,
-        filter_config=None,
+        drop_below: float | None = None,
     ) -> None:
         """Load all parameters from GEMPACK HAR/PRM files.
 
@@ -2733,27 +2742,17 @@ class GTAPParameters:
                 and derive every tax rate from basedata wedges
                 (`imptx = (VMSB-VCIF)/VCIF`, etc.); pass ``None`` (or omit)
                 in that case.
+            drop_below: leave out the activities that sell less than this many
+                million dollars, and balance the accounts again
+                (``gtap_drop_tiny``). Default ``None``: the base as it is.
         """
         from equilibria.templates.gtap.gtap_data_checks import check_sets
 
         self.sets.load_from_har(sets_path, default_path=default_path)
         check_sets(self.sets, sets_path)
         self.elasticities.load_from_har(default_path, self.sets)
-        self.benchmark.load_from_har(basedata_path, self.sets)
+        self.benchmark.load_from_har(basedata_path, self.sets, drop_below)
         self.sets.set_output_pairs_from_make(self.benchmark.makb)
-        if filter_config is not None:
-            # Opt-in SAM filtering (CGEBox-style): remove small flows + re-balance
-            # BEFORE calibration, so taxes/shares/calibrated all use the filtered SAM.
-            from equilibria.templates.gtap.gtap_sam_filter import filter_sam
-
-            self.benchmark = filter_sam(
-                self.benchmark,
-                self.sets,
-                self.elasticities,
-                self.taxes,
-                filter_config,
-                solver_name="ipopt",
-            )
         if baserate_path is not None:
             self.taxes.load_from_har(baserate_path, self.sets, self.benchmark)
         else:

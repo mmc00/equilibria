@@ -9,6 +9,17 @@ commit log.
 
 ## [Unreleased]
 
+### Added
+- GTAP v7 on JAX: a period that does not solve says where the solver got stuck (a country, a
+  market, a price at its floor) and what to try, in a warning, in `codes[period]["why"]`, in
+  `equilibria.doctor.check_run` and in the error of `results()`.
+- `equilibria.gtap.load(..., drop_below=0.1)` leaves out the activities that sell less than that
+  many million dollars and balances the accounts again. A warning lists them. Off by default.
+
+### Removed
+- `GTAPParameters.load_from_har(filter_config=...)`, `FilterConfig` and `filter_sam`: they removed
+  small trade flows and left the accounts unbalanced, without saying so. Use `drop_below`.
+
 ### Fixed
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
@@ -35,6 +46,8 @@ commit log.
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a
   step that does not solve is halved again, down to 1/16 of the shock (before: two steps).
+- GTAP v7 on JAX: a solve that no longer gets closer stops after 60 iterations of that, not at
+  300. A solve that converges does not change.
 
 ## [1.0.1] — 2026-12-27
 

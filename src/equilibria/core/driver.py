@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import math
 import time
+import warnings
 from collections.abc import Mapping
 from typing import Any
 
@@ -60,7 +61,8 @@ def fly(
 ) -> dict[str, dict[str, Any]]:
     """Run every period of ``recipe`` on ``model`` (a ``PeriodModel``).
 
-    Returns ``{period: {"code": status, "residual": largest row residual}}``.
+    Returns ``{period: {"code": status, "residual": largest row residual}}``, with
+    ``"why"`` in words for a period that did not solve, when the model can tell.
     A period whose solve fails, or raises, is reported and the next one still
     runs. Exceptions from the steps are not caught: they are bugs, not results.
 
@@ -147,10 +149,19 @@ def _fly_period(
         if problem is not None:
             _log.warning("period %s: the solver said optimal, but %s", p.name, problem)
             ctx.status = code = problem
+    why = ""
+    if code not in ("optimal", NOT_SOLVED):
+        ask = getattr(model, "why_not_solved", None)
+        why = ask(p.name) if ask is not None else ""
     for step in plan.after:
         time_cap.check(f"period {p.name}, before {_name(step)}")
         timed(step)
-    return {"code": code, "residual": residual}
+    out = {"code": code, "residual": residual}
+    if why:
+        _log.warning("period %s did not solve. %s", p.name, why)
+        warnings.warn(f"period {p.name} did not solve. {why}", stacklevel=2)
+        out["why"] = why
+    return out
 
 
 def _name(step: Any) -> str:

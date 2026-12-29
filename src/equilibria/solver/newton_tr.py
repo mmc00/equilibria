@@ -38,6 +38,13 @@ class NewtonResult:
     gmin_factors: int = 0  # numeric factorizations that ran with GMIN on the diagonal
     # MUMPS analyses/factorizations that raised (that iteration took the gradient step)
     factor_failures: int = 0
+    stalled: bool = False  # stopped by ``stall``: |F| had stopped falling
+    # the last Newton direction, before the trust region cut it (None: no iteration ran)
+    step: np.ndarray | None = None
+
+
+# ``stall`` counts the iterations since |F| last fell by this share of itself
+STALL_FALL = 0.1
 
 
 def _mumps_pattern(m: Any, icntl6: int | None, values_at_analysis: bool) -> tuple:
@@ -92,6 +99,7 @@ def newton_tr(
     mumps_values_at_analysis: bool = False,
     mumps_keep: dict | None = None,
     mumps_order: Any = None,
+    stall: int | None = None,
 ) -> NewtonResult:
     """Solve ``F(x) = 0`` from ``x0`` inside ``[lb, ub]``.
 
@@ -118,6 +126,9 @@ def newton_tr(
     ``mumps_order``: a ``family.mumps_order.MumpsOrder`` (default ``None``: MUMPS's
     default order). It gives the pivot order and the columns' matching of the first
     Jacobian; when it does not apply to it, the default stays.
+    ``stall``: stop after this many iterations without ``||F||_inf`` (or
+    ``||F/fscale||_inf``) falling by ``STALL_FALL`` of itself (default ``None``: go on to
+    ``maxit``); the result then says ``stalled``.
     """
     if gmin_policy not in ("always", "on_null_pivot"):
         raise ValueError(f"unknown gmin_policy {gmin_policy!r}")
@@ -231,6 +242,10 @@ def newton_tr(
             raise RuntimeError(_msg_g)
 
     _conv_tr = False
+    _stalled_tr = False
+    _marks_tr: list[float] | None = None  # |F| (and |F/fscale|) when it last fell
+    _mark_at_tr = 0
+    _step_tr: np.ndarray | None = None
     _k_tr = 0
     _lu_tr: Any = None
     _lu_age_tr = 0  # iterations since last refactor
@@ -275,6 +290,19 @@ def newton_tr(
         if _rinf_tr < _ftol_tr:
             _conv_tr = True
             break
+        if stall:
+            _now_tr = [v for v in _tr_trace[-1] if v is not None]
+            if _marks_tr is None:
+                _marks_tr = _now_tr
+            elif any(
+                a < (1.0 - STALL_FALL) * b
+                for a, b in zip(_now_tr, _marks_tr, strict=True)
+            ):
+                _marks_tr = [min(p) for p in zip(_now_tr, _marks_tr, strict=True)]
+                _mark_at_tr = _k_tr
+            elif _k_tr - _mark_at_tr >= stall:
+                _stalled_tr = True
+                break
         # WORST-RESIDUAL NAMER (env EQUILIBRIA_GTAP_NAME_WORST_RESID=1): which
         # equations hold the largest |F|? Tells whether the stuck residual lives
         # in the GMIN-touched degenerate rows (→ ε is the lever) or in normal rows
@@ -1039,6 +1067,7 @@ def newton_tr(
                 )
             except Exception:
                 _pN_tr = -_g_tr  # fall back to gradient if LU solve fails
+        _step_tr = _pN_tr
         _Jg_tr = _J_tr @ _g_tr
         _gg_tr = float(_g_tr @ _g_tr)
         _Jg2_tr = float(_Jg_tr @ _Jg_tr)
@@ -1117,4 +1146,6 @@ def newton_tr(
         linsolve=_linsolve_tr,
         gmin_factors=_tr_gmin_factors,
         factor_failures=_tr_factor_failures,
+        stalled=_stalled_tr,
+        step=_step_tr,
     )

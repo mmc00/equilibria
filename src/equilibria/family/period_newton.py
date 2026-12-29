@@ -35,6 +35,10 @@ CODE_RESIDUAL = 1e-5  # code 1 needs ||F||_inf below this, as ``_ok_sr``
 OWN_SIZE_RESIDUAL = 1e-3
 # a cell smaller than this (1 dollar, for a value) is measured as if it were this big
 OWN_SIZE_FLOOR = 1e-12
+# a solve stops after this many iterations without |F| falling by a tenth. Of 81 logged
+# solves that converged, the slowest (GTAP 10A 20x76, capFix) spent 35 to 39 that way;
+# most of the 52 that did not converge spent 200 or more of their 300 (MAR-370)
+STALL_ITERATIONS = 60
 
 
 # (reltol, ftol) of the solve in progress; set by ``_solve_period_inner`` from the run
@@ -191,6 +195,7 @@ def _newton(
             mumps_values_at_analysis=True,
             mumps_keep=_MUMPS_KEEP.get(),
             mumps_order=order if border is None and linsolve == "mumps" else None,
+            stall=STALL_ITERATIONS,
         )
 
     release_free_memory()  # what the square and the system build are done with
@@ -230,6 +235,8 @@ def _newton(
         )
     fine.x = np.clip(np.asarray(fine.x) * col, lb, ub)
     fine.nit += res.nit
+    if fine.step is not None:
+        fine.step = fine.step * col
     with phase("residual_check"):
         f = F(fine.x)
         resid = float(np.linalg.norm(f, np.inf))
