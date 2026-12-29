@@ -125,6 +125,8 @@ What it already does:
 - Gives the same results as Pyomo and as GEMPACK.
 - Does not call a period solved when a trade flow of a few dollars has a wrong value: it
   solves on in that flow's own size, or ends with code 2 and names the equation.
+- Stops a solve that no longer gets closer, and says where it got stuck (a country, a
+  market) and what to try. [Closures](gtap_closures.md) has the table.
 - GTAP 6.2 (`gtap6`): on the GTAP 11 data all 10 GEMSIM runs of 20x41 passed
   (2026-12-04). On GTAP 10A
   `gtap6_20x41` has no recorded run (MAR-358).
