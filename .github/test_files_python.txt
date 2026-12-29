@@ -35,6 +35,7 @@ tests/backends/test_prep_snapshot.py
 tests/backends/test_pyomo_backend.py
 tests/backends/test_pyomo_backend_domain.py
 tests/backends/test_pyomo_backend_ndim.py
+tests/backends/test_pyomo_backend_repeated_domain.py
 tests/backends/test_pyomo_backend_solver_status.py
 tests/backends/test_pyomo_backend_strict.py
 tests/backends/test_pyomo_periods.py

@@ -66,6 +66,10 @@ commit log.
 ### Fixed
 - MANAGE: `policy_exercise` stops at once on a shock that reaches no cell or names a variable that
   does not exist. A shock with no cells ran without a word, as the baseline.
+- Pyomo: an equation over a set used twice, such as `("r", "r")`, keeps all its rows. Before, the
+  second index took the values of the first, and a row outside them was left out with no error.
+  In the repo only GTAP 6 and GTAPCOUR have such equations, and no row was lost in the datasets
+  checked.
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
   on when one is off, and a period that still has one ends as not solved, with a warning that

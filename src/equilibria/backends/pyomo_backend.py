@@ -341,27 +341,22 @@ class PyomoBackend(Backend):
 
                 if constraint_dict:
                     if eq.domains:
-                        # Build index sets from constraint_dict keys
-                        # Extract unique index values for each dimension
-                        domain_sets = []
-                        for dim_idx, domain in enumerate(eq.domains):
-                            unique_vals = sorted(
-                                {idx[dim_idx] for idx in constraint_dict}
-                            )
-                            domain_sets.append((domain, unique_vals))
-
-                        # Create Pyomo sets for indexing if they don't exist
-                        for domain, vals in domain_sets:
-                            attr_name = f"_{eq_name}_{domain}_idx"
-                            if not hasattr(self.pyomo_model, attr_name):
-                                setattr(
-                                    self.pyomo_model, attr_name, Set(initialize=vals)
+                        # One index set per dimension, with the values its rows use. It is
+                        # named by position, not by domain: over ("s", "s") the two
+                        # dimensions can use different values (MAR-265).
+                        index_sets = []
+                        for dim_idx in range(len(eq.domains)):
+                            index_set = Set(
+                                initialize=sorted(
+                                    {idx[dim_idx] for idx in constraint_dict}
                                 )
-
-                        index_sets = [
-                            getattr(self.pyomo_model, f"_{eq_name}_{domain}_idx")
-                            for domain, _ in domain_sets
-                        ]
+                            )
+                            setattr(
+                                self.pyomo_model,
+                                f"_{eq_name}_{dim_idx}_idx",
+                                index_set,
+                            )
+                            index_sets.append(index_set)
 
                         # Create a proper constraint rule that captures the dict
                         def make_constraint_rule(constraints):
