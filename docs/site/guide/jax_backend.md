@@ -123,6 +123,8 @@ What it already does:
 
 - Full GTAP 7, from 3x3 to 20x41, with all its closures.
 - Gives the same results as Pyomo and as GEMPACK.
+- Does not call a period solved when a trade flow of a few dollars has a wrong value: it
+  solves on in that flow's own size, or ends with code 2 and names the equation.
 - GTAP 6.2 (`gtap6`): on the GTAP 11 data all 10 GEMSIM runs of 20x41 passed
   (2026-12-04). On GTAP 10A
   `gtap6_20x41` has no recorded run (MAR-358).

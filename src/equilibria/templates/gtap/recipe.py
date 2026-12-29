@@ -70,8 +70,8 @@ def gtap_static(
     copy of the settled base, unless ``solve_check``. ``solve_base`` solves the
     base (default: the calibrated point is the base, as GAMS). ``settle_only``
     stops after the check. ``shock_steps`` solves the shock in steps
-    (without it: in one go; on family without ``trade_balance``, again in two steps if
-    that does not converge);
+    (without it: in one go; on family without ``trade_balance``, again in steps of 0.5 or
+    shorter if that does not converge);
     ``shock_method="johansen"`` takes one linear step from check instead.
     ``trade_balance`` (family only, capFix): ``"nominal"`` holds savf of every
     non-residual region at its check level in the shock (GEMPACK ``del_tbal = 0``),

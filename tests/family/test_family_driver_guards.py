@@ -411,6 +411,7 @@ def test_family_newton_analyses_mumps_with_the_values(monkeypatch):
     import types
 
     import numpy as np
+    import scipy.sparse
 
     import equilibria.solver.newton_tr as ntr
 
@@ -422,6 +423,9 @@ def test_family_newton_analyses_mumps_with_the_values(monkeypatch):
 
         def F(self, z):
             return np.zeros(1)
+
+        def J(self, z):
+            return scipy.sparse.identity(1, format="csr")
 
     sq = Squared(["r0"], ["a"], {"a": (0.0, False, -np.inf, np.inf)})
     seen = {}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any, cast
 
@@ -105,6 +106,44 @@ def test_a_shock_that_fails_is_tried_in_two_steps_from_its_start() -> None:
     assert xs == pytest.approx([2.5, 2.0 * (2.5 / 2.0) ** 0.5, 2.5])
     assert starts == pytest.approx([4.0, 4.0, 2 * xs[1]])
     assert m.value("y", ("a",), "shock") == pytest.approx(5.0)
+
+
+def test_a_step_that_fails_is_halved_from_the_last_point_solved() -> None:
+    """MAR-370: the solver reaches a third of the shock from where it is, not more."""
+    done: list[float] = []
+    tried: list[tuple[float, bool]] = []
+
+    def solve(m: Any) -> str:
+        x = m.value("x", (), "shock")
+        lam = math.log(x / 2.0) / math.log(2.5 / 2.0)
+        start = m.value("y", ("a",), "shock")
+        ok = lam - (done[-1] if done else 0.0) < 0.34
+        tried.append((round(lam, 6), ok))
+        assert start == pytest.approx(4.0 * 1.25 ** (done[-1] if done else 0.0))
+        m.set_value("y", ("a",), "shock", 2 * x if ok else 99.0)
+        if ok:
+            done.append(lam)
+        return "optimal" if ok else "code 2"
+
+    m = _family(_model())
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        assert once_then_in_steps(m, solve) == "optimal"
+    assert [lam for lam, ok in tried if ok] == [0.25, 0.5, 0.75, 1.0]
+    assert [lam for lam, ok in tried if not ok] == [1.0, 0.5]
+    assert m.value("x", (), "shock") == 2.5
+
+
+def test_a_shock_with_no_solution_stops_at_the_shortest_step() -> None:
+    log: list[float] = []
+
+    def solve(m: Any) -> str:
+        log.append(m.value("x", (), "shock"))
+        return "code 2"
+
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        assert once_then_in_steps(_family(_model()), solve) == "code 2"
+    lam = [1.0, 0.5, 0.25, 0.125, 0.0625]
+    assert log == pytest.approx([2.0 * 1.25**x for x in lam])
 
 
 def test_a_second_try_that_fails_too_says_so() -> None:
