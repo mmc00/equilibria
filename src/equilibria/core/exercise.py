@@ -110,8 +110,10 @@ class Exercise:
         }
         if bad:
             listed = "; ".join(f"{name} ({code})" for name, code in bad.items())
+            why = " ".join(self.codes[name].get("why", "") for name in bad).strip()
             raise RuntimeError(
                 f"not every period solved, so there are no results: {listed}. "
+                f"{why + ' ' if why else ''}"
                 "ex.codes has each period's code; the levels the solve left are on ex.model"
             )
 

@@ -14,7 +14,7 @@ THE CACHE KEY IS THE WHOLE POINT. A stale model would solve silently against out
 data or outdated equations, which is the same class of failure as a stale name cache:
 no exception, just a wrong answer. So the key covers BOTH inputs and code; it is
 built by blocks/gtap/fingerprint.py, the same key the seed cache uses.  Content,
-not file paths: a path digest missed load_from_gdx, filter_config, and
+not file paths: a path digest missed load_from_gdx, drop_below, and
 restored-mtime datasets.
 
 When any of those cannot be computed, ``cache_key`` returns ``None`` and the

@@ -90,9 +90,28 @@ def newton_tr(*, border: str | None = None) -> Callable[[Any], str]:
                 {"termination_code": code, "residual": resid, "nit": res.nit}
             )
             run.solves.append(solve_record(period, res, resid, code))
+            model.stuck = None if code == 1 else _where(run, ss, sq, res, x)
         return "optimal" if code == 1 else f"code {code}"
 
     return solve
+
+
+def _where(run: Any, ss: Any, sq: Any, res: Any, x: np.ndarray) -> Any:
+    """Where the solve that ended at ``x`` is stuck (``family.why_stalled``)."""
+    from equilibria.family.why_stalled import locate
+
+    n = len(x)  # a bordered solve carries one unknown more
+    return locate(
+        None if res.step is None else res.step[:n],
+        x,
+        np.asarray(ss.x0, dtype=float)[:n],
+        np.asarray(ss.F(x), dtype=float),
+        sq.bounds()[0],
+        sq.row_names,
+        sq.col_names,
+        run.params.sets.r,
+        run.params.sets.i,
+    )
 
 
 def _shoot_start(model: Any, period: str, ss: Any, sq: Any) -> None:

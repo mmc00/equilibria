@@ -44,9 +44,11 @@ def _first_solve_stops_at(monkeypatch: Any, point: np.ndarray, fail_next: bool =
     def fake(*a: Any, **k: Any) -> Any:
         calls.append(1)
         if len(calls) == 1:
-            return types.SimpleNamespace(success=True, x=point.copy(), nit=3)
+            return types.SimpleNamespace(success=True, x=point.copy(), nit=3, step=None)
         if fail_next:
-            return types.SimpleNamespace(success=False, x=np.asarray(a[2]), nit=300)
+            return types.SimpleNamespace(
+                success=False, x=np.asarray(a[2]), nit=300, step=None
+            )
         return real(*a, **k)
 
     monkeypatch.setattr(ntr, "newton_tr", fake)

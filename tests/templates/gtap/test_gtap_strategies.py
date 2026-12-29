@@ -146,6 +146,22 @@ def test_a_shock_with_no_solution_stops_at_the_shortest_step() -> None:
     assert log == pytest.approx([2.0 * 1.25**x for x in lam])
 
 
+def test_a_model_that_says_why_is_told_how_far_the_steps_got() -> None:
+    """The solver reaches 40 % of the shock and no more."""
+
+    def solve(m: Any) -> str:
+        lam = math.log(m.value("x", (), "shock") / 2.0) / math.log(2.5 / 2.0)
+        return "optimal" if lam < 0.4 else "code 2"
+
+    m = _family(_model())
+    m.solved_share = None
+    with pytest.warns(UserWarning, match="trying again in steps"):
+        assert once_then_in_steps(m, solve) == "code 2"
+    assert m.solved_share == 0.375
+    assert in_steps((0.2, 0.3))(m, solve) == "code 2"
+    assert m.solved_share == 0.3
+
+
 def test_a_second_try_that_fails_too_says_so() -> None:
     m = _family(_model())
     with pytest.warns(UserWarning, match="trying again in steps"):

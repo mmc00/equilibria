@@ -51,6 +51,12 @@ def test_a_solver_failure_shows_without_a_check() -> None:
     assert _status(ex) == {"shock: solver": MISSING}
 
 
+def test_a_solver_failure_says_why_when_the_run_knows() -> None:
+    ex = _run(codes={"shock": "code 2"})
+    ex.codes["shock"]["why"] = "The solver is stuck on gas."
+    assert [c.fix for c in check_run(ex)] == ["The solver is stuck on gas."]
+
+
 def test_diagnose_prints_the_checks(capsys: pytest.CaptureFixture[str]) -> None:
     ex = _run(RunCheck("shock", 0.5, 20.0), codes={"shock": "walras off"})
     diagnose(ex)

@@ -98,6 +98,21 @@ def test_failed_newton_reports_code_2(env, tmp_path) -> None:
     m = _model(run, mp1)
     assert newton_tr()(m) == "code 2"
     assert m.last_solve["termination_code"] == 2
+    assert m.why_not_solved("shock") == ""  # another period
+
+
+def test_a_solve_that_runs_out_of_iterations_says_where_it_was(env, tmp_path) -> None:
+    from equilibria.solver.newton_gtap import newton_tr
+
+    env.setenv("EQUILIBRIA_GTAP_SCIPY_MAXITER", "1")
+    m = _model(*_check_ready(tmp_path))
+    price = m.mp.vars["pabs"]
+    price.value[price.period == "check"] *= 1.5
+    assert newton_tr()(m) == "code 2"
+    assert "The equation furthest from holding is eq_" in m.why_not_solved("check")
+    env.delenv("EQUILIBRIA_GTAP_SCIPY_MAXITER")
+    assert newton_tr()(m) == "optimal"
+    assert m.why_not_solved("check") == ""
 
 
 def test_default_solver_follows_the_backend(monkeypatch) -> None:
