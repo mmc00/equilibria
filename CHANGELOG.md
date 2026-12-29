@@ -14,6 +14,9 @@ commit log.
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
   on when one is off, and a period that still has one ends as not solved, with a warning that
   names it. The other results do not change.
+- GTAP v7: a shock that creates a factor income tax where the data have none (`tinc` on a cell
+  with a zero rate) now enters the tax revenue: `ytax[r, "dt"]`, `ytaxTot` and `ytaxshr`. Before,
+  the net factor price moved and that revenue stayed out, with no error.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a

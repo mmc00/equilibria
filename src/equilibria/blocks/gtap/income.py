@@ -446,13 +446,10 @@ class IncomeBlock(Block):
                     total = 0.0
                     for f in model.f:
                         for a in model.a:
-                            kappa = float(taxes.kappaf_activity.get((r, f, a), 0.0))
-                            if kappa == 0.0:
-                                kappa = float(taxes.kappaf.get((r, f), 0.0))
-                            # Cells with benchmark kappaf 0 do not enter (as
-                            # before: adds no couplings); the others read the
-                            # instrument (tinc), not the literal.
-                            if kappa == 0.0:
+                            # Every active cell, as GAMS ytaxeq (model.gms:684,
+                            # $xfFlag), also where the data have no tax: a tinc
+                            # shock can create one there.
+                            if value(model.xfflag[r, f, a]) <= 0.0:
                                 continue
                             total += (
                                 model.kappaf[r, f, a]
