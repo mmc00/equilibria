@@ -68,7 +68,11 @@ BASELINE_COUNT = 37656  # 37638 on the GTAP 11 base; GTAP 10A since MAR-356
 # Bumped 2026-12-19 from (37638, 133e0275bf993a1d): gtap7_10x7 is rebuilt from the
 # free GTAP 10A database (MAR-356). New data, so 18 more rows (37656) and new
 # coefficients; no code change. Measured twice, same value both times.
-BASELINE_HASH = "cb49dc54e74ad98f"
+#
+# Bumped 2026-12-29 from cb49dc54e74ad98f: eq_paa is relative to pa (MAR-373) and a
+# factor's tax rate stays 0 where the data have none (MAR-396). Same 37656 rows; diffed
+# row by row against main 4ef4a89a: 2709 eq_paa rows and the 21 eq_ytax "dt" rows move.
+BASELINE_HASH = "c30b58c3766f9ef8"
 
 
 def _load_params():

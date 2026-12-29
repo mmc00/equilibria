@@ -138,16 +138,13 @@ def test_same_arrays_as_the_old_family_driver(
         assert (old["codes"][period] == 1) == (new[period]["code"] == "optimal"), period
     mp = cast("Any", ex.model).mp
     if case.user_shock:
-        # The recorded run left this import, of 22 dollars, at its base value under a 5 %
-        # tariff (MAR-370). Its demand falls by the import elasticity; prices barely move.
+        # An import of 22 dollars under a 5 % tariff: a run used to leave it at its base
+        # value (MAR-370). Its demand falls by the import elasticity; prices barely move.
         xw = mp.vars["xw"]
         keys = [repr(k) for k in xw.keys]
         i = keys.index(repr((*_shock_cell(cache), "shock")))
         base = xw.value[keys.index(repr((*_shock_cell(cache), "check")))]
-        recorded = old["mp"]["vars"]["xw"]["value"]
-        assert recorded[i] == pytest.approx(base, rel=1e-6, abs=0)
         sigma = _params(DS).elasticities.esubm["USA", "Food"]
         assert xw.value[i] == pytest.approx(base * 1.05**-sigma, rel=1e-3, abs=0)
-        recorded[i] = float(xw.value[i])
     diffs = mp_mismatches(mp, old["mp"])
     assert not diffs, "\n".join(diffs[:20])

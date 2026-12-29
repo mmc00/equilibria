@@ -34,7 +34,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -134,7 +134,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -237,7 +237,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -292,7 +292,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -392,7 +392,7 @@
     "Var:gdpmp": "fdad3d0be09cd692",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "2d7b044ba722649c",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "e3363d4a36550bc6",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -495,7 +495,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "72c092f7c98f446e",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -568,7 +568,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -668,7 +668,7 @@
     "Var:gdpmp": "230629a3d039fa50",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "40f3e67e809697c1",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "af426884889e51bf",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -771,7 +771,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "5a243c996f7313fe",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -844,7 +844,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -944,7 +944,7 @@
     "Var:gdpmp": "72de72f92bc588bb",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "653ebda162f19355",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "f6983978b7057e45",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -1085,7 +1085,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -1176,7 +1176,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -1211,7 +1211,7 @@
     "Var:pfa": "51453448822fb299",
     "Var:pfact": "6f9bf35a040b7f62",
     "Var:pft": "a612a1049b9042a5",
-    "Var:pfy": "55a91c6b5596443b",
+    "Var:pfy": "5cc68fcf407258ca",
     "Var:pg": "6f9bf35a040b7f62",
     "Var:pgdpmp": "6f9bf35a040b7f62",
     "Var:phi": "410708d2b9b44b24",
@@ -1279,7 +1279,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -1334,7 +1334,7 @@
     "Con:eq_mq_gdp_bs": "80b70bef3fcab936",
     "Con:eq_mq_gdp_sb": "403ae4288c032b60",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -1425,7 +1425,7 @@
     "Var:gdpmp": "fdad3d0be09cd692",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "2d7b044ba722649c",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "e3363d4a36550bc6",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -1460,7 +1460,7 @@
     "Var:pfa": "b401507c0a84c336",
     "Var:pfact": "454ba4eb8e20253c",
     "Var:pft": "59504ad158412b61",
-    "Var:pfy": "9ded020c18aa331c",
+    "Var:pfy": "3af1b44f2c29c7b0",
     "Var:pg": "454ba4eb8e20253c",
     "Var:pgdpmp": "454ba4eb8e20253c",
     "Var:phi": "6f0b1e32308d9f02",
@@ -1528,7 +1528,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "72c092f7c98f446e",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -1601,7 +1601,7 @@
     "Con:eq_mq_gdp_bs": "f080dcfb7216885e",
     "Con:eq_mq_gdp_sb": "3d723fc2efc2ebad",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -1692,7 +1692,7 @@
     "Var:gdpmp": "230629a3d039fa50",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "40f3e67e809697c1",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "af426884889e51bf",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -1727,7 +1727,7 @@
     "Var:pfa": "a2ff9a428165c399",
     "Var:pfact": "53d4cdacc3b619c0",
     "Var:pft": "4f73f95b6e4e8e15",
-    "Var:pfy": "9118dbc2568b2f4e",
+    "Var:pfy": "db530fb640f8302c",
     "Var:pg": "53d4cdacc3b619c0",
     "Var:pgdpmp": "53d4cdacc3b619c0",
     "Var:phi": "c505560d1fa2bb32",
@@ -1795,7 +1795,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "5a243c996f7313fe",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -1868,7 +1868,7 @@
     "Con:eq_mq_gdp_bs": "f080dcfb7216885e",
     "Con:eq_mq_gdp_sb": "3d723fc2efc2ebad",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -1959,7 +1959,7 @@
     "Var:gdpmp": "72de72f92bc588bb",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "653ebda162f19355",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "f6983978b7057e45",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -1994,7 +1994,7 @@
     "Var:pfa": "a2ff9a428165c399",
     "Var:pfact": "e82ff771530f1efe",
     "Var:pft": "772ce2bc4ab15899",
-    "Var:pfy": "9118dbc2568b2f4e",
+    "Var:pfy": "db530fb640f8302c",
     "Var:pg": "e82ff771530f1efe",
     "Var:pgdpmp": "e82ff771530f1efe",
     "Var:phi": "25c3168dd4a56075",
@@ -2118,7 +2118,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -2218,7 +2218,7 @@
     "Var:gdpmp": "fdad3d0be09cd692",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "2d7b044ba722649c",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "e3363d4a36550bc6",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -2321,7 +2321,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "72c092f7c98f446e",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -2394,7 +2394,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -2494,7 +2494,7 @@
     "Var:gdpmp": "230629a3d039fa50",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "40f3e67e809697c1",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "af426884889e51bf",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -2597,7 +2597,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "5a243c996f7313fe",
-    "params": "10a2f50af5479d86"
+    "params": "6ebb5608cdf3e911"
    }
   },
   {
@@ -2670,7 +2670,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "51bf7951df92b36c",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -2770,7 +2770,7 @@
     "Var:gdpmp": "72de72f92bc588bb",
     "Var:imptx": "ee9d456ca4382f02",
     "Var:kapEnd": "653ebda162f19355",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "f6983978b7057e45",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -2911,7 +2911,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -3011,7 +3011,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -3114,7 +3114,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -3151,7 +3151,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -3251,7 +3251,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -3354,7 +3354,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -3391,7 +3391,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -3491,7 +3491,7 @@
     "Var:gdpmp": "86afff9fe2f164df",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "3c991535434db2e6",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "ecd79675df9182cd",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -3594,7 +3594,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "2df5d39fe4e7cfc3",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -3631,7 +3631,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -3731,7 +3731,7 @@
     "Var:gdpmp": "e165ecf9cfe02020",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "aafd3117cb801156",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "551a84e95cbe8fc2",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -3872,7 +3872,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -3972,7 +3972,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -4075,7 +4075,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -4112,7 +4112,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -4212,7 +4212,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -4315,7 +4315,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -4352,7 +4352,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -4452,7 +4452,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -4555,7 +4555,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -4592,7 +4592,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -4692,7 +4692,7 @@
     "Var:gdpmp": "24c4783865f14148",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "085f38061e37661b",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "30ec131613b29651",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -4795,7 +4795,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "49cfba976679d205",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -4832,7 +4832,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -4932,7 +4932,7 @@
     "Var:gdpmp": "6866f52b05711aeb",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "07852cacfc82d4f2",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "6c515c611ac2eb2b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -5073,7 +5073,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -5173,7 +5173,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -5276,7 +5276,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -5313,7 +5313,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -5413,7 +5413,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -5516,7 +5516,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -5553,7 +5553,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -5653,7 +5653,7 @@
     "Var:gdpmp": "24c4783865f14148",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "085f38061e37661b",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "30ec131613b29651",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -5756,7 +5756,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "49cfba976679d205",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -5793,7 +5793,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -5893,7 +5893,7 @@
     "Var:gdpmp": "6866f52b05711aeb",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "07852cacfc82d4f2",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "6c515c611ac2eb2b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -6034,7 +6034,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -6125,7 +6125,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -6160,7 +6160,7 @@
     "Var:pfa": "51453448822fb299",
     "Var:pfact": "6f9bf35a040b7f62",
     "Var:pft": "a612a1049b9042a5",
-    "Var:pfy": "55a91c6b5596443b",
+    "Var:pfy": "5cc68fcf407258ca",
     "Var:pg": "6f9bf35a040b7f62",
     "Var:pgdpmp": "6f9bf35a040b7f62",
     "Var:phi": "410708d2b9b44b24",
@@ -6228,7 +6228,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -6265,7 +6265,7 @@
     "Con:eq_mq_gdp_bs": "80b70bef3fcab936",
     "Con:eq_mq_gdp_sb": "403ae4288c032b60",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -6356,7 +6356,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -6391,7 +6391,7 @@
     "Var:pfa": "b401507c0a84c336",
     "Var:pfact": "c7e5326edf934fc1",
     "Var:pft": "55e3275c12215566",
-    "Var:pfy": "f0c177bd550fad88",
+    "Var:pfy": "f7deb40281c4f6d3",
     "Var:pg": "454ba4eb8e20253c",
     "Var:pgdpmp": "c7e5326edf934fc1",
     "Var:phi": "d9cf7059dd6b0065",
@@ -6459,7 +6459,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -6496,7 +6496,7 @@
     "Con:eq_mq_gdp_bs": "f080dcfb7216885e",
     "Con:eq_mq_gdp_sb": "3d723fc2efc2ebad",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -6587,7 +6587,7 @@
     "Var:gdpmp": "24c4783865f14148",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "085f38061e37661b",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "30ec131613b29651",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -6622,7 +6622,7 @@
     "Var:pfa": "a2ff9a428165c399",
     "Var:pfact": "101853c03cbbb4a1",
     "Var:pft": "2ce81508d386bfc7",
-    "Var:pfy": "e18834a7fdb9c781",
+    "Var:pfy": "a76a991b844e0823",
     "Var:pg": "53d4cdacc3b619c0",
     "Var:pgdpmp": "101853c03cbbb4a1",
     "Var:phi": "aaad6ffe545cd630",
@@ -6690,7 +6690,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "49cfba976679d205",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -6727,7 +6727,7 @@
     "Con:eq_mq_gdp_bs": "f080dcfb7216885e",
     "Con:eq_mq_gdp_sb": "3d723fc2efc2ebad",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -6818,7 +6818,7 @@
     "Var:gdpmp": "6866f52b05711aeb",
     "Var:imptx": "f145876bb5aad2b5",
     "Var:kapEnd": "07852cacfc82d4f2",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "6c515c611ac2eb2b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -6853,7 +6853,7 @@
     "Var:pfa": "a2ff9a428165c399",
     "Var:pfact": "9ee7f530556caa48",
     "Var:pft": "4583b4a775c1928f",
-    "Var:pfy": "e18834a7fdb9c781",
+    "Var:pfy": "a76a991b844e0823",
     "Var:pg": "e82ff771530f1efe",
     "Var:pgdpmp": "9ee7f530556caa48",
     "Var:phi": "b0d951578d78c6f0",
@@ -6959,7 +6959,7 @@
     "Con:eq_mq_gdp_bs": "05761c57b933d01e",
     "Con:eq_mq_gdp_sb": "05761c57b933d01e",
     "Con:eq_nd": "223793be050cb70d",
-    "Con:eq_paa": "f07a4abee6b17594",
+    "Con:eq_paa": "f5f2913ee1e0b885",
     "Con:eq_pabs": "05761c57b933d01e",
     "Con:eq_pabs_base": "255c279d2907159d",
     "Con:eq_pcons": "9c57d00d40a9fd58",
@@ -7059,7 +7059,7 @@
     "Var:gdpmp": "ca1e89fe622761fb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "0aca058d6788dcfa",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "4d0fcca1dc09689b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -7162,7 +7162,7 @@
     "Var:ytax_ind": "a335b81d03b7b074",
     "Var:ytaxshr": "3a2377283eb890ee",
     "Var:zcons": "288d80528e603586",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -7199,7 +7199,7 @@
     "Con:eq_mq_gdp_bs": "b79dafccfeecc731",
     "Con:eq_mq_gdp_sb": "5fb9e6b4f72d2624",
     "Con:eq_nd": "4aef409f1b6b6069",
-    "Con:eq_paa": "2f2a2a3b34000757",
+    "Con:eq_paa": "0ef33b4207a81ec9",
     "Con:eq_pabs": "eb071ec2433968e9",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "f06ee53948aa3a2d",
@@ -7299,7 +7299,7 @@
     "Var:gdpmp": "b6a27f1ab9de9d7c",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "fa7ceba16bfe4b61",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "526301f37708687d",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -7402,7 +7402,7 @@
     "Var:ytax_ind": "4e75f0d28e3bfe13",
     "Var:ytaxshr": "1dec47ff8215582f",
     "Var:zcons": "e896130b50d69f18",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -7439,7 +7439,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -7539,7 +7539,7 @@
     "Var:gdpmp": "24c4783865f14148",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "085f38061e37661b",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "30ec131613b29651",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",
@@ -7642,7 +7642,7 @@
     "Var:ytax_ind": "073439779f488755",
     "Var:ytaxshr": "8fcfa7c8fbf79406",
     "Var:zcons": "49cfba976679d205",
-    "params": "022744894842ca9a"
+    "params": "70f827806a5e6c76"
    }
   },
   {
@@ -7679,7 +7679,7 @@
     "Con:eq_mq_gdp_bs": "0bdcd66d2eea7223",
     "Con:eq_mq_gdp_sb": "496dd44e14f93599",
     "Con:eq_nd": "f646b5eb98e0f983",
-    "Con:eq_paa": "22a0d4d6a9b48f11",
+    "Con:eq_paa": "8c5961e999e0eef4",
     "Con:eq_pabs": "830ac029e38e7a8f",
     "Con:eq_pabs_base": "4bcb7c9eccb1b9f1",
     "Con:eq_pcons": "d4bdcbd217a2a18d",
@@ -7779,7 +7779,7 @@
     "Var:gdpmp": "6866f52b05711aeb",
     "Var:imptx": "ab5f3ac3b4220f9a",
     "Var:kapEnd": "07852cacfc82d4f2",
-    "Var:kappaf": "06ff8ecb03c275e6",
+    "Var:kappaf": "89d0e4eb8acff15d",
     "Var:kstock": "6c515c611ac2eb2b",
     "Var:lambdaf": "ef375adc0ce30de2",
     "Var:lambdam": "7b59147840b666db",

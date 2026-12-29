@@ -3,8 +3,10 @@ and solve to the same point as on main. Oracle:
 ``tests/scripts/golden/pr3b_scripts_main.json.gz`` (recorded on main before the move;
 its recorder was deleted by PR 4). On GTAP 10A data (MAR-326) the five ``gtap7_3x3``
 cases of ``RUN`` were re-recorded from the core route with this file's own runners (two
-identical runs): they now hold the core to itself. ``demo_gtap[nus333]`` is unchanged;
-the unread ``dump_py[gtap7_3x3]`` case (GTAP 11) was dropped."""
+identical runs): they now hold the core to itself. ``demo_gtap[nus333]`` was unchanged;
+the unread ``dump_py[gtap7_3x3]`` case (GTAP 11) was dropped. MAR-396 and MAR-373
+re-recorded the six cases the same way: ``kappaf``/``pfy`` of cells with no factor flow,
+and up to 2e-8 in the other levels of ``ifsub_equivalence[...ifsub1]``."""
 
 from __future__ import annotations
 

@@ -4,7 +4,8 @@
 and fixed flags) that the cell-by-cell code left in the family state, and the count the
 closure returned. The array path must reproduce the flags and the count exactly, and
 the levels within ``REL_TOL`` relative: the golden was recorded on one machine, and
-another CPU or BLAS moves the last bits.
+another CPU or BLAS moves the last bits. Re-recorded for MAR-396: only ``pfy`` of cells with no
+factor flow changed (9 cells on 3x3, 98 on 10x7).
 """
 
 from pathlib import Path
