@@ -330,6 +330,31 @@ def xftflag_data(params: Any, sets: Any) -> dict[tuple[str, str], float]:
     return out
 
 
+_CAPITAL_NAMES = ("capital", "cap", "k", "kap")
+
+
+def capital_factors(sets: Any) -> list[str]:
+    """The capital factors, in the order of ``sets.f``: ``sets.cap`` (GAMS
+    ``cap(fp)``, TABLO ``ENDWC``) or, when it is empty, the factors named
+    capital/cap/k/kap. ``ValueError`` if there is none: the capital stock, its
+    rental rate and the rates of return would have nothing to read."""
+    cap = list(getattr(sets, "cap", None) or [])
+    unknown = [f for f in cap if f not in sets.f]
+    if unknown:
+        raise ValueError(
+            f"sets.cap has {unknown}, not among the factors {list(sets.f)}"
+        )
+    found = [f for f in sets.f if f in cap] or [
+        f for f in sets.f if str(f).lower() in _CAPITAL_NAMES
+    ]
+    if not found:
+        raise ValueError(
+            f"no capital factor among {list(sets.f)}: name it in the data's sets, "
+            "e.g. params.sets.cap = ['CapRes']"
+        )
+    return found
+
+
 def _kappaf(params: Any, r: str, f: str, a: str) -> float:
     """kappaf lookup (activity then factor) — monolith 2059-2065 pattern."""
     kappa = _f(params.taxes.kappaf_activity.get((r, f, a), 0.0))

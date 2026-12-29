@@ -28,7 +28,11 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from equilibria.blocks.gtap._cd import exact_cd
-from equilibria.blocks.gtap._derived_params import cd_coefficients, pm_cal_value
+from equilibria.blocks.gtap._derived_params import (
+    capital_factors,
+    cd_coefficients,
+    pm_cal_value,
+)
 from equilibria.templates.gtap.gtap_parameters import (
     GTAP_GOVERNMENT_AGENT,
     GTAP_HOUSEHOLD_AGENT,
@@ -478,10 +482,8 @@ def _refresh_macro_initial_state(model: ConcreteModel, ctx: ScalingContext) -> N
     base_pabs = {r: max(float(value(model.pabs[r])), 1e-8) for r in model.r}
     base_rgdpmp = {r: max(float(value(model.rgdpmp[r])), 1e-8) for r in model.r}
 
+    capital = capital_factors(ctx.sets)
     for r in model.r:
-        capital_factors = [
-            f for f in model.f if str(f).lower() in ("capital", "cap", "k", "kap")
-        ]
         for f in model.f:
             if hasattr(model, "xft") and (r, f) in model.xft and f in ctx.sets.mf:
                 model.xft[r, f].set_value(
@@ -857,7 +859,7 @@ def _refresh_macro_initial_state(model: ConcreteModel, ctx: ScalingContext) -> N
         )
 
         cap_return = 0.0
-        for f in capital_factors:
+        for f in capital:
             for a in model.a:
                 kappa = float(ctx.params.taxes.kappaf_activity.get((r, f, a), 0.0))
                 cap_return += (
@@ -866,9 +868,7 @@ def _refresh_macro_initial_state(model: ConcreteModel, ctx: ScalingContext) -> N
                     * value(model.xf[r, f, a])
                     / max(value(model.xscale[r, a]), 1e-12)
                 )
-        arent_val = (
-            cap_return / max(value(model.kstock[r]), 1e-8) if capital_factors else 0.0
-        )
+        arent_val = cap_return / max(value(model.kstock[r]), 1e-8)
         model.arent[r].set_value(max(arent_val, 1e-8))
         rorc_val = arent_val / pi_val - value(model.fdepr[r])
         model.rorc[r].set_value(rorc_val)

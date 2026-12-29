@@ -97,6 +97,7 @@ def report_pct(
     endwms: Collection[str],
     pre: str = "check",
     post: str = "shock",
+    capital: Collection[str] = ("Capital",),
 ) -> tuple[Pct, dict[str, set]]:
     """``(% changes, cells with no % change)`` of every variable this module translates,
     from ``levels`` (:data:`REPORT_VARS` and ``gtap7_side.EQ_VARS``, keys ending with
@@ -104,8 +105,9 @@ def report_pct(
     combinations and indices) and ``xscale[(r, agent)]`` (the model divides each
     activity's quantities by it: a sum across agents needs them back in data units).
     ``endwms``: the mobile and sluggish endowments (ENDWMS; ``sets.mf`` and
-    ``sets.sf``), where ``pefactreal`` and ``pebfactreal`` are defined."""
-    r = _Report(levels, base, xscale, set(endwms), pre, post)
+    ``sets.sf``), where ``pefactreal`` and ``pebfactreal`` are defined.
+    ``capital``: the capital factors (ENDWC), where ``expand`` is."""
+    r = _Report(levels, base, xscale, set(endwms), pre, post, set(capital))
     return r.pct, r.zero
 
 
@@ -118,9 +120,11 @@ class _Report:
         endwms: set[str],
         pre: str,
         post: str,
+        capital: set[str],
     ) -> None:
         self.lv, self.xscale, self.pre, self.post = levels, xscale, pre, post
         self.endwms = endwms
+        self.capital = capital
         self.pct: Pct = {}
         self.zero: dict[str, set] = {}
         self.acts = {a for (_, a, _) in levels["xp"]}
@@ -332,7 +336,7 @@ class _Report:
                      self.ratio["qo"])  # fmt: skip
         xft = self.cells("xft")
         self.put("qe", {(e, r): t for (r, e), t in xft.items()})
-        cap = {k for k in self.ratio["qe"] if k[0].lower().startswith("capital")}
+        cap = {k for k in self.ratio["qe"] if k[0] in self.capital}
         self.combine(
             "expand", [("qinv", lambda k: (k[1],), 1), ("qe", lambda k: k, -1)], cap
         )

@@ -44,6 +44,8 @@ class GTAPSets:
         f: Factors of production (e.g., ["lnd", "skl", "unsk", "cap", "nrs"])
         mf: Mobile factors (subset of f that can move across sectors)
         sf: Sector-specific factors (subset of f that are fixed to sectors)
+        cap: Capital factors (GAMS ``cap(fp)``, TABLO ``ENDWC``), from the file if it
+            has them. Empty: the factors named capital, cap, k or kap
         m: Alias of i for trade/transport modes in model.gms (`alias(m,i)`)
         marg: Active margin commodities from data (subset from MARG set)
         h: Households (for myGTAP extension, optional)
@@ -64,6 +66,7 @@ class GTAPSets:
     # Factor subsets
     mf: list[str] = field(default_factory=list)  # Mobile factors
     sf: list[str] = field(default_factory=list)  # Sector-specific factors
+    cap: list[str] = field(default_factory=list)  # Capital factors (empty: by name)
 
     # Trade and transport
     m: list[str] = field(default_factory=list)  # Alias of i (GAMS: alias(m,i))
@@ -133,6 +136,7 @@ class GTAPSets:
         self.m = self.i.copy()
 
         self._set_factor_mobility(gdx_data, symbols, gdx_path)
+        self.cap = self._factors_in(gdx_data, symbols, gdx_path, "cap", "endwc")
 
         self._set_activity_mappings(gdx_data)
 
@@ -563,7 +567,7 @@ class GTAPSets:
         from equilibria.babel.har import read_har
 
         data = read_har(
-            sets_path, select_headers=["REG", "COMM", "ACTS", "ENDW", "MARG"]
+            sets_path, select_headers=["REG", "COMM", "ACTS", "ENDW", "MARG", "ENDC"]
         )
 
         def _elems(name: str) -> list[str]:
@@ -575,6 +579,7 @@ class GTAPSets:
         self.i = _elems("COMM")
         self.a = _elems("ACTS") or self.i.copy()
         self.f = _elems("ENDW")
+        self.cap = _elems("ENDC")
         self.marg = _elems("MARG")
         self.m = list(self.i)
         self.s = list(self.r)

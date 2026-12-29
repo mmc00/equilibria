@@ -625,7 +625,7 @@ equations:
   gams: arenteq
   equilibria: eq_arent
   status: levels
-  why: Capital is found by name (capital/cap/k/kap) rather than by the ENDWC set.
+  why: ENDWC is sets.cap; when it is empty, the factors named capital/cap/k/kap.
   desc: defines a variable for capital rental rate
 - tablo: E_rorc
   corong_eq: 78
@@ -637,7 +637,7 @@ equations:
   gams: kstockeq
   equilibria: eq_kstock
   status: levels
-  why: krat*kstock = sum of capital endowment; same name-based capital lookup as E_rental.
+  why: krat*kstock = sum of capital endowment; ENDWC as in E_rental.
   desc: associates change in cap. services w/ change in cap. stock
 - tablo: E_rore
   corong_eq: 79

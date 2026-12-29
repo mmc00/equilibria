@@ -42,6 +42,7 @@ tests/blocks/gtap/test_block_uses.py
 tests/blocks/gtap/test_cache_fingerprint.py
 tests/blocks/gtap/test_calibrate_base_on_core.py
 tests/blocks/gtap/test_calibrate_no_double_solve.py
+tests/blocks/gtap/test_capital_factors.py
 tests/blocks/gtap/test_cd_mode_blocks.py
 tests/blocks/gtap/test_factor_wedge_basis.py
 tests/blocks/gtap/test_fingerprint_split.py

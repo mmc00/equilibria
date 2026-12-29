@@ -189,9 +189,9 @@ Two slips in the prose of Corong et al. (2017) are resolved by the paper's own l
 | Corong | TABLO | GAMS | equilibria | Status | Why |
 |---|---|---|---|---|---|
 | 76 | `E_ke` | `kapendeq` | `eq_kapEnd` | levels |  |
-| 77 | `E_rental` | `arenteq` | `eq_arent` | levels | Capital is found by name (capital/cap/k/kap) rather than by the ENDWC set. |
+| 77 | `E_rental` | `arenteq` | `eq_arent` | levels | ENDWC is sets.cap; when it is empty, the factors named capital/cap/k/kap. |
 | 78 | `E_rorc` | `rorceq` | `eq_rorc` | levels |  |
-|  | `E_kb` | `kstockeq` | `eq_kstock` | levels | krat*kstock = sum of capital endowment; same name-based capital lookup as E_rental. |
+|  | `E_kb` | `kstockeq` | `eq_kstock` | levels | krat*kstock = sum of capital endowment; ENDWC as in E_rental. |
 | 79 | `E_rore` | `roreeq` | `eq_rore` | levels |  |
 | 80, 83 | `E_qinv` | `savfeq` | `eq_savf` | deviation | Only the RORDELTA = 1 branch exists: capFlex, risk*rore = rorg with risk calibrated at the base, so rore moves as rorg (Corong eq. 80). The RORDELTA = 0 branch (fixed shares of global net investment, eq. 83) is GAMS capShrFix, which the blocks do not implement (docs/site/guide/gtap_closures.md). capFix (real foreign saving fixed) is a GAMS closure with no .tab counterpart. |
 |  | `E_expand` |  |  | absent | Reporting: growth of investment relative to the capital endowment; no model equation uses it and it follows from xiagg and xft. |
