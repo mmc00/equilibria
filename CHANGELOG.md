@@ -28,6 +28,9 @@ commit log.
 - GTAP v7: an activity whose data have no income tax on a factor keeps a rate of 0. Before, it took
   the average rate of that factor in the region, already in the base. Of the datasets in the
   repository only 20x41 has such cells, and their average is at most 7.2e-8.
+- GTAP v7: the equation of the price each buyer pays (`eq_paa`) is written relative to that price,
+  as the one of the import price already was. Before, when a good with a large elasticity (gas)
+  became several times dearer, a solver could accept a wrong price. No wrong result is known.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a
