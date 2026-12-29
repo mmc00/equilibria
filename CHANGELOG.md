@@ -14,6 +14,13 @@ commit log.
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
   on when one is off, and a period that still has one ends as not solved, with a warning that
   names it. The other results do not change.
+- GTAP v7: a shock that creates a factor income tax where the data have none (`tinc` on a cell
+  with a zero rate) now enters the tax revenue: `ytax[r, "dt"]`, `ytaxTot` and `ytaxshr`. Before,
+  the net factor price moved and that revenue stayed out, with no error.
+- GTAP v7: capital can have any name, and there can be more than one capital factor:
+  `params.sets.cap = ["CapRes"]` (GAMS `cap(fp)`, TABLO `ENDWC`), read from the data if they have
+  it. Without it, the factors named capital, cap, k or kap are used, as before; if there is none,
+  the error says what to set. Before, a second capital factor was left out with no error.
 
 ### Changed
 - GTAP v7 on JAX: a shock that does not solve in one go is tried in steps of half of it, and a

@@ -39,11 +39,8 @@ READERS = {
 }
 
 
-@pytest.fixture(scope="module")
-def sp():
+def _params():
     from equilibria.templates.gtap import GTAPParameters
-    from equilibria.templates.gtap.gtap_block_model import build_block_single_period
-    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
     p = GTAPParameters()
     p.load_from_har(
@@ -52,6 +49,13 @@ def sp():
         default_path=DATASET / "default.prm",
         baserate_path=DATASET / "baserate.har",
     )
+    return p
+
+
+def _single_period(p):
+    from equilibria.templates.gtap.gtap_block_model import build_block_single_period
+    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
+
     gc = GTAPClosureConfig(
         name="base",
         closure_type="MCP",
@@ -63,6 +67,11 @@ def sp():
         numeraire="pnum",
     )
     return build_block_single_period(p, p.sets, gc, list(p.sets.r)[-1])
+
+
+@pytest.fixture(scope="module")
+def sp():
+    return _single_period(_params())
 
 
 @pytest.mark.parametrize("name", sorted(READERS))
@@ -121,3 +130,38 @@ def test_eq_ytax_no_acopla_la_tasa_endogena(sp, endogena):
         )
     ]
     assert not acoplan, acoplan[:3]
+
+
+def _without_income_tax(p, region, factor):
+    """The same data with no income tax on ``factor`` in ``region`` (EVOS = EVFB)."""
+    for key, evfb in p.benchmark.evfb.items():
+        if key[:2] == (region, factor):
+            p.benchmark.evos[key] = evfb
+            p.taxes.kappaf_activity.pop(key, None)
+    p.taxes.kappaf.pop((region, factor), None)
+    return p
+
+
+def test_a_new_income_tax_enters_the_revenue():
+    """A shock can create an income tax where the data have none, so eq_ytax["dt"]
+    reads kappaf in every active cell, as GAMS does (ytaxeq, model.gms:684:
+    ``sum((fp,a)$xfFlag(r,fp,a), kappaf*pf*xf/xScale)``)."""
+    from pyomo.environ import value
+
+    p = _params()
+    region, factor = next(k[:2] for k, v in p.benchmark.evfb.items() if v > 0)
+    m = _single_period(_without_income_tax(p, region, factor))
+    cells = [(region, factor, a) for a in m.a if value(m.xfflag[region, factor, a]) > 0]
+    assert cells
+    assert all(value(m.kappaf[c]) == 0.0 for c in cells)
+
+    row = m.eq_ytax[region, "dt"]
+    before = value(row.body)
+    for c in cells:
+        m.kappaf[c].set_value(0.1)
+    revenue = sum(
+        0.1 * value(m.pf[c]) * value(m.xf[c]) / value(m.xscale[region, c[2]])
+        for c in cells
+    )
+    assert revenue > 0
+    assert abs(value(row.body) - before) == pytest.approx(revenue, rel=1e-9)

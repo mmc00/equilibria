@@ -155,13 +155,15 @@ def results(
         levels = model_levels(m, names)
         ev_r = regional_ev(m, post, pre, shadow=shadow)
     ev = pd.Series(ev_r, name="EV", dtype=float)
-    from equilibria.blocks.gtap._derived_params import xscale_data
+    from equilibria.blocks.gtap._derived_params import capital_factors, xscale_data
 
     xscale = dict(xscale_data(p, p.sets))
     pct, undefined = gempack_pct(levels, xscale, pre, post, linear=linear)
     tables = {name: _table(name, cells) for name, cells in pct.items()}
     endwms = set(p.sets.mf) | set(p.sets.sf)
-    more, more_undefined = report_pct(levels, pct, xscale, endwms, pre, post)
+    more, more_undefined = report_pct(
+        levels, pct, xscale, endwms, pre, post, capital_factors(p.sets)
+    )
     undefined = {**undefined, **more_undefined}
     more.update(ev_pct(shadow))
     for name, cells in more.items():

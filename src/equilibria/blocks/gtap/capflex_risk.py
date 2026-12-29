@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-_CAPITAL = ("capital", "cap", "k", "kap")
+from equilibria.blocks.gtap._derived_params import capital_factors
 
 
 def capflex_risk_from_data(params: Any) -> dict[str, float]:
@@ -31,9 +31,7 @@ def capflex_risk_from_data(params: Any) -> dict[str, float]:
     sets = params.sets
     b = params.benchmark
     rorflex = params.elasticities.rorflex
-    caps = [f for f in sets.f if str(f).lower() in _CAPITAL]
-    if not caps:
-        raise ValueError(f"capFlex risk: no capital factor among {list(sets.f)}")
+    caps = capital_factors(sets)
 
     rore: dict[str, float] = {}
     netinv: dict[str, float] = {}

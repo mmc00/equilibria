@@ -428,6 +428,8 @@ class FactorBlock(Block):
         equations.append(EqPfyeq())
 
         # ---------------- eq_kstock (monolith 6896) ----------------
+        capital = dp.capital_factors(s)
+
         class EqKstock(SymbolicEquation):
             name: str = "eq_kstock"
             domains: tuple = ("r",)
@@ -435,16 +437,7 @@ class FactorBlock(Block):
             def build_expression(self, pyomo_model, indices):
                 model = pyomo_model
                 (r,) = indices
-                capital_factors = [
-                    f
-                    for f in model.f
-                    if str(f).lower() in ("capital", "cap", "k", "kap")
-                ]
-                if not capital_factors:
-                    return None
-                xft_bench_total = sum(
-                    float(value(model.aft0[r, f])) for f in capital_factors
-                )
+                xft_bench_total = sum(float(value(model.aft0[r, f])) for f in capital)
                 vkb_val = vkb.get(r)
                 if vkb_val is None:
                     vkb_val = vkb.get((r,), 0.0)
@@ -452,9 +445,7 @@ class FactorBlock(Block):
                 if kstock_bench <= 0.0 or xft_bench_total <= 0.0:
                     return None
                 krat = xft_bench_total / kstock_bench
-                return krat * model.kstock[r] == sum(
-                    model.xft[r, f] for f in capital_factors
-                )
+                return krat * model.kstock[r] == sum(model.xft[r, f] for f in capital)
 
         equations.append(EqKstock())
 

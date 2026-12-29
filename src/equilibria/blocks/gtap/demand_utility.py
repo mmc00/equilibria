@@ -702,6 +702,8 @@ class DemandUtilityBlock(Block):
         # ---------------- eq_arent (monolith 7265) ----------------
         taxes = p.taxes
 
+        capital = dp.capital_factors(s)
+
         class EqArent(SymbolicEquation):
             name: str = "eq_arent"
             domains: tuple = ("r",)
@@ -709,13 +711,8 @@ class DemandUtilityBlock(Block):
             def build_expression(self, pyomo_model, indices):
                 m = pyomo_model
                 (r,) = indices
-                capital_factors = [
-                    f for f in m.f if str(f).lower() in ("capital", "cap", "k", "kap")
-                ]
-                if not capital_factors:
-                    return m.arent[r] == 0.0
                 cap_return = 0.0
-                for f in capital_factors:
+                for f in capital:
                     for a in m.a:
                         # GAMS arenteq (model.gms:1145) reads kappaf(t): the instrument.
                         cap_return += (
