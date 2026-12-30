@@ -1,0 +1,10 @@
+kind: data
+model: manage
+dataset: gha_gtap9_years
+source: 'run_years.sh, written for equilibria on 2026-12-29: step 5 of manage/gams/run_gha_one_year.sh
+  with a later last year and IPOPT at tol 1e-10'
+license: MIT with the World Bank IGO Rider (it runs github.com/worldbank/MANAGE-WB)
+outputs:
+  run_years.sh: 0a0731c61906367670f26a4066b948dfe8bd002eac2c4aee8ae60e6c4b1afadd
+status: verified
+notes: ''

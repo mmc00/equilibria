@@ -191,8 +191,8 @@ def test_shock_moves_the_model(shocked) -> None:  # noqa: ANN001
 
 def test_closure_is_the_shock_files(shocked) -> None:  # noqa: ANN001
     name, *_ = shocked
-    base = load_bau(_base_gdx()).fixed_2015
-    shock = load_bau(shock_gdx(name)).fixed_2015
+    base = load_bau(_base_gdx()).closure_cells
+    shock = load_bau(shock_gdx(name)).closure_cells
 
     def cells(fixed: dict) -> set[tuple[str, tuple]]:
         return {

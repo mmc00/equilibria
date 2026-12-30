@@ -43,7 +43,9 @@ def shock(
             )
     if bad := unknown_cells(s, data):
         raise ValueError(_not_cells(s.name, bad))
-    fixed = {k.lower(): {_strip(key) for key in v} for k, v in data.fixed_2015.items()}
+    fixed = {
+        k.lower(): {_strip(key) for key in v} for k, v in data.closure_cells.items()
+    }
     held = set(closure.hold)
     free = [
         (var, key)

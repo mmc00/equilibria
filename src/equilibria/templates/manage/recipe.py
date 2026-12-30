@@ -11,6 +11,7 @@ from __future__ import annotations
 from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
 from equilibria.core.steps import freeze_other_periods
 from equilibria.solver.ipopt import ipopt
+from equilibria.templates.manage.data import BASE_YEAR
 from equilibria.templates.manage.steps import (
     advance_year,
     start_from_last_year,
@@ -18,13 +19,20 @@ from equilibria.templates.manage.steps import (
 )
 
 
-def manage_one_year(solver: Solver | None = None) -> Recipe:
-    """``2014`` (calibrate, no solve) then ``2015`` (step): the exogenous cells
-    and the lags moved to 2015, the start point built as ``resLastYear.inc``
-    builds it (the free cells, then those no row reads, which GAMS reports
-    at that level), then the solve."""
+def manage_years(last: str | int, solver: Solver | None = None) -> Recipe:
+    """``2014`` (calibrate, no solve), then one step per year up to ``last``: the
+    exogenous cells and the lags moved to the year, the start point built as
+    ``resLastYear.inc`` builds it (the free cells, then those no row reads, which
+    GAMS reports at that level), then the solve. The data must have the years
+    (``MANAGEData.years``)."""
+    base = int(BASE_YEAR)
+    if int(last) <= base:
+        raise ValueError(f"last = {last}: a year after {base} expected")
     return Recipe(
-        periods=(Period("2014", "calibrate"), Period("2015", "step")),
+        periods=(
+            Period(BASE_YEAR, "calibrate"),
+            *(Period(str(y), "step") for y in range(base + 1, int(last) + 1)),
+        ),
         plans={
             "calibrate": KindPlan(before=(freeze_other_periods,)),
             "step": KindPlan(
@@ -38,3 +46,8 @@ def manage_one_year(solver: Solver | None = None) -> Recipe:
             ),
         },
     )
+
+
+def manage_one_year(solver: Solver | None = None) -> Recipe:
+    """``manage_years`` for 2015 only: GAMS's one-year run."""
+    return manage_years(2015, solver)

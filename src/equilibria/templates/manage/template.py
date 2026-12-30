@@ -1,4 +1,4 @@
-"""MANAGE-WB (World Bank), Ghana one-year run (2014 -> 2015), from blocks.
+"""MANAGE-WB (World Bank), Ghana from 2014, one year at a time, from blocks.
 
 ``MANAGE`` assembles the block groups of the design's equation
 inventory (production, make matrix and trade, final demand, factor markets,
@@ -60,7 +60,6 @@ from equilibria.templates.manage.blocks import (
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import (
-    SOLVE_YEAR,
     Calibration,
     calibrate,
     gams_cell,
@@ -125,7 +124,7 @@ def _held(data: MANAGEData, hold: Hold) -> MANAGEData:
         name = by_lower.get(var.lower(), var)
         cells = fixed.setdefault(name, {})
         gkey = gams_cell(var, key)
-        cells[(*gkey, SOLVE_YEAR)] = data.base.get(name, {}).get(gkey, 0.0)
+        cells[(*gkey, data.solve_year)] = data.base.get(name, {}).get(gkey, 0.0)
     return replace(data, fixed=fixed)
 
 
@@ -164,7 +163,7 @@ def _read_by_rows(pm: Any, period: str | None = None) -> set[int]:
 
 
 class MANAGE(ModelTemplate):
-    """MANAGE-WB, Ghana, one year (2014 calibrated, 2015 solved), from blocks."""
+    """MANAGE-WB, Ghana: 2014 calibrated, then each year solved from the last."""
 
     name: str = Field(default="MANAGE")
     description: str = Field(default="MANAGE-WB, Ghana one-year baseline (GTAP 9)")
@@ -285,10 +284,10 @@ class MANAGE(ModelTemplate):
     def _pin_gams_fixed(self, pm: Any) -> None:
         """Fix the cells GAMS holds in the solve year that a block declares free
         over its whole domain (the shifters chixFac*, chiP, lambdaOa: groups A-D
-        leave the closure to the template): every cell of ``fixed_2015``, and
+        leave the closure to the template): every cell of ``closure_cells``, and
         ``lambdaxfac`` off its rows (``lambdaxfac_free``: kill_equ.inc resets
         both of its bounds, so the GDX cannot say, ``data.py``)."""
-        fixed = {k.lower(): v for k, v in self.data().fixed_2015.items()}
+        fixed = {k.lower(): v for k, v in self.data().closure_cells.items()}
         cal = self.calibration()
         lam = pm.find_component("lambdaxfac")
         nodes, acts = cal.sets["fpNest"], cal.sets["a"]

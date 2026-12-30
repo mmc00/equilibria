@@ -10,8 +10,8 @@ the value and both bounds. Every number here is in solve units, read from
 ``ctx.template.data()`` (``GHA_BaU.gdx``); nothing is read from the solve year's
 free levels, which are what the solve must find.
 
-One year only: ``p_updateFac("","p")`` is 1 when there is no year before last
-(``resLastYear.inc:25-27``); a recipe with a third year raises.
+The years follow one another (2014, 2015, 2016...): a gap raises, since every rule
+is a one-year change.
 """
 
 from __future__ import annotations
@@ -20,6 +20,8 @@ from collections.abc import Callable, Mapping
 from typing import Any, cast
 
 from equilibria.core.recipe import StepContext
+from equilibria.templates.manage.blocks.funds import debt_weight
+from equilibria.templates.manage.calibration import DEBT_HISTORY, SOLVE_YEAR_FIXED
 
 Cells = dict[tuple, float]
 
@@ -43,12 +45,37 @@ def members(data: Any, name: str) -> frozenset[str]:
 def _years(ctx: StepContext) -> tuple[str, str]:
     if ctx.prior is None:
         raise ValueError(f"period {ctx.period.name}: no year before it")
-    if ctx.recipe.prior(ctx.prior) is not None:
-        raise NotImplementedError(
-            "a third year: p_updateFac('','p') from pgdpmp (resLastYear.inc:25-27) "
-            "is not written"
+    if int(ctx.period.name) != int(ctx.prior.name) + 1:
+        raise ValueError(
+            f"{ctx.period.name} does not follow {ctx.prior.name}: MANAGE solves "
+            "every year in between"
         )
     return ctx.period.name, ctx.prior.name
+
+
+def _past(ctx: StepContext) -> list[str]:
+    """The periods before ``ctx.period``, the latest first."""
+    out, period = [], ctx.prior
+    while period is not None:
+        out.append(period.name)
+        period = ctx.recipe.prior(period)
+    return out
+
+
+def _debt_history(ctx: StepContext) -> dict[str, dict[tuple, float]]:
+    """``DEBT_HISTORY`` at ``ctx.period``: the terms of e_avgDebtInt (model.inc:
+    2135-2143) of the debt issued two years ago or earlier."""
+    m, years = ctx.model, _past(ctx)
+    weight = dict.fromkeys(m.var_cells("debtNew", ctx.period.name), 0.0)
+    interest = dict(weight)
+    for age, year in enumerate(years[1:], start=2):
+        new, repaid = m.values("debtNew", year), m.values("rDebtStk", year)
+        rate, premium = m.value("interest", (), year), m.values("riskPrem", year)
+        for k in weight:
+            w = debt_weight(new[k], repaid[k], age)
+            weight[k] += w
+            interest[k] += w * rate * premium[k]
+    return dict(zip(DEBT_HISTORY, (weight, interest), strict=True))
 
 
 def move_fixed(m: Any, name: str, period: str, levels: Mapping[tuple, float]) -> None:
@@ -68,14 +95,22 @@ def advance_year(ctx: StepContext) -> None:
     (world prices, tax rates, instruments, ``savfGDP`` :651-652, ``er`` :385):
 
     - ``rgdpmp = p_GDP(t)``, the GDP target (:470);
+    - ``brateU`` and ``drate`` (``SOLVE_YEAR_FIXED``) at their own level of the
+      year, which GAMS sets for every year before the first solve;
+    - the debt history of ``e_avgDebtInt`` (``_debt_history``);
     - ``atFmSup`` of the labour factors grows with ``p_popT("P1564")`` (:490);
     - ``rowtransfers`` grows with ``pop.l("PTOTL") = p_popT`` (:165, 171;
       ``ifRowTransfersPop``), or with ``p_GDP`` (:172).
     """
     if ctx.prior is None:
         return
-    m, t, prior = ctx.model, ctx.period.name, ctx.prior.name
+    m = ctx.model
+    t, prior = _years(ctx)
     data = ctx.template.data()
+    if t not in data.years:
+        raise ValueError(
+            f"{t} is not a year of the data ({data.years[0]}-{data.years[-1]})"
+        )
     gdp, pop = _param(data, "p_GDP"), _param(data, "p_popT")
     labour = members(data, "l")
     by_pop = _param(data, "ifRowTransfersPop")[()] != 0
@@ -98,10 +133,20 @@ def advance_year(ctx: StepContext) -> None:
             return last * growth["transfers"]
         return last
 
+    own = {k.lower(): v for k, v in data.fixed_in(t).items()}
+    history = _debt_history(ctx)
     names = set(m.var_names())
     for name in sorted(names):
         held = m.fixed_cells(name, t)
         if not held:
+            continue
+        if name in history:
+            move_fixed(m, name, t, {k: history[name][k] for k in held})
+            continue
+        if name in SOLVE_YEAR_FIXED:
+            levels = own[name.lower()]
+            last = m.values(name, prior)
+            move_fixed(m, name, t, {k: levels.get(k, last[k]) for k in held})
             continue
         if name.endswith("_lag"):
             source = m.values(name.removesuffix("_lag"), prior)
@@ -170,8 +215,8 @@ PRICE = frozenset(
 )  # fmt: skip
 # max(floor, last year's level) (rore :79, ror :198, interest :127)
 FLOORED = {"rore": 1e-10, "ror": 1e-10, "interest": 1e-7}
-# Not in resLastYear.inc: the level inical.inc gave the solve year over ttCal
-# (2014..2015), which is the 2014 level (atFmSup :1195, avgDebtInt :227-228).
+# Not in resLastYear.inc: the level inical.inc gave every year over ttCal,
+# which is the 2014 level (atFmSup :1195, avgDebtInt :227-228).
 CALIBRATED = frozenset({"atFmSup", "avgDebtInt"})
 # resLastYear.inc copies these on the exported goods only (iExp): the goods
 # GHA neither produces nor exports start at 0 (tPaf :393, chiP :433 copied
@@ -253,11 +298,20 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     tl, pl = t.lower(), prior.lower()
     # resLastYear.inc:20-29: the volume factor is GDP growth, at least
     # 1 - depr + 0.01 in the first year after the base (depr of the solve year
-    # before the solve: its calibrated level, last year's); "p" = 1 with no
-    # year before last; "v" = volume x price
+    # before the solve: its calibrated level, last year's); "p" is last year's
+    # growth of pgdpmp, 1 with no year before last, and per point of real growth
+    # when GDP grew in both years; "v" = volume x price
     gdp_growth = gdp[(tl,)] / gdp[(pl,)]
-    volume = max(1 - m.value("depr", (), prior) + 0.01, gdp_growth)
-    price = 1.0
+    volume, price = gdp_growth, 1.0
+    past = _past(ctx)
+    if len(past) == 1:
+        volume = max(1 - m.value("depr", (), prior) + 0.01, gdp_growth)
+    else:
+        price = m.value("pgdpmp", (), prior) / m.value("pgdpmp", (), past[1])
+        last_growth = m.value("rgdpmp", (), prior) / m.value("rgdpmp", (), past[1])
+        # :28 reads rgdpmp.l(t) before iterloop.inc:470 fixes it: :24 left it free
+        if last_growth > 1 and gdp_growth > 1:
+            price = price / last_growth * gdp_growth
     value = volume * price
     pop_growth = pop[("ptotl", tl)] / pop[("ptotl", pl)]
     factor = {"flat": 1.0, "volume": volume, "value": value, "price": price}
@@ -275,7 +329,8 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
             floor = FLOORED[name]
             return lambda _k, x: max(floor, x)
         if name in CALIBRATED:
-            return lambda _k, x: x
+            first = m.values(name, past[-1])
+            return lambda k, _x: first[k]
         if name in EXPORTED_ONLY:
             f, at = factor[EXPORTED_ONLY[name]], GOOD_AT.get(name, 0)
             return lambda k, x: x * f if k[at] in exported else 0.0
