@@ -90,5 +90,5 @@ So more variables *could* be added (per-agent demands, prices with a numéraire 
 
 ## Scope
 
-This page covers the five **gtap7_\*** datasets the multi-period gate solves. **nus333** and **9x10** are elsewhere: they use a separate single-period apparatus and already have GEMPACK/RunGTAP coverage in the welfare/macro track they were built for (`compare_nus333_rungtap.py` / `compare_9x10_rungtap.py`, ~0.01–0.3pp on `u` — see `docs/archive/findings/rungtap_welfare_parity_2026-05-15`).
+This page covers the five **gtap7_\*** datasets the multi-period gate solves. **nus333** is checked against GEMPACK exercise by exercise (`compare_burfisher_gempack.py`); the 2026 RunGTAP comparison of nus333 and **9x10** is in `docs/archive/findings/rungtap_welfare_parity_2026-05-15`.
 

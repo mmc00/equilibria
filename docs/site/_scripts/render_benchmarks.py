@@ -240,6 +240,11 @@ many cells of the block model match GAMS within `tol_rel=1e-3 / tol_abs=1e-6`
 and the worst absolute / relative error observed. The `__SUMMARY__` rows
 in the underlying CSV hold per-phase totals.
 
+GAMS also stores its exogenous inputs and some reports as variables; the
+block model holds them as data, so they are not in the counts. The five
+cells of NUS333 that differ (`psave`, `chiSave` and `us` in the shock) are
+the price of savings, where equilibria follows GTAP v7 and not GAMS.
+
 > **Hardware sensitivity:** wall-time numbers depend on CPU, memory and
 > filesystem. Parity (cell-level matching vs GAMS) is *deterministic*
 > and identical across platforms, but solve times vary. Each section
