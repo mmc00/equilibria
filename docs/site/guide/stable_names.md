@@ -91,13 +91,16 @@ from equilibria.manage import (
     MANAGE,
     manage_one_year,
     manage_shock_year,
+    manage_years,
     MANAGEReplication,
     MANAGEResults,
+    policy_exercise,
     replicate,
     results,
     Shock,
     shock,
     SHOCKS,
+    target_exercise,
 )
 ```
 

@@ -10,7 +10,7 @@ implementation.
 | `equilibria.templates.gtap` | GTAP Standard 7 | MCP (PATH) · NLP (IPOPT), single- and multi-period | See the [GTAP 7 coverage matrix](gtap7_coverage_matrix.md) |
 | `equilibria.templates.pep_pyomo` | PEP-1-1 v2.1 | NLP (IPOPT) · MCP (PATH) | 100% vs GAMS — see the [PEP coverage matrix](pep_coverage_matrix.md) |
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
-| `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) or JAX | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
+| `equilibria.templates.manage` | MANAGE-WB, Ghana, 2014 to 2030 (GTAP 9) | NLP (IPOPT, Pyomo) or JAX | 100% vs GAMS: 9,452 rows a year; 5 shocks of 2015, and 4 runs to 2030 |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 20 of 20 recorded runs on GTAP 10A (3x3 and 10x7 in CI, recorded with RunGTAP's GTAP 6.2 program; `gtap6_20x41` is data only): every percent cell within 1e-4 points, updated values within 1e-5, one 10x7 cell held to a finer run; see the [GTAP 6.2 parity matrix](gtap6_parity_matrix.md) |
 | `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3, and 6 of 6 on each of 3x3 (RORDELTA = 0) and 10x10 built from public RunGTAP data, and 2 consecutive-period chains on 10x10: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception on 28x3); see the [GTAPCOUR parity matrix](gtapcour_parity_matrix.md) |
@@ -27,8 +27,8 @@ in {doc}`welfare_decomposition`.
 
 ## MANAGE-WB (`manage`)
 
-The World Bank's MANAGE model for Ghana (GTAP 9 data), one year: 2014 is the
-calibrated base and 2015 is solved. It is built from the blocks of
+The World Bank's MANAGE model for Ghana (GTAP 9 data): 2014 is the
+calibrated base, and each year to 2030 is solved from the last. It is built from the blocks of
 `equilibria.blocks` plus thirteen model-specific ones: a seven-level production
 tree, a make matrix, Armington and CET trade in share-and-dual-price form, a CDE
 household and the government, funds, capital, factor-market, macro, demography and
@@ -49,6 +49,10 @@ results(ex)                             # macro summary; .tables[var] for every 
 
 replicate("vat_up").over_tolerance()    # [] = replicates GAMS
 ```
+
+With `load("gha_gtap9_years")` it goes on to 2030: `manage_years` is the baseline,
+`policy_exercise` a shock that stays, with real GDP free, and `target_exercise` an emission target.
+`results(policy).against(results(baseline))` gives the effect year by year.
 
 Your own shock, the closure that holds what it fixes, and the steps: the
 {doc}`MANAGE quickstart <manage_quickstart>`. Every recorded run against GAMS:

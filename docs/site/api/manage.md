@@ -1,8 +1,8 @@
 # MANAGE-WB door (`equilibria.manage`)
 
 The public way in to MANAGE-WB (the World Bank's model, Ghana on GTAP 9): load
-the base, write a shock, hold the cells it fixes, run the year, read the results
-2014 against 2015, and replicate a recorded GAMS run. It only gathers the
+the base, write a shock, hold the cells it fixes, run one year or every year to 2030,
+read the results, compare a policy with the baseline, and replicate a recorded GAMS run. It only gathers the
 existing pieces (ADR-0012), so every name below is the same object as in its own
 module, except `results`, `MANAGEResults`, `shock`, `replicate`,
 `MANAGEReplication`, `check_steps` and `experiments`, which are new.
@@ -34,5 +34,5 @@ The guide: {doc}`../guide/manage_quickstart`; the evidence:
    :exclude-members: Exercise
 
 .. autoclass:: equilibria.templates.manage.closure.MANAGEClosureConfig
-   :members: baseline, holding
+   :members: baseline, simulation, ghg_target, holding
 ```

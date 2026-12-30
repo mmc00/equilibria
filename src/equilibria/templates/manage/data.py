@@ -45,6 +45,9 @@ BUNDLED: dict[str, dict[str, Any]] = {
     "gha_gtap9": {
         "form": "mcp", "task": "baseline", "year": 2015, "mcp_solver": "nlpec-ipopt",
     },
+    "gha_gtap9_years": {
+        "form": "mcp", "task": "baseline", "year": 2030, "mcp_solver": "nlpec-ipopt",
+    },
 }  # fmt: skip
 BASE_YEAR = "2014"
 GHGS = "GHGs"  # polltype's total of the greenhouse gases
@@ -298,8 +301,8 @@ def bundled_gdx(name: str) -> Path:
 
 def load_manage(source: str | os.PathLike = "gha_gtap9") -> MANAGEData:
     """MANAGE's calibration from a GAMS baseline run: a bundled base
-    (``"gha_gtap9"``), a ``GHA_BaU.gdx`` file, or a folder holding one. A
-    missing file is a ``FileNotFoundError`` that names the folder and the file."""
+    (``"gha_gtap9"``: 2014 and 2015; ``"gha_gtap9_years"``: every year to 2030), a
+    ``GHA_BaU.gdx`` file, or a folder holding one. A missing file is a ``FileNotFoundError`` that names the folder and the file."""
     name = os.fspath(source)
     path = Path(name)
     if path.is_dir():
