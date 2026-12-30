@@ -4,7 +4,7 @@ The calibration is GAMS's own (design, "Decision: read GAMS's calibrated values
 first", and decision 6): ``GHA_BaU.gdx`` of the reference run holds every symbol
 after ``inc/cal/rescale.inc``. ``load_bau`` returns its sets, its parameters, the
 2014 level of every variable (the calibrated base; GAMS never solves 2014) and
-every fixed cell of both years (``lo == up``: the exogenous values and the
+every fixed cell of every year (``lo == up``: the exogenous values and the
 calibrated "parameters" that MANAGE declares as fixed variables; ``KILLED_LOWER``
 for the cells whose lower bound GAMS removed before writing the GDX). It never
 returns a 2015 level of a free cell: those are what the 2015 solve must find,
@@ -38,7 +38,6 @@ from equilibria.babel.gdx.reader import (
 from equilibria.templates.manage.data_checks import check_manage, check_symbols
 from equilibria.templates.manage.rescale import to_solve_units
 
-YEARS: tuple[str, ...] = ("2014", "2015")
 GDX = "GHA_BaU.gdx"
 BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "manage"
 #: Bases shipped in the wheel: name -> the GAMS baseline run it is.
@@ -102,21 +101,29 @@ class MANAGEData:
     fixed: dict[str, Cells]  # fixed cells of both years, the year kept
     scale: dict[str, float]
     path: Path | None = field(default=None, compare=False)  # the GDX it came from
+    years: tuple[str, ...] = ("2014", "2015")  # the run's years, the base first
+
+    @property
+    def solve_year(self) -> str:
+        """The last year GAMS solved. Its fixed cells are the closure: GAMS also
+        fixes the stocks of every earlier year once it is solved
+        (``iterloop.inc:207-215, 397-400``), which is no closure."""
+        return self.years[-1]
 
     def fixed_in(self, year: str) -> dict[str, Cells]:
         """The cells GAMS holds fixed in ``year``, the year dropped from the key
         (a variable with no fixed cell that year is left out)."""
         out: dict[str, Cells] = {}
         for name, cells in self.fixed.items():
-            kept = {k[:-1]: v for k, v in cells.items() if _yearly(k) and k[-1] == year}
+            kept = {k[:-1]: v for k, v in cells.items() if k and k[-1] == year}
             if kept:
                 out[name] = kept
         return out
 
     @property
-    def fixed_2015(self) -> dict[str, Cells]:
-        """The exogenous cells of the 2015 solve (``fixed_in("2015")``)."""
-        return self.fixed_in("2015")
+    def closure_cells(self) -> dict[str, Cells]:
+        """The exogenous cells of a solve (``fixed_in(solve_year)``)."""
+        return self.fixed_in(self.solve_year)
 
 
 class _Gdx:
@@ -143,6 +150,15 @@ class _Gdx:
             for n in _SCALE_NAMES
         }
 
+    @property
+    def years(self) -> tuple[str, ...]:
+        """The simulated years (GAMS's ``tt``), the base year first."""
+        cells = next(v for k, v in self.sets.items() if k.lower() == "tt")
+        years = tuple(sorted(y for (y,) in cells))
+        if years[0] != BASE_YEAR or len(years) < 2:
+            raise ValueError(f"years {years}: {BASE_YEAR} and a solved year expected")
+        return years
+
     def member(self, set_name: str, part: tuple[str, ...]) -> bool:
         members = self._members.get(set_name.lower())
         if members is None:
@@ -160,10 +176,6 @@ def open_gdx(path: Path) -> _Gdx:
 
 
 _open = open_gdx
-
-
-def _yearly(key: tuple[str, ...]) -> bool:
-    return bool(key) and key[-1] in YEARS
 
 
 def load_bau(path: Path) -> MANAGEData:
@@ -185,10 +197,10 @@ def load_bau(path: Path) -> MANAGEData:
             level = gdx.solve(name, key, rec["level"])
             if is_fixed(name, rec, level):
                 fixed.setdefault(name, {})[key] = level
-            if _yearly(key) and key[-1] == BASE_YEAR:
+            if key and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
     data = MANAGEData(
-        dict(gdx.sets), params, base, fixed, dict(gdx.scale), path=Path(path)
+        dict(gdx.sets), params, base, fixed, dict(gdx.scale), Path(path), gdx.years
     )
     check_manage(data, Path(path))
     return data
@@ -202,7 +214,7 @@ def gams_levels(path: Path, year: str) -> dict[str, Cells]:
     for v in get_variables(gdx.data):
         name = v["name"]
         for key, rec in read_variable_values(gdx.data, name).items():
-            if _yearly(key) and key[-1] == year:
+            if key and key[-1] == year:
                 out.setdefault(name, {})[key[:-1]] = gdx.solve(name, key, rec["level"])
     return out
 

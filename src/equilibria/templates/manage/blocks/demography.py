@@ -14,8 +14,9 @@
 
 ``e_Birth`` and ``e_popAge`` are pins: their right sides are numbers. The lags
 ``popAge.l(t-1)`` and ``pop.l(t-1)`` are fixed variables at last year's level
-(``<var>_lag``); ``brateU`` and ``drate`` are fixed variables GAMS holds at the
-solve year only (``calibration.SOLVE_YEAR_FIXED``), parameters here.
+(``<var>_lag``); ``brateU`` and ``drate`` are fixed variables with a level of
+their own in every solved year (``calibration.SOLVE_YEAR_FIXED``), which
+``steps.advance_year`` sets.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare, declare_lag
+from equilibria.templates.manage.blocks._cells import _add, declare, declare_lag
 
 DEMOGRAPHY_FAMILIES: tuple[str, ...] = (
     "e_popAge", "e_Birth", "e_pop", "e_hpop", "e_deprate",
@@ -40,6 +41,8 @@ DEMOGRAPHY_VARIABLES: dict[str, tuple[str, ...]] = {
 }  # fmt: skip
 
 DEMOGRAPHY_LAGS: dict[str, tuple[str, ...]] = {"popAge": ("age",), "pop": ("cohorts",)}
+
+DEMOGRAPHY_RATES: dict[str, tuple[str, ...]] = {"brateU": (), "drate": ("age",)}
 
 # GAMS names these cohorts in the rows (model.inc:1674, 2185, 2206)
 WORKING_AGE, TOTAL = "P1564", "ptotl"
@@ -60,8 +63,10 @@ class ManageDemography(LevelBlock):
             declare(self, variables, var, dom, tuple(len(el[d]) for d in dom))
         for var, dom in DEMOGRAPHY_LAGS.items():
             declare_lag(self, variables, var, dom, tuple(len(el[d]) for d in dom))
-        self.param(parameters, "brateU", ())
-        self.param(parameters, "drate", ("age",))
+        for var, dom in DEMOGRAPHY_RATES.items():
+            shape = tuple(len(el[d]) for d in dom)
+            rate = np.broadcast_to(np.asarray(self.value(var), dtype=float), shape)
+            _add(variables, var, dom, rate, rate, rate)
 
         ages, cohorts = el["age"], el["cohorts"]
         # GAMS labels are case-insensitive: "ptotl" is the element pTotl

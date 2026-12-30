@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE (Ghana) solves several years in a row: `manage_years(2030)` in
+  `equilibria.templates.manage.recipe`, checked against GAMS in every year from 2014 to 2030. The
+  data of those years are in `data/manage/gha_gtap9_years`.
 - GTAP v7 on JAX: a period that does not solve says where the solver got stuck (a country, a
   market, a price at its floor) and what to try, in a warning, in `codes[period]["why"]`, in
   `equilibria.doctor.check_run` and in the error of `results()`.

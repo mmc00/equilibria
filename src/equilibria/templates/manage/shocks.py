@@ -158,7 +158,7 @@ def _arity(var: str, data: MANAGEData) -> int | None:
     for k in data.base.get(var, {}):
         return len(_strip(k))
     for k in data.fixed.get(var, {}):
-        return len(_strip(k[:-1] if k and k[-1] in ("2014", "2015") else k))
+        return len(_strip(k[:-1] if k and k[-1] in data.years else k))
     return None
 
 
@@ -182,7 +182,7 @@ def hold_cells(shock: Shock, data: MANAGEData) -> tuple[tuple[str, Key], ...]:
     the variable does not have is an error (it would be held at 0)."""
     if bad := unknown_cells(shock, data):
         raise ValueError(_not_cells(shock.name, bad))
-    fixed = {k.lower(): v for k, v in data.fixed_2015.items()}
+    fixed = {k.lower(): v for k, v in data.closure_cells.items()}
     return tuple(
         (var, key)
         for var, key in shock.cells(data)

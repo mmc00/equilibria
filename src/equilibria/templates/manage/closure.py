@@ -1,7 +1,7 @@
 """MANAGE's closure class (ADR-0012): the baseline, and the cells a shock holds.
 
 MANAGE has one validated closure, GAMS's task Baseline (the cells fixed in its
-2015 solve, ``MANAGEData.fixed_2015``). A shock that fixes a cell the baseline
+2015 solve, ``MANAGEData.closure_cells``). A shock that fixes a cell the baseline
 leaves free (``gov_spending`` fixes ``rshrGDP(gov)``) must take it out of the
 free cells, as GAMS's shock file does with ``.fx``: ``holding(shock, data)``
 returns the baseline with those cells held (``shocks.hold_cells``). Other

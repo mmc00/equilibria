@@ -33,8 +33,6 @@ import numpy as np
 
 from equilibria.templates.manage.data import BASE_YEAR, Cells, MANAGEData
 
-SOLVE_YEAR = "2015"
-
 # The model's sets, by the name the blocks use (model.inc's spelling); the GDX
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
 SETS: tuple[str, ...] = (
@@ -357,6 +355,11 @@ LAGGED: tuple[str, ...] = (
     "xfac", "lCovArea", "rgdppc",
 )  # fmt: skip
 
+# The two sums of e_avgDebtInt over the years before last year (blocks/funds.py):
+# the weights of the debt issued then, and weight x interest x risk premium.
+# ``steps.advance_year`` fills them.
+DEBT_HISTORY: tuple[str, ...] = ("debtWeight_past", "debtWeightedInt_past")
+
 # GAMS's domain of each parameter ("t": the year, read at the base year; every
 # one of these is the same in 2014 and 2015 in GHA, which ``_check_year_free``
 # asserts).
@@ -654,7 +657,7 @@ def _check_switches(
 
 
 def _fixed(data: MANAGEData, name: str, key: tuple[str, ...]) -> bool:
-    return (*key, SOLVE_YEAR) in data.fixed.get(name, {})
+    return (*key, data.solve_year) in data.fixed.get(name, {})
 
 
 def _lambda_free(
@@ -743,9 +746,9 @@ def _check_factor_rows(
         )
 
 
-def _check_year_free(params: Mapping[str, Cells]) -> None:
-    """``PARAMETERS`` are read at ``BASE_YEAR`` but the solve reads them at 2015
-    (``e_yieldLnd``, ``e_pp``): they must not differ between the two years."""
+def _check_year_free(params: Mapping[str, Cells], years: tuple[str, ...]) -> None:
+    """``PARAMETERS`` are read at ``BASE_YEAR`` but a solve reads them at its own
+    year (``e_yieldLnd``, ``e_pp``): they must be the same in every year."""
     for name, dom in PARAMETERS.items():
         if "t" not in dom:
             continue
@@ -753,17 +756,20 @@ def _check_year_free(params: Mapping[str, Cells]) -> None:
         by_year: dict[str, dict[tuple[str, ...], float]] = {}
         for key, value in params.get(name.lower(), {}).items():
             by_year.setdefault(key[at], {})[(*key[:at], *key[at + 1 :])] = value
-        base, solve = by_year.get(BASE_YEAR, {}), by_year.get(SOLVE_YEAR, {})
-        diff = sorted(
-            k
-            for k in base.keys() | solve.keys()
-            if base.get(k, 0.0) != solve.get(k, 0.0)
-        )
-        if diff:
-            raise ValueError(
-                f"{name} differs between {BASE_YEAR} and {SOLVE_YEAR} "
-                f"({len(diff)} cells, e.g. {diff[0]}): the calibration reads {BASE_YEAR}"
+        base = by_year.get(BASE_YEAR, {})
+        for year in years[1:]:
+            solve = by_year.get(year, {})
+            diff = sorted(
+                k
+                for k in base.keys() | solve.keys()
+                if base.get(k, 0.0) != solve.get(k, 0.0)
             )
+            if diff:
+                raise ValueError(
+                    f"{name} differs between {BASE_YEAR} and {year} "
+                    f"({len(diff)} cells, e.g. {diff[0]}): the calibration reads "
+                    f"{BASE_YEAR}"
+                )
 
 
 def _check_tree_rows(
@@ -871,17 +877,17 @@ def _fixed_parameters(
     data: MANAGEData, sets: Mapping[str, tuple[str, ...]]
 ) -> dict[str, np.ndarray]:
     """``FIXED_PARAMETERS`` as arrays at ``BASE_YEAR``: every cell must be fixed
-    in both years, at the same level (the solve reads them as constants)."""
+    in every year, at the same level (the solve reads them as constants)."""
     fixed, base = _lower(data.fixed), _lower(data.base)
     out: dict[str, np.ndarray] = {}
     for name, dom in FIXED_PARAMETERS.items():
         cells = fixed.get(name.lower(), {})
         for key in base.get(name.lower(), {}):
-            years = [cells.get((*key, y)) for y in (BASE_YEAR, SOLVE_YEAR)]
-            if None in years or years[0] != years[1]:
+            levels = [cells.get((*key, y)) for y in data.years]
+            if None in levels or len(set(levels)) != 1:
                 raise ValueError(
-                    f"{name}{key}: not fixed at one level in {BASE_YEAR} and "
-                    f"{SOLVE_YEAR} ({years}); the blocks read it as a parameter"
+                    f"{name}{key}: not fixed at one level in {data.years} "
+                    f"({levels}); the blocks read it as a parameter"
                 )
         out[name] = _array(cells, dom, sets, what=name, year=BASE_YEAR)
     return out
@@ -889,9 +895,9 @@ def _fixed_parameters(
 
 def _check_energy_shifter(data: MANAGEData) -> None:
     """The demand tree does not write ``(1 + lambdaNRG(t)) $ e(i)``
-    (model.inc:2321, 2343): it must be fixed at 0 in both years."""
+    (model.inc:2321, 2343): it must be fixed at 0 in every year."""
     cells = _lower(data.fixed).get("lambdanrg", {})
-    for year in (BASE_YEAR, SOLVE_YEAR):
+    for year in data.years:
         if cells.get((year,)) != 0.0:
             raise NotImplementedError(
                 f"lambdaNRG({year}) = {cells.get((year,))} (fixed at 0 is written): "
@@ -1005,10 +1011,10 @@ def _check_institution_rows(
     }
     for name, keys in read.items():
         cells = fixed.get(name.lower(), {})
-        free = sorted(k for k in keys if (*k, SOLVE_YEAR) not in cells)
+        free = sorted(k for k in keys if (*k, data.solve_year) not in cells)
         if free:
             raise NotImplementedError(
-                f"{name}{free[0]} is free in {SOLVE_YEAR}: its rate row is not written"
+                f"{name}{free[0]} is free in {data.solve_year}: its rate row is not written"
             )
     rate = base.get("rdebtstk", {})
     for (i,) in gdx_sets["instfd"]:
@@ -1057,22 +1063,24 @@ def _solve_year_fixed(
     sets: Mapping[str, tuple[str, ...]],
     gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
 ) -> dict[str, np.ndarray]:
-    """``SOLVE_YEAR_FIXED`` as arrays at ``SOLVE_YEAR``. The rows read every
-    cell of ``brateU`` and the ``drate`` of each age but the first
-    (model.inc:2184-2196): each must be fixed in the solve year."""
+    """``SOLVE_YEAR_FIXED`` as arrays at the first solved year (``advance_year``
+    moves them to each later one). The rows read every cell of ``brateU`` and the
+    ``drate`` of each age but the first (model.inc:2184-2196): each must be fixed
+    in every solved year."""
     fixed = _lower(data.fixed)
     ages = [e for (e,) in gdx_sets["age"]]
-    read = {"brateU": [(SOLVE_YEAR,)], "drate": [(a, SOLVE_YEAR) for a in ages[1:]]}
     out: dict[str, np.ndarray] = {}
     for name, dom in SOLVE_YEAR_FIXED.items():
         cells = fixed.get(name.lower(), {})
-        missing = [k for k in read[name] if k not in cells]
-        if missing:
-            raise ValueError(
-                f"{name}{missing[0]} is not fixed: the {SOLVE_YEAR} rows read it "
-                "as a number"
-            )
-        out[name] = _array(cells, dom, sets, what=name, year=SOLVE_YEAR)
+        for year in data.years[1:]:
+            read = {"brateU": [(year,)], "drate": [(a, year) for a in ages[1:]]}
+            missing = [k for k in read[name] if k not in cells]
+            if missing:
+                raise ValueError(
+                    f"{name}{missing[0]} is not fixed: the {year} rows read it "
+                    "as a number"
+                )
+        out[name] = _array(cells, dom, sets, what=name, year=data.years[1])
     return out
 
 
@@ -1115,14 +1123,16 @@ def _check_emission_rows(
     taxed = sorted(
         k
         for k, v in _lower(data.fixed).get("temi", {}).items()
-        if k[-1] == SOLVE_YEAR and v != 0
+        if k[-1] == data.solve_year and v != 0
     )
     emitters = {(e, a) for e, a in gdx_sets["emiflag"]}
-    fixed = {k[:-1] for k in _lower(data.fixed).get("temi", {}) if k[-1] == SOLVE_YEAR}
+    fixed = {
+        k[:-1] for k in _lower(data.fixed).get("temi", {}) if k[-1] == data.solve_year
+    }
     free = sorted(emitters - fixed)
     if taxed or free:
         raise NotImplementedError(
-            f"tEmi is free or not 0 in {SOLVE_YEAR} ({(taxed + free)[:3]}): "
+            f"tEmi is free or not 0 in {data.solve_year} ({(taxed + free)[:3]}): "
             "e_rtEmi is not written"
         )
     if any(g.lower() == "lucf" for (g,) in gdx_sets["ghginv"]):
@@ -1175,13 +1185,13 @@ def _free_cells(
     data: MANAGEData, name: str, sets: Mapping[str, tuple[str, ...]]
 ) -> np.ndarray:
     """1 where variable ``name`` is free in the solve year: every cell but those
-    ``data.fixed`` holds at ``SOLVE_YEAR`` (``lo == up``)."""
+    ``data.fixed`` holds at ``data.solve_year`` (``lo == up``)."""
     dom = domains_of(name)
     out = np.ones(tuple(len(sets[d]) for d in dom))
     cells = {
         k[:-1]: 0.0
         for k in _lower(data.fixed).get(name.lower(), {})
-        if k[-1] == SOLVE_YEAR
+        if k[-1] == data.solve_year
     }
     # the keys keep the vintage, which _array drops
     fixed = _array(
@@ -1195,7 +1205,7 @@ def calibrate(data: MANAGEData) -> Calibration:
     groups, from GAMS's calibration."""
     gdx_sets, params = _lower(data.sets), _lower(data.params)
     _check_switches(params, gdx_sets)
-    _check_year_free(params)
+    _check_year_free(params, data.years)
     sets = {s: tuple(e for (e,) in gdx_sets[s.lower()]) for s in SETS}
     # alias(inst, instp): a row over two institutions needs a second set name,
     # the Pyomo backend names an equation's index sets by domain. GAMS has no
@@ -1257,7 +1267,7 @@ def calibrate(data: MANAGEData) -> Calibration:
     _check_institution_rows(data, params, gdx_sets)
     for name, dom in SOLVE_YEAR_PARAMETERS.items():
         values[name] = _array(
-            params.get(name.lower(), {}), dom, sets, what=name, year=SOLVE_YEAR
+            params.get(name.lower(), {}), dom, sets, what=name, year=data.solve_year
         )
     sam_inst = {
         key: 1.0
@@ -1298,4 +1308,6 @@ def calibrate(data: MANAGEData) -> Calibration:
     # ... and the land cover and reporting rows (model.inc:3291, 3438-3490)
     t0 |= {f"{v}_t0": base[v] for v in ("lCovArea", "pop", "pxfac")}
     lag = {f"{v}_lag": base[v] for v in LAGGED}
+    # the debt issued before last year: none at the first solve (blocks/funds.py)
+    lag |= {name: np.zeros(len(sets["inst"])) for name in DEBT_HISTORY}
     return Calibration(sets=sets, values=values, base=base, lag=lag, t0=t0)

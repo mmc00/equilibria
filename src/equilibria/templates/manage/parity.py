@@ -27,7 +27,7 @@ from typing import Any
 from equilibria.babel.gdx.reader import read_variable_values
 from equilibria.compare.solution import Solution
 from equilibria.compare.sources import from_dict, from_gdx
-from equilibria.templates.manage.calibration import SOLVE_YEAR, VARIABLES, gams_cell
+from equilibria.templates.manage.calibration import VARIABLES, gams_cell
 from equilibria.templates.manage.data import open_gdx
 from equilibria.templates.manage.rescale import RESCALED
 
@@ -83,8 +83,8 @@ def model_solution(
 
 
 def gdx_solution(bau_path: Path, names: Iterable[str]) -> Solution:
-    """B: GHA_BaU.gdx's levels of ``names``, both years, with the scalars; a
-    ``YEARLESS`` variable's record at the solve year."""
+    """B: GHA_BaU.gdx's levels of ``names``, every year, with the scalars; a
+    ``YEARLESS`` variable's record at the last year solved."""
     names = list(names)
     yearly = [n for n in names if n not in YEARLESS]
     out = from_gdx(bau_path, period_dim=-1, variables=yearly, params=list(SCALES))
@@ -92,6 +92,6 @@ def gdx_solution(bau_path: Path, names: Iterable[str]) -> Solution:
     levels, ndim = dict(out.levels), dict(out.ndim)
     for name in (n for n in names if n in YEARLESS):
         records = read_variable_values(gdx.data, name)
-        levels[name] = {(SOLVE_YEAR, k): r["level"] for k, r in records.items()}
+        levels[name] = {(gdx.years[-1], k): r["level"] for k, r in records.items()}
         ndim[name] = 0
     return replace(out, levels=levels, ndim=ndim)

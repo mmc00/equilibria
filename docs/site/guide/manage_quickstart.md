@@ -116,6 +116,28 @@ price index (`cpi`) and real total exports and imports (`rTotExp`, `rtotimp`),
 in GAMS's names and units (GDP = 1e5 in 2014). `results(ex).tables` has one
 table per variable, every cell, with the same three columns.
 
+To go on year by year, `manage_years(last)` (in `equilibria.templates.manage.recipe`) solves
+every year from 2015 to `last`, each from the one before it. The bundled data stop in 2015; the
+GAMS run to 2030 is in the repository, `data/manage/gha_gtap9_years`:
+
+```python
+from pathlib import Path
+
+from equilibria.manage import Exercise, MANAGE
+from equilibria.templates.manage.recipe import manage_years
+
+folder = "data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt"
+ex = Exercise(MANAGE(bau_path=Path(folder, "GHA_BaU.gdx")), manage_years(2017))
+ex.run()                       # 3 years, about half a minute; to 2030, about 3
+print(round(ex.model.value("debtGDP", (), "2017"), 3))
+# 0.393
+```
+
+Every year matches GAMS. Three results of that baseline come from the model's rules and say
+little about Ghana: `interest` falls to almost 0 in 2017, when the government starts to run a
+surplus and stops borrowing; the average interest on foreign debt falls in 2029, when the debt of
+2014 stops counting in the average; and electronics (`a-ele`) grows 127 times from almost nothing.
+
 The baseline closure is GAMS's task Baseline: real GDP is **fixed** in 2015 at
 its growth target (+2.18%). A shock does not move real GDP under this closure;
 it moves prices, the mix of output and trade.

@@ -23,9 +23,15 @@
 The lags are fixed variables at last year's level (``<var>_lag``):
 ``DebtStk.l(t-1)`` (GAMS reads the level, not the variable, because 2014 is not
 in ``tNext``; ``calibration`` checks it), the history of new debt, interest,
-risk premium and repayment ratio in ``e_avgDebtInt`` (one past year in the
-one-year run: ``t.pos - t1.pos = 1``; its ``max(0, .)`` is the identity,
-checked), and ``ygov.l(t-1)`` in ``e_interest``'s smoothing.
+risk premium and repayment ratio in ``e_avgDebtInt``, and ``ygov.l(t-1)`` in ``e_interest``'s smoothing.
+
+``e_avgDebtInt`` averages over every past year. Last year's term (age 1; its
+``max(0, .)`` is the identity, checked) is written out; the years before it are
+numbers by then, so they enter as two fixed sums, ``debtWeight_past`` and
+``debtWeightedInt_past`` (``debt_weight``), which ``steps.advance_year`` fills and
+which are 0 in the first solve. A weight falls with the age of the debt and
+reaches 0 after ``1/rDebtStk`` years, whatever is left of the stock: Ghana's
+2014 foreign debt drops out of the average in 2029.
 
 The e_FundF mystery. At the 2014 levels GAMS's own 2015 row e_FundF is 1.0
 (every other non-driver row holds to 1e-8). ``p_gammaFundF`` is assigned only at
@@ -50,7 +56,8 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare, declare_lag
+from equilibria.templates.manage.blocks._cells import _add, declare, declare_lag
+from equilibria.templates.manage.calibration import DEBT_HISTORY
 from equilibria.templates.manage.intrinsics import ncp_vu_pow_expr, sigmoid_expr
 
 FUNDS_FAMILIES: tuple[str, ...] = (
@@ -78,6 +85,12 @@ FUNDG_OFFSET, FUNDF_FLOOR, DEBT_KINK, DEBT_SLOPE, FUNDF_MU = 1e-8, 1e-12, 0.5, 4
 BALANCE_FLOOR, INTEREST_MU, WEIGHT_FLOOR = -1e-6, 1e-7, 1e-10
 
 
+def debt_weight(new: float, repaid: float, age: int) -> float:
+    """The weight in ``e_avgDebtInt`` of the debt issued ``age`` years ago
+    (model.inc:2139): ``max(0, (debtNew + 1e-10)·(1 - rDebtStk·age))``."""
+    return max(0.0, (new + WEIGHT_FLOOR) * (1 - repaid * age))
+
+
 class ManageFunds(LevelBlock):
     """Loanable funds, the interest rate and public debt."""
 
@@ -102,6 +115,9 @@ class ManageFunds(LevelBlock):
             declare(self, variables, var, dom, (n,) if dom else ())
         for var, dom in FUNDS_LAGS.items():
             declare_lag(self, variables, var, dom, (n,) if dom else ())
+        for var in DEBT_HISTORY:
+            start = np.asarray(self.start[var], dtype=float)
+            _add(variables, var, ("inst",), start, start, start)
         for name in ("p_aFundG", "p_omegaFund", "p_sigmaFInt", "p_gammaFundF"):
             self.param(parameters, name, ())
         for name in ("interest_t0", "rore_t0", "rgdpmp_t0"):
@@ -122,7 +138,7 @@ class ManageFunds(LevelBlock):
 
         def weight(m: Any, i: str) -> Any:
             """``max(0, (debtNew + 1e-10)·(1 - rDebtStk·(t.pos - t1.pos)))`` at
-            the one past year: ``calibration`` checks it is positive."""
+            last year (age 1): ``calibration`` checks it is positive."""
             return (m.debtNew_lag[i] + WEIGHT_FLOOR) * (1 - m.rDebtStk_lag[i] * 1)
 
         def fundt(m: Any, idx: tuple[str, ...]) -> Any:
@@ -222,7 +238,9 @@ class ManageFunds(LevelBlock):
             if i not in instfd or (new_lag[i] + WEIGHT_FLOOR) * (1 - rate_lag[i]) <= 0:
                 return None
             w = weight(m, i)
-            return m.avgDebtInt[i] == w * m.interest_lag * m.riskPrem_lag[i] / w
+            return m.avgDebtInt[i] == (
+                w * m.interest_lag * m.riskPrem_lag[i] + m.debtWeightedInt_past[i]
+            ) / (w + m.debtWeight_past[i])
 
         def debtnewt(m: Any, idx: tuple[str, ...]) -> Any:
             return m.debtNewT == sum(m.debtNew[i] for i in instfd if chi_new[i] != 0)

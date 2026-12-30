@@ -24,7 +24,11 @@ from tests.templates.manage._helpers import (
     stepped,
 )
 
-from equilibria.templates.manage.calibration import gams_key
+from equilibria.templates.manage.calibration import (
+    DEBT_HISTORY,
+    SOLVE_YEAR_FIXED,
+    gams_key,
+)
 from equilibria.templates.manage.convert import levels_by_family, read_dict, read_levels
 from equilibria.templates.manage.data import gams_levels
 from equilibria.templates.manage.residuals import block_residuals
@@ -55,7 +59,7 @@ def test_exogenous_2015_matches_gams(model, template) -> None:  # noqa: ANN001
     no GDX record is at GAMS's default level 0; ``lambdaxfac`` off its rows is
     at its 2015 level (the GDX has none of its bounds, ``data.py``); any other
     cell GAMS does not fix is one no row reads (``MANAGE`` pins it)."""
-    fixed = {k.lower(): v for k, v in template.data().fixed_2015.items()}
+    fixed = {k.lower(): v for k, v in template.data().closure_cells.items()}
     # lambdaxfac's fixed cells are not in the GDX's bounds (kill_equ.inc resets
     # both): their 2015 level is the value GAMS held them at
     levels = {k.lower(): v for k, v in gams_levels(template.bau_path, YEAR).items()}
@@ -72,6 +76,10 @@ def test_exogenous_2015_matches_gams(model, template) -> None:  # noqa: ANN001
                 want = model.value(name.removesuffix("_lag"), key, "2014")
             elif (name, key) in unread:
                 continue
+            elif name in DEBT_HISTORY:  # nothing was issued before the base year
+                want = 0.0
+            elif name in SOLVE_YEAR_FIXED:  # not a compared family (no 2014 level)
+                want = levels[name.lower()].get(key, 0.0)
             else:
                 gkey = gams_cell(name, key)
                 cells = fixed.get(name.lower(), {})
@@ -106,7 +114,7 @@ def test_exogenous_drivers(model) -> None:  # noqa: ANN001
 
 def test_every_gams_fixed_cell_is_fixed(model, template) -> None:  # noqa: ANN001
     """No cell GAMS holds fixed in 2015 is free in Python."""
-    fixed = {k.lower(): v for k, v in template.data().fixed_2015.items()}
+    fixed = {k.lower(): v for k, v in template.data().closure_cells.items()}
     free = []
     for name in model.var_names():
         cells = fixed.get(name.lower(), {})
