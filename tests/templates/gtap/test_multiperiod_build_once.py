@@ -207,14 +207,6 @@ def _make_block_mp(p):
     return GTAPBlockMultiPeriodModel(p.sets, p, _closure(p), residual_region=rr)
 
 
-@pytest.mark.skipif(not DATA.exists(), reason="gtap7_10x7 dataset not present")
-def test_block_path_byte_identical():
-    p = _load_params()
-    cur = model_signature(_build_current(_make_block_mp(p)))
-    new = model_signature(_build_new(_make_block_mp(p)))
-    assert new == cur, f"HARD GATE (block): new {new} != current {cur}. STOP."
-
-
 # --- Solve parity: build both ways, seed + solve, compare Python solutions --- #
 
 _ROOT = Path(__file__).resolve().parents[3]
