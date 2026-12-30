@@ -132,6 +132,7 @@ class ManageGovernment(LevelBlock):
         )
         acts = [el["a"][k] for k in np.nonzero(self.value("aact"))[0]]
         gov = [el["inst"][k] for k in np.nonzero(self.value("gov"))[0]]
+        taxed_emissions = bool(float(self.value("hasEmit")))
         instfd = [el["inst"][k] for k in np.nonzero(self.value("instfd"))[0]]
         ginv = [o for o in owners("ginv") if self.value("p_yf0")[pos["oa"][o]] != 0]
         flag = self.value("flagXfac")  # (fpNest, a)
@@ -199,8 +200,11 @@ class ManageGovernment(LevelBlock):
                 )
             if g == "Paf":  # :1756
                 return sum(m.ygPaf[i] for i in el["i"] if i in arm)
-            if g in ("Emi", "EmiXP"):  # :1772, 1787: sum(aa $ hasEmit, ...) = 0
-                return 0
+            if g in ("Emi", "EmiXP"):  # :1772, 1787, $ hasEmit
+                if not taxed_emissions:
+                    return 0
+                revenue = m.ygEmi if g == "Emi" else m.ygEmiXP
+                return sum(revenue[a] for a in el["aa" if g == "Emi" else "a"])
             if g == "Pit":
                 return sum(m.ygPit[h] for h in el["h"])
             if g == "Cit":

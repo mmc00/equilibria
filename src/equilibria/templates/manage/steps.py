@@ -22,6 +22,7 @@ from typing import Any, cast
 from equilibria.core.recipe import Solver, StepContext
 from equilibria.templates.manage.blocks.funds import debt_weight
 from equilibria.templates.manage.calibration import DEBT_HISTORY, SOLVE_YEAR_FIXED
+from equilibria.templates.manage.data import GHGS
 
 Cells = dict[tuple, float]
 
@@ -129,6 +130,8 @@ def advance_year(ctx: StepContext) -> None:
     def level(name: str, key: tuple, last: float) -> float:
         if name == "rgdpmp":
             return gdp[(tl,)]
+        if name == "emiGHG" and key == (GHGS,):  # held only by a target
+            return data.ghg_path[t]
         if name == "atFmSup" and key[0] in labour:
             return last * growth["labour"]
         if name == "rowtransfers":
@@ -217,6 +220,7 @@ FLAT = frozenset(
         # :240 copies dCarbon, and :470 sets it to carbCnt times the change of
         # lCovArea since t0, which :239 copied flat: 0, its 2014 level (none)
         "dCarbon",
+        "tEmi", "rtEmi", "tEmiD0",  # :357-360
     }
 )  # fmt: skip
 VOLUME = frozenset(
@@ -238,6 +242,7 @@ VALUE = frozenset(
         "transfers", "rowtransfers", "yf",  # :75-102
         "savh", "FundT", "FundG", "FundP", "FundF", "totTr",  # :120-128
         "prodInv", "gdpmp", "ygPit", "ygCit", "ygTot",  # :201, 262, 402-406
+        "ygEmi", "ygEmiXP",  # :404-405
     }
 )  # fmt: skip
 PRICE = frozenset(
@@ -296,6 +301,67 @@ def unread_from_last_year(ctx: StepContext) -> None:
     :67), the prices of the goods it does not trade at 0. They stay fixed,
     value and both bounds. No-op for the first period."""
     _res_last_year(ctx, solved=False)
+
+
+def start_emission_tax(ctx: StepContext) -> None:
+    """The start of the emission tax where last year's level gives 0, as in the first
+    year of an emission target (``inc/shockFiles/redGhg.inc``): the shifter
+    ``tEmiD0`` at 0.01, and the rates and revenues at what their rows give with it.
+    No-op without a target. Run last."""
+    data = ctx.template.data()
+    if ctx.prior is None or not data.ghg_path:
+        return
+    m, t = ctx.model, ctx.period.name
+
+    def fill(name: str, level: Callable[[tuple], float]) -> dict[tuple, float]:
+        held, now = m.fixed_cells(name, t), m.values(name, t)
+        new = {k: level(k) for k, v in now.items() if v == 0 and k not in held}
+        m.set_values(name, t, new)
+        return {**now, **new}
+
+    shift = fill("tEmiD0", lambda _k: 0.01)[()]
+    v = {
+        n: m.values(n, t)
+        for n in (
+            "tEmi0", "tEmiD1", "tEmiD2", "tEmiM0", "tEmiM1", "tEmiM2", "chiEmi",
+            "chiEmiXP", "xa", "xp",
+        )
+    }  # fmt: skip
+    cal, scale = ctx.template.calibration(), m.value("emical", (), t)
+
+    def table(name: str, *domains: str) -> dict[tuple[str, ...], float]:
+        arr = cal.values[name]
+        return {
+            tuple(cal.sets[d][i] for d, i in zip(domains, pos, strict=True)): float(
+                arr[pos]
+            )
+            for pos in zip(*arr.nonzero(), strict=True)
+        }
+
+    greenhouse = {e for e, p in table("p_emiConv", "em", "polltype") if p == GHGS}
+
+    def rate(k: tuple) -> float:
+        e, a = k
+        added = v["tEmi0"][k] + v["tEmiD1"][(e,)] + v["tEmiD2"][(a,)]
+        added += shift if e in greenhouse else 0.0
+        return added * v["tEmiM0"][()] * v["tEmiM1"][(e,)] * v["tEmiM2"][(a,)]
+
+    tax = fill("tEmi", rate)
+    price = m.value("pgdpmp", (), t)
+    fill("rtEmi", lambda k: tax[k] / price)
+    goods: dict[tuple, float] = {}
+    for (e, s, a), w in table("p_rhoEmi", "em", "emSrc", "aa").items():
+        paid = tax[e, a] * scale * v["chiEmi"][e, s, a] * w * v["xa"][s, a]
+        goods[(a,)] = goods.get((a,), 0.0) + paid
+    # redGhg.inc starts it at the tax on output, without the one on factors
+    output: dict[tuple, float] = {}
+    for (e, a), w in table("p_rhoEmiXP", "em", "a").items():
+        paid = tax[e, a] * v["chiEmiXP"][e, a] * w * v["xp"][(a,)]
+        output[(a,)] = output.get((a,), 0.0) + paid
+    bought = fill("ygEmi", lambda k: goods.get(k, 0.0))
+    made = fill("ygEmiXP", lambda k: output.get(k, 0.0))
+    total = {("Emi",): sum(bought.values()), ("EmiXP",): sum(made.values())}
+    fill("yg", lambda k: total.get(k, 0.0))
 
 
 def _res_last_year(ctx: StepContext, *, solved: bool) -> None:

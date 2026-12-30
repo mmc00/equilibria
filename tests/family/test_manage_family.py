@@ -18,6 +18,7 @@ pytest.importorskip("jax")
 
 from equilibria.compare.mapping import Mapping  # noqa: E402
 from equilibria.compare.report import compare  # noqa: E402
+from equilibria.manage import check_steps  # noqa: E402
 from equilibria.sources import reference  # noqa: E402
 from equilibria.templates.manage.continuation import Continuation  # noqa: E402
 from equilibria.templates.manage.parity import (  # noqa: E402
@@ -31,9 +32,14 @@ from equilibria.templates.manage.shocks import (  # noqa: E402
     policy_exercise,
     shock_exercise,
     sign_flips,
+    target_exercise,
 )
 from equilibria.templates.manage.template import MANAGE  # noqa: E402
 from tests.family.test_family_e2e import _spies  # noqa: E402
+from tests.templates.manage.test_manage_ghg_target import (  # noqa: E402
+    LOOSE_IN_GAMS,
+    off_gams,
+)
 
 LAST = os.environ.get("MANAGE_LAST_YEAR")
 
@@ -144,3 +150,26 @@ def test_a_jump_to_a_false_solution_is_taken_back() -> None:
     assert not off
     # 2015, 2016 and the shock are three solves: the rest are steps taken again
     assert len(solves) > 3
+
+
+def _target(last: int) -> Any:
+    base = MANAGE(bau_path=_bau("gha_gtap9_years", 2030), backend="family")
+    exercise = target_exercise(0.10, last, base)
+    codes: dict[str, Any] = exercise.run()
+    assert {codes[str(y)]["code"] for y in range(2015, last + 1)} == {"optimal"}, codes
+    return exercise
+
+
+def test_an_emission_target_matches_gams() -> None:
+    last = int(LAST or 2016)
+    gdx = reference(
+        "gha_gtap9_policy_years", "gams", form="mcp", task="simulation",
+        shock="ghg_target_10", year=2030, mcp_solver="nlpec-ipopt",
+    )  # fmt: skip
+    model = _target(last).model
+    years = [str(y) for y in range(2014, last + 1)]
+    assert off_gams(model, gdx / "GHA_ghg_target_10.gdx", years) <= LOOSE_IN_GAMS
+
+
+def test_a_target_does_not_depend_on_the_steps() -> None:
+    assert check_steps(_target(2015)).empty

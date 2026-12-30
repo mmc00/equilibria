@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE (Ghana) takes an emission target: `target_exercise(cut, last)` in
+  `equilibria.templates.manage.shocks` holds total greenhouse gases on a path below the baseline's
+  and finds the emission tax that reaches it, checked against GAMS in every year to 2030. The
+  closure is `ClosureConfig.ghg_target(cut)`.
 - `equilibria.manage` runs on JAX with `MANAGE(..., backend="family")` and
   `replicate(name, backend="family")`, and has `check_steps(ex)`: it solves a run again with shorter
   steps and lists the cells that changed, since the equations can hold at more than one point.
@@ -48,6 +52,8 @@ commit log.
 ### Changed
 - `gtap_static(shock_steps=...)` moves the shock on a straight line, as GEMPACK does; before, each
   step compounded the change. The final solution is the same.
+- MANAGE on JAX tries whole Newton steps first and keeps the slower, safer ones for when those fail
+  or change the sign of a quantity or a price. The numbers are the same.
 
 ### Fixed
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a

@@ -38,7 +38,7 @@ Upstream's redGhg.inc (``hasEmit = 1``: new emission-tax rows) is separate work.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -57,7 +57,7 @@ from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
-from equilibria.templates.manage.data import BASE_YEAR, MANAGEData
+from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
 from equilibria.templates.manage.recipe import manage_years
 from equilibria.templates.manage.steps import (
     advance_year,
@@ -237,6 +237,18 @@ def apply_shock(ctx: StepContext) -> None:
         _move_fixed_logged(
             m, var, t, {k: s * last[k] + a for k, (s, a) in cells.items()}
         )
+
+
+def ghg_target_from_baseline(ctx: StepContext) -> None:
+    """In the first solved year of an emission target, log the path of
+    ``emiGHG("GHGs")`` from the baseline's level (no tax) to the target, so that a
+    strategy that walks (``continuation``) gets there in steps. From the second
+    year on last year's solution already pays the tax. No-op without a target."""
+    data, t = ctx.template.data(), ctx.period.name
+    if ctx.prior is None or not data.ghg_path or t != data.years[1]:
+        return
+    m = ctx.model
+    setattr(m, _PATH, {("emiGHG", t, (GHGS,)): (data.ghgs[t], data.ghg_path[t])})
 
 
 def fix_taxes_from_shifters(ctx: StepContext) -> None:
@@ -435,6 +447,29 @@ def policy_exercise(
     )
 
 
+def target_exercise(cut: float, last: str | int, template: Any = None) -> Any:
+    """``Exercise`` of an emission target to ``last``, with real GDP free: total
+    greenhouse gases on a path that falls below the baseline's (``cut``,
+    ``MANAGEData.ghg_target``) and one tax per unit of them that reaches it, whose
+    revenue goes to the government. ``template``'s data must have the years."""
+    from equilibria.core.exercise import Exercise
+    from equilibria.templates.manage.closure import MANAGEClosureConfig
+    from equilibria.templates.manage.template import MANAGE
+
+    base = template if template is not None else MANAGE()
+    years = manage_years(last)
+    step = years.plans["step"]
+    step = replace(step, before=(*step.before, ghg_target_from_baseline))
+    return Exercise(
+        MANAGE(
+            bau_path=base.bau_path,
+            backend=base.backend,
+            closure=MANAGEClosureConfig.ghg_target(cut),
+        ),
+        replace(years, plans={**years.plans, "step": step}),
+    )
+
+
 def shock_exercise(name: str, template: Any = None) -> Any:
     """``Exercise`` of shock ``name`` on ``template`` (a ``MANAGE``; a
     default one when ``None``), built with the shock's hold cells."""
@@ -475,4 +510,5 @@ __all__ = [
     "shock_exercise",
     "sign_flips",
     "stepped",
+    "target_exercise",
 ]

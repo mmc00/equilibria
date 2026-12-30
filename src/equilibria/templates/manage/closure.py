@@ -31,6 +31,7 @@ class MANAGEClosureConfig(ModelClosureConfig):
 
     closure: Literal["baseline", "simulation"] = "baseline"
     hold: Hold = ()
+    ghg_cut: float | None = None
 
     @model_validator(mode="after")
     def _only_the_closure_reaches_the_model(self) -> MANAGEClosureConfig:
@@ -49,6 +50,14 @@ class MANAGEClosureConfig(ModelClosureConfig):
         labour productivity stays at the baseline's level of each year."""
         base: dict[str, Any] = {"name": "simulation", "closure": "simulation"}
         return cls(**{**base, **changes})
+
+    @classmethod
+    def ghg_target(cls, cut: float, **changes: Any) -> MANAGEClosureConfig:
+        """``simulation`` with total greenhouse gases held on a path below the
+        baseline's, and the emission tax that reaches it free
+        (``MANAGEData.ghg_target``, GAMS's ``redGhg.inc``)."""
+        base: dict[str, Any] = {"name": "ghg_target", "ghg_cut": cut}
+        return cls.simulation(**{**base, **changes})
 
     def holding(self, shock: Shock, data: MANAGEData) -> MANAGEClosureConfig:
         """This closure with the cells ``shock`` fixes that the baseline leaves

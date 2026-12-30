@@ -62,6 +62,18 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "tEmi": ("em", "aa"),
     "emical": (),
     "chiEmiXP": ("em", "a"),
+    # the emission tax (model.inc:1765-1787, 2611, 3425; ManageEmissionTax): in the
+    # model only with an emission target
+    "tEmi0": ("em", "aa"),
+    "tEmiD0": (),
+    "tEmiD1": ("em",),
+    "tEmiD2": ("aa",),
+    "tEmiM0": (),
+    "tEmiM1": ("em",),
+    "tEmiM2": ("aa",),
+    "rtEmi": ("em", "aa"),
+    "ygEmi": ("aa",),
+    "ygEmiXP": ("a",),
     "chixFacF": ("fpNest",),
     "chixFacA": ("a",),
     "chixFacV": ("v",),
@@ -326,6 +338,12 @@ INSTRUMENT_VARIABLES: tuple[str, ...] = (
     "tmg", "pmarg", "delst", "pweROW", "pwmROW", "tEmi", "emical", "chiEmiXP",
 )  # fmt: skip
 
+# The variables ``ManageEmissionTax`` declares, free or fixed as above.
+EMISSION_TAX_VARIABLES: tuple[str, ...] = (
+    "tEmi0", "tEmiD0", "tEmiD1", "tEmiD2", "tEmiM0", "tEmiM1", "tEmiM2", "rtEmi",
+    "ygEmi", "ygEmiXP",
+)  # fmt: skip
+
 # The variables groups L and M declare, free or fixed as above: every row
 # defines one of them and no core row reads them (design, role R). chiEmi and
 # chiEmiFac, the emission shifters of e_emiComm and e_emiFact, are fixed in
@@ -370,6 +388,8 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "p_as": ("a", "i", "t"),
     "p_rhoEmiXP": ("em", "a"),
     "p_phiEmiXP": ("em", "a", "t"),
+    "p_phiEmi": ("em", "emSrc", "aa"),
+    "p_phiEmiFac": ("em", "actFp", "a"),
     # B. make matrix
     "p_ap": ("a", "i", "t"),
     "p_gammaP": ("a", "i", "t"),
@@ -1110,8 +1130,8 @@ def _check_emission_rows(
 ) -> None:
     """What ``ManageEmissions`` leaves out must be off in the data: land-use
     emissions (e_emiLUCF and its terms in e_emiSecA and e_emiInv, model.inc:3392,
-    3404, 3417; their rows exist where ``p_rhoEmiLnd`` is not 0), the real
-    emission tax (e_rtEmi, :3420, rows where ``tEmi`` is free or not 0), the
+    3404, 3417; their rows exist where ``p_rhoEmiLnd`` is not 0), an emission tax
+    (``tEmi`` free or not 0) without an emission target (``ghg_target``), the
     carbon term of e_emiInv (:3418, for an inventory named "LUCF"; GHA's is
     "LULUCF"), and exogenous land cover change (``p_exolCovAreaChg``, :3470).
     e_emiTot's carbon term (:3433) is compiled out: ``considerCarbon`` is off
@@ -1132,10 +1152,10 @@ def _check_emission_rows(
         k[:-1] for k in _lower(data.fixed).get("temi", {}) if k[-1] == data.solve_year
     }
     free = sorted(emitters - fixed)
-    if taxed or free:
+    if (taxed or free) and not data.ghg_path:
         raise NotImplementedError(
             f"tEmi is free or not 0 in {data.solve_year} ({(taxed + free)[:3]}): "
-            "e_rtEmi is not written"
+            "an emission tax comes with MANAGEData.ghg_target"
         )
     if any(g.lower() == "lucf" for (g,) in gdx_sets["ghginv"]):
         raise NotImplementedError(
@@ -1286,12 +1306,14 @@ def calibrate(data: MANAGEData) -> Calibration:
     for name in (*MACRO_GROUP_VARIABLES, "rshrGDP", "nshrGDP"):
         values[f"{name}_free"] = _free_cells(data, name, sets)
     values["rshrGDPGov_rows"] = _rshr_gdp_gov_rows(values, sets)
-    for name in INSTRUMENT_VARIABLES:
+    for name in (*INSTRUMENT_VARIABLES, *EMISSION_TAX_VARIABLES):
         values[f"{name}_free"] = _free_cells(data, name, sets)
 
     # L-M. emissions, land cover, reporting
     _check_emission_rows(data, params, gdx_sets)
     values |= _inventory_shares(params, sets)
+    # hasEmit (iterloop.inc:64): the emission tax is in the prices and the revenue
+    values["hasEmit"] = np.array(1.0 if data.ghg_path else 0.0)
     for name in REPORTING_VARIABLES:
         if name not in ("rshrGDP", "nshrGDP"):  # above, with the macro group's
             values[f"{name}_free"] = _free_cells(data, name, sets)

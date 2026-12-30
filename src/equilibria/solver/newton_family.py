@@ -32,6 +32,7 @@ def newton_family(
     delta: float | None = None,
     stall: int | None = None,
     scaled: bool = False,
+    damped: bool = True,
 ) -> Callable[[Any], str]:
     """Solve the active period to ``||F||_inf < tol``; ``"optimal"`` or ``"failed"``.
 
@@ -43,7 +44,10 @@ def newton_family(
     of a few terms cannot be told from 0 below 1e-10. ``scaled``: measure each column
     by its start level and each row by its largest term there (1 at least), so a model
     with prices near 1 and levels of 1e5 does not refuse a good step for the rounding
-    of its large rows; ``tol`` stays on the rows as written."""
+    of its large rows; ``tol`` stays on the rows as written. ``damped=False``: whole
+    Newton steps with no trust region, at most ``maxit``, for a start near the solution
+    where a few badly scaled rows make the residual rise before it falls, which a trust
+    region answers with tiny steps. It can end at another solution: check the point."""
 
     def solve(model: Any) -> str:
         from scipy.sparse import diags_array
@@ -78,6 +82,9 @@ def newton_family(
             j = ps.system.jac(y * col).tocsr()[rows]
             return (by_row @ j.multiply(col)).tocsr() if scaled else j
 
+        if not damped:
+            return _whole_steps(model, ps, F, J, x0, col, row, tol, maxit)
+
         res = newton_tr(
             F,
             J,
@@ -103,3 +110,40 @@ def newton_family(
         return code
 
     return solve
+
+
+def _whole_steps(
+    model: Any,
+    ps: Any,
+    F: Callable[[np.ndarray], np.ndarray],
+    J: Callable[[np.ndarray], Any],
+    x0: np.ndarray,
+    col: np.ndarray,
+    row: np.ndarray,
+    tol: float,
+    maxit: int,
+) -> str:
+    """Undamped Newton on the scaled system; a failure leaves the start as it was."""
+    from scipy.sparse.linalg import splu
+
+    y, residual, solved, n = x0 / col, np.inf, False, 0
+    with np.errstate(all="ignore"):
+        for n in range(maxit + 1):
+            f, last = F(y), residual
+            residual = float(np.max(np.abs(f * row))) if f.size else 0.0
+            if not np.isfinite(residual):
+                break
+            floor = ROUNDING * float(np.spacing(np.max(np.abs(y * col), initial=1.0)))
+            # below ``tol``, or at the rounding of the largest level and no longer falling
+            solved = residual < tol or (residual <= floor and residual >= last / 2)
+            if solved or n == maxit:
+                break
+            try:
+                y = y - splu(J(y).tocsc()).solve(f)
+            except RuntimeError:  # singular
+                break
+    if solved:
+        model.write_back(ps, y * col)
+    code = "optimal" if solved else "failed"
+    model.last_solve = {"code": code, "residual": residual, "iterations": n}
+    return code

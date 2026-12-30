@@ -23,7 +23,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from pydantic import Field
+from pydantic import Field, PrivateAttr
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.blocks.base import Block
@@ -128,6 +128,39 @@ class ManageBorder(LevelBlock):
         ]
 
 
+class ManageAgentPrices(AgentPrices):
+    """``AgentPrices`` plus the emission tax of what the agent burns or uses
+    (model.inc:2647): ``sum(em, tEmi·emical·chiEmi·p_rhoEmi·p_phiEmi)``."""
+
+    def model_post_init(self, __context: Any) -> None:
+        super().model_post_init(__context)
+        if float(self.value("hasEmit")):
+            self.required_sets = [*self.required_sets, "em", "emSrc"]
+            self.uses = [*self.uses, "tEmi", "emical", "chiEmi"]
+
+    def setup(self, set_manager, parameters, variables) -> list[SymbolicEquation]:
+        self._rates = {}
+        if float(self.value("hasEmit")):
+            el = [set_manager.get(s).elements for s in ("em", "emSrc", self.agent_set)]
+            rate = self.value("p_rhoEmi") * self.value("p_phiEmi")
+            rate = rate * (self.value("emiCommFlag") != 0)
+            for e, g, a in zip(*np.nonzero(rate), strict=True):
+                self._rates.setdefault((el[1][g], el[2][a]), []).append(
+                    (el[0][e], float(rate[e, g, a]))
+                )
+        return super().setup(set_manager, parameters, variables)
+
+    def charge(self, m: Any, good: str, agent: str) -> Any:
+        return sum(
+            m.tEmi[e, agent] * m.emical * m.chiEmi[e, good, agent] * rate
+            for e, rate in self._rates.get((good, agent), ())
+        )
+
+    _rates: dict[tuple[str, str], list[tuple[str, float]]] = PrivateAttr(
+        default_factory=dict
+    )
+
+
 def trade_group(cal: Calibration) -> tuple[Block, ...]:
     """The blocks of groups B and C, in order, from the calibration."""
     inputs = cal.block_inputs()
@@ -174,7 +207,7 @@ def trade_group(cal: Calibration) -> tuple[Block, ...]:
             gamma_e="p_gammaXe",
             lower=FREE,
         ),
-        AgentPrices(
+        ManageAgentPrices(
             name="ManageAgentPrices",
             values=values,
             start=start,

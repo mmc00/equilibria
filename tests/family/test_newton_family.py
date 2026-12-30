@@ -49,3 +49,26 @@ def test_not_square_raises() -> None:
     m.unfix("tau_d", (), "check")
     with pytest.raises(ValueError, match="not square"):
         newton_family()(m)
+
+
+def test_whole_steps_reach_the_same_point() -> None:
+    points = []
+    for damped in (True, False):
+        m = _model()
+        _prepare(m, "check", "base")
+        newton_family()(m)
+        _prepare(m, "shock", "check", {"tau_m": 0.0})
+        assert newton_family(damped=damped, scaled=not damped)(m) == "optimal"
+        points.append({c: m.value(*c, "shock") for c in m.cells("shock")})
+    assert points[1] == pytest.approx(points[0], rel=1e-8, abs=1e-8)
+
+
+def test_whole_steps_that_fail_leave_the_start() -> None:
+    m = _model()
+    _prepare(m, "check", "base")
+    newton_family()(m)
+    _prepare(m, "shock", "check", {"tau_m": 0.0})
+    start = {c: m.value(*c, "shock") for c in m.cells("shock")}
+    assert newton_family(damped=False, maxit=1)(m) == "failed"
+    assert m.last_solve is not None and m.last_solve["code"] == "failed"
+    assert {c: m.value(*c, "shock") for c in m.cells("shock")} == start

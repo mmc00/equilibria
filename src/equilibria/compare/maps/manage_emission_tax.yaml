@@ -1,0 +1,20 @@
+# MANAGE-WB with an emission target: the variables of the emission tax, which the
+# baseline does not have. Together with manage.yaml it covers every variable of
+# MANAGE under MANAGEClosureConfig.ghg_target. Units and tolerances as there:
+# tEmi, rtEmi and tEmiD0 by reScale/reEscale on A (<var>_to_gdx).
+variables:
+  - {name: tEmi0, a: {var: tEmi0, dims: [em, aa]}, b: {var: tEmi0, dims: [em, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiD0, a: {var: tEmiD0, dims: [], divide_by: [{param: tEmiD0_to_gdx, dims: []}]}, b: {var: tEmiD0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiD1, a: {var: tEmiD1, dims: [em]}, b: {var: tEmiD1, dims: [em]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiD2, a: {var: tEmiD2, dims: [aa]}, b: {var: tEmiD2, dims: [aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiM0, a: {var: tEmiM0, dims: []}, b: {var: tEmiM0, dims: []}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiM1, a: {var: tEmiM1, dims: [em]}, b: {var: tEmiM1, dims: [em]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: tEmiM2, a: {var: tEmiM2, dims: [aa]}, b: {var: tEmiM2, dims: [aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rtEmi, a: {var: rtEmi, dims: [em, aa], divide_by: [{param: rtEmi_to_gdx, dims: [em, aa]}]}, b: {var: rtEmi, dims: [em, aa]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygEmi, a: {var: ygEmi, dims: [aa]}, b: {var: ygEmi, dims: [aa], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: ygEmiXP, a: {var: ygEmiXP, dims: [a]}, b: {var: ygEmiXP, dims: [a], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+exclude:
+  - {var: rtEmi, where: {period: ["2014"]}, why: "the GAMS run has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default)"}
+  - {var: ygEmi, where: {period: ["2014"]}, why: "the GAMS run has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default)"}
+  - {var: ygEmiXP, where: {period: ["2014"]}, why: "the GAMS run has no 2014 record of it: every 2014 level is 0 (GAMS writes no record at the default)"}
+thresholds: [1.0e-6, 1.0e-4, 1.0e-2]

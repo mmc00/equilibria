@@ -47,6 +47,7 @@ BUNDLED: dict[str, dict[str, Any]] = {
     },
 }  # fmt: skip
 BASE_YEAR = "2014"
+GHGS = "GHGs"  # polltype's total of the greenhouse gases
 _SCALE_NAMES = ("reScale", "reEscale", "usd", "inScale")
 
 Cells = dict[tuple[str, ...], float]
@@ -106,6 +107,10 @@ class MANAGEData:
     # by year: what GAMS's task Simulation holds fixed
     productivity: dict[str, float] = field(default_factory=dict)
     gdp_free: bool = False  # the closure: Baseline, or Simulation (``simulation``)
+    # total greenhouse gases (emiGHG("GHGs")) this baseline emits, by year
+    ghgs: dict[str, float] = field(default_factory=dict)
+    # the level emiGHG("GHGs") is held at, by year (``ghg_target``); empty: free
+    ghg_path: dict[str, float] = field(default_factory=dict)
 
     @property
     def solve_year(self) -> str:
@@ -135,6 +140,39 @@ class MANAGEData:
         fixed = {k: v for k, v in self.fixed.items() if k != "rgdpmp"}
         fixed["chixFacL"] = {(y,): self.productivity[y] for y in self.years[1:]}
         return replace(self, fixed=fixed, gdp_free=True)
+
+    def ghg_target(self, cut: float) -> MANAGEData:
+        """These data with total greenhouse gases held below this baseline's, and
+        the emission tax that gets there free (``inc/shockFiles/redGhg.inc``):
+        year number ``n`` of the run (the base year is 1) emits
+        ``1 - cut * n / (years - 2)`` of the baseline. As upstream writes it, the
+        first solved year already has two steps and the last goes past ``cut``
+        (2014-2030 and ``cut = 0.10``: 1.33% in 2015, 11.33% in 2030)."""
+        if not 0 < cut < 1:
+            raise ValueError(f"cut = {cut}: a share between 0 and 1 expected")
+        steps = len(self.years) - 2
+        if steps < 1:
+            raise ValueError(
+                "an emission target needs data with two solved years or more "
+                f"(these go from {self.years[0]} to {self.years[-1]})"
+            )
+        path = {
+            y: self.ghgs[y] * (1 - cut * n / steps)
+            for n, y in enumerate(self.years, start=1)
+            if y != BASE_YEAR
+        }
+        if min(path.values()) <= 0:
+            raise ValueError(f"cut = {cut}: emissions would reach 0 before the end")
+        solved = self.years[1:]
+        names = {k.lower(): k for k in self.fixed}
+        emitters = next(v for k, v in self.sets.items() if k.lower() == "emiflag")
+        fixed = {k: dict(v) for k, v in self.fixed.items()}
+        for y in solved:
+            for key in emitters:
+                fixed[names["temi"]].pop((*key, y), None)
+            fixed[names["temid0"]].pop((y,), None)
+            fixed.setdefault("emiGHG", {})[(GHGS, y)] = path[y]
+        return replace(self, fixed=fixed, ghg_path=path)
 
     @property
     def closure_cells(self) -> dict[str, Cells]:
@@ -208,6 +246,7 @@ def load_bau(path: Path) -> MANAGEData:
     base: dict[str, Cells] = {}
     fixed: dict[str, Cells] = {}
     productivity = dict.fromkeys(gdx.years, 0.0)  # the GDX leaves out zeros
+    ghgs: dict[str, float] = {}
     for v in get_variables(gdx.data):
         name = v["name"]
         for key, rec in read_variable_values(gdx.data, name).items():
@@ -216,11 +255,13 @@ def load_bau(path: Path) -> MANAGEData:
                 fixed.setdefault(name, {})[key] = level
             if name == "chixFacL" and key[-1] in productivity:
                 productivity[key[-1]] = level
+            if name == "emiGHG" and key[0] == GHGS:
+                ghgs[key[-1]] = level
             if key and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
     data = MANAGEData(
         dict(gdx.sets), params, base, fixed, dict(gdx.scale), Path(path), gdx.years,
-        productivity,
+        productivity, ghgs=ghgs,
     )  # fmt: skip
     check_manage(data, Path(path))
     return data
