@@ -44,10 +44,15 @@ CORRSENS_ADDON = frozenset({"COVERR_A", "COV_AOALL2", "COV_ESUBD2", "delunitysen
 # 1.67e-5 on 3x3 and 10x7, 7.3e-6 on 20x41 outside the tariff runs. Every
 # updated.har value within 1e-5 relative: measured worst 3.5e-6 on 10x7 (GTAP 11),
 # the float32 noise of the HAR (a float32 holds 7 figures). Not to be loosened for a run: the exceptions below are cell
-# by cell. (change) and (linear,change) variables are compared and reported
-# but have no bound yet (the maintainer sets it).
+# by cell. The welfare variables (``is_welfare``) are judged by TOL_WELFARE; the
+# other (change) variables are compared and reported but have no bound yet (the
+# maintainer sets it).
 TOL_POINTS = 1e-4
 TOL_VALUES = 1e-5
+# A welfare cell (EV, EV_ALT, CNT*, WEV, WEV_ALT) within 1e-7 of its region's base
+# income (maintainer, 2026-12-30). Measured worst 1.2e-8 (EV(USA), prod_unemp) on
+# the 20 runs of 3x3 and 10x7, Pyomo and JAX alike where both ran.
+TOL_WELFARE = 1e-7
 
 
 @dataclass(frozen=True)
@@ -113,6 +118,26 @@ def value_identity_cells(d: GTAP6Data) -> np.ndarray:
     return np.abs(viws_identity_gap(d)) > TOL_VALUES
 
 
+def is_welfare(name: str) -> bool:
+    """The EV, its decomposition (``CNT*``) and their world totals."""
+    return name.startswith("CNT") or name in ("EV", "EV_ALT", "WEV", "WEV_ALT")
+
+
+def cell_income(sets: list, shape: tuple[int, ...], d: GTAP6Data) -> np.ndarray:
+    """Per cell of a welfare variable, the base regional income (millions of USD)
+    its gap is a share of: its region's, the smaller one's in a cell of two
+    regions, the world's in a cell of none."""
+    income = sum(v.sum(axis=0) for v in (d.vdpa, d.vipa, d.vdga, d.viga)) + d.save
+    reg = tuple(r.lower() for r in d.reg)
+    out = np.full(shape, float(np.sum(income)))
+    for k, axis in enumerate(sets):
+        if tuple(e.lower() for e in axis) == reg:
+            by_axis = [1] * len(shape)
+            by_axis[k] = len(reg)
+            out = np.minimum(out, np.reshape(income, by_axis))
+    return out
+
+
 def dead_cells(d: GTAP6Data) -> dict[str, np.ndarray]:
     """Per TABLO variable, the cells with zero base data (True: excluded)."""
     vfa = d.vdfa + d.vifa
@@ -156,6 +181,8 @@ class VarGap:
     kind: str
     points: Gap = field(default_factory=Gap)
     rel: Gap = field(default_factory=Gap)
+    # welfare variables only: the gap as a share of regional income
+    share: Gap = field(default_factory=Gap)
     compared: int = 0
     excluded: int = 0
 
@@ -191,12 +218,22 @@ class RunGaps:
     def excluded(self) -> dict[str, int]:
         return {n: v.excluded for n, v in self.by_var.items() if v.excluded}
 
+    def over_welfare(self, bound: float = TOL_WELFARE) -> list[str]:
+        """Every welfare variable with a cell past ``bound`` of its region's
+        income, worst cell named."""
+        return [
+            f"{n}{v.share.cell}: {v.share.value:+.3e} of regional income "
+            f"(ours {v.share.ours:.7g}, reference {v.share.ref:.7g})"
+            for n, v in self.by_var.items()
+            if abs(v.share.value) > bound
+        ]
+
     def over_tolerance(self) -> list[str]:
         """Every percent or Divisia variable whose worst cell is past
-        ``TOL_POINTS``, every value header past ``TOL_VALUES`` and every
-        exception past its own bound, worst cell named; empty when the run
-        is within the tolerance. (change) and (linear,change) variables have
-        no bound yet and are not judged."""
+        ``TOL_POINTS``, every welfare variable past ``TOL_WELFARE``, every
+        value header past ``TOL_VALUES`` and every exception past its own
+        bound, worst cell named; empty when the run is within the tolerance.
+        The other (change) variables have no bound yet and are not judged."""
         out = [
             f"{n}{v.points.cell}: {v.points.value:+.3e} points "
             f"(ours {v.points.ours:.7g}, reference {v.points.ref:.7g})"
@@ -215,7 +252,7 @@ class RunGaps:
             for c, (g, bound) in self.exceptions.items()
             if abs(g.value) > bound
         ]
-        return out
+        return out + self.over_welfare()
 
 
 def read_reference(dataset: str, experiment: str) -> dict[str, tuple[list, np.ndarray]]:
@@ -275,6 +312,7 @@ def compare_run(ours: Result, d: GTAP6Data, dataset: str, experiment: str,
         vg = VarGap(kind=kind)
         lvl = ours.levels.get(name)
         scale = float(np.abs(x).max()) if x.size else 0.0
+        income = cell_income(sets, x.shape, d) if is_welfare(name) else None
         for idx in np.ndindex(x.shape):
             if mask[idx]:
                 vg.excluded += 1
@@ -294,6 +332,8 @@ def compare_run(ours: Result, d: GTAP6Data, dataset: str, experiment: str,
                 vg.compared += 1
                 continue
             vg.points.offer(o - r, label, o, r)
+            if income is not None:
+                vg.share.offer((o - r) / float(income[idx]), label, o, r)
             if kind == "chg":
                 base = (
                     float(np.broadcast_to(lvl, x.shape)[idx])

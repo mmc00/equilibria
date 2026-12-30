@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from equilibria.templates.gtap6.parity import CellException
+from equilibria.templates.gtap6.parity import CellException, cell_income
 from equilibria.templates.gtap6.reports import Result
 from equilibria.templates.gtapcour.cmf import reference_run
 from equilibria.templates.gtapcour.data import load_gtapcour
@@ -17,6 +17,7 @@ from equilibria.templates.gtapcour.parity import (
     CELL_EXCEPTIONS,
     STEPS_FTA,
     TOL_REL,
+    TOL_WELFARE,
     compare_run,
     read_reference,
 )
@@ -105,3 +106,21 @@ def test_an_exception_on_no_cell_raises(data, ref) -> None:  # noqa: ANN001
     }
     with pytest.raises(ValueError, match="exceptions on no cell"):
         compare_run(_as_ours(ref), data, DS, EXP, exceptions=bad)
+
+
+def test_a_welfare_cell_is_judged_by_its_regions_income(data, ref) -> None:  # noqa: ANN001
+    sets, x = ref["EV_ALT"]
+    income = cell_income(sets, x.shape, data)
+    r = list(sets[0]).index("MOR")
+
+    def moved(share: float) -> list[str]:
+        ours = _as_ours(ref)
+        kind, raw = ours["EV_ALT"]
+        raw = raw.copy()
+        raw[r] += share * income[r]
+        ours["EV_ALT"] = (kind, raw)
+        return compare_run(ours, data, DS, EXP).over_tolerance()
+
+    assert moved(0.5 * TOL_WELFARE) == []
+    over = moved(2.0 * TOL_WELFARE)
+    assert len(over) == 1 and over[0].startswith("EV_ALT(MOR)")

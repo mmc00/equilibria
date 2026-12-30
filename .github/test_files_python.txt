@@ -248,6 +248,7 @@ tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/gtap/test_results_every_variable.py
 tests/gtap/test_sluggish_cet.py
+tests/gtap/test_welfare_decomposition.py
 tests/gtap6/test_door.py
 tests/gtap6/test_replicate.py
 tests/gtap6/test_results.py
@@ -479,7 +480,6 @@ tests/templates/gtap/test_sp_reference_reuse.py
 tests/templates/gtap/test_tiny_activity_seed.py
 tests/templates/gtap/test_unemp_closure.py
 tests/templates/gtap/test_uniform_shock.py
-tests/templates/gtap/test_welfare_decomp.py
 tests/templates/gtap/test_welfare_shadow.py
 tests/templates/gtap/test_wheel_smoke.py
 tests/templates/gtap6/test_gtap6_calibration.py

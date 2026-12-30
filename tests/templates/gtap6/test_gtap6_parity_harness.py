@@ -7,7 +7,13 @@ import numpy as np
 import pytest
 
 from equilibria.templates.gtap6.data import load_gtap6
-from equilibria.templates.gtap6.parity import PENDING, compare_run, read_reference
+from equilibria.templates.gtap6.parity import (
+    PENDING,
+    TOL_WELFARE,
+    cell_income,
+    compare_run,
+    read_reference,
+)
 from equilibria.templates.gtap6.reports import Result
 
 CHG = {"del_taxrgc", "del_taxrpc", "del_taxriu", "del_taxrfu", "del_taxrout",
@@ -90,3 +96,27 @@ def test_read_reference_leaves_out_the_corrsens_add_on(monkeypatch, tmp_path) ->
         "COV_ESUBD2",
         "delunitysens",
     } == parity.CORRSENS_ADDON
+
+
+def test_a_welfare_cell_is_judged_by_its_regions_income() -> None:
+    d = load_gtap6("gtap6_3x3")
+    ref = read_reference("gtap6_3x3", "tariff_std")
+    sets, x = ref["CNTqimisr"]  # (commodity, source, region)
+    income = cell_income(sets, x.shape, d)
+    by_region = sum(v.sum(axis=0) for v in (d.vdpa, d.vipa, d.vdga, d.viga)) + d.save
+    small, big = int(np.argmin(by_region)), int(np.argmax(by_region))
+    # a flow between two regions is a share of the smaller one's income
+    assert income[0, small, big] == income[0, big, small] == by_region[small]
+    assert cell_income([], (), d) == pytest.approx(by_region.sum())
+
+    def moved(share: float) -> list[str]:
+        ours = _as_ours(ref)
+        kind, raw = ours["CNTqimisr"]
+        raw = raw.copy()
+        raw[0, small, big] += share * by_region[small]
+        ours["CNTqimisr"] = (kind, raw)
+        return compare_run(ours, d, "gtap6_3x3", "tariff_std").over_tolerance()
+
+    assert moved(0.5 * TOL_WELFARE) == []
+    over = moved(2.0 * TOL_WELFARE)
+    assert len(over) == 1 and over[0].startswith("CNTqimisr(")

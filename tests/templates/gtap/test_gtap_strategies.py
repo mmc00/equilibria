@@ -10,6 +10,7 @@ import pyomo.environ as pyo
 import pytest
 
 from equilibria.backends.pyomo_periods import PyomoPeriodModel, reflect
+from equilibria.core import camera
 from equilibria.templates.gtap.strategies import (
     in_steps,
     johansen,
@@ -55,11 +56,25 @@ def test_shocked_cells() -> None:
     assert shocked_cells(_model(full=2.0)) == []
 
 
-def test_in_steps_path_is_geometric() -> None:
+def test_in_steps_path_is_a_straight_line() -> None:
+    """GEMPACK's path: the welfare decomposition adds up along it."""
     log: list[float] = []
     m = _model()
     assert in_steps((0.5,))(m, _solver(lambda x: 2 * x, log)) == "optimal"
-    assert log == pytest.approx([2.0 * (2.5 / 2.0) ** 0.5, 2.5])
+    assert log == pytest.approx([2.25, 2.5])
+
+
+def test_in_steps_shoots_each_solved_step() -> None:
+    seen: list[tuple[float, float]] = []
+
+    class Recorder:
+        def shoot(self, point: str, model: Any, period: Any, **extra: Any) -> None:
+            assert (point, period) == ("shock step", "shock")
+            seen.append((extra["share"], model.value("x", (), "shock")))
+
+    with camera.active(Recorder()):
+        in_steps((0.5,))(_model(), _solver(lambda x: 2 * x, []))
+    assert seen == [(0.5, pytest.approx(2.25)), (1.0, 2.5)]
 
 
 def test_in_steps_stops_at_first_failure() -> None:
@@ -71,7 +86,7 @@ def test_in_steps_stops_at_first_failure() -> None:
     assert m.value("x", (), "shock") == 2.5 and m.is_fixed("x", (), "shock")
 
 
-def test_in_steps_linear_path_when_not_positive() -> None:
+def test_in_steps_through_zero() -> None:
     log: list[float] = []
     m = _model(chk=-1.0, full=1.0)
     in_steps((0.5,))(m, _solver(lambda x: 2 * x, log))

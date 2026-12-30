@@ -5,11 +5,10 @@ household. equilibria gives you two things:
 
 - **The regional EV** (`regional_ev`), computed on the solved block model.
   This is the number to read after a shock.
-- **The Huff (1996) / McDougall (2003) decomposition** of that EV into
-  allocative efficiency, terms of trade, investment-saving, endowment and
-  technical contributions, in the RunGTAP `WELVIEW.har` convention. The
-  formulas are in `templates/gtap/welfare_decomp.py`; read
-  [its status](#status-of-the-decomposition) before using it.
+- **Its decomposition** (`welfare_decomposition`): how much of that EV comes from
+  taxes, endowments, technology, population, the terms of trade and the
+  investment-saving prices, with GEMPACK's formulas (`gtapv7.tab` §11-5). It is
+  what RunGTAP shows as the welfare decomposition and writes to `decomp.har`.
 
 ## Regional EV
 
@@ -50,71 +49,102 @@ when nothing is shocked.
 
 ## The decomposition
 
-```
-EV_r ≈ A_r + T_r + IS_r + ENDW_r + TECH_r + residual
+The contributions add up along the shock, so solve it in steps and let a
+`WelfarePath` watch them:
+
+```python
+from equilibria.gtap import WelfarePath, welfare_decomposition
+
+path = WelfarePath()
+ex = Exercise(
+    GTAP(params, closure, residual_region="ROW"),
+    gtap_static("gtap", solve_check=True, shock_steps=(0.25, 0.5, 0.75, 1.0)),
+    shock={"imptx": {("USA", "MFG", "ROW"): 10.0}},
+    camera=path,
+)
+ex.run()
+d = welfare_decomposition(ex, path)
+
+columns = ["allocative", "terms_of_trade", "investment_saving", "EV", "residual"]
+print(d.summary[columns].round(6).to_string())
+#      allocative  terms_of_trade  investment_saving        EV  residual
+# REG
+# USA   -0.008627       -0.079001          -0.036725 -0.124377 -0.000023
+# ROW   -0.006513        0.076756           0.035695  0.105939  0.000001
+print(d.taxes[["contax", "xtax", "mtax"]].round(6).to_string())
+#        contax      xtax      mtax
+# REG
+# USA -0.004067 -0.000739 -0.003454
+# ROW  0.002878 -0.001371 -0.013520
 ```
 
-### Components
+The USA lose mostly because the world pays less for what they sell (terms of trade).
+ROW gains there what the USA lose, but its new tariff makes it buy less of what it was
+already taxing (`mtax`), and that waste eats part of the gain.
 
-| Component | Formula (per region r) | Captures |
+`backend="family"` gives the same numbers. `d.to_har("decomp.har")` writes the tables for
+ViewHAR, in US$ million.
+
+### What each column is
+
+| Column | GEMPACK (`decomp.har`, header `A`) | What it adds up along the path |
 |---|---|---|
-| **A** — Allocative efficiency | `Σ_b τ_b · Δq_b` over 11 distortion sources (see below) | Welfare change from activity moving across tax wedges |
-| **T** — Terms of trade | `(Σ pfob_0·Δxw − Σ pcif_0·Δxw) / pnum` | Gain/loss from world-price changes (deflated by numeraire) |
-| **IS** — Investment-Saving | `(Δyi − Δxi) / pnum` | Imbalance in global savings pool, pnum-deflated |
-| **ENDW** — Endowment | `Σ_f pf_0 · Δxft` | Only non-zero if endowments are exogenously shocked |
-| **TECH** — Technical change | `Σ vom_0 · Δao` (currently stub) | Only non-zero if aoreg/afe/aocgds shocked |
-| **EV** — Total | `vpm_base · (uh_shock − uh_base)` | Hertel (1997) $-equivalent utility change |
+| `allocative` | `alloc_A1` | each tax wedge times the change of the quantity it taxes; `d.taxes` splits it by tax (header `A2`) |
+| `endowment` | `ENDWB1` | what factors earn times the change in their supply, minus the depreciation of new capital |
+| `technology` | `tech_C1` | the value of the flow a technical change makes cheaper times that change; `d.technology` splits it by type (header `C1`) |
+| `population` | `pop_D1` | income times population growth |
+| `terms_of_trade` | `tot_E1` | the value of exports times their price change, minus the same for imports |
+| `investment_saving` | `IS_F1` | net investment times the change of its price, minus the same for saving |
+| `EV` | | `regional_ev` |
+| `residual` | | the EV minus the six columns |
 
-#### 11 allocative sub-buckets
+Prices are measured against the price of world trade (`pxwwld`), and quantities per
+person. Every term is in dollars of EV: a dollar of income at the prices of each step is
+turned into one at the prices before the shock (GEMPACK's `EVSCALFACT`).
 
-Matching RunGTAP `ALEF` header (source × region):
+### How many steps
 
-| Bucket | Distortion | Tax rate | Quantity change |
-|---|---|---|---|
-| `ptax` | Output tax | `rto` | `Δvom` |
-| `imptx` | Import tariff | `rtms` | `Δvmsb` (credited to importer) |
-| `exptx` | Export tax/subsidy | `rtxs` | `Δvxsb` (credited to exporter) |
-| `dftax` | Factor tax (domestic) | `(evfb-evos)/evfb` | `Δevfb` |
-| `mftax` | Factor tax (imported) | merged into dftax | — |
-| `dctax` | Private consumption tax (dom) | `(vdpp-vdpb)/vdpb` | `Δvdpb` |
-| `mctax` | Private consumption tax (imp) | `(vmpp-vmpb)/vmpb` | `Δvmpb` |
-| `dgtax` | Gov consumption tax (dom) | `(vdgp-vdgb)/vdgb` | `Δvdgb` |
-| `mgtax` | Gov consumption tax (imp) | `(vmgp-vmgb)/vmgb` | `Δvmgb` |
-| `ditx` | Investment tax (dom) | `(vdip-vdib)/vdib` | `Δvdib` |
-| `mitx` | Investment tax (imp) | `(vmip-vmib)/vmib` | `Δvmib` |
+`welfare_decomposition(ex)`, with no path, uses only the two ends of the shock. The six
+columns are added up on their own and never adjusted to match the EV, so `residual` tells
+how good the path is. It falls with the square of the steps: four divide it by 16. In the
+run above it goes from 0.3 % of the USA's EV to 0.02 %.
 
-### Status of the decomposition
+### How it compares with GEMPACK
 
-Measured on `main` on 2026-10-28, the documented way to run it does not work:
-`scripts/gtap/run_gtap.py validate-shock --welfare-decomp` fails with its
-default `--path-capi-mode linear` (`Expression 3 is nonlinear; linear adapter
-cannot handle it`), and with `--path-capi-mode nonlinear` both the baseline
-and the shocked solve fail (`res=inf`) and the CSV it writes is all zeros.
-That CLI still builds the old single-file model and applies the shock to the
-parameters, the path ADR-0003 removed.
+Measured on 2026-12-30 with four steps against GEMPACK's Gragg 8-16-32, on every cell of
+the headers `A`, `A2` and `C1` and as a share of the region's income:
 
-`compute_welfare_decomposition(base_params, shock_params, base_levels,
-shock_levels)` and its homotopy variant take snapshots of levels, which today
-only that script builds. Moving the decomposition onto the block model is
-tracked with the monolith's retirement (`R-MONOLITH` in `docs/roadmap.md`). Until
-then, use `regional_ev` for the EV itself.
+| Runs | Worst cell |
+|---|---|
+| 34 exercises of the Burfisher book (`nus333`) | 2.8e-5 (TBL65B, investment-saving) |
+| +10 % on every tariff, bases of 3x3, 3x4, 5x5, 10x7 and 15x10 | 4.2e-6 |
 
-### Why a residual?
+`tests/gtap/test_welfare_decomposition.py` holds every cell to 4e-5 of income. Pyomo gives
+the same gaps as JAX on the 34 exercises and on 3x3, 3x4 and 5x5.
 
-RunGTAP uses GEMPACK's **linearized** model: every variable is already a percent change, and the Huff decomposition is an algebraic identity that closes to zero by construction (Euler/Gragg integration internally).
+GTAP 6.2 and GTAPCOUR already give theirs in `results()`, as GEMPACK's `EV_ALT` and `CNT*`
+variables. Their worst cells are 1.2e-8 of income (20 runs) and 4.6e-7 (29 runs), and
+`replicate(...).over_tolerance()` holds them to 1e-7 and 1e-6.
 
-Equilibria uses a **levels** MCP model with absolute quantities and prices. The Huff formula `τ_b · Δq_b` is a first-order approximation to the exact path integral `∫ τ_b(t) · dq_b(t)`. The second-order error term `½ Σ Δτ_b · Δq_b` is typically 1-3% of EV for 10% shocks.
+### What it does not cover
 
-The homotopy variant collapses this error by computing the Huff formula on N small segments instead of one big segment — error is O(1/N²). N=4 brings the residual below the parity tolerance Equilibria already enforces against GAMS (1e-6).
+- The closure `capFixDp`: the saving share moves there, and GEMPACK's preference effect
+  (`pref_G1`) is not computed. It raises an error.
+- GEMPACK's fixed investment shares (`RORDELTA = 0`). `capFix` is another closure: it fixes
+  foreign savings, not each region's share of world investment, so the solution itself
+  differs, and the split with it. On the +10 % tariff run the worst cell is 7e-5 to 2.7e-4 of
+  income away from GEMPACK's fixed-share run. In 3x3 the EV of the USA is -296 US$ million
+  against -2,053. Compare with GEMPACK under `capFlex`.
+- A Johansen run: one linear step has no path. It raises an error too.
+- The detail by commodity and by factor of `decomp.har`.
 
 ## Shadow demand system (gtapv7.tab §11 port)
 
 For shocks under **non-default closures** — most notably `capFix` with the
 `swap dpsave(r) = del_tbalry(r)` recipe used to fix the trade-balance /
-world-income ratio — the simple 5-term Huff decomposition does not match
-RunGTAP exactly because RunGTAP routes the welfare calculation through an
-auxiliary *shadow demand system* (gtapv7.tab section 11) that picks up
-preference-shift effects from `dpsave`.
+world-income ratio — the EV depends on `dpsave`, which shifts preferences.
+RunGTAP computes it with an auxiliary *shadow demand system* (gtapv7.tab
+section 11).
 
 Equilibria ports this shadow system to Python in
 `src/equilibria/templates/gtap/welfare_shadow.py`. It exposes a single
