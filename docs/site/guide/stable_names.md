@@ -80,6 +80,7 @@ from equilibria.manage import (
     cell,
     cells_over,
     Change,
+    check_steps,
     ClosureConfig,
     Exercise,
     experiments,

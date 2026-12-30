@@ -110,19 +110,33 @@ apply the shock in `start` and keep it in every later year.
 - WHEN `start` is not between 2015 and `last` THEN it is an error.
 
 ### Requirement: MANAGE runs on JAX with the same numbers
-Source: MAR-368, change manage-jax, ADR-0011, ADR-0014
+Source: MAR-368, change manage-jax, change manage-jax-door, ADR-0011, ADR-0014
 
 `MANAGE(backend="family")` must run every recipe of the template (one year, several years, the
 shocks, a policy over several years) with no Pyomo model. The default backend stays Pyomo.
 
+- WHEN a recipe is given no solver and no strategy THEN it uses those of the model's backend: the
+  exercise is the same on both, but for `backend`.
 - WHEN the model is built THEN its exogenous cells, and the cells no row reads, are the ones of
   the Pyomo route.
-- WHEN a recorded GAMS run is repeated on JAX THEN every cell matches at the tolerance of the
-  Pyomo route.
+- WHEN a recorded GAMS run is repeated on JAX, also with `equilibria.manage.replicate(name,
+  backend="family")`, THEN every cell matches at the tolerance of the Pyomo route.
 - WHEN a year or a shock is solved THEN it is walked in steps from last year's solution
-  (`continuation.by_continuation`), and a step that does not converge, or where a quantity or a
+  (`continuation.Continuation`), and a step that does not converge, or where a quantity or a
   price changes sign, is taken again at half its length.
 - WHEN no step length avoids it THEN the year's status says so; it is never `optimal`.
+
+### Requirement: A result can be checked with shorter steps
+Source: MAR-368, change manage-jax-door
+
+The equations of a year can hold at more than one point, and a false one can have every sign
+right. `equilibria.manage.check_steps(ex)` must solve a run exercise again with shorter steps and
+return the cells that changed.
+
+- WHEN both runs reach the same point THEN the table is empty.
+- WHEN a cell changed THEN it is listed with both values and a WARNING is logged.
+- WHEN there are no steps to shorten, or either run did not solve, THEN it raises; it never
+  returns an empty table.
 
 ### Requirement: Shocks reproduce GAMS's shock runs
 Source: change manage-template, ADR-0003, ADR-0008, `data/manage/gha_gtap9_shocks`
@@ -135,11 +149,3 @@ of both years must match the shock's recorded GAMS run through
 `compare/maps/manage.yaml`. A shock whose single solve does not converge from the
 baseline (`tariff_half`, `oil_price`) must be applied in IPOPT steps of its
 `steps` field, never by loosening a tolerance.
-
-### Requirement: ManageTemplate stays pending until it has a closure class
-Source: change manage-shocks-and-door, ADR-0012
-
-`MANAGE` must be listed in `core.door.PENDING`, with the reason that it has
-no closure class of its own, until a real closure switch exists (MAR-269). Its
-pieces (`MANAGE`, `manage_one_year`, `shock_exercise`, `manage_shock_year`,
-`SHOCKS`) are used from `equilibria.templates.manage`.

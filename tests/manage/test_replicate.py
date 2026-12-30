@@ -22,6 +22,13 @@ def test_replicates_gams_vat_up() -> None:
     assert r.over_tolerance() == []
 
 
+def test_replicates_gams_vat_up_on_jax() -> None:
+    pytest.importorskip("jax")
+    r = replicate("vat_up", backend="family")
+    assert sorted(r.reports) == ["2014", "2015"]
+    assert r.over_tolerance() == [] and r.flips == 0
+
+
 def test_unknown_experiment_lists_the_recorded_ones() -> None:
     with pytest.raises(ValueError, match="tariff_half"):
         replicate("tariff_quarter")

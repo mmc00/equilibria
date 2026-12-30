@@ -82,7 +82,7 @@ and IPOPT; its door is `equilibria.manage` (#330). The 9,452 rows and columns an
 (`tariff_half`, `vat_up`, `oil_price`, `agri_labour`, `gov_spending`) match GAMS in every
 cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
-- MAR-258 step 4: the JAX port (not done; MANAGE has no family backend).
+- MAR-258 step 4: the JAX port, done (MAR-368): `MANAGE(backend="family")`, Pyomo by default.
 - MAR-265: the backend bug with repeated domains.
 - MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
   calibrated values are read from its GDX).

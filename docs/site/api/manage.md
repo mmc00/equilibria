@@ -5,7 +5,7 @@ the base, write a shock, hold the cells it fixes, run the year, read the results
 2014 against 2015, and replicate a recorded GAMS run. It only gathers the
 existing pieces (ADR-0012), so every name below is the same object as in its own
 module, except `results`, `MANAGEResults`, `shock`, `replicate`,
-`MANAGEReplication` and `experiments`, which are new.
+`MANAGEReplication`, `check_steps` and `experiments`, which are new.
 
 <!-- fragmento -->
 ```python

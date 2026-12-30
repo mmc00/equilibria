@@ -17,6 +17,7 @@ import numpy as np
 from equilibria.family.generic_arrays import build_arrays
 from equilibria.family.generic_periods import GenericFamilyPeriodModel
 from equilibria.family.periods import positions
+from equilibria.solver.newton_family import newton_family
 
 Cell = tuple[str, tuple]
 
@@ -24,7 +25,7 @@ Cell = tuple[str, tuple]
 class ManageFamilyPeriodModel(GenericFamilyPeriodModel):
     """``GenericFamilyPeriodModel`` whose exogenous cells are ``exogenous``
     (cells, not whole variables); ``manage_unread`` are those among them that no
-    row reads."""
+    row reads. ``year_solver`` solves a year of it."""
 
     def __init__(
         self,
@@ -36,6 +37,8 @@ class ManageFamilyPeriodModel(GenericFamilyPeriodModel):
         super().__init__(*args, **kw)
         self._exo = exogenous
         self.manage_unread = unread
+        # prices near 1 and levels to 1e5 in the same rows and columns
+        self.year_solver = newton_family(maxit=300, delta=100.0, stall=30, scaled=True)
 
     def exogenous(self) -> frozenset[Cell]:
         return self._exo

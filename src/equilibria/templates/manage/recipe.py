@@ -14,10 +14,9 @@ from equilibria.core.recipe import (
     Recipe,
     Solver,
     Strategy,
-    solve_once,
 )
 from equilibria.core.steps import freeze_other_periods
-from equilibria.solver.ipopt import ipopt
+from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR
 from equilibria.templates.manage.steps import (
     advance_year,
@@ -34,7 +33,8 @@ def manage_years(
     exogenous cells and the lags moved to the year, the start point built as
     ``resLastYear.inc`` builds it (the free cells, then those no row reads, which
     GAMS reports at that level), then the solve. The data must have the years
-    (``MANAGEData.years``)."""
+    (``MANAGEData.years``). With no ``solver`` or ``strategy``, each is the one of the
+    model's backend (``continuation``)."""
     base = int(BASE_YEAR)
     if int(last) <= base:
         raise ValueError(f"last = {last}: a year after {base} expected")
@@ -52,8 +52,8 @@ def manage_years(
                     start_from_last_year,
                     unread_from_last_year,
                 ),
-                solver=positive_rate(solver or ipopt()),
-                strategy=strategy or solve_once,
+                solver=positive_rate(solver or backend_solver),
+                strategy=strategy or BackendStrategy(),
             ),
         },
     )

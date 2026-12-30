@@ -22,6 +22,9 @@ pip install equilibria
 conda install -c conda-forge ipopt   # the solver MANAGE uses (the ipopt executable)
 ```
 
+To solve on JAX instead, install `pip install "equilibria[family]"` and write
+`MANAGE(..., backend="family")`. Nothing else in this guide changes, and IPOPT is not needed.
+
 The base `gha_gtap9` ships inside the package: it is the baseline GDX of GAMS's
 run, and the calibration is read from it. The five recorded shock runs (Step 5)
 live in the repository's `data/manage/gha_gtap9_shocks/` folder, so Step 5's
@@ -199,7 +202,7 @@ Trade responds strongly under this closure, in GAMS as well: with real GDP held
 at its target, GAMS's recorded `tariff_half` (tariffs halved) takes real exports
 from 29,130 to 105,425.
 
-## Step 4: Steps and the sign check
+## Step 4: Steps and the two checks
 
 `steps` applies the shock in equal steps, each solved from the last. Some shocks
 need more than one: from the baseline, IPOPT can reach a second root of the
@@ -214,8 +217,25 @@ steps it reaches the other root, and `results` warns (83 cells change sign,
 
 **More than one solution.** The equations of a year can hold at more than one point. Some of
 these points have negative quantities, and the sign check finds them. Others can have every sign
-right, and the check does not see them. For a shock that has no GAMS run to compare with, solve it
-again with more steps: the results should not change.
+right, and the check does not see them. For a shock that has no GAMS run to compare with, use
+`check_steps`: it solves the exercise again with steps half as long, and lists the cells that
+changed.
+
+```python
+from equilibria.manage import check_steps
+
+moved = check_steps(ex)        # solves ex once more
+print(len(moved))
+# 0
+```
+
+An empty table means that both runs reach the same solution. If it has rows, the result depends on
+the steps: raise `Shock.steps` until it stops changing. It is evidence, not a proof. One case it
+finds: halving the tariffs on JAX in one long step ends with no electricity output at all. Every
+equation holds and no sign changes, and `check_steps` lists 8,522 cells.
+
+On JAX every year and every shock is walked in steps, and a step where a sign changes is taken
+again at half its length. A shock takes 10 steps, or `Shock.steps` if it is more.
 
 The World Bank's manual ([Beyene et al., 2025][manual], page 78) says that start values "should not
 change the simulation results". It does not discuss a second solution. Its GAMS code moves zero and
@@ -239,7 +259,8 @@ print(r.over_tolerance())
 `replicate` runs a recorded GAMS run through the door and compares every cell of
 both years with GAMS (`equilibria.compare` with the `manage` map: 1e-6 relative,
 1e-8 absolute floor). `over_tolerance()` lists the variables with a cell off the
-tolerance, and is empty when the run replicates. {doc}`manage_parity_matrix`
+tolerance, and is empty when the run replicates. `replicate("vat_up", backend="family")` does it on
+JAX. {doc}`manage_parity_matrix`
 has every recorded run.
 
 ## What this port does not cover

@@ -18,7 +18,11 @@ It only gathers the existing pieces (ADR-0012), so you still build each one and 
     ex.run()
     results(ex)  # macro summary, 2014 against 2015; .tables["xp"] and every variable
 
+    check_steps(ex)  # empty: the same solution with shorter steps
     replicate("vat_up").over_tolerance()  # [] = replicates GAMS
+
+``MANAGE(..., backend="family")`` runs the same exercise on JAX, with no Pyomo
+model and no other change; ``replicate(name, backend="family")`` does it too.
 
 A ``Shock`` is a GAMS shock file written as data: each ``Change`` fixes its cells
 at ``scale`` times last year's level plus ``add``. ``holding`` holds the cells
@@ -26,12 +30,13 @@ the shock fixes that the baseline leaves free. Every name is the same object as
 in its own module (``ClosureConfig`` is ``templates.manage.closure.
 MANAGEClosureConfig``, ``load`` is ``templates.manage.data.load_manage``), except
 ``results``, ``MANAGEResults``, ``shock``, ``replicate``, ``MANAGEReplication``
-and ``experiments``, which are new. The old import paths keep working.
+``check_steps`` and ``experiments``, which are new. The old import paths keep working.
 """
 
 from __future__ import annotations
 
 from equilibria.core.exercise import Exercise
+from equilibria.manage._check import check_steps
 from equilibria.manage._replicate import MANAGEReplication, experiments, replicate
 from equilibria.manage._results import MANAGEResults, results
 from equilibria.manage._shock import shock
@@ -59,6 +64,7 @@ __all__ = [
     "Shock",
     "cell",
     "cells_over",
+    "check_steps",
     "experiments",
     "load",
     "manage_one_year",

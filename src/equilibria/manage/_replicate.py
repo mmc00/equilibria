@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from equilibria.compare.mapping import Mapping
 from equilibria.compare.report import Report, compare
@@ -71,9 +71,11 @@ def _shock_gdx(name: str) -> Path:
         ) from e
 
 
-def replicate(experiment: str) -> MANAGEReplication:
-    """Run ``experiment`` (one of :func:`experiments`) through the door and
-    compare both years with its GAMS run, every cell."""
+def replicate(
+    experiment: str, *, backend: Literal["pyomo", "family"] = "pyomo"
+) -> MANAGEReplication:
+    """Run ``experiment`` (one of :func:`experiments`) through the door on
+    ``backend`` and compare both years with its GAMS run, every cell."""
     if experiment not in experiments():
         raise ValueError(
             f"unknown experiment {experiment!r}; recorded: {', '.join(experiments())}"
@@ -82,13 +84,13 @@ def replicate(experiment: str) -> MANAGEReplication:
     assert data.path is not None  # load_manage always sets it
     if experiment == "baseline":
         gdx = data.path
-        ex = Exercise(MANAGE(dataset=data))
+        ex = Exercise(MANAGE(dataset=data, backend=backend))
     else:
         gdx = _shock_gdx(experiment)
         s = SHOCKS[experiment]
         closure = MANAGEClosureConfig.baseline().holding(s, data)
         ex = Exercise(
-            MANAGE(dataset=data, closure=closure),
+            MANAGE(dataset=data, closure=closure, backend=backend),
             manage_shock_year(steps=s.steps),
             shock=shock(s, data, closure),
         )

@@ -37,7 +37,7 @@ from pyomo.core.expr.visitor import identify_variables
 
 from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.base import Block
-from equilibria.core.recipe import Recipe, Solver, Strategy
+from equilibria.core.recipe import Recipe
 from equilibria.core.sets import Set as ESet
 from equilibria.model import Model
 from equilibria.templates.base import ModelTemplate
@@ -371,22 +371,4 @@ class MANAGE(ModelTemplate):
         return out
 
     def default_recipe(self) -> Recipe:
-        return manage_one_year(self.solver(), self.strategy())
-
-    def strategy(self) -> Strategy | None:
-        """How the backend solves a year; ``None``: the recipe's (one solve, and
-        the shock in its own steps)."""
-        if self.backend != "family":
-            return None
-        from equilibria.templates.manage.continuation import by_continuation
-
-        return by_continuation()
-
-    def solver(self) -> Solver | None:
-        """The backend's solver of a year; ``None``: the recipe's (IPOPT)."""
-        if self.backend != "family":
-            return None
-        from equilibria.solver.newton_family import newton_family
-
-        # prices near 1 and levels to 1e5 in the same rows and columns
-        return newton_family(maxit=300, delta=100.0, stall=30, scaled=True)
+        return manage_one_year()

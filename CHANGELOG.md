@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `equilibria.manage` runs on JAX with `MANAGE(..., backend="family")` and
+  `replicate(name, backend="family")`, and has `check_steps(ex)`: it solves a run again with shorter
+  steps and lists the cells that changed, since the equations can hold at more than one point.
 - MANAGE (Ghana) runs on JAX: `MANAGE(backend="family")` in `equilibria.templates.manage.template`,
   with the same numbers as GAMS in the baseline, the five shocks and the policies to 2030. A run
   to 2030 takes 78 s against 183 s on Pyomo (one Mac, first run of the process). Pyomo stays the

@@ -1,22 +1,27 @@
-"""The solve strategy of a MANAGE year on the family (JAX) backend.
+"""How a MANAGE year is solved: by steps, on the family (JAX) backend.
 
 MANAGE's rows can hold at more than one point, and a Newton solver that jumps a
 whole year or a whole shock may end at one GAMS does not (negative use of
 capital). Two places do it: the change from the first year to the second, and a
 shock that takes the government from borrowing to not borrowing, where
-``e_interest`` has a kink. ``by_continuation`` walks there instead: from last
+``e_interest`` has a kink. ``Continuation`` walks there instead: from last
 year's solution, which solves the rows at last year's fixed cells, it moves
 the fixed cells to this year's in steps, and then the shock's in steps. A step
 that does not converge, or where a quantity or price changes sign
 (``shocks.sign_flips``), is taken again at half its length.
+
+``BackendStrategy`` is the recipes' default: this walk on the family backend, the
+shock's own steps (``shocks.stepped``) on Pyomo. ``finer(times)`` of a strategy is
+the same one with shorter steps, to check a solution (``equilibria.manage.check_steps``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from typing import Any
 
-from equilibria.core.recipe import Solver
+from equilibria.core.recipe import Solver, solve_once
 from equilibria.templates.manage.steps import move_fixed
 
 Cells = dict[str, dict[tuple, float]]
@@ -72,14 +77,16 @@ def _moved(start: Mapping[str, Mapping], end: Mapping[str, Mapping]) -> Cells:
     return {n: cells for n, cells in out.items() if cells}
 
 
-def by_continuation(
-    year_steps: int = 2, shock_steps: int = 10
-) -> Callable[[Any, Solver], str]:
+@dataclass(frozen=True)
+class Continuation:
     """The strategy: the year in ``year_steps`` steps, then the cells the shock
     moved in ``shock_steps``. The first year has no solved year before it: it is one
     solve from ``resLastYear.inc``'s start."""
 
-    def strategy(model: Any, solver: Solver) -> str:
+    year_steps: int = 2
+    shock_steps: int = 10
+
+    def __call__(self, model: Any, solver: Solver) -> str:
         from equilibria.solver.newton_family import _active_period
         from equilibria.templates.manage.shocks import shock_path
 
@@ -106,17 +113,55 @@ def by_continuation(
                     n, t, {k: x for k, x in last[n].items() if k not in held}
                 )
             status = _walk(
-                model, solver, t, prior, year_steps, last, _moved(last, goal)
+                model, solver, t, prior, self.year_steps, last, _moved(last, goal)
             )
         if status != "optimal":
             return f"{status} (the year)"
         if after:
-            status = _walk(model, solver, t, prior, shock_steps, before, after)
+            status = _walk(model, solver, t, prior, self.shock_steps, before, after)
             if status != "optimal":
                 return f"{status} (the shock)"
         return "optimal"
 
-    return strategy
+    def finer(self, times: int) -> Continuation:
+        """The same walk with steps ``times`` shorter."""
+        return Continuation(self.year_steps * times, self.shock_steps * times)
 
 
-__all__ = ["by_continuation"]
+@dataclass(frozen=True)
+class BackendStrategy:
+    """The default strategy of a year. On the family backend, ``Continuation``; the
+    shock takes at least ``steps`` steps. On Pyomo, the shock in ``steps`` steps,
+    or one solve in a year with no shock (``steps=None``)."""
+
+    steps: int | None = None
+    times: int = 1
+
+    def __call__(self, model: Any, solver: Solver) -> str:
+        from equilibria.templates.manage.shocks import stepped
+
+        if on_family(model):
+            usual = Continuation()
+            walk = replace(usual, shock_steps=max(usual.shock_steps, self.steps or 1))
+            return walk.finer(self.times)(model, solver)
+        if self.steps is None:
+            return solve_once(model, solver)
+        return stepped(self.steps * self.times)(model, solver)
+
+    def finer(self, times: int) -> BackendStrategy:
+        return replace(self, times=self.times * times)
+
+
+def on_family(model: Any) -> bool:
+    """Whether ``model`` is a family (JAX) build: it brings its own solver."""
+    return getattr(model, "year_solver", None) is not None
+
+
+def backend_solver(model: Any) -> str:
+    """The default solver of a year: the family model's own, else IPOPT."""
+    from equilibria.solver.ipopt import ipopt
+
+    return (model.year_solver if on_family(model) else ipopt())(model)
+
+
+__all__ = ["BackendStrategy", "Continuation", "backend_solver", "on_family"]
