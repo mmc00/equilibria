@@ -31,61 +31,38 @@ sys.path.insert(0, str(ROOT / "scripts" / "parity"))
 sys.path.insert(0, str(ROOT / "scripts" / "gtap"))
 
 from _adapter_protocol import AdapterRegistry  # noqa: E402
+from _parity_json import (  # noqa: E402
+    build_payload,
+    emit,
+    make_violation,
+    normalize_period,
+    run_tool,
+)
 from _probe_cache import (  # noqa: E402
+    clear_cache,
     compute_cache_key,
     load_solution,
     store_solution,
-    clear_cache,
 )
+from _probe_params import diff_param_builds, diff_params_vs_gams  # noqa: E402
 from _probe_queries import (  # noqa: E402
-    extract_solution,
-    inject_solution,
-    query_show,
     query_residuals,
-    seed_gams_point,
-)
-from _probe_params import diff_params_vs_gams, diff_param_builds  # noqa: E402
-from _parity_json import (  # noqa: E402
-    make_violation,
-    build_payload,
-    emit,
-    run_tool,
-    normalize_period,
+    query_show,
 )
 
-# Closure name per scenario (matches GTAPParityAdapter altertax closures).
-_CLOSURE_NAME = {
-    "altertax_check": "altertax",
-    "altertax_shock": "altertax",
-    "baseline": "base",
-    "shock_tm10": "base",
-}
 
-# GAMS period per scenario, for --params vs the GDX.
-_PARAMS_PERIOD = {
-    "altertax_check": "check",
-    "altertax_shock": "shock",
-    "baseline": "base",
-    "shock_tm10": "shock",
-}
-
-
-def _build_and_value(adapter, dataset, scenario, cache_dir, no_cache):
-    """Build the model (always) and supply solved values from cache or solve."""
-    closure = _CLOSURE_NAME.get(scenario, scenario)
-    key = compute_cache_key(dataset, scenario, closure)
-    cached = None if no_cache else load_solution(key, cache_dir=cache_dir)
-    if cached is not None:
-        model = adapter.build_warmstarted_model(dataset, scenario)
-        n = inject_solution(model, cached)
-        print(f"[cache hit] key={key}  injected {n} cells")  # -> stderr under capture
-        return model, key
+def _solved_point(adapter, args):
+    """The case's solved period, from the cache or by solving it."""
+    key = compute_cache_key(args.dataset, args.scenario, adapter.backend)
+    point = None if args.no_cache else load_solution(key, cache_dir=args.cache_dir)
+    if point is not None:
+        print(f"[cache hit] key={key}")  # -> stderr under capture
+        return point
     t0 = time.time()
-    model = adapter.build_solved_model(dataset, scenario)
-    sol = extract_solution(model)
-    store_solution(key, sol, cache_dir=cache_dir)
+    point = adapter.solved_point(args.dataset, args.scenario)
+    store_solution(key, point, cache_dir=args.cache_dir)
     print(f"[solved + cached {time.time() - t0:.0f}s] key={key}")  # -> stderr
-    return model, key
+    return point
 
 
 # ---------------------------------------------------------------------------
@@ -107,17 +84,21 @@ def _debug_print_residuals(rows):
         )
 
 
-def _query_to_dict(model, args):
+def _query_to_dict(point, args):
     """Run the requested read-only query and return {label: value}."""
     out = {}
     if args.show:
         for r in query_show(
-            model, args.show.split(","), region=args.region, index_filter=args.index
+            point.levels,
+            args.show.split(","),
+            region=args.region,
+            index_filter=args.index,
         ):
             out[f"{r['var']}{r['idx']}"] = r["value"]
     if args.residuals:
-        for r in query_residuals(model, top_n=args.top, family=args.family):
-            out[f"{r['eq']}{r['idx']}"] = r["resid"]
+        rows = [r for r in point.rows() if args.family in (None, r[1])]
+        for resid, eq, idx in rows[: args.top]:
+            out[f"{eq}{idx}"] = resid
     return out
 
 
@@ -126,65 +107,6 @@ def _query_to_dict(model, args):
 # consumed by run_tool. Canonical seed-at-GAMS fills the common schema; the
 # other modes use status clean/dirty/error with their own meta.mode shape.
 # ---------------------------------------------------------------------------
-def _run_seed_gams(adapter, args) -> dict:
-    """Canonical cascade mode: seed Python at the GAMS point, scan residuals."""
-    if not args.gdx_ref:
-        return dict(
-            status="error",
-            period=args.seed_gams,
-            headline="--seed-gams requires --gdx-ref",
-            violations=[],
-            meta={"mode": "seed_gams"},
-        )
-    model = adapter.build_warmstarted_model(args.dataset, args.scenario)
-    print("[seed-gams] fresh warm-started build (no cache)")  # -> stderr
-    res = seed_gams_point(
-        model, Path(args.gdx_ref), args.seed_gams, threshold=args.seed_threshold
-    )
-    rows = query_residuals(model, top_n=args.top, family=args.family)
-    tol = args.tol_rel
-    viols = [
-        make_violation(r["eq"], r["idx"], "residual", r["resid"])
-        for r in rows
-        if abs(r["resid"]) > tol
-    ]
-    top_resid = max((abs(r["resid"]) for r in rows), default=0.0)
-    status = "dirty" if viols else "clean"
-    if viols:
-        worst = viols[0]
-        headline = (
-            f"seed-at-GAMS {args.seed_gams}: coverage {res['coverage']:.0%}, "
-            f"{len(viols)} eq residual(s) > {tol:g}; worst "
-            f"{worst['entity']}{worst['index']}={worst['value']:.3e} — "
-            f"the GAMS point violates Python equations at this layer"
-        )
-    else:
-        headline = (
-            f"seed-at-GAMS {args.seed_gams}: coverage {res['coverage']:.0%}, "
-            f"all residuals <= {tol:g} (max {top_resid:.3e}) — "
-            f"this layer does not explain the gap"
-        )
-    return dict(
-        status=status,
-        period=args.seed_gams,
-        headline=headline,
-        violations=viols,
-        meta={
-            "mode": "seed_gams",
-            "coverage": res["coverage"],
-            "cells_set": res["cells_set"],
-            "exportable_cells": res["exportable_cells"],
-            "total_free_cells": res["total_free_cells"],
-            "below_threshold": res["below_threshold"],
-            "seed_threshold": args.seed_threshold,
-            "residual_tol": tol,
-            "scenario": args.scenario,
-            "gdx_ref": str(args.gdx_ref),
-            "n_residuals_scanned": len(rows),
-        },
-    )
-
-
 def _run_seed_gams_gate(args) -> dict:
     """The canonical mode on GTAP: the case the MCP gate builds (seed_and_solve's
     ``_case``), seeded at the GAMS point in every period with the period's derived
@@ -276,18 +198,13 @@ def _run_seed_gams_gate(args) -> dict:
 
 
 def _run_params(adapter, args) -> dict:
-    """--params: diff Pyomo Params vs the GAMS GDX."""
-    if not args.gdx_ref:
-        return dict(
-            status="error",
-            period=None,
-            headline="--params requires --gdx-ref",
-            violations=[],
-            meta={"mode": "params"},
-        )
-    model = adapter.build_warmstarted_model(args.dataset, args.scenario)
-    period = args.params_period or _PARAMS_PERIOD.get(args.scenario, "base")
-    res = diff_params_vs_gams(model, Path(args.gdx_ref), period, tol_rel=args.tol_rel)
+    """--params: diff the blocks' calibrated Params vs the GAMS GDX."""
+    case = (args.dataset, args.scenario)
+    gdx = Path(args.gdx_ref) if args.gdx_ref else adapter.reference_gdx(*case)
+    period = args.params_period or adapter.period(*case)
+    res = diff_params_vs_gams(
+        adapter.calibrated_params(*case), gdx, period, tol_rel=args.tol_rel
+    )
     viols = []
     for r in res["diverge"]:
         w = r["worst"]
@@ -311,7 +228,7 @@ def _run_params(adapter, args) -> dict:
             "n_no_match": len(res["no_match"]),
             "tol_rel": args.tol_rel,
             "scenario": args.scenario,
-            "gdx_ref": str(args.gdx_ref),
+            "gdx_ref": str(gdx),
         },
     )
 
@@ -345,10 +262,7 @@ def _run_query(adapter, args) -> dict:
     Not part of the cascade signal — status is always 'clean' (a read query
     does not 'violate' anything). Values go to meta.values for debug.
     """
-    model, _ = _build_and_value(
-        adapter, args.dataset, args.scenario, args.cache_dir, args.no_cache
-    )
-    vals = _query_to_dict(model, args)
+    vals = _query_to_dict(_solved_point(adapter, args), args)
     return dict(
         status="clean",
         period=None,
@@ -366,10 +280,7 @@ def _run_query(adapter, args) -> dict:
 
 def _run_compare_ref(adapter, args) -> dict:
     """--compare-ref: A/B the read query HEAD vs a git ref, side-by-side."""
-    model, _ = _build_and_value(
-        adapter, args.dataset, args.scenario, args.cache_dir, args.no_cache
-    )
-    head_vals = _query_to_dict(model, args)
+    head_vals = _query_to_dict(_solved_point(adapter, args), args)
 
     tmp = Path(tempfile.mkdtemp(prefix="probe_compare_"))
     wt = tmp / "wt"
@@ -393,6 +304,8 @@ def _run_compare_ref(adapter, args) -> dict:
             args.dataset,
             "--scenario",
             args.scenario,
+            "--backend",
+            args.backend,
             "--emit-json",
             "--cache-dir",
             str(tmp / "refcache"),
@@ -454,6 +367,12 @@ def main() -> int:
     ap.add_argument("--template", default="gtap")
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--scenario", required=True)
+    ap.add_argument(
+        "--backend",
+        default="pyomo",
+        choices=["pyomo", "family"],
+        help="family = JAX: no altertax and no residuals",
+    )
     ap.add_argument("--show", help="comma-separated var names")
     ap.add_argument("--region")
     ap.add_argument("--index")
@@ -505,12 +424,9 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    # mode=gtap UNSUPPORTED: probe drives the parity ADAPTER (altertax scenarios);
-    # the pure-gtap MP solve is not an adapter scenario. Accept the flag (the
-    # orchestrator passes it) but emit an honest mode_unsupported. seed_and_solve
-    # --mode gtap is the faithful pure-gtap seed-and-solve path.
     # The seed-at-GAMS scan on GTAP reads the case the MCP gate builds, in both
-    # modes (MAR-219); the other modes still drive the parity adapter.
+    # modes (MAR-219); the other queries read the adapter's case, whose scenario
+    # names the mode.
     if args.template == "gtap" and args.seed_gams and not args.emit_json:
         return run_tool(
             "probe",
@@ -519,53 +435,17 @@ def main() -> int:
             period_hint=args.seed_gams,
         )
 
-    if args.mode == "gtap" and not args.emit_json:
-
-        def _unsupported() -> dict:
-            return dict(
-                status="error",
-                period=args.seed_gams,
-                headline=(
-                    "probe does not support --mode gtap (drives the altertax "
-                    "parity adapter); use seed_and_solve --mode gtap."
-                ),
-                violations=[],
-                meta={
-                    "error_kind": "mode_unsupported",
-                    "mode": "gtap",
-                    "ifsub": args.ifsub,
-                },
-            )
-
-        return run_tool("probe", args.dataset, _unsupported, period_hint=args.seed_gams)
-
     # --emit-json is the LEGACY internal channel used by --compare-ref's
     # subprocess. It must stay a __JSON__-prefixed line (NOT the common schema)
     # because the parent parses it that way. It runs OUTSIDE run_tool. To keep
     # stdout clean for the parent, capture build/solve chatter to stderr.
     if args.emit_json:
-        from _parity_json import stdout_to_stderr, _REAL_STDOUT
+        from _parity_json import _REAL_STDOUT, stdout_to_stderr
 
         try:
             with stdout_to_stderr():
-                adapter = AdapterRegistry.get(args.template)()
-                if args.seed_gams:
-                    model = adapter.build_warmstarted_model(args.dataset, args.scenario)
-                    seed_gams_point(
-                        model,
-                        Path(args.gdx_ref),
-                        args.seed_gams,
-                        threshold=args.seed_threshold,
-                    )
-                else:
-                    model, _ = _build_and_value(
-                        adapter,
-                        args.dataset,
-                        args.scenario,
-                        args.cache_dir,
-                        args.no_cache,
-                    )
-                payload = _query_to_dict(model, args)
+                adapter = AdapterRegistry.get(args.template)(args.backend)
+                payload = _query_to_dict(_solved_point(adapter, args), args)
             _REAL_STDOUT.write("__JSON__" + json.dumps(payload) + "\n")
             _REAL_STDOUT.flush()
             return 0
@@ -592,7 +472,7 @@ def main() -> int:
 
     def _work() -> dict:
         try:
-            adapter = AdapterRegistry.get(args.template)()
+            adapter = AdapterRegistry.get(args.template)(args.backend)
         except KeyError as e:
             return dict(
                 status="error",
@@ -619,8 +499,6 @@ def main() -> int:
             return _run_params(adapter, args)
         if args.compare_ref:
             return _run_compare_ref(adapter, args)
-        if args.seed_gams:
-            return _run_seed_gams(adapter, args)
         return _run_query(adapter, args)
 
     return run_tool("probe", args.dataset, _work)

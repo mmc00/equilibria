@@ -4,24 +4,23 @@ from __future__ import annotations
 import hashlib
 import pickle
 from pathlib import Path
-from typing import Optional
+from typing import Any
 
 _ROOT = Path(__file__).resolve().parents[2]
-_GTAP = _ROOT / "src" / "equilibria" / "templates" / "gtap"
+_SRC = _ROOT / "src" / "equilibria"
 
-# Equation-source files whose edits must invalidate the cached solve point.
-KEY_FILES = [
-    _GTAP / "gtap_model_equations.py",
-    _GTAP / "altertax" / "parameter_overrides.py",
-    _GTAP / "altertax" / "calibration_sequence.py",
-    _GTAP / "altertax" / "postmodel.py",
-    _GTAP / "gtap_parameters.py",
-]
+# The code whose edits must invalidate a cached point: the blocks, their GTAP
+# template and the driver and solvers that run them.
+KEY_FILES = sorted(
+    path
+    for folder in ("blocks/gtap", "templates/gtap", "core", "solver", "family")
+    for path in (_SRC / folder).rglob("*.py")
+) + [_ROOT / "scripts" / "parity" / "gtap_adapter.py"]
 
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "equilibria_probe"
 
 
-def compute_cache_key(dataset: str, scenario: str, closure_name: str,
+def compute_cache_key(dataset: str, scenario: str, backend: str,
                       key_files: list[Path] | None = None) -> str:
     files = KEY_FILES if key_files is None else key_files
     h = hashlib.sha256()
@@ -29,7 +28,7 @@ def compute_cache_key(dataset: str, scenario: str, closure_name: str,
     h.update(b"\0")
     h.update(scenario.encode())
     h.update(b"\0")
-    h.update(closure_name.encode())
+    h.update(backend.encode())
     for p in files:
         h.update(b"\0")
         try:
@@ -39,7 +38,7 @@ def compute_cache_key(dataset: str, scenario: str, closure_name: str,
     return h.hexdigest()[:16]
 
 
-def store_solution(key: str, solution: dict, cache_dir: Path | None = None) -> Path:
+def store_solution(key: str, solution: Any, cache_dir: Path | None = None) -> Path:
     d = cache_dir or DEFAULT_CACHE_DIR
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"{key}.pkl"
@@ -48,7 +47,7 @@ def store_solution(key: str, solution: dict, cache_dir: Path | None = None) -> P
     return path
 
 
-def load_solution(key: str, cache_dir: Path | None = None) -> Optional[dict]:
+def load_solution(key: str, cache_dir: Path | None = None) -> Any:
     d = cache_dir or DEFAULT_CACHE_DIR
     path = d / f"{key}.pkl"
     if not path.exists():

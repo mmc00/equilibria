@@ -149,7 +149,7 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 | `_parity_json.py` | Shared JSON-output contract for the parity-debug cascade tools. | tests, docs, código |  |
 | `bench.py` | FAST ITERATION BENCH — edit a convention → run → see the per-variable delta vs the | CI, tests, código |  |
 | `bench_build_once.py` | A/B wall-clock of the two multi-period equations-build paths on a dataset. | — | monolito |
-| `bench_nus333_dual.py` | NUS333 dual-reference benchmark: parity vs GAMS local + GAMS NEOS, with wall-time. | CI, docs |  |
+| `bench_nus333_dual.py` | NUS333 dual-reference benchmark: parity vs GAMS local + GAMS NEOS, with wall-time. | CI |  |
 | `bench_settle_cut.py` | A/B wall-clock of calibrate_base's settle: settle_only (cut at check) vs the | — |  |
 | `bench_symbolic_reuse.py` | A/B: MUMPS symbolic-reuse ON vs OFF on 15x10 GMIN+MUMPS. Prints solve wall-clock | código |  |
 | `blocks_diag.py` | Diagnostic tooling for the first B-block solve (F3). | CI, tests, docs | monolito |
@@ -166,7 +166,7 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 | `cascade_run.py` | Subprocess runner + per-period sweep for the cascade orchestrator. | CI, tests, código |  |
 | `check_parity_gates_stamp.py` | Fast staleness check for the mandatory local GTAP parity gates (stdlib-only). | CI, tests, docs, código |  |
 | `block_push_without_gates.py` | Claude Code PreToolUse hook: block `git push` / `gh pr create` without fresh gates. | tests, docs, código |  |
-| `compare_burfisher_gempack.py` | Burfisher 3e / nus333: equilibria contra GEMPACK en NIVELES, ejercicio por ejercicio. | tests, código |  |
+| `compare_burfisher_gempack.py` | Burfisher 3e / nus333: equilibria contra GEMPACK en NIVELES, ejercicio por ejercicio. | tests, docs, código |  |
 | `compare_calibration.py` | Compare GTAP Python calibration objects against a GAMS calibration dump. | docs, código |  |
 | `compare_gempack_levels.py` | equilibria contra GEMPACK en NIVELES con el mapeo GTAP (``maps/gtap7.yaml``). | tests, docs, código | bloques |
 | `test_model.gms` | Simple GTAP test model - Square CNS system | — |  |
@@ -297,11 +297,11 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 | Script | Qué hace | Lo nombra |
 |---|---|---|
 | `__init__.py` | Generic equilibria parity-debug CLI and adapter registry. | tests, docs, código |
-| `_adapter_protocol.py` | ParityAdapter Protocol + per-template registry. | tests, código |
+| `_adapter_protocol.py` | ParityAdapter protocol and the registry of templates that have one. | tests, código |
 | `_probe_cache.py` | Cache key + store/load for the probe's solve point. Pure (no Pyomo). | tests, código |
 | `_probe_params.py` | Param/calibration diff: compare a built model's Pyomo Params vs the GAMS GDX. | tests, código |
-| `_probe_queries.py` | Query implementations operating on a built+valued Pyomo GTAP model. | tests, código |
-| `_triage_steps.py` | Three triage steps for closing parity gaps: locate → isolate → trace. | código |
+| `_probe_queries.py` | Read-only queries of the probe: levels of a point, residuals of a Pyomo model. | tests, código |
+| `_triage_steps.py` | The triage steps over plain numbers: locate the variables that differ, isolate the | código |
 | `check_gams_parity.py` | Check parity between Python initialized variables and GAMS benchmark levels. | docs |
 | `compare_path_solver_parity.py` | Compare a small MCP solved with PATHAMPL (Pyomo PATH) vs path-capi-python. | tests |
 | `compare_pep2_gams_python.py` | Compare pep2 GAMS Results.gdx BASE values against Python PEP initialization. | — |

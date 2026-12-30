@@ -79,13 +79,12 @@ def _gams_period_slice(gdx_path: Path, symbol: str, period: str) -> dict:
     return out
 
 
-def diff_params_vs_gams(model, gdx_path, period: str, tol_rel: float = 1e-3) -> dict:
-    """Compare all model Params vs the GAMS GDX for `period`.
+def diff_params_vs_gams(params, gdx_path, period: str, tol_rel: float = 1e-3) -> dict:
+    """Compare ``params`` (``extract_params``) vs the GAMS GDX for `period`.
 
     Returns {'diverge': [...], 'ok': [...], 'no_match': [...]}. Each diverge entry:
     {param, gams_symbol, cells, match, diverge, max_rel, worst}.
     """
-    params = extract_params(model)
     diverge, ok, no_match = [], [], []
     for name, cells in params.items():
         gsym, period_override = resolve_gams_symbol(name)
