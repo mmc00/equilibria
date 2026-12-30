@@ -14,4 +14,4 @@ base income, the smaller one's in a cell of two regions. No result changes.
 
 ## Measured
 
-Worst cell 4.6e-7 (`EV(MOR)`, 28x3 `ftneuntr`), on the 29 recorded runs of 28x3, 10x10 and 3x3 on JAX, and 10 of them on Pyomo.
+Worst cell 4.6e-7 (`EV(MOR)`, 28x3 `ftneuntr`), on the 29 recorded runs of 28x3, 10x10 and 3x3 on JAX, and 13 of them on Pyomo.

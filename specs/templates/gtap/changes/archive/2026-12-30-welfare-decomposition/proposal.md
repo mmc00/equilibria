@@ -1,6 +1,6 @@
 # The welfare decomposition, on the blocks
 
-Linear: none yet (step 1 of `R-MONOLITH`, PR 2).
+Linear: MAR-289 (step 1 of MAR-402, `R-MONOLITH` PR 2).
 
 ## Why
 
