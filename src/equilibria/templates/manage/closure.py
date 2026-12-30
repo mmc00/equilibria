@@ -1,7 +1,9 @@
 """MANAGE's closure class (ADR-0012): the baseline, and the cells a shock holds.
 
-MANAGE has one validated closure, GAMS's task Baseline (the cells fixed in its
-2015 solve, ``MANAGEData.closure_cells``). A shock that fixes a cell the baseline
+MANAGE has two validated closures. GAMS's task Baseline (the cells fixed in its
+solve, ``MANAGEData.closure_cells``) holds real GDP at its target and finds the
+labour productivity that reaches it. Its task Simulation keeps that productivity
+and lets GDP move (``MANAGEData.simulation``): the one for a policy. A shock that fixes a cell the baseline
 leaves free (``gov_spending`` fixes ``rshrGDP(gov)``) must take it out of the
 free cells, as GAMS's shock file does with ``.fx``: ``holding(shock, data)``
 returns the baseline with those cells held (``shocks.hold_cells``). Other
@@ -25,9 +27,9 @@ Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 class MANAGEClosureConfig(ModelClosureConfig):
-    """The baseline closure, plus the cells ``hold`` fixes in the solve year."""
+    """The baseline or simulation closure, plus the cells ``hold`` fixes."""
 
-    closure: Literal["baseline"] = "baseline"
+    closure: Literal["baseline", "simulation"] = "baseline"
     hold: Hold = ()
 
     @model_validator(mode="after")
@@ -39,6 +41,13 @@ class MANAGEClosureConfig(ModelClosureConfig):
     def baseline(cls, **changes: Any) -> MANAGEClosureConfig:
         """GAMS's task Baseline, with ``changes`` on top."""
         base: dict[str, Any] = {"name": "baseline", "closure": "baseline"}
+        return cls(**{**base, **changes})
+
+    @classmethod
+    def simulation(cls, **changes: Any) -> MANAGEClosureConfig:
+        """GAMS's task Simulation, with ``changes`` on top: real GDP is free and
+        labour productivity stays at the baseline's level of each year."""
+        base: dict[str, Any] = {"name": "simulation", "closure": "simulation"}
         return cls(**{**base, **changes})
 
     def holding(self, shock: Shock, data: MANAGEData) -> MANAGEClosureConfig:
