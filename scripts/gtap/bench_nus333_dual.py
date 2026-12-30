@@ -28,7 +28,6 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -110,19 +109,19 @@ def run_gams_local() -> tuple[Path, float]:
     return comp, elapsed
 
 
-def run_python_once() -> tuple[Any, float]:
-    """Load, build and solve nus333 once; return (solved model, wall-time seconds)."""
+def run_python_once() -> tuple[full.Solved, float]:
+    """Load, build and solve nus333 once; return (the solved run, wall-time seconds)."""
     t0 = time.perf_counter()
-    model, codes = full.solve_case(full.load_case("nus333"))
+    solved = full.solve_case(full.load_case("nus333"))
     elapsed = time.perf_counter() - t0
-    if set(codes.values()) != {1}:
-        raise RuntimeError(f"nus333 did not solve: {codes}")
-    return model, elapsed
+    if set(solved.codes.values()) != {1}:
+        raise RuntimeError(f"nus333 did not solve: {solved.codes}")
+    return solved, elapsed
 
 
-def _diff_against(gdx: Path, model: Any, seconds: float, args) -> list[dict]:
+def _diff_against(gdx: Path, solved: full.Solved, seconds: float, args) -> list[dict]:
     rows, counts, not_compared = full.diff_against(
-        model,
+        solved,
         gdx,
         "nus333",
         seconds=seconds,

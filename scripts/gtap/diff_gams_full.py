@@ -59,6 +59,15 @@ class Case(NamedTuple):
     shock: dict[str, Any]
 
 
+class Solved(NamedTuple):
+    """The solved Pyomo model, and per period its code and the residual PATH left
+    (NaN for the base, which is not solved)."""
+
+    model: Any
+    codes: dict[str, int]
+    residuals: dict[str, float]
+
+
 def nus333_closure() -> Any:
     """The nus333 closure GAMS uses (comp_nus333.gms). ``fix_endowments=False`` and
     ``gams_factor_pairing=True`` leave xft free with its supply row, GAMS's MCP pair;
@@ -100,15 +109,14 @@ def load_case(dataset: str) -> Case:
     return Case(p, closure, rr, {"imptx": uniform(10)})
 
 
-def solve_case(case: Case) -> tuple[Any, dict[str, int]]:
-    """(solved Pyomo model, code per period). The base is the calibrated point, as in
-    GAMS, and is not solved."""
+def solve_case(case: Case) -> Solved:
+    """The base is the calibrated point, as in GAMS, and is not solved."""
     from _core_run import solve_on_core
 
     from equilibria._local_refs import path_capi_src
 
     sys.path.insert(0, str(path_capi_src()))
-    m, codes, _ = solve_on_core(
+    m, codes, res = solve_on_core(
         case.params,
         case.closure,
         case.residual_region,
@@ -116,7 +124,8 @@ def solve_case(case: Case) -> tuple[Any, dict[str, int]]:
         solve_check=True,
         shock=case.shock,
     )
-    return m, codes
+    residuals = {t: float(r["residual"]) for t, r in res.items()}
+    return Solved(m, codes, residuals)
 
 
 def period_view(m: Any, period: str) -> Any:
@@ -150,7 +159,7 @@ def _strip_prefixes(key: tuple) -> tuple:
 
 
 def diff_against(
-    m: Any,
+    solved: Solved,
     gdx: Path,
     dataset: str,
     *,
@@ -158,15 +167,15 @@ def diff_against(
     tol_rel: float = 1e-3,
     tol_abs: float = 1e-6,
 ) -> tuple[list[dict], dict[str, dict[str, int]], list[str]]:
-    """(CSV rows, counts per phase, GAMS variables with no counterpart) of ``m``
-    against ``gdx``. ``seconds`` is the run's wall time, split over the two phases."""
+    """(CSV rows, counts per phase, GAMS variables with no counterpart) of ``solved``
+    against ``gdx``. ``seconds`` is the wall time of the whole run."""
     names = list_populated_vars(gdx)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     rows: list[dict] = []
     counts: dict[str, dict[str, int]] = {}
     not_compared: list[str] = []
     for phase in PHASES:
-        view = period_view(m, phase)
+        view = period_view(solved.model, phase)
         derived = {
             k: v for k, v in build_derived(view).items() if k not in ("pg", "xg")
         }
@@ -181,12 +190,12 @@ def diff_against(
             model_py=view,
             tol_rel=tol_rel,
             tol_abs=tol_abs,
-            residual=0.0,
+            residual=solved.residuals[phase],
             git_sha=git_short_sha(ROOT),
             generated_at=stamp,
             derived=derived,
             key_remap=_strip_prefixes if dataset == "nus333" else None,
-            solve_seconds=seconds / len(PHASES),
+            solve_seconds=seconds,
         )
         rows += phase_rows
     return rows, counts, not_compared
@@ -216,14 +225,14 @@ def main() -> int:
 
     gdx = reference(args.dataset, "gams", **REFERENCES[args.dataset]) / "out.gdx"
     t0 = time.perf_counter()
-    m, codes = solve_case(load_case(args.dataset))
+    solved = solve_case(load_case(args.dataset))
     seconds = time.perf_counter() - t0
-    print(f"codes {codes}, {seconds:.1f} s")
-    if set(codes.values()) != {1}:
+    print(f"codes {solved.codes}, {seconds:.1f} s")
+    if set(solved.codes.values()) != {1}:
         print("a period did not solve: nothing to compare", file=sys.stderr)
         return 1
     rows, counts, not_compared = diff_against(
-        m,
+        solved,
         gdx,
         args.dataset,
         seconds=seconds,

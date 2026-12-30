@@ -48,22 +48,22 @@ LAND = {
 GTAP_V7_NOT_GAMS = {"psave": 2, "chiSave": 1, "us": 2}
 
 
-def _solve(shock: dict[str, Any] | None = None) -> Any:
+def _solve(shock: dict[str, Any] | None = None) -> full.Solved:
     case = full.load_case("nus333")
     if shock is not None:
         case = case._replace(shock=shock)
-    m, codes = full.solve_case(case)
-    assert codes == {"base": 1, "check": 1, "shock": 1}
-    return m
+    solved = full.solve_case(case)
+    assert solved.codes == {"base": 1, "check": 1, "shock": 1}
+    return solved
 
 
 @pytest.fixture(scope="module")
-def tariff_model() -> Any:
+def tariff_run() -> full.Solved:
     return _solve()
 
 
 @pytest.fixture(scope="module")
-def land_model() -> Any:
+def land_run() -> full.Solved:
     return _solve({"aft": {("ROW", "LAND"): -30.0}})
 
 
@@ -77,21 +77,21 @@ def _pct_gap(m: Any, var: str, region: str, levels: tuple[float, float]) -> floa
 
 
 @pytest.mark.parametrize(("var", "region"), TARIFF)
-def test_tariff_pct_changes_match_gams(tariff_model, var, region) -> None:
-    gap = _pct_gap(tariff_model, var, region, TARIFF[var, region])
+def test_tariff_pct_changes_match_gams(tariff_run, var, region) -> None:
+    gap = _pct_gap(tariff_run.model, var, region, TARIFF[var, region])
     assert abs(gap) <= 0.01, f"{var}[{region}] {gap:+.4f} pp from GAMS"
 
 
 @pytest.mark.parametrize(("var", "region"), LAND)
-def test_land_pct_changes_match_gams(land_model, var, region) -> None:
-    gap = _pct_gap(land_model, var, region, LAND[var, region])
+def test_land_pct_changes_match_gams(land_run, var, region) -> None:
+    gap = _pct_gap(land_run.model, var, region, LAND[var, region])
     assert abs(gap) <= 0.05, f"{var}[{region}] {gap:+.4f} pp from GAMS"
 
 
 @pytest.mark.needs_gdxdump
-def test_every_gams_cell_of_the_tariff_run(tariff_model) -> None:
+def test_every_gams_cell_of_the_tariff_run(tariff_run) -> None:
     gdx = reference("nus333", "gams", **full.REFERENCES["nus333"]) / "out.gdx"
-    rows, counts, _ = full.diff_against(tariff_model, gdx, "nus333")
+    rows, counts, _ = full.diff_against(tariff_run, gdx, "nus333")
     off = {
         (r["phase"], r["var"]): int(r["diverge"]) + int(r["missing"])
         for r in rows

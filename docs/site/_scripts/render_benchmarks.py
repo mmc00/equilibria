@@ -13,6 +13,7 @@ Per dataset we render up to three blocks:
 """
 from __future__ import annotations
 import csv
+import math
 import statistics
 from pathlib import Path
 
@@ -42,6 +43,12 @@ def _read_csv(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def _fmt_residual(text: str) -> str:
+    """The base is the calibrated point and is not solved: its residual is nan."""
+    r = float(text)
+    return "not solved" if math.isnan(r) else f"{r:.2e}"
+
+
 def _summary_row(rows: list[dict], phase: str) -> dict | None:
     for r in rows:
         if r["phase"] == phase and r["var"] == "__SUMMARY__":
@@ -67,7 +74,7 @@ def _parity_block(rows: list[dict], heading: str) -> list[str]:
     """Render a parity summary card + top-diverging cards for `rows`."""
     parts = [f"### {heading}\n"]
     headers = ["Phase", "Vars matched", "Cells", "Match", "Diverge",
-               "Missing", "Match rate", "Residual", "Solve time"]
+               "Missing", "Match rate", "Residual", "Run time"]
     body = []
     for phase in ("base", "shock"):
         s = _summary_row(rows, phase)
@@ -95,7 +102,7 @@ def _parity_block(rows: list[dict], heading: str) -> list[str]:
         body.append([
             mx.label(phase), f"{n_vars}/{n_total_vars}", str(cells),
             str(match), str(diverge), str(missing), rate_cell,
-            mx.ref(f"{float(s['residual']):.2e}"), mx.ref(secs_str),
+            mx.ref(_fmt_residual(s["residual"])), mx.ref(secs_str),
         ])
     parts.append(mx.raw(mx.tablecard(headers, body)))
     parts.append("")
