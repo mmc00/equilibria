@@ -38,7 +38,7 @@ _INT = struct.Struct("<i")
 
 
 # ---------------------------------------------------------------------------
-# HAR low-level writers (factored from welfare_decomp_har.py)
+# HAR low-level writers
 # ---------------------------------------------------------------------------
 
 

@@ -200,6 +200,12 @@ each solved from the previous one, so a row that needs the previous period (a
 Divisia increment) has it. GTAP 6.2 walks every shock this way.
 _Avoid_: substeps, homotopy
 
+**Welfare decomposition**:
+The split of a region's EV into what taxes, endowments, technology, population,
+the terms of trade and the investment-saving prices contribute, added up along
+the shock (GEMPACK's `E_EV_ALT`, `decomp.har`).
+_Avoid_: Huff decomposition, welfare breakdown
+
 **Richardson extrapolation**:
 Combining a K-step and a 2K-step path as `(4 X_2K - X_K) / 3`, which removes
 the trapezoid error of a Divisia chain (it falls 4x per doubling of K). GTAP

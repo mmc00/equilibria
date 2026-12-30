@@ -7,8 +7,9 @@ Every recorded GEMSIM run of Purdue's GTAP 6.2 (5 shocks x 2 closures x 2
 datasets; gtap6_20x41 has none since it moved to GTAP 10A), run through {py:func}`equilibria.gtap6.replicate` and compared with
 GEMSIM cell by cell: every percent and Divisia cell of all 234 variables of
 `sl4dump.har` within 1e-4 points, and every value of `updated.har` within 1e-5
-relative (the HAR is float32). `(change)` and `(linear,change)` variables are
-compared but have no bound yet. The shocks: `numeraire` (`pfactwld` +10 %),
+relative (the HAR is float32). The EV and its decomposition (`EV`, `EV_ALT`, `CNT*`) are within 1e-7 of the
+region's income (1 cent per 100,000 dollars). The other
+`(change)` variables are compared but have no bound yet. The shocks: `numeraire` (`pfactwld` +10 %),
 `tariff` (`tms`), `prod` (`aoall`), `endow` (`qo` of an endowment) and `exptax`
 (`txs`); the closures: `std` and `unemp` ({doc}`gtap6_quickstart`, Step 4).
 

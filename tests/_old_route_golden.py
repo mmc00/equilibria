@@ -23,7 +23,12 @@ capFix levels were up to 6.5e-6 off a 1e-13 solve, the new ones 4e-11. MAR-396 (
 tax rate stays 0 where the data have none) and MAR-373 (eq_paa relative to pa) re-recorded
 every case with its own test's steps, two identical runs, codes unchanged: only ``kappaf``
 and ``pfy`` of cells with no factor flow change, and the levels of the capFlex family run
-and of four other runs by up to 4e-6. Each case is
+and of four other runs by up to 4e-6. The welfare decomposition (2026-12-30, the steps of
+a shock on a straight line) re-recorded ``on_core_steps`` and ``burfisher_nonlinear`` with
+their tests' steps, two identical runs, codes unchanged. The end point is the same: the
+solver stops elsewhere within its tolerance, up to 1.6e-8 away. Against a finer solve the
+new levels are 2.4e-9 off in the first case (the old ones 1.8e-8) and 1.5e-8 in the second
+(the old ones 4e-10). Each case is
 the old side of one old-vs-core equality test. The core is compared against it with
 a tolerance (``tests/_golden.py``): another CPU moves the last bits.
 """

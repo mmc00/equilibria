@@ -36,6 +36,9 @@ from equilibria.gtap import (
     results,
     shock,
     summary,
+    welfare_decomposition,
+    WelfareDecomposition,
+    WelfarePath,
 )
 ```
 

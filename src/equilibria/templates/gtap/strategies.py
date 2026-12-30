@@ -1,7 +1,8 @@
 """Ways to solve the shock period (ADR-0011 solve strategies), over PeriodModel.
 
-* ``in_steps``: the shocked instruments go from check to shock in fractions, each
-  solve starting from the previous one, as GEMPACK's Gragg path.
+* ``in_steps``: the shocked instruments go from check to shock in fractions, on a
+  straight line in levels as GEMPACK's Gragg path, each solve starting from the
+  previous one.
 * ``once_then_in_steps``: one solve; on JAX, if it does not converge, the same shock
   from the same start in steps, halved while one does not converge.
 * ``johansen``: one linear step from check, the first-order response, as
@@ -20,6 +21,7 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.core import camera
 from equilibria.core.period_model import Index, PeriodModel
 from equilibria.core.recipe import Solver, Strategy, solve_once
 from equilibria.templates.gtap.period_rules import JOHANSEN_STEP
@@ -68,8 +70,16 @@ def _full(chk: float, full: float) -> float:
     return full
 
 
+def _line(lam: float) -> Callable[[float, float], float]:
+    """The level of a shocked cell at the fraction ``lam`` of the shock, on the straight
+    line GEMPACK follows (``in_steps``). It matters for what is added up along the path:
+    the welfare decomposition of a run that moves several cells (ME7B, TBL53) matches
+    GEMPACK's on this line and not on the compounded one."""
+    return lambda chk, full: full if lam == 1.0 else chk + lam * (full - chk)
+
+
 def _part(lam: float) -> Callable[[float, float], float]:
-    """The level of a shocked cell at the fraction ``lam`` of the shock (``in_steps``)."""
+    """The compounded level at the fraction ``lam`` of the shock (the retry's steps)."""
 
     def at(chk: float, full: float) -> float:
         if lam == 1.0:
@@ -89,10 +99,10 @@ def _note_share(model: Any, done: float) -> None:
 
 def in_steps(lambdas: Sequence[float]) -> Strategy:
     """Solve the shock in steps ``lambdas`` (fractions; 1.0 is appended when
-    missing). At step ``λ`` a shocked cell is ``check·(shock/check)**λ`` (the
-    compounded % change), or ``check + λ·(shock − check)`` when either is not
-    positive. Stops at the first step that does not converge, with the cells
-    back at the full shock, and returns its status."""
+    missing). At step ``λ`` a shocked cell is ``check + λ·(shock − check)``. Each solved
+    step is shot to the camera (``"shock step"``, ``share=λ``). Stops at the first step
+    that does not converge, with the cells back at the full shock, and returns its
+    status."""
     steps = [float(x) for x in lambdas]
     if not steps or steps[-1] != 1.0:
         steps.append(1.0)
@@ -101,13 +111,14 @@ def in_steps(lambdas: Sequence[float]) -> Strategy:
         cells = _require(shocked_cells(model))
         status, done = "", 0.0
         for lam in steps:
-            _fix_at(model, cells, _part(lam))
+            _fix_at(model, cells, _line(lam))
             status = solver(model)
             _log.info("[shock steps] λ=%.3f status=%s", lam, status)
             if status != "optimal":
                 _fix_at(model, cells, _full)
                 break
             done = lam
+            camera.shoot("shock step", model, "shock", share=lam)
         _note_share(model, done)
         return status
 

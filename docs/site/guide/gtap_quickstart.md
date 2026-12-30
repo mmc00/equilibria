@@ -326,9 +326,9 @@ print(regional_ev(m))  # in units of regy
 
 The exporter loses and the region that raised the tariff gains, as expected.
 `regional_ev` is tested against GEMPACK's EV on five exercises from the
-Burfisher book, within 0.1 % of income. The decomposition of EV into
-allocative, terms-of-trade and other contributions is in
-{doc}`welfare_decomposition`.
+Burfisher book, within 0.1 % of income. `welfare_decomposition` splits that EV
+into taxes, terms of trade, investment-saving and the other contributions, as
+RunGTAP does: see {doc}`welfare_decomposition`.
 
 ## Step 4: Read the results in GEMPACK's names
 

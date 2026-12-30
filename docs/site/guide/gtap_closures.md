@@ -106,7 +106,7 @@ The savings closure is `savf_flag`:
 | `savf_flag` | What it fixes |
 |---|---|
 | `capFlex` (default of `gtap_default`) | Nothing in the capital account: expected rates of return move together across regions (`risk * rore = rorg`) |
-| `capFix` | Foreign savings in real terms (`savf = pigbl * savf_bar`), except in the residual region |
+| `capFix` | Foreign savings in real terms (`savf = pigbl * savf_bar`), except in the residual region. This is GAMS's closure, not GEMPACK's `RORDELTA = 0`, which fixes each region's share of world investment: GTAP v7 does not have that one yet |
 | `capSFix` | Foreign savings as a share of regional income (`chif`), except in the residual region |
 | `capFixDp` | Foreign savings as with `capFix`, and the household's saving share (`dpsave`, `betas`) becomes endogenous. Not validated: against the `dpsave = del_tbalry` GEMPACK run it matches 34 % (the saving share runs away), because that swap also fixes `del_tbalry`, which the model has no equation for. Do not use it for results |
 | `capShrFix` | Accepted by the closure, but the blocks do not have GAMS's `chiInv` (the share of investment it fixes): not validated, do not use it for results |

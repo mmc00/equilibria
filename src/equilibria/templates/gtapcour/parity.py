@@ -66,11 +66,16 @@ COURNOT_VALUES: tuple[str, ...] = ("CVR", "SCAL")
 # recorded). Measured worst, all 17 runs at a85635aa: 3e-6 relative for
 # percent cells, 2e-6 for Divisia ones, outside the exception. Every
 # updated.har value (and CVR, SCAL) within TOL_VALUES relative, as gtap6:
-# measured worst 4.4e-6. (change) and (linear,change) variables are compared
-# and reported but have no bound, as gtap6.
+# measured worst 4.4e-6. A welfare cell (gtap6's
+# ``is_welfare``) within TOL_WELFARE of its region's base income (maintainer,
+# 2026-12-30): these are sums along the shock path, so the FTA runs keep more step
+# error than gtap6's; measured worst 4.6e-7 (EV(MOR), ftneuntr) on the 29 runs of
+# 28x3, 10x10 and 3x3. The other (change) variables are compared and reported but
+# have no bound, as gtap6.
 TOL_POINTS = p6.TOL_POINTS
 TOL_REL = 1e-5
 TOL_VALUES = p6.TOL_VALUES
+TOL_WELFARE = 1e-6
 
 # qiw(sgp,MOR) in the five FTA runs: a Divisia sum along the shock path, and
 # the step error is ours. At Richardson 8/16 it is 1.15e-3 to 1.21e-3 points
@@ -99,8 +104,8 @@ class RunGaps(p6.RunGaps):
 
     def over_tolerance(self) -> list[str]:
         """Every percent or Divisia variable with a cell past both bounds,
-        every value header past ``TOL_VALUES`` and every exception past its
-        own bound, worst cell named; empty when the run is within the
+        every welfare variable past ``TOL_WELFARE``, every value
+        header past ``TOL_VALUES`` and every exception past its own bound, worst cell named; empty when the run is within the
         tolerance."""
         out = [
             f"{n}{g.cell}: {g.value:+.3e} points (ours {g.ours:.7g}, "
@@ -119,7 +124,7 @@ class RunGaps(p6.RunGaps):
             for c, (g, bound) in self.exceptions.items()
             if abs(g.value) > bound
         ]
-        return out
+        return out + self.over_welfare(TOL_WELFARE)
 
 
 def steps_for(
@@ -283,6 +288,7 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
         vg = p6.VarGap(kind=kind)
         lvl = ours.levels.get(name)
         scale = float(np.abs(x).max()) if x.size else 0.0
+        income = p6.cell_income(sets, x.shape, data) if p6.is_welfare(name) else None
         for idx in np.ndindex(x.shape):
             if mask[idx]:
                 vg.excluded += 1
@@ -299,6 +305,8 @@ def compare_run(ours: Result, data: Any, dataset: str | Path, experiment: str,
                 vg.compared += 1
                 continue
             vg.points.offer(o - r, label, o, r)
+            if income is not None:
+                vg.share.offer((o - r) / float(income[idx]), label, o, r)
             if kind == "chg":
                 base = (
                     float(np.broadcast_to(lvl, x.shape)[idx])
