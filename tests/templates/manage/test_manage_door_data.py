@@ -22,6 +22,11 @@ def test_load_by_name_folder_and_file_are_the_same_data() -> None:
     assert load_manage(a.path).base == a.base
 
 
+def test_the_base_to_2030_is_bundled() -> None:
+    years = load_manage("gha_gtap9_years").years
+    assert years == tuple(str(y) for y in range(2014, 2031))
+
+
 def test_missing_gdx_names_folder_and_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match=r"GHA_BaU\.gdx"):
         load_manage(tmp_path)

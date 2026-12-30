@@ -1,13 +1,13 @@
 # MANAGE-WB: your own shock on Ghana
 
 The `manage` template is the World Bank's MANAGE-WB for Ghana on the GTAP 9 Data
-Base: 2014 calibrated, 2015 solved, one year at a time. Its baseline and five
-recorded shocks match GAMS in every cell ({doc}`manage_parity_matrix`).
+Base: 2014 calibrated, then one year at a time, to 2030. Its baseline and the
+recorded shocks match GAMS ({doc}`manage_parity_matrix`).
 
 This guide covers:
 
 1. Loading the base.
-2. The baseline year and its results.
+2. The baseline, one year or to 2030, and its results.
 3. Your own shock.
 4. Steps, and the sign check.
 5. Checking that the model replicates GAMS.
@@ -25,10 +25,10 @@ conda install -c conda-forge ipopt   # the solver MANAGE uses (the ipopt executa
 To solve on JAX instead, install `pip install "equilibria[family]"` and write
 `MANAGE(..., backend="family")`. Nothing else in this guide changes, and IPOPT is not needed.
 
-The base `gha_gtap9` ships inside the package: it is the baseline GDX of GAMS's
-run, and the calibration is read from it. The five recorded shock runs (Step 5)
-live in the repository's `data/manage/gha_gtap9_shocks/` folder, so Step 5's
-`replicate` needs a checkout of the repository.
+Two bases ship inside the package: `gha_gtap9` (2014 and 2015) and `gha_gtap9_years`
+(every year to 2030). Each is the baseline GDX of GAMS's run, and the calibration is
+read from it. The recorded shock runs (Step 5) live in the repository's
+`data/manage/` folder, so Step 5's `replicate` needs a checkout of the repository.
 
 ## Step 1: Load the base
 
@@ -117,26 +117,31 @@ print(results(ex).summary.round(4))
 The summary is real GDP (`rgdpmp`), the GDP deflator (`pgdpmp`), the consumer
 price index (`cpi`) and real total exports and imports (`rTotExp`, `rtotimp`),
 in GAMS's names and units (GDP = 1e5 in 2014). `results(ex).tables` has one
-table per variable, every cell, with the same three columns.
+table per variable, every cell, with the same columns.
 
-To go on year by year, `manage_years(last)` (in `equilibria.templates.manage.recipe`) solves
-every year from 2015 to `last`, each from the one before it. The bundled data stop in 2015; the
-GAMS run to 2030 is in the repository, `data/manage/gha_gtap9_years`:
+To go on year by year, load `gha_gtap9_years` and use `manage_years(last)`: it solves every year
+from 2015 to `last`, each from the one before it.
 
 ```python
-from pathlib import Path
+from equilibria.manage import manage_years
 
-from equilibria.manage import Exercise, MANAGE
-from equilibria.templates.manage.recipe import manage_years
-
-folder = "data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt"
-ex = Exercise(MANAGE(bau_path=Path(folder, "GHA_BaU.gdx")), manage_years(2017))
-ex.run()                       # 3 years, about half a minute; to 2030, about 3
-print(round(ex.model.value("debtGDP", (), "2017"), 3))
-# 0.393
+base = MANAGE(dataset=load("gha_gtap9_years"))
+bau = Exercise(base, manage_years(2016))
+bau.run()                      # 2 years, about 15 s; to 2030, about 3 minutes
+print(results(bau).summary.round(4))
+#                         2014         2015         2016      pct
+# variable cell
+# rgdpmp   rgdpmp   100000.0000  102178.2100  105701.1001   5.7011
+# pgdpmp   pgdpmp        1.0000       1.0116       1.0242   2.4180
+# cpi      cpi           1.0000       1.0099       1.0199   1.9914
+# rTotExp  rTotExp   27028.8842   29129.6878   33273.3163  23.1028
+# rtotimp  rtotimp   44165.5393   47089.6457   52522.5427  18.9220
 ```
 
-Every year matches GAMS. Three results of that baseline come from the model's rules and say
+There is a column per year, and `pct` is the change from 2014 to the last one. On JAX the run to 2030
+takes 78 s.
+
+Every year matches GAMS. Three results of the baseline to 2030 come from the model's rules and say
 little about Ghana: `interest` falls to almost 0 in 2017, when the government starts to run a
 surplus and stops borrowing; the average interest on foreign debt falls in 2029, when the debt of
 2014 stops counting in the average; and electronics (`a-ele`) grows 127 times from almost nothing.
@@ -151,18 +156,26 @@ starts in the year you give and stays. A VAT 2 points higher from 2016 on lowers
 in 2016; by 2030 GDP is 0.2 % above the baseline, as there is more public saving and more capital:
 
 ```python
-from equilibria.templates.manage.shocks import SHOCKS, policy_exercise
+from equilibria.manage import SHOCKS, policy_exercise
 
-base = MANAGE(bau_path=Path(folder, "GHA_BaU.gdx"))
 policy = policy_exercise(SHOCKS["vat_up"], 2016, 2016, base)   # start, last year
 policy.run()
-gdp = [m.value("rgdpmp", (), "2016") for m in (policy.model, ex.model)]
-print(round(100 * (gdp[0] / gdp[1] - 1), 2))
-# -1.04
+gap = results(policy).against(results(bau))                    # percent, year by year
+print(gap.summary.round(2))
+#                   2014  2015   2016
+# variable cell
+# rgdpmp   rgdpmp    0.0   0.0  -1.04
+# pgdpmp   pgdpmp    0.0   0.0   1.31
+# cpi      cpi       0.0   0.0   1.28
+# rTotExp  rTotExp   0.0   0.0 -16.26
+# rtotimp  rtotimp   0.0   0.0 -10.21
 ```
 
+`against` compares two runs of the same base, and `gap.tables` has every variable. Your own shock
+(Step 3) goes in the place of `SHOCKS["vat_up"]`: `policy_exercise` builds its closure.
+
 An emission target works the other way round: you give the emissions, and the model finds the tax.
-`target_exercise(0.10, 2030, base)`, in the same module, holds total greenhouse gases on a path
+`target_exercise(0.10, 2030, base)`, also in `equilibria.manage`, holds total greenhouse gases on a path
 below the baseline's (1.3 % less in 2015, 11.3 % less in 2030) and finds the tax per unit of them
 that gets there each year; the government keeps the revenue. In 2030 real GDP is 0.06 % below the
 baseline, carbon dioxide 11 % below and the fluorinated gases 67 % below. The path is the one of
@@ -218,7 +231,7 @@ from 29,130 to 105,425.
 need more than one: from the baseline, IPOPT can reach a second root of the
 system where an output turns negative, a root GAMS's model does not exclude
 either. `results` checks every free quantity and price: if one changes sign from
-2014 to 2015, it logs a WARNING that names the cells and says to raise
+one year to the next, it logs a WARNING that names the cells and says to raise
 `Shock.steps`.
 
 The tariff cut above gives the same point in 1 step and in 3 (measured). In 2
@@ -258,7 +271,8 @@ checked for its status and Walras' law, not for signs.
 from equilibria.manage import experiments, replicate
 
 print(experiments())
-# ('baseline', 'tariff_half', 'vat_up', 'oil_price', 'agri_labour', 'gov_spending')
+# ('baseline', 'tariff_half', 'vat_up', 'oil_price', 'agri_labour', 'gov_spending',
+#  'baseline_2030', 'vat_up_2016', 'agri_labour_2016', 'ghg_target_10')
 r = replicate("vat_up")
 print(r)
 print(r.over_tolerance())
@@ -267,10 +281,11 @@ print(r.over_tolerance())
 ```
 
 `replicate` runs a recorded GAMS run through the door and compares every cell of
-both years with GAMS (`equilibria.compare` with the `manage` map: 1e-6 relative,
+every year with GAMS (`equilibria.compare` with the `manage` map: 1e-6 relative,
 1e-8 absolute floor). `over_tolerance()` lists the variables with a cell off the
 tolerance, and is empty when the run replicates. `replicate("vat_up", backend="family")` does it on
-JAX. {doc}`manage_parity_matrix`
+JAX. The last four runs go to 2030, or to the year you give:
+`replicate("ghg_target_10", backend="family", last=2018)`. {doc}`manage_parity_matrix`
 has every recorded run.
 
 ## What this port does not cover

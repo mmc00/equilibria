@@ -21,6 +21,15 @@ It only gathers the existing pieces (ADR-0012), so you still build each one and 
     check_steps(ex)  # empty: the same solution with shorter steps
     replicate("vat_up").over_tolerance()  # [] = replicates GAMS
 
+Several years, to 2030, start from ``load("gha_gtap9_years")``::
+
+    base = MANAGE(dataset=load("gha_gtap9_years"))
+    bau = Exercise(base, manage_years(2030))
+    policy = policy_exercise(SHOCKS["vat_up"], 2016, 2030, base)  # real GDP free
+    target = target_exercise(0.10, 2030, base)  # emissions held, the tax found
+    bau.run(); policy.run()
+    results(policy).against(results(bau))  # percent, year by year
+
 ``MANAGE(..., backend="family")`` runs the same exercise on JAX, with no Pyomo
 model and no other change; ``replicate(name, backend="family")`` does it too.
 
@@ -42,7 +51,7 @@ from equilibria.manage._results import MANAGEResults, results
 from equilibria.manage._shock import shock
 from equilibria.templates.manage.closure import MANAGEClosureConfig as ClosureConfig
 from equilibria.templates.manage.data import load_manage as load
-from equilibria.templates.manage.recipe import manage_one_year
+from equilibria.templates.manage.recipe import manage_one_year, manage_years
 from equilibria.templates.manage.shocks import (
     SHOCKS,
     Change,
@@ -50,6 +59,8 @@ from equilibria.templates.manage.shocks import (
     cell,
     cells_over,
     manage_shock_year,
+    policy_exercise,
+    target_exercise,
 )
 from equilibria.templates.manage.template import MANAGE
 
@@ -69,7 +80,10 @@ __all__ = [
     "load",
     "manage_one_year",
     "manage_shock_year",
+    "manage_years",
+    "policy_exercise",
     "replicate",
     "results",
     "shock",
+    "target_exercise",
 ]

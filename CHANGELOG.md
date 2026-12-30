@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `equilibria.manage` goes to 2030. The base `gha_gtap9_years` ships in the package (the wheel grows
+  from 2.7 to 5.8 MB), and `manage_years`, `policy_exercise` and `target_exercise` are names of the
+  door. `results` has a column per year, `results(policy).against(results(baseline))` gives the
+  effect year by year, and `replicate` also runs the four GAMS runs to 2030.
 - MANAGE (Ghana) takes an emission target: `target_exercise(cut, last)` in
   `equilibria.templates.manage.shocks` holds total greenhouse gases on a path below the baseline's
   and finds the emission tax that reaches it, checked against GAMS in every year to 2030. The
@@ -56,6 +60,8 @@ commit log.
   or change the sign of a quantity or a price. The numbers are the same.
 
 ### Fixed
+- MANAGE: `policy_exercise` stops at once on a shock that reaches no cell or names a variable that
+  does not exist. A shock with no cells ran without a word, as the baseline.
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
   on when one is off, and a period that still has one ends as not solved, with a warning that

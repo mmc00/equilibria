@@ -132,3 +132,18 @@ def test_simulation_is_a_closure() -> None:
     template = MANAGE(closure=MANAGEClosureConfig.simulation())
     assert template.gdp_free() is True
     assert template.data().closure_cells["chixFacL"].keys() == {()}
+
+
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        (Change("tvatd0", cell(), add=0.02), "did you mean tVatD0"),
+        (Change("tImp", lambda _data: (), scale=0.8), "reaches no cell"),
+        (Change("rgdpmp", cell(), scale=1.01), "leaves free"),
+    ],
+)
+def test_a_wrong_shock_stops_before_the_build(
+    change: Change, says: str, bau: Path
+) -> None:
+    with pytest.raises(ValueError, match=says):
+        policy_exercise(Shock("x", (change,)), 2016, 2016, MANAGE(bau_path=bau))

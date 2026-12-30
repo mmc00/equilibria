@@ -55,7 +55,7 @@ from equilibria.core.recipe import (
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
-from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED
+from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED, VARIABLES
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
 from equilibria.templates.manage.recipe import manage_years
@@ -208,6 +208,67 @@ def _not_cells(name: str, bad: list[tuple[str, Key]]) -> str:
 def _strip(key: Key) -> Key:
     """A GDX key without the vintage ``""`` Python drops."""
     return tuple(k for k in key if k != "")
+
+
+def check_shock(s: Shock, data: MANAGEData) -> None:
+    """``ValueError`` unless every variable of ``s`` is one of the run's, every
+    change reaches at least one cell, every cell is one of its variable and
+    ``s.steps >= 1``."""
+    if s.steps < 1:
+        raise ValueError(f"shock {s.name!r}: steps must be at least 1, got {s.steps}")
+    names = {*data.base, *data.fixed}
+    known = {n.lower(): n for n in names}
+    # the GDX leaves out a variable that is 0 everywhere: still one of the model's
+    names |= {n for n in VARIABLES if n.lower() not in known}
+    unknown = sorted({c.var for c in s.changes if c.var not in names})
+    if unknown:
+        spelt = [
+            f"{u} (did you mean {known[u.lower()]}?)"
+            for u in unknown
+            if u.lower() in known
+        ]
+        missing = [u for u in unknown if u.lower() not in known]
+        raise ValueError(
+            f"shock {s.name!r}: not variables of this run: "
+            f"{', '.join(spelt + missing)}; names are case-sensitive"
+        )
+    for c in s.changes:
+        try:
+            cells = c.cells(data)
+        except KeyError as e:  # a set name the run does not have
+            raise ValueError(f"shock {s.name!r}: the change on {c.var}: {e}") from e
+        if not cells:
+            raise ValueError(
+                f"shock {s.name!r}: the change on {c.var} reaches no cell "
+                "(a set with no members in this run?)"
+            )
+    if bad := unknown_cells(s, data):
+        raise ValueError(_not_cells(s.name, bad))
+
+
+def checked_levels(
+    s: Shock, data: MANAGEData, hold: tuple[tuple[str, Key], ...] = ()
+) -> dict[str, dict[Key, tuple[float, float]]]:
+    """``s.levels(data)`` after ``check_shock``, and after checking that every cell is
+    fixed in the solve year, by the closure of ``data`` or by ``hold``."""
+    check_shock(s, data)
+    fixed = {
+        k.lower(): {_strip(key) for key in v} for k, v in data.closure_cells.items()
+    }
+    held = set(hold)
+    free = [
+        (var, key)
+        for var, key in s.cells(data)
+        if key not in fixed.get(var.lower(), set()) and (var, key) not in held
+    ]
+    if free:
+        shown = ", ".join(f"{v}{k}" for v, k in free[:5])
+        raise ValueError(
+            f"shock {s.name!r}: {len(free)} cell(s) the baseline leaves free "
+            f"({shown}); hold them with "
+            "ClosureConfig.baseline().holding(shock, data)"
+        )
+    return s.levels(data)
 
 
 # ── steps ────────────────────────────────────────────────────────────────────
@@ -435,15 +496,17 @@ def policy_exercise(
             f"shock {shock.name!r}: {', '.join(bad)} takes the baseline's level in "
             "every year, so the shock would last one year only"
         )
+    check_shock(shock, data)
+    closure = MANAGEClosureConfig.simulation().holding(shock, data)
     return Exercise(
         MANAGE(
             bau_path=base.bau_path,
             include_reporting=base.include_reporting,
             backend=base.backend,
-            closure=MANAGEClosureConfig.simulation().holding(shock, data),
+            closure=closure,
         ),
         manage_policy_years(start, last, steps=shock.steps),
-        shock=shock.levels(data),
+        shock=checked_levels(shock, data.simulation(), closure.hold),
     )
 
 
@@ -501,6 +564,8 @@ __all__ = [
     "apply_shock",
     "cell",
     "cells_over",
+    "check_shock",
+    "checked_levels",
     "fix_taxes_from_shifters",
     "hold_cells",
     "manage_policy_years",
