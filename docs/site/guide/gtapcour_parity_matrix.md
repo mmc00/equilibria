@@ -6,8 +6,9 @@
 Every recorded GEMPACK run of RunGTAP's GTAPCOUR on its three datasets, run through
 {py:func}`equilibria.gtapcour.replicate` on JAX and compared with GEMPACK cell by
 cell: all 252 variables of `sl4dump.har`, and every value of `updated.har`
-within 1e-5 relative. `(change)` and `(linear,change)` variables are compared
-but have no bound yet. The shocks: `endow`, `exptax` and `prod` (as in
+within 1e-5 relative. The EV and its decomposition (`EV`, `EV_ALT`, `CNT*`) are
+within 1e-6 of the region's income (10 cents per 100,000 dollars). The other
+`(change)` variables are compared but have no bound yet. The shocks: `endow`, `exptax` and `prod` (as in
 {doc}`gtap6_parity_matrix`), `ft` (the Morocco-EU free-trade area) and `ml`
 (multilateral liberalisation); the closures: the six of
 {doc}`gtapcour_quickstart`, Step 3.

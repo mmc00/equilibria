@@ -14,6 +14,8 @@ commit log.
   of them), endowments, technology, population, terms of trade and investment-saving, with
   GEMPACK's formulas. With the shock solved in four steps (`WelfarePath`) every cell is within
   3 dollars per 100,000 of income of GEMPACK's `decomp.har`. It works on Pyomo and on JAX.
+- GTAP 6.2 and GTAPCOUR: `replicate(...).over_tolerance()` also judges the EV and its
+  decomposition (`EV`, `EV_ALT`, `CNT*`), within 1e-7 and 1e-6 of the region's income.
 - MANAGE (Ghana) runs on JAX: `MANAGE(backend="family")` in `equilibria.templates.manage.template`,
   with the same numbers as GAMS in the baseline, the five shocks and the policies to 2030. A run
   to 2030 takes 78 s against 183 s on Pyomo (one Mac, first run of the process). Pyomo stays the

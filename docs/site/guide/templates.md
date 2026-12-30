@@ -265,8 +265,8 @@ the same path. Each run is compared cell by cell with GEMSIM's `sl4dump.har`
 1e-4 points, every updated value within 1e-5 relative (the HAR is float32).
 VIWS is compared against VXWD + margins, because a HAR may break that identity
 (the GTAP 10A `gtap6_20x41` does, in 4 cells by more than 1e-5; 3x3 and 10x7 do
-not). `(change)` and `(linear,change)` variables are compared but have no
-bound yet. A 20x41 run is past the 3-minute Pyomo cap (ADR-0014).
+not). The EV and its decomposition (`EV`, `EV_ALT`, `CNT*`) must be within 1e-7 of
+the region's income; the other `(change)` variables are compared but have no bound yet. A 20x41 run is past the 3-minute Pyomo cap (ADR-0014).
 `GTAP6(backend="family")` runs the same recipes as JAX arrays with no Pyomo
 model: on 3x3 and 10x7 it matches Pyomo within 1e-9 in every cell. On the GTAP 11
 data its 10 `gtap6_20x41` runs passed the GEMSIM bounds
@@ -316,7 +316,8 @@ values must be within 1e-5 relative. The five FTA runs compare against
 RunGTAP's own program at Gragg 40-80-120, because at 20-40-60 GEMPACK's own step error is
 5.4e-3 points on qxs(sgp,EU,MOR). One cell, qiw(sgp,MOR) in those five
 runs, is held to 1.5e-3 points on Pyomo: it is our step error at 8/16 steps.
-`(change)` and `(linear,change)` variables are compared with no bound. A run
+The EV and its decomposition must be within 1e-6 of the region's income; the other
+`(change)` variables are compared with no bound. A run
 takes 0.9 minutes on Pyomo (1.9 for the FTA runs). The measurement and the
 evidence are in
 `specs/templates/gtapcour/changes/archive/2026-12-05-gtapcour-levels-template/measurement.md`.
