@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- GTAP v7: `equilibria.gtap.welfare_decomposition` splits the EV of each region into taxes (nine
+  of them), endowments, technology, population, terms of trade and investment-saving, with
+  GEMPACK's formulas. With the shock solved in four steps (`WelfarePath`) every cell is within
+  3 dollars per 100,000 of income of GEMPACK's `decomp.har`. It works on Pyomo and on JAX.
 - MANAGE (Ghana) runs on JAX: `MANAGE(backend="family")` in `equilibria.templates.manage.template`,
   with the same numbers as GAMS in the baseline, the five shocks and the policies to 2030. A run
   to 2030 takes 78 s against 183 s on Pyomo (one Mac, first run of the process). Pyomo stays the
@@ -27,11 +31,18 @@ commit log.
   many million dollars and balances the accounts again. A warning lists them. Off by default.
 
 ### Removed
+- The old welfare decomposition, which did not work: `compute_welfare_decomposition`,
+  `compute_welfare_decomposition_homotopy`, `write_welview_har` and the options
+  `--welfare-decomp` and `--welfare-har` of `run_gtap.py`. Use `welfare_decomposition`.
 - `GTAPParameters.load_from_har(filter_config=...)`, `FilterConfig` and `filter_sam`: they removed
   small trade flows and left the accounts unbalanced, without saying so. Use `drop_below`.
 - Old GTAP scripts that solved the single-file model (`GTAPModelEquations`), which the blocks
   replaced. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
   `diff_9x10_full.py`. The check of the equations against GAMS's (`nl`) now measures the blocks.
+
+### Changed
+- `gtap_static(shock_steps=...)` moves the shock on a straight line, as GEMPACK does; before, each
+  step compounded the change. The final solution is the same.
 
 ### Fixed
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a

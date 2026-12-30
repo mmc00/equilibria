@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -99,6 +100,29 @@ def _trade(levels, regions, pre: str, post: str) -> tuple[dict, dict]:
     return pct(out), pct(inn)
 
 
+def solved_levels(model: Any, names: Collection[str]) -> dict[str, dict[tuple, float]]:
+    """``{var: {(indices..., period): level}}`` of a solved model, on either backend."""
+    if getattr(model, "backend", "pyomo") == "family":
+        from equilibria.family.altertax.levels import family_levels
+
+        return family_levels(model.mp, names)
+    return model_levels(model.pyomo, names)
+
+
+def solved_ev(
+    model: Any, pre: str, post: str, shadow: dict | None = None
+) -> dict[str, float]:
+    """The regional EV of ``post`` at ``pre`` prices, on either backend: ``regional_ev``
+    or ``family_regional_ev``, the same shadow system."""
+    if getattr(model, "backend", "pyomo") == "family":
+        from equilibria.family.welfare_regional import family_regional_ev
+
+        return family_regional_ev(model, post, pre, shadow=shadow)
+    from equilibria.templates.gtap.welfare_regional import regional_ev
+
+    return regional_ev(model.pyomo, post, pre, shadow=shadow)
+
+
 def _linear(ex: Any, post: str) -> bool:
     """Whether the recipe solves ``post`` with a linear (Johansen) strategy."""
     recipe = getattr(ex, "recipe", None)
@@ -142,18 +166,8 @@ def results(
     regions = list(p.sets.r)
     names = (*EQ_VARS, *(v for v in REPORT_VARS if v not in EQ_VARS))
     shadow: dict = {}
-    if ex.template.backend == "family":
-        from equilibria.family.altertax.levels import family_levels
-        from equilibria.family.welfare_regional import family_regional_ev
-
-        levels = family_levels(ex.model.mp, names)
-        ev_r = family_regional_ev(ex.model, post, pre, shadow=shadow)
-    else:
-        from equilibria.templates.gtap.welfare_regional import regional_ev
-
-        m = ex.model.pyomo
-        levels = model_levels(m, names)
-        ev_r = regional_ev(m, post, pre, shadow=shadow)
+    levels = solved_levels(ex.model, names)
+    ev_r = solved_ev(ex.model, pre, post, shadow)
     ev = pd.Series(ev_r, name="EV", dtype=float)
     from equilibria.blocks.gtap._derived_params import capital_factors, xscale_data
 

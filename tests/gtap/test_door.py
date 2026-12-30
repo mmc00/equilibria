@@ -13,6 +13,11 @@ def test_same_objects() -> None:
     from equilibria.gtap._replicate import GTAPReplication, replicate
     from equilibria.gtap._results import GTAPResults, results
     from equilibria.gtap._shock import shock
+    from equilibria.gtap._welfare import (
+        WelfareDecomposition,
+        WelfarePath,
+        welfare_decomposition,
+    )
     from equilibria.report import summary
     from equilibria.templates.gtap.cmf import experiments
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
@@ -37,6 +42,9 @@ def test_same_objects() -> None:
         "results": results,
         "shock": shock,
         "summary": summary,
+        "WelfareDecomposition": WelfareDecomposition,
+        "WelfarePath": WelfarePath,
+        "welfare_decomposition": welfare_decomposition,
     }
     assert sorted(gtap.__all__) == sorted(want)
     for name, obj in want.items():

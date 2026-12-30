@@ -3,7 +3,8 @@
 The golden (``tests/examples/golden/pr3c_outputs_main.json``) holds every stdout line
 of the old-driver run, except three pages recorded by MAR-249 from their own runs:
 ``gtap_quickstart.md`` and ``welfare_decomposition.md`` (moved to the capFlex default
-closure; under the old closure they printed the old lines unchanged, f3fadc04) and the
+closure; under the old closure they printed the old lines unchanged, f3fadc04; the
+welfare page was recorded again on 2026-12-30, when it began to print the decomposition) and the
 new ``gtap_closures.md``; and ``gtapcour_quickstart.md``, recorded by MAR-325 from the
 page as it ran on Pyomo on ``main`` (a6310f7c) before it moved to the JAX backend, so
 the JAX page is held to the Pyomo lines. The six ``largest difference:``

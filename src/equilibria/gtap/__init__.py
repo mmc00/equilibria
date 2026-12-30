@@ -19,13 +19,15 @@ before any build; ``rate_cut`` writes RunGTAP's ``rate%`` out as ``tms`` cells;
 ``swap qe = pebfactreal``) with no ``@overwrite`` to write. ``experiments(dataset)``
 lists the GEMSIM runs recorded in the repository and
 ``replicate(dataset, experiment).over_tolerance()`` reruns one and compares every
-cell (``[]`` = replicates GEMSIM).
+cell (``[]`` = replicates GEMSIM). ``welfare_decomposition(ex)`` splits each region's EV into
+taxes, terms of trade, technology and the rest, as GEMPACK's ``decomp.har``.
 
 Every name is the same object as in its own module (``ClosureConfig`` is
 ``templates.gtap.gtap_contract.GTAPClosureConfig``, ``experiments`` is
 ``templates.gtap.cmf.experiments``, ``rate_cut`` is ``templates.gtap.rate_cut.rate_cut``),
-except ``load``, ``results``, ``shock``, ``replicate`` and ``GTAPReplication``, which
-are new. The old import paths keep working.
+except ``load``, ``results``, ``shock``, ``replicate``, ``GTAPReplication``,
+``welfare_decomposition``, ``WelfareDecomposition`` and ``WelfarePath``, which are
+new. The old import paths keep working.
 """
 
 from __future__ import annotations
@@ -36,6 +38,11 @@ from equilibria.gtap._load import load
 from equilibria.gtap._replicate import GTAPReplication, replicate
 from equilibria.gtap._results import GTAPResults, results
 from equilibria.gtap._shock import shock
+from equilibria.gtap._welfare import (
+    WelfareDecomposition,
+    WelfarePath,
+    welfare_decomposition,
+)
 from equilibria.report import summary
 from equilibria.templates.gtap.cmf import experiments
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig as ClosureConfig
@@ -50,6 +57,8 @@ __all__ = [
     "GTAP",
     "GTAPResults",
     "GTAPReplication",
+    "WelfareDecomposition",
+    "WelfarePath",
     "experiments",
     "gtap_static",
     "load",
@@ -60,4 +69,5 @@ __all__ = [
     "results",
     "shock",
     "summary",
+    "welfare_decomposition",
 ]
