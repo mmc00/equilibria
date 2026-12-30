@@ -4517,7 +4517,6 @@
  "tests/templates/gtap/test_mumps_symbolic_reuse.py::test_optout_env_default_is_on": 0.0,
  "tests/templates/gtap/test_mumps_symbolic_reuse.py::test_reuse_fewer_symbolics_same_solution": 50.676,
  "tests/templates/gtap/test_mumps_symbolic_reuse.py::test_symbolic_counter_increments": 32.036,
- "tests/templates/gtap/test_nl_compare_check_phase.py::test_check_phase_builds_counterfactual_altertax": 0.275,
  "tests/templates/gtap/test_nl_compare_period_filter.py::test_period_missing_from_a_multi_period_gams_nl_is_refused": 0.062,
  "tests/templates/gtap/test_nl_compare_period_filter.py::test_shock_phase_reads_gams_shock_rows": 0.089,
  "tests/templates/gtap/test_no_shock_identical_to_main.py::test_sin_shock_cada_fila_da_lo_mismo_que_antes_del_shockblock": 0.48,
