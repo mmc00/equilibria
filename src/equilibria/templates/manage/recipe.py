@@ -8,7 +8,14 @@ are named after the GDX year labels, so the comparison reads them directly.
 
 from __future__ import annotations
 
-from equilibria.core.recipe import KindPlan, Period, Recipe, Solver
+from equilibria.core.recipe import (
+    KindPlan,
+    Period,
+    Recipe,
+    Solver,
+    Strategy,
+    solve_once,
+)
 from equilibria.core.steps import freeze_other_periods
 from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.data import BASE_YEAR
@@ -20,7 +27,9 @@ from equilibria.templates.manage.steps import (
 )
 
 
-def manage_years(last: str | int, solver: Solver | None = None) -> Recipe:
+def manage_years(
+    last: str | int, solver: Solver | None = None, strategy: Strategy | None = None
+) -> Recipe:
     """``2014`` (calibrate, no solve), then one step per year up to ``last``: the
     exogenous cells and the lags moved to the year, the start point built as
     ``resLastYear.inc`` builds it (the free cells, then those no row reads, which
@@ -44,11 +53,14 @@ def manage_years(last: str | int, solver: Solver | None = None) -> Recipe:
                     unread_from_last_year,
                 ),
                 solver=positive_rate(solver or ipopt()),
+                strategy=strategy or solve_once,
             ),
         },
     )
 
 
-def manage_one_year(solver: Solver | None = None) -> Recipe:
+def manage_one_year(
+    solver: Solver | None = None, strategy: Strategy | None = None
+) -> Recipe:
     """``manage_years`` for 2015 only: GAMS's one-year run."""
-    return manage_years(2015, solver)
+    return manage_years(2015, solver, strategy)

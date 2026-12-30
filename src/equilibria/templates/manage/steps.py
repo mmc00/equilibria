@@ -399,7 +399,7 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     # too; they stay fixed here, value and bounds)
     unread: dict[str, list[tuple]] = {}
     if not solved:
-        for name, key in ctx.template.unread_cells(cast("Any", m).pyomo):
+        for name, key in cast("Any", m).manage_unread:
             unread.setdefault(name, []).append(key)
     for name in m.var_names():
         if name.endswith("_lag"):

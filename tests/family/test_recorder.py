@@ -1,5 +1,7 @@
 """RecordingModel: block rules run against arrays and leave a small expression tree."""
 
+from typing import Any
+
 import numpy as np
 import pytest
 
@@ -290,3 +292,67 @@ def test_the_compiled_program_does_not_grow_with_the_sum():
 
     assert len(_wide_term(20)[2]) > 4 * len(_wide_term(9)[2])
     assert size(20) == size(9)
+
+
+def _conditional(x, y):
+    """A rule with every conditional the recorder knows (Pyomo's names)."""
+    import pyomo.environ as pyo
+
+    inner = pyo.Expr_if(IF=x - y <= -1, THEN=y**2, ELSE=x * y)
+    kink = pyo.Expr_if(IF=x - y >= 1, THEN=pyo.exp(-x), ELSE=inner)
+    return kink + abs(y) + pyo.Expr_if(IF=x > 0, THEN=1, ELSE=0) * y
+
+
+@pytest.mark.parametrize("point", [(3.0, 1.5), (1.0, 3.0), (1.5, 1.2), (-0.5, -1.0)])
+def test_conditionals_give_pyomos_value_and_slope(point):
+    import jax
+    import pyomo.environ as pyo
+
+    from equilibria.backends.family_backend import _recording_intrinsics
+    from equilibria.family.recorder import signature, template
+
+    m: Any = pyo.ConcreteModel()
+    m.x, m.y = pyo.Var(initialize=point[0]), pyo.Var(initialize=point[1])
+    expected = _conditional(m.x, m.y)
+    # Pyomo has no symbolic derivative of Expr_if: central differences of its value
+    slope = []
+    for v in (m.x, m.y):
+        at0, ends = pyo.value(v), []
+        for h in (1e-6, -1e-6):
+            v.set_value(at0 + h)
+            ends.append(pyo.value(expected))
+        v.set_value(at0)
+        slope.append((ends[0] - ends[1]) / 2e-6)
+    leaves = [Node("v", (n, 0, v, True)) for n, v in zip("xy", point, strict=True)]
+    with _recording_intrinsics():
+        node = _conditional(*leaves)
+    assert node.evaluate() == pytest.approx(pyo.value(expected), rel=1e-14)
+    key, order, consts = signature(node)
+    at = np.array([point["xy".index(n)] for n, _ in order])
+    f = template(key)
+    assert float(f(at, np.array(consts), 1.0)) == pytest.approx(
+        pyo.value(expected), rel=1e-14
+    )
+    g = np.asarray(jax.grad(lambda z: f(z, np.array(consts), 1.0))(at))
+    for i, n in enumerate("xy"):
+        assert sum(d for d, (v, _) in zip(g, order, strict=True) if v == n) == (
+            pytest.approx(slope[i], rel=1e-8, abs=1e-8)
+        )
+
+
+def test_a_comparison_has_no_truth_value():
+    x = Node("v", ("x", 0, 1.0, True))
+    with pytest.raises(TypeError, match="Expr_if"):
+        max(x, 0.0)
+
+
+def test_a_condition_on_numbers_takes_its_branch():
+    from equilibria.family.recorder import fold_zeros, if_
+
+    x = Node("v", ("x", 0, 1.0, True))
+    assert if_(IF=True, THEN=x, ELSE=0.0) is x
+    lag = Node("v", ("lag", 0, 0.0, True))
+    folded = fold_zeros(
+        if_(IF=lag > 0, THEN=1.0, ELSE=x), lambda leaf: leaf[0] == "lag"
+    )
+    assert folded is x

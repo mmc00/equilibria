@@ -14,6 +14,9 @@ from typing import Any
 
 import numpy as np
 
+# a residual of this many units in the last place of the largest level is rounding
+ROUNDING = 16
+
 
 def _active_period(model: Any) -> str:
     periods = {t for r in model.mp.rows.values() for t in np.unique(r.period[r.active])}
@@ -22,10 +25,29 @@ def _active_period(model: Any) -> str:
     return periods.pop()
 
 
-def newton_family(*, tol: float = 1e-10, maxit: int = 50) -> Callable[[Any], str]:
-    """Solve the active period to ``||F||_inf < tol``; ``"optimal"`` or ``"failed"``."""
+def newton_family(
+    *,
+    tol: float = 1e-10,
+    maxit: int = 50,
+    delta: float | None = None,
+    stall: int | None = None,
+    scaled: bool = False,
+) -> Callable[[Any], str]:
+    """Solve the active period to ``||F||_inf < tol``; ``"optimal"`` or ``"failed"``.
+
+    ``delta``: ``newton_tr``'s trust radius. Its default fits levels near 1; a model
+    whose levels are of the order of 1e5 needs one of that order. ``stall``: stop
+    after this many iterations without a fall of ``||F||_inf``; the point is then
+    ``"optimal"`` too when the residual is at the rounding of its largest level
+    (``ROUNDING`` ulps), since no step can lower it: at 2e5 an ulp is 3e-11, and a row
+    of a few terms cannot be told from 0 below 1e-10. ``scaled``: measure each column
+    by its start level and each row by its largest term there (1 at least), so a model
+    with prices near 1 and levels of 1e5 does not refuse a good step for the rounding
+    of its large rows; ``tol`` stays on the rows as written."""
 
     def solve(model: Any) -> str:
+        from scipy.sparse import diags_array
+
         from equilibria.solver.newton_tr import newton_tr
 
         period = _active_period(model)
@@ -41,16 +63,42 @@ def newton_family(*, tol: float = 1e-10, maxit: int = 50) -> Callable[[Any], str
             lb[slots] = model.mp.vars[name].lb[at]
             ub[slots] = model.mp.vars[name].ub[at]
 
-        def F(x: np.ndarray) -> np.ndarray:
-            return ps.system.F(x)[rows]
+        x0 = ps.x0()
+        col, row = np.ones(n_cols), np.ones(n_cols)
+        if scaled:
+            col = np.maximum(np.abs(x0), 1.0)
+            terms = abs(ps.system.jac(x0).tocsr()[rows]).multiply(col).tocsr()
+            row = np.maximum(terms.max(axis=1).toarray().ravel(), 1.0)
+        by_row = diags_array(1 / row)
 
-        def J(x: np.ndarray) -> Any:
-            return ps.system.jac(x).tocsr()[rows]
+        def F(y: np.ndarray) -> np.ndarray:
+            return ps.system.F(y * col)[rows] / row
 
-        res = newton_tr(F, J, ps.x0(), lb, ub, ftol=tol, linsolve="direct", maxit=maxit)
-        model.write_back(ps, res.x)
-        residual = float(np.max(np.abs(F(res.x)))) if rows.size else 0.0
-        code = "optimal" if res.success and residual < tol else "failed"
+        def J(y: np.ndarray) -> Any:
+            j = ps.system.jac(y * col).tocsr()[rows]
+            return (by_row @ j.multiply(col)).tocsr() if scaled else j
+
+        res = newton_tr(
+            F,
+            J,
+            x0 / col,
+            lb / col,
+            ub / col,
+            ftol=0.0 if scaled else tol,
+            fscale=1 / row if scaled else None,
+            reltol=tol if scaled else None,
+            linsolve="direct",
+            maxit=maxit,
+            delta=delta,
+            stall=stall,
+        )
+        x = res.x * col
+        model.write_back(ps, x)
+        residual = float(np.max(np.abs(F(res.x) * row))) if rows.size else 0.0
+        solved = res.success and residual < tol
+        if res.stalled and n_cols:
+            solved = residual <= ROUNDING * float(np.spacing(np.max(np.abs(x))))
+        code = "optimal" if solved else "failed"
         model.last_solve = {"code": code, "residual": residual, "iterations": res.nit}
         return code
 

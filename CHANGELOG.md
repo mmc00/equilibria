@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE (Ghana) runs on JAX: `MANAGE(backend="family")` in `equilibria.templates.manage.template`,
+  with the same numbers as GAMS in the baseline, the five shocks and the policies to 2030. A run
+  to 2030 takes 78 s against 183 s on Pyomo (one Mac, first run of the process). Pyomo stays the
+  default.
 - MANAGE (Ghana) runs a policy over several years with real GDP free, as GAMS's task Simulation:
   `policy_exercise(shock, start, last)` in `equilibria.templates.manage.shocks` and the closure
   `ClosureConfig.simulation()`. Checked against GAMS's runs in `data/manage/gha_gtap9_policy_years`.

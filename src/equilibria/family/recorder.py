@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import operator
 from collections.abc import Iterable
 from numbers import Number
 from typing import Any
@@ -30,7 +31,8 @@ def _is_num(x) -> bool:
 
 
 class Node:
-    """Expression node. ``op`` in {'v', 'add', 'mul', 'div', 'pow', 'neg', 'sqrt', 'log', 'exp'}.
+    """Expression node. ``op`` in {'v', 'add', 'mul', 'div', 'pow', 'neg', 'sqrt', 'log', 'exp', 'abs'},
+    'if' (condition, then, else) or a comparison {'ge', 'gt', 'le', 'lt'}, a condition only.
 
     A leaf ('v') holds ``(var_name, flat_index, level, is_scalar)``. An 'add' node holds a list that
     may be shared with the node it was extended from (``_n`` is its own length), so
@@ -75,6 +77,10 @@ class Node:
             return _ev(a[0]) ** _ev(a[1])
         if op == "neg":
             return -_ev(a[0])
+        if op == "if":
+            return _ev(a[1]) if _ev(a[0]) else _ev(a[2])
+        if op in _COMPARE:
+            return float(_COMPARE[op](_ev(a[0]), _ev(a[1])))
         return _FUNCS[op](_ev(a[0]))
 
     def children(self):
@@ -121,6 +127,31 @@ class Node:
 
     def __pos__(self):
         return self
+
+    def __abs__(self):
+        return Node("abs", (self,))
+
+    # A comparison is the condition of an ``if_`` node, never a Python truth value: the
+    # branch taken depends on the point, and a rule is recorded once.
+    def __ge__(self, o):
+        return _compare("ge", self, o)
+
+    def __gt__(self, o):
+        return _compare("gt", self, o)
+
+    def __le__(self, o):
+        return _compare("le", self, o)
+
+    def __lt__(self, o):
+        return _compare("lt", self, o)
+
+    def __bool__(self) -> bool:
+        if self.op in _COMPARE:
+            raise TypeError(
+                "a comparison of variables has no truth value while an equation is "
+                "recorded: use pyomo.environ.Expr_if"
+            )
+        return True
 
     def __eq__(self, o):  # type: ignore[override]
         # Pyomo's ScalarVar subclasses VarData: `indexed_cell == scalar_var` dispatches
@@ -239,7 +270,27 @@ def _pow(a, b):
     return Node("pow", (float(a) if _is_num(a) else a, b))
 
 
-_FUNCS = {"sqrt": math.sqrt, "log": math.log, "exp": math.exp}
+def _compare(op: str, a, b):
+    if _is_num(a) and _is_num(b):
+        return _COMPARE[op](float(a), float(b))
+    return Node(op, (float(a) if _is_num(a) else a, float(b) if _is_num(b) else b))
+
+
+def if_(IF: Any, THEN: Any, ELSE: Any) -> Any:
+    """A drop-in for pyomo's ``Expr_if`` that records on nodes. A condition with no
+    variable in it takes its branch here."""
+    if not isinstance(IF, Node):
+        return THEN if IF else ELSE
+    return Node("if", (IF, *(float(x) if _is_num(x) else x for x in (THEN, ELSE))))
+
+
+_COMPARE = {
+    "ge": operator.ge,
+    "gt": operator.gt,
+    "le": operator.le,
+    "lt": operator.lt,
+}
+_FUNCS = {"sqrt": math.sqrt, "log": math.log, "exp": math.exp, "abs": abs}
 
 
 def intrinsic(name: str):
@@ -488,6 +539,10 @@ def fold_zeros(x, is_zero) -> Any:
         return _pow(kids[0], kids[1])
     if x.op == "neg":
         return _neg(kids[0])
+    if x.op == "if":
+        return if_(*kids)
+    if x.op in _COMPARE:
+        return _compare(x.op, kids[0], kids[1])
     return intrinsic(x.op)(kids[0])
 
 
@@ -525,7 +580,7 @@ def template(key) -> Any:
         import jax
         import jax.numpy as jnp
 
-        jfuncs = {"sqrt": jnp.sqrt, "log": jnp.log, "exp": jnp.exp}
+        jfuncs = {"sqrt": jnp.sqrt, "log": jnp.log, "exp": jnp.exp, "abs": jnp.abs}
         memo: dict = {}
 
         def build(k):
@@ -568,6 +623,12 @@ def template(key) -> Any:
                 return lambda xs, c: arg(parts[0], xs, c) ** arg(parts[1], xs, c)
             if op == "neg":
                 return lambda xs, c: -arg(parts[0], xs, c)
+            if op == "if":
+                # every branch is evaluated, as Pyomo does: a rule guards its own
+                return lambda xs, c: jnp.where(*(arg(p, xs, c) for p in parts))
+            if op in _COMPARE:
+                compare = _COMPARE[op]
+                return lambda xs, c: compare(arg(parts[0], xs, c), arg(parts[1], xs, c))
             g = jfuncs[op]
             return lambda xs, c: g(arg(parts[0], xs, c))
 
@@ -773,6 +834,7 @@ __all__ = [
     "Number",
     "RecordingModel",
     "Residual",
+    "if_",
     "intrinsic",
     "residual_terms",
     "var_shape",
