@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, cast
 
-from equilibria.core.recipe import StepContext
+from equilibria.core.recipe import Solver, StepContext
 from equilibria.templates.manage.blocks.funds import debt_weight
 from equilibria.templates.manage.calibration import DEBT_HISTORY, SOLVE_YEAR_FIXED
 
@@ -97,6 +97,8 @@ def advance_year(ctx: StepContext) -> None:
     - ``rgdpmp = p_GDP(t)``, the GDP target (:470);
     - ``brateU`` and ``drate`` (``SOLVE_YEAR_FIXED``) at their own level of the
       year, which GAMS sets for every year before the first solve;
+    - ``chixFacL``, when GDP is free (``MANAGEData.simulation``), at the
+      baseline's level of the year;
     - the debt history of ``e_avgDebtInt`` (``_debt_history``);
     - ``atFmSup`` of the labour factors grows with ``p_popT("P1564")`` (:490);
     - ``rowtransfers`` grows with ``pop.l("PTOTL") = p_popT`` (:165, 171;
@@ -143,7 +145,7 @@ def advance_year(ctx: StepContext) -> None:
         if name in history:
             move_fixed(m, name, t, {k: history[name][k] for k in held})
             continue
-        if name in SOLVE_YEAR_FIXED:
+        if name in SOLVE_YEAR_FIXED or (name == "chixFacL" and data.gdp_free):
             levels = own[name.lower()]
             last = m.values(name, prior)
             move_fixed(m, name, t, {k: levels.get(k, last[k]) for k in held})
@@ -154,6 +156,37 @@ def advance_year(ctx: StepContext) -> None:
             continue
         last = m.values(name, prior)
         move_fixed(m, name, t, {k: level(name, k, last[k]) for k in held})
+
+
+def positive_rate(solver: Solver) -> Solver:
+    """``solver``, solving again from ``-interest`` when it ends at a negative
+    interest rate. ``e_FundG`` and ``e_FundPriceD`` read ``interest**4``
+    (``p_omegaFund``), so with no public borrowing the rows hold at both signs,
+    and from a negative rate the next year has no solution. GAMS sets no bound
+    (kill_equ.inc:39) and ends on the positive side. A bound here would change
+    IPOPT's path in every other solve."""
+
+    def solve(model: Any) -> str:
+        status = solver(model)
+        if status != "optimal":
+            return status
+        negative = {
+            t: rate
+            for t in model.periods
+            if (rate := model.value("interest", (), t)) < 0
+        }
+        if not negative:
+            return status
+        for t, rate in negative.items():
+            model.set_values("interest", t, {(): -rate})
+        status = solver(model)
+        if status == "optimal" and any(
+            model.value("interest", (), t) < 0 for t in negative
+        ):
+            return "negative interest rate"
+        return status
+
+    return solve
 
 
 # ── start_from_last_year: resLastYear.inc ───────────────────────────────────
@@ -302,8 +335,17 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
     # growth of pgdpmp, 1 with no year before last, and per point of real growth
     # when GDP grew in both years; "v" = volume x price
     gdp_growth = gdp[(tl,)] / gdp[(pl,)]
-    volume, price = gdp_growth, 1.0
+    pop_growth = pop[("ptotl", tl)] / pop[("ptotl", pl)]
     past = _past(ctx)
+    if data.gdp_free and len(past) > 1:
+        # iterloop.inc:182, the task Simulation: the baseline's growth, plus what
+        # last year's growth per head differed from the baseline's
+        per_head = (m.value("rgdpmp", (), prior) / m.value("rgdpmp", (), past[1])) / (
+            pop[("ptotl", pl)] / pop[("ptotl", past[1].lower())]
+        )
+        planned = _param(data, "p_ggdppcT")[(pl,)]
+        gdp_growth += pop_growth * (per_head - 1 - planned)
+    volume, price = gdp_growth, 1.0
     if len(past) == 1:
         volume = max(1 - m.value("depr", (), prior) + 0.01, gdp_growth)
     else:
@@ -313,7 +355,6 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
         if last_growth > 1 and gdp_growth > 1:
             price = price / last_growth * gdp_growth
     value = volume * price
-    pop_growth = pop[("ptotl", tl)] / pop[("ptotl", pl)]
     factor = {"flat": 1.0, "volume": volume, "value": value, "price": price}
 
     def rule(name: str) -> Callable[[tuple, float], float]:

@@ -104,14 +104,16 @@ Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 @cache
-def _data(path: Path, hold: Hold = ()) -> MANAGEData:
+def _data(path: Path, hold: Hold = (), gdp_free: bool = False) -> MANAGEData:
     data = load_bau(path)
+    if gdp_free:
+        data = data.simulation()
     return _held(data, hold) if hold else data
 
 
 @cache
-def _calibration(path: Path, hold: Hold = ()) -> Calibration:
-    return calibrate(_data(path, hold))
+def _calibration(path: Path, hold: Hold = (), gdp_free: bool = False) -> Calibration:
+    return calibrate(_data(path, hold, gdp_free))
 
 
 def _held(data: MANAGEData, hold: Hold) -> MANAGEData:
@@ -207,12 +209,16 @@ class MANAGE(ModelTemplate):
             return tuple(self.closure.hold)
         return tuple(self.hold)
 
+    def gdp_free(self) -> bool:
+        """Whether the closure is GAMS's task Simulation."""
+        return self.closure is not None and self.closure.closure == "simulation"
+
     def data(self) -> MANAGEData:
         """GAMS's run, read once per file (solve units)."""
-        return _data(Path(self.bau_path), self.held())
+        return _data(Path(self.bau_path), self.held(), self.gdp_free())
 
     def calibration(self) -> Calibration:
-        return _calibration(Path(self.bau_path), self.held())
+        return _calibration(Path(self.bau_path), self.held(), self.gdp_free())
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""

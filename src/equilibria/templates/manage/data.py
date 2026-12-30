@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import math
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -102,6 +102,10 @@ class MANAGEData:
     scale: dict[str, float]
     path: Path | None = field(default=None, compare=False)  # the GDX it came from
     years: tuple[str, ...] = ("2014", "2015")  # the run's years, the base first
+    # the labour productivity (chixFacL) this baseline found for its GDP target,
+    # by year: what GAMS's task Simulation holds fixed
+    productivity: dict[str, float] = field(default_factory=dict)
+    gdp_free: bool = False  # the closure: Baseline, or Simulation (``simulation``)
 
     @property
     def solve_year(self) -> str:
@@ -119,6 +123,18 @@ class MANAGEData:
             if kept:
                 out[name] = kept
         return out
+
+    def simulation(self) -> MANAGEData:
+        """These data under the closure of GAMS's task Simulation: real GDP free
+        and labour productivity fixed at the baseline's level of each year
+        (``model_def.inc:265-276``, ``inical.inc`` ``chixFacL.fx``). Nothing else
+        changes."""
+        missing = [y for y in self.years[1:] if y not in self.productivity]
+        if missing:
+            raise ValueError(f"no chixFacL level in {', '.join(missing)}")
+        fixed = {k: v for k, v in self.fixed.items() if k != "rgdpmp"}
+        fixed["chixFacL"] = {(y,): self.productivity[y] for y in self.years[1:]}
+        return replace(self, fixed=fixed, gdp_free=True)
 
     @property
     def closure_cells(self) -> dict[str, Cells]:
@@ -191,17 +207,21 @@ def load_bau(path: Path) -> MANAGEData:
     }
     base: dict[str, Cells] = {}
     fixed: dict[str, Cells] = {}
+    productivity = dict.fromkeys(gdx.years, 0.0)  # the GDX leaves out zeros
     for v in get_variables(gdx.data):
         name = v["name"]
         for key, rec in read_variable_values(gdx.data, name).items():
             level = gdx.solve(name, key, rec["level"])
             if is_fixed(name, rec, level):
                 fixed.setdefault(name, {})[key] = level
+            if name == "chixFacL" and key[-1] in productivity:
+                productivity[key[-1]] = level
             if key and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
     data = MANAGEData(
-        dict(gdx.sets), params, base, fixed, dict(gdx.scale), Path(path), gdx.years
-    )
+        dict(gdx.sets), params, base, fixed, dict(gdx.scale), Path(path), gdx.years,
+        productivity,
+    )  # fmt: skip
     check_manage(data, Path(path))
     return data
 

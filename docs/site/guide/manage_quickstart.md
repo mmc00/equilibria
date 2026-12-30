@@ -142,6 +142,22 @@ The baseline closure is GAMS's task Baseline: real GDP is **fixed** in 2015 at
 its growth target (+2.18%). A shock does not move real GDP under this closure;
 it moves prices, the mix of output and trade.
 
+To see what a policy does to GDP over the years, `policy_exercise` uses GAMS's task Simulation:
+labour productivity stays at the baseline's level of each year and real GDP is **free**. The shock
+starts in the year you give and stays. A VAT 2 points higher from 2016 on lowers real GDP by 1.0 %
+in 2016; by 2030 GDP is 0.2 % above the baseline, as there is more public saving and more capital:
+
+```python
+from equilibria.templates.manage.shocks import SHOCKS, policy_exercise
+
+base = MANAGE(bau_path=Path(folder, "GHA_BaU.gdx"))
+policy = policy_exercise(SHOCKS["vat_up"], 2016, 2016, base)   # start, last year
+policy.run()
+gdp = [m.value("rgdpmp", (), "2016") for m in (policy.model, ex.model)]
+print(round(100 * (gdp[0] / gdp[1] - 1), 2))
+# -1.04
+```
+
 ## Step 3: Your own shock
 
 A shock is a GAMS shock file written as data: each `Change` fixes its cells at

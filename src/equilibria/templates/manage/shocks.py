@@ -49,11 +49,14 @@ from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
-from equilibria.templates.manage.data import MANAGEData
+from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED
+from equilibria.templates.manage.data import BASE_YEAR, MANAGEData
+from equilibria.templates.manage.recipe import manage_years
 from equilibria.templates.manage.steps import (
     advance_year,
     members,
     move_fixed,
+    positive_rate,
     start_from_last_year,
     unread_from_last_year,
 )
@@ -352,10 +355,58 @@ def manage_shock_year(solver: Solver | None = None, steps: int = 1) -> Recipe:
                     apply_shock,
                     fix_taxes_from_shifters,
                 ),
-                solver=solver or ipopt(),
+                solver=positive_rate(solver or ipopt()),
                 strategy=stepped(steps),
             ),
         },
+    )
+
+
+def manage_policy_years(
+    start: str | int, last: str | int, solver: Solver | None = None, steps: int = 1
+) -> Recipe:
+    """``manage_years(last)`` with a shock in ``start`` that stays: the years
+    before it are the baseline's, ``start`` takes the shock, and the years after
+    keep it, since ``advance_year`` moves every exogenous cell from the year
+    before."""
+    first = int(BASE_YEAR) + 1
+    if not first <= int(start) <= int(last):
+        raise ValueError(f"start = {start}: a year from {first} to {last} expected")
+    years, shocked = manage_years(last, solver), manage_shock_year(solver, steps)
+    return Recipe(
+        periods=tuple(
+            Period(p.name, "shock") if p.name == str(start) else p
+            for p in years.periods
+        ),
+        plans={**years.plans, "shock": shocked.plans["shock"]},
+    )
+
+
+def policy_exercise(
+    shock: Shock, start: str | int, last: str | int, template: Any = None
+) -> Any:
+    """``Exercise`` of ``shock`` from ``start`` on, to ``last``, with real GDP
+    free (GAMS's task Simulation). ``template``'s data must have the years."""
+    from equilibria.core.exercise import Exercise
+    from equilibria.templates.manage.closure import MANAGEClosureConfig
+    from equilibria.templates.manage.template import MANAGE
+
+    base = template if template is not None else MANAGE()
+    data = base.data()
+    own = {"chixFacL", *SOLVE_YEAR_FIXED}
+    if bad := sorted({c.var for c in shock.changes} & own):
+        raise ValueError(
+            f"shock {shock.name!r}: {', '.join(bad)} takes the baseline's level in "
+            "every year, so the shock would last one year only"
+        )
+    return Exercise(
+        MANAGE(
+            bau_path=base.bau_path,
+            include_reporting=base.include_reporting,
+            closure=MANAGEClosureConfig.simulation().holding(shock, data),
+        ),
+        manage_policy_years(start, last, steps=shock.steps),
+        shock=shock.levels(data),
     )
 
 
@@ -391,7 +442,9 @@ __all__ = [
     "cells_over",
     "fix_taxes_from_shifters",
     "hold_cells",
+    "manage_policy_years",
     "manage_shock_year",
+    "policy_exercise",
     "shock_exercise",
     "sign_flips",
     "stepped",

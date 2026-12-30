@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE (Ghana) runs a policy over several years with real GDP free, as GAMS's task Simulation:
+  `policy_exercise(shock, start, last)` in `equilibria.templates.manage.shocks` and the closure
+  `ClosureConfig.simulation()`. Checked against GAMS's runs in `data/manage/gha_gtap9_policy_years`.
 - MANAGE (Ghana) solves several years in a row: `manage_years(2030)` in
   `equilibria.templates.manage.recipe`, checked against GAMS in every year from 2014 to 2030. The
   data of those years are in `data/manage/gha_gtap9_years`.

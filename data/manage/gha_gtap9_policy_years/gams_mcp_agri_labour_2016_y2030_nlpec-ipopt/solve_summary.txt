@@ -1,0 +1,94 @@
+MODEL STATISTICS
+EXECUTION TIME       =        0.155 SECONDS     42 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        1.120 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2017)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(labsk_labus,a-oil,,2017)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2018)
+**** ERRORS/WARNINGS IN EQUATION e_FundG(2018)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2020)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(labsk_labus,a-oil,,2020)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.429 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.013 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.040 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+**** REPORT FILE SUMMARY
+EXECUTION TIME       =        1.106 SECONDS     72 MB  53.5.0 5dc151ca DAX-DAC
+**** FILE SUMMARY

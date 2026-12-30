@@ -14,6 +14,7 @@ from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.data import BASE_YEAR
 from equilibria.templates.manage.steps import (
     advance_year,
+    positive_rate,
     start_from_last_year,
     unread_from_last_year,
 )
@@ -42,7 +43,7 @@ def manage_years(last: str | int, solver: Solver | None = None) -> Recipe:
                     start_from_last_year,
                     unread_from_last_year,
                 ),
-                solver=solver or ipopt(),
+                solver=positive_rate(solver or ipopt()),
             ),
         },
     )

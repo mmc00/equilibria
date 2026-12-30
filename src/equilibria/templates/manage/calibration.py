@@ -687,7 +687,9 @@ def _lambda_free(
             and _fixed(data, "chixFacA", (a,))
             and _fixed(data, "chixFacV", ("",))
             and _fixed(data, "chixFacFA", (n, a))
-            and (not lab or _fixed(data, "chixFacL", ()))
+            # with GDP free GAMS fixes chixFacL and these cells at the product of
+            # their shifters; here their row gives that product
+            and (not lab or (_fixed(data, "chixFacL", ()) and not data.gdp_free))
             and (not cap or _fixed(data, "chixFacK", ()))
             and (not (cap or lab) or _fixed(data, "chixFacKL", ()))
             and (n not in members["fp"] or _fixed(data, "chixFacFP", ()))
