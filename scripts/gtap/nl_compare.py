@@ -1,13 +1,14 @@
 """GTAP .nl comparison tool — Layer 6 diagnostic.
 
-Writes Python GTAP models to .nl, fetches GAMS CompStat .nl via NEOS CONVERT,
-and diffs structure + linear Jacobian coefficients.
+Writes the .nl of the case the MCP gate builds (the blocks model on the core
+driver) and diffs its structure and linear Jacobian coefficients against the GAMS
+.nl recorded under data/. ``--skip-python`` writes the GAMS side only, with the
+local GAMS CONVERT (``--gams-local``) or NEOS.
 
 Usage:
-    uv run python3 scripts/gtap/nl_compare.py \\
-        --dataset 3x3 \\
+    uv run python scripts/gtap/nl_compare.py \\
+        --dataset gtap7_3x3 \\
         --phase base check shock \\
-        --neos-email dracomarmol@gmail.com \\
         --out-dir /tmp/gtap_nl
 """
 
@@ -23,9 +24,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts" / "gtap"))
 
-from equilibria.templates.gtap import GTAPParameters
-from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-from equilibria.templates.gtap.gtap_solver import GTAPSolver
 from _parity_json import make_violation, run_tool  # noqa: E402 — shared JSON contract
 
 # The standalone .gms builder generates results, so it lives with the model.
@@ -56,193 +54,6 @@ from nl_standalone import (  # noqa: E402, F401 — re-exported for callers of n
     _prm_as_assignments,
     _prm_har_as_assignments,
 )
-
-GDX9 = ROOT / "data/gtap7/9x10/basedata-9x10.gdx"
-
-
-_SQUARENESS_FORCED_PAIRS = [
-    ("eq_xfeq", "xf"),
-    ("eq_regy", "regy"),
-    ("eq_pwfact", "pwfact"),
-    ("eq_facty", "facty"),
-    ("eq_pfact", "pfact"),
-    ("eq_ytax", "ytax"),
-    ("eq_pfteq", "pft"),
-]
-_SQUARENESS_UNCONDITIONAL_PAIRS = [
-    ("eq_xft", "pft"),
-]
-
-
-def _shrink_sets(p: GTAPParameters, keep_r: list[str], keep_i: list[str]) -> None:
-    from diff_3x3_full import _shrink_sets as _do_shrink
-
-    _do_shrink(p, keep_r, keep_i)
-
-
-def _build_python_nl(
-    period: str,
-    p: GTAPParameters,
-    closure_config,
-    out_dir: Path,
-    base_model=None,
-) -> Path:
-    """Build Pyomo model for `period`, apply closure+patches, write .nl.
-
-    For the shock AND check periods, `base_model` (already-built base
-    ConcreteModel) is passed as `t0_snapshot` so that counterfactual equations
-    reference correct base-period levels.  The t_set is ("base", <period>) for
-    those, ("base",) for base.  The check is the altertax compStat
-    betaCal→check transition: counterfactual with the base frozen as snapshot,
-    but with NO tariff shock (imptx stays at base; that is applied only in the
-    shock branch of `build_python_nls`).
-    """
-    is_cf = period in ("shock", "check")
-    t0_snap = base_model if is_cf else None
-    rres = list(p.sets.r)[-1]
-
-    eq = GTAPModelEquations(
-        p.sets,
-        p,
-        closure=closure_config,
-        is_counterfactual=is_cf,
-        t0_snapshot=t0_snap,
-        residual_region=rres,
-    )
-    m = eq.build_model()
-
-    # Apply same closure + fixing as _run_path_capi_nonlinear_full
-    solver_helper = GTAPSolver(m, closure=closure_config, solver_name="path", params=p)
-    solver_helper.apply_closure(closure_config)
-    solver_helper.apply_conditional_fixing()
-
-    from _closure_patches import apply_squareness_patches
-
-    apply_squareness_patches(m, p, label=f"nl-write-{period}")
-    solver_helper.apply_aggressive_fixing_for_mcp()
-
-    out_path = out_dir / f"python_{period}.nl"
-    print(f"  Writing {out_path.name} ...")
-    m.write(str(out_path), format="nl", io_options={"symbolic_solver_labels": True})
-    kb = out_path.stat().st_size // 1024
-    print(f"  Written: {out_path.name} ({kb} KB)")
-    return out_path, m
-
-
-def build_python_nls(
-    phases: list[str],
-    out_dir: Path,
-    closure_config,
-    gdx_path: Path | None = None,
-    do_shrink: bool = True,
-    har_dir: Path | None = None,
-) -> dict[str, Path]:
-    """Build Python .nl files for each period in phases.
-
-    For the shock period, first builds (without solving) the base model to use
-    as t0_snapshot, then builds the shock model with imptx*1.10.
-
-    gdx_path: GTAP GDX to load (uppercase symbols). Defaults to the 9x10 dataset.
-    har_dir: directory with HAR files (basedata/sets/default/baserate). When given,
-        load_from_har is used instead of load_from_gdx (for GTAPAgg compstat datasets).
-    do_shrink: when True, shrink the loaded 9x10 to the KEEP_R x KEEP_I subset.
-    """
-    print("\n=== Phase 1: Python → .nl ===")
-    p = GTAPParameters()
-    if har_dir is not None:
-        p.load_from_har(
-            basedata_path=har_dir / "basedata.har",
-            sets_path=har_dir / "sets.har",
-            default_path=har_dir / "default.prm",
-            baserate_path=har_dir / "baserate.har",
-        )
-    else:
-        p.load_from_gdx(gdx_path or GDX9)
-        if do_shrink:
-            _shrink_sets(p, KEEP_R, KEEP_I)
-    print(f"  subset: r={list(p.sets.r)}  i={list(p.sets.i)}  a={list(p.sets.a)}")
-
-    import copy
-
-    paths: dict[str, Path] = {}
-    base_model = None  # cached base ConcreteModel for shock t0_snapshot
-
-    for period in ["base", "check", "shock", "altertax"]:
-        if period not in phases:
-            continue
-
-        params_to_use = p
-        period_closure = closure_config
-
-        if period == "shock":
-            p_shocked = copy.deepcopy(p)
-            for key in list(p_shocked.taxes.imptx.keys()):
-                old = float(p_shocked.taxes.imptx[key] or 0.0)
-                p_shocked.taxes.imptx[key] = old * 1.10
-            params_to_use = p_shocked
-            # Ensure we have a base model for t0_snapshot
-            if base_model is None:
-                print("  Building base model (for shock t0_snapshot) ...")
-                _, base_model = _build_python_nl("base", p, closure_config, out_dir)
-
-        elif period == "check":
-            # Altertax compStat betaCal→check transition: CD elasticities
-            # (esubva=1, esubd=esubm=0.95, etrae=1, omegaf=1) + altertax closure,
-            # but the BASE is frozen as t0_snapshot and NO tariff shock is applied
-            # (imptx stays at base). Mirrors the GAMS check .nl
-            # (_build_standalone_gms phase=="check"). The altertax branch hardcodes
-            # if_sub=False; we match that here so the .nl gate is comparable —
-            # closure_config.if_sub (the run's choice) is not threaded through.
-            from equilibria.templates.gtap.altertax import apply_altertax_elasticities
-            from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-
-            params_to_use = apply_altertax_elasticities(copy.deepcopy(p))
-            period_closure = GTAPClosureConfig(
-                name="altertax",
-                closure_type="MCP",
-                capital_mobility="mobile",
-                fix_endowments=False,
-                fix_taxes=True,
-                fix_technology=True,
-                if_sub=False,
-            )
-            # Ensure we have a base model for t0_snapshot (built once, reused).
-            if base_model is None:
-                print("  Building base model (for check t0_snapshot) ...")
-                _, base_model = _build_python_nl("base", p, closure_config, out_dir)
-
-        elif period == "altertax":
-            # Malcolm (1998) CD-elasticity closure: override elasticities,
-            # use altertax closure preset. No tariff shock applied to the .nl —
-            # the .nl comparison is coefficient-only (structure check).
-            from equilibria.templates.gtap.altertax import apply_altertax_elasticities
-            from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-
-            params_to_use = apply_altertax_elasticities(copy.deepcopy(p))
-            period_closure = GTAPClosureConfig(
-                name="altertax",
-                closure_type="MCP",
-                capital_mobility="mobile",
-                fix_endowments=False,
-                fix_taxes=True,
-                fix_technology=True,
-                if_sub=False,
-            )
-
-        t0 = time.perf_counter()
-        nl_path, built_model = _build_python_nl(
-            period,
-            params_to_use,
-            period_closure,
-            out_dir,
-            base_model=base_model if period in ("shock", "check") else None,
-        )
-        if period == "base":
-            base_model = built_model  # cache for shock
-        print(f"  {period}: {time.perf_counter() - t0:.1f}s")
-        paths[period] = nl_path
-
-    return paths
 
 
 # ---------------------------------------------------------------------------
@@ -1579,6 +1390,50 @@ def gate_references(dataset: str, mode: str, ifsub: int) -> dict | None:
     return {"nl": nl, "gdx": mcp / "out.gdx"}
 
 
+def _write_nl(model, out: Path) -> None:
+    """Write the staged period of a Pyomo model to ``out`` with its row and column
+    names. altertax rebuilds eq_nd/eq_va in check and shock under another name
+    (``pyomo_ops.recalibrate_and_ava``); the .row gets the equation's own name back,
+    or those rows would match no GAMS row and go uncompared."""
+    m = model.pyomo
+    m.write(str(out), format="nl", io_options={"symbolic_solver_labels": True})
+    names = {
+        f"_eq_{v}_recal_{r}_{a}_{t}": f"eq_{v}[{r},{a},{t}]"
+        for v in ("nd", "va")
+        for r, a, t in getattr(m, f"eq_{v}")
+    }
+    row = out.with_suffix(".row")
+    lines = row.read_text().splitlines()
+    row.write_text("\n".join(names.get(x, x) for x in lines) + "\n")
+
+
+def build_python_nls_unsolved(
+    dataset: str, phases, out_dir: Path, mode: str = "altertax", ifsub: int = 0
+) -> dict[str, Path]:
+    """Write ``python_<period>.nl`` for each phase of the MCP gate's case without
+    solving: every period is written at its starting point, the calibrated one. The
+    linear coefficients do not depend on that point, so this needs neither PATH nor
+    a GAMS GDX (the .nl gate, ``test_gtap7_nl_parity``). The welfare rows stay in,
+    and so do the zero-flow rows PATH would switch off."""
+    from _core_run import solve_on_core
+    from seed_and_solve import _case
+
+    paths: dict[str, Path] = {}
+
+    def write_only(model):
+        period = model.staged.period
+        if period in phases and period not in paths:
+            paths[period] = out_dir / f"python_{period}.nl"
+            _write_nl(model, paths[period])
+        return "optimal"
+
+    p, gc, rr = _case(dataset, bool(ifsub), mode)
+    solve_on_core(
+        p, gc, rr, mode=mode, solve_base=True, mute_welfare=False, solver=write_only
+    )
+    return paths
+
+
 def build_python_nls_gate(
     dataset: str, phases, out_dir: Path, mode: str, ifsub: int, gdx: Path
 ) -> dict[str, Path]:
@@ -1608,9 +1463,7 @@ def build_python_nls_gate(
                 name, period, {k: v for k, v in levels.items() if k not in fixed}
             )
         out = out_dir / f"python_{period}.nl"
-        model.pyomo.write(
-            str(out), format="nl", io_options={"symbolic_solver_labels": True}
-        )
+        _write_nl(model, out)
         paths[period] = out
         for name, levels in solved.items():
             model.set_values(name, period, levels)
@@ -1730,26 +1583,50 @@ def _run_nl_gate(args, refs: dict) -> dict:
     )
 
 
-def _run_nl(args) -> dict:
-    """Build/parse the .nl files, diff per phase, return a common-schema dict. With
-    the data/ references of the gate case (and the Python side asked for), that
-    case (``_run_nl_gate``); otherwise the old monolith route."""
-    refs = (
-        None
-        if args.skip_python
-        else gate_references(args.dataset, args.mode, args.ifsub)
+def _write_gams_nl(args) -> dict:
+    """``--skip-python``: write the GAMS .nl of a gtap7 dataset and stop."""
+    from _parity_datasets import DATASETS
+
+    ds = DATASETS.get(args.dataset)
+    if ds is None or ds.agg_gdx is None:
+        return dict(
+            status="error",
+            period=None,
+            violations=[],
+            headline=f"no consolidated GDX to write the GAMS .nl of {args.dataset}",
+            meta={"error_kind": "gams_data_missing"},
+        )
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    paths = fetch_gams_nl(
+        args.out_dir,
+        args.neos_email,
+        list(args.phase),
+        agg_gdx=ds.agg_gdx,
+        har_dir=dataset_dir(ds.name),
+        ifsub=args.ifsub,
+        local=args.gams_local,
+        fbep=args.fbep,
     )
-    if refs is not None:
-        gdx = getattr(args, "gdx", None)
-        if gdx is not None:
-            refs = {**refs, "gdx": Path(gdx)}  # the cascade's own seed, as every layer
-        return _run_nl_gate(args, refs)
-    if getattr(args, "gate_only", False):
-        # the cascade: a diff of the old monolith is not the gate case's answer
+    return dict(
+        status="clean",
+        period=None,
+        headline=f"GAMS .nl written for {', '.join(args.phase)} (python side skipped)",
+        violations=[],
+        meta={"gams_nl": {p: str(v) for p, v in paths.items()}},
+    )
+
+
+def _run_nl(args) -> dict:
+    """Diff the gate case against its data/ GAMS .nl (``_run_nl_gate``), an error if
+    data/ has none; with ``--skip-python``, write the GAMS side only."""
+    if args.skip_python:
+        return _write_gams_nl(args)
+    refs = gate_references(args.dataset, args.mode, args.ifsub)
+    if refs is None:
         phase = args.phase[0] if len(args.phase) == 1 else None
         return dict(
             status="error",
-            period=None if phase is None else _phase_to_period(phase),
+            period=phase,
             violations=[],
             headline=(
                 f"no data/ GAMS .nl and MCP reference of the gate case for "
@@ -1757,207 +1634,9 @@ def _run_nl(args) -> dict:
             ),
             meta={"error_kind": "gate_case_missing", "case": "mcp_gate"},
         )
-    from run_gtap import _build_gtap_contract_with_calibration  # noqa: F401
-    from _parity_datasets import DATASETS
-    from _nl_parser import parse_nl
-
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-
-    global KEEP_R, KEEP_I
-    if args.keep_r:
-        KEEP_R = list(args.keep_r)
-    if args.keep_i:
-        KEEP_I = list(args.keep_i)
-    custom_subset = bool(args.keep_r or args.keep_i)
-    full = args.full_9x10
-    gams_shrink = (args.gams_shrink or custom_subset) and not full
-
-    ds = DATASETS.get(args.dataset) or DATASETS["9x10"]
-    use_agg = ds.mode == "compstat" and ds.agg_gdx is not None
-    if use_agg:
-        from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-
-        _reg = _gdx_set_elements(ds.agg_gdx, "REG")
-        _comm = _gdx_set_elements(ds.agg_gdx, "COMM")
-        _rres, _rmuv, _imuv = _muv_baskets(_reg, _comm)
-        closure_config = GTAPClosureConfig(if_sub=False, rmuv=_rmuv, imuv=_imuv)
-        full, gams_shrink = True, False
-    else:
-        contract = _build_gtap_contract_with_calibration(ds.nl_contract)
-        closure_update = {"if_sub": False}
-        if full:
-            closure_update["rmuv"], closure_update["imuv"] = ds.nl_full_muv
-        elif gams_shrink:
-            _rres, _rmuv, _imuv = _muv_baskets(KEEP_R, KEEP_I)
-            closure_update["rmuv"] = _rmuv
-            closure_update["imuv"] = _imuv
-        closure_config = contract.closure.model_copy(update=closure_update)
-
-    _har_dir = (dataset_dir(ds.name)) if use_agg else None
-    if not args.skip_python:
-        py_paths = build_python_nls(
-            args.phase,
-            args.out_dir,
-            closure_config,
-            gdx_path=(None if use_agg else ds.agg_gdx),
-            do_shrink=not full,
-            har_dir=_har_dir,
-        )
-    else:
-        py_paths = {p: args.out_dir / f"python_{p}.nl" for p in args.phase}
-
-    gams_nl_paths: dict[str, Path] = {}
-    if not args.skip_gams:
-        gams_nl_paths = fetch_gams_nl(
-            args.out_dir,
-            args.neos_email,
-            list(args.phase),
-            shrink=gams_shrink,
-            agg_gdx=(ds.agg_gdx if use_agg else None),
-            har_dir=_har_dir,
-            ifsub=args.ifsub,
-            local=args.gams_local,
-            fbep=args.fbep,
-        )
-    else:
-        for phase in args.phase:
-            for p in (
-                args.out_dir / f"gams_{phase}.nl",
-                args.out_dir / "gams_compstat.nl",
-            ):
-                if p.exists():
-                    gams_nl_paths[phase] = p
-                    break
-
-    per_phase = {}
-    all_viols = []
-    skipped = []
-    for period in args.phase:
-        py_nl = py_paths.get(period)
-        gams_nl = gams_nl_paths.get(period)
-        if py_nl is None or not Path(py_nl).exists():
-            skipped.append({"phase": period, "reason": "python_nl_missing"})
-            continue
-        if gams_nl is None or not Path(gams_nl).exists():
-            skipped.append({"phase": period, "reason": "gams_nl_missing"})
-            continue
-        py_m = parse_nl(py_nl)
-        gams_m = parse_nl(gams_nl)
-        result = diff_nl_models(
-            py_m, gams_m, tol_rel=args.tol_rel, py_period=period, cell_cap=args.cell_cap
-        )
-        print_diff_report(result, period, tol_rel=args.tol_rel)  # -> stderr
-        viols = _cells_to_violations(result)
-        for v in viols:
-            v["phase"] = period
-        all_viols.extend(viols)
-        n_diff = sum(fs["n_diff"] for fs in result["family_stats"].values())
-        per_phase[period] = {
-            "n_common_cons": result["n_common_cons"],
-            "comparable": result["n_common_cons"] > 0,
-            "n_cell_diffs_total": n_diff,
-            "n_cell_diffs_reported": len(viols),
-            "cell_truncated": result["cell_truncated"],
-            "structural": result["structural"],
-            "only_py_vars": result["only_py_vars"][:50],
-            "only_gams_vars": result["only_gams_vars"][:50],
-            "only_py_cons": result["only_py_cons"][:50],
-            "only_gams_cons": result["only_gams_cons"][:50],
-        }
-
-    if args.skip_python and len(gams_nl_paths) == len(args.phase):
-        # Asked for the GAMS side only (regenerate_gams.py): writing it is the job.
-        return dict(
-            status="clean",
-            period=None,
-            headline=f"GAMS .nl written for {', '.join(args.phase)} (python side skipped)",
-            violations=[],
-            meta={"gams_nl": {p: str(v) for p, v in gams_nl_paths.items()}},
-        )
-
-    if not per_phase and skipped:
-        return dict(
-            status="error",
-            period=None,
-            headline=(
-                "no phase could be diffed — "
-                + "; ".join(f"{s['phase']}:{s['reason']}" for s in skipped)
-            ),
-            violations=[],
-            meta={
-                "error_kind": "no_phase_diffed",
-                "skipped": skipped,
-                "phases": list(args.phase),
-                "skip_gams": args.skip_gams,
-                "skip_python": args.skip_python,
-            },
-        )
-
-    diffed = list(per_phase.keys())
-    comparable_phases = [p for p, d in per_phase.items() if d["comparable"]]
-    n_total = sum(p["n_cell_diffs_total"] for p in per_phase.values())
-    # period: the phase if exactly one was diffed, else None (off the orchestrator
-    # axis). When None the per-phase detail lives in meta.per_phase.
-    period = _phase_to_period(diffed[0]) if len(diffed) == 1 else None
-
-    # NO phase shared any named constraint → the comparison was VACUOUS (the GAMS
-    # .nl has no .row/.col so its rows are anonymous c[idx]). Report error, NOT a
-    # spurious "clean" — Phase 2 must not read this as "algebra matches".
-    if not comparable_phases:
-        return dict(
-            status="error",
-            period=period,
-            headline=(
-                f"no common named constraints in any phase "
-                f"({'/'.join(diffed)}) — GAMS .nl likely missing .row/.col "
-                f"sidecars; coefficient diff is vacuous, not 'clean'"
-            ),
-            violations=[],
-            meta={
-                "error_kind": "no_common_constraints",
-                "comparison": "python_vs_gams_per_phase",
-                "phases_diffed": diffed,
-                "phases_skipped": skipped,
-                "tol_rel": args.tol_rel,
-                "dataset_mode": ds.mode,
-                "per_phase": per_phase,
-            },
-        )
-
-    status = "dirty" if all_viols else "clean"
-    if status == "clean":
-        headline = (
-            f"Jacobian coefficient diff ({'/'.join(comparable_phases)}): "
-            f"0 cells differ at tol_rel={args.tol_rel:g} over "
-            f"{sum(per_phase[p]['n_common_cons'] for p in comparable_phases)} "
-            f"common constraints — algebra matches; this layer does not "
-            f"explain the gap"
-        )
-    else:
-        worst = max(all_viols, key=lambda v: abs(v["value"]))
-        headline = (
-            f"Jacobian coefficient diff ({'/'.join(comparable_phases)}): "
-            f"{n_total} cell(s) differ > {args.tol_rel:g}; worst "
-            f"{worst['entity']} rel={worst['diff_rel']:.2e} "
-            f"abs={worst['diff_abs']:.2e}"
-        )
-    return dict(
-        status=status,
-        period=period,
-        headline=headline,
-        violations=all_viols,
-        meta={
-            "comparison": "python_vs_gams_per_phase",
-            "phases_diffed": diffed,
-            "phases_comparable": comparable_phases,
-            "phases_skipped": skipped,
-            "tol_rel": args.tol_rel,
-            "cell_cap": args.cell_cap,
-            "n_cell_diffs_total": n_total,
-            "dataset_mode": ds.mode,
-            "per_phase": per_phase,
-        },
-    )
+    if args.gdx is not None:
+        refs = {**refs, "gdx": Path(args.gdx)}  # the cascade's own seed, as every layer
+    return _run_nl_gate(args, refs)
 
 
 def main() -> int:
@@ -1973,25 +1652,17 @@ def main() -> int:
     )
     ap.add_argument(
         "--dataset",
-        default="3x3",
-        help="3x3 / 9x10 (9x10 GDX, optionally shrunk), or a GTAPAgg "
-        "registry key with a consolidated GDX, e.g. gtap7_3x3, "
-        "gtap7_5x5, gtap7_10x7, gtap7_20x41 (sets-agnostic NEOS).",
+        default="gtap7_3x3",
+        help="a dataset under data/gtap7, e.g. gtap7_3x3, gtap7_10x7",
     )
     ap.add_argument(
         "--phase",
         nargs="+",
-        choices=["base", "check", "shock", "altertax"],
+        choices=["base", "check", "shock"],
         default=["base", "check", "shock"],
     )
     ap.add_argument("--neos-email", default="dracomarmol@gmail.com")
     ap.add_argument("--out-dir", type=Path, default=Path("/tmp/gtap_nl"))
-    ap.add_argument(
-        "--gate-only",
-        action="store_true",
-        help="the cascade's call: the gate case or an error, never the old "
-        "monolith route",
-    )
     ap.add_argument(
         "--gdx",
         type=Path,
@@ -1999,47 +1670,15 @@ def main() -> int:
         help="GDX the gate case is seeded from (default: the data/ MCP reference)",
     )
     ap.add_argument(
-        "--skip-gams",
-        action="store_true",
-        help="Skip NEOS submission; use existing gams_compstat.nl",
-    )
-    ap.add_argument(
         "--skip-python",
         action="store_true",
-        help="Skip Python model builds; use existing python_*.nl files",
+        help="write the GAMS .nl only (no Python side, no diff)",
     )
     ap.add_argument(
         "--tol-rel",
         type=float,
         default=1e-4,
         help="Relative tolerance for coefficient diff",
-    )
-    ap.add_argument(
-        "--gams-shrink",
-        action="store_true",
-        help="Shrink the GAMS sets to the same KEEP_R x KEEP_I subset "
-        "the Python side uses (full 9x10 data, subset sets) — "
-        "true apples-to-apples 3x3 .nl comparison.",
-    )
-    ap.add_argument(
-        "--full-9x10",
-        action="store_true",
-        help="Run BOTH sides on the full 9x10 (no _shrink_sets, GAMS "
-        "default full getdata) — largest in-dataset comparison. "
-        "Overrides --gams-shrink.",
-    )
-    ap.add_argument(
-        "--keep-r",
-        nargs="+",
-        default=None,
-        help="Override KEEP_R: regions to keep for the shrunk subset "
-        "(intermediate 9x10 sizes, e.g. 5x5). Implies --gams-shrink.",
-    )
-    ap.add_argument(
-        "--keep-i",
-        nargs="+",
-        default=None,
-        help="Override KEEP_I: commodities to keep for the shrunk subset.",
     )
     ap.add_argument(
         "--cell-cap",
@@ -2078,7 +1717,7 @@ def main() -> int:
 
     # mode=gtap: only the gate route writes that case (the core driver, at the
     # solve), and it needs a GAMS .nl of the gtap mode under data/; none is recorded
-    # yet, so say so rather than fall back to the altertax monolith.
+    # yet, so say so.
     if (
         args.mode == "gtap"
         and gate_references(args.dataset, "gtap", args.ifsub) is None

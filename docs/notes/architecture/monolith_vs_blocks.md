@@ -4,7 +4,9 @@ Newcomers to the repo tend to assume that `templates/gtap/gtap_model_equations.p
 "monolith") and `blocks/gtap/` (the "blocks") are two alternative implementations of the same
 model, and that the first is legacy waiting to be deleted.
 
-**They are not.** This document exists to prevent that mistake, which has already cost time once.
+**They were not**, and this document was written to prevent that mistake. Since December 2026 the
+second half is true: no gate reads the monolith and it is being removed (`R-MONOLITH` in
+`docs/roadmap.md`). The rest is kept for what it explains about the blocks.
 
 ## Who depends on whom
 
@@ -19,7 +21,7 @@ reflection asks for its SP model per method. What remains is of another kind:
 | Place | What it does |
 |---|---|
 | `templates/gtap/__init__.py:58` | Any `import equilibria.templates.gtap` loads the monolith |
-| 1 of the 5 gates | The monolith is the oracle against GAMS (only `nl`) |
+| The gates | None since December 2026; the last one was `nl` |
 
 Deleting `gtap_model_equations.py` causes a *collection error* in ~34 test files — **including
 the 9 that exercise only blocks**, because the import fails before reaching them.
@@ -51,17 +53,16 @@ The asymmetry runs the opposite way to what intuition suggests:
 
 `gtap_contract.py:357` declares 5 `savf_flag`; the monolith implements 2.
 
-## Why the monolith is kept
+## Which model each gate measures
 
-It is the fidelity oracle against **GAMS** in 1 of the 5 gates of
-`scripts/gtap/run_parity_gates.py` — only `nl`. (There were 3: `nlp` and `mcp` moved to blocks on
-2026-09-17.)
+All of them measure the blocks: `nlp` and `mcp` moved on 2026-09-17 and `nl`, the last one, in
+December 2026.
 
 | Gate | Path | Reference |
 |---|---|---|
 | `test_gtap7_mcp_parity.py` | **blocks** (since 2026-09-17) | GAMS/PATH |
 | `test_gtap7_nlp_parity.py` | **blocks** (since 2026-09-17) | GAMS/IPOPT |
-| `test_gtap7_nl_parity.py` | monolith (via `nl_compare`) | GAMS `.nl` |
+| `test_gtap7_nl_parity.py` | **blocks** (since December 2026, via `nl_compare`) | GAMS `.nl` |
 | `test_gtap7_gempack_parity.py` | **blocks** | GEMPACK SL4 |
 | `tests/templates/gtap_logvalue/` | blocks | Julia/port |
 
@@ -95,8 +96,12 @@ silently back to the normal blocks one.)
 blocks. The monolith is marked as a **manual reference** in its docstring; the only gate
 that measures it is `nl`.
 
-The `nl` gate still reads it, deliberately: it compares the **emitted** `.nl` against GAMS's
-—structure, not solve— and has no equivalent in blocks.
+**Fourth cut — done (December 2026).** The `nl` gate, which compares the **emitted** `.nl` against
+GAMS's —structure, not solve—, builds the blocks for the base, the check and the shock, without
+solving anything. Every coefficient the two have in common matches, with two differences from what
+it measured on the monolith: the `eq_pfa` gap is gone (it was the monolith's), and the base rows
+of `eq_pabs`, `eq_pfact` and `eq_pwfact` are not compared, because the blocks write them through
+auxiliary aggregates that GAMS does not have.
 
 ### Why the migration was possible: the gap was in the denominator
 

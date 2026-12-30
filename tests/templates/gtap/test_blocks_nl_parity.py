@@ -1,36 +1,22 @@
-"""Gate estructural del .nl para el camino de BLOQUES.
+"""The base equations of the blocks model against GAMS's, from the single-period build.
 
-El hueco que tapa: los cuatro gates de bloques (mcp, nlp, gempack, logvalue)
-RESUELVEN y comparan niveles.  Un modelo estructuralmente distinto que converja
-al mismo punto los pasa todos en verde.  Este gate compara la FORMA —los
-coeficientes del .nl emitido, sin resolver— contra la misma fixture de GAMS que
-usa ``test_gtap7_nl_parity`` para el monolito.
+``test_gtap7_nl_parity`` checks the base, the check and the shock of the model the
+driver solves. This one builds the base with ``build_block_single_period``, which that
+path does not use, so an error in the single-period composition alone shows here.
+Nothing is solved: it needs no solver and no GDX.
 
-Es el unico gate de bloques que no necesita solver ni GDX, igual que su gemelo
-del monolito.
-
-Alcance: fase ``base``.  ``build_block_single_period`` no acepta todavia
-``is_counterfactual``/``t0_snapshot``, que es lo que check/shock necesitan para
-referenciar los niveles del periodo base; ampliarlo es trabajo aparte.
+A .nl row has two parts: the linear coefficients and the nonlinear segment (CES powers,
+elasticities). ``diff_nl_models`` compares the first. It therefore sees different linear
+coefficients, rows and columns that appear or go, different bounds and whole families
+missing on one side, and it does not see:
+  - a change inside a nonlinear term. Measured (2026-09-21): ``1.0001 * and_val * xp``
+    in eq_nd leaves the gate green, because the factor goes to the nonlinear segment
+    (eq_nd writes only two linear columns: nd and xp);
+  - anything of an equation GAMS does not have (eq_pp_rai).
+The gates that solve and compare levels (mcp, nlp) cover the nonlinear part.
 
 Run:
     uv run pytest tests/templates/gtap/test_blocks_nl_parity.py -v
-    uv run pytest tests/templates/gtap/test_blocks_nl_parity.py -v -k gtap7_3x3
-
-ALCANCE (medido, no supuesto).  Un .nl guarda cada fila en dos partes: los
-coeficientes LINEALES del Jacobiano y el segmento NO LINEAL (potencias CES,
-elasticidades).  ``diff_nl_models`` compara la primera.  Por tanto este gate
-detecta:
-  - coeficientes lineales distintos, filas/columnas que aparecen o desaparecen,
-    bounds distintos, y familias enteras ausentes en un lado.
-y NO detecta:
-  - un cambio DENTRO de un termino no lineal.  MEDIDO (2026-09-21): alterar
-    ``and_val * m.xp[r,a]`` a ``1.0001 * and_val * ...`` en eq_nd deja el gate
-    en VERDE, porque ese factor se absorbe en el segmento no lineal (eq_nd emite
-    solo 2 columnas lineales: nd y xp).
-  - nada de una ecuacion que no exista en GAMS (p.ej. eq_pp_rai: 0 ocurrencias
-    en el comp .gms), porque no hay contraparte con la que emparejar.
-Para el nucleo no lineal el gate que manda es el de solve+niveles (mcp/nlp).
 """
 
 from __future__ import annotations
@@ -52,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_gtap7_nl_parity import _KNOWN_GAPS, gap_counts  # noqa: E402
 
-# Misma lista que el gate del monolito: la matriz de cobertura es la fuente unica.
+# The same list as test_gtap7_nl_parity: the coverage matrix is the only source.
 DATASETS = [
     r.dataset
     for r in nl_rows()
@@ -62,7 +48,7 @@ DATASETS = [
 
 @pytest.mark.parametrize("dataset", DATASETS)
 def test_blocks_nl_parity_base(dataset: str, tmp_path: Path) -> None:
-    """Los coeficientes del .nl de BLOQUES cuadran con la fixture GAMS (base)."""
+    """The coefficients of the blocks .nl match the GAMS fixture (base)."""
     from _nl_parser import parse_nl
     from nl_compare import diff_bounds, diff_nl_models
 
@@ -76,11 +62,11 @@ def test_blocks_nl_parity_base(dataset: str, tmp_path: Path) -> None:
         dataset, "gams", form="nl", mode="altertax", ifsub=0, fbep="zero"
     )
     if fixture_dir is None:
-        pytest.skip(f"no hay .nl de GAMS registrado para {dataset}")
+        pytest.skip(f"no recorded GAMS .nl for {dataset}")
     gams_nl_path = fixture_dir / "gams_base.nl"
     har_dir = dataset_dir(dataset)
     if not (har_dir / "basedata.har").exists():
-        pytest.skip(f"no hay datos HAR para {dataset}")
+        pytest.skip(f"no HAR data for {dataset}")
 
     closure_config = GTAPClosureConfig(if_sub=False)
 
@@ -97,8 +83,8 @@ def test_blocks_nl_parity_base(dataset: str, tmp_path: Path) -> None:
         p, p.sets, closure=closure_config, residual_region=residual_region
     )
 
-    # El mismo pipeline de cierre + parches que aplica el gate del monolito, para
-    # que la comparacion mida la FORMA del modelo y no una diferencia de closure.
+    # The closure and the squareness patches of a solve, so that the comparison
+    # measures the form of the model and not a closure difference.
     solver_helper = GTAPSolver(m, closure=closure_config, solver_name="path", params=p)
     solver_helper.apply_closure(closure_config)
     solver_helper.apply_conditional_fixing()
@@ -118,19 +104,14 @@ def test_blocks_nl_parity_base(dataset: str, tmp_path: Path) -> None:
     result = diff_nl_models(py_nl, gams_nl, tol_rel=tol_rel, py_period="base")
     b_diffs, _, _ = diff_bounds(py_nl, gams_nl, tol_rel=tol_rel)
 
-    # ANTI-VACUIDAD: ver la nota gemela en test_gtap7_nl_parity.  Sin los
-    # sidecars .col/.row de la fixture GAMS no hay nombres que emparejar, el
-    # diff sale vacio y el assert pasaria sin comparar nada.  MEDIDO: antes de
-    # este guard el test salia VERDE comparando 0 filas — asi se descubrio que
-    # test_gtap7_nl_parity, el unico gate GTAP en CI, llevaba haciendo lo mismo.
+    # Without the .col/.row files next to the GAMS .nl there are no names to pair, the
+    # diff is empty and the test would pass having compared nothing.
     assert result["n_common_cons"] > 0, (
-        f"[{dataset}/base] COMPARACION VACUA: 0 filas con nombre en comun entre "
-        f"el .nl de bloques y la fixture GAMS. Casi siempre es que a "
-        f"{gams_nl_path} le faltan los sidecars .col/.row. Un '0 diffs' aqui no "
-        f"significa 'la algebra cuadra'; significa que no se comparo nada."
+        f"[{dataset}/base] no named row in common with {gams_nl_path}: "
+        "are its .col/.row files missing?"
     )
 
-    # Same pinned gaps as the monolith gate (#187, #188).
+    # The gaps pinned in test_gtap7_nl_parity (#188).
     assert gap_counts(result["family_stats"]) == _KNOWN_GAPS.get(dataset, {}), (
         f"[{dataset}/base] coefficient diffs vs GAMS fixture differ from the "
         f"pinned known gaps {_KNOWN_GAPS.get(dataset, {})}:\n"

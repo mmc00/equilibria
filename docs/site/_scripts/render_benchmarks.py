@@ -20,8 +20,8 @@ import matrix_html as mx
 
 DATASETS = [
     ("9x10", "GTAP Standard 7 — 9 sectors × 10 regions",
-     "Reference: `src/equilibria/templates/reference/gtap/output/COMP.gdx` "
-     "(rate-scaled 10% imptx shock, `if_sub=False`, `rorflex=10`)."),
+     "Reference: `data/gtap7/9x10/gams_mcp_gtap_ifsub1_fbep-zero/out.gdx` "
+     "(power-scaled 10% imptx shock, `if_sub=False`, `rorflex=10`)."),
     ("nus333", "GTAP Standard 7 — NUS333 (3 sectors × 3 regions × 3 factors)",
      "Reference: `data/gtap7/nus333/gams_mcp_gtap_ifsub0_fbep-zero/out.gdx` "
      "(GAMS 53.5 local, power-scaled 10% imptx shock, residual region `ROW`)."),
@@ -232,20 +232,11 @@ make benchmarks           # all datasets (parity + MCP wall-time)
 make benchmarks-nus333    # NUS333 only (also produces local parity + timing)
 ```
 
-```{warning}
-The numbers on this page were generated between May and July 2026 with the
-single-file GTAP model. The scripts behind `make benchmarks*`
-(`diff_9x10_full.py`, `bench_nus333_dual.py`) still use that model, which the
-driver no longer solves, so they cannot regenerate the page until they move to blocks (`R-MONOLITH` in `docs/roadmap.md`). The parity of
-the block model is in the coverage matrices, which the parity gates
-regenerate.
-```
-
 The default number of timing runs is `BENCH_RUNS=5` (override on the
 make command line).
 
 Each parity row reports, for one (dataset, phase, variable) triple, how
-many Pyomo Var cells match GAMS within `tol_rel=1e-3 / tol_abs=1e-6`
+many cells of the block model match GAMS within `tol_rel=1e-3 / tol_abs=1e-6`
 and the worst absolute / relative error observed. The `__SUMMARY__` rows
 in the underlying CSV hold per-phase totals.
 

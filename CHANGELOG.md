@@ -25,6 +25,9 @@ commit log.
 ### Removed
 - `GTAPParameters.load_from_har(filter_config=...)`, `FilterConfig` and `filter_sam`: they removed
   small trade flows and left the accounts unbalanced, without saying so. Use `drop_below`.
+- Old GTAP scripts that solved the single-file model (`GTAPModelEquations`), which the blocks
+  replaced. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
+  `diff_9x10_full.py`. The check of the equations against GAMS's (`nl`) now measures the blocks.
 
 ### Fixed
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a

@@ -12,7 +12,7 @@ benchmarks: benchmarks-9x10 benchmarks-nus333
 
 benchmarks-9x10:
 	@mkdir -p $(BENCH_DIR)
-	$(PYTHON) scripts/gtap/diff_9x10_full.py --csv $(BENCH_DIR)/9x10.csv
+	$(PYTHON) scripts/gtap/diff_gams_full.py --dataset 9x10 --csv $(BENCH_DIR)/9x10.csv
 
 # Dual-reference NUS333 bench: writes
 #   $(BENCH_DIR)/nus333.csv         Python vs NEOS
@@ -29,7 +29,7 @@ benchmarks-nus333:
 # Old NEOS-only NUS333 path, kept for environments without local GAMS.
 benchmarks-nus333-neos-only:
 	@mkdir -p $(BENCH_DIR)
-	$(PYTHON) scripts/gtap/diff_nus333_full.py --csv $(BENCH_DIR)/nus333.csv
+	$(PYTHON) scripts/gtap/diff_gams_full.py --dataset nus333 --csv $(BENCH_DIR)/nus333.csv
 
 docs:
 	$(MAKE) -C docs/site html

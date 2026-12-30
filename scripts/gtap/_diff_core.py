@@ -1,6 +1,6 @@
 """Shared GAMS↔Python variable-by-variable diff helpers.
 
-Used by diff_9x10_full.py and diff_nus333_full.py to walk every populated
+Used by diff_gams_full.py to walk every populated
 Var symbol in a GAMS COMP-style GDX, locate the matching Pyomo Var, align
 indices (peeling the GAMS time axis t∈{base,check,shock}), and report
 match/diverge/missing counts plus worst-cell stats. Also writes a long-form

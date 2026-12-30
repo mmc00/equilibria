@@ -10,7 +10,7 @@ The map of this tree. Start here before searching blind.
 | Know where it stands and what is missing | [`roadmap.md`](roadmap.md) |
 | Know what a domain word means | [`glossary.md`](glossary.md) |
 | Understand the architecture (blocks, driver, shock) | [`site/guide/architecture.md`](site/guide/architecture.md) and the decisions in [`adr/`](adr/) |
-| Know why the GTAP monolith still exists | [`notes/architecture/monolith_vs_blocks.md`](notes/architecture/monolith_vs_blocks.md) |
+| Know how the GTAP blocks replaced the old monolith | [`notes/architecture/monolith_vs_blocks.md`](notes/architecture/monolith_vs_blocks.md) |
 | Know why a number does not match GAMS or GEMPACK | [`archive/findings/`](archive/findings/) (dated), then the parity notes in [`site/guide/`](site/guide/) |
 
 ## Layout
@@ -45,9 +45,8 @@ The domain, the issue tracker and the triage labels, for whoever works with assi
 Maintained: when the code changes, these change with it.
 
 - [`notes/architecture/`](notes/architecture/) — how the system fits together.
-  **[`monolith_vs_blocks.md`](notes/architecture/monolith_vs_blocks.md)** is required reading
-  before touching GTAP: it explains why the monolith and the blocks are not interchangeable
-  alternatives, and why the first cannot be deleted. [`no_block_registry.md`](notes/architecture/no_block_registry.md)
+  **[`monolith_vs_blocks.md`](notes/architecture/monolith_vs_blocks.md)** explains how the GTAP
+  blocks replaced the old single-file model, which is being removed. [`no_block_registry.md`](notes/architecture/no_block_registry.md)
   explains why there is no block registry.
 - [`notes/gdx/`](notes/gdx/) — the pure-Python GDX reader and its multidimensional parameters.
 - [`notes/sam/`](notes/sam/) — matrix balancing methods (RAS, GRAS, cross-entropy) and what a MIP

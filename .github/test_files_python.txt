@@ -430,7 +430,6 @@ tests/templates/gtap/test_multiperiod_fisher_density.py
 tests/templates/gtap/test_multiperiod_sets.py
 tests/templates/gtap/test_multiperiod_vars.py
 tests/templates/gtap/test_mumps_symbolic_reuse.py
-tests/templates/gtap/test_nl_compare_check_phase.py
 tests/templates/gtap/test_nl_compare_period_filter.py
 tests/templates/gtap/test_no_shock_identical_to_main.py
 tests/templates/gtap/test_nus333_base_reference.py

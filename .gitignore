@@ -242,11 +242,8 @@ scripts/gtap/*
 !scripts/gtap/_parity_datasets.py
 !scripts/gtap/_parity_json.py
 !scripts/gtap/_nl_parser.py
-!scripts/gtap/diff_9x10_full.py
-!scripts/gtap/diff_nus333_full.py
+!scripts/gtap/diff_gams_full.py
 !scripts/gtap/bench_nus333_dual.py
-!scripts/gtap/compare_nus333_rungtap.py
-!scripts/gtap/compare_9x10_rungtap.py
 !scripts/gtap/nl_compare.py
 !scripts/gtap/_nl_nonlinear.py
 !scripts/gtap/diff_closure.py
@@ -257,7 +254,6 @@ scripts/gtap/*
 !scripts/gtap/submit_altertax_neos.py
 !scripts/gtap/diff_9x10_altertax.py
 !scripts/gtap/diff_nus333_altertax.py
-!scripts/gtap/diff_altertax.py
 !scripts/gtap/run_parity_gates.py
 !scripts/gtap/perf_budget_20x41.py
 !scripts/gtap/perf_baseline_20x41.json
@@ -273,7 +269,6 @@ scripts/gtap/*
 !scripts/gtap/diff_causal_propagation.py
 !scripts/gtap/seed_and_solve.py
 !scripts/gtap/convert_gams.py
-!scripts/gtap/pairing_table.py
 !scripts/gtap/inheritance_table.py
 !scripts/gtap/bench.py
 !scripts/gtap/build_v7_processed_from_raw.py
