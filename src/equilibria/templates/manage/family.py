@@ -17,9 +17,12 @@ import numpy as np
 from equilibria.family.generic_arrays import build_arrays
 from equilibria.family.generic_periods import GenericFamilyPeriodModel
 from equilibria.family.periods import positions
-from equilibria.solver.newton_family import newton_family
+from equilibria.solver.newton_family import _active_period, newton_family
 
 Cell = tuple[str, tuple]
+# prices near 1 and levels to 1e5 in the same rows and columns: both scaled
+WHOLE_STEPS = newton_family(maxit=12, scaled=True, damped=False)
+TRUST_REGION = newton_family(maxit=300, delta=100.0, stall=30, scaled=True)
 
 
 class ManageFamilyPeriodModel(GenericFamilyPeriodModel):
@@ -37,8 +40,21 @@ class ManageFamilyPeriodModel(GenericFamilyPeriodModel):
         super().__init__(*args, **kw)
         self._exo = exogenous
         self.manage_unread = unread
-        # prices near 1 and levels to 1e5 in the same rows and columns
-        self.year_solver = newton_family(maxit=300, delta=100.0, stall=30, scaled=True)
+
+    def year_solver(self, model: Any) -> str:
+        """Whole Newton steps first; if they do not converge, or a quantity or price
+        changes sign from last year, the trust region from the same start."""
+        from equilibria.templates.manage.shocks import sign_flips
+
+        t = _active_period(model)
+        prior = model.periods[model.periods.index(t) - 1]
+        ps = model.period_system(t)
+        start = ps.x0()
+        if WHOLE_STEPS(model) == "optimal":
+            if not sign_flips(model, prior, t):
+                return "optimal"
+            model.write_back(ps, start)
+        return TRUST_REGION(model)
 
     def exogenous(self) -> frozenset[Cell]:
         return self._exo

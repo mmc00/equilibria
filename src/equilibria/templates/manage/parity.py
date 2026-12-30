@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from equilibria.babel.gdx.reader import read_variable_values
+from equilibria.compare.mapping import Mapping
 from equilibria.compare.solution import Solution
 from equilibria.compare.sources import from_dict, from_gdx
 from equilibria.templates.manage.calibration import VARIABLES, gams_cell
@@ -39,12 +40,27 @@ YEARLESS: tuple[str, ...] = ("dummy",)
 # the rescale.inc rules that are not a power of the scalars over every record
 ON_A: tuple[str, ...] = (
     "atFmSup", "xfac", "tEmi", "emiComm", "emiFact", "emiXP", "emiInt", "lCovArea",
+    "rtEmi", "tEmiD0",
 )  # fmt: skip
 
 
 def families(model: Any) -> tuple[str, ...]:
     """The variable families both sides name: the model's, less the lags."""
     return tuple(n for n in model.var_names() if n in VARIABLES)
+
+
+def compare_map(model: Any) -> Mapping:
+    """The compare map of ``model``: ``manage.yaml``, and the variables of the
+    emission tax (``manage_emission_tax.yaml``) when the model has them."""
+    full = Mapping.builtin("manage")
+    if "tEmiD0" not in model.var_names():
+        return full
+    tax = Mapping.builtin("manage_emission_tax")
+    return replace(
+        full,
+        variables=(*full.variables, *tax.variables),
+        cell_exclusions=(*full.cell_exclusions, *tax.cell_exclusions),
+    )
 
 
 def model_solution(
@@ -71,7 +87,7 @@ def model_solution(
     params: dict[str, dict[tuple, float]] = {}
     if scaled:
         gdx = open_gdx(Path(bau_path))
-        for name in ON_A:
+        for name in (n for n in ON_A if n in model.var_names()):
             rule = RESCALED[name.lower()]
             factor = rule.factor(gdx.scale)
             table: dict[tuple, float] = {}

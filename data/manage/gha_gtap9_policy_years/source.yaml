@@ -1,16 +1,19 @@
 kind: data
 model: manage
 dataset: gha_gtap9_policy_years
-source: 'Two policy shock files for MANAGE-WB Ghana over several years, written for
+source: 'Policy shock files for MANAGE-WB Ghana over several years, written for
   equilibria on 2026-12-29 in the style of upstream''s inc/shockFiles/none.inc: vat_up_2016,
   every VAT rate 2 points higher (tVatD0 + 0.02); agri_labour_2016, labour 2 % more
-  productive in agriculture (chixFacAgr(agri, labour) x 1.02), both from 2016 on.
+  productive in agriculture (chixFacAgr(agri, labour) x 1.02), both from 2016 on;
+  and ghg_target_10 (2026-12-30), upstream''s inc/shockFiles/redGhg.inc with redGHG at
+  0.10, a path of total greenhouse gases below the baseline''s from 2015 on.
   run_simulation.sh runs one of them in GAMS''s task Simulation (GDP free) from the
   recorded baseline to 2030'
 license: MIT with the World Bank IGO Rider (the files follow the format of upstream's
   shock files, github.com/worldbank/MANAGE-WB)
 outputs:
   agri_labour_2016.inc: b12ac6b15e62fb378a43860db1df3eda3ed6ef1f2548495f8ed7145449c4e9e3
+  ghg_target_10.inc: c5b62bafe8c04b55da5dd21f619747f76d997358d9f8fb8d6535b6a1623cd201
   run_simulation.sh: f7a9707438b1d4ecbee55814ea62d73295de172e4309fb5e1e547f9e72d61052
   vat_up_2016.inc: da51e2db2260042245c34c4734bdee4bf214c6e9b7778a1aba8258d65769197d
 status: verified

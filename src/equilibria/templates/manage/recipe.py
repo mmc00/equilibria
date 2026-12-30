@@ -21,6 +21,7 @@ from equilibria.templates.manage.data import BASE_YEAR
 from equilibria.templates.manage.steps import (
     advance_year,
     positive_rate,
+    start_emission_tax,
     start_from_last_year,
     unread_from_last_year,
 )
@@ -51,6 +52,7 @@ def manage_years(
                     advance_year,
                     start_from_last_year,
                     unread_from_last_year,
+                    start_emission_tax,
                 ),
                 solver=positive_rate(solver or backend_solver),
                 strategy=strategy or BackendStrategy(),

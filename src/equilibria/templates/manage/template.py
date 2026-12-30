@@ -57,6 +57,10 @@ from equilibria.templates.manage.blocks import (
     reporting_group,
     trade_group,
 )
+from equilibria.templates.manage.blocks.emission_tax import (
+    EMISSION_TAX_FAMILIES,
+    ManageEmissionTax,
+)
 from equilibria.templates.manage.blocks.instruments import ManageInstruments
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import (
@@ -104,16 +108,22 @@ Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 
 @cache
-def _data(path: Path, hold: Hold = (), gdp_free: bool = False) -> MANAGEData:
+def _data(
+    path: Path, hold: Hold = (), gdp_free: bool = False, cut: float | None = None
+) -> MANAGEData:
     data = load_bau(path)
     if gdp_free:
         data = data.simulation()
+    if cut is not None:
+        data = data.ghg_target(cut)
     return _held(data, hold) if hold else data
 
 
 @cache
-def _calibration(path: Path, hold: Hold = (), gdp_free: bool = False) -> Calibration:
-    return calibrate(_data(path, hold, gdp_free))
+def _calibration(
+    path: Path, hold: Hold = (), gdp_free: bool = False, cut: float | None = None
+) -> Calibration:
+    return calibrate(_data(path, hold, gdp_free, cut))
 
 
 def _held(data: MANAGEData, hold: Hold) -> MANAGEData:
@@ -203,6 +213,10 @@ class MANAGE(ModelTemplate):
                 "MANAGE: hold= and a closure that holds cells were both given; "
                 "pass the closure only (ClosureConfig.baseline().holding(shock, data))"
             )
+        if self.ghg_cut() is not None and not self.include_reporting:
+            raise ValueError(
+                "MANAGE: an emission target needs the emission rows (include_reporting)"
+            )
         return self
 
     def held(self) -> Hold:
@@ -217,13 +231,22 @@ class MANAGE(ModelTemplate):
 
     def data(self) -> MANAGEData:
         """GAMS's run, read once per file (solve units)."""
-        return _data(Path(self.bau_path), self.held(), self.gdp_free())
+        return _data(*self._source())
 
     def calibration(self) -> Calibration:
-        return _calibration(Path(self.bau_path), self.held(), self.gdp_free())
+        return _calibration(*self._source())
+
+    def _source(self) -> tuple[Path, Hold, bool, float | None]:
+        return Path(self.bau_path), self.held(), self.gdp_free(), self.ghg_cut()
+
+    def ghg_cut(self) -> float | None:
+        """The closure's cut of greenhouse gases (``ghg_target``), if any."""
+        return self.closure.ghg_cut if self.closure is not None else None
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""
+        if self.ghg_cut() is not None:
+            return (*CORE_FAMILIES, *REPORTING_GROUP_FAMILIES, *EMISSION_TAX_FAMILIES)
         if self.include_reporting:
             return (*CORE_FAMILIES, *REPORTING_GROUP_FAMILIES)
         return CORE_FAMILIES
@@ -244,6 +267,11 @@ class MANAGE(ModelTemplate):
             *macro_group(cal),
             *(reporting_group(cal) if self.include_reporting else ()),
             ManageInstruments(values=inputs["values"], start=inputs["start"]),
+            *(
+                (ManageEmissionTax(values=inputs["values"], start=inputs["start"]),)
+                if self.ghg_cut() is not None
+                else ()
+            ),
         )
         # a closure that fixes every government share drops e_rshrGDPGov, as
         # GAMS drops a row whose .range is 0 (model.inc:3328); a user's

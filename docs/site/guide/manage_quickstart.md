@@ -161,6 +161,16 @@ print(round(100 * (gdp[0] / gdp[1] - 1), 2))
 # -1.04
 ```
 
+An emission target works the other way round: you give the emissions, and the model finds the tax.
+`target_exercise(0.10, 2030, base)`, in the same module, holds total greenhouse gases on a path
+below the baseline's (1.3 % less in 2015, 11.3 % less in 2030) and finds the tax per unit of them
+that gets there each year; the government keeps the revenue. In 2030 real GDP is 0.06 % below the
+baseline, carbon dioxide 11 % below and the fluorinated gases 67 % below. The path is the one of
+MANAGE's own file `redGhg.inc`: year number *n* of the run (2014 is 1) emits
+`1 - cut * n / (years - 2)` of the baseline, so the last year goes a little past the cut you ask
+for. That file asks for a cut of 0.5; with it GAMS does not solve 2015 on this data, so the
+recorded GAMS run uses 0.10.
+
 ## Step 3: Your own shock
 
 A shock is a GAMS shock file written as data: each `Change` fixes its cells at

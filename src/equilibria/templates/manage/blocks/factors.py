@@ -32,10 +32,10 @@ variable. Each would be a special case inside the shared block.
 
 ``xfac`` and ``pxfac`` are the production tree's; ``atFmSup`` (group H),
 ``pgdpmp`` (group J), ``pop`` (demography) and the factor tax ``tFac``
-(government) are other groups'. ``m_dmgAgg`` is 1 (``ifDmg = 0``), the
-emission term of ``e_pxfac_preTax`` is off (``hasEmiT = 0``) and the short-run
-intensive margin of ``e_xfacFp`` is off (``isShortRun = 0``): ``calibration``
-checks all three. The vintage ``vf`` is dropped, as ``v`` (one vintage).
+(government) are other groups'. ``m_dmgAgg`` is 1 (``ifDmg = 0``) and the
+short-run intensive margin of ``e_xfacFp`` is off (``isShortRun = 0``):
+``calibration`` checks both. ``e_pxfac_preTax`` has the emission tax only with an
+emission target (``hasEmit``). The vintage ``vf`` is dropped, as ``v`` (one vintage).
 """
 
 from __future__ import annotations
@@ -111,6 +111,16 @@ class ManageFactorSupply(LevelBlock):
         owned = {f for _i, f in members("p_chiFac", "inst", "actFmp")}
         x_t0, p_t0 = self.value("xfmSup_t0"), self.value("pfmSup_t0")
         pd_t0 = self.value("pfmSupD_t0")
+
+        # the emission tax on the use of a factor, only with an emission target
+        emission_rates: dict[tuple[str, str], list[tuple[str, float]]] = {}
+        if float(self.value("hasEmit")):
+            em = set_manager.get("em").elements
+            rate_fac = self.value("p_rhoEmiFac") * self.value("p_phiEmiFac")
+            for e, f, a in zip(*np.nonzero(rate_fac), strict=True):
+                emission_rates.setdefault((el["actFp"][f], el["a"][a]), []).append(
+                    (em[e], float(rate_fac[e, f, a]))
+                )
 
         def at(arr: np.ndarray, node: str, f: str, i: str) -> float:
             return float(arr[pos["fmAll"][node], pos["actFmp"][f], pos["instTot"][i]])
@@ -250,7 +260,10 @@ class ManageFactorSupply(LevelBlock):
             f, a = idx
             if (f, a) not in flag:
                 return None
-            return m.pxfac[f, a] == m.pxfac_preTax[f, a] * (1 + m.tFac[a, f])
+            taxed = m.pxfac_preTax[f, a] * (1 + m.tFac[a, f])
+            for e, rate in emission_rates.get((f, a), ()):  # model.inc:3124
+                taxed = taxed + m.tEmi[e, a] * m.emical * m.chiEmiFac[e, f, a] * rate
+            return m.pxfac[f, a] == taxed
 
         def facty(m: Any, idx: tuple[str, ...]) -> Any:
             (f,) = idx
