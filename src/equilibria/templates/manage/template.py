@@ -24,7 +24,7 @@ solved after ``advance_year``, ``start_from_last_year`` and
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
@@ -37,7 +37,7 @@ from pyomo.core.expr.visitor import identify_variables
 
 from equilibria.backends.pyomo_backend import PyomoBackend
 from equilibria.blocks.base import Block
-from equilibria.core.recipe import Recipe
+from equilibria.core.recipe import Recipe, Solver, Strategy
 from equilibria.core.sets import Set as ESet
 from equilibria.model import Model
 from equilibria.templates.base import ModelTemplate
@@ -178,7 +178,9 @@ class MANAGE(ModelTemplate):
         description="cells fixed in the solve year that GAMS's baseline leaves "
         "free, (var, key): a shock's closure (shocks.hold_cells)",
     )
-    backend: Literal["pyomo"] = Field(default="pyomo")
+    backend: Literal["pyomo", "family"] = Field(
+        default="pyomo", description="'family': JAX arrays, no Pyomo model"
+    )
     dataset: MANAGEData | None = Field(
         default=None, description="loaded data (load_manage): its GDX is bau_path"
     )
@@ -287,29 +289,37 @@ class MANAGE(ModelTemplate):
         )  # per build, never on the template
         return pm
 
+    def _gams_holds(self) -> Callable[[str, tuple], bool]:
+        """``held(name, key)``: whether GAMS holds the cell in the solve year
+        (``_pin_gams_fixed``)."""
+        fixed = {k.lower(): v for k, v in self.data().closure_cells.items()}
+        cal = self.calibration()
+        nodes, acts = cal.sets["fpNest"], cal.sets["a"]
+        lam_free = cal.values["lambdaxfac_free"]
+
+        def held(name: str, key: tuple) -> bool:
+            if gams_cell(name, key) in fixed.get(name.lower(), {}):
+                return True
+            if name != "lambdaxfac":
+                return False
+            c, a = key
+            return bool(lam_free[nodes.index(c), acts.index(a)] == 0)
+
+        return held
+
     def _pin_gams_fixed(self, pm: Any) -> None:
         """Fix the cells GAMS holds in the solve year that a block declares free
         over its whole domain (the shifters chixFac*, chiP, lambdaOa: groups A-D
         leave the closure to the template): every cell of ``closure_cells``, and
         ``lambdaxfac`` off its rows (``lambdaxfac_free``: kill_equ.inc resets
         both of its bounds, so the GDX cannot say, ``data.py``)."""
-        fixed = {k.lower(): v for k, v in self.data().closure_cells.items()}
-        cal = self.calibration()
-        lam = pm.find_component("lambdaxfac")
-        nodes, acts = cal.sets["fpNest"], cal.sets["a"]
-        lam_free = cal.values["lambdaxfac_free"]
+        held = self._gams_holds()
         for var in pm.component_objects(pyo.Var, active=True):
-            cells = fixed.get(var.name.lower(), {})
             for index in var:
                 cell = var[index]
                 if cell.fixed:
                     continue
-                key = tuple(str(k) for k in _key(index))
-                held = gams_cell(var.name, key) in cells
-                if var is lam:
-                    c, a = key
-                    held = held or lam_free[nodes.index(c), acts.index(a)] == 0
-                if held:
+                if held(var.name, tuple(str(k) for k in _key(index))):
                     cell.setlb(cell.value)
                     cell.setub(cell.value)
                     cell.fix()
@@ -317,16 +327,26 @@ class MANAGE(ModelTemplate):
     def build(self, periods: Sequence[str], overwrite: Sequence[Block] = ()) -> Any:
         """The base build, with the cells no row reads of THIS build (its own
         ``overwrite``) carried on the reflected model for the start steps."""
+        if self.backend == "family":
+            from equilibria.templates.manage.family import build_family
+
+            return build_family(
+                self.create_model(overwrite=overwrite),
+                tuple(periods),
+                self._gams_holds(),
+            )
         from equilibria.backends.pyomo_periods import PyomoPeriodModel, reflect
 
         if not overwrite:
-            model = super().build(periods)
-            cast("Any", model).pyomo.manage_unread = self.unread_cells()
+            model = cast("Any", super().build(periods))
+            model.manage_unread = model.pyomo.manage_unread = self.unread_cells()
             return model
         single = cast("Any", self.period_model(overwrite))
         reflected = reflect(single, periods)
         reflected.manage_unread = single.manage_unread
-        return PyomoPeriodModel(reflected)
+        out = cast("Any", PyomoPeriodModel(reflected))
+        out.manage_unread = single.manage_unread
+        return out
 
     def unread_cells(self, pyomo_model: Any = None) -> frozenset[Cell]:
         """The cells ``period_model`` fixed because no row reads them, in the
@@ -351,4 +371,22 @@ class MANAGE(ModelTemplate):
         return out
 
     def default_recipe(self) -> Recipe:
-        return manage_one_year()
+        return manage_one_year(self.solver(), self.strategy())
+
+    def strategy(self) -> Strategy | None:
+        """How the backend solves a year; ``None``: the recipe's (one solve, and
+        the shock in its own steps)."""
+        if self.backend != "family":
+            return None
+        from equilibria.templates.manage.continuation import by_continuation
+
+        return by_continuation()
+
+    def solver(self) -> Solver | None:
+        """The backend's solver of a year; ``None``: the recipe's (IPOPT)."""
+        if self.backend != "family":
+            return None
+        from equilibria.solver.newton_family import newton_family
+
+        # prices near 1 and levels to 1e5 in the same rows and columns
+        return newton_family(maxit=300, delta=100.0, stall=30, scaled=True)

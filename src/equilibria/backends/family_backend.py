@@ -22,15 +22,16 @@ from equilibria.family.recorder import (
     RecordingModel,
     TermTable,
     compile_family,
+    if_,
     intrinsic,
 )
 
-_INTRINSICS = ("sqrt", "log", "exp")
+_INTRINSICS = ("sqrt", "log", "exp", "Expr_if")
 
 
 @contextmanager
 def _recording_intrinsics() -> Generator[None]:
-    """Swap pyomo's sqrt/log/exp for recording versions, in pyomo.environ (for imports
+    """Swap pyomo's sqrt/log/exp/Expr_if for recording versions, in pyomo.environ (for imports
     inside functions) and in every loaded equilibria module that imported them."""
     import pyomo.environ as pe
 
@@ -46,7 +47,7 @@ def _recording_intrinsics() -> Generator[None]:
         patched.append((pe, fn, originals[fn]))
     try:
         for mod, fn, _ in patched:
-            setattr(mod, fn, intrinsic(fn))
+            setattr(mod, fn, if_ if fn == "Expr_if" else intrinsic(fn))
         yield
     finally:
         for mod, fn, orig in patched:

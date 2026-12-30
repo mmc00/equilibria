@@ -1,0 +1,148 @@
+"""MANAGE on the family (JAX) backend against GAMS, with no Pyomo model.
+
+The same runs the Pyomo route is checked on: the one-year shocks, each against
+its own GAMS run, and a policy over several years with real GDP free.
+``MANAGE_LAST_YEAR=2030`` runs the policy to the last recorded year.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("jax")
+
+from equilibria.compare.mapping import Mapping  # noqa: E402
+from equilibria.compare.report import compare  # noqa: E402
+from equilibria.sources import reference  # noqa: E402
+from equilibria.templates.manage.continuation import by_continuation  # noqa: E402
+from equilibria.templates.manage.parity import (  # noqa: E402
+    families,
+    gdx_solution,
+    model_solution,
+)
+from equilibria.templates.manage.shocks import (  # noqa: E402
+    SHOCKS,
+    manage_policy_years,
+    policy_exercise,
+    shock_exercise,
+    sign_flips,
+)
+from equilibria.templates.manage.template import MANAGE  # noqa: E402
+from tests.family.test_family_e2e import _spies  # noqa: E402
+
+LAST = os.environ.get("MANAGE_LAST_YEAR")
+
+
+def _bau(dataset: str, year: int) -> Path:
+    run = reference(
+        dataset, "gams", form="mcp", task="baseline", year=year,
+        mcp_solver="nlpec-ipopt",
+    )  # fmt: skip
+    return run / "GHA_BaU.gdx"
+
+
+def _off(model: Any, gdx: Path, years: list[str]) -> set[tuple]:
+    """The cells of ``years`` out of the map's tolerance (``dummy``, GAMS's
+    objective, has one record for a whole run of several years)."""
+    b = gdx_solution(gdx, [n for n in families(model) if n != "dummy"])
+    b = replace(
+        b,
+        levels={
+            n: {k: v for k, v in cells.items() if k[0] in years}
+            for n, cells in b.levels.items()
+        },
+    )
+    full = Mapping.builtin("manage")
+    mapping = replace(
+        full,
+        variables=tuple(v for v in full.variables if v.name != "dummy"),
+        cell_exclusions=tuple(e for e in full.cell_exclusions if e.variable != "dummy"),
+    )
+    report = compare(model_solution(model, gdx, years=years), b, mapping, reference="b")
+    o = report.overall
+    assert report.periods_compared == years
+    assert o["missing_in_a"] == 0 and o["missing_in_b"] == 0, o
+    return {
+        (var, *s["max_cell"], s["max"])
+        for var, s in report.summary.items()
+        if s["passed"] != s["cells"]
+    }
+
+
+def test_same_closure_as_pyomo() -> None:
+    """The cells no row reads are the ones the Pyomo route finds, and the year is
+    square with the 9,452 columns of GAMS's model."""
+    gdx = _bau("gha_gtap9", 2015)
+    model: Any = MANAGE(bau_path=gdx, backend="family").build(("2014", "2015"))
+    pyomo: Any = MANAGE(bau_path=gdx).build(("2014", "2015"))
+    assert model.manage_unread == pyomo.manage_unread
+    assert model.exogenous() == pyomo.exogenous()
+    free = sum(
+        int((~v.fixed[v.period == "2015"]).sum()) for v in model.mp.vars.values()
+    )
+    rows = sum(int((r.period == "2015").sum()) for r in model.mp.rows.values())
+    assert free == rows == 9452
+
+
+@pytest.mark.parametrize("shock", SHOCKS)
+def test_shock_matches_gams(shock: str) -> None:
+    base = MANAGE(bau_path=_bau("gha_gtap9", 2015), backend="family")
+    exercise = shock_exercise(shock, base)
+    codes = exercise.run()
+    assert codes["2015"]["code"] == "optimal", codes
+    gdx = reference("gha_gtap9_shocks", "gams", shock=shock) / "GHA_BaU.gdx"
+    assert not _off(exercise.model, gdx, ["2014", "2015"])
+    assert sign_flips(exercise.model, "2014", "2015") == []
+
+
+def _policy(shock: str, last: int, strategy: Any = None) -> tuple[Any, dict, set]:
+    """The run of ``shock`` from 2016 to ``last``: model, codes, cells off GAMS's."""
+    base = MANAGE(bau_path=_bau("gha_gtap9_years", 2030), backend="family")
+    exercise = policy_exercise(SHOCKS[shock], 2016, last, base)
+    if strategy is not None:
+        exercise.recipe = manage_policy_years(
+            2016, last, base.solver(), strategy=strategy
+        )
+    codes: dict[str, Any] = exercise.run()
+    gdx = reference(
+        "gha_gtap9_policy_years", "gams", form="mcp", task="simulation",
+        shock=f"{shock}_2016", year=2030, mcp_solver="nlpec-ipopt",
+    )  # fmt: skip
+    years = [str(y) for y in range(2014, last + 1)]
+    off = _off(exercise.model, gdx / f"GHA_{shock}_2016.gdx", years)
+    return exercise.model, codes, off
+
+
+def test_policy_over_years_matches_gams_with_no_pyomo_model() -> None:
+    last = int(LAST or 2018)
+    with _spies() as calls:
+        _, codes, off = _policy("agri_labour", last)
+    assert calls == {"ConcreteModel": 0, "PyomoNLP": 0, "identify_variables": 0}
+    assert {codes[str(y)]["code"] for y in range(2015, last + 1)} == {"optimal"}, codes
+    assert not off
+
+
+def test_a_jump_to_a_false_solution_is_taken_back() -> None:
+    """The higher VAT ends the government's borrowing in 2016. In one step the solver
+    ends at a point with negative use of capital, which also solves the rows: the
+    strategy halves the step until no sign changes, and reaches GAMS's."""
+    solves: list[str] = []
+    strategy = by_continuation(year_steps=1, shock_steps=1)
+
+    def counted(model: Any, solver: Any) -> str:
+        def one(m: Any) -> str:
+            solves.append(solver(m))
+            return solves[-1]
+
+        return strategy(model, one)
+
+    _, codes, off = _policy("vat_up", int(LAST or 2016), counted)
+    assert codes["2016"]["code"] == "optimal", codes
+    assert not off
+    # 2015, 2016 and the shock are three solves: the rest are steps taken again
+    assert len(solves) > 3

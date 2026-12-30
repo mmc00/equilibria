@@ -44,7 +44,14 @@ from typing import Any
 import numpy as np
 from pydantic import Field
 
-from equilibria.core.recipe import KindPlan, Period, Recipe, Solver, StepContext
+from equilibria.core.recipe import (
+    KindPlan,
+    Period,
+    Recipe,
+    Solver,
+    StepContext,
+    Strategy,
+)
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.solver.ipopt import ipopt
@@ -271,6 +278,15 @@ def fix_taxes_from_shifters(ctx: StepContext) -> None:
 _PATH = "manage_shock_path"
 
 
+def shock_path(m: Any, t: str) -> dict[str, dict[Key, tuple[float, float]]]:
+    """The fixed cells of ``t`` the shock steps moved: ``(before, after)`` of each."""
+    out: dict[str, dict[Key, tuple[float, float]]] = {}
+    for (var, period, k), ends in getattr(m, _PATH, {}).items():
+        if period == t:
+            out.setdefault(var, {})[k] = ends
+    return out
+
+
 def _move_fixed_logged(m: Any, var: str, t: str, levels: dict[Key, float]) -> None:
     """``move_fixed``, keeping each moved cell's level before it on the model
     (``stepped``'s path); a cell already logged keeps its first level."""
@@ -338,10 +354,13 @@ def sign_flips(model: Any, prior: str, t: str) -> list[tuple[str, Key, float, fl
     return out
 
 
-def manage_shock_year(solver: Solver | None = None, steps: int = 1) -> Recipe:
+def manage_shock_year(
+    solver: Solver | None = None, steps: int = 1, strategy: Strategy | None = None
+) -> Recipe:
     """``2014`` (calibrate, no solve) then ``2015`` (shock): the baseline's
     year steps (``manage_one_year``), then the shock file (``apply_shock``) and
-    ``fix_taxes_from_shifters``, in run.gms's order (:120-143), then the solve."""
+    ``fix_taxes_from_shifters``, in run.gms's order (:120-143), then the solve, by ``strategy`` or in ``steps``
+    steps of the shock (``stepped``)."""
     return Recipe(
         periods=(Period("2014", "calibrate"), Period("2015", "shock")),
         plans={
@@ -356,14 +375,18 @@ def manage_shock_year(solver: Solver | None = None, steps: int = 1) -> Recipe:
                     fix_taxes_from_shifters,
                 ),
                 solver=positive_rate(solver or ipopt()),
-                strategy=stepped(steps),
+                strategy=strategy or stepped(steps),
             ),
         },
     )
 
 
 def manage_policy_years(
-    start: str | int, last: str | int, solver: Solver | None = None, steps: int = 1
+    start: str | int,
+    last: str | int,
+    solver: Solver | None = None,
+    steps: int = 1,
+    strategy: Strategy | None = None,
 ) -> Recipe:
     """``manage_years(last)`` with a shock in ``start`` that stays: the years
     before it are the baseline's, ``start`` takes the shock, and the years after
@@ -372,7 +395,8 @@ def manage_policy_years(
     first = int(BASE_YEAR) + 1
     if not first <= int(start) <= int(last):
         raise ValueError(f"start = {start}: a year from {first} to {last} expected")
-    years, shocked = manage_years(last, solver), manage_shock_year(solver, steps)
+    years = manage_years(last, solver, strategy)
+    shocked = manage_shock_year(solver, steps, strategy)
     return Recipe(
         periods=tuple(
             Period(p.name, "shock") if p.name == str(start) else p
@@ -403,9 +427,10 @@ def policy_exercise(
         MANAGE(
             bau_path=base.bau_path,
             include_reporting=base.include_reporting,
+            backend=base.backend,
             closure=MANAGEClosureConfig.simulation().holding(shock, data),
         ),
-        manage_policy_years(start, last, steps=shock.steps),
+        manage_policy_years(start, last, base.solver(), shock.steps, base.strategy()),
         shock=shock.levels(data),
     )
 
@@ -422,11 +447,12 @@ def shock_exercise(name: str, template: Any = None) -> Any:
     held = MANAGE(
         bau_path=base.bau_path,
         include_reporting=base.include_reporting,
+        backend=base.backend,
         hold=hold_cells(shock, data),
     )
     return Exercise(
         held,
-        manage_shock_year(steps=shock.steps),
+        manage_shock_year(base.solver(), shock.steps, base.strategy()),
         shock=shock.levels(data),
     )
 
@@ -443,6 +469,7 @@ __all__ = [
     "fix_taxes_from_shifters",
     "hold_cells",
     "manage_policy_years",
+    "shock_path",
     "manage_shock_year",
     "policy_exercise",
     "shock_exercise",

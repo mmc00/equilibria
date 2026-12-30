@@ -10,7 +10,7 @@ implementation.
 | `equilibria.templates.gtap` | GTAP Standard 7 | MCP (PATH) · NLP (IPOPT), single- and multi-period | See the [GTAP 7 coverage matrix](gtap7_coverage_matrix.md) |
 | `equilibria.templates.pep_pyomo` | PEP-1-1 v2.1 | NLP (IPOPT) · MCP (PATH) | 100% vs GAMS — see the [PEP coverage matrix](pep_coverage_matrix.md) |
 | `equilibria.templates.simple_open` | Hosoe's standard CGE (gamslib `stdcge`) | square system (IPOPT, PATH or Newton) | 100% vs GAMS at base, check and tariff shock |
-| `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
+| `equilibria.templates.manage` | MANAGE-WB, Ghana one year (GTAP 9) | NLP (IPOPT, Pyomo) or JAX | 100% vs GAMS: 9,452 rows and 5 shocks, every cell |
 | `equilibria.templates.horridge_simple` | Horridge and Pearson's SIMPLE (GEMPACK TABLO) | square system (IPOPT, Pyomo), levels | 27 of 27 GEMSIM runs: every cell within 1e-4 points and 1e-6 relative, updated values within 2e-6 |
 | `equilibria.templates.gtap6` | Purdue's GTAP 6.2 (GEMPACK TABLO) | square system (sparse Newton with MUMPS, Pyomo), levels, the shock in step periods | 20 of 20 recorded runs on GTAP 10A (3x3 and 10x7 in CI, recorded with RunGTAP's GTAP 6.2 program; `gtap6_20x41` is data only): every percent cell within 1e-4 points, updated values within 1e-5, one 10x7 cell held to a finer run; see the [GTAP 6.2 parity matrix](gtap6_parity_matrix.md) |
 | `equilibria.templates.gtapcour` | RunGTAP's GTAPCOUR: GTAP 6.1 with Cournot oligopoly (GEMPACK TABLO) | square system (sparse Newton, Pyomo or JAX), levels, the shock in step periods | 17 of 17 GEMPACK runs on 28x3, and 6 of 6 on each of 3x3 (RORDELTA = 0) and 10x10 built from public RunGTAP data, and 2 consecutive-period chains on 10x10: every percent cell within 1e-5 of its level, updated values within 1e-5; on JAX with no exception (one documented Pyomo exception on 28x3); see the [GTAPCOUR parity matrix](gtapcour_parity_matrix.md) |
@@ -54,11 +54,13 @@ Your own shock, the closure that holds what it fixes, and the steps: the
 {doc}`MANAGE quickstart <manage_quickstart>`. Every recorded run against GAMS:
 {doc}`manage_parity_matrix`.
 
-MANAGE runs on Pyomo and IPOPT today; there is no JAX backend yet (the port is
-step 4 of MAR-258). Two shocks, `tariff_half` and `oil_price`, need three IPOPT
+MANAGE runs on Pyomo and IPOPT by default. `MANAGE(backend="family")` runs the same
+recipes on JAX, with the same numbers and no Pyomo model: a run to 2030 takes 78 s
+against 183 s (measured on one Mac). On Pyomo two shocks, `tariff_half` and `oil_price`, need three IPOPT
 steps (the shock applied in thirds) because one solve from the baseline does not
 converge or reaches a negative root; GAMS reaches the same point in one solve
-because it divides each row by its lagged level (its row scaling).
+because it divides each row by its lagged level (its row scaling). On JAX every year
+and every shock is walked in steps.
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 

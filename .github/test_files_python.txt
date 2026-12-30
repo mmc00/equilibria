@@ -204,6 +204,7 @@ tests/family/test_hybrid_nlp.py
 tests/family/test_ifsub_closure_vectorized.py
 tests/family/test_incidence_csr.py
 tests/family/test_labels.py
+tests/family/test_manage_family.py
 tests/family/test_mar246_headers_golden.py
 tests/family/test_mp_arrays.py
 tests/family/test_mp_build.py

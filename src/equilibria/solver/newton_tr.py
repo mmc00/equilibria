@@ -100,6 +100,7 @@ def newton_tr(
     mumps_keep: dict | None = None,
     mumps_order: Any = None,
     stall: int | None = None,
+    delta: float | None = None,
 ) -> NewtonResult:
     """Solve ``F(x) = 0`` from ``x0`` inside ``[lb, ub]``.
 
@@ -129,6 +130,9 @@ def newton_tr(
     ``stall``: stop after this many iterations without ``||F||_inf`` (or
     ``||F/fscale||_inf``) falling by ``STALL_FALL`` of itself (default ``None``: go on to
     ``maxit``); the result then says ``stalled``.
+    ``delta``: the trust radius, its start and its most, in the norm of ``x`` (default
+    ``None``: ``EQUILIBRIA_GTAP_TR_DELTA0``, 1, and ``..._DELTAMAX``, 1e3, for levels
+    near 1).
     """
     if gmin_policy not in ("always", "on_null_pivot"):
         raise ValueError(f"unknown gmin_policy {gmin_policy!r}")
@@ -160,6 +164,8 @@ def newton_tr(
     )
     _delta_tr = float(os.environ.get("EQUILIBRIA_GTAP_TR_DELTA0", "1.0"))
     _dmax_tr = float(os.environ.get("EQUILIBRIA_GTAP_TR_DELTAMAX", "1e3"))
+    if delta is not None:
+        _delta_tr = _dmax_tr = float(delta)
     _drop_tr = float(os.environ.get("EQUILIBRIA_GTAP_TR_DROPTOL", "1e-5"))
     _ff_tr = float(os.environ.get("EQUILIBRIA_GTAP_TR_FILLFACTOR", "40"))
     # spilu factorization is the per-iteration cost (MEASURED 6.6s on 15x10,
