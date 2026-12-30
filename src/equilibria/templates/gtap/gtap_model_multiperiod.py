@@ -1,5 +1,4 @@
-"""GTAP altertax MULTI-PERIOD builder. Does NOT touch the single-period
-gtap_model_equations. Builds a ConcreteModel with an axis t={base,check,shock}
+"""GTAP MULTI-PERIOD builder: reflects a single-period model. Builds a ConcreteModel with an axis t={base,check,shock}
 (the structure of the GAMS loop(tsim)) so that the inter-temporal Fisher links are
 Jacobian rows."""
 
@@ -68,33 +67,10 @@ class GTAPMultiPeriodModel:
         self.residual_region = residual_region
 
     def _build_sp(self) -> ConcreteModel:
-        """Build the single-period model that the multi-period reflection reads.
-
-        Extension point: all the machinery below (Var reflection, Constraint
-        substitution, Fisher rows) needs ONE SP model and does not care who built
-        it. ``GTAPBlockMultiPeriodModel`` overrides it to return the block-composed
-        model; before, it got the same by monkey-patching
-        ``GTAPModelEquations.build_model``.
-
-        A fresh instance on every call, as the sites it replaces did:
-        ``build_model()`` mutates the builder, so reusing a single one would couple
-        calls that are independent today.
-
-        The import is LOCAL on purpose: the monolith is a manual reference, and the
-        block path overrides this method, so it must not load it just for building
-        a multi-period model.
-        """
-        from equilibria.blocks.gtap.overwrite import require_blocks
-
-        from .gtap_model_equations import GTAPModelEquations
-
-        require_blocks("GTAPMultiPeriodModel (monolith)")
-        return GTAPModelEquations(
-            self.sets,
-            self.params,
-            self.closure,
-            residual_region=self.residual_region,
-        ).build_model()
+        """A fresh single-period model: what the multi-period reflection (variables,
+        constraints, Fisher rows) reads. ``GTAPBlockMultiPeriodModel`` composes it and
+        reflects its variables (``build_vars``)."""
+        raise NotImplementedError
 
     def build_sets(self) -> ConcreteModel:
         from pyomo.environ import Param
@@ -109,8 +85,7 @@ class GTAPMultiPeriodModel:
         # to decide which margin vars to fix at zero.  Single-period build_model()
         # creates these Params automatically; the multi-period model does not, so
         # apply_closure falls back to tmarg=0 → fixes ALL margin vars (Cause 2).
-        # Build them here from params.benchmark.vtwr/vcif/vfob (same formula as
-        # GTAPModelEquations._build_trade_margin_params, lines 1787-1810).
+        # Build them here from params.benchmark.vtwr/vcif/vfob .
         bm = self.params.benchmark
         sets = self.sets
         tmarg_data: dict = {}
@@ -178,93 +153,7 @@ class GTAPMultiPeriodModel:
             doc="margin-good share in total margin demand",
         )
 
-        # This class builds its equations with the MONOLITH, so it declares it.
-        # The driver replicates `.fixed`/`lb`/`ub` from a reference SP and the
-        # source has to be the same one that built the model: mixing them leaves
-        # the fixing misaligned (measured in gtap7_3x3 pure ifSUB=1, codes
-        # {base:1, check:0, shock:0}).
-        #
-        # It is marked EXPLICITLY instead of letting the driver infer it from the
-        # missing attribute: an implicit default makes any new model inherit the
-        # monolith by oversight, which is just what F3 removes.
-        m._sp_source = "monolith"
-
         return m
-
-    def build_vars(self, m: ConcreteModel) -> ConcreteModel:
-        """Reflect every Var family from the single-period model, adding a t dimension.
-
-        For each Var v in the single-period model:
-          - Indexed Var:   new index = (*original_key, t)  for each t in PERIODS
-          - Scalar Var:    new index = (t,)                for each t in PERIODS
-
-        Init: all periods get the single-period benchmark value (base=check=shock).
-        The within/domain is preserved from the single-period VarData.
-
-        Returns the SP it read (without modifying it), so that the caller passes it
-        to ``build_equations_all_periods(m, sp=...)`` and another one is not built.
-        """
-        from pyomo.environ import NonNegativeReals, Var
-
-        # Temporary single-period model to read the Var families from.
-        # build_model() runs apply_production_scaling + align_xi_xaa_post_scaling,
-        # so the reflected inits are the post-scaling values consistent with the
-        # benchmark, which are the ones the solver uses as warm start.
-        sp_model = self._build_sp()
-
-        periods = list(PERIODS)
-
-        for v in sp_model.component_objects(Var, active=True):
-            name = v.name
-
-            # Determine domain from first VarData element
-            first_key = next(iter(v)) if v.is_indexed() else None
-            first_data = v[first_key] if v.is_indexed() else v[None]
-            try:
-                domain = first_data.domain
-            except Exception:
-                domain = NonNegativeReals
-
-            if v.is_indexed():
-                # Build explicit list of (orig_key..., t) tuples
-                new_index = [(*_astuple(k), t) for k in v.index_set() for t in periods]
-
-                # Capture values from single-period: key → float
-                sp_vals = {}
-                for k in v.index_set():
-                    try:
-                        sp_vals[_astuple(k)] = float(v[k].value)
-                    except (TypeError, ValueError):
-                        sp_vals[_astuple(k)] = 1.0
-
-                def _mk_init(vals_dict):
-                    def _init(_m, *key):
-                        *orig, _t = key
-                        return vals_dict.get(tuple(orig), 1.0)
-
-                    return _init
-
-                init_fn = _mk_init(sp_vals)
-            else:
-                # Scalar Var → indexed by t only
-                new_index = [(t,) for t in periods]
-
-                try:
-                    sp_val = float(first_data.value)
-                except (TypeError, ValueError):
-                    sp_val = 1.0
-
-                def _mk_scalar_init(val):
-                    def _init(_m, t):
-                        return val
-
-                    return _init
-
-                init_fn = _mk_scalar_init(sp_val)
-
-            doc = v.doc if hasattr(v, "doc") and v.doc else ""
-            setattr(m, name, Var(new_index, within=domain, initialize=init_fn, doc=doc))
-        return sp_model
 
     def build_equations_intra(self, m: ConcreteModel, period: str) -> None:
         """Replicate all single-period Constraint families onto m, indexed by (orig_key..., period).
@@ -592,16 +481,16 @@ class GTAPMultiPeriodModel:
         from pyomo.environ import sqrt as _pyo_sqrt
         from pyomo.environ import value as _pv
 
-        from .gtap_model_equations import (
+        from equilibria.blocks.gtap.agents import (
             GTAP_GOVERNMENT_AGENT as G,
         )
-        from .gtap_model_equations import (
+        from equilibria.blocks.gtap.agents import (
             GTAP_HOUSEHOLD_AGENT as H,
         )
-        from .gtap_model_equations import (
+        from equilibria.blocks.gtap.agents import (
             GTAP_INVESTMENT_AGENT as I,
         )
-        from .gtap_model_equations import (
+        from equilibria.blocks.gtap.agents import (
             GTAP_MARGIN_AGENT as MG,
         )
 
@@ -776,9 +665,7 @@ class GTAPMultiPeriodModel:
         # separately.
         #
         # Before, this built a WHOLE single-period model and threw it away
-        # (`del _sp_tmp`) only to read this Param.  Through the monolith that SP is
-        # 3.4M cells in 20x41, and while it is built the monolith is a runtime
-        # dependency (F3).
+        # (`del _sp_tmp`) only to read this Param: 3.4M cells in 20x41.
         #
         # `xscale_data` derives it from the params, with no model.  Measured
         # identical cell by cell: 104 cells in gtap7_3x3 / 5x5 / 10x7, difference

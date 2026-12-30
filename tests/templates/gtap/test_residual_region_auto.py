@@ -206,16 +206,6 @@ def test_multiperiod_model_resolves_auto(planted):
     assert mp.residual_region == PLANTED
 
 
-def test_monolith_resolves_and_rejects_auto(planted):
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-    p = planted
-    eqs = GTAPModelEquations(p.sets, p, _closure("capFix"), residual_region="auto")
-    assert eqs.residual_region == PLANTED
-    with pytest.raises(ValueError, match="capFix"):
-        GTAPModelEquations(p.sets, p, _closure("capFlex"), residual_region="auto")
-
-
 def _sin_ruido(fn, *a, **k):
     with (
         contextlib.redirect_stderr(io.StringIO()),

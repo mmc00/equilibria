@@ -130,18 +130,6 @@ def test_cache_de_modelos_se_salta_con_hooks():
     assert model_cache.cache_key(p, closure(), "ROW", False) is None
 
 
-def test_monolito_con_hooks_falla(monkeypatch):
-    """El monolito no ve los hooks: con hooks activos pedirlo es un error, no un
-    silencio (el SP de referencia volveria a fijar aft[USA,LABOR])."""
-    from equilibria.templates.gtap.sp_reference import build_sp_reference
-
-    p = nus333_params()
-    register_unemployment_hooks()
-    monkeypatch.setenv("EQUILIBRIA_GTAP_REF_MODEL", "monolith")
-    with pytest.raises(RuntimeError, match="overwrite"):
-        build_sp_reference(p.sets, p, closure(), "ROW")
-
-
 # ------------------------------------------------------------------------ modelo
 
 

@@ -89,7 +89,7 @@ def test_reference_matches_sp_snapshot(built) -> None:
     gm, m, p = built
     base, _ = period_closures(_closure())
     ref = gm.sp_reference(base, p, "base", fresh=True)
-    snap = sp_snapshot(build_sp_reference(p.sets, p, base, m._residual_region, model=m))
+    snap = sp_snapshot(build_sp_reference(p.sets, p, base, m._residual_region))
     want_fixed = {
         name: {mp_index(ix, k, "base")[:-1]: v for k, v in cells}
         for name, (ix, cells) in snap.fixed.items()

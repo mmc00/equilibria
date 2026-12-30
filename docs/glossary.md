@@ -23,6 +23,8 @@ _Avoid_: model type, preset
 A template's single-file implementation that writes every equation in one place;
 a starting point, and what a parity gate may check against an oracle, until the
 blocks replace it.
+GTAP's was `gtap_model_equations.py`, deleted in December 2026: comments in
+`blocks/gtap/` that cite its lines refer to the tag `v1.0.1`.
 _Avoid_: legacy model, old model
 
 **SP**:

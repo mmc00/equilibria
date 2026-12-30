@@ -8,7 +8,7 @@ JSON is the output. All build/solve/log chatter is redirected to stderr by
 
 The canonical cascade mode is `--seed-gams P --residuals` (seed Python at the GAMS
 point and scan equation residuals); that mode fills the common schema
-(status/headline/violations). Every OTHER mode (--params, --params-compare-builds,
+(status/headline/violations). Every OTHER mode (--params,
 --show, --residuals without seed, --compare-ref, --clear-cache) still emits JSON,
 but with its own shape under meta.mode (it is not forced into `violations`).
 
@@ -44,7 +44,7 @@ from _probe_cache import (  # noqa: E402
     load_solution,
     store_solution,
 )
-from _probe_params import diff_param_builds, diff_params_vs_gams  # noqa: E402
+from _probe_params import diff_params_vs_gams  # noqa: E402
 from _probe_queries import (  # noqa: E402
     query_residuals,
     query_show,
@@ -233,29 +233,6 @@ def _run_params(adapter, args) -> dict:
     )
 
 
-def _run_params_compare_builds(args) -> dict:
-    """--params-compare-builds: Params that change with/without t0_snapshot."""
-    changed = diff_param_builds(args.dataset, tol_rel=args.tol_rel)
-    viols = [make_violation(r["param"], [], "build_rel", r["max_rel"]) for r in changed]
-    status = "dirty" if changed else "clean"
-    headline = (
-        f"{len(changed)} build-dependent Param(s) change with/without t0_snapshot"
-        if changed
-        else "no build-dependent Params; calibration is consistent"
-    )
-    return dict(
-        status=status,
-        period=None,
-        headline=headline,
-        violations=viols,
-        meta={
-            "mode": "params_compare_builds",
-            "tol_rel": args.tol_rel,
-            "detail": changed[: args.top],
-        },
-    )
-
-
 def _run_query(adapter, args) -> dict:
     """--show / --residuals (without seed): read-only value/residual dump.
 
@@ -394,12 +371,6 @@ def main() -> int:
         help="diff all Pyomo Params vs the GAMS GDX (3 groups)",
     )
     ap.add_argument(
-        "--params-compare-builds",
-        dest="params_compare_builds",
-        action="store_true",
-        help="report Params that change with/without t0_snapshot (no GAMS needed)",
-    )
-    ap.add_argument(
         "--params-period",
         dest="params_period",
         default=None,
@@ -493,8 +464,6 @@ def main() -> int:
                 },
             )
 
-        if args.params_compare_builds:
-            return _run_params_compare_builds(args)
         if args.params:
             return _run_params(adapter, args)
         if args.compare_ref:

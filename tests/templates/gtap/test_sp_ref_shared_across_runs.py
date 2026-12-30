@@ -9,7 +9,7 @@ mismo objeto ``params``).
 QUE SE FIJA AQUI.  La foto del modelo de referencia (fijadas + valor + cotas) se
 comparte entre los ``SPReferenceCache`` que reciben el MISMO objeto ``params``
 (calibrate_base resuelve otro ``m``), con clave por CONTENIDO (``fingerprint``:
-params, cierre, region residual, fuente del modelo y codigo).  Cualquier
+params, cierre, region residual y codigo).  Cualquier
 diferencia en esa clave obliga a construir de nuevo; reusar con otra clave
 cambiaria la solucion sin lanzar nada.  Y replicar desde la foto deja ``m`` igual
 que replicar desde el modelo.
@@ -100,7 +100,7 @@ def builds(monkeypatch):
     """Cuenta las construcciones del modelo de referencia (reemplazado por uno chico)."""
     calls: list[str] = []
 
-    def fake_build(sets, params, closure, residual_region, model=None):
+    def fake_build(sets, params, closure, residual_region):
         calls.append(closure.name)
         return _sp_model()
 
@@ -157,39 +157,39 @@ def test_replicating_the_snapshot_leaves_m_as_derived(period):
 
 def test_a_second_run_on_the_same_model_reuses_the_reference(builds):
     m, params, closure = _mp_model(), _Params(), _closure()
-    _prep(closure).cached(m, params, closure, "base")  # calibrate_base
-    _prep(closure).cached(m, params, closure, "base")  # la corrida
+    _prep(closure).cached(params, closure, "base")  # calibrate_base
+    _prep(closure).cached(params, closure, "base")  # la corrida
     assert builds == ["base"]
 
 
 def test_other_params_content_builds_again(builds):
     m, closure = _mp_model(), _closure()
-    _prep(closure).cached(m, _Params(tax=0.1), closure, "base")
-    _prep(closure).cached(m, _Params(tax=0.2), closure, "base")
+    _prep(closure).cached(_Params(tax=0.1), closure, "base")
+    _prep(closure).cached(_Params(tax=0.2), closure, "base")
     assert builds == ["base", "base"]
 
 
 def test_params_mutated_in_place_builds_again(builds):
     """La clave es el CONTENIDO: el mismo objeto cambiado no reusa la foto vieja."""
     m, params, closure = _mp_model(), _Params(), _closure()
-    _prep(closure).cached(m, params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     params.taxes.imptx[("a", "b")] = 0.3
-    _prep(closure).cached(m, params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     assert builds == ["base", "base"]
 
 
 def test_another_closure_builds_again(builds):
     m, params = _mp_model(), _Params()
     alt = _closure("altertax", capital_mobility="mobile", fix_taxes=True)
-    _prep().cached(m, params, _closure(), "base")
-    _prep().cached(m, params, alt, "check")
+    _prep().cached(params, _closure(), "base")
+    _prep().cached(params, alt, "check")
     assert builds == ["base", "altertax"]
 
 
 def test_another_residual_region_builds_again(builds):
     m, params, closure = _mp_model(), _Params(), _closure()
-    _prep(closure, "ROW").cached(m, params, closure, "base")
-    _prep(closure, "USA").cached(m, params, closure, "base")
+    _prep(closure, "ROW").cached(params, closure, "base")
+    _prep(closure, "USA").cached(params, closure, "base")
     assert builds == ["base", "base"]
 
 
@@ -197,27 +197,9 @@ def test_a_new_model_with_the_same_params_reuses_the_reference(builds):
     """El flujo real: calibrate_base resuelve OTRO modelo (medido: otro id(m)) con
     el MISMO objeto params que despues usa la corrida."""
     params, closure = _Params(), _closure()
-    _prep(closure).cached(_mp_model(), params, closure, "base")
-    _prep(closure).cached(_mp_model(), params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     assert builds == ["base"]
-
-
-def test_another_reference_source_builds_again(builds):
-    """Lo unico de ``m`` que lee la construccion es su fuente (monolito o bloques)."""
-    params, closure = _Params(), _closure()
-    monolith = _mp_model()
-    monolith._sp_source = "monolith"
-    _prep(closure).cached(_mp_model(), params, closure, "base")
-    _prep(closure).cached(monolith, params, closure, "base")
-    assert builds == ["base", "base"]
-
-
-def test_the_env_override_of_the_source_builds_again(builds, monkeypatch):
-    params, closure = _Params(), _closure()
-    _prep(closure).cached(_mp_model(), params, closure, "base")
-    monkeypatch.setenv("EQUILIBRIA_GTAP_REF_MODEL", "blocks")
-    _prep(closure).cached(_mp_model(), params, closure, "base")
-    assert builds == ["base", "base"]
 
 
 def test_an_active_overwrite_hook_disables_the_sharing(builds, monkeypatch):
@@ -227,8 +209,8 @@ def test_an_active_overwrite_hook_disables_the_sharing(builds, monkeypatch):
 
     monkeypatch.setattr(overwrite, "unkeyed_active", lambda: True)
     m, params, closure = _mp_model(), _Params(), _closure()
-    _prep(closure).cached(m, params, closure, "base")
-    _prep(closure).cached(m, params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     assert builds == ["base", "base"]
 
 
@@ -237,7 +219,7 @@ def test_the_shared_reference_does_not_travel_with_the_model_or_the_params(build
     modelo los serializa, y la clave de ese cache digiere TODOS los atributos de
     ``params``."""
     m, params, closure = _mp_model(), _Params(), _closure()
-    _prep(closure).cached(m, params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     assert not [k for k in vars(m) if "sp_ref" in k or "snapshot" in k]
     assert set(vars(params)) == {"sets", "benchmark", "taxes"}
 
@@ -250,7 +232,7 @@ def test_the_shared_reference_dies_with_the_params(builds):
     params = _Params()
     # other tests' params (a cached GTAPParameters) may hold entries of their own
     before = set(sp_reference._SHARED_SP_REF)
-    _prep(closure).cached(_mp_model(), params, closure, "base")
+    _prep(closure).cached(params, closure, "base")
     mine = set(sp_reference._SHARED_SP_REF) - before
     assert mine
     del params

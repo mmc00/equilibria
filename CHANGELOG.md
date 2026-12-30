@@ -49,8 +49,12 @@ commit log.
   `--welfare-decomp` and `--welfare-har` of `run_gtap.py`. Use `welfare_decomposition`.
 - `GTAPParameters.load_from_har(filter_config=...)`, `FilterConfig` and `filter_sam`: they removed
   small trade flows and left the accounts unbalanced, without saying so. Use `drop_below`.
-- Old GTAP scripts that solved the single-file model (`GTAPModelEquations`), which the blocks
-  replaced. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
+- The old single-file GTAP model, `equilibria.templates.gtap.GTAPModelEquations`, and what only
+  served it: `run_gtap.py` and its parity runner, `calibration_compare`, `parity_adapter`,
+  `gtap_parity_pipeline` (`GTAPVariableSnapshot` moves to `variable_snapshot`) and the variable
+  `EQUILIBRIA_GTAP_REF_MODEL`. The blocks replaced it. Use `equilibria.gtap`; the last version
+  of the old model is in the tag `v1.0.1`.
+- Old GTAP scripts that solved that model. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
   `diff_9x10_full.py`. The check of the equations against GAMS's (`nl`) now measures the blocks.
 
 ### Changed

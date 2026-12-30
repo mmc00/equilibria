@@ -4,9 +4,10 @@ Newcomers to the repo tend to assume that `templates/gtap/gtap_model_equations.p
 "monolith") and `blocks/gtap/` (the "blocks") are two alternative implementations of the same
 model, and that the first is legacy waiting to be deleted.
 
-**They were not**, and this document was written to prevent that mistake. Since December 2026 the
-second half is true: no gate reads the monolith and it is being removed (`R-MONOLITH` in
-`docs/roadmap.md`). The rest is kept for what it explains about the blocks.
+**They were not**, and this document was written to prevent that mistake. In December 2026 the
+monolith was deleted (MAR-402), once no gate read it. Its last version is in the tag `v1.0.1`,
+and the line numbers cited here and in the blocks' docstrings refer to it. The rest of this
+document is history, kept for what it explains about the blocks.
 
 ## Who depends on whom
 

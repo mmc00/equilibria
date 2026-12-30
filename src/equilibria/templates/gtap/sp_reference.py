@@ -102,84 +102,11 @@ def _drop_duplicate_fisher_aggregates(sp) -> int:
     return n
 
 
-def build_sp_reference(sets, params, closure, residual_region, model=None):
+def build_sp_reference(sets, params, closure, residual_region):
     """The single-period model from which `.fixed` / `lb` / `ub` are read.
 
-    F3: this was `GTAPModelEquations(...).build_model()` (the MONOLITH) in
-    three places (base, check, shock).  In 20x41 that is 3.4M cells built to
-    read three attributes, and while it happens the monolith is a RUNTIME
-    dependency.
-
-    Blocks produce the same fixing.  Measured (altertax closure, after d9e6d49),
-    monolith SP vs `build_block_single_period`:
-
-        gtap7_3x3    1,330 common cells, different `.fixed` = 0
-        gtap7_10x7  20,145 common cells, different `.fixed` = 0
-
-    The cells that exist ONLY in the monolith (470 and 5,063) are the 30 dead
-    shifters (dtxshft, afeall, lambdaf, ...), which appear in no equation:
-    there is nothing to replicate, and blocks do not declare them.
-
-    `EQUILIBRIA_GTAP_REF_MODEL=monolith` goes back to the old path.
-
-    The cut was blocked by two things, both now fixed:
-
-    - 33 duplicate Fisher rows that survived only on this route
-      (`_drop_duplicate_fisher_aggregates`, cf2c1b0).
-    - The 9 ifSUB report vars were frozen at "their current value", which made
-      the init difference between the two routes PERMANENT (measured `pwmg` at
-      0.001 (monolith) vs 1.0 (blocks), factor 1000, and the MCP gate of
-      gtap7_15x10 pure ifSUB=1 at 87%). Now they are recomputed from their macro
-      (f654f63).
+    The blocks compose it, without the duplicate Fisher rows.
     """
-    import os
-
-    # The source HAS to match the class that built `model`: a monolith model with
-    # a blocks SP leaves the fixing misaligned (measured in gtap7_3x3 pure
-    # ifSUB=1: codes {base:1, check:0, shock:0}, and
-    # test_ifsub_primary_block_consistent at frac_agree 0.00%). A model built by
-    # hand with the monolith is caught here instead of in each caller.
-    # The monolith has to be ASKED for: either the model declares itself
-    # "monolith" (GTAPMultiPeriodModel does so in build_sets), or it is forced
-    # through the environment.
-    #
-    # Before, a model WITHOUT a marker fell to the monolith, which was the
-    # conservative choice while the two classes coexisted without declaring
-    # themselves.  Now both declare, so the implicit default only served for a new
-    # model to inherit the monolith by oversight: the opposite of what F3 aims
-    # for.  No marker => BLOCKS.
-    # Both values are VALIDATED.  Before, only `== "monolith"` was compared, so
-    # anything else (including a typo like "monolit", or the "blocks" that a test
-    # believed asked for blocks) fell to the default in silence.  Measured:
-    # putting "BASURA_XYZ" in the env var still let the test pass.
-    _VALIDOS = ("monolith", "blocks")
-
-    _src = getattr(model, "_sp_source", None)
-    if _src is not None and _src not in _VALIDOS:
-        raise ValueError(
-            f"_sp_source={_src!r} not recognized (expected one of {_VALIDOS}). "
-            "An unknown value used to fall back to blocks in silence."
-        )
-
-    _env = os.environ.get("EQUILIBRIA_GTAP_REF_MODEL")
-    if _env is not None and _env not in _VALIDOS:
-        raise ValueError(
-            f"EQUILIBRIA_GTAP_REF_MODEL={_env!r} not recognized (expected one of "
-            f"{_VALIDOS})."
-        )
-
-    # The monolith must be asked for; the env var overrides the model's marker.
-    _pide_monolito = _env == "monolith" or (_env is None and _src == "monolith")
-    if _pide_monolito:
-        from equilibria.blocks.gtap.overwrite import require_blocks
-        from equilibria.templates.gtap import GTAPModelEquations
-
-        require_blocks("build_sp_reference (monolith)")
-
-        return GTAPModelEquations(
-            sets, params, closure, residual_region=residual_region
-        ).build_model()
-
     from equilibria.templates.gtap.gtap_block_model import build_block_single_period
 
     sp = build_block_single_period(params, sets, closure, residual_region)
@@ -262,22 +189,20 @@ class SPReferenceCache:
         self._sp_ref = None
         self._sp_ref_closure = None
 
-    def build(self, m, params, closure):
+    def build(self, params, closure):
         """Snapshot (``SPSnapshot``) of the one-period model with ``closure``; the
         Pyomo model is released as soon as it is read."""
         return sp_snapshot(
-            build_sp_reference(
-                params.sets, params, closure, self.residual_region, model=m
-            )
+            build_sp_reference(params.sets, params, closure, self.residual_region)
         )
 
-    def cached(self, m, params, closure, period: str):
+    def cached(self, params, closure, period: str):
         """Snapshot of the one-period model with ``closure``.  The base's is kept
         and reused while the closure does not change (the gtap check uses the same
         one); one built for another closure is used and discarded.
 
         Also shared between runs on the SAME ``params`` object: the base
-        calibration (on another ``m``) and the run each make their own cache, and
+        calibration and the run each make their own cache, and
         built the same model twice (~46 s each on 20x41; identical, measured)."""
         if self._sp_ref is not None and sp_ref_reusable(self._sp_ref_closure, closure):
             _log.info(
@@ -285,7 +210,7 @@ class SPReferenceCache:
                 period,
             )
             return self._sp_ref
-        key = self._shared_key(m, params, closure)
+        key = self._shared_key(params, closure)
         snap = _shared_get(params, key) if key is not None else None
         if snap is not None:
             _log.info(
@@ -293,24 +218,21 @@ class SPReferenceCache:
                 period,
             )
         else:
-            snap = self.build(m, params, closure)
+            snap = self.build(params, closure)
             if key is not None:
                 _shared_put(params, key, snap)
         if self._sp_ref is None:
             self._sp_ref, self._sp_ref_closure = snap, closure
         return snap
 
-    def _shared_key(self, m, params, closure) -> str | None:
+    def _shared_key(self, params, closure) -> str | None:
         """Key by CONTENT of everything that goes into the reference model (params,
-        closure, residual region, model source and code), or ``None`` if it cannot
+        closure, residual region and code), or ``None`` if it cannot
         be shared.
 
-        From ``m``, ``build_sp_reference`` only reads the source (``_sp_source``,
-        which ``EQUILIBRIA_GTAP_REF_MODEL`` overrides).  With an active
+        With an active
         ``@overwrite`` hook it is not shared: it changes the model and is not in the
         key (same as the model cache)."""
-        import os
-
         from equilibria.blocks.gtap.fingerprint import fingerprint
         from equilibria.blocks.gtap.overwrite import overwrite
 
@@ -321,6 +243,4 @@ class SPReferenceCache:
             params=params,
             closure=closure,
             residual_region=self.residual_region,
-            sp_source=getattr(m, "_sp_source", None),
-            ref_model_env=os.environ.get("EQUILIBRIA_GTAP_REF_MODEL"),
         )

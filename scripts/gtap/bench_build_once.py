@@ -22,10 +22,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from equilibria.templates.gtap import GTAPParameters  # noqa: E402
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig  # noqa: E402
-from equilibria.templates.gtap.gtap_model_multiperiod import (  # noqa: E402
-    PERIODS,
-    GTAPMultiPeriodModel,
+from equilibria.templates.gtap.gtap_block_model import (  # noqa: E402
+    GTAPBlockMultiPeriodModel,
 )
+from equilibria.templates.gtap.gtap_model_multiperiod import PERIODS  # noqa: E402
 
 
 def _load(dataset):
@@ -47,7 +47,7 @@ def _mp(p):
         fix_endowments=False, fix_taxes=False, fix_technology=False,
         if_sub=False, numeraire="pnum",
     )
-    return GTAPMultiPeriodModel(p.sets, p, gc, residual_region=rr)
+    return GTAPBlockMultiPeriodModel(p.sets, p, gc, residual_region=rr)
 
 
 def _time_build(p, use_all, full=False):

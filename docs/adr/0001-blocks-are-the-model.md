@@ -12,14 +12,12 @@ model and the goal is always to retire it. New features, closures and exercises
 go into blocks only; nothing new is added to a monolith.
 
 GTAP shows why. The block path (`blocks/gtap/`, composed in
-`templates/gtap/gtap_block_model.py`) is already a functional superset of
+`templates/gtap/gtap_block_model.py`) became a functional superset of
 `templates/gtap/gtap_model_equations.py`: it has `capFlex`, `capFixDp` and
 `base_calibrated=True`, which the monolith never had, and only the block path
-can be checked against GEMPACK. The composer no longer imports the monolith, the
-package loads it lazily, and the `mcp`, `nlp` and `gempack` gates build blocks.
-Since December 2026 the `nl` gate, the last one that read the monolith, also
-measures the blocks against GAMS's `.nl` (`test_gtap7_nl_parity.py` through
-`scripts/gtap/nl_compare.py`), so nothing checks the monolith any more.
+can be checked against GEMPACK. The gates moved to the blocks one by one; the `nl`
+gate, the last one that read the monolith, moved in December 2026, and the monolith
+was then deleted (MAR-402). Its last version is in the tag `v1.0.1`.
 PEP is earlier on the same road: it still has both the monolith
 `templates/pep_model_equations.py` and the Pyomo rebuild `templates/pep_pyomo/`.
 
@@ -27,21 +25,15 @@ PEP is earlier on the same road: it still has both the monolith
 
 - **Keep both implementations as peers, each checked against an oracle.** This
   redundancy is what exposed the Fisher snapshot bug, but it doubles gate time
-  and every model change has to be written twice. Rejected: the monolith stays
-  readable as a reference, but it must not produce noise or be treated as live
-  code.
-- **Delete the monolith now.** Rejected while it was what the `nl` gate checked
-  against GAMS. That gate now measures the blocks, so the reason is gone.
+  and every model change has to be written twice. Rejected.
+- **Delete the monolith at once.** Rejected while it was what the `nl` gate checked
+  against GAMS. Done in December 2026, when that gate measured the blocks.
 
 ## Consequences
 
-A template that still has a monolith carries an open change to retire it. For
-GTAP that is the `R-MONOLITH` row of `docs/roadmap.md` "Known blockers", which
-lists what still imports it. PEP has no such entry yet and needs one. The monolith
-refuses `@overwrite` hooks (`require_blocks`) instead of ignoring them silently,
-so an exercise cannot run on the wrong model by accident.
+A template that still has a monolith carries an open change to retire it. GTAP
+has none since December 2026. PEP has no such entry yet and needs one.
 
 ## Sources
 
 - `docs/notes/architecture/monolith_vs_blocks.md`
-- `docs/roadmap.md`, "Known blockers" (`R-MONOLITH`)

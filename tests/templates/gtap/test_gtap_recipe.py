@@ -166,7 +166,7 @@ def test_bad_backend() -> None:
 
 
 def test_bad_builder() -> None:
-    """Only the ShockBlock builders: the monolith (no ShockBlock to write the shock
+    """Only the block builders: a model without the ShockBlock (nowhere to write the shock
     into) never reaches a recipe."""
     with pytest.raises(ValueError, match="builder"):
         GTAP(None, None, builder="monolith")

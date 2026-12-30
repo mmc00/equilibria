@@ -545,9 +545,7 @@ class GTAPElasticities:
             # applied it to all 12 and changed the meaning of "missing key" for
             # the other 11: ESBT/ESBQ/ESBI are all zeros in nus333, so they went
             # from missing to present-at-0.0, and the consumers do not use the
-            # same default (path_capi.py:425 and calibration_compare.py:250 use
-            # 1.0; gtap_model_equations.py:1640 uses 0.0) => 1.0 -> 0.0 at two
-            # call sites. Measured. Only SUBP needs to keep the zero.
+            # same default (path_capi.py uses 1.0). Measured. Only SUBP needs to keep the zero.
             return GTAPBenchmarkValues._har_to_dict(
                 har, header, sets, set_order, reorder, scale=1.0, keep_zeros=keep_zeros
             )

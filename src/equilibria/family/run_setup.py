@@ -29,7 +29,6 @@ from equilibria.solver.gc_tuning import (
 # Settings that change the Newton-TR system or add debug side effects the family route
 # does not reproduce. Any of them set (non-empty) is refused.
 _UNSUPPORTED_ENV: tuple[str, ...] = (
-    "EQUILIBRIA_GTAP_REF_MODEL",
     "EQUILIBRIA_GTAP_JAC_DUMP",
     "EQUILIBRIA_GTAP_WARM_START",
     "EQUILIBRIA_GTAP_DIRECT_DEGEN_FIX",

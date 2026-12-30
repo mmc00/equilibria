@@ -6,9 +6,8 @@ Cubre las tres cosas que el PR #89 cambio y que no tenian test:
    `keep_zeros=True` estaba dentro del helper `_h()`, que alimenta los 12
    headers de elasticidades, asi que los ceros de ESBT/ESBQ/ESBI pasaban de
    AUSENTES a presentes-en-0.0. Y "ausente" no significa lo mismo para todos
-   los consumidores — `path_capi.py` y `calibration_compare.py` ponen default
-   1.0, `gtap_model_equations.py` pone 0.0 — o sea que dos call sites leian
-   0.0 donde antes leian 1.0, sin que nadie lo pidiera.
+   los consumidores: un call site que ponia default 1.0 pasaba a leer 0.0, sin que
+   nadie lo pidiera.
 
 2. `SUBPAR=0` sobrevive la carga. Es lo que selecciona Cobb-Douglas
    (Burfisher 3e nota 5, pag. 126: "all substitution parameters as zero"), y
@@ -32,7 +31,6 @@ congelaria el comportamiento equivocado; primero hay que arreglar el aviso.
 
 import pathlib
 import sys
-from typing import Any, cast
 
 from equilibria.sources import dataset_dir
 
@@ -243,136 +241,17 @@ def test_default_prm_no_activa_modo_cd():
     Es el guardrail de la afirmacion "CDE no cambia": si esto se rompe, el
     camino CDE empezo a correr las ecuaciones de Cobb-Douglas.
     """
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
+    from equilibria.blocks.gtap._derived_params import cd_regions
 
     p = _load()
     assert all(v > 0.0 for v in p.elasticities.subpar.values()), (
         "este dataset dejo de ser CDE; el test necesita un .prm con SUBPAR>0"
     )
-
-    eqs = GTAPModelEquations(p.sets, p, residual_region="ROW")
-    # `self._cd_regions` se CREA dentro de la calibracion
-    # (gtap_model_equations.py:1429, poblado en :1767), asi que no existe hasta
-    # que se construye el modelo: no sirve mirarlo antes.
-    eqs.build_model()
-    assert hasattr(eqs, "_cd_regions"), (
-        "_cd_regions no existe tras build_model(): cambio el nombre del atributo"
-    )
-    assert eqs._cd_regions == set(), (
-        f"con SUBPAR>0 ninguna region deberia quedar en modo Cobb-Douglas, "
-        f"quedaron: {eqs._cd_regions}"
-    )
+    assert cd_regions(p, p.sets) == frozenset()
 
 
 # --------------------------------------------------------------------------
-# 3. El modelo CD se construye y respeta las guardas de GAMS
-# --------------------------------------------------------------------------
-
-
-def _params_cd(tmp_path):
-    """Un GTAPParameters cargado desde un .prm con SUBPAR=0 (Cobb-Douglas)."""
-    from equilibria.babel.har import read_har, write_har
-    from equilibria.templates.gtap import GTAPParameters
-
-    paths = _prm_paths()
-    har = read_har(paths["default_path"])
-    if "SUBP" not in har:
-        pytest.skip("default.prm sin header SUBP")
-    har["SUBP"].array[...] = 0.0
-    destino = tmp_path / "cobbdouglas.prm"
-    try:
-        write_har(destino, har)
-    except Exception as e:  # noqa: BLE001
-        pytest.skip(f"write_har no pudo escribir este .prm: {type(e).__name__}: {e}")
-
-    p = GTAPParameters()
-    p.load_from_har(
-        basedata_path=paths["basedata_path"],
-        sets_path=paths["sets_path"],
-        default_path=destino,
-        baserate_path=paths["baserate_path"],
-    )
-    return p
-
-
-def test_subpar_cero_activa_modo_cd_en_todas_las_regiones(tmp_path):
-    """El caso positivo: con SUBPAR=0 TODAS las regiones tienen que quedar en CD.
-
-    El otro test (`..._no_activa_modo_cd`) solo puede cazar un falso positivo.
-    Sin este, borrar la deteccion de CD entera dejaba la suite en verde
-    (verificado por mutacion: reemplazar el `_cd_requested.add(...)` por `pass`
-    no rompia nada).
-    """
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-    p = _params_cd(tmp_path)
-    eqs = GTAPModelEquations(p.sets, p, residual_region="ROW")
-    eqs.build_model()
-    assert eqs._cd_regions == set(p.sets.r), (
-        f"con SUBPAR=0 se esperaban todas las regiones en modo CD; "
-        f"quedaron {eqs._cd_regions} de {set(p.sets.r)}"
-    )
-
-
-def test_modo_cd_salta_las_ecuaciones_cde_only(tmp_path):
-    """`eveq`/`cveq` son CDE-only en GAMS (model.gms:1322 y :1328).
-
-    Bajo CD, con bh=0, degeneran a `sum_i alphaa == 1`: cierto para CUALQUIER
-    ev/cv, o sea que dejarlas activas convierte el bienestar en DOF libre. GAMS
-    no las tiene bajo CD y Python tampoco debe tenerlas.
-
-    Y como una fila que se salta necesita su variable fijada para no romper la
-    cuadratura del MCP, se verifica tambien que ev/cv queden fijadas.
-    """
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-    p = _params_cd(tmp_path)
-    m = GTAPModelEquations(p.sets, p, residual_region="ROW").build_model()
-
-    # dict(...) por el mismo motivo que en el test de abajo: el tipo de un
-    # atributo dinamico de Pyomo es `Component | Any` y el ratchet de `ty`
-    # rechaza `in` sobre eso.
-    for r in p.sets.r:
-        for nombre in ("eq_ev", "eq_cv"):
-            con = dict(getattr(m, nombre).items())
-            assert r not in con, (
-                f"{nombre}[{r}] sigue activa bajo Cobb-Douglas. Con bh=0 es una "
-                "tautologia (sum alphaa == 1) y deja el bienestar sin ancla."
-            )
-        for nombre in ("ev", "cv"):
-            var = getattr(m, nombre)[r]
-            assert var.fixed, (
-                f"{nombre}[{r}] quedo LIBRE con su ecuacion saltada: el MCP pierde "
-                "la cuadratura (una variable sin fila)."
-            )
-
-
-def test_modo_cd_mantiene_las_ecuaciones_de_utilidad(tmp_path):
-    """Las tres que SI existen bajo CD deben seguir activas: zcons, phip, uh.
-
-    Contraparte del test anterior: que el guard de CD no se lleve puesto lo que
-    la forma funcional necesita (model.gms:765, :781, :794).
-    """
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-    p = _params_cd(tmp_path)
-    m = GTAPModelEquations(p.sets, p, residual_region="ROW").build_model()
-
-    # Los componentes se leen con getattr porque el tipo de un atributo dinamico
-    # de Pyomo es `Component | Any`, y el ratchet de `ty` rechaza `in` sobre eso.
-    for nombre, ref in (("eq_phip", "model.gms:781"), ("eq_uh", "model.gms:794")):
-        con = dict(getattr(m, nombre).items())
-        for r in p.sets.r:
-            assert r in con, f"{nombre}[{r}] falta bajo CD ({ref})"
-
-    zcons = dict(cast(Any, m).eq_zcons.items())
-    regiones = set(p.sets.r)
-    activas = sum(1 for idx in zcons if idx[0] in regiones)
-    assert activas > 0, "eq_zcons no tiene ninguna celda activa bajo CD (model.gms:765)"
-
-
-# --------------------------------------------------------------------------
-# 4. Los avisos: nada se elige en silencio
+# 3. Los avisos: nada se elige en silencio
 # --------------------------------------------------------------------------
 
 
@@ -392,8 +271,8 @@ def test_subpar_mixto_avisa(tmp_path):
     import warnings
 
     from equilibria.babel.har import read_har, write_har
+    from equilibria.blocks.gtap._derived_params import cd_regions
     from equilibria.templates.gtap import GTAPParameters
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
 
     paths = _prm_paths()
     har = read_har(paths["default_path"])
@@ -417,18 +296,17 @@ def test_subpar_mixto_avisa(tmp_path):
         default_path=destino,
         baserate_path=paths["baserate_path"],
     )
-    eqs = GTAPModelEquations(p.sets, p, residual_region="ROW")
     with warnings.catch_warnings(record=True) as capturados:
         warnings.simplefilter("always")
-        eqs.build_model()
+        regiones = cd_regions(p, p.sets)
         avisos = [str(x.message) for x in capturados if "SUBPAR=0 in" in str(x.message)]
 
     assert len(avisos) == 1, (
         f"se esperaba 1 aviso de SUBPAR mixto, hubo {len(avisos)}: {avisos[:2]}"
     )
     # Y la region entera queda en CD, que es lo que el aviso anuncia.
-    assert len(eqs._cd_regions) == 1, (
-        f"el aviso dice que la region va entera en CD; _cd_regions={eqs._cd_regions}"
+    assert len(regiones) == 1, (
+        f"el aviso dice que la region va entera en CD; quedaron {regiones}"
     )
 
 
@@ -480,13 +358,13 @@ def test_pairing_y_fix_endowments_juntos_avisan():
     """
     import warnings
 
+    from equilibria.templates.gtap.gtap_block_model import build_block_single_period
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
     from equilibria.templates.gtap.gtap_solver import GTAPSolver
 
     p = _load()
     cl = GTAPClosureConfig(fix_endowments=True, gams_factor_pairing=True)
-    m = GTAPModelEquations(p.sets, p, residual_region="ROW", closure=cl).build_model()
+    m = build_block_single_period(p, p.sets, cl, "ROW")
     h = GTAPSolver(m, solver_name="path", params=p)
     with warnings.catch_warnings(record=True) as capturados:
         warnings.simplefilter("always")

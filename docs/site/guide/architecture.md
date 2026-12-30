@@ -27,8 +27,8 @@ This is GTAP, as it is built today:
 Three rules keep the tower standing:
 
 - **The bricks are the model** ([ADR-0001](#decisions)). GTAP *is* these eight
-  blocks. A new closure, feature or exercise goes into a block; nothing new is
-  added to the old single-file implementation (the **monolith**).
+  blocks. A new closure, feature or exercise goes into a block; a
+  single-file implementation (a **monolith**) is only a starting point; GTAP's is gone.
 - **Bricks only snap if they agree** ([ADR-0005](#decisions)). Two blocks may
   declare the same name only if both declarations are identical (value,
   domain, bounds); otherwise `Model.add_block` raises an error naming both.
@@ -165,7 +165,7 @@ reference implementations in GAMS and GEMPACK define what is correct
 
 | Template | How it is built today |
 |---|---|
-| GTAP Standard 7 | Blocks (`blocks/gtap/`). Every parity gate measures them. The old monolith `gtap_model_equations.py` is no longer solved or checked by any gate and is being removed. |
+| GTAP Standard 7 | Blocks (`blocks/gtap/`). Every parity gate measures them. |
 | PEP-1-1 v2.1 | Not yet on blocks. Two engines: the monolith `pep_model_equations.py` and the Pyomo rebuild `pep_pyomo/` (100 % vs GAMS). |
 | simple_open | Generic blocks in `blocks/production`, `trade`, `demand`, `institutions`, `equilibrium`. |
 

@@ -496,8 +496,8 @@ def mp_margin_params(params: Any, sets: Any) -> dict[str, tuple[int, dict]]:
 
     Benchmark data only, so it is built once per ``params.benchmark`` (and ``sets``)
     and the same dicts are returned to every caller, who must not change them. The
-    cache assumes the benchmark is not edited after the first call (its only writer,
-    ``gtap_parity_pipeline``, fills it at load); it is dropped when the benchmark is
+    cache assumes the benchmark is not edited after the first call (the
+    loader fills it); it is dropped when the benchmark is
     collected."""
     bm = params.benchmark
     hit = _MARGIN_CACHE.get(id(bm))

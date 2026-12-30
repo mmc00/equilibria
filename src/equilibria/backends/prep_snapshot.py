@@ -34,7 +34,7 @@ from equilibria.core.recipe import KindPlan, Recipe
 
 _FLOAT = re.compile(r"-?\d+\.\d+(?:[eE][-+]?\d+)?|-?\d+[eE][-+]?\d+")
 # model attributes the GTAP steps and solver read; None on other templates
-_M_ATTRS = ("_gtap_mode", "_residual_region", "_base_calibrated", "_sp_source")
+_M_ATTRS = ("_gtap_mode", "_residual_region", "_base_calibrated")
 
 
 def _num(x: Any) -> str | None:

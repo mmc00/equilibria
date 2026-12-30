@@ -69,7 +69,7 @@ def _hessian_nnz_by_equation(m):
 def _build_mp(dataset: str):
     """Build the multi-period model the way the parity gate does, without solving."""
     from equilibria.templates.gtap import GTAPParameters
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     d = dataset_dir(dataset)
     p = GTAPParameters()
@@ -79,7 +79,7 @@ def _build_mp(dataset: str):
         default_path=d / "default.prm",
         baserate_path=d / "baserate.har",
     )
-    mp = GTAPMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
+    mp = GTAPBlockMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
     m = mp.build_sets()
     mp.build_vars(m)
     for t in ("base", "check", "shock"):

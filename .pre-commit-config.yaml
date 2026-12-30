@@ -152,21 +152,15 @@ repos:
               src/equilibria/solver/jacobians/reporting\.py|
               src/equilibria/solver/path_capi\.py|
               src/equilibria/templates/data/pep/generate_sam_4d\.py|
-              src/equilibria/templates/gtap/altertax/calibration_sequence\.py|
-              src/equilibria/templates/gtap/altertax/outer_loop\.py|
               src/equilibria/templates/gtap/altertax/parameter_overrides\.py|
               src/equilibria/templates/gtap/altertax/postmodel\.py|
-              src/equilibria/templates/gtap/calibration_compare\.py|
               src/equilibria/templates/gtap/gtap_benchmark_scaling\.py|
               src/equilibria/templates/gtap/gtap_block_model\.py|
               src/equilibria/templates/gtap/gtap_contract\.py|
-              src/equilibria/templates/gtap/gtap_model_equations\.py|
               src/equilibria/templates/gtap/gtap_model_multiperiod\.py|
               src/equilibria/templates/gtap/gtap_parameters\.py|
-              src/equilibria/templates/gtap/gtap_parity_pipeline\.py|
               src/equilibria/templates/gtap/gtap_sets\.py|
               src/equilibria/templates/gtap/gtap_solver\.py|
-              src/equilibria/templates/gtap/parity_adapter\.py|
               src/equilibria/templates/gtap/pyomo_ops\.py|
               src/equilibria/templates/gtap/shocks\.py|
               src/equilibria/templates/gtap/welfare_shadow\.py|

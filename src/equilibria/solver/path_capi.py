@@ -8,7 +8,7 @@ directory, which is not part of the wheel: any pip-installed run raised
 
 The function bodies are unchanged — only the module-level names they read
 (constants, ``logger``, the ``GTAP_*_AGENT`` labels) are re-imported here.
-``run_gtap.py`` re-imports these names, so its own callers keep working.
+That script was deleted with the old single-file model (MAR-402).
 """
 
 from __future__ import annotations
@@ -929,7 +929,7 @@ def _run_path_capi_nonlinear_full(
 
     from pyomo.environ import Constraint
 
-    from equilibria.templates.gtap.gtap_parity_pipeline import GTAPVariableSnapshot
+    from equilibria.templates.gtap.variable_snapshot import GTAPVariableSnapshot
 
     # Apply closure and conditional fixing based on SAM data
     solver_helper = GTAPSolver(
@@ -1169,7 +1169,7 @@ def _run_path_capi_nonlinear_full(
         "on",
     }:
         try:
-            from equilibria.templates.gtap.gtap_parity_pipeline import (
+            from equilibria.templates.gtap.variable_snapshot import (
                 standard_gtap_reference_gdx,
             )
 

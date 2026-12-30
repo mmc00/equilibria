@@ -248,7 +248,7 @@ def test_code_change_invalidates(params, monkeypatch, tmp_path):
     from equilibria.blocks.gtap import fingerprint
 
     fake_root = tmp_path / "equilibria"
-    edited = fake_root / "templates/gtap/gtap_model_equations.py"
+    edited = fake_root / "blocks/gtap/trade_cet.py"
     edited.parent.mkdir(parents=True)
     edited.write_text("original\n")
     monkeypatch.setattr(fingerprint, "_package_root", lambda: fake_root)

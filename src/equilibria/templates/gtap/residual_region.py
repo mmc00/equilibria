@@ -2,7 +2,7 @@
 
 It lives here, below the builders, so that EVERY entry point that receives a
 residual region resolves it: build_block_model, build_block_single_period,
-GTAPMultiPeriodModel, GTAPModelEquations, gtap_sparse/gtap_loglevels,
+GTAPMultiPeriodModel, gtap_sparse/gtap_loglevels,
 calibrate_base and build_sp_reference. An unresolved "auto" matches no region:
 eq_walras would sum ALL of them and eq_yi would skip none, a wrong model with no
 error.

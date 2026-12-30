@@ -3,8 +3,7 @@
 Public surface of `equilibria.templates.gtap`. An exercise is
 `Exercise(GTAP(...), gtap_static(...), shock=...)`: the `GTAP` template builds the
 model from the blocks in `equilibria.blocks.gtap`, the `gtap_static` recipe says
-how to solve its periods. The old single-file model (`gtap_model_equations`) is not
-documented here.
+how to solve its periods.
 
 ```{eval-rst}
 .. automodule:: equilibria.core.exercise
