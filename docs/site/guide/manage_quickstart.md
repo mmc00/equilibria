@@ -212,6 +212,16 @@ The tariff cut above gives the same point in 1 step and in 3 (measured). In 2
 steps it reaches the other root, and `results` warns (83 cells change sign,
 `x('a-omf', 'c-omf')` 173.6 → -9295 first).
 
+**More than one solution.** The equations of a year can hold at more than one point. Some of
+these points have negative quantities, and the sign check finds them. Others can have every sign
+right, and the check does not see them. For a shock that has no GAMS run to compare with, solve it
+again with more steps: the results should not change.
+
+The World Bank's manual ([Beyene et al., 2025][manual], page 78) says that start values "should not
+change the simulation results". It does not discuss a second solution. Its GAMS code moves zero and
+negative values back towards last year's between failed attempts, and a solve that ends well is
+checked for its status and Walras' law, not for signs.
+
 ## Step 5: Check that the model replicates GAMS
 
 ```python
@@ -231,3 +241,21 @@ both years with GAMS (`equilibria.compare` with the `manage` map: 1e-6 relative,
 1e-8 absolute floor). `over_tolerance()` lists the variables with a cell off the
 tolerance, and is empty when the run replicates. {doc}`manage_parity_matrix`
 has every recorded run.
+
+## What this port does not cover
+
+The original, [MANAGE-WB on GitHub][repo], does more than this template:
+
+- **Other countries and data.** Here it is Ghana on GTAP 9. The original builds a SAM for the country
+  you choose, and updates it to macro totals.
+- **Calibration from the SAM.** Here it is read from GAMS's baseline.
+- **Optional modules.** Climate damages, forward-looking expectations, and endogenous technology
+  with markups are off, as in the GAMS runs compared here.
+- **Sensitivity analysis and stochastic simulation.** They are not here.
+
+The [manual][manual] documents all of them, and the World Bank's
+[model page](https://www.worldbank.org/en/programs/economicpolicy-macro-modeling/cge) links to the
+current version.
+
+[manual]: https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099543511132534267
+[repo]: https://github.com/worldbank/MANAGE-WB
