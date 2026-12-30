@@ -33,7 +33,7 @@ from _parity_json import (  # noqa: E402 — shared JSON contract
 )
 from equilibria.sources import find_reference
 
-# GAMS var name → Python Var attribute (same convention as diff_altertax.GAMS_TO_PY_NAME).
+# GAMS var name → Python Var attribute.
 _GAMS_TO_PY = {
     "factY": "facty", "regY": "regy", "phiP": "phip", "ytaxInd": "ytax_ind",
     "kapEnd": "kapEnd", "chiSave": "chiSave", "xd": "xda", "xm": "xma",

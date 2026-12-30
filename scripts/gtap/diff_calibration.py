@@ -1,12 +1,12 @@
 """Diff Python's CALIBRATION INPUTS against GAMS, per region and per tax stream.
 
 THE BLIND SPOT this covers: the four-tool parity cascade
-(diff_altertax / triage / validate_reference / nl_compare) all look at the SOLVED
+(triage / validate_reference / nl_compare / the MCP gate) all look at the SOLVED
 shock, equation residuals at a point, algebra, or closure. None of them isolates a
 mis-calibrated benchmark INPUT (a beta share, factY, yTaxInd, or a single ytax tax
 stream). A small calibration bias hides three ways:
 
-  1. diff_altertax scores the solved value against tol_rel=1e-3, so a 0.04% betaP
+  1. a cell-by-cell diff scores the solved value against tol_rel=1e-3, so a 0.04% betaP
      error shows as "ok" — the comparator never flags it.
   2. validate_reference DOES see the downstream residual (eq_yc/eq_rsav/eq_yg) but
      attributes it to a "corrupt reference", not to a Python input.
@@ -30,7 +30,7 @@ FORM or the MCP fixed-point — NOT in a calibrated input.
 
 Worked precedent (2026-06-14): Python's `ytax[ROW,'mt']` was 0.338282 vs GAMS
 0.323560 (imptx·vmsb instead of imptx·VCIF). It biased yTaxInd→regY→betaP by 0.04%,
-slipping under diff_altertax's tolerance for ~5 sessions. This tool would have
+slipping under that tolerance for ~5 sessions. This tool would have
 flagged `ytax[ROW,mt]  py=0.338282  gams=0.323560  rel=4.55%` on the first run.
 
 Usage:

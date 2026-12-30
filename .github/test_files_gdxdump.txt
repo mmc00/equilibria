@@ -30,5 +30,6 @@ tests/templates/gtap/test_gtap_template_builders.py
 tests/templates/gtap/test_gtap_template_seed.py
 tests/templates/gtap/test_multiperiod_build_once.py
 tests/templates/gtap/test_multiperiod_fisher.py
+tests/templates/gtap/test_nus333_neos_parity.py
 tests/templates/gtap/test_seed_all_periods_counts.py
 tests/templates/gtap/test_seed_gdx_must_exist.py

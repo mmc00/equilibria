@@ -30,10 +30,6 @@ import pytest
 
 from equilibria.sources import dataset_dir
 
-# La fixture de modulo importa compare_nus333_vs_neos, que necesita
-# path_capi_python: sin PATH esto es un error de setup, no un fallo de forma.
-pytestmark = pytest.mark.needs_path
-
 ROOT = Path(__file__).resolve().parents[3]
 for _p in (ROOT / "src", ROOT / "scripts" / "gtap"):
     if str(_p) not in sys.path:
@@ -277,10 +273,9 @@ def _skeleton_identical(block_str: str, mono_str: str) -> bool:
 
 
 def _oracle():
-    from _parity_datasets import build_models
+    from _parity_datasets import build_model
 
-    m_b, _m_s = build_models("gtap7_3x3", close=False)
-    return m_b
+    return build_model("gtap7_3x3")
 
 
 def _params_sets():

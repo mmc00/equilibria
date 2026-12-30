@@ -13,6 +13,7 @@ Per dataset we render up to three blocks:
 """
 from __future__ import annotations
 import csv
+import math
 import statistics
 from pathlib import Path
 
@@ -20,8 +21,8 @@ import matrix_html as mx
 
 DATASETS = [
     ("9x10", "GTAP Standard 7 — 9 sectors × 10 regions",
-     "Reference: `src/equilibria/templates/reference/gtap/output/COMP.gdx` "
-     "(rate-scaled 10% imptx shock, `if_sub=False`, `rorflex=10`)."),
+     "Reference: `data/gtap7/9x10/gams_mcp_gtap_ifsub1_fbep-zero/out.gdx` "
+     "(power-scaled 10% imptx shock, `if_sub=False`, `rorflex=10`)."),
     ("nus333", "GTAP Standard 7 — NUS333 (3 sectors × 3 regions × 3 factors)",
      "Reference: `data/gtap7/nus333/gams_mcp_gtap_ifsub0_fbep-zero/out.gdx` "
      "(GAMS 53.5 local, power-scaled 10% imptx shock, residual region `ROW`)."),
@@ -40,6 +41,12 @@ LOCAL_BLOCKER_NOTE = {
 def _read_csv(path: Path) -> list[dict]:
     with path.open() as f:
         return list(csv.DictReader(f))
+
+
+def _fmt_residual(text: str) -> str:
+    """The base is the calibrated point and is not solved: its residual is nan."""
+    r = float(text)
+    return "not solved" if math.isnan(r) else f"{r:.2e}"
 
 
 def _summary_row(rows: list[dict], phase: str) -> dict | None:
@@ -67,7 +74,7 @@ def _parity_block(rows: list[dict], heading: str) -> list[str]:
     """Render a parity summary card + top-diverging cards for `rows`."""
     parts = [f"### {heading}\n"]
     headers = ["Phase", "Vars matched", "Cells", "Match", "Diverge",
-               "Missing", "Match rate", "Residual", "Solve time"]
+               "Missing", "Match rate", "Residual", "Run time"]
     body = []
     for phase in ("base", "shock"):
         s = _summary_row(rows, phase)
@@ -95,7 +102,7 @@ def _parity_block(rows: list[dict], heading: str) -> list[str]:
         body.append([
             mx.label(phase), f"{n_vars}/{n_total_vars}", str(cells),
             str(match), str(diverge), str(missing), rate_cell,
-            mx.ref(f"{float(s['residual']):.2e}"), mx.ref(secs_str),
+            mx.ref(_fmt_residual(s["residual"])), mx.ref(secs_str),
         ])
     parts.append(mx.raw(mx.tablecard(headers, body)))
     parts.append("")
@@ -232,22 +239,18 @@ make benchmarks           # all datasets (parity + MCP wall-time)
 make benchmarks-nus333    # NUS333 only (also produces local parity + timing)
 ```
 
-```{warning}
-The numbers on this page were generated between May and July 2026 with the
-single-file GTAP model. The scripts behind `make benchmarks*`
-(`diff_9x10_full.py`, `bench_nus333_dual.py`) still use that model, which the
-driver no longer solves, so they cannot regenerate the page until they move to blocks (`R-MONOLITH` in `docs/roadmap.md`). The parity of
-the block model is in the coverage matrices, which the parity gates
-regenerate.
-```
-
 The default number of timing runs is `BENCH_RUNS=5` (override on the
 make command line).
 
 Each parity row reports, for one (dataset, phase, variable) triple, how
-many Pyomo Var cells match GAMS within `tol_rel=1e-3 / tol_abs=1e-6`
+many cells of the block model match GAMS within `tol_rel=1e-3 / tol_abs=1e-6`
 and the worst absolute / relative error observed. The `__SUMMARY__` rows
 in the underlying CSV hold per-phase totals.
+
+GAMS also stores its exogenous inputs and some reports as variables; the
+block model holds them as data, so they are not in the counts. The five
+cells of NUS333 that differ (`psave`, `chiSave` and `us` in the shock) are
+the price of savings, where equilibria follows GTAP v7 and not GAMS.
 
 > **Hardware sensitivity:** wall-time numbers depend on CPU, memory and
 > filesystem. Parity (cell-level matching vs GAMS) is *deterministic*

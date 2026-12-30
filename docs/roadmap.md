@@ -19,7 +19,7 @@ documents do not drift apart.
 | P1 | `R-BOUND-WARN` | Warn when a solve ends with `code=1` and a price resting on its 1e-3 floor | Started: `equilibria.doctor.check_run(ex)` lists the prices on their floor, and a GTAP period whose Walras gap is not zero fails (see Known blockers) |
 | P1 | `R-DIAG` | Solve diagnostics: a report that says why it did not solve (MCP count/pairing, domain error, price at a bound, stalling, seed, closure) and an `equilibria doctor` for missing solvers | Started: a GTAP run fails a period whose Walras gap is not zero, and `equilibria.doctor.diagnose(ex)` lists Walras, unmet equations and prices on their floor; `equilibria doctor` checks the solvers, and `equilibria doctor MODEL DATA` checks calibration, solution, Walras and homogeneity (#380). Missing: why it did not solve (pairing, domain error, stalling, seed, closure) |
 | P1 | `R-NL-GATE` | Make the `.nl` gate actually compare (#23) | Pending (see Known blockers) |
-| P2 | `R-MONOLITH` | Retire the monolith `gtap_model_equations.py` | Pending (see Known blockers) |
+| P2 | `R-MONOLITH` | Retire the monolith `gtap_model_equations.py` | In progress: no gate reads it; its last users are listed in Known blockers |
 | P2 | `R-DRIVER` | A driver that only orchestrates periods, with one recipe per model, usable by PEP too | Done for GTAP 7, GTAP 6.2, GTAPCOUR, MANAGE, SIMPLE and the simple open economy (ADR-0011, #269). PEP still has its own solver |
 | P2 | `R-DYN` | Periods as a list → recursive dynamic GTAP | Started: the recipe lists the periods, and GTAPCOUR runs consecutive periods (#354) (Next 1) |
 | P2 | `R-CALIB` | Each block calibrates its own part from a common data interface, as in MPSGE: the block declares which SAM rows and columns its indices map to | Pending (Next 2) |
@@ -67,8 +67,8 @@ GEMPACK (0.076 pp) better than GAMS does in levels (0.97 pp). See
 
 ### Validation against GAMS
 
-The 5 gates of `run_parity_gates.py` cover both paths: the monolith is the oracle against GAMS
-(mcp, nlp, nl) and the blocks against GEMPACK. See `docs/notes/architecture/monolith_vs_blocks.md`.
+The gates of `run_parity_gates.py` measure the blocks only: against GAMS (mcp, nlp, nl) and against
+GEMPACK. See `docs/notes/architecture/monolith_vs_blocks.md`.
 
 MCP + NLP matrix (18 + 14 rows, 5 datasets, CES and Cobb–Douglas `altertax`, ifSUB 0 and 1): every
 cell of the three periods within 1 % of GAMS, `code=1` in all 96 stages (measured
@@ -182,7 +182,7 @@ The `nus333` debt for gtap7 (`gdpmp[USA]` −97.93 % against +4.58 %) is resolve
 | Debt | Detail | First step |
 |---|---|---|
 | `R-NL-GATE`: the `.nl` gate passes vacuously ([#23](https://github.com/mmc00/equilibria/issues/23)) | Pairing is by name and the GAMS fixtures do not carry their `.row`/`.col` sidecars, so their rows parse anonymous. **Measured 2026-09-24: the 5 datasets of the gate compare 0 constraints**, not only `gtap7_3x3` as the issue said. No `.row`/`.col` ever existed in the repo | Regenerate the fixtures with sidecars: the `.gms` must be in NLP form (CONVERT does not write `.nl` from an MCP) and the option is `AmplNL <file>`. Tried locally with GAMS v53, without NEOS |
-| `R-MONOLITH`: `gtap_model_equations.py` cannot be retired | Since #174 the driver rejects a model without a `ShockBlock`; the seven scripts of `scripts/gtap/` that solved it were deleted by gtap-on-core PR 4, except `gen_linearization_study`, moved to the core. Beyond that it can only not be retired because of its role as the **GAMS oracle in the `nl` gate** — measured 2026-09-24: the other four (`mcp`, `nlp`, `gempack`, `coverage_matrix`) do not read it, and `docs/notes/architecture/monolith_vs_blocks.md:95` already said so. It is NO longer a runtime dependency of the blocks path: scaling was extracted to `gtap_benchmark_scaling.py` and the multiperiod reflection asks for its SP per method, so `gtap_block_model.py` does not import it (2026-09-16). Since 2026-09-24 it also has to be **asked for**: a model without `_sp_source` goes to blocks, and an unrecognized value raises | Migrate the `nl` gate to measure blocks, checking that the numbers do not move |
+| `R-MONOLITH`: `gtap_model_equations.py` is still in the repository | No gate reads it: the `nl` gate, the last one, measures the blocks. What still imports it: `run_gtap.py`, `parity_adapter.py` and the `probe`, `gtap_parity_pipeline.py`, `calibration_compare.py`, `GTAPMultiPeriodModel._build_sp()` and the tests that compare the blocks with it | Move or delete those users, then delete the file; the GTAP photos are retaken once, with that change |
 | `R-BOUND-WARN`: `code=1` with a price at its floor | A solve can end with `code=1` and a price resting on its lower bound of 1e-3 (e.g. `pft[USA,LAND]` in ME4A; also seen in 15x10 ifSUB=1). It is a complementarity point at the bound, not an economic equilibrium, and the solver still reports it as converged (`doctor.check_run` lists it) | Have the driver or the solver warn (or return another code) when prices sit at their bound at the end |
 | `R-PMUV`: `eq_pmuv` not ported to blocks | Described in `blocks/gtap/__init__.py`, not implemented in the composer. It only bites with non-empty `rmuv`/`imuv`, which no gate dataset uses | Flip `pmuv` from Param to Var when the closure asks for it |
 

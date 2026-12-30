@@ -67,66 +67,6 @@ def _strip_prefix(k):
     return k
 
 
-def _build_model(dataset: str, period: str):
-    """The old single-period model of the GAMS period (base/check/shock), default
-    FBEP basis. No cascade layer reads it any more (MAR-219); pairing_table still does."""
-    import copy
-    from equilibria.templates.gtap import GTAPParameters, GTAPModelEquations
-    from equilibria.templates.gtap.altertax import apply_altertax_elasticities
-    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-
-    data_dir = dataset_dir(dataset)
-    p = GTAPParameters()
-    p.load_from_har(
-        basedata_path=data_dir / "basedata.har",
-        sets_path=data_dir / "sets.har",
-        default_path=data_dir / "default.prm",
-        baserate_path=data_dir / "baserate.har",
-    )
-    p = apply_altertax_elasticities(p, in_place=False)
-    res = list(p.sets.r)[-1]
-
-    base_clo = GTAPClosureConfig(
-        name="base",
-        closure_type="MCP",
-        capital_mobility="sluggish",
-        fix_endowments=False,
-        fix_taxes=False,
-        fix_technology=False,
-        if_sub=False,
-        numeraire="pnum",
-    )
-    if period == "base":
-        eq = GTAPModelEquations(p.sets, p, base_clo, residual_region=res)
-        return eq.build_model(), p
-
-    # check/shock use the altertax closure with the base as t0 snapshot.
-    m_b = GTAPModelEquations(p.sets, p, base_clo, residual_region=res).build_model()
-    p_period = p
-    if period == "shock":
-        p_period = copy.deepcopy(p)
-        for k in list(p_period.taxes.imptx.keys()):
-            p_period.taxes.imptx[k] = float(p_period.taxes.imptx[k] or 0.0) * 1.10
-    alt_clo = GTAPClosureConfig(
-        name="altertax",
-        closure_type="MCP",
-        capital_mobility="mobile",
-        fix_endowments=False,
-        fix_taxes=True,
-        fix_technology=True,
-        if_sub=False,
-        numeraire="pnum",
-    )
-    eq = GTAPModelEquations(
-        p_period.sets,
-        p_period,
-        alt_clo,
-        residual_region=res,
-        t0_snapshot=m_b,
-    )
-    return eq.build_model(), p_period
-
-
 def _default_gdx(dataset: str, mode: str = "altertax", ifsub: int = 0) -> Path | None:
     """The data/ GAMS MCP reference the MCP gate compares against."""
     folder = find_reference(

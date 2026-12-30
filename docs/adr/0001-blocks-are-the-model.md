@@ -17,10 +17,9 @@ GTAP shows why. The block path (`blocks/gtap/`, composed in
 `base_calibrated=True`, which the monolith never had, and only the block path
 can be checked against GEMPACK. The composer no longer imports the monolith, the
 package loads it lazily, and the `mcp`, `nlp` and `gempack` gates build blocks.
-The monolith survives only as what the `nl` gate checks against GAMS's `.nl`
-(`test_gtap7_nl_parity.py` through `scripts/gtap/nl_compare.py`). That check is
-weak today: the gate currently compares 0 constraints, because the GAMS fixtures
-lack their `.row`/`.col` sidecars (#23, `docs/roadmap.md` "Known blockers").
+Since December 2026 the `nl` gate, the last one that read the monolith, also
+measures the blocks against GAMS's `.nl` (`test_gtap7_nl_parity.py` through
+`scripts/gtap/nl_compare.py`), so nothing checks the monolith any more.
 PEP is earlier on the same road: it still has both the monolith
 `templates/pep_model_equations.py` and the Pyomo rebuild `templates/pep_pyomo/`.
 
@@ -31,20 +30,18 @@ PEP is earlier on the same road: it still has both the monolith
   and every model change has to be written twice. Rejected: the monolith stays
   readable as a reference, but it must not produce noise or be treated as live
   code.
-- **Delete the monolith now.** Rejected while it is what the `nl` gate checks
-  against GAMS; it goes once that gate measures blocks with unchanged numbers.
+- **Delete the monolith now.** Rejected while it was what the `nl` gate checked
+  against GAMS. That gate now measures the blocks, so the reason is gone.
 
 ## Consequences
 
 A template that still has a monolith carries an open change to retire it. For
-GTAP that is the `gtap_model_equations.py` cannot be retired row of `docs/roadmap.md`
-"Known blockers", whose first step is to migrate the `nl` gate to measure
-blocks; "Take the monolith out of the form test" in "Architecture plan" is only
-a partial step on the way. PEP has no such entry yet and needs one. The monolith
+GTAP that is the `R-MONOLITH` row of `docs/roadmap.md` "Known blockers", which
+lists what still imports it. PEP has no such entry yet and needs one. The monolith
 refuses `@overwrite` hooks (`require_blocks`) instead of ignoring them silently,
 so an exercise cannot run on the wrong model by accident.
 
 ## Sources
 
 - `docs/notes/architecture/monolith_vs_blocks.md`
-- `docs/roadmap.md`, "Known blockers" (`gtap_model_equations.py` cannot be retired)
+- `docs/roadmap.md`, "Known blockers" (`R-MONOLITH`)

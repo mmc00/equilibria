@@ -165,7 +165,7 @@ reference implementations in GAMS and GEMPACK define what is correct
 
 | Template | How it is built today |
 |---|---|
-| GTAP Standard 7 | Blocks (`blocks/gtap/`). The driver no longer solves the monolith `gtap_model_equations.py` (it requires a `ShockBlock`); the monolith survives as the GAMS oracle of the `.nl` structural gate until that gate measures blocks. |
+| GTAP Standard 7 | Blocks (`blocks/gtap/`). Every parity gate measures them. The old monolith `gtap_model_equations.py` is no longer solved or checked by any gate and is being removed. |
 | PEP-1-1 v2.1 | Not yet on blocks. Two engines: the monolith `pep_model_equations.py` and the Pyomo rebuild `pep_pyomo/` (100 % vs GAMS). |
 | simple_open | Generic blocks in `blocks/production`, `trade`, `demand`, `institutions`, `equilibrium`. |
 

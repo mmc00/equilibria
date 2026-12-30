@@ -76,7 +76,6 @@ def test_gtap7_3x3_altertax_is_clean(phase, tmp_path):
             "gtap7_3x3",
             "--phase",
             phase,
-            "--skip-gams",
             "--out-dir",
             str(tmp_path),
         ],
@@ -101,15 +100,14 @@ def _nl_args(**kw):
         "ifsub": 0,
         "skip_python": False,
         "phase": ["shock"],
-        "gate_only": True,
         "gdx": None,
     }
     return argparse.Namespace(**{**base, **kw})
 
 
-def test_the_cascade_case_never_falls_back_to_the_monolith(monkeypatch):
-    """Without the data/ references of the gate case, --gate-only is an error, not a
-    silent diff of the old single-period model (review of #275)."""
+def test_a_dataset_without_references_is_an_error(monkeypatch):
+    """Without the data/ references of the gate case there is nothing to diff: an
+    error, never a clean result (review of #275)."""
     monkeypatch.setattr(NC, "gate_references", lambda *a: None)
     out = NC._run_nl(_nl_args())
     assert out["status"] == "error"

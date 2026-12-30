@@ -58,7 +58,7 @@ def closure(
       ejercicio (``conftest.nus333_mp_model``, ``test_shock_rejections``); es el
       ``savf_flag`` por defecto de ``GTAPClosureConfig``.
 
-    No es ``scripts/gtap/_parity_datasets.nus333_closure()``: ese es el cierre fiel
+    No es ``scripts/gtap/diff_gams_full.nus333_closure()``: ese es el cierre fiel
     a GAMS de la cascada de paridad (``gams_factor_pairing``, ``rmuv``/``imuv``)."""
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
