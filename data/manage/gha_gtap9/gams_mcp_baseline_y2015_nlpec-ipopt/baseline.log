@@ -11,11 +11,6 @@
     AppendLog 1
     OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.jBxVrREegS/mac/run/opt/
     ResLim 600
-Licensee: Marlon                                         G260715+0003Cc-GEN
-          marlon.molina.corella@una.cr                            FLP000519
-          225a/gamslice.dat
-          af70f2cc-0979-4cc8
-          node:25193606 mem:18 cores:11 ipport:50625 v:2                   
           Other time limited license
           The time-limited license stops working on : Aug 09, 2027
 System information: 11 physical cores and 18 Gb physical memory detected
@@ -524,11 +519,6 @@ Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.jBxV
     SolveLink 2
     ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.jBxVrREegS/225a
     Digit off
-Licensee: Marlon                                         G260715+0003Cc-GEN
-          marlon.molina.corella@una.cr                            FLP000519
-          /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.jBxVrREegS/225a/225a/gamslice.dat
-          af70f2cc-0979-4cc8
-          node:25193606 mem:18 cores:11 ipport:50644 v:2                   
           Other time limited license
           The time-limited license stops working on : Aug 09, 2027
 System information: 11 physical cores and 18 Gb physical memory detected
