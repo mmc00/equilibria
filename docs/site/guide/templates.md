@@ -60,7 +60,8 @@ against 183 s (measured on one Mac). On Pyomo two shocks, `tariff_half` and `oil
 steps (the shock applied in thirds) because one solve from the baseline does not
 converge or reaches a negative root; GAMS reaches the same point in one solve
 because it divides each row by its lagged level (its row scaling). On JAX every year
-and every shock is walked in steps.
+and every shock is walked in steps. `equilibria.manage.check_steps(ex)` solves a run again with
+shorter steps and lists what changed: the equations can hold at more than one point.
 
 ## PEP-1-1 v2.1 (`pep_pyomo`)
 

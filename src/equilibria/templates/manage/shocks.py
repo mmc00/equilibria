@@ -54,9 +54,9 @@ from equilibria.core.recipe import (
 )
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.solver.ipopt import ipopt
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED
+from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR, MANAGEData
 from equilibria.templates.manage.recipe import manage_years
 from equilibria.templates.manage.steps import (
@@ -374,8 +374,8 @@ def manage_shock_year(
                     apply_shock,
                     fix_taxes_from_shifters,
                 ),
-                solver=positive_rate(solver or ipopt()),
-                strategy=strategy or stepped(steps),
+                solver=positive_rate(solver or backend_solver),
+                strategy=strategy or BackendStrategy(steps),
             ),
         },
     )
@@ -430,7 +430,7 @@ def policy_exercise(
             backend=base.backend,
             closure=MANAGEClosureConfig.simulation().holding(shock, data),
         ),
-        manage_policy_years(start, last, base.solver(), shock.steps, base.strategy()),
+        manage_policy_years(start, last, steps=shock.steps),
         shock=shock.levels(data),
     )
 
@@ -452,7 +452,7 @@ def shock_exercise(name: str, template: Any = None) -> Any:
     )
     return Exercise(
         held,
-        manage_shock_year(base.solver(), shock.steps, base.strategy()),
+        manage_shock_year(steps=shock.steps),
         shock=shock.levels(data),
     )
 

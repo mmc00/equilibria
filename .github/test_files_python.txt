@@ -255,6 +255,7 @@ tests/gtap6/test_results.py
 tests/gtapcour/test_door.py
 tests/gtapcour/test_replicate.py
 tests/gtapcour/test_results.py
+tests/manage/test_check_steps.py
 tests/manage/test_replicate.py
 tests/manage/test_results.py
 tests/manage/test_shock.py

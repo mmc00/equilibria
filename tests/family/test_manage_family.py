@@ -19,7 +19,7 @@ pytest.importorskip("jax")
 from equilibria.compare.mapping import Mapping  # noqa: E402
 from equilibria.compare.report import compare  # noqa: E402
 from equilibria.sources import reference  # noqa: E402
-from equilibria.templates.manage.continuation import by_continuation  # noqa: E402
+from equilibria.templates.manage.continuation import Continuation  # noqa: E402
 from equilibria.templates.manage.parity import (  # noqa: E402
     families,
     gdx_solution,
@@ -105,9 +105,7 @@ def _policy(shock: str, last: int, strategy: Any = None) -> tuple[Any, dict, set
     base = MANAGE(bau_path=_bau("gha_gtap9_years", 2030), backend="family")
     exercise = policy_exercise(SHOCKS[shock], 2016, last, base)
     if strategy is not None:
-        exercise.recipe = manage_policy_years(
-            2016, last, base.solver(), strategy=strategy
-        )
+        exercise.recipe = manage_policy_years(2016, last, strategy=strategy)
     codes: dict[str, Any] = exercise.run()
     gdx = reference(
         "gha_gtap9_policy_years", "gams", form="mcp", task="simulation",
@@ -132,7 +130,7 @@ def test_a_jump_to_a_false_solution_is_taken_back() -> None:
     ends at a point with negative use of capital, which also solves the rows: the
     strategy halves the step until no sign changes, and reaches GAMS's."""
     solves: list[str] = []
-    strategy = by_continuation(year_steps=1, shock_steps=1)
+    strategy = Continuation(year_steps=1, shock_steps=1)
 
     def counted(model: Any, solver: Any) -> str:
         def one(m: Any) -> str:

@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `equilibria.manage` runs on JAX with `MANAGE(..., backend="family")` and
+  `replicate(name, backend="family")`, and has `check_steps(ex)`: it solves a run again with shorter
+  steps and lists the cells that changed, since the equations can hold at more than one point.
 - GTAP v7: `equilibria.gtap.welfare_decomposition` splits the EV of each region into taxes (nine
   of them), endowments, technology, population, terms of trade and investment-saving, with
   GEMPACK's formulas. With the shock solved in four steps (`WelfarePath`) every cell is within
