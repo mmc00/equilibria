@@ -6,7 +6,8 @@ of the old-driver run, except three pages recorded by MAR-249 from their own run
 closure; under the old closure they printed the old lines unchanged, f3fadc04) and the
 new ``gtap_closures.md``; and ``gtapcour_quickstart.md``, recorded by MAR-325 from the
 page as it ran on Pyomo on ``main`` (a6310f7c) before it moved to the JAX backend, so
-the JAX page is held to the Pyomo lines. The GTAP lines of ``README.md`` are those of
+the JAX page is held to the Pyomo lines. The six ``largest difference:``
+lines were recorded again when they began to leave out the tiny cells (below). The GTAP lines of ``README.md`` are those of
 ``gtap_quickstart.md``, which runs the same exercise (1.0.0). The core driver prints its solve differently (codes
 ``"optimal"`` instead of ``1``; no Pyomo bound warnings on the Johansen path), so
 the comparison keeps only the results. Dropped: the solver chatter, the ``codes:``
@@ -16,8 +17,11 @@ near-zero cells (``qxs`` ~1e-5) that move in the 4th digit between Linux and the
 Mac, sorted by differences that tie at 0.000% (the CI listed other cells), while
 the headline (cells, % within) does not move. The Johansen notebooks' ``largest
 difference:`` line is held to ``LARGEST_DIFF_ABS`` percentage points instead of
-``rel``: its cell can be one of those flows (TBL64: ``qxs`` USA,SER,USA ~1.6e-5,
-0.026% on the Mac, 0.029% on Linux). Kept, with the solve code read as the old one: a printed code,
+``rel``. It leaves out the cells under 1e-4 ($100): the line used to land on one of
+them (TBL64: ``qxs`` USA,SER,USA ~1.6e-5) and moved from 0.026% to 0.038% with the
+machine and with how an equation is written, while every other cell stayed the same.
+Each notebook still asserts that all its cells, those included, are within 0.5% of
+the book. Kept, with the solve code read as the old one: a printed code,
 a ``{'code': ..., 'residual': ...}`` dict (its residual value masked) and the
 panel's title, which says whether the solve succeeded. Every kept line must have
 the same text and the same numbers, a number within ``rel`` (another CPU moves the

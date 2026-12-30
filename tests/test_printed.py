@@ -87,8 +87,8 @@ def test_the_result_dict_keeps_its_code() -> None:
 
 
 def test_the_largest_difference_line_moves_by_at_most_its_band() -> None:
-    """TBL64's headline: 0.029% on Linux against 0.026% on the Mac passes, a move
-    past ``LARGEST_DIFF_ABS`` does not, and every other line keeps ``rel``."""
+    """A move of 0.003 points passes, a move past ``LARGEST_DIFF_ABS`` does not, and
+    every other line keeps ``rel``."""
     old = ["largest difference: 0.026%"]
     assert mismatches(["largest difference: 0.029%"], old) == []
     assert mismatches(["largest difference: 0.032%"], old)
