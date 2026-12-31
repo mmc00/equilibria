@@ -18,7 +18,13 @@ pytest.importorskip("jax")
 
 from equilibria.compare.mapping import Mapping  # noqa: E402
 from equilibria.compare.report import compare  # noqa: E402
-from equilibria.manage import check_steps  # noqa: E402
+from equilibria.manage import (  # noqa: E402
+    Exercise,
+    check_steps,
+    load,
+    manage_years,
+    project,
+)
 from equilibria.sources import reference  # noqa: E402
 from equilibria.templates.manage.continuation import Continuation  # noqa: E402
 from equilibria.templates.manage.parity import (  # noqa: E402
@@ -173,3 +179,36 @@ def test_an_emission_target_matches_gams() -> None:
 
 def test_a_target_does_not_depend_on_the_steps() -> None:
     assert check_steps(_target(2015)).empty
+
+
+def test_another_depreciation_and_a_policy_on_it() -> None:
+    """6 % from the base year on, and the VAT on that baseline, match GAMS. The policy
+    starts from the baseline's solution: from last year's levels the solver goes to a
+    second one in 2015, before any shock, with electronics shut down."""
+    last = int(LAST or 2016)
+    data = project(load("gha_gtap9_years"), depreciation=6.0)
+    base = MANAGE(dataset=data, backend="family")
+    baseline: Any = Exercise(base, manage_years(last))
+    baseline.run()
+    baseline.require_solved()
+    gdx = reference(
+        "gha_gtap9_depreciation", "gams", depreciation="rate_6", task="baseline"
+    )
+    years = [str(y) for y in range(2014, last + 1)]
+    assert not _off(baseline.model, gdx / "GHA_BaU.gdx", years)
+
+    policy: Any = policy_exercise(SHOCKS["vat_up"], 2016, last, base, baseline=baseline)
+    policy.run()
+    policy.require_solved()
+    for name, key in (("rgdpmp", ()), ("xs", ("c-ele",)), ("interest", ())):
+        assert policy.model.value(name, key, "2015") == pytest.approx(
+            baseline.model.value(name, key, "2015"), rel=1e-8
+        )
+    assert policy.model.value("rgdpmp", (), "2016") < 0.99 * baseline.model.value(
+        "rgdpmp", (), "2016"
+    )
+    assert sign_flips(policy.model, "2015", "2016") == []
+    run = reference(
+        "gha_gtap9_depreciation", "gams", depreciation="rate_6", task="simulation"
+    )
+    assert not _off(policy.model, run / "GHA_vat_up_2016.gdx", years)

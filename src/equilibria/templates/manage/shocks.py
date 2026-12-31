@@ -55,8 +55,13 @@ from equilibria.core.recipe import (
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
-from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED, VARIABLES
-from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
+from equilibria.templates.manage.calibration import VARIABLES
+from equilibria.templates.manage.continuation import (
+    SOLVED_START,
+    BackendStrategy,
+    backend_solver,
+    on_family,
+)
 from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
 from equilibria.templates.manage.projection import from_baseline
 from equilibria.templates.manage.recipe import manage_years
@@ -65,6 +70,7 @@ from equilibria.templates.manage.steps import (
     advance_year,
     members,
     move_fixed,
+    own_levels,
     positive_rate,
     start_from_last_year,
     unread_from_last_year,
@@ -429,6 +435,48 @@ def sign_flips(model: Any, prior: str, t: str) -> list[tuple[str, Key, float, fl
     return out
 
 
+def start_from_baseline(baseline: Any, shocked: str | int) -> Callable:
+    """A step for a policy with its own baseline run: a year before ``shocked``, the
+    first year of the shock, is the baseline's, so it starts from its solution. From
+    another start the solver may reach a second one: with a depreciation of 6 %,
+    electronics shut down in 2015, before any shock.
+
+    The year of the shock keeps its usual start, but for the first solved year on
+    the family backend, which has no solved year to walk from and takes the shock by
+    steps (``Continuation``)."""
+
+    def step(ctx: StepContext) -> None:
+        t = ctx.period.name
+        if ctx.prior is None:
+            return
+        first = ctx.prior.name == BASE_YEAR and on_family(ctx.model)
+        if int(t) > int(shocked) or (int(t) == int(shocked) and not first):
+            return
+        m, solved = ctx.model, baseline.model
+        there = set(solved.var_names())
+        for name in m.var_names():
+            if name in there:
+                free = set(m.var_cells(name, t)) - set(m.fixed_cells(name, t))
+                level = solved.values(name, t)
+                m.set_values(name, t, {k: level[k] for k in free if k in level})
+        setattr(m, SOLVED_START, t)
+
+    return step
+
+
+def _starting_at(years: Recipe, baseline: Any, shocked: str | int) -> Recipe:
+    """``years`` with ``start_from_baseline``, when there is a ``baseline``."""
+    if baseline is None:
+        return years
+    start = start_from_baseline(baseline, shocked)
+    plans = dict(years.plans)
+    for kind in {"step", "shock"} & set(plans):
+        before = list(plans[kind].before)
+        before.insert(before.index(unread_from_last_year) + 1, start)
+        plans[kind] = replace(plans[kind], before=tuple(before))
+    return replace(years, plans=plans)
+
+
 def manage_shock_year(
     solver: Solver | None = None, steps: int = 1, strategy: Strategy | None = None
 ) -> Recipe:
@@ -508,7 +556,7 @@ def policy_exercise(
     base = template if template is not None else MANAGE()
     base = _on_baseline(base, baseline, last)
     data = base.data()
-    own = {"chixFacL", *SOLVE_YEAR_FIXED}
+    own = {"chixFacL", *own_levels(data)}
     if bad := sorted({c.var for c in shock.changes} & own):
         raise ValueError(
             f"shock {shock.name!r}: {', '.join(bad)} takes the baseline's level in "
@@ -524,7 +572,9 @@ def policy_exercise(
             backend=base.backend,
             closure=closure,
         ),
-        manage_policy_years(start, last, steps=shock.steps),
+        _starting_at(
+            manage_policy_years(start, last, steps=shock.steps), baseline, start
+        ),
         shock=checked_levels(shock, data.simulation(), closure.hold),
     )
 
@@ -543,7 +593,7 @@ def target_exercise(
 
     base = template if template is not None else MANAGE()
     base = _on_baseline(base, baseline, last)
-    years = manage_years(last)
+    years = _starting_at(manage_years(last), baseline, int(BASE_YEAR) + 1)
     step = years.plans["step"]
     step = replace(step, before=(*step.before, ghg_target_from_baseline))
     return Exercise(

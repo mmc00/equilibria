@@ -1,0 +1,197 @@
+MODEL STATISTICS
+EXECUTION TIME       =        0.146 SECONDS     42 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(c-wht,a-gro,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(c-ocr,a-pfb,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(c-ctl,a-rmk,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-omn,,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xdd(c-ele,2015)
+**** ERRORS/WARNINGS IN EQUATION e_xdd(c-omf,2015)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =       23.497 SECONDS     42 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_xfac(f-NatlRes,a-oil,,2017)
+**** ERRORS/WARNINGS IN EQUATION e_xfac(labsk_labus,a-oil,,2017)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.215 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.164 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.187 SECONDS     41 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+**** REPORT FILE SUMMARY
+EXECUTION TIME       =        1.083 SECONDS     72 MB  53.5.0 5dc151ca DAX-DAC
+**** FILE SUMMARY

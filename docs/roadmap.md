@@ -89,7 +89,7 @@ cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
 Done: several years in a row (MAR-267), the emission target and real GDP free (MAR-269), the door to
 2030 and JAX, with `MANAGE(backend="family")` (MAR-368), the doctor on every year (MAR-404)
-and your own path of GDP and population, with `project` (MAR-405).
+and your own path of GDP and population, and of depreciation, with `project` (MAR-405, MAR-407).
 
 ### Burfisher book exercises (3rd ed.)
 

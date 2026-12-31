@@ -170,7 +170,9 @@ From one year to the next:
 - real GDP is fixed at `p_GDP` of the year;
 - the supply of labour grows with the population from 15 to 64 years, and transfers from abroad
   with the whole population or with GDP;
-- capital is last year's, less depreciation, plus last year's investment;
+- capital is last year's, less depreciation, plus last year's investment. It is one stock that moves
+  freely between activities and earns the same rent in all of them (putty-putty): there is no old
+  capital tied to its activity, so activities adjust to a large shock faster than they would;
 - debts carry over, and the interest is paid on them;
 - the other exogenous values (tax rates, world prices) stay at last year's level.
 
@@ -220,8 +222,28 @@ vat.run()
 print(results(vat).against(results(other)).summary.loc["rgdpmp"].round(2))   # -0.98 in 2016
 ```
 
+(manage-own-depreciation)=
+#### Your own depreciation
+
+Depreciation is not in the data. The World Bank's program writes an average of **4 % for every
+country**, the rate GTAP assumes, and works out the capital of 2014 from it: GTAP gives what wears out
+in a year, and the capital is that over the rate. `depreciation` takes the two cases:
+
+```python
+faster = project(years, depreciation=5.0)              # every year, 2014 too
+later = project(years, depreciation={2020: 5.0, 2021: {"a-ely": 8.0}})   # those years only
+print(f"{faster.base['kstock'][()] / years.base['kstock'][()]:.2f}")     # 0.80
+print(f"{later.base['kstock'][()] / years.base['kstock'][()]:.2f}")      # 1.00
+```
+
+With another rate from the start, the capital of 2014 is another one, the activities keep their
+proportions, and the baseline finds another productivity: 17 % more than 2014 in 2030 with 6 %, in the place of 23 %.
+A year you do not name keeps its own rate. For a rate far from 4 %, run it with
+`MANAGE(..., backend="family")`: with 5.5 or 6 %, Pyomo's solver stops in 2015 and says so.
+
 This is compared with GAMS run on other paths of GDP and population, a baseline and a policy, to
-2030 (`data/manage/gha_gtap9_projections`): every cell is within the tolerance.
+2030 (`data/manage/gha_gtap9_projections`), and with two baselines of another depreciation
+and the VAT policy on the 6 % one (`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
 
 ### A policy over the years
 

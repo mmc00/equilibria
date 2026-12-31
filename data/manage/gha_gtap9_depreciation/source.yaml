@@ -1,0 +1,16 @@
+kind: data
+model: manage
+dataset: gha_gtap9_depreciation
+source: 'Depreciation rates for MANAGE-WB Ghana, invented for equilibria on 2026-12-30
+  to test equilibria.manage.project: rate_6.inc from the base year on, rate_path.inc
+  by year. run_depreciation.sh runs GAMS''s task Baseline on one of them, run_policy.sh
+  the task Simulation on that baseline'
+license: MIT with the World Bank IGO Rider (the files follow the format of upstream's,
+  github.com/worldbank/MANAGE-WB)
+outputs:
+  rate_6.inc: eefbd47d173c857226449eb893fa5264f0436b1923228a31e58f6636c6ef7d5f
+  rate_path.inc: df027fdc3b0fa2c193d3717c3abccf3c1c24470db3f4ae87ab6d3c6834fef0a6
+  run_depreciation.sh: 8fed652ab3de8bda44b35aa00e361b9664fb5efc703df9301e0d9b90f9fc05fe
+  run_policy.sh: d0360bcc41581266f66dfbfe4dde910b9fbfea0eb5414003ad2f592594dc5f75
+status: verified
+notes: ''
