@@ -249,30 +249,36 @@ class DescribingModel:
         raise AttributeError(name)
 
 
-def _intrinsic(name: str, original: Callable[[Any], Any]) -> Callable[[Any], Any]:
+def _named_intrinsic(name: str) -> Callable[[Any], Any]:
     def call(x: Any) -> Any:
-        return _unary(name, x) if isinstance(x, Named) else original(x)
+        return _unary(name, _named(x))
 
     return call
 
 
 @contextmanager
-def named_intrinsics() -> Generator[None]:
-    """While it is open, Pyomo's ``log``, ``exp`` and ``sqrt`` accept a :class:`Named`, in
+def named_intrinsics(
+    make: Callable[[str], Callable[[Any], Any]] = _named_intrinsic,
+) -> Generator[None]:
+    """While it is open, Pyomo's ``log``, ``exp`` and ``sqrt`` are those of ``make``, in
     ``pyomo.environ`` and in every equilibria module that imported them."""
     import pyomo.environ as pe
 
     originals = {n: getattr(pe, n) for n in _INTRINSICS}
     modules = [pe] + [
-        m for n, m in list(sys.modules.items())
+        m
+        for n, m in list(sys.modules.items())
         if m is not None and n.partition(".")[0] == "equilibria"
-    ]  # fmt: skip
+    ]
     places = [
-        (m, n) for m in modules for n in _INTRINSICS if getattr(m, n, None) is originals[n]
-    ]  # fmt: skip
+        (m, n)
+        for m in modules
+        for n in _INTRINSICS
+        if getattr(m, n, None) is originals[n]
+    ]
     try:
         for m, n in places:
-            setattr(m, n, _intrinsic(n, originals[n]))
+            setattr(m, n, make(n))
         yield
     finally:
         for m, n in places:
