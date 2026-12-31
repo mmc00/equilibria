@@ -1,0 +1,114 @@
+"""The formula tree: what an equation says, apart from how it is printed or solved."""
+
+from __future__ import annotations
+
+import itertools
+import math
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+
+
+class EquationError(ValueError):
+    """An equation that cannot be described, translated or written."""
+
+
+@dataclass(frozen=True)
+class Index:
+    """One index of a name: a ``label`` (``"USA"``) or, in a general formula, a ``letter``.
+
+    ``set`` is the set the name declares in that position (``aa`` for ``pa[r,i,aa]``)."""
+
+    set: str
+    label: str | None = None
+    letter: str | None = None
+
+
+@dataclass(frozen=True)
+class Const:
+    value: float
+
+
+@dataclass(frozen=True)
+class Ref:
+    name: str
+    index: tuple[Index, ...]
+
+
+@dataclass(frozen=True)
+class Op:
+    """``add sub mul div pow`` (two arguments) or ``neg abs log exp sqrt`` (one)."""
+
+    kind: str
+    args: tuple[Tree, ...]
+
+
+@dataclass(frozen=True)
+class Bound:
+    letter: str
+    set: str
+
+
+@dataclass(frozen=True)
+class Sum:
+    over: tuple[Bound, ...]
+    body: Tree
+
+
+Tree = Const | Ref | Op | Sum
+
+
+@dataclass(frozen=True)
+class Formula:
+    lhs: Tree
+    rhs: Tree
+
+
+Look = Callable[[str, tuple[str, ...]], float]
+
+BINARY: dict[str, Callable[[float, float], float]] = {
+    "add": lambda a, b: a + b,
+    "sub": lambda a, b: a - b,
+    "mul": lambda a, b: a * b,
+    "div": lambda a, b: a / b,
+    "pow": lambda a, b: a**b,
+}
+UNARY: dict[str, Callable[[float], float]] = {
+    "neg": lambda a: -a,
+    "abs": abs,
+    "log": math.log,
+    "exp": math.exp,
+    "sqrt": math.sqrt,
+}
+
+
+def evaluate(
+    tree: Tree,
+    cell: Mapping[str, str],
+    look: Look,
+    sets: Mapping[str, Sequence[str]],
+) -> float:
+    """The value of ``tree`` in one cell: ``cell`` gives the label of each letter and
+    ``look(name, labels)`` the value of each name."""
+    if isinstance(tree, Const):
+        return tree.value
+    if isinstance(tree, Ref):
+        labels = tuple(
+            cell[i.letter] if i.letter is not None else str(i.label) for i in tree.index
+        )
+        return look(tree.name, labels)
+    if isinstance(tree, Sum):
+        letters = [b.letter for b in tree.over]
+        members = [sets[b.set] for b in tree.over]
+        return math.fsum(
+            evaluate(
+                tree.body,
+                {**cell, **dict(zip(letters, combo, strict=True))},
+                look,
+                sets,
+            )
+            for combo in itertools.product(*members)
+        )
+    args = [evaluate(a, cell, look, sets) for a in tree.args]
+    if len(args) == 2:
+        return BINARY[tree.kind](*args)
+    return UNARY[tree.kind](*args)
