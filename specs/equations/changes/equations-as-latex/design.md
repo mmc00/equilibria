@@ -47,7 +47,7 @@ necessary and not sufficient.** Only the production block was read by eye.
 
 1. **Numbers that remember their name (chosen).** Run the block's own code with parameters and
    elasticities that carry a name, and rebuild the sums. No second version of an equation
-   exists. Cost: some blocks need a small edit so that an index keeps its letter.
+   exists. Cost: each model needs a small sample base.
 2. **Translate the Python source.** Keeps the letters, but every helper, `if` and closure in
    the blocks would have to be understood by the translator. It breaks when code style changes.
 3. **LaTeX written by hand, with a numeric check.** The best-looking output, but about 100
@@ -95,9 +95,8 @@ model. Its parameters, variables and elasticities return a number that also know
 indices. It behaves as its number in an `if`, and builds a formula tree in arithmetic. It is
 used only for describing: solving never sees it.
 
-**2. Index letters.** Set elements remember the set they were taken from. Where a block loops
-over something else (a dictionary of the goods an activity makes), the block is edited to loop
-over the set and skip cells, which leaves the numbers the same.
+**2. Index letters.** In the sample base (point 3) a label belongs to one set, so the label says
+its letter and no block has to be edited.
 
 **3. A sample base per model.** The formulas are read on a small base made for this, not on the
 user's data. In it no two sets share a label, every sum has at least two terms, and every kind of cell
@@ -124,7 +123,9 @@ Cobb-Douglas rows) are printed as `w` and `c`, with their definition below.
 **6. Names.** `compare/maps/*_names.yaml` pairs the equations and variables of GAMS with ours,
 and has no parameters. This work adds the parameters for GAMS, and a GEMPACK column for
 variables and parameters, filled from the TABLO file and checked against `gtap7_corong.yaml`.
-Only names change: the indices keep the order of the code. A name with no translation stays as
+A translation can be an expression, because some
+originals are defined another way: `omegas` is `-ETRAQ`, `sigmas` is `1/ESUBQ`, and
+`1 + prdtx_rai` is `TO`. Nothing else changes: the indices keep the order of the code. A name with no translation stays as
 in the code and is listed below the formula; many shares of the levels form have no GEMPACK
 name, and that is expected.
 

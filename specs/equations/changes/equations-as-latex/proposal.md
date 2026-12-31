@@ -23,6 +23,6 @@ MAR-329. It uses the pairs of MAR-294.
 
 ## Impact (areas, ADRs)
 
-New area `equations` (`src/equilibria/equations/`). Small edits in blocks, with no change in
-the numbers. ADR-0009 (names) and ADR-0017 (stable names) apply; the module stays outside the
+New area `equations` (`src/equilibria/equations/`). No block changes in the first step, so no
+number can move. ADR-0009 (names) and ADR-0017 (stable names) apply; the module stays outside the
 stable list until it has been used.
