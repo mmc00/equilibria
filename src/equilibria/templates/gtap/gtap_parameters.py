@@ -150,9 +150,8 @@ class GTAPElasticities:
     rorflex: dict[str, float] = field(
         default_factory=dict
     )  # r (foreign capital flexibility, GAMS rorFlex)
-    esubc: dict[tuple[str, str], float] = field(
-        default_factory=dict
-    )  # (r, h) consumption
+    # (r, a) among intermediate inputs - source for sigmand
+    esubc: dict[tuple[str, str], float] = field(default_factory=dict)
     incpar: dict[tuple[str, str], float] = field(
         default_factory=dict
     )  # (r, i) CDE expansion parameter
@@ -556,6 +555,8 @@ class GTAPElasticities:
         self.esubm.update(_h("ESBM", ["COMM", "REG"], r10))
         self.esubva.update(_h("ESBV", ["ACTS", "REG"], r10))
         self.esubt.update(_h("ESBT", ["ACTS", "REG"], r10))
+        # A zero is Leontief, not missing data: without the key sigmand takes sigmap.
+        self.esubc.update(_h("ESBC", ["ACTS", "REG"], r10, keep_zeros=True))
         self.etraq.update(_h("ETRQ", ["ACTS", "REG"], r10))
         self.esubq.update(_h("ESBQ", ["COMM", "REG"], r10))
         self.incpar.update(_h("INCP", ["COMM", "REG"], r10))
@@ -632,12 +633,14 @@ class GTAPElasticities:
             for a in sets.a:
                 # GAMS cal.gms:
                 #   sigmap  <- esubt(a,r) by default
-                #   sigmand <- sigmap by default
+                #   sigmand <- esubc(a,r) by default; sigmap if the data has no ESUBC
                 #   sigmav  <- esubva(a,r) by default
                 sigmap_default = float(self.esubt.get((r, a), 0.0))
                 sigmap_value = self.sigmap.get((r, a), sigmap_default)
                 self.sigmap[(r, a)] = sigmap_value
-                self.sigmand[(r, a)] = self.sigmand.get((r, a), sigmap_value)
+                self.sigmand[(r, a)] = self.sigmand.get(
+                    (r, a), self.esubc.get((r, a), sigmap_value)
+                )
                 self.sigmav[(r, a)] = self.sigmav.get(
                     (r, a), self.esubva.get((r, a), default_value)
                 )

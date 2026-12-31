@@ -88,11 +88,6 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
         out.append("substituted into the other equations")
     if closure.unit_sigma == "gams" and equation in _AT_ONE:
         out.append(_AT_ONE[equation])
-    if any(r.name == "sigmand" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
-        out.append(
-            "sigmand takes the value of sigmap (ESUBT) when the data is loaded from HAR "
-            "files: ESUBC is not read"
-        )
     if any(r.name == "c" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
         out.append(
             "w is the share parameter over the sum of the share parameters of the "
@@ -164,6 +159,7 @@ def _sample(case: str) -> Any:
     unit = case == "unit"
     for header, value in {
         "ESBT": 1.0 if unit else 0.5,
+        "ESBC": 1.0 if unit else 0.4,
         "ESBV": 1.0 if unit else 0.8,
         "ETRQ": -2.0,
         "ESBQ": 1.0 if unit else 0.0 if case == "infinite" else 0.25,
