@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from equilibria import compare
 from equilibria.compare.names import load_names
 from equilibria.equations.tree import (
     Const,
@@ -107,6 +108,21 @@ class Translation:
         if row.form == "one_plus":
             return Op("sub", (new, _ONE))
         return new
+
+
+def originals(model: str) -> dict[str, tuple[str, str]]:
+    """What each equation says and its name in the originals, from the correspondence of
+    MAR-294 (``compare/maps/<model>_corong.yaml``)."""
+    path = Path(compare.__file__).with_name("maps") / f"{model}_corong.yaml"
+    out: dict[str, tuple[str, str]] = {}
+    for row in yaml.safe_load(path.read_text(encoding="utf-8"))["equations"]:
+        name = row.get("equilibria")
+        if isinstance(name, str) and name not in out:
+            known = [f"TABLO {row['tablo']}"]
+            if row.get("gams"):
+                known.append(f"GAMS {row['gams']}")
+            out[name] = (str(row.get("desc") or ""), ", ".join(known))
+    return out
 
 
 def _choices() -> str:

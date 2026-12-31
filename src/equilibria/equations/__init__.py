@@ -15,7 +15,7 @@ from typing import Any
 
 from equilibria.equations.latex import to_latex
 from equilibria.equations.models import gtap7
-from equilibria.equations.names import CHOICES, Translation
+from equilibria.equations.names import CHOICES, Translation, originals
 from equilibria.equations.tree import EquationError, Formula
 from equilibria.equations.view import EquationsView, ShownEquation
 
@@ -24,11 +24,16 @@ __all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
 _MODELS = {"gtap7": gtap7}
 
 
-def show(what: str, *, names: str = "code", closure: Any = None) -> EquationsView:
+def show(
+    what: str, *, names: str = "code", cases: str = "ordinary", closure: Any = None
+) -> EquationsView:
     """The equations of a block (``"gtap7:production"``), with the names of the code.
 
     ``names="gams"`` or ``names="gempack"`` writes them with the names of the original; a
     name it does not have stays as in the code, and ``untranslated`` lists it.
+
+    An equation can have another form, for example with an elasticity equal to 1: the result
+    says when, and ``cases="all"`` prints each one.
     ``closure`` picks the form another closure of the model gives; by default it is the
     model's default closure."""
     model, _, block = what.partition(":")
@@ -40,6 +45,8 @@ def show(what: str, *, names: str = "code", closure: Any = None) -> EquationsVie
         raise EquationError(
             f"names={names!r}: it has to be one of {', '.join(CHOICES)}"
         )
+    if cases not in ("ordinary", "all"):
+        raise EquationError(f"cases={cases!r}: it has to be one of ordinary, all")
     translation = None if names == "code" else Translation.load(model, names)
 
     def written(formula: Formula) -> tuple[str, list[str]]:
@@ -49,6 +56,7 @@ def show(what: str, *, names: str = "code", closure: Any = None) -> EquationsVie
         return to_latex(new), missing
 
     forms = {c: module.describe(block, c, closure) for c in module.cases(closure)}
+    said = originals(model)
     equations = []
     for name, formula in forms["ordinary"].items():
         latex, missing = written(formula)
@@ -58,5 +66,9 @@ def show(what: str, *, names: str = "code", closure: Any = None) -> EquationsVie
             if form[name] != formula
         }
         notes = module.notes(name, [form[name] for form in forms.values()], closure)
-        equations.append(ShownEquation(name, latex, others, notes, missing))
-    return EquationsView(what, equations)
+        equations.append(
+            ShownEquation(
+                name, latex, others, notes, missing, *said.get(name, ("", ""))
+            )
+        )
+    return EquationsView(what, equations, all_cases=cases == "all")
