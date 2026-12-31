@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `equilibria.sam_tools.sam_from_gtap(database, region)`: the SAM of a region from your GTAP database,
+  for any model. It reads the names of GTAP 7 on and the classic ones, up to GTAP 10, from a HAR or a
+  GDX file.
 - MANAGE for Costa Rica: `load("cri_gtap9")`, every year to 2030, from GTAP 9 and checked against GAMS
   (the wheel grows by 3 MB). `data/manage/cri_gtap9/run_country.sh` makes the base of another GTAP
   region with GAMS. A policy with `baseline=` now reaches, on JAX, a year in which the government goes

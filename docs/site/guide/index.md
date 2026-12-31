@@ -20,6 +20,7 @@ template and its parity status; then per-template guides:
 [welfare decomposition](welfare_decomposition.md).
 
 **Data & solvers** — [the SAM of each model](sam_accounts.md),
+[a SAM from GTAP](sam_from_gtap.md),
 [MIP → SAM](mip_to_sam.md) balancing,
 [HAR I/O](har_io.md), and the [PATH C API](path_capi.md) solver wrapper.
 
