@@ -22,6 +22,7 @@ from equilibria.blocks.gtap.factor import FactorBlock
 from equilibria.blocks.gtap.production_supply import ProductionSupplyBlock
 from equilibria.blocks.gtap.trade_armington_bilateral import ArmingtonBilateralBlock
 from equilibria.equations.fold import generalize
+from equilibria.equations.models.levels import gap, random_levels
 from equilibria.equations.named import (
     DescribingModel,
     Named,
@@ -38,6 +39,7 @@ from equilibria.equations.tree import (
     evaluate,
     refs,
 )
+from equilibria.family.recorder import intrinsic
 from equilibria.gtap import ClosureConfig, load
 from equilibria.gtap._load import _folder
 from equilibria.templates.gtap.gtap_block_model import (
@@ -361,27 +363,10 @@ def check(
     absent flow stays absent. The gap is relative to the larger side, or absolute if both are below 1. An
     equation with no cell is an error, not a gap of 0. ``replace_formulas`` puts another
     formula in the place of the printed one."""
-    from equilibria.family.recorder import RecordingModel, intrinsic
-
     closure = _closure(closure)
     b = _Block(what, params, closure)
     forms = {c: describe(what, c, closure) for c in cases(closure)}
-    rng = np.random.default_rng(0)
-    pm, vm = b.model.parameter_manager, b.model.variable_manager
-    for n in pm.list_params():
-        value = np.asarray(pm.get(n).value, float)
-        # a share stays between 0 and 1, and a share of 0 or 1 stays: its nest has one input
-        lower = value * rng.uniform(0.5, 1.0, value.shape)
-        pm.get(n).value = np.where(value == 1.0, value, lower)
-    plain = RecordingModel.from_model(b.model)
-    levels = {}
-    for n in vm.list_vars():
-        value = np.asarray(vm.get(n).value, float)
-        levels[n] = value * rng.uniform(0.5, 1.5, value.shape)
-    recorded = RecordingModel(
-        plain._sets, plain._params, {n: (d, levels[n]) for n, (d, _) in plain._vars.items()}
-    )  # fmt: skip
-    model = DescribingModel.from_model(b.model, levels)
+    recorded, model = random_levels(b.model)
     sets = {n: getattr(model, n) for n in b.model.set_manager.list_sets()}
     gaps: dict[str, float] = {}
     for name in b.equations:
@@ -410,8 +395,7 @@ def check(
             except (ArithmeticError, ValueError):  # 0 to a negative power, log of 0
                 worst = math.inf
                 continue
-            gap = abs(left - right - truth) / max(1.0, abs(left), abs(right))
-            worst = max(worst, gap if math.isfinite(gap) else math.inf)
+            worst = max(worst, gap(left, right, truth))
         gaps[name] = worst
     return gaps
 

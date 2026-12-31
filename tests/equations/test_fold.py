@@ -107,3 +107,47 @@ def test_a_label_of_its_own_stays():
     assert generalize(f, {"r": "USA"}, SETS).rhs == Ref(
         "pa", (Index("r", None, "r"), Index("aa", "hhd"))
     )
+
+
+CHILDREN = {"r": ["USA"], "nest": ["top", "n1", "n2", "n3"], "par": ["top"]}
+
+
+def children(labels):
+    return lambda _where, _set, _cell: labels
+
+
+def test_a_sum_over_the_cells_of_an_array_says_which():
+    rhs = add(*(ref("p", nest=n) for n in ("n1", "n3")))
+    f = Formula(ref("P", nest="top"), rhs)
+    got = generalize(
+        f, {"par": "top"}, CHILDREN, {"nest": "alpha"}, children(["n1", "n3"])
+    )
+    assert got.rhs == Sum((Bound("nest", "nest", "alpha"),), gen("p", "nest"))
+
+
+def test_a_sum_that_misses_a_cell_of_the_array_is_an_error():
+    f = Formula(ref("P", nest="top"), add(*(ref("p", nest=n) for n in ("n1", "n3"))))
+    with pytest.raises(EquationError, match="alpha"):
+        generalize(
+            f, {"par": "top"}, CHILDREN, {"nest": "alpha"}, children(["n1", "n2", "n3"])
+        )
+
+
+def test_a_product_over_the_cells_of_an_array():
+    terms = [Op("pow", (ref("p", nest=n), ref("alpha", nest=n))) for n in ("n1", "n2")]
+    f = Formula(ref("P", nest="top"), Op("mul", tuple(terms)))
+    got = generalize(
+        f, {"par": "top"}, CHILDREN, {"nest": "alpha"}, children(["n1", "n2"])
+    )
+    body = Op("pow", (gen("p", "nest"), gen("alpha", "nest")))
+    assert got.rhs == Sum((Bound("nest", "nest", "alpha"),), body, product=True)
+
+
+def test_two_factors_that_are_not_all_the_cells_stay_two_factors():
+    f = Formula(
+        ref("P", nest="top"), Op("mul", (ref("l", nest="n1"), ref("l", nest="top")))
+    )
+    got = generalize(
+        f, {"par": "top"}, CHILDREN, {"nest": "alpha"}, children(["n1", "n2"])
+    )
+    assert isinstance(got.rhs, Op)
