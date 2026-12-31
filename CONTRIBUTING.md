@@ -89,9 +89,11 @@ run exactly once. The plan lives in `scripts/dev/plan_test_groups.py`, from
   assumed); refresh the file list with
   `python scripts/dev/plan_test_groups.py --suite python --refresh-files`
   (and `--suite gdxdump`) and commit the result.
-- **Groups drifted** (one is much slower than the rest): run the
-  `Test durations` workflow once on `main` (Actions tab, *Run workflow*),
-  download its `durations-*` artifact and replace `.github/test_durations.json`.
+- **Groups drifted** (one is much slower than the rest, or the plan is near its
+  `--max-groups`): take the times of the last `Tests` run on `main`,
+  `gh run download <run-id> -p 'junit-python-*' -D /tmp/junit`, then
+  `python scripts/dev/durations_from_junit.py /tmp/junit`, and commit
+  `.github/test_durations.json`.
 - Python groups run with `pytest-xdist -n 4`; a test that cannot share a
   machine with its siblings must be fixed or marked, not skipped.
 
