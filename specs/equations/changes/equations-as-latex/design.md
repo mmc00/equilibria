@@ -64,11 +64,13 @@ equations.show("gtap7:production")                    # names of the code
 equations.show("gtap7:production", names="gempack")   # names of the TABLO file
 equations.show("gtap7:production", names="gams")
 equations.show("gtap7")                               # every block of the model
-equations.show(my_block, sets=my_sets)                # a block object
+equations.show("gtap7:production", closure=my_closure) # the form another closure gives
+equations.show(my_block, sets=my_sets)                # your own block, with its values
 
 equations.compare("gtap7:production", "manage:production")          # common symbols
 equations.compare("gtap7:production", "manage:production", names="code")
-equations.compare("gtap7:production", ["manage:production", "manage:make"])
+equations.compare(["gtap7:production", "gtap7:eq_xfeq", "gtap7:eq_xaa_activity"],
+                  "manage:production")                # several blocks or single equations
 equations.compare(CESTree(...), CESTree(...))
 ```
 
@@ -79,9 +81,12 @@ The result shows itself in a notebook and has `.to_html(path)`, `.to_latex(path)
 original equation's name when the correspondence has it.
 
 `compare` gives one row per pair of equations, two columns, and a short line with what differs.
-Equations with no partner come at the end under "only in". A block may be compared with several
-blocks, because models divide the work differently: the split of output between goods is in
-`production` in GTAP and in `make` in MANAGE.
+Equations with no partner come at the end under "only in". Either side takes one block, one
+equation, or a list, because models divide the work differently: the split of output between
+goods is in `production` in GTAP and in `make` in MANAGE, and the demand for each factor
+(`eq_xfeq`) and each intermediate (`eq_xaa_activity`) is outside `production` in GTAP and inside
+the tree in MANAGE. When the partner of an equation is in a block that was not asked for, "only
+in" says which block has it.
 
 ## How it works
 
@@ -95,24 +100,39 @@ over something else (a dictionary of the goods an activity makes), the block is 
 over the set and skip cells, which leaves the numbers the same.
 
 **3. A sample base per model.** The formulas are read on a small base made for this, not on the
-user's data. In it no two sets share a label, every sum has at least two terms, and no share
-that the model supports is zero. So nothing is confused or missing, and a block can be described
-without building the whole model. It is made from a public dataset already in the repo.
+user's data. In it no two sets share a label, every sum has at least two terms, and every kind of cell
+the block writes is present. For a nested tree, where a non-zero share is an edge, that means a
+small tree with at least two children per parent, not a full share table. So nothing is confused
+or missing, and a block can be described without building the whole model. It is made from a
+public dataset already in the repo. A block object that the user passes is described on its own
+values, because the library cannot invent them; the result says when a sum has only one term
+there.
 
 **4. Sums.** Terms that differ only in one index become one `Σ`.
 
-**5. Cases.** One equation can take several forms: the ordinary one, elasticity equal to 1, and
-infinite elasticity. `show` prints the ordinary form and names the other cases; `cases="all"`
-prints them. The sample base has a variant for each case.
+**5. Cases.** One equation can take several forms, and the code picks one per cell:
 
-**6. Names.** `names="gams"` reads `compare/maps/*_names.yaml`, which exists. `names="gempack"`
-needs new columns for the variables and parameters, filled from the TABLO file and checked
-against the 213 equations of `gtap7_corong.yaml`. A name with no translation stays as in the
-code and is listed below the formula.
+- elasticity equal to 1 (in GTAP v7 only with `unit_sigma="gempack"`), or infinite;
+- in `CESTree`: elasticity 0 (Leontief), elasticity 1, and an additive parent.
+
+`show` prints the ordinary form under the model's default closure and names the other cases;
+`cases="all"` prints each one with its condition. The sample base has a variant for each case. A
+factor that enters only in some cells, as the shifter of the top parent in `CESTree`, is printed
+in the formula with its condition below. Weights and constants that a helper computes (the
+Cobb-Douglas rows) are printed as `w` and `c`, with their definition below.
+
+**6. Names.** `compare/maps/*_names.yaml` pairs the equations and variables of GAMS with ours,
+and has no parameters. This work adds the parameters for GAMS, and a GEMPACK column for
+variables and parameters, filled from the TABLO file and checked against `gtap7_corong.yaml`.
+Only names change: the indices keep the order of the code. A name with no translation stays as
+in the code and is listed below the formula; many shares of the levels form have no GEMPACK
+name, and that is expected.
 
 **7. Roles.** To compare, the library must know that `va` in GTAP and `xfac` in MANAGE are both
 "quantity of an input". One file per model gives each equation, variable and parameter a role,
-and one shared table gives each role its symbol:
+and one shared table gives each role its symbol. A generic block such as `CESTree`, whose
+variable names are chosen by the user, takes its roles from its own fields (`quantity`, `price`,
+`alpha`, `sigma`, `shifter`):
 
 | Role | Symbol | GTAP v7 | MANAGE |
 |---|---|---|---|
@@ -153,7 +173,8 @@ Each step is one pull request that is useful alone.
 
 1. `show` for the GTAP v7 production block: 10 of 10 equations, with the names of the code and
    of GAMS and GEMPACK.
-2. `compare` for GTAP v7 and MANAGE production.
+2. `compare` for GTAP v7 and MANAGE production, with `eq_xfeq` and `eq_xaa_activity` of GTAP,
+   so that every level of the two trees has its partner.
 3. The rest of GTAP v7, with its page in the documentation beside the MAR-294 table.
 4. The other models built with blocks, one at a time, and the map of blocks per model.
 
