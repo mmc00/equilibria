@@ -5,6 +5,7 @@ every GAMS name in the ``.gms`` of a recorded run.
 """
 
 import re
+from itertools import product
 
 import pytest
 
@@ -22,8 +23,10 @@ GMS = dataset_dir("gtap7_3x3") / "gams_mcp_gtap_ifsub0_fbep-header/model.gms"
 def printed(names):
     """Every formula of every case, translated: (code formula, translation, missing)."""
     t = Translation.load("gtap7", names)
-    for case in gtap7.CASES:
-        for name, formula in gtap7.describe("production", case).items():
+    for what, case in product(
+        ("production", "eq_xfeq", "eq_xaa_activity"), gtap7.CASES
+    ):
+        for name, formula in gtap7.describe(what, case).items():
             yield name, case, formula, *t.translate(formula)
 
 
@@ -97,7 +100,7 @@ def test_translation_keeps_the_value():
     def look(name, _labels):
         return original.get(name, number(back.get(name, name)))
 
-    cell, sets = dict.fromkeys("rai", "one"), dict.fromkeys("raif", ["one"])
+    cell, sets = dict.fromkeys("raif", "one"), dict.fromkeys("raif", ["one"])
     for equation, case, formula, new, _ in printed("gempack"):
         for old, side in ((formula.lhs, new.lhs), (formula.rhs, new.rhs)):
             before = evaluate(old, cell, lambda n, _k: number(n), sets)
@@ -142,3 +145,9 @@ def test_gams_names_every_part_of_the_block():
         r"\mathit{p}_{r,a,i}"
     )
     assert {n for *_, missing in printed("gams") for n in missing} == set()
+
+
+def test_the_demands_inside_the_nests_have_their_gempack_names():
+    for equation, name in (("eq_xfeq", "QFE"), ("eq_xaa_activity", "QFA")):
+        (shown,) = show(f"gtap7:{equation}", names="gempack").equations
+        assert shown.latex.startswith(rf"\mathit{{{name}}}_")

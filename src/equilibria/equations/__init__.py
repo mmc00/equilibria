@@ -27,7 +27,8 @@ _MODELS = {"gtap7": gtap7}
 def show(
     what: str, *, names: str = "code", cases: str = "ordinary", closure: Any = None
 ) -> EquationsView:
-    """The equations of a block (``"gtap7:production"``), with the names of the code.
+    """The equations of a block (``"gtap7:production"``), or one of them (``"gtap7:eq_va"``),
+    with the names of the code.
 
     ``names="gams"`` or ``names="gempack"`` writes them with the names of the original; a
     name it does not have stays as in the code, and ``untranslated`` lists it.
@@ -38,9 +39,17 @@ def show(
     model's default closure."""
     model, _, block = what.partition(":")
     module = _MODELS.get(model)
-    if module is None or block not in module.BLOCKS:
-        valid = ", ".join(f"{m}:{b}" for m, mod in _MODELS.items() for b in mod.BLOCKS)
-        raise EquationError(f"there is no block {what!r}; the blocks are: {valid}")
+    if module is None or block not in module.BLOCKS | module.EQUATIONS:
+        blocks, single = (
+            ", ".join(
+                f"{m}:{x}" for m, mod in _MODELS.items() for x in getattr(mod, kind)
+            )
+            for kind in ("BLOCKS", "EQUATIONS")
+        )
+        raise EquationError(
+            f"there is no block or equation {what!r}; the blocks are: {blocks}; "
+            f"the equations are: {single}"
+        )
     if names not in CHOICES:
         raise EquationError(
             f"names={names!r}: it has to be one of {', '.join(CHOICES)}"

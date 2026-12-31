@@ -45,6 +45,7 @@ each form:
 
 | Condition | What changes |
 |---|---|
+| elasticity equal to 0 | the inputs are used in fixed proportions, and the prices leave the demand |
 | elasticity equal to 1 | the price index is the Cobb-Douglas one, in logs |
 | infinite elasticity | the prices are equal, and the quantities add up |
 | technology shifters in the data | the index uses each share parameter, not one share and its complement |
