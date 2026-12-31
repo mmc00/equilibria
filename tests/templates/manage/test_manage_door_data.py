@@ -22,8 +22,9 @@ def test_load_by_name_folder_and_file_are_the_same_data() -> None:
     assert load_manage(a.path).base == a.base
 
 
-def test_the_base_to_2030_is_bundled() -> None:
-    years = load_manage("gha_gtap9_years").years
+@pytest.mark.parametrize("name", ["gha_gtap9_years", "cri_gtap9"])
+def test_the_base_to_2030_is_bundled(name: str) -> None:
+    years = load_manage(name).years
     assert years == tuple(str(y) for y in range(2014, 2031))
 
 

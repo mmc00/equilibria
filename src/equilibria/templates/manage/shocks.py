@@ -57,6 +57,7 @@ from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import VARIABLES
 from equilibria.templates.manage.continuation import (
+    BASELINE,
     SOLVED_START,
     BackendStrategy,
     backend_solver,
@@ -443,12 +444,14 @@ def start_from_baseline(baseline: Any, shocked: str | int) -> Callable:
 
     The year of the shock keeps its usual start, but for the first solved year on
     the family backend, which has no solved year to walk from and takes the shock by
-    steps (``Continuation``)."""
+    steps (``Continuation``). A later year has the baseline at hand in case it cannot
+    be reached from the year before."""
 
     def step(ctx: StepContext) -> None:
         t = ctx.period.name
         if ctx.prior is None:
             return
+        setattr(ctx.model, BASELINE, baseline.model)
         first = ctx.prior.name == BASE_YEAR and on_family(ctx.model)
         if int(t) > int(shocked) or (int(t) == int(shocked) and not first):
             return

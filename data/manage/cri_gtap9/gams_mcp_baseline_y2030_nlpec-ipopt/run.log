@@ -1,0 +1,3002 @@
+--- Job run.gms Start 12/31/26 00:02:17 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/run.gms
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/logs/run.lst
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    ResLim 600
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- run.gms(23) 2 Mb
+--- > fromGuiToRun.gms(390) 3 Mb
+--- run.gms(27) 3 Mb
+--- > opt.inc(60) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > opt.inc(61) 3 Mb--- > opt.inc(155) 3 Mb
+--- call mkdir ./htlm
+--- > opt.inc(158) 3 Mb
+--- call mkdir ./res/CRI
+--- > opt.inc(159) 3 Mb
+--- call mkdir ./gui/xml
+--- > opt.inc(263) 3 Mb
+--- >> gdxxrw_cmd.inc(4) 3 Mb
+--- > opt.inc(264) 3 Mb
+--- call /Library/Frameworks/GAMS.framework/Versions/53/Resources/GMSPython/bin/python3 mac/gdxxrw.py i='reg/CRI/BaseBridge_CRI_GTAP_9.xlsx' o='sav/BaseBridge_CRI_GTAP_9.gdx' dSetText=Yes index=Layout!B4 MaxDupeErrors=100
+gdxxrw.py: read set  mapaGTAP               Maps!A6                dim=2 records=60
+gdxxrw.py: read set  mapcGTAP               Maps!D6                dim=2 records=60
+gdxxrw.py: read dset is                     Sets!B6                dim=1 records=239
+gdxxrw.py: read dset e                      Sets!G6                dim=1 records=5
+gdxxrw.py: read dset debt                   Sets!S6                dim=1 records=1
+gdxxrw.py: read dset l                      Sets!H6                dim=1 records=19
+gdxxrw.py: read dset cap                    Sets!I6                dim=1 records=1
+gdxxrw.py: read dset lnd                    Sets!J6                dim=1 records=20
+gdxxrw.py: read dset natres                 Sets!K6                dim=1 records=1
+gdxxrw.py: read dset inv                    Sets!L6                dim=1 records=1
+gdxxrw.py: read dset ginv                   Sets!M6                dim=1 records=1
+gdxxrw.py: read dset adpinv                 Sets!N6                dim=1 records=0
+gdxxrw.py: read dset stb                    Sets!O6                dim=1 records=0
+gdxxrw.py: read dset row                    Sets!P6                dim=1 records=1
+gdxxrw.py: read dset nrgFac                 Sets!T6                dim=1 records=1
+gdxxrw.py: read set  maptax                 Maps!J6                dim=2 records=9
+gdxxrw.py: read set  mapis                  Maps!G6                dim=2 records=219
+gdxxrw.py: read par  mapkNestShr            mapk!B5                dim=2 records=83
+gdxxrw.py: read par  sigmacNest0            mapk!C2                dim=1 records=16
+gdxxrw.py: read set  mapaagr                Maps!M6                dim=2 records=61
+gdxxrw.py: read par  pnest                  pnest!B6               dim=3 records=242
+gdxxrw.py: read par  subselas               pnest!C2               dim=2 records=22
+gdxxrw.py: read par  fmNest                 fmNest!B9              dim=2 records=472
+gdxxrw.py: read par  fmNestPar              fmNest!B2              dim=2 records=383
+gdxxrw.py: read dset GTAPVersion            Sets!U6                dim=1 records=1
+gdxxrw.py: read dset BaseYear               Sets!V6                dim=1 records=1
+gdxxrw.py: read dset cohorts                Sets!Q6                dim=1 records=4
+gdxxrw.py: read par  SAM0                   SAM!A1                 dim=2 records=2467
+gdxxrw.py: read par  defPar                 defPar!B2              dim=1 records=43
+gdxxrw.py: read par  actPar                 actPar!A1              dim=3 records=432
+gdxxrw.py: read par  comPar                 comPar!A1              dim=2 records=125
+gdxxrw.py: 2 duplicate records in hohPar dropped
+gdxxrw.py: read par  hohPar                 hohPar!B9              dim=3 records=24
+gdxxrw.py: read par  othpar                 othPar!A1              dim=2 records=0
+gdxxrw.py: read par  labor0                 labor!B1               dim=2 records=1
+gdxxrw.py: read par  emiInventory_OFF       emiinv!A2              dim=2 records=0
+gdxxrw.py: read par  powerMix               powerMix!A1            dim=3 records=180
+gdxxrw.py: read par  GHGMitigation          GHGMitigation!A1       dim=3 records=252
+gdxxrw.py: read par  energyProj             Energy!A1              dim=4 records=7430
+gdxxrw.py: read par  nutCont                Nutrients!A1           dim=2 records=75
+gdxxrw.py: read par  macc                   macc!A1                dim=2 records=114
+gdxxrw.py: read par  regparIncomeCDE        hohPar!A3              dim=3 records=36
+gdxxrw.py: read par  GDPComp                GDPComposition!A1      dim=3 records=356
+gdxxrw.py: read par  xfmSupDistrInst        hohPar!B15             dim=3 records=0
+gdxxrw.py: read par  EnTPar                 EnTech!G5              dim=1 records=6
+gdxxrw.py: read par  PhiRDtoes              EnTech!A5              dim=1 records=1
+gdxxrw.py: read par  Supfgrowth             EnTech!D5              dim=1 records=1
+gdxxrw.py: wrote sav/BaseBridge_CRI_GTAP_9.gdx
+--- > opt.inc(265) 3 Mb--- > opt.inc(283) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+BaseYear(2014):  yes
+--- > opt.inc(507) 3 Mb
+--- run.gms(31) 3 Mb
+--- > title_def.inc(51) 3 Mb
+--- run.gms(36) 3 Mb
+--- > model.inc(3635) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > model.inc(3639) 3 Mb
+--- >> model_def_copy.inc(359) 3 Mb
+--- > model.inc(3653) 3 Mb
+--- run.gms(40) 3 Mb
+--- > Base.inc(132) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+GTAPVersion(GTAPData9):  yes
+--- > Base.inc(160) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(238) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(308) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(377) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(435) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(707) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/unPop.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/unPop.gdx
+--- > Base.inc(800) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(824) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(972) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(987) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(999) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- > Base.inc(1022) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(1032) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(1181) 3 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(1384) 3 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- > Base.inc(1450) 4 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > Base.inc(1466) 4 Mb
+--- run.gms(44) 4 Mb
+--- > RSCCDamages.inc(18) 4 Mb
+--- run.gms(48) 4 Mb
+--- > inical.inc(22) 4 Mb
+--- >> title.inc(48) 4 Mb
+--- > inical.inc(107) 4 Mb
+--- >> iniEmis.inc(28) 4 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GHG.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GHG.gdx
+--- >> iniEmis.inc(40) 4 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- >> iniEmis.inc(42) 4 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- >> iniEmis.inc(80) 4 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- GDX File ($gdxIn) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- >> iniEmis.inc(657) 12 Mb
+--- > inical.inc(1533) 12 Mb
+--- >> calCDE.inc(138) 12 Mb
+--- >>> title.inc(48) 12 Mb
+--- >> calCDE.inc(199) 12 Mb
+--- > inical.inc(2427) 12 Mb
+--- run.gms(52) 12 Mb
+--- > reportDecl.inc(171) 12 Mb
+--- run.gms(65) 12 Mb
+--- > none.inc(38) 12 Mb
+--- run.gms(116) 12 Mb
+--- > title.inc(48) 12 Mb
+--- run.gms(120) 12 Mb
+--- > prepSolve.inc(98) 12 Mb
+--- >> iterloop.inc(170) 12 Mb
+--- >>> resLastYear.inc(534) 12 Mb
+--- >> iterloop.inc(175) 12 Mb
+--- >>> resLastYear.inc(534) 12 Mb
+--- >> iterloop.inc(184) 12 Mb
+--- >>> resLastYear.inc(534) 12 Mb
+--- >> iterloop.inc(690) 13 Mb
+--- > prepSolve.inc(127) 13 Mb
+--- run.gms(124) 13 Mb
+--- > RSCCDamages.inc(18) 13 Mb
+--- run.gms(129) 13 Mb
+--- > none.inc(38) 13 Mb
+--- run.gms(143) 13 Mb
+--- > iterloop.inc(690) 13 Mb
+--- run.gms(157) 13 Mb
+--- > iterloop.inc(669) 13 Mb
+--- >> iniVars.inc(872) 13 Mb
+--- > iterloop.inc(690) 13 Mb
+--- run.gms(191) 13 Mb
+--- > title.inc(48) 13 Mb
+--- run.gms(200) 13 Mb
+--- > resLastYear.inc(534) 13 Mb
+--- run.gms(201) 13 Mb
+--- > iterloop.inc(669) 13 Mb
+--- >> iniVars.inc(872) 13 Mb
+--- > iterloop.inc(690) 13 Mb
+--- run.gms(365) 13 Mb
+--- > checkModelSolution.inc(57) 13 Mb
+--- >> checkInfes.inc(84) 13 Mb
+--- > checkModelSolution.inc(64) 13 Mb
+--- >> title.inc(48) 13 Mb
+--- > checkModelSolution.inc(69) 13 Mb
+--- >> rescale.inc(141) 13 Mb
+--- > checkModelSolution.inc(93) 13 Mb
+--- run.gms(382) 13 Mb
+--- > kill_equ.inc(22) 13 Mb
+--- >> equs.gms(242) 13 Mb
+--- > kill_equ.inc(42) 13 Mb
+--- run.gms(397) 13 Mb
+--- > kill_equ.inc(22) 13 Mb
+--- >> equs.gms(242) 13 Mb
+--- > kill_equ.inc(42) 13 Mb
+--- run.gms(401) 13 Mb
+--- > rescale.inc(141) 13 Mb
+--- run.gms(446) 13 Mb
+--- > toGui.inc(19) 13 Mb
+--- >> title.inc(48) 13 Mb
+--- > toGui.inc(1590) 13 Mb
+--- run.gms(506) 13 Mb
+--- > generate_set_gdx.gms(37) 13 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- > generate_set_gdx.gms(39) 13 Mb
+--- >> sets.txt(1) 13 Mb
+--- > generate_set_gdx.gms(43) 13 Mb
+--- run.gms(519) 13 Mb
+--- Starting execution: elapsed 0:00:02.000
+--- run.gms(5462) 15 Mb--- run.gms(5559) 16 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- run.gms(5581) 16 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/sav/BaseBridge_CRI_GTAP_9.gdx
+--- run.gms(5603) 16 Mb--- run.gms(5655) 16 Mb--- run.gms(5656) 16 Mb--- run.gms(5664) 17 Mb--- run.gms(5880) 17 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/GTAPData9.gdx
+--- run.gms(6060) 17 Mb
+    title Baseline :  Initialization of variables
+--- run.gms(6164) 17 Mb
+--- GDXin=/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/ghg.gdx
+--- run.gms(6164) 22 Mb
+--- GDX File (execute_load) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/dat/ghg.gdx
+--- run.gms(6481) 26 Mb
+--- Generating NLP model m_ghgInv
+--- run.gms(6509) 28 Mb
+---   20 rows  297 columns  593 non-zeroes
+---   2,258 nl-code  296 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 3.646E-04, 4.000E+01]
+--- Bound     [min, max] : [ 9.901E+00, 1.000E+03] - Zero values observed as well
+--- Matrix    [min, max] : [ 2.220E-15, 2.960E+02] - Zero values observed as well
+--- run.gms(6509) 26 Mb
+--- Executing CONOPT4 (Solvelink=2): elapsed 0:00:03.366
+
+CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+--- *** This solver runs with a demo license. No commercial use.
+
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/conopt4.opt"
+>>  * -------------------------------------------------
+>>  *   General Option file for CONOPT4
+>>  * -------------------------------------------------
+>>  * Maximum and minimum jacobian element
+>> 
+>>  Lim_Variable = 1.00e+20
+>>  Lim_Pre_Msg  = 100
+>>  Flg_ForDefc  =    1
+>>  frq_log_simple =  1
+>>  frq_log_slpsqp =  1
+>>  tol_feas_min   = 1.E-7
+>>  tol_feas_max   = 2.E-7
+>>  Tol_Optimality = 5E-7
+>>  num_rounds     = 1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/conopt4.opt"
+
+ 
+ 
+    C O N O P T   version 4.39.0
+    Copyright (C) GAMS Software GmbH
+                  GAMS Development Corporation
+ 
+    Will use up to 4 threads.
+ 
+ 
+    The user model has 20 constraints and 297 variables
+    with 593 Jacobian elements, 296 of which are nonlinear.
+    The Hessian of the Lagrangian has 296 elements on the diagonal,
+    113 elements below the diagonal, and 296 nonlinear variables.
+ 
+    Iter Phase   Ninf   Infeasibility   RGmax      NSB   Step  InItr MX OK
+       0   0          7.4408010156E+00 (Input point)
+ 
+ ** An equation in the pre-triangular part of the model cannot
+    be solved because the critical variable is at a bound.
+ 
+ 
+    The pre-triangular part of the model has 1 constraints and variables.
+ 
+ ** Infeasible solution. The Preprocessor has determined that the model
+    is infeasible.
+ 
+--- Reading solution for model m_ghgInv
+--- Executing after solve: elapsed 0:00:03.404
+--- run.gms(7382) 31 Mb--- run.gms(7687) 33 Mb
+--- Generating NLP model m_balanceXfmsup
+--- run.gms(7688) 35 Mb
+---   378 rows  723 columns  2,167 non-zeroes
+---   3,613 nl-code  722 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.000E+00, 1.000E+00] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA] - Zero values observed as well
+--- Matrix    [min, max] : [ 5.708E-20, 3.022E+05] - Zero values observed as well
+--- run.gms(7688) 33 Mb
+--- Executing CONOPT4 (Solvelink=5): elapsed 0:00:03.484
+
+CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+--- *** This solver runs with a demo license. No commercial use.
+ 
+ 
+    C O N O P T   version 4.39.0
+    Copyright (C) GAMS Software GmbH
+                  GAMS Development Corporation
+ 
+    Will use up to 4 threads.
+ 
+ 
+    The user model has 378 constraints and 723 variables
+    with 2167 Jacobian elements, 722 of which are nonlinear.
+    The Hessian of the Lagrangian has 722 elements on the diagonal,
+    0 elements below the diagonal, and 722 nonlinear variables.
+ 
+    Iter Phase   Ninf   Infeasibility   RGmax      NSB   Step  InItr MX OK
+       0   0          5.3414519014E-13 (Input point)
+ 
+    The pre-triangular part of the model has 52 constraints and 46 variables.
+    The post-triangular part of the model has 1 constraints and variables.
+    There are 76 definitional constraints and defined variables.
+ 
+    Preprocessed model has 249 constraints and 600 variables
+    with 1200 Jacobian elements, 0 of which are nonlinear.
+ 
+    Iter Phase   Ninf   Infeasibility   RGmax      NSB   Step  InItr MX OK
+                      3.4113108488E-13 (Full preprocessed model)
+                      3.4113108488E-13 (After scaling)
+ 
+ ** Feasible solution. Value of objective =   2.978055295155E-24
+ 
+    Iter Phase   Ninf     Objective     RGmax      NSB   Step  InItr MX OK
+       1   3         -3.5431044555E-22 2.1E-06     357 0.0E+00     8 F  T
+       3   4         -3.5667589068E-22 2.6E-08     357
+ 
+ ** Optimal solution. Reduced gradient less than tolerance.
+ 
+--- Reading solution for model m_balanceXfmsup
+--- Executing after solve: elapsed 0:00:03.506
+--- run.gms(8228) 33 Mb
+    title Baseline :  Demand system calibration for h-hhold
+--- Generating NLP model ehcal
+--- run.gms(8286) 35 Mb
+--- LOOPS hp = h-hhold
+---   101 rows  109 columns  1,099 non-zeroes
+---   786 nl-code  180 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 2.914E-02, 1.000E+00] - Zero values observed as well
+--- Bound     [min, max] : [ 1.000E-06, 2.000E+00]
+--- Matrix    [min, max] : [ 3.040E-04, 1.000E+00]
+--- run.gms(8286) 33 Mb
+--- Executing CONOPT4 (Solvelink=2): elapsed 0:00:03.604
+
+CONOPT 4         53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+--- *** This solver runs with a demo license. No commercial use.
+ 
+ 
+    C O N O P T   version 4.39.0
+    Copyright (C) GAMS Software GmbH
+                  GAMS Development Corporation
+ 
+    Will use up to 4 threads.
+ 
+ 
+    The user model has 101 constraints and 109 variables
+    with 1099 Jacobian elements, 180 of which are nonlinear.
+    The Hessian of the Lagrangian has 27 elements on the diagonal,
+    117 elements below the diagonal, and 36 nonlinear variables.
+ 
+    Iter Phase   Ninf   Infeasibility   RGmax      NSB   Step  InItr MX OK
+       0   0          2.3869333435E+01 (Input point)
+ 
+    The pre-triangular part of the model has 9 constraints and 0 variables.
+    The post-triangular part of the model has 82 constraints and variables.
+ 
+    Preprocessed model has 10 constraints and 27 variables
+    with 180 Jacobian elements, 162 of which are nonlinear.
+ 
+    Iter Phase   Ninf   Infeasibility   RGmax      NSB   Step  InItr MX OK
+                      1.3810233619E-15 (Full preprocessed model)
+                      1.3810233619E-15 (After scaling)
+ 
+ ** Feasible solution. Value of objective =   0.240026426532
+ 
+    Iter Phase   Ninf     Objective     RGmax      NSB   Step  InItr MX OK
+       1   3          9.5317859361E-02 1.8E-01      18 3.5E-01     5 F  T
+       6   4          6.7811176015E-03 2.1E-02      17 7.2E-01    14 F  T
+      11   4          5.0373805098E-03 1.2E-08      14
+ 
+ ** Optimal solution. Reduced gradient less than tolerance.
+ 
+--- Reading solution for model ehcal
+--- Executing after solve: elapsed 0:00:03.630
+--- run.gms(8610) 34 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/reg/CRI/addData_CRI.gdx
+--- run.gms(8960) 35 Mb
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2015
+--- run.gms(8960) 37 Mb--- run.gms(8960) 38 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2015, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 41 Mb
+--- LOOPS tt = 2015
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   42,849 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 3.611E-15, 2.010E+07] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.592E-11, 2.501E+07] - Zero values observed as well
+--- run.gms(11854) 39 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:03.719
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:21 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37530) 10 Mb
+--- Starting execution: elapsed 0:00:00.033
+--- gms.dat(37528) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37530) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   39,930 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 3.611E-15, 2.010E+07] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.592E-11, 2.501E+07] - Zero values observed as well
+--- gms.dat(37530) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.067
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.55e-01 0.00e+00 -11.0 9.99e+03    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 4.52e-03 0.00e+00 -11.0 6.01e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 4.70e-06 0.00e+00 -11.0 3.19e-01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 1.46e-11 0.00e+00 -11.0 1.24e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   5.0468518253410366e-12    1.4551915228366852e-11
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   5.0468518253410366e-12    1.4551915228366852e-11
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.166
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37530) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:21 elapsed 0:00:00.305
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Restarting execution
+--- run.gms(11854) 24 Mb
+--- Reading solution for model cge_test
+--- run.gms(11854) 26 Mb
+--- Executing after solve: elapsed 0:00:04.744
+--- run.gms(8960) 27 Mb
+    *
+    BaU for year 2015,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2016
+--- run.gms(8960) 31 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2016, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 34 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2016
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.431E-16, 5.383E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.356E-11, 2.646E+07] - Zero values observed as well
+--- run.gms(11854) 31 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:04.817
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:22 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37836) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37834) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37836) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.431E-16, 5.383E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.356E-11, 2.646E+07] - Zero values observed as well
+--- gms.dat(37836) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.070
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.15e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.57e-01 0.00e+00 -11.0 1.04e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 2.02e-02 0.00e+00 -11.0 1.66e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 4.43e-07 0.00e+00 -11.0 2.75e-01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 2.32e-12 0.00e+00 -11.0 1.17e-05    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   2.3234445598543499e-12    2.3234445598543499e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   2.3234445598543499e-12    2.3234445598543499e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.166
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37836) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:22 elapsed 0:00:00.305
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:05.752
+--- run.gms(8960) 31 Mb
+    *
+    BaU for year 2016,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2017
+--- run.gms(8960) 32 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2017, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 35 Mb
+--- LOOPS tt = 2017
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.084E-16, 2.366E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.156E-11, 2.733E+07] - Zero values observed as well
+--- run.gms(11854) 32 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:05.820
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:23 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37833) 10 Mb
+--- Starting execution: elapsed 0:00:00.033
+--- gms.dat(37831) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37833) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.084E-16, 2.366E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 3.156E-11, 2.733E+07] - Zero values observed as well
+--- gms.dat(37833) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.068
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 3.54e-02 0.00e+00 -11.0 1.07e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 8.09e-04 0.00e+00 -11.0 6.81e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 7.28e-10 0.00e+00 -11.0 5.64e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 3.64e-12 0.00e+00 -11.0 1.04e-07    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   2.4020784370963586e-12    3.6379788070917130e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   2.4020784370963586e-12    3.6379788070917130e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.163
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37833) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:23 elapsed 0:00:00.299
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Restarting execution
+--- run.gms(11854) 27 Mb
+--- Reading solution for model cge_test
+--- run.gms(11854) 27 Mb
+--- Executing after solve: elapsed 0:00:06.863
+--- run.gms(8960) 29 Mb
+    *
+    BaU for year 2017,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2018
+--- run.gms(8960) 33 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2018, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 36 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2018
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.691E-16, 2.411E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.970E-11, 2.771E+07] - Zero values observed as well
+--- run.gms(11854) 34 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:06.937
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:24 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37839) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37837) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37839) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.691E-16, 2.411E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.970E-11, 2.771E+07] - Zero values observed as well
+--- gms.dat(37839) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.072
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.12e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.29e-01 0.00e+00 -11.0 1.07e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 8.03e-03 0.00e+00 -11.0 3.38e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 4.02e-07 0.00e+00 -11.0 3.51e+00    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 5.12e-12 0.00e+00 -11.0 1.39e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   5.1224458419212120e-12    5.1224458419212120e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   5.1224458419212120e-12    5.1224458419212120e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.165
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37839) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:24 elapsed 0:00:00.305
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:07.923
+--- run.gms(8960) 34 Mb
+    *
+    BaU for year 2018,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2019
+--- run.gms(8960) 34 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2019, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 37 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2019
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.746E-16, 1.687E+05] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.771E-11, 2.901E+07] - Zero values observed as well
+--- run.gms(11854) 35 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:07.994
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:25 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37841) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37839) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37841) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.746E-16, 1.687E+05] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.771E-11, 2.901E+07] - Zero values observed as well
+--- gms.dat(37841) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.071
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.15e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.39e-01 0.00e+00 -11.0 1.29e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 1.51e-02 0.00e+00 -11.0 1.28e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 2.52e-07 0.00e+00 -11.0 2.24e-01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 4.61e-12 0.00e+00 -11.0 8.38e-06    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   4.6060009494972964e-12    4.6060009494972964e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   4.6060009494972964e-12    4.6060009494972964e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.166
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37841) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:25 elapsed 0:00:00.304
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:08.979
+--- run.gms(8960) 35 Mb
+    *
+    BaU for year 2019,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2020
+--- run.gms(8960) 35 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2020, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 38 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2020
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.084E-16, 3.596E+05] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.600E-11, 2.781E+07] - Zero values observed as well
+--- run.gms(11854) 36 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:09.061
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:26 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37838) 10 Mb
+--- Starting execution: elapsed 0:00:00.033
+--- gms.dat(37836) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37838) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.084E-16, 3.596E+05] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.600E-11, 2.781E+07] - Zero values observed as well
+--- gms.dat(37838) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.070
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.15e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 7.74e-01 0.00e+00 -11.0 1.53e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 4.75e-02 0.00e+00 -11.0 8.25e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 4.59e-04 0.00e+00 -11.0 2.19e+01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 3.56e-08 0.00e+00 -11.0 1.24e-01    -  1.00e+00 1.00e+00h  1
+   5  0.0000000e+00 2.77e-12 0.00e+00 -11.0 4.81e-06    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 5
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   2.7710599931445194e-12    2.7710599931445194e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   2.7710599931445194e-12    2.7710599931445194e-12
+
+
+Number of objective function evaluations             = 6
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 6
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 6
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 5
+Total seconds in IPOPT                               = 0.185
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37838) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:27 elapsed 0:00:00.322
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:10.059
+--- run.gms(8960) 36 Mb
+    *
+    BaU for year 2020,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2021
+--- run.gms(8960) 36 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2021, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 39 Mb
+--- LOOPS tt = 2021
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.171E-16, 4.725E+03] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.322E-11, 3.060E+07] - Zero values observed as well
+--- run.gms(11854) 37 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:10.138
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:27 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37840) 10 Mb
+--- Starting execution: elapsed 0:00:00.034
+--- gms.dat(37838) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37840) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.171E-16, 4.725E+03] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.322E-11, 3.060E+07] - Zero values observed as well
+--- gms.dat(37840) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.070
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.21e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.18e+00 0.00e+00 -11.0 1.66e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 3.93e+00 0.00e+00 -11.0 1.50e+03    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 1.14e-02 0.00e+00 -11.0 6.38e+01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 1.17e-05 0.00e+00 -11.0 5.29e-01    -  1.00e+00 1.00e+00h  1
+   5  0.0000000e+00 5.14e-12 0.00e+00 -11.0 4.25e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 5
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   5.1381121579652245e-12    5.1381121579652245e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   5.1381121579652245e-12    5.1381121579652245e-12
+
+
+Number of objective function evaluations             = 6
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 6
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 6
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 5
+Total seconds in IPOPT                               = 0.186
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37840) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:28 elapsed 0:00:00.323
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Restarting execution
+--- run.gms(11854) 31 Mb
+--- Reading solution for model cge_test
+--- run.gms(11854) 31 Mb
+--- Executing after solve: elapsed 0:00:11.228
+--- run.gms(8960) 33 Mb
+    *
+    BaU for year 2021,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+--- run.gms(8960) 34 Mb
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2022
+--- run.gms(8960) 37 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2022, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 39 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2022
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.872E-16, 4.767E+03] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.371E-11, 2.795E+07] - Zero values observed as well
+--- run.gms(11854) 37 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:11.303
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:28 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37847) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37845) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37847) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.872E-16, 4.767E+03] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.371E-11, 2.795E+07] - Zero values observed as well
+--- gms.dat(37847) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.071
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.05e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 9.17e-01 0.00e+00 -11.0 1.87e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 1.49e-01 0.00e+00 -11.0 6.54e+03    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 1.27e-03 0.00e+00 -11.0 1.21e+02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 6.10e-07 0.00e+00 -11.0 5.60e-01    -  1.00e+00 1.00e+00h  1
+   5  0.0000000e+00 4.28e-12 0.00e+00 -11.0 1.24e-04    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 5
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   4.2823594185129908e-12    4.2823594185129908e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   4.2823594185129908e-12    4.2823594185129908e-12
+
+
+Number of objective function evaluations             = 6
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 6
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 6
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 5
+Total seconds in IPOPT                               = 0.185
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37847) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:29 elapsed 0:00:00.324
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:12.298
+--- run.gms(8960) 37 Mb
+    *
+    BaU for year 2022,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2023
+--- run.gms(8960) 38 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2023, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 40 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2023
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.641E-16, 2.001E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.282E-11, 3.134E+07] - Zero values observed as well
+--- run.gms(11854) 38 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:12.370
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:30 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37846) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37844) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37846) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.641E-16, 2.001E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.282E-11, 3.134E+07] - Zero values observed as well
+--- gms.dat(37846) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.071
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.13e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 4.39e-02 0.00e+00 -11.0 2.09e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 1.07e-03 0.00e+00 -11.0 3.56e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 1.30e-09 0.00e+00 -11.0 1.29e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 9.16e-12 0.00e+00 -11.0 4.87e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   9.1606571843084050e-12    9.1606571843084050e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   9.1606571843084050e-12    9.1606571843084050e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.164
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37846) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:30 elapsed 0:00:00.302
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:13.318
+--- run.gms(8960) 38 Mb
+    *
+    BaU for year 2023,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2024
+--- run.gms(8960) 39 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2024, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 41 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2024
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.354E-16, 2.381E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.192E-11, 3.259E+07] - Zero values observed as well
+--- run.gms(11854) 39 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:13.401
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:31 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37832) 10 Mb
+--- Starting execution: elapsed 0:00:00.033
+--- gms.dat(37830) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37832) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.354E-16, 2.381E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.192E-11, 3.259E+07] - Zero values observed as well
+--- gms.dat(37832) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.070
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 2.14e-02 0.00e+00 -11.0 2.32e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 7.45e-05 0.00e+00 -11.0 3.81e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 1.37e-10 0.00e+00 -11.0 1.31e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 8.70e-12 0.00e+00 -11.0 3.24e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   8.7022121055724576e-12    8.7022121055724576e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   8.7022121055724576e-12    8.7022121055724576e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.166
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37832) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:31 elapsed 0:00:00.304
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:14.356
+--- run.gms(8960) 39 Mb
+    *
+    BaU for year 2024,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2025
+--- run.gms(8960) 40 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2025, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 42 Mb
+--- LOOPS tt = 2025
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.343E-16, 2.268E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.108E-11, 3.446E+07] - Zero values observed as well
+--- run.gms(11854) 40 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:14.441
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:32 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37835) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37833) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37835) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.343E-16, 2.268E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.108E-11, 3.446E+07] - Zero values observed as well
+--- gms.dat(37835) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.072
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.15e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.26e-01 0.00e+00 -11.0 2.56e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 1.22e-02 0.00e+00 -11.0 1.32e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 1.65e-07 0.00e+00 -11.0 1.60e-01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 4.47e-12 0.00e+00 -11.0 1.46e-05    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   4.4749261450518577e-12    4.4749261450518577e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   4.4749261450518577e-12    4.4749261450518577e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.163
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37835) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:32 elapsed 0:00:00.301
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Restarting execution
+--- run.gms(11854) 34 Mb
+--- Reading solution for model cge_test
+--- run.gms(11854) 35 Mb
+--- Executing after solve: elapsed 0:00:15.509
+--- run.gms(8960) 37 Mb
+    *
+    BaU for year 2025,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+--- run.gms(8960) 38 Mb
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2026
+--- run.gms(8960) 41 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2026, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 43 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2026
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.329E-16, 1.300E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.042E-11, 3.470E+07] - Zero values observed as well
+--- run.gms(11854) 41 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:15.586
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:33 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37837) 10 Mb
+--- Starting execution: elapsed 0:00:00.034
+--- gms.dat(37835) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37837) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.329E-16, 1.300E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 2.042E-11, 3.470E+07] - Zero values observed as well
+--- gms.dat(37837) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.071
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.11e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 2.29e-01 0.00e+00 -11.0 2.82e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 2.16e-02 0.00e+00 -11.0 1.76e+02    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 5.45e-07 0.00e+00 -11.0 1.49e-01    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 8.11e-12 0.00e+00 -11.0 2.22e-05    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   8.1121291712861695e-12    8.1121291712861695e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   8.1121291712861695e-12    8.1121291712861695e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.163
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37837) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:33 elapsed 0:00:00.303
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:16.569
+--- run.gms(8960) 41 Mb
+    *
+    BaU for year 2026,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2027
+--- run.gms(8960) 42 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2027, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 44 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2027
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.318E-16, 2.607E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.954E-11, 3.649E+07] - Zero values observed as well
+--- run.gms(11854) 42 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:16.650
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:34 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37839) 10 Mb
+--- Starting execution: elapsed 0:00:00.036
+--- gms.dat(37837) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37839) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.318E-16, 2.607E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.954E-11, 3.649E+07] - Zero values observed as well
+--- gms.dat(37839) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.073
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 1.59e-02 0.00e+00 -11.0 3.09e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 1.06e-04 0.00e+00 -11.0 4.26e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 3.20e-11 0.00e+00 -11.0 1.36e-02    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 3
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   3.1959990209884381e-11    3.1959990209884381e-11
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   3.1959990209884381e-11    3.1959990209884381e-11
+
+
+Number of objective function evaluations             = 4
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 4
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 4
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 3
+Total seconds in IPOPT                               = 0.144
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37839) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:34 elapsed 0:00:00.285
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:17.595
+--- run.gms(8960) 42 Mb
+    *
+    BaU for year 2027,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2028
+--- run.gms(8960) 43 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2028, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 45 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2028
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.183E-16, 3.202E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.868E-11, 3.773E+07] - Zero values observed as well
+--- run.gms(11854) 43 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:17.683
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:35 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37836) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37834) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37836) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.183E-16, 3.202E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.868E-11, 3.773E+07] - Zero values observed as well
+--- gms.dat(37836) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.072
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 3.02e-02 0.00e+00 -11.0 3.36e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 5.72e-04 0.00e+00 -11.0 5.17e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 3.71e-10 0.00e+00 -11.0 1.48e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 4.58e-12 0.00e+00 -11.0 3.81e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   4.5834472248607508e-12    4.5834472248607508e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   4.5834472248607508e-12    4.5834472248607508e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.166
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37836) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:35 elapsed 0:00:00.306
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:18.657
+--- run.gms(8960) 43 Mb
+    *
+    BaU for year 2028,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2029
+--- run.gms(8960) 44 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2029, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(3502) 46 Mb--- run.gms(11854) 46 Mb
+--- LOOPS tt = 2029
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 2.138E-16, 3.231E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.789E-11, 3.884E+07] - Zero values observed as well
+--- run.gms(11854) 44 Mb
+--- Executing NLPEC (Solvelink=0): elapsed 0:00:18.748
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:36 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37830) 10 Mb
+--- Starting execution: elapsed 0:00:00.034
+--- gms.dat(37828) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37830) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 2.138E-16, 3.231E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.789E-11, 3.884E+07] - Zero values observed as well
+--- gms.dat(37830) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.067
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 3.19e-02 0.00e+00 -11.0 3.63e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 6.40e-04 0.00e+00 -11.0 5.84e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 4.64e-10 0.00e+00 -11.0 1.47e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 7.70e-12 0.00e+00 -11.0 6.25e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   7.7006749286527498e-12    7.7006749286527498e-12
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   7.7006749286527498e-12    7.7006749286527498e-12
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.163
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37830) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:36 elapsed 0:00:00.297
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Restarting execution
+--- run.gms(11854) 39 Mb
+--- Reading solution for model cge_test
+--- run.gms(11854) 39 Mb
+--- Executing after solve: elapsed 0:00:19.802
+--- run.gms(8960) 41 Mb
+    *
+    BaU for year 2029,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+--- run.gms(8960) 43 Mb
+    title Baseline :  CRI: Prepare for solving BaU scenario for 2030
+--- run.gms(8960) 45 Mb
+    title Baseline :  CRI: Solve model for BaU scenario and 2030, attempt: 1
+--- Generating MCP model cge_test
+--- run.gms(11854) 47 Mb
+--- Reset Solvelink = 2
+--- LOOPS tt = 2030
+---       shockMode = 
+---       iter = 1
+---   10,051 rows  10,051 columns  33,774 non-zeroes
+---   43,046 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.289E-16, 3.174E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.716E-11, 3.994E+07] - Zero values observed as well
+--- run.gms(11854) 45 Mb
+--- Executing NLPEC (Solvelink=2): elapsed 0:00:19.882
+
+NLPEC 1.6        53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+Reformulates Nonlinear Programs with Equilibrium Constraints
+Michael Ferris, University of Wisconsin
+
+--- Using Option File
+Reading parameter(s) from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+>>  * NLPEC options for macOS runs: same as opt/nlpec.opt, but the NLP subsolver
+>>  * is IPOPT because CONOPT4 (and PATH) exceed the local GAMS license for this
+>>  * model size.
+>>  subsolver=IPOPT
+>>  parmFile=opt/nlpec.par
+>>  subsolveropt=1
+Finished reading from "/var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/nlpec.opt"
+* Reformulation parameters, after checking for consistency.
+* Reform Type        SINGLE      DOUBLE
+*  refType             mult        mult
+*  slack           positive    positive
+*  constraint      equality    equality
+*  aggregate           none        none
+*  NCPBounds           none        none
+
+
+--- The reformulated model /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat will be solved by GAMS
+---  gams /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+---    pf /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/pf.dat
+
+--- Job gms.dat Start 12/31/26 00:02:37 53.5.0 5dc151ca DAX-DAC arm 64bit/macOS
+--- Applying:
+    /Library/Frameworks/GAMS.framework/Versions/53/Resources/gmsprmun.txt
+    ~/Library/Preferences/GAMS/gamsconfig.yaml
+--- GAMS Parameters defined
+    Input /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/gms.dat
+    Output /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/lst.dat
+    ScrDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/225a/
+    SysDir /Library/Frameworks/GAMS.framework/Versions/53/Resources/
+    LogOption 3
+    AppendLog 1
+    Suppress 1
+    SolverCntr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpeccntr.dat
+    SolverMatr /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecmatr.dat
+    SolverStat /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecstat.dat
+    SolverSolu /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nlpecsolu.dat
+    OptDir /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/mac/run/opt/
+    SolveLink 2
+    ProcDirPath /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a
+    Digit off
+          Other time limited license
+          The time-limited license stops working on : Aug 09, 2027
+System information: 11 physical cores and 18 Gb physical memory detected
+GAMS 53.5.0   Copyright (C) 1987-2026 GAMS Development. All rights reserved
+--- Starting compilation
+--- gms.dat(37840) 10 Mb
+--- Starting execution: elapsed 0:00:00.035
+--- gms.dat(37838) 11 Mb
+--- Generating DNLP model m
+--- gms.dat(37840) 16 Mb
+---   10,052 rows  10,052 columns  33,775 non-zeroes
+---   40,026 nl-code  12,314 nl-non-zeroes
+--- Range statistics (absolute non-zero finite values)
+--- RHS       [min, max] : [ 1.289E-16, 3.174E+04] - Zero values observed as well
+--- Bound     [min, max] : [        NA,        NA]
+--- Matrix    [min, max] : [ 1.716E-11, 3.994E+07] - Zero values observed as well
+--- gms.dat(37840) 14 Mb
+--- Executing IPOPT (Solvelink=2): elapsed 0:00:00.071
+
+COIN-OR Ipopt    53.5.0 5dc151ca May 5, 2026           DAC arm 64bit/macOS    
+
+COIN-OR Interior Point Optimizer (Ipopt Library 3.14.19)
+written by A. Waechter.
+
+List of user-set options:
+
+                                    Name   Value                used
+                         constr_viol_tol = 1e-10                 yes
+                                     tol = 1e-10                 yes
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:    33774
+Number of nonzeros in inequality constraint Jacobian.:        0
+Number of nonzeros in Lagrangian Hessian.............:    15371
+
+Total number of variables............................:    10051
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:        0
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    10051
+Total number of inequality constraints...............:        0
+        inequality constraints with only lower bounds:        0
+   inequality constraints with lower and upper bounds:        0
+        inequality constraints with only upper bounds:        0
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  0.0000000e+00 1.14e+01 0.00e+00   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  0.0000000e+00 2.66e-02 0.00e+00 -11.0 3.90e+04    -  1.00e+00 1.00e+00h  1
+   2  0.0000000e+00 4.41e-04 0.00e+00 -11.0 6.45e+01    -  1.00e+00 1.00e+00h  1
+   3  0.0000000e+00 2.21e-10 0.00e+00 -11.0 1.59e-02    -  1.00e+00 1.00e+00h  1
+   4  0.0000000e+00 1.00e-11 0.00e+00 -11.0 6.51e-08    -  1.00e+00 1.00e+00h  1
+
+Number of Iterations....: 4
+
+                                   (scaled)                 (unscaled)
+Objective...............:   0.0000000000000000e+00    0.0000000000000000e+00
+Dual infeasibility......:   0.0000000000000000e+00    0.0000000000000000e+00
+Constraint violation....:   1.0024632611015228e-11    1.0024632611015228e-11
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   0.0000000000000000e+00    0.0000000000000000e+00
+Overall NLP error.......:   1.0024632611015228e-11    1.0024632611015228e-11
+
+
+Number of objective function evaluations             = 5
+Number of objective gradient evaluations             = 1
+Number of equality constraint evaluations            = 5
+Number of inequality constraint evaluations          = 0
+Number of equality constraint Jacobian evaluations   = 5
+Number of inequality constraint Jacobian evaluations = 0
+Number of Lagrangian Hessian evaluations             = 4
+Total seconds in IPOPT                               = 0.165
+
+EXIT: Optimal Solution Found.
+--- Reading solution for model m
+*** Status: Normal completion
+--- gms.dat(37840) 14 Mb
+--- Job gms.dat Stop 12/31/26 00:02:37 elapsed 0:00:00.302
+--- Returning from GAMS NLPEC step
+
+--- Additional Mpec Equations = 1
+--- Additional Mpec Variables = 1
+--- Reading solution for model cge_test
+--- Executing after solve: elapsed 0:00:20.852
+--- run.gms(8960) 45 Mb
+    *
+    BaU for year 2030,attempt 1 solved with 0 infeas.,sum of infeas. 0.000
+    *
+--- run.gms(13070) 45 Mb
+    title Baseline :  Post model reporting for backend
+--- run.gms(13436) 53 Mb--- run.gms(13579) 71 Mb--- run.gms(13579) 72 Mb--- run.gms(13649) 80 Mb--- run.gms(13792) 80 Mb--- run.gms(14564) 83 Mb
+--- Initialize embedded library libembpycclib64.dylib
+--- Execute embedded library libembpycclib64.dylib
+--- run.gms(14573) 83 Mb
+--- run.gms(14642) 83 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/inc/gamsDocSets.gdx
+--- run.gms(14656) 83 Mb
+--- GDX File (execute_unload) /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/res/CRI/CRI_BaU.gdx
+--- run.gms(14661) 83 Mb
+--- Putfile logfile /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/225a/nonense.txt
+--- Putfile xml /var/folders/5m/l38_xvm53k91rq80qh4qx54c0000gn/T/tmp.nuTpNdDhcY/gui/generated.xml
+*** Status: Normal completion
+--- Job run.gms Stop 12/31/26 00:02:39 elapsed 0:00:22.067
+Delete file 225a/sets.txt
+Delete file 225a/equs.gms

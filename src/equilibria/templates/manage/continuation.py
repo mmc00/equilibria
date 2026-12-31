@@ -27,20 +27,31 @@ from equilibria.templates.manage.steps import move_fixed
 Cells = dict[str, dict[tuple, float]]
 # a step is halved at most this many times before the year is given up
 HALVINGS = 5
+# and from last year's solution when the baseline's is there to start from instead
+HALVINGS_WITH_BASELINE = 1
 # the year whose start point is already its solution before the shock
 # (``shocks.start_from_baseline``), kept on the model
 SOLVED_START = "manage_solved_start"
+# the solved model of the policy's own baseline, kept on the model
+BASELINE = "manage_baseline"
 
 
 def _walk(
-    model: Any, solver: Solver, t: str, prior: str, steps: int, start: Cells, end: Cells
+    model: Any,
+    solver: Solver,
+    t: str,
+    prior: str,
+    steps: int,
+    start: Cells,
+    end: Cells,
+    halvings: int = HALVINGS,
 ) -> str:
     """Move the fixed cells of ``t`` from ``start`` to ``end`` in ``steps`` steps,
     each solved from the last one's solution; the last step sets ``end`` itself."""
     from equilibria.templates.manage.shocks import sign_flips
 
     names = model.var_names()
-    done, length, shortest = 0.0, 1 / steps, 1 / steps / 2**HALVINGS
+    done, length, shortest = 0.0, 1 / steps, 1 / steps / 2**halvings
     while done < 1:
         to = 1.0 if done + length > 1 - 1e-9 else done + length
         kept = {n: model.values(n, t) for n in names}
@@ -80,12 +91,38 @@ def _moved(start: Mapping[str, Mapping], end: Mapping[str, Mapping]) -> Cells:
     return {n: cells for n, cells in out.items() if cells}
 
 
+def _from_baseline(
+    model: Any,
+    solver: Solver,
+    t: str,
+    prior: str,
+    steps: int,
+    goal: Cells,
+    baseline: Any,
+) -> str:
+    """Walk to the year from the baseline's solution of the same year, which solves
+    the rows at the baseline's fixed cells. Last year's is on the other side of the
+    kink of ``e_interest`` when the year itself takes the government from not
+    borrowing to borrowing, as 2020 does in Costa Rica with a higher VAT."""
+    there = set(baseline.var_names())
+    start: Cells = {}
+    for n, cells in goal.items():
+        level = baseline.values(n, t) if n in there else {}
+        model.set_values(n, t, {k: x for k, x in level.items() if k not in cells})
+        start[n] = {k: level.get(k, x) for k, x in cells.items()}
+    for n, cells in start.items():
+        move_fixed(model, n, t, cells)
+    return _walk(model, solver, t, prior, steps, start, _moved(start, goal))
+
+
 @dataclass(frozen=True)
 class Continuation:
     """The strategy: the year in ``year_steps`` steps, then the cells the shock
     moved in ``shock_steps``. The first year has no solved year before it: it is one
     solve from ``resLastYear.inc``'s start. So is a year that starts from the
-    baseline's solution (``SOLVED_START``)."""
+    baseline's solution (``SOLVED_START``). A later year that cannot be reached from
+    last year is walked to from the baseline's solution of it, in a policy that has
+    its baseline (``BASELINE``)."""
 
     year_steps: int = 2
     shock_steps: int = 10
@@ -116,9 +153,16 @@ class Continuation:
                 model.set_values(
                     n, t, {k: x for k, x in last[n].items() if k not in held}
                 )
+            baseline = getattr(model, BASELINE, None)
+            halvings = HALVINGS if baseline is None else HALVINGS_WITH_BASELINE
+            moved = _moved(last, goal)
             status = _walk(
-                model, solver, t, prior, self.year_steps, last, _moved(last, goal)
+                model, solver, t, prior, self.year_steps, last, moved, halvings
             )
+            if status != "optimal" and baseline is not None:
+                status = _from_baseline(
+                    model, solver, t, prior, self.year_steps, goal, baseline
+                )
         if status != "optimal":
             return f"{status} (the year)"
         if after:

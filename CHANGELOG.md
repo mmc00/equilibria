@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE for Costa Rica: `load("cri_gtap9")`, every year to 2030, from GTAP 9 and checked against GAMS
+  (the wheel grows by 3 MB). `data/manage/cri_gtap9/run_country.sh` makes the base of another GTAP
+  region with GAMS. A policy with `baseline=` now reaches, on JAX, a year in which the government goes
+  back to borrowing.
 - `equilibria.manage.project(data, depreciation=...)`: your own depreciation in MANAGE, from the base
   year on (the capital of 2014 is worked out again) or by year and activity. Checked against GAMS to
   2030.

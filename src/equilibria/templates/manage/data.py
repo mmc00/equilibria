@@ -40,6 +40,7 @@ from equilibria.templates.manage.projection import Projection
 from equilibria.templates.manage.rescale import to_solve_units
 
 GDX = "GHA_BaU.gdx"
+ANY_GDX = "*_BaU.gdx"  # GAMS names it after the region
 BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "manage"
 #: Bases shipped in the wheel: name -> the GAMS baseline run it is.
 BUNDLED: dict[str, dict[str, Any]] = {
@@ -47,6 +48,9 @@ BUNDLED: dict[str, dict[str, Any]] = {
         "form": "mcp", "task": "baseline", "year": 2015, "mcp_solver": "nlpec-ipopt",
     },
     "gha_gtap9_years": {
+        "form": "mcp", "task": "baseline", "year": 2030, "mcp_solver": "nlpec-ipopt",
+    },
+    "cri_gtap9": {
         "form": "mcp", "task": "baseline", "year": 2030, "mcp_solver": "nlpec-ipopt",
     },
 }  # fmt: skip
@@ -307,26 +311,31 @@ def bundled_gdx(name: str) -> Path:
             f"MANAGE base {name!r} not found: the bundled bases are "
             f"{', '.join(BUNDLED)}; or pass a {GDX} file or a folder holding one"
         )
-    wheel = BUNDLED_DIR / name / GDX
+    gdx = f"{name[:3].upper()}_BaU.gdx"
+    wheel = BUNDLED_DIR / name / gdx
     if wheel.is_file():
         return wheel
     from equilibria.sources import reference
 
-    return reference(name, "gams", **BUNDLED[name]) / GDX
+    return reference(name, "gams", **BUNDLED[name]) / gdx
 
 
 def load_manage(source: str | os.PathLike = "gha_gtap9") -> MANAGEData:
     """MANAGE's calibration from a GAMS baseline run: a bundled base
-    (``"gha_gtap9"``: 2014 and 2015; ``"gha_gtap9_years"``: every year to 2030), a
-    ``GHA_BaU.gdx`` file, or a folder holding one. A missing file is a ``FileNotFoundError`` that names the folder and the file."""
+    (Ghana, ``"gha_gtap9"``: 2014 and 2015, ``"gha_gtap9_years"``: every year to
+    2030; Costa Rica, ``"cri_gtap9"``: every year to 2030), the ``<REGION>_BaU.gdx``
+    of a run, or a folder holding one. A missing file is a ``FileNotFoundError``
+    that names the folder and the file."""
     name = os.fspath(source)
     path = Path(name)
     if path.is_dir():
-        path = path / GDX
-        if not path.is_file():
+        found = sorted(path.glob(ANY_GDX))
+        if len(found) != 1:
             raise FileNotFoundError(
-                f"{path.parent} has no {GDX} (needed to load MANAGE)"
+                f"{path} has {len(found) or 'no'} {ANY_GDX} files, as {GDX} "
+                "(one is needed to load MANAGE)"
             )
+        path = found[0]
     elif not path.is_file():
         path = bundled_gdx(name)
     return _load(path.resolve())

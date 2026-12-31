@@ -83,13 +83,14 @@ and IPOPT; its door is `equilibria.manage` (#330). The 9,452 rows and columns an
 cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
 - MAR-265: the backend bug with repeated domains.
-- MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
-  calibrated values are read from its GDX).
-- MAR-405: your own projections of GDP and population.
+- The calibration from the bridge file in Python (today GAMS's own calibrated values are read from its
+  GDX, for Ghana and for Costa Rica).
+- MAR-406: old and new capital.
 
 Done: several years in a row (MAR-267), the emission target and real GDP free (MAR-269), the door to
 2030 and JAX, with `MANAGE(backend="family")` (MAR-368), the doctor on every year (MAR-404)
-and your own path of GDP and population, and of depreciation, with `project` (MAR-405, MAR-407).
+and your own path of GDP and population, and of depreciation, with `project` (MAR-405, MAR-407),
+and Costa Rica, `load("cri_gtap9")` (MAR-266).
 
 ### Burfisher book exercises (3rd ed.)
 

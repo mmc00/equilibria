@@ -212,3 +212,32 @@ def test_another_depreciation_and_a_policy_on_it() -> None:
         "gha_gtap9_depreciation", "gams", depreciation="rate_6", task="simulation"
     )
     assert not _off(policy.model, run / "GHA_vat_up_2016.gdx", years)
+
+
+def test_costa_rica_matches_gams() -> None:
+    """Another country, with the same code. With the VAT 2 points higher the government
+    stops borrowing until 2020, when GDP falls 4 %: that year is reached from the
+    baseline's, since last year's solution is across the kink of ``e_interest``."""
+    last = int(LAST or 2020)
+    years = [str(y) for y in range(2014, last + 1)]
+    base = MANAGE(dataset=load("cri_gtap9"), backend="family")
+    baseline: Any = Exercise(base, manage_years(last))
+    baseline.run()
+    baseline.require_solved()
+    assert not _off(
+        baseline.model,
+        reference("cri_gtap9", "gams", task="baseline") / "CRI_BaU.gdx",
+        years,
+    )
+
+    policy: Any = policy_exercise(SHOCKS["vat_up"], 2016, last, base, baseline=baseline)
+    policy.run()
+    policy.require_solved()
+    gdx = reference("cri_gtap9", "gams", task="simulation") / "CRI_vat_up_2016.gdx"
+    # GAMS needs four attempts in 2020 and restarts from other levels, which stay in the
+    # transfers of the rest of the world: no row reads them
+    assert {c[:3] for c in _off(policy.model, gdx, years)} == {
+        ("totTr", "2020", ("w-ww_world",))
+    }
+    interest = {y: policy.model.value("interest", (), y) for y in ("2019", "2020")}
+    assert interest["2019"] < 0.2 < 4 < interest["2020"]
