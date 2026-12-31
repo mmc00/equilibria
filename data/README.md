@@ -102,6 +102,7 @@ a record is still `pending`.
 | Folder | What |
 |---|---|
 | `gtap7/gtap7_{3x3,3x4,5x5,10x7,15x10,20x41}/` | GTAP v7 aggregations (HAR + `v7_consolidated.gdx`) |
+| `gtap7/gtap7_3x3_esubc/` | `gtap7_3x3` with invented ESUBT and ESUBC, different from each other, for the tests: in the other v7 bases the two are equal |
 | `gtap6/gtap6_{3x3,3x4,5x5,10x7,15x10,20x41}/` | GTAP v6 aggregations (HAR) |
 | `gtap7/nus333/` | Burfisher's NUS333 package: HAR data and the book's experiments (`.exp`, `.shk`, `.prm`) |
 | `gtap7/9x10/` | GTAP Standard 7 GAMS distribution, HAR inputs |
@@ -141,6 +142,7 @@ What is recorded:
 | Dataset | Results |
 |---|---|
 | `gtap7_3x3`, `gtap7_5x5`, `gtap7_10x7` | `nl` altertax, `nlp` and `mcp` in both modes, ifSUB 0 and 1 |
+| `gtap7_3x3_esubc` | `mcp` gtap ifSUB=1, `fbep-header` |
 | `gtap7_3x4` | altertax only: `nl`, `nlp`, `mcp`, ifSUB 0 and 1 |
 | `gtap7_15x10` | `nl` altertax; `mcp` in both modes, ifSUB 0 and 1 |
 | `gtap7_20x41` | `nlp` gtap ifSUB=1 only, solved with CONOPT on NEOS (below) |

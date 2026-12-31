@@ -11,6 +11,7 @@ core
 blocks
 sam_tools
 compare
+equations
 templates_gtap
 templates_pep_pyomo
 ```

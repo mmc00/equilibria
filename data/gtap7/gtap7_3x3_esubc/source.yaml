@@ -1,0 +1,19 @@
+kind: data
+model: gtap7
+dataset: gtap7_3x3_esubc
+source: 'gtap7_3x3 (GTAP 10A, 3 regions x 3 commodities) with invented elasticities:
+  ESUBT 0.3 and ESUBC from 0 to 0.8, another value in each cell; the flows and the
+  other parameters are unchanged. Written by: uv run python scripts/data/build_gtap7_3x3_esubc.py'
+license: 'GTAP 10A, an archive release of the GTAP Data Base (archive releases are
+  free to download); aggregated by equilibria with GTAPAgg2 (data/gtap10). Cite: Aguiar,
+  A., Chepeliev, M., Corong, E., McDougall, R. and van der Mensbrugghe, D. (2019),
+  The GTAP Data Base: Version 10, Journal of Global Economic Analysis 4(1), 1-27.'
+outputs:
+  basedata.har: 5d0c3baaf3b4e2acf151ed4c5fa3e7595a28f683a18cf7e2683d9ab1aa7e37c5
+  baserate.har: ea07b4553547b044e3286e116fd599522985fca3eba8461c97d86cdcf8608f8a
+  default.prm: 7d3305812b01401a1465e6be3b6b88f872fd8f7d116ba0552454bfcaf3f5f0b6
+  sets.har: ca1a7ff155b3c83f48d261c5d4e218cf3ba82ff2c9f97c25cc8f641f0e394ed3
+  v7_consolidated.gdx: 617903e84cb588ace08a26b5444d626a848ffe71e00cc4887f264863715c978c
+status: verified
+notes: 'For the tests of ESUBC (MAR-411): in the other GTAP v7 bases ESUBC equals
+  ESUBT. The elasticities are not estimates.'

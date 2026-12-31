@@ -22,6 +22,10 @@ commit log.
   (the wheel grows by 3 MB). `data/manage/cri_gtap9/run_country.sh` makes the base of another GTAP
   region with GAMS. A policy with `baseline=` now reaches, on JAX, a year in which the government goes
   back to borrowing.
+- `equilibria.equations.show("gtap7:production")` prints the equations of a block as formulas,
+  generated from its code, in a notebook, HTML, `.tex` or PDF. `names="gams"` and
+  `names="gempack"` write them with the names of the original. Only the production block of
+  GTAP v7 for now.
 - `equilibria.manage.project(data, depreciation=...)`: your own depreciation in MANAGE, from the base
   year on (the capital of 2014 is worked out again) or by year and activity. Checked against GAMS to
   2030.
@@ -93,6 +97,9 @@ commit log.
   or change the sign of a quantity or a price. The numbers are the same.
 
 ### Fixed
+- GTAP v7 reads `ESUBC`, the elasticity among intermediate inputs (header `ESBC`), as GAMS and
+  GEMPACK do. It took the value of `ESUBT`. Nothing changes where the two are equal, as in every GTAP
+  v7 base of the package; with your own data, where they differ, the results of a shock change.
 - MANAGE: `policy_exercise` stops at once on a shock that reaches no cell or names a variable that
   does not exist. A shock with no cells ran without a word, as the baseline.
 - Pyomo: an equation over a set used twice, such as `("r", "r")`, keeps all its rows. Before, the

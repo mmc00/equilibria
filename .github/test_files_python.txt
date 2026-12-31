@@ -137,6 +137,14 @@ tests/docs/test_translations_keep_code.py
 tests/doctor/test_dependencies.py
 tests/doctor/test_model.py
 tests/doctor/test_run.py
+tests/equations/test_check_catches.py
+tests/equations/test_fold.py
+tests/equations/test_gtap7_production.py
+tests/equations/test_latex.py
+tests/equations/test_named.py
+tests/equations/test_names.py
+tests/equations/test_packaged.py
+tests/equations/test_view.py
 tests/examples/test_burfisher_notebooks.py
 tests/examples/test_burfisher_notebooks_family.py
 tests/examples/test_cge_examples_run.py
@@ -471,6 +479,7 @@ tests/templates/gtap/test_seed_gdx_must_exist.py
 tests/templates/gtap/test_shock_instruments_mp.py
 tests/templates/gtap/test_shock_rejections.py
 tests/templates/gtap/test_shocks.py
+tests/templates/gtap/test_sigmand_from_esubc.py
 tests/templates/gtap/test_sp_ref_no_dup_aggregates.py
 tests/templates/gtap/test_sp_ref_shared_across_runs.py
 tests/templates/gtap/test_sp_reference_reuse.py
