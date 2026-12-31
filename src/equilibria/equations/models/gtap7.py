@@ -29,6 +29,8 @@ from equilibria.equations.named import (
     NamedDict,
     named_intrinsics,
 )
+from equilibria.equations.names import Translation
+from equilibria.equations.names import originals as names_of_originals
 from equilibria.equations.tree import (
     EquationError,
     Formula,
@@ -120,6 +122,16 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
             "equation; c is the constant that makes the equation hold at the base prices"
         )
     return out
+
+
+def translation(names: str) -> Translation | None:
+    """The names of the original, or None for the names of the code."""
+    return None if names == "code" else Translation.load("gtap7", names)
+
+
+def originals() -> dict[str, tuple[str, str]]:
+    """What each equation says, and its name in the TABLO file and in GAMS."""
+    return names_of_originals("gtap7")
 
 
 def _closure(closure: Any) -> Any:

@@ -11,17 +11,18 @@ change (``docs/site/guide/stable_names.md``).
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from importlib import import_module
 from typing import Any
 
 from equilibria.equations.latex import to_latex
-from equilibria.equations.models import gtap7
-from equilibria.equations.names import CHOICES, Translation, originals
-from equilibria.equations.tree import EquationError
+from equilibria.equations.names import CHOICES
+from equilibria.equations.tree import EquationError, Formula
 from equilibria.equations.view import EquationsView, ShownEquation
 
 __all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
 
-_MODELS = {"gtap7": gtap7}
+_MODELS = ("gtap7", "manage")  # one module each in equations/models
 
 
 def show(
@@ -37,39 +38,65 @@ def show(
     says when, and ``cases="all"`` prints each one.
     ``closure`` picks the form another closure of the model gives; by default it is the
     model's default closure."""
-    model, _, block = what.partition(":")
-    module = _MODELS.get(model)
-    if module is None or block not in module.BLOCKS | module.EQUATIONS:
-        blocks, single = (
-            ", ".join(
-                f"{m}:{x}" for m, mod in _MODELS.items() for x in getattr(mod, kind)
-            )
-            for kind in ("BLOCKS", "EQUATIONS")
-        )
-        raise EquationError(
-            f"there is no block or equation {what!r}; the blocks are: {blocks}; "
-            f"the equations are: {single}"
-        )
+    module, block = _find(what)
     if names not in CHOICES:
         raise EquationError(
             f"names={names!r}: it has to be one of {', '.join(CHOICES)}"
         )
     if cases not in ("ordinary", "all"):
         raise EquationError(f"cases={cases!r}: it has to be one of ordinary, all")
-    translation = None if names == "code" else Translation.load(model, names)
+    translation = module.translation(names)
 
+    def translate(formula: Formula) -> tuple[Formula, list[str]]:
+        return (formula, []) if translation is None else translation.translate(formula)
+
+    every = cases == "all"
+    equations = _shown(module, block, translate, closure, every)
+    return EquationsView(f"{module.TITLE}: {block}", equations, all_cases=every)
+
+
+def _find(what: str) -> tuple[Any, str]:
+    """The module of a model and the block or equation, from ``"gtap7:production"``."""
+    model, _, block = what.partition(":")
+    if model in _MODELS:
+        module = _module(model)
+        if block in module.BLOCKS or block in module.EQUATIONS:
+            return module, block
+    blocks, single = (
+        ", ".join(f"{m}:{x}" for m in _MODELS for x in getattr(_module(m), kind))
+        for kind in ("BLOCKS", "EQUATIONS")
+    )
+    raise EquationError(
+        f"there is no block or equation {what!r}; the blocks are: {blocks}; "
+        f"the equations are: {single}"
+    )
+
+
+def _module(model: str) -> Any:
+    return import_module(f"equilibria.equations.models.{model}")
+
+
+def _shown(
+    module: Any,
+    block: str,
+    translate: Callable[[Formula], tuple[Formula, list[str]]],
+    closure: Any,
+    every_case: bool,
+) -> list[ShownEquation]:
+    """The equations of a block, each in its first form and with the others beside it."""
     forms = {c: module.describe(block, c, closure) for c in module.cases(closure)}
-    said = originals(model)
+    said = module.originals()
     equations = []
-    for name, formula in forms["ordinary"].items():
-        others = {c: f[name] for c, f in forms.items() if f[name] != formula}
-        shown = [formula, *(others.values() if cases == "all" else ())]
+    # an equation can exist only in some cases: the longest list has them all, in order
+    for name in max(forms.values(), key=len):
+        has = {c: f[name] for c, f in forms.items() if name in f}
+        formula = next(iter(has.values()))
+        others = {c: f for c, f in has.items() if f != formula}
+        shown = [formula, *(others.values() if every_case else ())]
         missing: dict[str, None] = {}
         latex = {}
         for key, form in {"": formula, **others}.items():
-            new, stay = (
-                (form, []) if translation is None else translation.translate(form)
-            )
+            new, stay = translate(form)
             latex[key] = to_latex(new)
             if form in shown:
                 missing.update(dict.fromkeys(stay))
@@ -85,5 +112,4 @@ def show(
                 original=original,
             )
         )
-    title = f"{module.TITLE}: {block}"
-    return EquationsView(title, equations, all_cases=cases == "all")
+    return equations
