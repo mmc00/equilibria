@@ -276,8 +276,8 @@ variables:
     why: "equilibria does not have the unit value index of manufactures (R-PMUV)"
   - gams: chiInv
     why: >-
-      it enters only savfeq with capShrFix; the contract takes that closure but the
-      blocks do not have chiInv
+      GAMS fixes it (chiInv.fx) and it enters only savfeq with capShrFix; the blocks
+      carry it as a parameter, only under that closure
   - gams: [fctts, etax, mtax, tmarg]
     why: "GAMS declares them as Variable and fixes them (.fx); equilibria has them as parameters"
   - gams: lambdai

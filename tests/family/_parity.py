@@ -11,7 +11,7 @@ import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from tests.templates.gtap import test_gtap7_mcp_parity as mcp_gate
 
@@ -68,7 +68,12 @@ def gams_reference(dataset: str, ifsub: int, mode: str) -> Path:
 
 
 def _solve(
-    dataset: str, ifsub: int, mode: str, unit_sigma: str = "gams", route: str = "core"
+    dataset: str,
+    ifsub: int,
+    mode: str,
+    unit_sigma: str = "gams",
+    route: str = "core",
+    savf: Literal["capFix", "capShrFix"] = "capFix",
 ):
     """``(result, code)`` of the family backend on the photos' closure, on the core
     route (the only one since PR 3a); ``result`` carries the arrays as ``.mp``."""
@@ -107,7 +112,7 @@ def _solve(
         out = solve(
             "core",
             p,
-            photo_closure(ifsub, "capFix", cast("Any", unit_sigma)),
+            photo_closure(ifsub, savf, cast("Any", unit_sigma)),
             list(p.sets.r)[-1],
             backend="family",
             ref_gdx=_reference_gdx(dataset, ifsub),
@@ -211,7 +216,10 @@ def family_gempack_within(dataset: str, ifsub: int, route: str = "core"):
     from tests.templates.gtap.test_gtap7_gempack_parity import PP_WITHIN
 
     sl4 = gempack_reference(dataset)
-    res, code = _solve(dataset, ifsub, "pure", unit_sigma="gempack", route=route)
+    # capShrFix is GEMPACK's RORDELTA = 0, the closure of the recorded run
+    res, code = _solve(
+        dataset, ifsub, "pure", unit_sigma="gempack", route=route, savf="capShrFix"
+    )
     mp = res.mp
 
     def level(v, key, period):

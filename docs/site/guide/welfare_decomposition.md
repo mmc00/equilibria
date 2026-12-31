@@ -118,6 +118,10 @@ the headers `A`, `A2` and `C1` and as a share of the region's income:
 |---|---|
 | 34 exercises of the Burfisher book (`nus333`) | 2.8e-5 (TBL65B, investment-saving) |
 | +10 % on every tariff, bases of 3x3, 3x4, 5x5, 10x7 and 15x10 | 4.2e-6 |
+| The same with fixed investment shares (`capShrFix`, GEMPACK's `RORDELTA = 0`) | 4.4e-6 (15x10) |
+
+Compare a GEMPACK run of `RORDELTA = 0` with `capShrFix`, not with `capFix`, which fixes
+foreign savings and is another closure ({doc}`gtap_closures`).
 
 `tests/gtap/test_welfare_decomposition.py` holds every cell to 4e-5 of income. Pyomo gives
 the same gaps as JAX on the 34 exercises and on 3x3, 3x4 and 5x5.
@@ -130,11 +134,6 @@ variables. Their worst cells are 1.2e-8 of income (20 runs) and 4.6e-7 (29 runs)
 
 - The closure `capFixDp`: the saving share moves there, and GEMPACK's preference effect
   (`pref_G1`) is not computed. It raises an error.
-- GEMPACK's fixed investment shares (`RORDELTA = 0`). `capFix` is another closure: it fixes
-  foreign savings, not each region's share of world investment, so the solution itself
-  differs, and the split with it. On the +10 % tariff run the worst cell is 7e-5 to 2.7e-4 of
-  income away from GEMPACK's fixed-share run. In 3x3 the EV of the USA is -296 US$ million
-  against -2,053. Compare with GEMPACK under `capFlex`.
 - A Johansen run: one linear step has no path. It raises an error too.
 - The detail by commodity and by factor of `decomp.har`.
 

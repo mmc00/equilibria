@@ -245,6 +245,7 @@ tests/family/test_writeback_plan.py
 tests/gtap/test_door.py
 tests/gtap/test_door_replicate.py
 tests/gtap/test_door_shock.py
+tests/gtap/test_fixed_investment_shares.py
 tests/gtap/test_load.py
 tests/gtap/test_results.py
 tests/gtap/test_results_every_variable.py

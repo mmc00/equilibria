@@ -29,6 +29,11 @@ commit log.
 - `equilibria.manage` runs on JAX with `MANAGE(..., backend="family")` and
   `replicate(name, backend="family")`, and has `check_steps(ex)`: it solves a run again with shorter
   steps and lists the cells that changed, since the equations can hold at more than one point.
+- GTAP v7 has GEMPACK's fixed investment shares (`RORDELTA = 0`):
+  `ClosureConfig.gtap_default(savf_flag="capShrFix")`, on Pyomo and on JAX. Each region keeps its
+  share of world net investment. The closure accepted that name before, but had no equation for
+  it and the run ended unsolved. Every cell of GEMPACK's welfare decomposition is
+  matched within 1 dollar per 100,000 of income on five bases.
 - GTAP v7: `equilibria.gtap.welfare_decomposition` splits the EV of each region into taxes (nine
   of them), endowments, technology, population, terms of trade and investment-saving, with
   GEMPACK's formulas. With the shock solved in four steps (`WelfarePath`) every cell is within

@@ -62,8 +62,8 @@ def check_supported(
     def refuse(what: str) -> None:
         raise NotImplementedError(f"family backend: {what} is not supported")
 
-    if savf_flag not in ("capFix", "capFlex"):
-        refuse(f"savf_flag={savf_flag!r} (only 'capFix' and 'capFlex')")
+    if savf_flag not in ("capFix", "capFlex", "capShrFix"):
+        refuse(f"savf_flag={savf_flag!r} (only 'capFix', 'capFlex' and 'capShrFix')")
     if mode != "gtap":
         refuse(f"mode={mode!r} (only 'gtap')")
     if not skip_base_solve:

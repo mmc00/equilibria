@@ -114,9 +114,9 @@ def test_declared_region_passes_through():
     assert resolve_residual_region(p, p.sets, _closure("capFix"), "ROW") == "ROW"
 
 
-@pytest.mark.parametrize("sf", ["capFlex", "capSFix", "capShrFix", "capFixDp"])
-def test_auto_rejected_outside_capfix(sf):
-    # Sólo bajo capFix está demostrado que la residual no cambia el equilibrio.
+@pytest.mark.parametrize("sf", ["capFlex", "capSFix", "capFixDp"])
+def test_auto_rejected_under_other_closures(sf):
+    # Only under capFix and capShrFix is the equilibrium shown not to depend on it.
     from equilibria.templates.gtap.gtap_block_model import resolve_residual_region
 
     p = _params("gtap7_3x3")
@@ -138,16 +138,19 @@ def _solution(m):
 
 @pytest.mark.needs_path
 @pytest.mark.parametrize(
-    "ds",
+    "ds, savf",
     [
-        "gtap7_3x3",
-        "gtap7_5x5",
-        "gtap7_10x7",
-        pytest.param("gtap7_15x10", marks=pytest.mark.slow),
+        ("gtap7_3x3", "capFix"),
+        ("gtap7_5x5", "capFix"),
+        ("gtap7_10x7", "capFix"),
+        pytest.param("gtap7_15x10", "capFix", marks=pytest.mark.slow),
+        ("gtap7_3x3", "capShrFix"),
+        ("gtap7_5x5", "capShrFix"),
     ],
 )
-def test_residual_choice_same_equilibrium(ds):
-    """Lo que justifica "auto": bajo capFix la residual no cambia el equilibrio.
+def test_residual_choice_same_equilibrium(ds, savf):
+    """What justifies "auto": under these closures the residual region does not change
+    the equilibrium.
 
     The declared region (the last one) is compared with another: the "auto" one when
     it differs, else the first region. On GTAP 10A ROW has the largest base
@@ -160,19 +163,19 @@ def test_residual_choice_same_equilibrium(ds):
 
     p = _params(ds)
     declared = str(list(p.sets.r)[-1])
-    auto = resolve_residual_region(p, p.sets, _closure("capFix"), "auto")
+    auto = resolve_residual_region(p, p.sets, _closure(savf), "auto")
     other = auto if auto != declared else str(list(p.sets.r)[0])
     with (
         contextlib.redirect_stderr(io.StringIO()),
         contextlib.redirect_stdout(io.StringIO()),
     ):
         m_declarada, code_declarada = _solve_shock(
-            ds, 1, "capFix", residual_region=declared
+            ds, 1, savf, residual_region=declared
         )
         sol_declarada = _solution(m_declarada)
         # Si "auto" elige otra region, se pasa "auto" para probar el camino entero.
         pedida = "auto" if other == auto else other
-        m_otra, code_otra = _solve_shock(ds, 1, "capFix", residual_region=pedida)
+        m_otra, code_otra = _solve_shock(ds, 1, savf, residual_region=pedida)
         sol_otra = _solution(m_otra)
     assert code_declarada == 1 and code_otra == 1
     assert m_otra._residual_region == other != declared

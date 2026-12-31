@@ -5,7 +5,7 @@ of the old-driver run, except three pages recorded by MAR-249 from their own run
 ``gtap_quickstart.md`` and ``welfare_decomposition.md`` (moved to the capFlex default
 closure; under the old closure they printed the old lines unchanged, f3fadc04; the
 welfare page was recorded again on 2026-12-30, when it began to print the decomposition) and the
-new ``gtap_closures.md``; and ``gtapcour_quickstart.md``, recorded by MAR-325 from the
+new ``gtap_closures.md`` (its ``capShrFix`` lines were added on 2026-12-30, MAR-403); and ``gtapcour_quickstart.md``, recorded by MAR-325 from the
 page as it ran on Pyomo on ``main`` (a6310f7c) before it moved to the JAX backend, so
 the JAX page is held to the Pyomo lines. The six ``largest difference:``
 lines were recorded again when they began to leave out the tiny cells (below). The GTAP lines of ``README.md`` are those of

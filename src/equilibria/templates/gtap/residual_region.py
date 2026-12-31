@@ -26,18 +26,21 @@ def resolve_residual_region(
     residual, ROW, is tiny (yi=0.086): the step asks it for +4.37, ROW goes negative
     and PATH stalls; with "auto" (CHN, the largest) the shock converges in 0.5 min.
 
-    Only under capFix: there savf = pigbl·savf_bar outside rres and the savf_bar sum
-    to zero, so rres lands on pigbl·savf_bar[rres] too and the equilibrium does not
-    depend on the choice (tests/templates/gtap/test_residual_region_auto.py checks it
-    cell by cell). Other closures make rres absorb a different quantity.
+    Only under capFix and capShrFix. Under capFix savf = pigbl·savf_bar outside rres
+    and the savf_bar sum to zero, so rres lands on pigbl·savf_bar[rres] too; under
+    capShrFix the shares of world net investment sum to one, so rres keeps its own.
+    The equilibrium does not depend on the choice
+    (tests/templates/gtap/test_residual_region_auto.py checks both cell by cell). Other
+    closures make rres absorb a different quantity.
     """
     if residual_region != AUTO:
         return residual_region
     savf_flag = str(getattr(closure, "savf_flag", "capFix"))
-    if savf_flag != "capFix":
+    if savf_flag not in ("capFix", "capShrFix"):
         raise ValueError(
-            f'residual_region="auto" is only valid under capFix (got {savf_flag}): '
-            "elsewhere the residual region changes the equilibrium; declare it."
+            'residual_region="auto" is only valid under capFix and capShrFix '
+            f"(got {savf_flag}): elsewhere the residual region changes the equilibrium; "
+            "declare it."
         )
     yi = {str(r): params.benchmark.base_investment(r, sets.i) for r in sets.r}
     return max(yi, key=lambda r: yi[r])

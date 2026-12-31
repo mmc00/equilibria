@@ -3,7 +3,7 @@
 Lee los shocks de la MISMA tabla que usa equilibria (``run_burfisher.EXERCISES``),
 escribe ``<EXP>.inc`` (el shock en niveles, en la celda del periodo shock) y corre
 ``gams/comp_shock.gms`` (base/check/shock con model.gms + cal.gms del GTAP 7 de
-referencia). Salida: ``<out_dir>/<EXP>_capFlex.gdx``, la que lee
+referencia). Salida: ``<out_dir>/<EXP>_capFlex.gdx`` (con ``--savf-flag``, el de ese cierre), la que lee
 ``run_burfisher.py --gams-dir <out_dir>``. El shock en niveles sale de la misma
 formula que usa equilibria (``shocks.shocked``), escrita como expresion GAMS.
 
@@ -395,6 +395,7 @@ class GamsRun:
     gams: str  # ruta absoluta (GAMS corre con cwd=work)
     iterlim: int
     deflator: str
+    savf: str = "capFlex"
 
 
 SOLVED, NOT_OPTIMAL, FAILED = "resuelto", "sin optimo", "fallo"
@@ -414,7 +415,7 @@ def run_exercise(exp: str, run: GamsRun) -> tuple[str, str]:
 
     for f in ("lst", "log"):
         (run.out / f"{exp}.{f}").unlink(missing_ok=True)
-    gdx_out = run.out / f"{exp}_capFlex.gdx"
+    gdx_out = run.out / f"{exp}_{run.savf}.gdx"
     gdx_out.unlink(missing_ok=True)  # que un resultado viejo no pase por nuevo
     try:
         prm, text = shock_inc(exp, run.out, run.deflator)
@@ -441,10 +442,10 @@ def run_exercise(exp: str, run: GamsRun) -> tuple[str, str]:
             "--baseName=nus333",
             f"--inDir={gdx_in}",
             f"--outDir={run.out}",
-            "--savfFlag=capFlex",
+            f"--savfFlag={run.savf}",
             f"--utility={util}",
             f"--shockInc={inc}",
-            f"--simName={exp}_capFlex",
+            f"--simName={exp}_{run.savf}",
             f"--iterLim={run.iterlim}",
             f"o={lst}",
             "lo=2",
@@ -472,7 +473,13 @@ def main() -> int:
     from equilibria._local_refs import nus333_dir
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("out_dir", type=Path, help="donde quedan <EXP>_capFlex.gdx")
+    ap.add_argument("out_dir", type=Path, help="donde quedan <EXP>_<savf>.gdx")
+    ap.add_argument(
+        "--savf-flag",
+        choices=("capFlex", "capFix", "capShrFix"),
+        default="capFlex",
+        help="GAMS's capital account closure (capShrFix is GEMPACK's RORDELTA = 0)",
+    )
     ap.add_argument("--only", default="", help="EXP separados por coma")
     ap.add_argument("--gams", default="gams", help="binario de GAMS (def. del PATH)")
     ap.add_argument(
@@ -519,6 +526,7 @@ def main() -> int:
             gams=str(Path(gams).resolve()),
             iterlim=args.iterlim,
             deflator=args.unemp_defl,
+            savf=args.savf_flag,
         )
         by_outcome: dict[str, list[str]] = {SOLVED: [], NOT_OPTIMAL: [], FAILED: []}
         for exp in todo:

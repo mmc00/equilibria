@@ -161,6 +161,19 @@ class DemandUtilityBlock(Block):
                 mutable=True,
             )
 
+        # chiInv[r]: the region's share of world net investment in the data (GAMS
+        # cal.gms:426), which capShrFix holds fixed (GEMPACK's RORDELTA = 0).
+        if self.savf_flag == "capShrFix":
+            from equilibria.blocks.gtap.capflex_risk import investment_shares
+
+            shares = investment_shares(p)
+            parameters["chiInv"] = Parameter(
+                name="chiInv",
+                value=np.array([shares[r] for r in regions], dtype=float),
+                domains=("r",),
+                mutable=True,
+            )
+
         # -------- Variables OWNED by this unit (monolith 4454-4969) -------------
         # Quantity vars (bounds (0,None) — init does not affect the gate).
         def _q(name, doms, init, lower=0.0, dom="NonNegativeReals"):
@@ -654,6 +667,14 @@ class DemandUtilityBlock(Block):
                     if is_residual:
                         return None
                     return m.savf[r] == m.pigbl * m.savf_bar[r]
+                if savf_flag == "capShrFix":
+                    # GAMS savfeq under capShrFix (model.gms:1164-1165) and gtapv7.tab
+                    # E_qinv with RORDELTA = 0. eq_capAcct closes the residual region,
+                    # whose share then holds too (eq_xigbl: the shares sum to one).
+                    if is_residual:
+                        return None
+                    net = m.xiagg[r] - m.depr[r] * m.kstock[r]
+                    return net == m.chiInv[r] * m.xigbl
                 if savf_flag == "capSFix":
                     if is_residual:
                         return None
