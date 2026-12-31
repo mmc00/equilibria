@@ -1,0 +1,15 @@
+kind: data
+model: manage
+dataset: gha_gtap9_projections
+source: 'Projections of GDP and population for MANAGE-WB Ghana, invented for equilibria
+  on 2026-12-30 to test equilibria.manage.project: other_growth.inc replaces the growth
+  of some years. run_projection.sh runs GAMS''s task Baseline on them and run_policy.sh
+  a policy on that baseline'
+license: MIT with the World Bank IGO Rider (the files follow the format of upstream's,
+  github.com/worldbank/MANAGE-WB)
+outputs:
+  other_growth.inc: c17efe3f957a7708d2d7521711e7e378127356c47a272e149aea3957a3412058
+  run_policy.sh: a5c0f84ede293295e4b4eb09e2fa8380ba4adc7a009a79f2d69c233ebcefc4c7
+  run_projection.sh: 51e4c3f359519141e76cea36dc186d349f74e56a0d990b02ce1a63aa6171085b
+status: verified
+notes: ''

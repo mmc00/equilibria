@@ -36,6 +36,7 @@ from equilibria.babel.gdx.reader import (
     read_variable_values,
 )
 from equilibria.templates.manage.data_checks import check_manage, check_symbols
+from equilibria.templates.manage.projection import Projection
 from equilibria.templates.manage.rescale import to_solve_units
 
 GDX = "GHA_BaU.gdx"
@@ -114,6 +115,8 @@ class MANAGEData:
     ghgs: dict[str, float] = field(default_factory=dict)
     # the level emiGHG("GHGs") is held at, by year (``ghg_target``); empty: free
     ghg_path: dict[str, float] = field(default_factory=dict)
+    # your own GDP and population in the place of GAMS's (``projection.project``)
+    projection: Projection | None = None
 
     @property
     def solve_year(self) -> str:
@@ -137,12 +140,23 @@ class MANAGEData:
         and labour productivity fixed at the baseline's level of each year
         (``model_def.inc:265-276``, ``inical.inc`` ``chixFacL.fx``). Nothing else
         changes."""
-        missing = [y for y in self.years[1:] if y not in self.productivity]
-        if missing:
-            raise ValueError(f"no chixFacL level in {', '.join(missing)}")
+        found = self._found(self.productivity)
         fixed = {k: v for k, v in self.fixed.items() if k != "rgdpmp"}
-        fixed["chixFacL"] = {(y,): self.productivity[y] for y in self.years[1:]}
+        fixed["chixFacL"] = {(y,): found[y] for y in self.years[1:]}
         return replace(self, fixed=fixed, gdp_free=True)
+
+    def _found(self, levels: dict[str, float]) -> dict[str, float]:
+        """``levels``, what a baseline found, for every solved year. A baseline on your
+        own projections may stop before the last year: the years after it repeat its
+        last level, which only says that the cell is fixed (``advance_year`` refuses to
+        solve them)."""
+        if self.years[1] not in levels:
+            raise ValueError(
+                "these data have their own projections, and no baseline yet: run "
+                "manage_years on them and pass it as baseline="
+            )
+        last = levels[max(levels)]
+        return {y: levels.get(y, last) for y in self.years[1:]}
 
     def ghg_target(self, cut: float) -> MANAGEData:
         """These data with total greenhouse gases held below this baseline's, and
@@ -159,8 +173,9 @@ class MANAGEData:
                 "an emission target needs data with two solved years or more "
                 f"(these go from {self.years[0]} to {self.years[-1]})"
             )
+        found = self._found({y: v for y, v in self.ghgs.items() if y != BASE_YEAR})
         path = {
-            y: self.ghgs[y] * (1 - cut * n / steps)
+            y: found[y] * (1 - cut * n / steps)
             for n, y in enumerate(self.years, start=1)
             if y != BASE_YEAR
         }
@@ -175,7 +190,8 @@ class MANAGEData:
                 fixed[names["temi"]].pop((*key, y), None)
             fixed[names["temid0"]].pop((y,), None)
             fixed.setdefault("emiGHG", {})[(GHGS, y)] = path[y]
-        return replace(self, fixed=fixed, ghg_path=path)
+        reached = {y: v for y, v in path.items() if y in self.ghgs}
+        return replace(self, fixed=fixed, ghg_path=reached)
 
     @property
     def closure_cells(self) -> dict[str, Cells]:

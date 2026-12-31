@@ -95,6 +95,7 @@ from equilibria.manage import (
     MANAGEReplication,
     MANAGEResults,
     policy_exercise,
+    project,
     replicate,
     results,
     Shock,

@@ -52,6 +52,7 @@ replicate("vat_up").over_tolerance()    # [] = replicates GAMS
 
 With `load("gha_gtap9_years")` it goes on to 2030: `manage_years` is the baseline,
 `policy_exercise` a shock that stays, with real GDP free, and `target_exercise` an emission target.
+`project` puts your own path of GDP and population in the place of the one in the data.
 `results(policy).against(results(baseline))` gives the effect year by year.
 
 Your own shock, the closure that holds what it fixes, and the steps: the

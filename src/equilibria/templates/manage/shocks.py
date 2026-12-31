@@ -58,6 +58,7 @@ from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
 from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED, VARIABLES
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
+from equilibria.templates.manage.projection import from_baseline
 from equilibria.templates.manage.recipe import manage_years
 from equilibria.templates.manage.run_checks import check_year
 from equilibria.templates.manage.steps import (
@@ -481,16 +482,31 @@ def manage_policy_years(
     )
 
 
+def _on_baseline(base: Any, baseline: Any, last: str | int) -> Any:
+    """``base`` with what ``baseline`` found, if there is one."""
+    if baseline is None:
+        return base
+    projection = from_baseline(base.data(), baseline, last)
+    return base.model_copy(update={"projection": projection, "dataset": None})
+
+
 def policy_exercise(
-    shock: Shock, start: str | int, last: str | int, template: Any = None
+    shock: Shock,
+    start: str | int,
+    last: str | int,
+    template: Any = None,
+    baseline: Any = None,
 ) -> Any:
     """``Exercise`` of ``shock`` from ``start`` on, to ``last``, with real GDP
-    free (GAMS's task Simulation). ``template``'s data must have the years."""
+    free (GAMS's task Simulation). ``template``'s data must have the years.
+    ``baseline``: the run ``manage_years`` exercise whose productivity it keeps; data
+    with your own projections need it, the others have GAMS's."""
     from equilibria.core.exercise import Exercise
     from equilibria.templates.manage.closure import MANAGEClosureConfig
     from equilibria.templates.manage.template import MANAGE
 
     base = template if template is not None else MANAGE()
+    base = _on_baseline(base, baseline, last)
     data = base.data()
     own = {"chixFacL", *SOLVE_YEAR_FIXED}
     if bad := sorted({c.var for c in shock.changes} & own):
@@ -503,6 +519,7 @@ def policy_exercise(
     return Exercise(
         MANAGE(
             bau_path=base.bau_path,
+            projection=base.projection,
             include_reporting=base.include_reporting,
             backend=base.backend,
             closure=closure,
@@ -512,22 +529,27 @@ def policy_exercise(
     )
 
 
-def target_exercise(cut: float, last: str | int, template: Any = None) -> Any:
+def target_exercise(
+    cut: float, last: str | int, template: Any = None, baseline: Any = None
+) -> Any:
     """``Exercise`` of an emission target to ``last``, with real GDP free: total
     greenhouse gases on a path that falls below the baseline's (``cut``,
     ``MANAGEData.ghg_target``) and one tax per unit of them that reaches it, whose
-    revenue goes to the government. ``template``'s data must have the years."""
+    revenue goes to the government. ``template``'s data must have the years;
+    ``baseline`` as in ``policy_exercise``."""
     from equilibria.core.exercise import Exercise
     from equilibria.templates.manage.closure import MANAGEClosureConfig
     from equilibria.templates.manage.template import MANAGE
 
     base = template if template is not None else MANAGE()
+    base = _on_baseline(base, baseline, last)
     years = manage_years(last)
     step = years.plans["step"]
     step = replace(step, before=(*step.before, ghg_target_from_baseline))
     return Exercise(
         MANAGE(
             bau_path=base.bau_path,
+            projection=base.projection,
             backend=base.backend,
             closure=MANAGEClosureConfig.ghg_target(cut),
         ),
@@ -546,6 +568,7 @@ def shock_exercise(name: str, template: Any = None) -> Any:
     data = base.data()
     held = MANAGE(
         bau_path=base.bau_path,
+        projection=base.projection,
         include_reporting=base.include_reporting,
         backend=base.backend,
         hold=hold_cells(shock, data),
