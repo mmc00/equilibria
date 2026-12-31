@@ -1,0 +1,18 @@
+kind: data
+model: manage
+dataset: gtap9_settings
+source: The settings of MANAGE-WB's bridge file that are the same for every country,
+  from manage/gams/dat/BridgeFile_GTAP_9_template.xlsx, and the CDE parameters of
+  GTAP 11 in manage/gams/gtapSamV6.gms, made by make_settings.sh on macOS 26.2, GAMS
+  53.5.0, LibreOffice for the recalculation, 2026-12-31
+license: Derived from the GTAP 9 Data Base (free archived release; cite Aguiar, A.,
+  Narayanan, B. and McDougall, R. (2016), An Overview of the GTAP 9 Data Base, Journal
+  of Global Economic Analysis 1(1), 181-208) through MANAGE-WB (MIT with the World
+  Bank IGO Rider)
+outputs:
+  cde.csv: c9977887e76e747aee745313bcf3d690b41aafa16d465c04402fc82c0bc6bc78
+  cde_table.py: 8a38337745fdbaf07b5de62c73bab3ca3ea55556b1db4f5f42b864ba9863648d
+  make_settings.sh: fd2d826c75902f2055c8a14347927e970bef4dc701fa0c35c36a6b4d1a8539a7
+  settings.gdx: dbe7c95fa84654a4a037b39bf605bad5743f50701b062c9e028c09dd42944b67
+status: verified
+notes: ''

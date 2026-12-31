@@ -20,12 +20,13 @@ from equilibria.compare.mapping import Mapping  # noqa: E402
 from equilibria.compare.report import compare  # noqa: E402
 from equilibria.manage import (  # noqa: E402
     Exercise,
+    build_country,
     check_steps,
     load,
     manage_years,
     project,
 )
-from equilibria.sources import reference  # noqa: E402
+from equilibria.sources import DATA_ROOT, reference  # noqa: E402
 from equilibria.templates.manage.continuation import Continuation  # noqa: E402
 from equilibria.templates.manage.parity import (  # noqa: E402
     families,
@@ -241,3 +242,25 @@ def test_costa_rica_matches_gams() -> None:
     }
     interest = {y: policy.model.value("interest", (), y) for y in ("2019", "2020")}
     assert interest["2019"] < 0.2 < 4 < interest["2020"]
+
+
+def test_a_country_built_in_python_matches_gams(tmp_path, monkeypatch) -> None:
+    """Colombia, never used to write ``build_country``: GTAP's data to 2016 with no GAMS,
+    against the program of the World Bank. What is left is the balancing of the SAM."""
+    monkeypatch.setenv("EQUILIBRIA_MANAGE_CACHE", str(tmp_path))
+    gdx = DATA_ROOT / "manage/gtap9_build/COL_BaU.gdx"
+    years = ["2014", "2015", "2016"]
+    models = []
+    for data in (load(gdx), build_country("COL", 2016)):
+        run: Any = Exercise(MANAGE(dataset=data, backend="family"), manage_years(2016))
+        run.run()
+        run.require_solved()
+        models.append(run.model)
+    from_gams, ours = models
+    # the change of a use of land that hardly changes: a difference of two close areas
+    ((*cell, gap),) = _off(from_gams, gdx, years)
+    assert cell == ["dCarbon", "2015", ("f-AEZ12", "Otherland")] and gap < 1e-5
+    for name in ("gdpmp", "cpi", "savf", "debtGDP", "totExp", "totimp"):
+        for year in years:
+            theirs = from_gams.value(name, (), year)
+            assert ours.value(name, (), year) == pytest.approx(theirs, rel=1e-4), name

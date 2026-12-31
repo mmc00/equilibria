@@ -30,6 +30,8 @@ Several years, to 2030, start from ``load("gha_gtap9_years")``::
     bau.run(); policy.run()
     results(policy).against(results(bau))  # percent, year by year
 
+    colombia = build_country("COL")  # a country of GTAP 9, with no GAMS
+
     own = project(load("gha_gtap9_years"), gdp_growth={2016: 5.0})  # your own path
     # a policy on it: policy_exercise(..., MANAGE(dataset=own), baseline=its baseline)
 
@@ -52,6 +54,7 @@ from equilibria.manage._check import check_steps
 from equilibria.manage._replicate import MANAGEReplication, experiments, replicate
 from equilibria.manage._results import MANAGEResults, results
 from equilibria.manage._shock import shock
+from equilibria.templates.manage.build.country import build_country
 from equilibria.templates.manage.closure import MANAGEClosureConfig as ClosureConfig
 from equilibria.templates.manage.data import load_manage as load
 from equilibria.templates.manage.projection import project
@@ -77,6 +80,7 @@ __all__ = [
     "MANAGEResults",
     "MANAGE",
     "Shock",
+    "build_country",
     "cell",
     "cells_over",
     "check_steps",

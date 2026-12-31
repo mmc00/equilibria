@@ -55,9 +55,10 @@ from equilibria.babel.gdx.decoder import get_integer_size
 # gdxdump (tests/babel/gdx/test_reader_vs_gdxdump_snapshot.py): 0x01 NA (mdtx0),
 # 0x04 Eps (gtap7_nlp), 0x08 0.5 (pep2 beta_M), 0x09 2.0 (years). An unmapped code
 # is an error -- guessing it, or stopping there, would return a wrong or truncated
-# symbol. UNDF (0x00) has not been seen.
+# symbol. 0x00 is Undf (debtData of MANAGE-WB).
 _VALUE_FIELDS: tuple[str, ...] = ("level", "marginal", "lower", "upper", "scale")
 _VALUE_SPECIAL: dict[int, float] = {
+    0x00: float("nan"),  # Undf
     0x01: float("nan"),  # NA
     0x02: float("inf"),
     0x03: float("-inf"),

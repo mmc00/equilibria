@@ -80,6 +80,7 @@ from equilibria.gtapcour import (
 
 ```python
 from equilibria.manage import (
+    build_country,
     cell,
     cells_over,
     Change,
