@@ -149,3 +149,11 @@ def test_the_parameters_of_the_user_are_not_changed():
 def test_an_unknown_block_or_model_lists_the_valid_ones(what):
     with pytest.raises(EquationError, match="gtap7:production"):
         show(what)
+
+
+def test_the_weights_of_the_unit_case_are_explained():
+    by_name = {e.name: e for e in show("gtap7:production").equations}
+    text = " ".join(by_name["eq_pndeq"].notes)
+    assert "w is the share parameter over the sum of the share parameters" in text
+    assert "c is the constant that makes the equation hold at the base prices" in text
+    assert by_name["eq_nd"].notes == []

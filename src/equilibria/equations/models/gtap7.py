@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import math
 import tempfile
-from collections.abc import Generator, Mapping
+from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import cache
@@ -29,11 +29,9 @@ from equilibria.equations.named import (
 from equilibria.equations.tree import (
     EquationError,
     Formula,
-    Op,
     Ref,
-    Sum,
-    Tree,
     evaluate,
+    refs,
 )
 from equilibria.gtap import ClosureConfig, load
 from equilibria.gtap._load import _folder
@@ -72,10 +70,17 @@ def cases(closure: Any = None) -> list[str]:
     return [c for c in CASES if not (gams and c == "unit")]
 
 
-def notes(equation: str, closure: Any = None) -> list[str]:
+def notes(equation: str, forms: Iterable[Formula], closure: Any = None) -> list[str]:
+    """What a reader needs beside the ``forms`` of ``equation``."""
+    out = []
     if _closure(closure).if_sub and equation in _IFSUB_REPORT_EQS:
-        return ["substituted into the other equations"]
-    return []
+        out.append("substituted into the other equations")
+    if any(r.name == "c" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
+        out.append(
+            "w is the share parameter over the sum of the share parameters of the "
+            "equation; c is the constant that makes the equation hold at the base prices"
+        )
+    return out
 
 
 def _closure(closure: Any) -> Any:
@@ -234,17 +239,15 @@ class _Block:
             weights, constant = original(
                 [float(a) for a in alphas], [float(q) for q in q0], float(p0)
             )
-            found = [_refs(a.tree) for a in alphas]
+            found = [refs(a.tree) for a in alphas]
             single = all(isinstance(a.tree, Ref) for a in alphas)
-            single = single and len({refs[0].name for refs in found}) == 1
+            single = single and len({r[0].name for r in found}) == 1
             out = []
-            for n, (refs, weight) in enumerate(zip(found, weights, strict=True), 1):
-                ref = Ref("w" if single else f"w{n}", refs[0].index)
+            for n, (r, weight) in enumerate(zip(found, weights, strict=True), 1):
+                ref = Ref("w" if single else f"w{n}", r[0].index)
                 out.append(self._computed(ref, weight))
             common = tuple(
-                i
-                for i in found[0][0].index
-                if all(i in refs[0].index for refs in found)
+                i for i in found[0][0].index if all(i in r[0].index for r in found)
             )
             return out, self._computed(Ref("c", common), constant)
 
@@ -262,16 +265,6 @@ class _Block:
         if row is None or isinstance(row, Formula):
             return row
         raise EquationError(f"{name}: the block gave {row!r}, not an equation")
-
-
-def _refs(tree: Tree) -> list[Ref]:
-    if isinstance(tree, Ref):
-        return [tree]
-    if isinstance(tree, Op):
-        return [r for a in tree.args for r in _refs(a)]
-    if isinstance(tree, Sum):
-        return _refs(tree.body)
-    return []
 
 
 @cache
@@ -386,7 +379,7 @@ def _form_of_cell(
     """The form the block writes in ``cell``, from the elasticities it depends on."""
     formula = forms["ordinary"][name]
     values = []
-    for ref in _refs(formula.lhs) + _refs(formula.rhs):
+    for ref in refs(formula.lhs) + refs(formula.rhs):
         if ref.name in _ELASTICITIES:
             key = tuple(cell[str(i.letter)] for i in ref.index)
             values.append(getattr(b.params.elasticities, ref.name)[key])

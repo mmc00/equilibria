@@ -63,6 +63,17 @@ class Formula:
     rhs: Tree
 
 
+def refs(tree: Tree) -> list[Ref]:
+    """Every name in ``tree``, in the order it is read."""
+    if isinstance(tree, Ref):
+        return [tree]
+    if isinstance(tree, Op):
+        return [r for a in tree.args for r in refs(a)]
+    if isinstance(tree, Sum):
+        return refs(tree.body)
+    return []
+
+
 Look = Callable[[str, tuple[str, ...]], float]
 
 BINARY: dict[str, Callable[[float, float], float]] = {

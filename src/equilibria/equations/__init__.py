@@ -41,7 +41,6 @@ def show(what: str, *, closure: Any = None) -> EquationsView:
             for case, form in forms.items()
             if form[name] != formula
         }
-        equations.append(
-            ShownEquation(name, to_latex(formula), others, module.notes(name, closure))
-        )
+        notes = module.notes(name, [form[name] for form in forms.values()], closure)
+        equations.append(ShownEquation(name, to_latex(formula), others, notes))
     return EquationsView(what, equations)
