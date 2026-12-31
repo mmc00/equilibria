@@ -114,6 +114,11 @@ def advance_year(ctx: StepContext) -> None:
         raise ValueError(
             f"{t} is not a year of the data ({data.years[0]}-{data.years[-1]})"
         )
+    if data.gdp_free and t not in data.productivity:
+        raise ValueError(
+            f"{t}: the baseline of these projections goes to {max(data.productivity)}; "
+            f"run it with manage_years({t})"
+        )
     gdp, pop = _param(data, "p_GDP"), _param(data, "p_popT")
     labour = members(data, "l")
     by_pop = _param(data, "ifRowTransfersPop")[()] != 0

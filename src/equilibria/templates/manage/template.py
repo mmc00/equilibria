@@ -70,6 +70,7 @@ from equilibria.templates.manage.calibration import (
 )
 from equilibria.templates.manage.closure import MANAGEClosureConfig
 from equilibria.templates.manage.data import MANAGEData, bundled_gdx, load_bau
+from equilibria.templates.manage.projection import Projection, apply
 from equilibria.templates.manage.recipe import manage_one_year
 
 Cell = tuple[str, tuple]
@@ -109,9 +110,15 @@ Hold = tuple[tuple[str, tuple[str, ...]], ...]
 
 @cache
 def _data(
-    path: Path, hold: Hold = (), gdp_free: bool = False, cut: float | None = None
+    path: Path,
+    hold: Hold = (),
+    gdp_free: bool = False,
+    cut: float | None = None,
+    projection: Projection | None = None,
 ) -> MANAGEData:
     data = load_bau(path)
+    if projection is not None:
+        data = apply(data, projection)
     if gdp_free:
         data = data.simulation()
     if cut is not None:
@@ -121,9 +128,13 @@ def _data(
 
 @cache
 def _calibration(
-    path: Path, hold: Hold = (), gdp_free: bool = False, cut: float | None = None
+    path: Path,
+    hold: Hold = (),
+    gdp_free: bool = False,
+    cut: float | None = None,
+    projection: Projection | None = None,
 ) -> Calibration:
-    return calibrate(_data(path, hold, gdp_free, cut))
+    return calibrate(_data(path, hold, gdp_free, cut, projection))
 
 
 def _held(data: MANAGEData, hold: Hold) -> MANAGEData:
@@ -194,6 +205,9 @@ class MANAGE(ModelTemplate):
     dataset: MANAGEData | None = Field(
         default=None, description="loaded data (load_manage): its GDX is bau_path"
     )
+    projection: Projection | None = Field(
+        default=None, description="your GDP and population (project): the dataset's"
+    )
     closure: MANAGEClosureConfig | None = Field(
         default=None, description="the baseline, holding a shock's cells (its hold)"
     )
@@ -208,6 +222,7 @@ class MANAGE(ModelTemplate):
                     "MANAGE(dataset=...): data without its GDX path (use load_manage)"
                 )
             self.bau_path = self.dataset.path
+            self.projection = self.dataset.projection
         if self.closure is not None and self.closure.hold and self.hold:
             raise ValueError(
                 "MANAGE: hold= and a closure that holds cells were both given; "
@@ -236,8 +251,11 @@ class MANAGE(ModelTemplate):
     def calibration(self) -> Calibration:
         return _calibration(*self._source())
 
-    def _source(self) -> tuple[Path, Hold, bool, float | None]:
-        return Path(self.bau_path), self.held(), self.gdp_free(), self.ghg_cut()
+    def _source(self) -> tuple[Path, Hold, bool, float | None, Projection | None]:
+        return (
+            Path(self.bau_path), self.held(), self.gdp_free(), self.ghg_cut(),
+            self.projection,
+        )  # fmt: skip
 
     def ghg_cut(self) -> float | None:
         """The closure's cut of greenhouse gases (``ghg_target``), if any."""

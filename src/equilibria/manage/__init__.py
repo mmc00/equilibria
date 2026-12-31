@@ -51,6 +51,7 @@ from equilibria.manage._results import MANAGEResults, results
 from equilibria.manage._shock import shock
 from equilibria.templates.manage.closure import MANAGEClosureConfig as ClosureConfig
 from equilibria.templates.manage.data import load_manage as load
+from equilibria.templates.manage.projection import project
 from equilibria.templates.manage.recipe import manage_one_year, manage_years
 from equilibria.templates.manage.shocks import (
     SHOCKS,
@@ -82,6 +83,7 @@ __all__ = [
     "manage_shock_year",
     "manage_years",
     "policy_exercise",
+    "project",
     "replicate",
     "results",
     "shock",
