@@ -102,6 +102,10 @@ component_management:
     - ^src/equilibria/family/
     - ^src/equilibria/report/
     - ^src/equilibria/doctor/
+  - component_id: equations
+    name: equations
+    paths:
+    - ^src/equilibria/equations/
   - component_id: parity
     name: parity
     paths:
