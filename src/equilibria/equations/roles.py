@@ -61,6 +61,15 @@ class TreeSets:
     node: str
     parent: str
     shifter: str | None
+    owner: str | None = None
+
+    @property
+    def letters(self) -> tuple[str, str]:
+        """The letters of the input and of the nest, not the one of the owner."""
+        return (
+            "n" if self.owner == "c" else "c",
+            "q" if self.owner == "p" else "p",
+        )
 
 
 @cache
@@ -135,20 +144,23 @@ class Roles:
             equations[f"{start}{tree.index_price}"] = EquationRole(
                 "price of a nest that keeps the volumes", parent
             )
-        sets = TreeSets(node.set, parent.set, tree.shifter)
+        sets = TreeSets(node.set, parent.set, tree.shifter, tree.owner_set)
         return cls(names, equations, tree=sets)
 
     # --- the letters of a tree ---
 
     def letters(self, equation: str) -> dict[str, str]:
-        """The letters of a tree in ``equation``, as ``c`` (the input) and ``p`` (the nest)."""
+        """The letters of a tree in ``equation``, as ``c`` (the input) and ``p`` (the nest),
+        or others if the owner has one of these."""
         if self.tree is None:
             return {}
         node, parent = self.tree.node, self.tree.parent
+        inner, outer = self.tree.letters
         if node != parent:
-            return {node: "c", parent: "p"}
-        demand = self.equations[equation].role == DEMAND
-        return {node: "c", node + "'": "p"} if demand else {node: "p", node + "'": "c"}
+            return {node: inner, parent: outer}
+        if self.equations[equation].role == DEMAND:
+            return {node: inner, node + "'": outer}
+        return {node: outer, node + "'": inner}
 
     # --- the common symbols ---
 
@@ -210,7 +222,7 @@ class Roles:
             nodes, _ = _split(part, tree.index, tree.name)
             role = part.role
             if self.tree is not None and tree.name == self.tree.shifter:
-                if letters.get(str(nodes[0].letter)) == "p":
+                if letters.get(str(nodes[0].letter)) == self.tree.letters[1]:
                     role = "top_productivity"
             return Ref(role, nodes)
 

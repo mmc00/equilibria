@@ -58,7 +58,7 @@ def test_the_demands_differ_in_the_indices_and_in_what_is_a_parameter(view):
 
 
 def test_the_prices_are_the_same_equation(view):
-    for equation in ("eq_pxeq", "eq_pndeq", "eq_pvaeq"):
+    for equation in ("eq_pndeq", "eq_pvaeq"):
         assert pairs(view)[equation, "e_pxfac"][-1] == SAME
     assert "sum over c only in MANAGE" in pairs(view)["eq_pxeq", "e_pxfac"]
     assert "sum over" not in " ".join(pairs(view)["eq_pndeq", "e_pxfac"])
@@ -188,3 +188,74 @@ def test_it_writes_what_it_shows(view, tmp_path):
 
 def test_the_rows_do_not_change_with_replace(view):
     assert replace(view, pairs=[]).only_left == view.only_left
+
+
+# --- found in the review ---
+
+
+def tree(name: str, **changes: Any) -> CESTree:
+    names: dict[str, Any] = {**NAMES, **changes}
+    return CESTree(name=name, **names)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"alpha": "share"},
+        {"node_set": "node"},
+        {"parent_set": "nest"},
+        {"owner_set": "h"},
+    ],
+)
+def test_other_code_names_are_not_another_functional_form(changes):
+    view = compare(tree("Mine"), tree("Yours", **changes))
+    assert len(view.pairs) == 3
+    for pair in view.pairs:
+        assert "another functional form" not in pair.differences
+        if "owner_set" not in changes:
+            assert pair.differences == ["no difference"]
+
+
+def test_with_the_names_of_the_code_the_differences_use_them_too():
+    view = compare(GTAP, "manage:production", names="code")
+    assert pairs(view)["eq_nd", "e_xfac"] == [
+        "index r only in GTAP v7",
+        "sum over fpPar only in MANAGE",
+        "lambdand is a parameter in GTAP v7 and lambdaxfac is a variable in MANAGE",
+    ]
+    said = " ".join(d for p in view.pairs for d in p.differences)
+    assert not set("αλσ") & set(said)
+
+
+@pytest.mark.parametrize("owner", ["c", "p"])
+def test_a_set_of_the_user_never_shares_a_letter_with_the_nests(owner):
+    # the price of NAMES is p too, and a name cannot be a set and a price
+    view = compare(tree("Mine", owner_set=owner, price="cost"), tree("Yours"))
+    for pair in view.pairs:
+        assert f"_{{{owner},{owner}" not in pair.left.latex
+        assert f",{owner},{owner}}}" not in pair.left.latex
+        assert f"index {owner} only in Mine" in pair.differences
+        assert "index a only in Yours" in pair.differences
+
+
+def test_an_equation_with_no_pair_keeps_its_notes(view, tmp_path):
+    note = "the sum covers the top nest"
+    alone = {a.equation.name: a.equation for a in view.only_right}
+    assert any(note in n for n in alone["e_px"].notes)
+    page = view.to_html(tmp_path / "c.html").read_text("utf-8")
+    for out in (str(view), page, view.to_latex(tmp_path / "c.tex").read_text("utf-8")):
+        assert note in out
+
+
+def test_a_share_written_as_a_complement_is_said(view):
+    """GTAP v7 writes the second share of the top nest as 1 minus the first."""
+    said = "same equation if the shares of a nest add up to 1, solved for another term"
+    assert pairs(view)["eq_pxeq", "e_pxfac"][-1] == said
+    assert pairs(view)["eq_pvaeq", "e_pxfac"][-1] == SAME
+
+
+def test_two_trees_with_one_name_in_a_side_are_an_error():
+    mine = tree("Mine")
+    with pytest.raises(EquationError, match="two trees are named Mine"):
+        compare([mine, tree("Mine", alpha="share")], "manage:production")
+    assert len(compare([mine, mine], "manage:e_xfac").pairs) == 1

@@ -87,6 +87,7 @@ class ComparisonView(Page):
             out += ["", title]
             for a in equations:
                 out.append(f"  {a.equation.name}: {a.equation.latex}")
+                out += [f"    Note: {n}." for n in a.equation.notes]
                 if a.partner:
                     out.append(f"    Its partner is {a.partner}.")
         return "\n".join(out)
@@ -118,6 +119,7 @@ class ComparisonView(Page):
                 names = html_escape(f"{a.equation.name}: {a.equation.description}")
                 out.append(f"<p><code>{names}</code></p>")
                 out.append(_formula(a.equation.latex))
+                out += [f"<p>Note: {html_escape(n)}.</p>" for n in a.equation.notes]
                 if a.partner:
                     out.append(f"<p>Its partner is {html_escape(a.partner)}.</p>")
         return "\n".join([*out, "</div>"])
@@ -147,6 +149,8 @@ class ComparisonView(Page):
             for a in equations:
                 out.append(rf"\texttt{{{escape(a.equation.name)}}}")
                 out.append(rf"\formula{{{a.equation.latex}}}")
+                notes = (sentence(n) for n in a.equation.notes)
+                out += [rf"{{\small Note: {n}.}}\par" for n in notes]
                 if a.partner:
                     out.append(rf"{{\small Its partner is {sentence(a.partner)}.}}\par")
         return out

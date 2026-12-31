@@ -11,6 +11,7 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.equations.latex import to_latex
 from equilibria.equations.roles import (
     DEMAND,
     OWN,
@@ -25,6 +26,7 @@ from equilibria.equations.tree import (
     Const,
     EquationError,
     Formula,
+    Index,
     Op,
     Ref,
     Sum,
@@ -33,7 +35,6 @@ from equilibria.equations.tree import (
     refs,
 )
 
-SAME = "same equation, solved for another term"
 OTHER_FORM = "another functional form"
 NOTHING = "no difference"
 Described = tuple[Roles, str, Formula]  # the roles of its model, its name, its formula
@@ -73,29 +74,59 @@ def matches(left: Item, right: Item) -> bool:
 # --- the differences ---------------------------------------------------------------------
 
 
-def differences(left: Item, right: Item) -> list[str]:
-    """What differs, in fixed phrases, the left side first."""
-    if _symbols(left) == _symbols(right) and _kinds(left) == _kinds(right):
+def differences(left: Item, right: Item, names: str = "symbols") -> list[str]:
+    """What differs, in fixed phrases, the left side first. With ``names="code"`` they use
+    the letters and names of each code, which are the ones the reader sees."""
+    if _printed(left) == _printed(right) and _same_kinds(left, right):
         return [NOTHING]
     out = []
     for one, other in ((left, right), (right, left)):
+        shown = _shown_letters(one, names)
         extra = _letters(one, one=True) - _letters(other, one=False)
-        out += [f"index {x} only in {one.label}" for x in sorted(extra)]
+        out += [f"index {shown.get(x, x)} only in {one.label}" for x in sorted(extra)]
         if _sums(one) and not _sums(other):
-            out += [f"sum over {x} only in {one.label}" for x in sorted(_sums(one))]
-    out += _kind_phrases(left, right)
+            out += [
+                f"sum over {shown.get(x, x)} only in {one.label}"
+                for x in sorted(_sums(one))
+            ]
+    out += _kind_phrases(left, right, names)
     terms = [
         f"term {t} only in {one.label}"
         for one, other in ((left, right), (right, left))
         for t in _terms(one, other)
     ]
-    out += terms
-    if not terms:
-        if not same_solution(left.described, right.described):
-            out.append(OTHER_FORM)
-        elif _left_side(left) != _left_side(right):
-            out.append(SAME)
-    return out or [NOTHING]
+    return out + (terms or _same_or_not(left, right)) or [NOTHING]
+
+
+def _same_or_not(left: Item, right: Item) -> list[str]:
+    """Is it the same equation, and what has to hold for that?"""
+    sides = left.described, right.described
+    said = "same equation"
+    if not same_solution(*sides, add_up=False):
+        if not same_solution(*sides):
+            return [OTHER_FORM]
+        said += " if the shares of a nest add up to 1"
+    if _left_side(left) != _left_side(right):
+        said += ", solved for another term"
+    return [] if said == "same equation" else [said]
+
+
+def _printed(item: Item) -> str:
+    return to_latex(_symbols(item))
+
+
+def _same_kinds(left: Item, right: Item) -> bool:
+    one, two = (
+        {role: set(kinds) for role, kinds in _kinds(i).items()} for i in (left, right)
+    )
+    return one == two
+
+
+def _shown_letters(item: Item, names: str) -> dict[str, str]:
+    """The letter the reader sees for each common one."""
+    if names != "code":
+        return {}
+    return {new: old for old, new in item.roles.letters(item.name).items()}
 
 
 def _symbols(item: Item) -> Formula:
@@ -119,7 +150,9 @@ def _letters(item: Item, *, one: bool) -> set[str]:
         found |= {str(i.letter) for i in after.index[skip:] if i.letter}
     bound = {b.letter for s in _sum_nodes(_symbols(item)) for b in s.over}
     nest = _nest_letters(item)
-    return found - bound - (nest if one else set())
+    # c and p of a tree are any input and any nest, not a set the other model may have
+    generic = set(item.roles.letters(item.name).values())
+    return found - bound - (nest if one else generic)
 
 
 def _nest_letters(item: Item) -> set[str]:
@@ -185,7 +218,7 @@ def _kinds(item: Item) -> dict[str, dict[str, list[str]]]:
     return found
 
 
-def _kind_phrases(left: Item, right: Item) -> list[str]:
+def _kind_phrases(left: Item, right: Item, names: str) -> list[str]:
     """The parts that are a variable in one model and a parameter in the other. If only some
     names of a part are, it says which."""
     kinds, out = (_kinds(left), _kinds(right)), []
@@ -197,8 +230,17 @@ def _kind_phrases(left: Item, right: Item) -> list[str]:
         one, other = next(
             (x, y) for x in a for y in b if x != y and (x not in b or y not in a)
         )
+        sides = ((a, one, left), (b, other, right))
+        if names == "code":
+            out.append(
+                " and ".join(
+                    f"{', '.join(mine[kind])} is a {kind} in {item.label}"
+                    for mine, kind, item in sides
+                )
+            )
+            continue
         said = []
-        for mine, kind, item in ((a, one, left), (b, other, right)):
+        for mine, kind, item in sides:
             some = f" ({', '.join(mine[kind])})" if len(mine) > 1 else ""
             said.append(f"a {kind} in {item.label}{some}")
         out.append(f"{plain(role)} is {said[0]} and {said[1]}")
@@ -281,20 +323,46 @@ class _Nests:
         self.inputs = list(nests.get(self.nest, ["one", "two"]))
 
 
-def same_solution(left: Described, right: Described) -> bool:
+def _shape(side: Described) -> tuple[Tree, Tree]:
+    """The formula with the part of each name and its nests by order of appearance, without
+    the names of the sets."""
+    roles, name, formula = side
+    seen: dict[str, str] = {}
+
+    def new(tree: Tree) -> Tree:
+        if isinstance(tree, Ref):
+            nodes = (str(i.letter or i.label) for i in tree.index)
+            return Ref(
+                tree.name,
+                tuple(Index("nest", seen.setdefault(n, str(len(seen)))) for n in nodes),
+            )
+        if isinstance(tree, Op):
+            return Op(tree.kind, tuple(new(a) for a in tree.args))
+        return Sum((), new(tree.body), tree.product) if isinstance(tree, Sum) else tree
+
+    abstract = roles.abstract(name, formula)
+    return new(abstract.lhs), new(abstract.rhs)
+
+
+def same_solution(left: Described, right: Described, *, add_up: bool = True) -> bool:
     """Do the two equations give the same number for what they determine, at random levels?
+    With ``add_up`` the shares of a nest add up to 1.
 
     Only for the demand for an input and the price of a nest; another equation is the same
-    only if its formulas are the same."""
+    only if its formulas are the same, whatever each model calls its names and sets."""
     parts = [roles.equations[name].role for roles, name, _ in (left, right)]
     if parts not in ([DEMAND, DEMAND], [PRICE, PRICE]):
-        return left[0].symbolize(*left[1:]) == right[0].symbolize(*right[1:])
+        try:
+            return _shape(left) == _shape(right)
+        except EquationError:  # a name that is only in its model
+            printed = [to_latex(r.symbolize(name, f)) for r, name, f in (left, right)]
+            return printed[0] == printed[1]
     nests = _Nests(left, right)
     try:
         formulas = [roles.abstract(name, f) for roles, name, f in (left, right)]
         for seed in range(5):
             one, two = (
-                _solve(f, d, nests, seed)
+                _solve(f, d, nests, seed, add_up)
                 for f, d in zip(formulas, (left, right), strict=True)
             )
             if one is None or two is None or not math.isclose(one, two, rel_tol=1e-9):
@@ -307,11 +375,13 @@ def same_solution(left: Described, right: Described) -> bool:
     return True
 
 
-def _solve(formula: Formula, side: Described, nests: _Nests, seed: int) -> float | None:
+def _solve(
+    formula: Formula, side: Described, nests: _Nests, seed: int, add_up: bool
+) -> float | None:
     """What ``formula`` gives for the unknown, found by bisection, or None."""
     roles, name, _ = side
     demand = roles.equations[name].role == DEMAND
-    values = _levels(seed, nests)
+    values = _levels(seed, nests, add_up)
     # one cell: each letter is the input or the nest it stands for
     here = nests.unknown[1][0] if demand else nests.nest
     cell: dict[str, str] = defaultdict(lambda: here)
@@ -350,9 +420,10 @@ def _solve(formula: Formula, side: Described, nests: _Nests, seed: int) -> float
     return low
 
 
-def _levels(seed: int, nests: _Nests) -> Any:
-    """A random number for each part of each input. The shares of a nest add up to 1, as
-    in GTAP v7, which writes the second one as 1 minus the first."""
+def _levels(seed: int, nests: _Nests, add_up: bool) -> Any:
+    """A random number for each part of each input. With ``add_up`` the shares of a nest
+    add up to 1: GTAP v7 writes the second one as 1 minus the first."""
+    total = 1.0 if add_up else 0.8
 
     @cache
     def value(role: str, nodes: tuple[str, ...]) -> float:
@@ -365,7 +436,7 @@ def _levels(seed: int, nests: _Nests) -> Any:
             n: float(np.random.default_rng([seed, *f"share{n}".encode()]).uniform(1, 3))
             for n in {*nests.inputs, nodes[0]}
         }
-        return weights[nodes[0]] / math.fsum(weights.values())
+        return total * weights[nodes[0]] / math.fsum(weights.values())
 
     return value
 

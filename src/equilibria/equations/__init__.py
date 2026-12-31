@@ -105,7 +105,8 @@ def compare(left: Side, right: Side, *, names: str = "symbols") -> ComparisonVie
     for n, a in enumerate(sides[0]):
         for m, b in enumerate(sides[1]):
             if matches(a, b):
-                pairs.append(Pair(a.role, shown[0][n], shown[1][m], differences(a, b)))
+                said = differences(a, b, names)
+                pairs.append(Pair(a.role, shown[0][n], shown[1][m], said))
                 paired[0].add(n)
                 paired[1].add(m)
     order = list(dict.fromkeys(p.role for p in pairs))
@@ -133,8 +134,13 @@ def compare(left: Side, right: Side, *, names: str = "symbols") -> ComparisonVie
 def _items(side: Side) -> list[Item]:
     """The equations of a side, each one once."""
     out: dict[tuple[str, str], Item] = {}
+    trees: dict[str, CESTree] = {}
     for what in [side] if isinstance(side, (str, CESTree)) else side:
         if isinstance(what, CESTree):
+            if trees.setdefault(what.name, what) is not what:
+                raise EquationError(
+                    f"two trees are named {what.name}; give each one its own name"
+                )
             module: Any = TreeModel(what)
             block, where, roles = "", what.name, Roles.of_tree(what)
         else:
