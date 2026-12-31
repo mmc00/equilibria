@@ -267,11 +267,16 @@ first call downloads the World Bank's data (26 MB). `options=` takes `SAMOptions
 
 It is compared with the program of the World Bank in GAMS (`data/manage/gtap9_build`). From the same
 SAM, the calibration of Ghana and Costa Rica is the same. For Colombia, not used to write the code,
-GDP is within 0.002 % to 2019. Four things to know:
+GDP is within 0.002 % to 2019. Five things to know:
 
-- **Emissions.** The program shares out the national inventory of emissions with a solve that is
-  infeasible in Ghana and Costa Rica, and goes on with what it finds. Here it is solved, so their
-  emissions are not the ones of `load("gha_gtap9")`. Carbon taxes and emission targets change with them.
+- **Emissions.** In the World Bank's file of GTAP 9 methane, nitrous oxide and fluorinated gases are in
+  tonnes of the gas, and its program takes them as CO2 equivalent. They are converted here (21 for
+  methane, 310 for nitrous oxide, as in GTAP's file). With no conversion the solve that moves them to
+  the national inventory is infeasible in 116 of the 117 regions with one, and the program goes on:
+  `load("gha_gtap9")` has 12.4 Mt for Ghana, and its inventory is 27.8. Use `build_country` for
+  carbon taxes and emission targets.
+- **Waste.** The program gives the inventory of waste to the water sector only, and GTAP has most of
+  that methane in public services (`osg`). The total of the country is right; the sector is not.
 - **Balancing.** GAMS stops at its tolerance and Python at the optimum, so small cells differ. Ghana
   exports nearly all the electronics it has, and there the difference reaches 1.6 % of a flow.
 - **Countries with no data on foreign debt** (74 of the 140 regions) have none.

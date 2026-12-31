@@ -1,8 +1,8 @@
 """``build_country``: MANAGE's base year made in Python, against GAMS (MAR-409).
 
 Two comparisons. From the SAM of GAMS, everything the model reads is the same number
-(``*_inventories.gdx``, where the program's sharing out of the emission inventory is
-corrected: ``data/manage/gtap9_build/run_build.sh``). From GTAP, the whole chain, the only
+(``*_inventories.gdx``, where the gases are converted to CO2 equivalent, which the program
+does not do: ``data/manage/gtap9_build/run_build.sh``). From GTAP, the whole chain, the only
 difference is the balancing: Colombia was never used to write the code."""
 
 from __future__ import annotations
@@ -19,7 +19,11 @@ from equilibria.sam_tools import GTAPDatabase
 from equilibria.templates.manage.build import country
 from equilibria.templates.manage.build.bridge import Bridge, bridge
 from equilibria.templates.manage.build.demand import fit_cde
-from equilibria.templates.manage.build.emissions import HOUSEHOLDS, allocate
+from equilibria.templates.manage.build.emissions import (
+    HOUSEHOLDS,
+    allocate,
+    read_emissions,
+)
 from equilibria.templates.manage.build.initial import calibrate_country
 from equilibria.templates.manage.build.sam import (
     SAMOptions,
@@ -210,3 +214,12 @@ def test_the_inventory_is_met_where_gtap_has_emissions() -> None:
             if (i, cell[0]) == (who, gas)
         )
         assert reached == pytest.approx(total)
+
+
+def test_the_gases_are_converted_to_co2_equivalent() -> None:
+    """The file has 419 Mt of methane and 10.3 of nitrous oxide in the world (GTAP's
+    memorandum of version 10A, figure G.1, in Gg): in Ghana 0.8925 and 0.0223."""
+    cells, _ = read_emissions(GAMS / "gtapData9.gdx", "GHA")
+    total = {g: sum(v for c, v in cells.items() if c[0] == g) for g in ("ch4", "n2o")}
+    assert total["ch4"] == pytest.approx(21 * 0.8925, rel=1e-3)
+    assert total["n2o"] == pytest.approx(310 * 0.0223, rel=1e-3)

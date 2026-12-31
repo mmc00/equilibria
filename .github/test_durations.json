@@ -5363,6 +5363,7 @@
  "tests/templates/manage/test_build_country.py::test_the_data_are_the_ones_the_code_expects": 0.08,
  "tests/templates/manage/test_build_country.py::test_the_demand_has_the_proportions_of_gams[CRI]": 0.01,
  "tests/templates/manage/test_build_country.py::test_the_demand_has_the_proportions_of_gams[GHA]": 0.01,
+ "tests/templates/manage/test_build_country.py::test_the_gases_are_converted_to_co2_equivalent": 2.0,
  "tests/templates/manage/test_build_country.py::test_the_inventory_is_met_where_gtap_has_emissions": 0.01,
  "tests/templates/manage/test_build_country.py::test_the_whole_chain_gives_colombia": 24.53,
  "tests/templates/manage/test_build_country.py::test_what_cannot_be_made_says_why": 1.32,

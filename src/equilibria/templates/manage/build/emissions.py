@@ -32,6 +32,13 @@ MANUFACTURES = (
     "ome", "mvh", "otn", "omf", "ely", "gdt", "wtr", "cns",
 )  # fmt: skip
 ELECTRICITY = ("ely",)
+# Tonnes of carbon dioxide one tonne of a gas is worth. The file of MANAGE-WB has the tonnes of
+# each gas (GTAP's NC_QO, NC_ENDW, NC_TRAD and NC_HH, in Gg) under the names of GTAP's
+# parameters in CO2 equivalent, and its program takes them as such. These are the factors
+# between the two in GTAP's file (CONSLD_2011.har); for the fluorinated gases, a mix, the
+# mean of the world in the sectors that emit them.
+WARMING = {"ch4": 21.0, "n2o": 310.0}
+WARMING_FLUORINATED = {"crp": 3457.9, "nfm": 7400.1, "ele": 1734.8, "ely": 23900.0}
 _FUGITIVE = ("coa", "gas", "oil", "gdt", "p_c")
 _FOSSIL = ("coa", "oil", "gas")
 _PENALTY = 10.0  # of the shares of a cell not adding to 1
@@ -72,6 +79,11 @@ def read_emissions(path: Path, region: str) -> tuple[dict[Cell, float], Table]:
     for (gas, factor, activity), value in of("nc_endw_ceq").items():
         if factor in ("land", "capital"):
             out[gas, LAND if factor == "land" else CAPITAL, activity] += value
+    for cell in out:
+        gas, _, buyer = cell
+        out[cell] *= (
+            WARMING_FLUORINATED[buyer] if gas == "f-gas" else WARMING.get(gas, 1.0)
+        )
     # carbon dioxide comes from the fuels only
     out = defaultdict(float, {k: v for k, v in out.items() if k[0] != "co2" or k[1] in (OUTPUT, LAND, CAPITAL)})  # fmt: skip
     for domestic, imported in (("mdf", "mif"), ("mdg", "mig"), ("mdp", "mip")):

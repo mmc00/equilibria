@@ -10,8 +10,9 @@ A MANAGE base came from a run of GAMS, so a new country needed GAMS and LibreOff
   steps are in `templates/manage/build`: the SAM adapted to the model and balanced, the bridge file,
   the emissions, the household's demand and the base year with its closure.
 - The result is saved and read again; the World Bank's data are downloaded the first time.
-- The national inventory of emissions is matched. Upstream's solve is infeasible in Ghana and Costa
-  Rica and its program goes on.
+- Methane, nitrous oxide and fluorinated gases are converted to CO2 equivalent. Upstream does not do it
+  for GTAP 9 (`loadGtap.gms`, `gwp = 1`); its solve of the national inventory is then infeasible and
+  its program goes on.
 - A country with no data on foreign debt has none; upstream has it pay on a debt of 0, which the model
   loses.
 
