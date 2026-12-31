@@ -27,6 +27,9 @@ from equilibria.templates.manage.steps import move_fixed
 Cells = dict[str, dict[tuple, float]]
 # a step is halved at most this many times before the year is given up
 HALVINGS = 5
+# the year whose start point is already its solution before the shock
+# (``shocks.start_from_baseline``), kept on the model
+SOLVED_START = "manage_solved_start"
 
 
 def _walk(
@@ -81,7 +84,8 @@ def _moved(start: Mapping[str, Mapping], end: Mapping[str, Mapping]) -> Cells:
 class Continuation:
     """The strategy: the year in ``year_steps`` steps, then the cells the shock
     moved in ``shock_steps``. The first year has no solved year before it: it is one
-    solve from ``resLastYear.inc``'s start."""
+    solve from ``resLastYear.inc``'s start. So is a year that starts from the
+    baseline's solution (``SOLVED_START``)."""
 
     year_steps: int = 2
     shock_steps: int = 10
@@ -101,7 +105,7 @@ class Continuation:
         after = {n: {k: b for k, (_, b) in cells.items()} for n, cells in shock.items()}
         for n, cells in before.items():
             move_fixed(model, n, t, cells)
-        if at == 1:
+        if at == 1 or getattr(model, SOLVED_START, None) == t:
             status = solver(model)
         else:
             last = {n: model.values(n, prior) for n in names}
