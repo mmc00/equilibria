@@ -27,10 +27,7 @@ generated_from:
       comp.gms: 46a7d0375b7009f5aa3c53954363b263200c1940d477fc4be4fb7bf6e89a4801
       comp_altertax.gms: df5ccfc6a34617aa1f84299e99c118946b6d69a34ac60534dd8e6e8c8c9ad1bb
       comp_nus333.gms: d8c9dbb3bfa2d3c4fa680b2f5a17bf8c6780395602faaa271a39d4abec09554e
-      comp_nus333.log: 289b6002698baf2e489a667bbc123d39266fda54713d04d3e135699a30399987
-      comp_nus333.lst: f3c8aca9586e49e44f66498f460d9df9bcfba9c3fb6f528fa6fd31257235b2a7
       comp_nus333_landshock.gms: ac7c1662a662379113acfb8d56bef5aa1ff635a02f66753194f1ba00d6c2b8ab
-      con: 7fbe216c532637794b41f9f13dc6c0df5f4d680bd04c8c8e6ee4c648f52a4fce
       getData.gms: bb99b5ddda2e90881d8efc48d788f014de9a4d9e86a1bd5261fcad64c0b09f1c
       gft.gms: 9a6d3d9ca65f5e66dfb64651ecb8f10716f4223d1c19e58be96754a7d12af595
       gftCapFix.gms: 9f702e89ab3c2d52b40219eb7c446de4024b9728aabb56ad4403cbc72b1744c5
@@ -76,8 +73,8 @@ solver:
     restart_limit: '5'
     lemke_start: automatic
     time_limit: '3600'
-command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gams/tools/regen_gams_reference.py
-  --dataset gtap7_3x3_esubc --mode gtap --form mcp --ifsub 1 --out /Users/marmol/orca/workspaces/equilibria/jax/data/gtap7/gtap7_3x3_esubc/gams_mcp_gtap_ifsub1_fbep-header
+command: /Users/marmol/orca/workspaces/equilibria/jax/.venv/bin/python /private/tmp/claude-501/s/087739113800/scratchpad/wt411/data/gtap7/gams/tools/regen_gams_reference.py
+  --dataset gtap7_3x3_esubc --mode gtap --form mcp --ifsub 1 --out /private/tmp/claude-501/s/087739113800/scratchpad/wt411/data/gtap7/gtap7_3x3_esubc/gams_mcp_gtap_ifsub1_fbep-header
   --fbep header --where local
 equilibria_commit: 19284f53
 exit:
@@ -87,8 +84,8 @@ outputs:
   out.gdx: 92293a4903c82875d9676388fbb74b62b9f3a25f18d12da3f6b6e46534d1fce8
   path.opt: 47ab97f3f1331ab6505c79903e7febdc2beb5a253083cbfb8175b746b3f33aaf
 run:
-  date: '2026-12-31T11:52:16-06:00'
-  duration_s: 1.782
+  date: '2026-12-31T12:03:39-06:00'
+  duration_s: 4.509
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
