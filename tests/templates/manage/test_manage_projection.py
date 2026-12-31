@@ -192,7 +192,9 @@ RATES: dict[str, Any] = {
 
 
 def _depreciation(name: str) -> tuple[MANAGEData, Path]:
-    run = reference("gha_gtap9_depreciation", "gams", depreciation=name)
+    run = reference(
+        "gha_gtap9_depreciation", "gams", depreciation=name, task="baseline"
+    )
     own = project(load("gha_gtap9_years"), depreciation=RATES[name])
     return own, run / "GHA_BaU.gdx"
 

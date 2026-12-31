@@ -182,16 +182,18 @@ def test_a_target_does_not_depend_on_the_steps() -> None:
 
 
 def test_another_depreciation_and_a_policy_on_it() -> None:
-    """6 % from the base year on matches GAMS. A policy on that baseline starts from its
-    solution: from last year's levels the solver goes to a second one in 2015, before
-    any shock, with electronics shut down (GAMS's own policy run ends there)."""
+    """6 % from the base year on, and the VAT on that baseline, match GAMS. The policy
+    starts from the baseline's solution: from last year's levels the solver goes to a
+    second one in 2015, before any shock, with electronics shut down."""
     last = int(LAST or 2016)
     data = project(load("gha_gtap9_years"), depreciation=6.0)
     base = MANAGE(dataset=data, backend="family")
     baseline: Any = Exercise(base, manage_years(last))
     baseline.run()
     baseline.require_solved()
-    gdx = reference("gha_gtap9_depreciation", "gams", depreciation="rate_6")
+    gdx = reference(
+        "gha_gtap9_depreciation", "gams", depreciation="rate_6", task="baseline"
+    )
     years = [str(y) for y in range(2014, last + 1)]
     assert not _off(baseline.model, gdx / "GHA_BaU.gdx", years)
 
@@ -206,3 +208,7 @@ def test_another_depreciation_and_a_policy_on_it() -> None:
         "rgdpmp", (), "2016"
     )
     assert sign_flips(policy.model, "2015", "2016") == []
+    run = reference(
+        "gha_gtap9_depreciation", "gams", depreciation="rate_6", task="simulation"
+    )
+    assert not _off(policy.model, run / "GHA_vat_up_2016.gdx", years)

@@ -243,7 +243,7 @@ A year you do not name keeps its own rate. For a rate far from 4 %, run it with
 
 This is compared with GAMS run on other paths of GDP and population, a baseline and a policy, to
 2030 (`data/manage/gha_gtap9_projections`), and with two baselines of another depreciation
-(`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
+and the VAT policy on the 6 % one (`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
 
 ### A policy over the years
 

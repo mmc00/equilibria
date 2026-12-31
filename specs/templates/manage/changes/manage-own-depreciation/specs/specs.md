@@ -20,3 +20,5 @@ Source: MAR-407, change manage-own-depreciation
 
 - WHEN `policy_exercise` or `target_exercise` has `baseline=` THEN every year before the shock
   starts from the baseline's solution of that year, so it is the baseline's.
+- WHEN the VAT goes up on the baseline with 6 % of depreciation THEN every cell to 2030 matches GAMS
+  (`data/manage/gha_gtap9_depreciation`).

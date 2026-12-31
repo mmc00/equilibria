@@ -2215,7 +2215,7 @@
  "tests/family/test_manage_family.py::test_a_jump_to_a_false_solution_is_taken_back": 60.0,
  "tests/family/test_manage_family.py::test_a_target_does_not_depend_on_the_steps": 62.0,
  "tests/family/test_manage_family.py::test_an_emission_target_matches_gams": 130.0,
- "tests/family/test_manage_family.py::test_another_depreciation_and_a_policy_on_it": 60,
+ "tests/family/test_manage_family.py::test_another_depreciation_and_a_policy_on_it": 110,
  "tests/family/test_manage_family.py::test_policy_over_years_matches_gams_with_no_pyomo_model": 95.0,
  "tests/family/test_manage_family.py::test_same_closure_as_pyomo": 20.0,
  "tests/family/test_manage_family.py::test_shock_matches_gams[agri_labour]": 19.0,
