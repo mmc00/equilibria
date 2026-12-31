@@ -55,7 +55,7 @@ from equilibria.core.recipe import (
 from equilibria.core.steps import freeze_other_periods
 from equilibria.core.symbolic_equations import SymbolicEquation
 from equilibria.templates.manage.blocks.macro import ManageMacroNoGovShare
-from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED, VARIABLES
+from equilibria.templates.manage.calibration import VARIABLES
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
 from equilibria.templates.manage.projection import from_baseline
@@ -65,6 +65,7 @@ from equilibria.templates.manage.steps import (
     advance_year,
     members,
     move_fixed,
+    own_levels,
     positive_rate,
     start_from_last_year,
     unread_from_last_year,
@@ -508,7 +509,7 @@ def policy_exercise(
     base = template if template is not None else MANAGE()
     base = _on_baseline(base, baseline, last)
     data = base.data()
-    own = {"chixFacL", *SOLVE_YEAR_FIXED}
+    own = {"chixFacL", *own_levels(data)}
     if bad := sorted({c.var for c in shock.changes} & own):
         raise ValueError(
             f"shock {shock.name!r}: {', '.join(bad)} takes the baseline's level in "

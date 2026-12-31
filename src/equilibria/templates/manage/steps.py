@@ -84,6 +84,17 @@ def move_fixed(m: Any, name: str, period: str, levels: Mapping[tuple, float]) ->
     m.fix_cells(name, period, dict(levels))
 
 
+def own_levels(data: Any) -> frozenset[str]:
+    """The fixed variables that take the data's level of each year, not last year's:
+    a shock to one of them would last one year only."""
+    names = set(SOLVE_YEAR_FIXED)
+    if data.gdp_free:
+        names.add("chixFacL")
+    if data.projection is not None and data.projection.depreciation:
+        names.add("deprA")
+    return frozenset(names)
+
+
 # ── advance_year: the exogenous cells and the lags ───────────────────────────
 
 
@@ -100,6 +111,8 @@ def advance_year(ctx: StepContext) -> None:
       year, which GAMS sets for every year before the first solve;
     - ``chixFacL``, when GDP is free (``MANAGEData.simulation``), at the
       baseline's level of the year;
+    - ``deprA``, with your own depreciation by year (``projection.project``), at the
+      rate of the year;
     - the debt history of ``e_avgDebtInt`` (``_debt_history``);
     - ``atFmSup`` of the labour factors grows with ``p_popT("P1564")`` (:490);
     - ``rowtransfers`` grows with ``pop.l("PTOTL") = p_popT`` (:165, 171;
@@ -144,6 +157,7 @@ def advance_year(ctx: StepContext) -> None:
         return last
 
     own = {k.lower(): v for k, v in data.fixed_in(t).items()}
+    yearly = own_levels(data)
     history = _debt_history(ctx)
     names = set(m.var_names())
     for name in sorted(names):
@@ -153,7 +167,7 @@ def advance_year(ctx: StepContext) -> None:
         if name in history:
             move_fixed(m, name, t, {k: history[name][k] for k in held})
             continue
-        if name in SOLVE_YEAR_FIXED or (name == "chixFacL" and data.gdp_free):
+        if name in yearly:
             levels = own[name.lower()]
             last = m.values(name, prior)
             move_fixed(m, name, t, {k: levels.get(k, last[k]) for k in held})
