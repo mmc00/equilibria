@@ -24,19 +24,19 @@ solver:
   name: newton_tr
   linsolve: mumps
 command: scripts/family/regen_photos.py --dataset gtap7_20x41
-equilibria_commit: aae7429a
+equilibria_commit: 6c9eb6cf
 exit:
   code: 0
 outputs:
-  002_s_check.json: 216908be8718c21f45ead66f1356ffeee4fb9dee45936804aab307a2bfbaf24b
-  004_s_check.json: 93014bf992b3246833f59e23c07167f212f75e19d2f53e1c91e24ff7577a8507
-  005_s_shock.json: d2f591ca5ac3b336b011aaf01fd1eb70320353c141bf6b31a4dd725a7be59a58
-  final.pkl.gz: 3e03a11bedac02316999a40f55076df5850147b3b4994509558c27d1b65d682f
-  model_print.json: b62aee4311efc3f0d0a388b9cc8c151c650a4befefeb1eebc791aa281ac651c0
-  settled.pkl.gz: 68e99e6a34f19415aa5acaa8f5f2894a45e1212a0d8f40aff7a0c8ad2cdc4080
+  002_s_check.json: 39312310b41610f42dd8b489756715a6fc3996d3f8696e3f7266a7516fb57081
+  004_s_check.json: 79aa85ccf9591b2383aa61acb9350928a86653f9fb69e49167628f329462d511
+  005_s_shock.json: 22a288393a96e6ff54f7458f8fe49478e807d50df57906e1e4dd79f1e8f7b1ed
+  final.pkl.gz: 72697ea7fa046bd5f7e3f57fe44af6e9d3572dfb6133d0499997be84fb07a0fb
+  model_print.json: b72cdf12aec607ff743137c3263fedf17f9f343aa024392495e9f6e9727bc2e9
+  settled.pkl.gz: 55524cf1fc41a34b6cc7a04a80e0bb52d042c9e5ca5901203c6c5d677c352efb
 run:
-  date: '2026-12-29T12:52:04-06:00'
-  duration_s: 1190.322
+  date: '2026-12-30T18:16:10-06:00'
+  duration_s: 994.722
   machine:
     os: macOS 26.2 (Darwin 25.2.0)
     cpu: Apple M3 Pro
