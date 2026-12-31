@@ -121,7 +121,8 @@ def originals(model: str) -> dict[str, tuple[str, str]]:
             known = [f"TABLO {row['tablo']}"]
             if row.get("gams"):
                 known.append(f"GAMS {row['gams']}")
-            out[name] = (str(row.get("desc") or ""), ", ".join(known))
+            said = str(row.get("desc") or "")
+            out[name] = (said[:1].upper() + said[1:], ", ".join(known))
     return out
 
 

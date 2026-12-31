@@ -40,6 +40,7 @@ from equilibria.templates.gtap.gtap_block_model import (
     compose_block_sp,
 )
 
+TITLE = "GTAP v7"
 BLOCKS: dict[str, type] = {"production": ProductionSupplyBlock}
 
 # The forms an equation can take, and when. The first is the one ``show`` prints.
@@ -47,7 +48,7 @@ CASES: dict[str, str] = {
     "ordinary": "",
     "unit": "elasticity equal to 1",
     "infinite": "infinite elasticity",
-    "shifters": "the data has technology shifters",
+    "shifters": "technology shifters in the data",
 }
 
 # What the blocks read from dictionaries and not from the model.

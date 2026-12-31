@@ -15,7 +15,7 @@ from equilibria.equations.tree import EquationError
 
 _KATEX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9"
 _STYLE = """
-.equations{max-width:62rem;margin:0 auto;font:16px/1.5 system-ui,sans-serif}
+.equations{max-width:62rem;margin:0 auto;padding:0 1rem;font:16px/1.5 system-ui,sans-serif}
 .equations h3{margin:1.6rem 0 0;font-size:1.05rem}
 .equations code{color:#555;font-weight:normal}
 .equations p{margin:.2rem 0;color:#555}

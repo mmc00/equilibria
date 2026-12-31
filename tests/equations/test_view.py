@@ -35,7 +35,7 @@ def test_every_equation_has_a_description_and_its_original_name():
     by_name = {e.name: e for e in show(BLOCK).equations}
     assert by_name["eq_va"].original == "TABLO E_qva, GAMS vaeq"
     assert by_name["eq_va"].description == (
-        "sector demands for primary factor composite"
+        "Sector demands for primary factor composite"
     )
     assert all(e.description and e.original for e in by_name.values())
 
@@ -100,3 +100,21 @@ def test_pdf_without_latex_says_what_to_do(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
     with pytest.raises(EquationError, match=r"pdflatex.*to_latex"):
         ODD.to_pdf(tmp_path / "odd.pdf")
+
+
+def test_only_what_is_printed_is_explained():
+    short, full = (
+        {e.name: e for e in show(BLOCK, names="gempack", cases=c).equations}
+        for c in ("ordinary", "all")
+    )
+    assert short["eq_pndeq"].notes == []
+    assert "w is the share" in full["eq_pndeq"].notes[0]
+    assert short["eq_pndeq"].untranslated == ["p_io"]
+    assert full["eq_pndeq"].untranslated == ["p_io", "io_param"]
+
+
+def test_the_text_reads_well():
+    text = str(show(BLOCK, cases="all"))
+    assert text.startswith("GTAP v7: production")
+    assert "Sector demands for primary factor composite" in text
+    assert "With technology shifters in the data:" in text

@@ -16,7 +16,7 @@ from typing import Any
 from equilibria.equations.latex import to_latex
 from equilibria.equations.models import gtap7
 from equilibria.equations.names import CHOICES, Translation, originals
-from equilibria.equations.tree import EquationError, Formula
+from equilibria.equations.tree import EquationError
 from equilibria.equations.view import EquationsView, ShownEquation
 
 __all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
@@ -49,26 +49,32 @@ def show(
         raise EquationError(f"cases={cases!r}: it has to be one of ordinary, all")
     translation = None if names == "code" else Translation.load(model, names)
 
-    def written(formula: Formula) -> tuple[str, list[str]]:
-        if translation is None:
-            return to_latex(formula), []
-        new, missing = translation.translate(formula)
-        return to_latex(new), missing
-
     forms = {c: module.describe(block, c, closure) for c in module.cases(closure)}
     said = originals(model)
     equations = []
     for name, formula in forms["ordinary"].items():
-        latex, missing = written(formula)
-        others = {
-            module.CASES[case]: written(form[name])[0]
-            for case, form in forms.items()
-            if form[name] != formula
-        }
-        notes = module.notes(name, [form[name] for form in forms.values()], closure)
+        others = {c: f[name] for c, f in forms.items() if f[name] != formula}
+        shown = [formula, *(others.values() if cases == "all" else ())]
+        missing: dict[str, None] = {}
+        latex = {}
+        for key, form in {"": formula, **others}.items():
+            new, stay = (
+                (form, []) if translation is None else translation.translate(form)
+            )
+            latex[key] = to_latex(new)
+            if form in shown:
+                missing.update(dict.fromkeys(stay))
+        description, original = said.get(name, ("", ""))
         equations.append(
             ShownEquation(
-                name, latex, others, notes, missing, *said.get(name, ("", ""))
+                name=name,
+                latex=latex.pop(""),
+                cases={module.CASES[case]: text for case, text in latex.items()},
+                notes=module.notes(name, shown, closure),
+                untranslated=list(missing),
+                description=description,
+                original=original,
             )
         )
-    return EquationsView(what, equations, all_cases=cases == "all")
+    title = f"{module.TITLE}: {block}"
+    return EquationsView(title, equations, all_cases=cases == "all")
