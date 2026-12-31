@@ -223,7 +223,7 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 
 | Script | Qué hace | Lo nombra |
 |---|---|---|
-| `parity_matrix.py` | Write the GTAP 6.2 parity matrix (docs/site/guide/gtap6_parity_matrix.md). | docs, código |
+| `parity_matrix.py` | Write the GTAP 6.2 parity matrix (docs/site/guide/gtap6_parity_matrix.md). | tests, docs, código |
 
 ### `gtap6_tablo/` (1)
 
@@ -254,7 +254,7 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 
 | Script | Qué hace | Lo nombra |
 |---|---|---|
-| `parity_matrix.py` | Write the GTAPCOUR parity matrix (docs/site/guide/gtapcour_parity_matrix.md). | docs, código |
+| `parity_matrix.py` | Write the GTAPCOUR parity matrix (docs/site/guide/gtapcour_parity_matrix.md). | tests, docs, código |
 | `time_run.py` | Time one GTAPCOUR Command file on a database folder, ours on JAX. | código |
 
 ### `har/` (1)
@@ -274,7 +274,7 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 
 | Script | Qué hace | Lo nombra |
 |---|---|---|
-| `parity_matrix.py` | Write the MANAGE parity matrix (docs/site/guide/manage_parity_matrix.md). | docs, código |
+| `parity_matrix.py` | Write the MANAGE parity matrix (docs/site/guide/manage_parity_matrix.md). | tests, docs, código |
 
 ### `paper/` (3)
 
