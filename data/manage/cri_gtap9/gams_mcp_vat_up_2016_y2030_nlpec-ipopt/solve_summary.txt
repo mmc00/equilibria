@@ -1,0 +1,114 @@
+MODEL STATISTICS
+EXECUTION TIME       =        0.169 SECONDS     43 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     4 Terminated By Solver
+**** MODEL STATUS      6 Intermediate Infeasible
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        2.780 SECONDS     43 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      5 Locally Infeasible
+**** ERRORS/WARNINGS IN EQUATION e_xfac(c-ctl,a-omt,,2020)
+**** ERRORS/WARNINGS IN EQUATION e_FundG(2020)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      5 Locally Infeasible
+**** ERRORS/WARNINGS IN EQUATION e_xfac(c-ctl,a-omt,,2020)
+**** ERRORS/WARNINGS IN EQUATION e_FundG(2020)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      5 Locally Infeasible
+**** ERRORS/WARNINGS IN EQUATION e_cdeInt(h-hhold,crops,2020)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** ERRORS/WARNINGS IN EQUATION e_cdeInt(h-hhold,crops,2020)
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =       15.106 SECONDS     43 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.230 SECONDS     43 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+EXECUTION TIME       =        3.196 SECONDS     43 MB  53.5.0 5dc151ca DAX-DAC
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+MODEL STATISTICS
+     MODEL   cge_                
+**** SOLVER STATUS     1 Normal Completion
+**** MODEL STATUS      1 Optimal
+**** REPORT SUMMARY :        0     NONOPT
+**** REPORT FILE SUMMARY
+EXECUTION TIME       =        1.171 SECONDS     76 MB  53.5.0 5dc151ca DAX-DAC
+**** FILE SUMMARY

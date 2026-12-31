@@ -154,6 +154,7 @@ packages = ["src/equilibria"]
 "data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab" = "equilibria/_bundled/gtapcour/gtapcour.tab"
 "data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9/GHA_BaU.gdx"
 "data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9_years/GHA_BaU.gdx"
+"data/manage/cri_gtap9/gams_mcp_baseline_y2030_nlpec-ipopt/CRI_BaU.gdx" = "equilibria/_bundled/manage/cri_gtap9/CRI_BaU.gdx"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -181,6 +182,7 @@ include = [
     "/data/gtapcour/gempack_rungtap375_irtsprof/gtapcour.tab",
     "/data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx",
     "/data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt/GHA_BaU.gdx",
+    "/data/manage/cri_gtap9/gams_mcp_baseline_y2030_nlpec-ipopt/CRI_BaU.gdx",
 ]
 
 # ============================================================================

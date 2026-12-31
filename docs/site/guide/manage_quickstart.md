@@ -25,8 +25,8 @@ conda install -c conda-forge ipopt   # the solver MANAGE uses (the ipopt executa
 To solve on JAX instead, install `pip install "equilibria[family]"` and write
 `MANAGE(..., backend="family")`. Nothing else in this guide changes, and IPOPT is not needed.
 
-Two bases ship inside the package: `gha_gtap9` (2014 and 2015) and `gha_gtap9_years`
-(every year to 2030). Each is the baseline GDX of GAMS's run, and the calibration is
+Three bases ship inside the package: Ghana as `gha_gtap9` (2014 and 2015) and `gha_gtap9_years`
+(every year to 2030), and Costa Rica as `cri_gtap9` (every year to 2030). Each is the baseline GDX of GAMS's run, and the calibration is
 read from it. The recorded shock runs (Step 5) live in the repository's
 `data/manage/` folder, so Step 5's `replicate` needs a checkout of the repository.
 
@@ -42,8 +42,8 @@ print("Commodities:", len(data.sets["i"]))
 # Commodities: 60
 ```
 
-`load` also takes a `GHA_BaU.gdx` file of a MANAGE baseline run, or a folder
-that holds one.
+`load` also takes the `GHA_BaU.gdx` file of a MANAGE baseline run (GAMS names it after the
+region), or a folder that holds one.
 
 (sam-manage)=
 ## The SAM behind it
@@ -398,8 +398,9 @@ has every recorded run.
 
 The original, [MANAGE-WB on GitHub][repo], does more than this template:
 
-- **Other countries and data.** Here it is Ghana on GTAP 9. The original builds a SAM for the country
-  you choose, and updates it to macro totals.
+- **Other data.** Here it is GTAP 9. The original also updates the SAM to macro totals. For a country
+  other than Ghana and Costa Rica, GAMS makes the base: in a checkout of the repository,
+  `data/manage/cri_gtap9/run_country.sh` runs it for a GTAP region, and `load` takes the file.
 - **Calibration from the SAM.** Here it is read from GAMS's baseline.
 - **Optional modules.** Climate damages, forward-looking expectations, and endogenous technology
   with markups are off, as in the GAMS runs compared here.

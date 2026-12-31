@@ -1,0 +1,16 @@
+kind: data
+model: manage
+dataset: cri_gtap9
+source: Costa Rica (GTAP region CRI) bridge file and SAM of MANAGE-WB, made from manage/gams/dat/gtapData9.gdx
+  by run_country.sh data CRI on macOS 26.2, GAMS 53.5.0, LibreOffice for the recalculation,
+  2026-12-30
+license: Derived from the GTAP 9 Data Base (free archived release; cite Aguiar, A.,
+  Narayanan, B. and McDougall, R. (2016), An Overview of the GTAP 9 Data Base, Journal
+  of Global Economic Analysis 1(1), 181-208) through MANAGE-WB (MIT with the World
+  Bank IGO Rider)
+outputs:
+  BaseBridge_CRI_GTAP_9.xlsx: 3cb1ddfac3d9d9ddade178a6c1d0b7438254ffb2690ffe24a2307641d252ca6c
+  SAM_CRI_GTAP.xlsx: ce117ef47058fc282a091ef9409fb0ca8766e738d926a706e39f95e50d24275d
+  run_country.sh: 671db1bcd716712ec3aca2b1db58b0ca169d942185c3bb3673b09db65fad97ed
+status: verified
+notes: ''
