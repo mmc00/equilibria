@@ -110,14 +110,6 @@ def test_the_1_01_closure_says_what_it_does_at_1():
     assert notes["eq_xs"] == [
         "with an elasticity equal to 1 the equation is not written"
     ]
-    assert notes["eq_pndeq"][0] == "an elasticity equal to 1 is solved as 1.01"
+    assert notes["eq_pndeq"] == ["an elasticity equal to 1 is solved as 1.01"]
     assert notes["eq_pvaeq"] == ["an elasticity equal to 1 is solved as 1.01"]
     assert notes["eq_x"] == []
-
-
-def test_the_elasticity_among_inputs_says_where_it_comes_from():
-    notes = {e.name: e.notes for e in show("gtap7:production").equations}
-    assert notes["eq_pndeq"] == [
-        "sigmand takes the value of sigmap (ESUBT) when the data is loaded from HAR "
-        "files: ESUBC is not read"
-    ]

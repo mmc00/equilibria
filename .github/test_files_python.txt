@@ -479,6 +479,7 @@ tests/templates/gtap/test_seed_gdx_must_exist.py
 tests/templates/gtap/test_shock_instruments_mp.py
 tests/templates/gtap/test_shock_rejections.py
 tests/templates/gtap/test_shocks.py
+tests/templates/gtap/test_sigmand_from_esubc.py
 tests/templates/gtap/test_sp_ref_no_dup_aggregates.py
 tests/templates/gtap/test_sp_ref_shared_across_runs.py
 tests/templates/gtap/test_sp_reference_reuse.py

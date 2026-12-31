@@ -52,7 +52,7 @@ ELASTICITIES = {
 }  # fmt: skip
 OPTIONAL_ELASTICITIES = {
     "SUBP": "COMM REG", "ESBQ": "COMM REG", "ETRQ": "ACTS REG", "ETRE": "ENDW REG",
-    "ESBG": "REG", "ESBI": "REG", "RFLX": "REG", "ESBS": "MARG",
+    "ESBG": "REG", "ESBI": "REG", "RFLX": "REG", "ESBS": "MARG", "ESBC": "ACTS REG",
 }  # fmt: skip
 #: Transformation elasticities are written negative, and a CDE substitution parameter may
 #: be.
@@ -64,7 +64,7 @@ GDX_NAMES = {
     "ESBD": "ESUBD", "ESBM": "ESUBM", "ESBV": "ESUBVA", "ESBT": "ESUBT",
     "INCP": "INCPAR", "SUBP": "SUBPAR", "ESBQ": "ESUBQ", "ETRQ": "ETRAQ",
     "ETRE": "ETRAE", "ESBG": "ESUBG", "ESBI": "ESUBI", "RFLX": "RORFLEX",
-    "ESBS": "ESUBS",
+    "ESBS": "ESUBS", "ESBC": "ESUBC",
 }  # fmt: skip
 GDX_ELASTICITIES = {
     GDX_NAMES[h]: spec
