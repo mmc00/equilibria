@@ -1,12 +1,12 @@
-# MANAGE-WB: your own shock on Ghana
+# MANAGE-WB: your own shock on a country
 
-The `manage` template is the World Bank's MANAGE-WB for Ghana on the GTAP 9 Data
-Base: 2014 calibrated, then one year at a time, to 2030. Its baseline and the
+The `manage` template is the World Bank's MANAGE-WB for a country of the GTAP 9 Data
+Base: 2014 calibrated, then one year at a time, to 2030. The examples use Ghana, whose baseline and
 recorded shocks match GAMS ({doc}`manage_parity_matrix`).
 
 This guide covers:
 
-1. Loading the base.
+1. The data of a country: two ways.
 2. The baseline, one year or to 2030, and its results.
 3. Your own shock.
 4. Steps, and the sign check.
@@ -30,7 +30,24 @@ Three bases ship inside the package: Ghana as `gha_gtap9` (2014 and 2015) and `g
 read from it. The recorded shock runs (Step 5) live in the repository's
 `data/manage/` folder, so Step 5's `replicate` needs a checkout of the repository.
 
-## Step 1: Load the base
+## Step 1: The data of a country
+
+There are two ways to get them, and everything after is the same:
+
+| | `load("gha_gtap9")` | `build_country("GHA")` |
+|---|---|---|
+| What it does | Opens data already made | Makes the data from GTAP 9 |
+| Made by | The World Bank's program, in GAMS | Python, with no GAMS |
+| Countries | Ghana and Costa Rica, or your own GAMS file | Nearly all of the 140 regions of GTAP 9 |
+| Emissions | As that program leaves them, with a mistake in the units | In CO2 equivalent, scaled to the national inventory |
+| Use it to | Check that the model gives what GAMS gives | Study a country |
+
+```{warning}
+For carbon taxes, emission targets or any result on emissions use `build_country`, for Ghana
+(`"GHA"`) and Costa Rica (`"CRI"`) too. In the bases of `load`, Ghana has less than half of its emissions.
+```
+
+{ref}`manage-another-country` has the details of `build_country`. The rest of this step uses `load`:
 
 ```python
 from equilibria.manage import load
@@ -245,6 +262,7 @@ This is compared with GAMS run on other paths of GDP and population, a baseline 
 2030 (`data/manage/gha_gtap9_projections`), and with two baselines of another depreciation
 and the VAT policy on the 6 % one (`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
 
+(manage-another-country)=
 ### Another country
 
 `build_country` makes the data of a region of GTAP 9, with no GAMS: its SAM, its debt, its land and
