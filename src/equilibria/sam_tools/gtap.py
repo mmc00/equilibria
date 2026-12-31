@@ -190,7 +190,11 @@ def _output(data: GTAPDatabase, region: str) -> tuple[Cells, dict[str, float]]:
 
 
 def sam_from_gtap(
-    source: Path | str | GTAPDatabase, region: str, *, land_zones: bool = False
+    source: Path | str | GTAPDatabase,
+    region: str,
+    *,
+    land_zones: bool = False,
+    warn: bool = True,
 ) -> SAM:
     """The SAM of ``region`` from a GTAP database, in millions of dollars.
 
@@ -200,6 +204,7 @@ def sam_from_gtap(
         region: The region, as in the database (upper or lower case).
         land_zones: A factor for each agro-ecological zone in the place of the land, for a
             database that has them (GTAP-AEZ).
+        warn: Say which accounts do not balance.
 
     Returns:
         A SAM whose accounts are a category and a name:
@@ -293,10 +298,10 @@ def sam_from_gtap(
         received = sum(v for (row, _), v in pays.items() if row == account)
         paid = sum(v for (_, col), v in pays.items() if col == account)
         pays[INVESTMENT, account] = received - paid
-    return _table(pays, f"{region} from {data.path.name}")
+    return _table(pays, f"{region} from {data.path.name}", warn)
 
 
-def _table(pays: dict, name: str) -> SAM:
+def _table(pays: dict, name: str, warn: bool) -> SAM:
     kinds = ("ACT", "COM", "FAC", "TAX", "HHD", "GOV", "INV", "ROW")
     accounts = dict.fromkeys(a for pair, value in pays.items() if value for a in pair)
     order = sorted(accounts, key=lambda account: kinds.index(account[0]))
@@ -307,7 +312,7 @@ def _table(pays: dict, name: str) -> SAM:
         if value:
             matrix[place[row], place[col]] = value
     table = pd.DataFrame(matrix, index=index, columns=index)
-    problems = unbalanced_accounts(table)
+    problems = unbalanced_accounts(table) if warn else []
     if problems:
         warnings.warn(
             f"the SAM of {name} does not balance, because the database does not:\n  - "
