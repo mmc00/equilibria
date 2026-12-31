@@ -278,7 +278,7 @@ the bank is global. It divides investment in one of these ways:
 - **Returns are equalized**: it invests until the expected return, adjusted for risk, moves
   together in every region (`capFlex` in GTAP 7, `RORDELTA = 1` in GTAP 6.2).
 - **Something is held fixed**: the trade balance of each region (`capFix` in GTAP 7), or its
-  share of world net investment (`RORDELTA = 0` in GTAP 6.2).
+  share of world net investment (`capShrFix` in GTAP 7, `RORDELTA = 0` in GTAP 6.2).
 
 ### When does a new machine produce?
 

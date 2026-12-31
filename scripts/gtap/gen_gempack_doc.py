@@ -227,9 +227,9 @@ def render() -> str:
         "~0.002pp (s4 vs s64), ~300× smaller than any observed gap;",
         "- **model scope** — factor quantities (`qe`) match GEMPACK to 0.00pp at "
         "every factor-supply elasticity; sweeping `omegas` never improves the match;",
-        "- **a closure mismatch** — the gate's `capFix` solve is compared only "
-        "against `_capfix` fixtures (crossing capFix/capFlex would be a measurement "
-        "error, not a model defect).",
+        "- **a closure mismatch** — the gate solves `capShrFix`, GEMPACK's `RORDELTA = 0`, the "
+        "closure of the `_capfix` fixtures. Until December 2026 it solved `capFix`, "
+        "which fixes foreign savings instead of the shares of world investment.",
         "",
         "What it **was**, in the tables above: the sign of the factor subsidy (HAR "
         "`FBEP`, native-negative) on **subsidized agriculture**. The `gams` basis then "

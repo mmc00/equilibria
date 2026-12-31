@@ -23,7 +23,9 @@ from equilibria import model as eq_model
 from equilibria.backends import pyomo_backend
 from equilibria.templates.gtap.gtap_block_model import build_block_single_period
 
-CONFIGS = list(itertools.product((False, True), ("capFix", "capFlex", "capSFix")))
+CONFIGS = list(
+    itertools.product((False, True), ("capFix", "capFlex", "capSFix", "capShrFix"))
+)
 
 
 class _Reads:

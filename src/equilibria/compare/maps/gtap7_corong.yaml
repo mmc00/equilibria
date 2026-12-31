@@ -653,9 +653,10 @@ equations:
   status: deviation
   note: E_qinv is the rule that allocates investment across regions (Corong eqs. 80 and 83), GAMS
     SAVFEQ; XIEQ is the value of investment, pi*xi = yi.
-  why: 'Only the RORDELTA = 1 branch exists: capFlex, risk*rore = rorg with risk calibrated at
-    the base, so rore moves as rorg (Corong eq. 80). The RORDELTA = 0 branch (fixed shares of
-    global net investment, eq. 83) is GAMS capShrFix, which the blocks do not implement (docs/site/guide/gtap_closures.md).
+  why: 'The branches are values of savf_flag, not of RORDELTA. RORDELTA = 1 is capFlex, risk*rore
+    = rorg with risk calibrated at the base, so rore moves as rorg (Corong eq. 80). RORDELTA = 0
+    is capShrFix, fixed shares of global net investment (eq. 83, docs/site/guide/gtap_closures.md);
+    its row is left out in the residual region, whose share follows from eq_xigbl.
     capFix (real foreign saving fixed) is a GAMS closure with no .tab counterpart.'
   desc: either gross investment or expected rate of return in region r
 - tablo: E_expand

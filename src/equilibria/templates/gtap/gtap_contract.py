@@ -474,7 +474,8 @@ class GTAPClosureConfig(ModelClosureConfig):
 
         ``changes`` set any field and go through the normal validation (an unknown
         field or a bad value raises). ``savf_flag="capFix"`` is the fixed trade
-        balance variant. The field defaults of ``GTAPClosureConfig()`` are a different
+        balance variant, and ``savf_flag="capShrFix"`` is GEMPACK's ``RORDELTA = 0``:
+        each region keeps its share of world net investment. The field defaults of ``GTAPClosureConfig()`` are a different
         closure and stay as they are.
 
         Example:

@@ -32,7 +32,7 @@ o resolviendo equilibria en el momento (necesita PATH; ``--solver newton`` es el
 Newton-TR + MUMPS del 20x41, que necesita pymumps)::
 
     PYTHONPATH=. uv run python scripts/gtap/compare_gempack_levels.py \\
-        --dataset gtap7_20x41 --closure capFix --solver newton --save-eq eq.json.gz \\
+        --dataset gtap7_20x41 --closure capShrFix --solver newton --save-eq eq.json.gz \\
         --har data/gtap7/gtap7_20x41/gemsim_levels6_tm10_s8-16-32_capfix/sl4levels.har \\
         --basedata data/gtap7/gtap7_20x41/basedata.har \\
         --updated data/gtap7/gtap7_20x41/gempack_tm10_s8-16-32_capfix/updated.har \\
@@ -166,7 +166,9 @@ def main() -> None:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--eq", type=Path, help="niveles de equilibria ya guardados")
     src.add_argument("--dataset", help="resolver equilibria sobre data/gtap7/<dataset>")
-    ap.add_argument("--closure", default="capFlex", choices=["capFlex", "capFix"])
+    ap.add_argument(
+        "--closure", default="capFlex", choices=["capFlex", "capFix", "capShrFix"]
+    )
     ap.add_argument("--solver", default="path", choices=["path", "ipopt", "newton"])
     ap.add_argument("--save-eq", type=Path, help="guardar los niveles resueltos")
     ap.add_argument("--har", type=Path, required=True)

@@ -16,6 +16,7 @@ of the `USA` to `ROW` route for `MFG`.
 |---|---|---|
 | Default | Free trade balance, investment by the rate of return | `ClosureConfig.gtap_default()` |
 | Fixed trade balance | Foreign savings do not change | `gtap_default(savf_flag="capFix")` |
+| Fixed investment shares | Each region keeps its share of world net investment | `gtap_default(savf_flag="capShrFix")` |
 | Sluggish capital | Capital moves only partly between sectors | `load("nus333", prm="sluggishk.prm")` |
 | Unemployment | The real wage is fixed and employment adjusts | `ClosureConfig.unemp`, as Burfisher TBL65B |
 | Shadow tax of a regulation | A tax adjusts to reach a quantity | `@overwrite` with `b.target`, as TBL94 |
@@ -106,10 +107,36 @@ The savings closure is `savf_flag`:
 | `savf_flag` | What it fixes |
 |---|---|
 | `capFlex` (default of `gtap_default`) | Nothing in the capital account: expected rates of return move together across regions (`risk * rore = rorg`) |
-| `capFix` | Foreign savings in real terms (`savf = pigbl * savf_bar`), except in the residual region. This is GAMS's closure, not GEMPACK's `RORDELTA = 0`, which fixes each region's share of world investment: GTAP v7 does not have that one yet |
+| `capFix` | Foreign savings in real terms (`savf = pigbl * savf_bar`), except in the residual region. This is GAMS's closure; GEMPACK has none like it (its `RORDELTA = 0` is `capShrFix`) |
 | `capSFix` | Foreign savings as a share of regional income (`chif`), except in the residual region |
 | `capFixDp` | Foreign savings as with `capFix`, and the household's saving share (`dpsave`, `betas`) becomes endogenous. Not validated: against the `dpsave = del_tbalry` GEMPACK run it matches 34 % (the saving share runs away), because that swap also fixes `del_tbalry`, which the model has no equation for. Do not use it for results |
-| `capShrFix` | Accepted by the closure, but the blocks do not have GAMS's `chiInv` (the share of investment it fixes): not validated, do not use it for results |
+| `capShrFix` | Each region's share of world net investment (GAMS's `chiInv`), at its value in the data. It is GEMPACK's `RORDELTA = 0` |
+
+### Fixed investment shares: GEMPACK's `RORDELTA = 0`
+
+GTAP offers two rules to divide world investment, and the parameter `RORDELTA` of the
+`.prm` file picks one. With `1`, the default, investment goes where the expected return
+rises. With `0`, returns do not count: if a region had 20 % of world net investment, it
+keeps 20 % of whatever the world invests after the shock. In equilibria the rule is a
+closure, not a parameter of the file:
+
+```python
+shares = results(run(ClosureConfig.gtap_default(savf_flag="capShrFix")))
+print(shares)
+#            EV      qgdp    exports    imports
+# REG
+# USA -0.111440 -0.050147 -14.137466 -12.443999
+# ROW  0.092248 -0.022174  -0.669817  -0.150628
+```
+
+It differs from `capFix`: there the money that enters each region stays put, here the
+region's part of the investment does. So the results differ too. With +10 % on every
+tariff of the 3x3 base, the EV of the USA is -2,053 US$ million with `capShrFix` and with
+GEMPACK, and -296 with `capFix`. The residual region does not matter in either of the two.
+
+It was checked against GEMPACK on the five bases that have a record of it (3x3 to 15x10,
++10 % on every tariff) and against GAMS on four `nus333` shocks: a tariff, labour, a
+technology and an output tax. It runs on Pyomo and on JAX.
 
 ## Sluggish capital
 

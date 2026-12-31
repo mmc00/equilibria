@@ -1,7 +1,7 @@
 """The family (JAX) route against the GEMPACK references of the coverage matrix.
 
 One case per ``mcp`` row with ``reference == "gempack"``: the family route solves the
-capFix closure with exact sigma = 1 (``unit_sigma="gempack"``), as
+capShrFix closure (RORDELTA = 0) with exact sigma = 1 (``unit_sigma="gempack"``), as
 ``test_gtap7_gempack_parity`` does, and the shock/check quantity %-changes must reach
 the row's shock floor as the share of cells within 1 pp of GEMPACK's ``sl4dump.har``.
 15x10 runs here only: its Pyomo NLP took ~20 min, past the 3-minute Pyomo cap

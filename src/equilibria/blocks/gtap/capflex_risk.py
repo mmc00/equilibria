@@ -64,6 +64,20 @@ def capflex_risk_from_data(params: Any) -> dict[str, float]:
     return {r: rorg / rore[r] for r in rore}
 
 
+def investment_shares(params: Any) -> dict[str, float]:
+    """``chiInv``: each region's share of world net investment at the benchmark, where
+    every price is 1 (GAMS ``cal.gms:426``: ``(xi - depr*kstock)/xigbl``)."""
+    b, sets = params.benchmark, params.sets
+    net = {r: b.base_investment(r, sets.i) - float(b.vdep.get(r, 0.0)) for r in sets.r}
+    total = sum(net.values())
+    if abs(total) <= 1e-12:
+        raise ValueError(
+            f"capShrFix: world net investment is {total!r} at the benchmark, so no "
+            "region has a share of it"
+        )
+    return {r: x / total for r, x in net.items()}
+
+
 def stamp_capflex_risk(params: Any, closure: Any) -> None:
     """Set ``params._capflex_risk`` from the data under capFlex, every time (so a
     params object reused after its data changed, e.g. a RoRFlex sweep, never keeps an

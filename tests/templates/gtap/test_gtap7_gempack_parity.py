@@ -79,7 +79,9 @@ def _solve_shock(
     ``savf_flag`` selects the capital-account closure to MATCH the GEMPACK fixture's:
       * "capFlex" (RORDELTA=1): returns equalize — matches the `_capflex` / default fixtures.
         Faithful but the returns-equalizing MCP is slow / non-convergent on large datasets.
-      * "capFix" (RORDELTA=0): returns differ — matches the `_capfix` fixtures.
+      * "capShrFix" (RORDELTA=0): each region keeps its share of world net investment —
+        matches the `_capfix` fixtures (the records' name for RORDELTA=0).
+      * "capFix": foreign savings fixed in real terms, GAMS's closure. GEMPACK has none like it.
 
     ``solve_nlp`` runs the model as an NLP (maximize walras, IPOPT) instead of the PATH MCP.
     On the LARGE datasets the capFix MCP does not converge in PATH's in-process capi (10x7:
@@ -87,7 +89,7 @@ def _solve_shock(
     IPOPT closes it (code=1 on both; within-1pp figures in coverage_matrix's gempack rows).
     NLP is faithful (tolerances cancel), so it is the gate path for large datasets.
 
-    ``residual_region`` defaults to the last region; "auto" (capFix only) lets the model
+    ``residual_region`` defaults to the last region; "auto" (capFix and capShrFix only) lets the model
     pick the one with the largest base investment (see resolve_residual_region).
 
     It solves with ``Exercise(GTAP, gtap_static)`` on the core driver and returns
@@ -267,7 +269,7 @@ def _gempack_params():
 
 
 def _capfix_fixture_for(row) -> Path | None:
-    """Return the dataset's capFix GEMPACK sl4dump if one is recorded, else None.
+    """Return the dataset's RORDELTA=0 (``capfix``) GEMPACK sl4dump if one is recorded, else None.
 
     run_gempack_matrix --rordelta 0 records it as
     ``data/gtap7/<ds>/gempack_tm10_s8-16-32_capfix/`` (the default study grid's 10%
@@ -296,7 +298,7 @@ def test_gtap7_gempack_parity(row, route):
     #     a capFix fixture there is no convergent path at all, so we skip.
     capfix_sl4 = _capfix_fixture_for(row)
     if capfix_sl4 is not None:
-        sl4, savf_flag = capfix_sl4, "capFix"
+        sl4, savf_flag = capfix_sl4, "capShrFix"
     else:
         sl4 = (
             reference(

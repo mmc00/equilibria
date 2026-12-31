@@ -40,7 +40,6 @@ def test_supported_config_passes():
     "kw, needle",
     [
         ({"savf_flag": "capSFix"}, "savf_flag='capSFix'"),
-        ({"savf_flag": "capShrFix"}, "savf_flag='capShrFix'"),
         ({"savf_flag": "capFixDp"}, "savf_flag='capFixDp'"),
         ({"mode": "altertax"}, "mode"),
         ({"skip_base_solve": False}, "skip_base_solve"),

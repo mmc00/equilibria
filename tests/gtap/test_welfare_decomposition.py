@@ -4,7 +4,8 @@ GEMPACK adds the contributions up along the path of the shock (Gragg 8-16-32); h
 shock is solved in four steps. The bound is on each cell's gap over the region's income:
 measured on 2026-12-30 over the 34 recorded runs of ``nus333`` the door can run and the
 +10 % tariff run of five sizes, the worst is 2.8e-5 (TBL65B, investment-saving), which
-comes from the EV itself, and 4.2e-6 on the sizes."""
+comes from the EV itself. On the sizes it is 4.2e-6 with GEMPACK's default closure and
+4.4e-6 with its fixed investment shares (RORDELTA = 0, ``capShrFix``)."""
 
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ REST = (
     "tbl63b", "tbl64", "tbl65a", "tbl65b", "tbl66", "tbl75a", "tbl75b", "tbl77",
     "tbl813",
 )  # fmt: skip
+CLOSURES = (("capFlex", "capflex"), ("capShrFix", "capfix"))  # ours, the record's name
 SIZES = ("gtap7_3x3", "gtap7_3x4", "gtap7_5x5", "gtap7_10x7", "gtap7_15x10")
 
 
@@ -90,25 +92,37 @@ def test_matches_gempack(exp: str) -> None:
     assert gap < INCOME, where
 
 
-@pytest.mark.integration
-@pytest.mark.slow
-@pytest.mark.parametrize("dataset", SIZES)
-def test_matches_gempack_on_larger_bases(dataset: str) -> None:
-    pytest.importorskip("jax")
-    pytest.importorskip("mumps")
-    p, closure, path = load(dataset), ClosureConfig.gtap_default(), WelfarePath()
+def _uniform_tariff(dataset: str, savf: Any, record: str, backend: Any) -> None:
+    """The +10 % tariff on every route, against the recorded run of that closure."""
+    p, path = load(dataset), WelfarePath()
+    closure = ClosureConfig.gtap_default(savf_flag=savf)
     tariffs = {(i, r): 10.0 for i in p.sets.i for r in p.sets.r}
     ex = Exercise(
-        GTAP(p, closure, residual_region=list(p.sets.r)[-1], backend="family"),
+        GTAP(p, closure, residual_region=list(p.sets.r)[-1], backend=backend),
         gtap_static("gtap", solve_check=True, shock_steps=SHOCK_STEPS),
         shock=shock({"tm": tariffs}, p, closure),
         camera=path,
     )
     ex.run()
     d = welfare_decomposition(ex, path)
-    har = dataset_dir(dataset) / "gempack_tm10_s8-16-32_capflex" / "decomp.har"
+    har = dataset_dir(dataset) / f"gempack_tm10_s8-16-32_{record}" / "decomp.har"
     gap, where = _worst(ex, d, har)
     assert gap < INCOME, where
+
+
+@pytest.mark.integration
+@pytest.mark.slow
+@pytest.mark.parametrize(("savf", "record"), CLOSURES)
+@pytest.mark.parametrize("dataset", SIZES)
+def test_matches_gempack_on_larger_bases(dataset: str, savf: str, record: str) -> None:
+    pytest.importorskip("jax")
+    pytest.importorskip("mumps")
+    _uniform_tariff(dataset, savf, record, "family")
+
+
+@pytest.mark.integration
+def test_fixed_shares_match_gempack_on_pyomo() -> None:
+    _uniform_tariff("gtap7_3x3", "capShrFix", "capfix", "pyomo")
 
 
 @pytest.fixture(scope="module")
