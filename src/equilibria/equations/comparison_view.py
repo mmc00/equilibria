@@ -11,8 +11,10 @@ from equilibria.equations.view import STYLE, Page, ShownEquation
 
 _STYLE = (
     STYLE
-    + """.equations .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:0 2rem}
+    + """.equations .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:0 2rem}
 .equations .pair>div{min-width:0}
+.equations.compared{max-width:80rem}
+.equations .symbols .katex-display,.equations .symbols mjx-container{margin:0!important}
 .equations .symbols{overflow-x:auto}
 .equations table{border-collapse:collapse;margin:.6rem 0}
 .equations td,.equations th{text-align:left;padding:.2rem 1rem .2rem 0;vertical-align:top}
@@ -96,7 +98,7 @@ class ComparisonView(Page):
 
     def _repr_html_(self) -> str:
         """The formulas between ``$$``, which a notebook renders by itself."""
-        out = [f"<style>{_STYLE}</style>", '<div class="equations">']
+        out = [f"<style>{_STYLE}</style>", '<div class="equations compared">']
         out.append(f"<h2>{html_escape(self.title)}</h2>")
         if self.symbols:
             heads = "".join(
