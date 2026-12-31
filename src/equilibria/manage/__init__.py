@@ -30,6 +30,9 @@ Several years, to 2030, start from ``load("gha_gtap9_years")``::
     bau.run(); policy.run()
     results(policy).against(results(bau))  # percent, year by year
 
+    own = project(load("gha_gtap9_years"), gdp_growth={2016: 5.0})  # your own path
+    # a policy on it: policy_exercise(..., MANAGE(dataset=own), baseline=its baseline)
+
 ``MANAGE(..., backend="family")`` runs the same exercise on JAX, with no Pyomo
 model and no other change; ``replicate(name, backend="family")`` does it too.
 

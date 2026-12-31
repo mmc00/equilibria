@@ -190,7 +190,40 @@ The number is the distance from 2014: in 2016 labour is 4 % less productive than
 2030 it is 23 % more productive.
 
 A policy uses that productivity and leaves GDP free, so the change in GDP is the effect of the policy.
-There is no function yet to put your own path of GDP or population in the place of these.
+
+(manage-own-projections)=
+### Your own path of GDP and population
+
+`project` puts your growth, in percent, in the place of the one in the data. A year you do not name
+keeps its own rate, and so does an age group. The groups are `PLT15` (under 15), `P1564` (15 to 64,
+the labour supply) and `P65UP`; a single number is for everyone:
+
+```python
+from equilibria.manage import project
+
+own = project(years, gdp_growth={2016: 5.0}, population_growth={2016: {"P1564": 2.0}})
+other = Exercise(MANAGE(dataset=own), manage_years(2016))
+other.run()
+print(f"{other.model.value('chixFacL', (), '2016'):.4f}")           # -0.0149
+```
+
+More growth with fewer workers needs more productivity: -0.0149 in 2016 in the place of -0.0396.
+
+The productivity that `load` reads belongs to GAMS's path, so a policy on your own path needs your
+baseline. Without it, `policy_exercise` and `target_exercise` stop and say so:
+
+```python
+from equilibria.manage import SHOCKS, policy_exercise
+
+vat = policy_exercise(SHOCKS["vat_up"], 2016, 2016, MANAGE(dataset=own), baseline=other)
+vat.run()
+print(results(vat).against(results(other)).summary.loc["rgdpmp"].round(2))   # -0.98 in 2016
+```
+
+This is compared with GAMS run on other paths of GDP and population, a baseline and a policy, to
+2030 (`data/manage/gha_gtap9_projections`): every cell is within the tolerance.
+
+### A policy over the years
 
 To see what a policy does to GDP over the years, `policy_exercise` uses GAMS's task Simulation:
 labour productivity stays at the baseline's level of each year and real GDP is **free**. The shock

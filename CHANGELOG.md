@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE takes your own path of GDP and population: `equilibria.manage.project(data, gdp_growth=...,
+  population_growth=...)`. A policy or an emission target on it takes its baseline with `baseline=`.
+  Checked against GAMS run on other paths, to 2030.
 - MANAGE checks every year it solves, on Pyomo and on JAX: `equilibria.doctor.diagnose(ex)` lists, per
   year, Walras, the worst equation and the changes of sign, and a year where an equation does not hold
   is no longer reported as solved. `equilibria doctor manage` also compares JAX with Pyomo and, on
