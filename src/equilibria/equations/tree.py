@@ -81,7 +81,7 @@ BINARY: dict[str, Callable[[float, float], float]] = {
     "sub": lambda a, b: a - b,
     "mul": lambda a, b: a * b,
     "div": lambda a, b: a / b,
-    "pow": lambda a, b: a**b,
+    "pow": math.pow,  # an error, not a complex number, for (-1) ** 0.5
 }
 UNARY: dict[str, Callable[[float], float]] = {
     "neg": lambda a: -a,

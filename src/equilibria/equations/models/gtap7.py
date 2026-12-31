@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import math
 import tempfile
-from collections.abc import Generator, Iterable, Mapping
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import cache
@@ -61,6 +61,15 @@ _ELASTICITIES: dict[str, tuple[str, ...]] = {
 }
 _SHIFTERS: dict[str, tuple[str, ...]] = {"lambdand": ("r", "a")}
 
+# What ``unit_sigma="gams"`` does with an elasticity equal to 1.
+_AT_ONE = {
+    **dict.fromkeys(
+        ("eq_nd", "eq_va", "eq_pxeq", "eq_pndeq", "eq_pvaeq"),
+        "an elasticity equal to 1 is solved as 1.01",
+    ),
+    "eq_xs": "with an elasticity equal to 1 the equation is not written",
+}
+
 Values = dict[tuple[str, tuple[str, ...]], float]
 
 
@@ -71,11 +80,19 @@ def cases(closure: Any = None) -> list[str]:
     return [c for c in CASES if not (gams and c == "unit")]
 
 
-def notes(equation: str, forms: Iterable[Formula], closure: Any = None) -> list[str]:
+def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[str]:
     """What a reader needs beside the ``forms`` of ``equation``."""
     out = []
-    if _closure(closure).if_sub and equation in _IFSUB_REPORT_EQS:
+    closure = _closure(closure)
+    if closure.if_sub and equation in _IFSUB_REPORT_EQS:
         out.append("substituted into the other equations")
+    if closure.unit_sigma == "gams" and equation in _AT_ONE:
+        out.append(_AT_ONE[equation])
+    if any(r.name == "sigmand" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
+        out.append(
+            "sigmand takes the value of sigmap (ESUBT) when the data is loaded from HAR "
+            "files: ESUBC is not read"
+        )
     if any(r.name == "c" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
         out.append(
             "w is the share parameter over the sum of the share parameters of the "
@@ -147,7 +164,6 @@ def _sample(case: str) -> Any:
     unit = case == "unit"
     for header, value in {
         "ESBT": 1.0 if unit else 0.5,
-        "ESBC": 1.0 if unit else 0.4,
         "ESBV": 1.0 if unit else 0.8,
         "ETRQ": -2.0,
         "ESBQ": 1.0 if unit else 0.0 if case == "infinite" else 0.25,
@@ -161,14 +177,21 @@ def _sample(case: str) -> Any:
         }.items():
             write_har(Path(folder) / name, headers)
         params = load(folder)
+    # another value in each cell, so that a wrong name or index gives another number
+    rng, s, el = np.random.default_rng(1), params.sets, params.elasticities
+    if not unit:
+        for name in _ELASTICITIES:
+            cells = getattr(el, name)
+            setattr(el, name, {k: v * rng.uniform(0.6, 1.1) for k, v in cells.items()})
     if case == "infinite":
-        params.elasticities.omegas = dict.fromkeys(params.elasticities.omegas, math.inf)
+        el.omegas = dict.fromkeys(el.omegas, math.inf)
     if case == "shifters":
-        s = params.sets
-        cells = {(r, a): 1.1 for r in s.r for a in s.a}
         for name in ("axp", "lambdand", "lambdava"):
-            setattr(params.shifts, name, dict(cells))
-        params.shifts.lambdaio = {(r, i, a): 1.1 for r, a in cells for i in s.i}
+            cells = {(r, a): rng.uniform(0.8, 1.3) for r in s.r for a in s.a}
+            setattr(params.shifts, name, cells)
+        params.shifts.lambdaio = {
+            (r, i, a): rng.uniform(0.8, 1.3) for r in s.r for i in s.i for a in s.a
+        }
     return params
 
 
@@ -310,18 +333,24 @@ def check(
 ) -> dict[str, float]:
     """The largest gap, per equation, between the printed formula and the block's equation.
 
-    Both residuals are taken in every cell of ``params`` that has the equation, at random
-    levels (the benchmark times 0.5 to 1.5, so an absent flow stays absent), relative to
-    the size of the sides. ``replace_formulas`` puts another formula in the place of the
-    printed one."""
+    Both residuals are taken in every cell of ``params`` that has the equation, with random
+    variables (the benchmark times 0.5 to 1.5) and parameters (times 0.5 to 1), so an
+    absent flow stays absent. The gap is relative to the larger side, or absolute if both are below 1. An
+    equation with no cell is an error, not a gap of 0. ``replace_formulas`` puts another
+    formula in the place of the printed one."""
     from equilibria.family.recorder import RecordingModel, intrinsic
 
     closure = _closure(closure)
     b = _Block(block, params, closure)
     forms = {c: describe(block, c, closure) for c in cases(closure)}
-    plain = RecordingModel.from_model(b.model)
     rng = np.random.default_rng(0)
-    vm = b.model.variable_manager
+    pm, vm = b.model.parameter_manager, b.model.variable_manager
+    for n in pm.list_params():
+        value = np.asarray(pm.get(n).value, float)
+        # a share stays between 0 and 1, and a share of 0 or 1 stays: its nest has one input
+        lower = value * rng.uniform(0.5, 1.0, value.shape)
+        pm.get(n).value = np.where(value == 1.0, value, lower)
+    plain = RecordingModel.from_model(b.model)
     levels = {}
     for n in vm.list_vars():
         value = np.asarray(vm.get(n).value, float)
@@ -340,6 +369,8 @@ def check(
                 row = b.equations[name].build_expression(recorded, idx)
                 if row is not None:
                     rows[idx] = (cell, row.evaluate())
+        if not rows:
+            raise EquationError(f"{name}: no cell of the data has it, nothing to check")
         with b.named():
             for cell, _ in rows.values():
                 b.describe(name, model, cell)  # fills b.computed
@@ -348,10 +379,14 @@ def check(
             formula = (replace_formulas or {}).get(name) or _form_of_cell(
                 name, forms, b, cell
             )
-            left, right = (
-                evaluate(side, cell, lambda n, k: _look(b, model, n, k), sets)
-                for side in (formula.lhs, formula.rhs)
-            )
+            try:
+                left, right = (
+                    evaluate(side, cell, lambda n, k: _look(b, model, n, k), sets)
+                    for side in (formula.lhs, formula.rhs)
+                )
+            except (ArithmeticError, ValueError):  # 0 to a negative power, log of 0
+                worst = math.inf
+                continue
             gap = abs(left - right - truth) / max(1.0, abs(left), abs(right))
             worst = max(worst, gap if math.isfinite(gap) else math.inf)
         gaps[name] = worst

@@ -107,8 +107,8 @@ def test_only_what_is_printed_is_explained():
         {e.name: e for e in show(BLOCK, names="gempack", cases=c).equations}
         for c in ("ordinary", "all")
     )
-    assert short["eq_pndeq"].notes == []
-    assert "w is the share" in full["eq_pndeq"].notes[0]
+    assert short["eq_pvaeq"].notes == []
+    assert "w is the share" in full["eq_pvaeq"].notes[0]
     assert short["eq_pndeq"].untranslated == ["p_io"]
     assert full["eq_pndeq"].untranslated == ["p_io", "io_param"]
 

@@ -35,7 +35,8 @@ view = equations.show("gtap7:production", names="gempack")
 GEMPACK solves the equations in percentage changes, so it has no name for the share
 parameters of the levels form. Such a name stays as in the code, and each equation lists it in
 `untranslated`. Two elasticities have another definition there: `omegas` is `-ETRAQ` and
-`sigmas` is `1/ESUBQ`. The formulas are written that way. A GEMPACK name is in capitals: it is
+`sigmas` is `1/ESUBQ`. The formulas are written that way. The model does not read `ESUBC` from
+the data yet: `sigmand` takes the value of `ESUBT`, and `eq_pndeq` says so in a note. A GEMPACK name is in capitals: it is
 the level of the variable, `QVA`, and not its percentage change, `qva`.
 
 ## The other forms of an equation
@@ -76,9 +77,10 @@ LaTeX.
 
 ## How we know they are right
 
-The tests give random values to the variables and compare each printed formula with the
-equation of the model, in every cell, on the sample base and on the bundled `nus333` and `9x10`. They
-have to agree to 1e-9.
+The tests give random values to the variables and parameters and compare each printed formula
+with the equation of the model, in every cell, on the sample base and on the bundled `nus333`
+and `9x10`. They have to agree to 1e-9. Another test changes each formula in one place, a name,
+an index or an operation, and requires the comparison to fail.
 
 The formulas are read on a small sample base, not on your data: a copy of `nus333` where every
 activity makes every good and uses every factor. So a sum shows every term it can have, and a

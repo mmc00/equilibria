@@ -60,14 +60,14 @@ def test_the_unit_case_is_in_logs_with_named_weights():
 def test_formulas_equal_the_model_on_the_sample(case, closure):
     gaps = gtap7.check("production", gtap7.sample(case), closure)
     assert list(gaps) == TEN
-    assert max(gaps.values()) < 1e-9
+    assert all(gap < 1e-9 for gap in gaps.values())
 
 
 @pytest.mark.parametrize("dataset", ["nus333", "9x10"])
 def test_formulas_equal_the_model_on_real_data(dataset):
     gaps = gtap7.check("production", load(dataset), DEFAULT)
     assert list(gaps) == TEN
-    assert max(gaps.values()) < 1e-9
+    assert all(gap < 1e-9 for gap in gaps.values())
 
 
 def test_a_wrong_index_is_caught():
