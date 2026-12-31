@@ -118,6 +118,15 @@ The scale GAMS solves a model in (MANAGE: GDP = 1e5), which is not the scale of
 its reported GDX. Python solves in the same units, and every comparison converts.
 _Avoid_: scaled units
 
+**Sample base** (equations):
+The small dataset the printed equations are read on: `nus333` where every activity makes every
+good and uses every factor, so that a formula read in one cell holds in all of them.
+_Avoid_: toy data, example data
+
+**Case** (of a printed equation):
+A form an equation takes under a condition on the data, such as an elasticity equal to 1.
+_Avoid_: variant, branch
+
 ## Closures and shocks
 
 **Closure**:

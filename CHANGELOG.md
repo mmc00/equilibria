@@ -17,6 +17,10 @@ commit log.
   (the wheel grows by 3 MB). `data/manage/cri_gtap9/run_country.sh` makes the base of another GTAP
   region with GAMS. A policy with `baseline=` now reaches, on JAX, a year in which the government goes
   back to borrowing.
+- `equilibria.equations.show("gtap7:production")` prints the equations of a block as formulas,
+  generated from its code, in a notebook, HTML, `.tex` or PDF. `names="gams"` and
+  `names="gempack"` write them with the names of the original. Only the production block of
+  GTAP v7 for now.
 - `equilibria.manage.project(data, depreciation=...)`: your own depreciation in MANAGE, from the base
   year on (the capital of 2014 is worked out again) or by year and activity. Checked against GAMS to
   2030.

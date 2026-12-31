@@ -17,7 +17,8 @@ template and its parity status; then per-template guides:
 [GTAPCOUR quickstart](gtapcour_quickstart.md),
 [MANAGE-WB quickstart](manage_quickstart.md),
 [PEP quickstart](pep_quickstart.md),
-[welfare decomposition](welfare_decomposition.md).
+[welfare decomposition](welfare_decomposition.md),
+[the equations of a model](equations.md).
 
 **Data & solvers** — [the SAM of each model](sam_accounts.md),
 [a SAM from GTAP](sam_from_gtap.md),

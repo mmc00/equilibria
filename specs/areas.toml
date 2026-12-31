@@ -85,6 +85,7 @@ solver = [
   "src/equilibria/report/",
   "src/equilibria/doctor/",
 ]
+equations = ["src/equilibria/equations/"]
 parity = [
   "src/equilibria/compare/",
   "src/equilibria/baseline/",
@@ -150,4 +151,5 @@ solver = [
   "docs/notes/guides/model_jacobian_harness.md",
   "docs/site/guide/jax_backend.md",
 ]
+equations = ["docs/site/guide/equations.md", "docs/site/api/equations.md"]
 parity = ["docs/site/guide/benchmarks.md"]

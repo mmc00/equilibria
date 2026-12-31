@@ -15,4 +15,5 @@ overview, then the guide for your model.
 /guide/gtapcour_quickstart
 /guide/manage_quickstart
 /guide/welfare_decomposition
+/guide/equations
 ```
