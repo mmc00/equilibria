@@ -1,0 +1,135 @@
+"""The names of the original model, put in the place of the names of the code."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from equilibria.compare.names import load_names
+from equilibria.equations.tree import (
+    Const,
+    EquationError,
+    Formula,
+    Op,
+    Ref,
+    Sum,
+    Tree,
+)
+
+CHOICES = ("code", "gams", "gempack")
+_ONE = Const(1.0)
+# what the describer names itself (models/gtap7.py): explained in the notes
+_OURS = frozenset({"w", "w1", "w2", "c"})
+
+
+@dataclass(frozen=True)
+class Row:
+    """How one name of the code is written: ``target``, and its ``form`` (``name``,
+    ``minus`` for ``-target``, ``inverse`` for ``1/target``, ``one_plus`` when ``1 + name``
+    is ``target``). ``target`` is None when the original has no such name."""
+
+    target: str | None
+    form: str = "name"
+    where: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Translation:
+    rows: Mapping[str, Row]
+
+    @classmethod
+    def load(cls, model: str, names: str) -> Translation:
+        if names not in CHOICES[1:]:
+            raise EquationError(f"names={names!r}: it has to be one of {_choices()}")
+        path = Path(__file__).with_name("maps") / f"{model}.yaml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))["names"]
+        if names == "gempack":
+            return cls({code: _gempack(row) for code, row in data.items()})
+        paired = load_names(model)
+        rows = {}
+        for code, row in data.items():
+            entry = paired.lookup("equilibria", "var", code)
+            known = entry.gams if entry is not None else None
+            rows[code] = Row(row.get("gams", known))
+        return cls(rows)
+
+    def translate(self, formula: Formula) -> tuple[Formula, list[str]]:
+        """``formula`` with the names of the original, and the names that stay."""
+        missing: dict[str, None] = {}
+        new = Formula(
+            self._tree(formula.lhs, missing), self._tree(formula.rhs, missing)
+        )
+        return new, [n for n in missing if n not in _OURS]
+
+    def _tree(self, tree: Tree, missing: dict[str, None]) -> Tree:
+        if isinstance(tree, Ref):
+            return self._name(tree, missing)
+        if isinstance(tree, Sum):
+            return replace(tree, body=self._tree(tree.body, missing))
+        if isinstance(tree, Op):
+            power = self._power(tree)
+            if power is not None:
+                return power
+            return _signs(
+                replace(tree, args=tuple(self._tree(a, missing) for a in tree.args))
+            )
+        return tree
+
+    def _power(self, tree: Op) -> Tree | None:
+        """``1 + prdtx_rai`` is ``TO``, the power of the tax."""
+        if tree.kind != "add" or _ONE not in tree.args:
+            return None
+        other = tree.args[1] if tree.args[0] == _ONE else tree.args[0]
+        if not isinstance(other, Ref):
+            return None
+        row = self.rows.get(other.name)
+        if row is None or row.target is None or row.form != "one_plus":
+            return None
+        return replace(other, name=row.target)
+
+    def _name(self, ref: Ref, missing: dict[str, None]) -> Tree:
+        row = self.rows.get(ref.name)
+        holds = row is not None and all(
+            row.where.get(i.set, i.letter) == i.letter for i in ref.index
+        )
+        if row is None or row.target is None or not holds:
+            missing[ref.name] = None
+            return ref
+        new = replace(ref, name=row.target)
+        if row.form == "minus":
+            return Op("neg", (new,))
+        if row.form == "inverse":
+            return Op("div", (_ONE, new))
+        if row.form == "one_plus":
+            return Op("sub", (new, _ONE))
+        return new
+
+
+def _choices() -> str:
+    return ", ".join(CHOICES)
+
+
+def _signs(tree: Op) -> Op:
+    """``a + (-b)`` as ``a - b``, and ``a - (-b)`` as ``a + b``."""
+    if tree.kind in ("add", "sub"):
+        left, right = tree.args
+        if isinstance(right, Op) and right.kind == "neg":
+            return Op("sub" if tree.kind == "add" else "add", (left, right.args[0]))
+    return tree
+
+
+def _gempack(row: Mapping[str, Any]) -> Row:
+    name, where = row.get("gempack"), row.get("where") or {}
+    if name is None:
+        return Row(None)
+    if isinstance(name, Mapping):
+        return Row(name["one_plus"], "one_plus", where)
+    if name.startswith("-"):
+        return Row(name[1:], "minus", where)
+    if name.startswith("1/"):
+        return Row(name[2:], "inverse", where)
+    return Row(name, "name", where)

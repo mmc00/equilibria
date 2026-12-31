@@ -15,7 +15,8 @@ from typing import Any
 
 from equilibria.equations.latex import to_latex
 from equilibria.equations.models import gtap7
-from equilibria.equations.tree import EquationError
+from equilibria.equations.names import CHOICES, Translation
+from equilibria.equations.tree import EquationError, Formula
 from equilibria.equations.view import EquationsView, ShownEquation
 
 __all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
@@ -23,9 +24,11 @@ __all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
 _MODELS = {"gtap7": gtap7}
 
 
-def show(what: str, *, closure: Any = None) -> EquationsView:
+def show(what: str, *, names: str = "code", closure: Any = None) -> EquationsView:
     """The equations of a block (``"gtap7:production"``), with the names of the code.
 
+    ``names="gams"`` or ``names="gempack"`` writes them with the names of the original; a
+    name it does not have stays as in the code, and ``untranslated`` lists it.
     ``closure`` picks the form another closure of the model gives; by default it is the
     model's default closure."""
     model, _, block = what.partition(":")
@@ -33,14 +36,27 @@ def show(what: str, *, closure: Any = None) -> EquationsView:
     if module is None or block not in module.BLOCKS:
         valid = ", ".join(f"{m}:{b}" for m, mod in _MODELS.items() for b in mod.BLOCKS)
         raise EquationError(f"there is no block {what!r}; the blocks are: {valid}")
+    if names not in CHOICES:
+        raise EquationError(
+            f"names={names!r}: it has to be one of {', '.join(CHOICES)}"
+        )
+    translation = None if names == "code" else Translation.load(model, names)
+
+    def written(formula: Formula) -> tuple[str, list[str]]:
+        if translation is None:
+            return to_latex(formula), []
+        new, missing = translation.translate(formula)
+        return to_latex(new), missing
+
     forms = {c: module.describe(block, c, closure) for c in module.cases(closure)}
     equations = []
     for name, formula in forms["ordinary"].items():
+        latex, missing = written(formula)
         others = {
-            module.CASES[case]: to_latex(form[name])
+            module.CASES[case]: written(form[name])[0]
             for case, form in forms.items()
             if form[name] != formula
         }
         notes = module.notes(name, [form[name] for form in forms.values()], closure)
-        equations.append(ShownEquation(name, to_latex(formula), others, notes))
+        equations.append(ShownEquation(name, latex, others, notes, missing))
     return EquationsView(what, equations)

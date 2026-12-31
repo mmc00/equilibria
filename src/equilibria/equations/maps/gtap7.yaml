@@ -1,0 +1,54 @@
+# GTAP v7: names of the code <-> GAMS (van der Mensbrugghe 2018) <-> GEMPACK (gtapv7.tab of
+# RunGTAP 3.75), for printing equations. Each pair was read in both definitions, the TABLO or
+# GAMS equation and the block's build_expression; tests/equations/test_names.py checks that
+# every name is declared there.
+#
+#   gams:     absent for a variable of compare/maps/gtap7_names.yaml, which already pairs it.
+#   gempack:  the levels name (upper case of the TABLO variable or coefficient), or how the
+#             name of the code is written with it: -ETRAQ, 1/ESUBQ, or
+#             {one_plus: TO}, where 1 + the name is TO.
+#   where:    the letter an index must have for the GEMPACK name to hold (pa is PFA only
+#             for an activity).
+#   none:     why there is no GEMPACK name.
+names:
+  # --- quantities ---
+  nd: {gempack: QINT}
+  va: {gempack: QVA}
+  xp: {gempack: QO}
+  x: {gempack: QCA}
+  xs: {gempack: QC}
+  # --- prices ---
+  px: {gempack: PO}
+  pnd: {gempack: PINT}
+  pva: {gempack: PVA}
+  p_rai: {gempack: PS}
+  pp_rai: {gempack: PCA}
+  ps: {gempack: PDS}
+  pa: {gempack: PFA, where: {aa: a}}
+  pf: {gempack: PEB}
+  pfa: {gempack: PFE}
+  # --- technology and taxes ---
+  axp: {gempack: AO}
+  lambdand: {gams: lambdand, gempack: AINT}
+  lambdava: {gempack: AVA}
+  lambdaf: {gempack: AFE}
+  lambdaio: {gams: lambdaio, gempack: AFA}
+  prdtx_rai: {gempack: {one_plus: TO}}
+  fcttx: {none: "TFE is the power of the whole tax, 1 + fctts + fcttx"}
+  fctts: {gams: fctts, none: "TFE is the power of the whole tax, 1 + fctts + fcttx"}
+  # --- elasticities ---
+  sigmap: {gams: sigmap, gempack: ESUBT}
+  sigmand: {gams: sigmand, gempack: ESUBC}
+  sigmav: {gams: sigmav, gempack: ESUBVA}
+  omegas: {gams: omegas, gempack: -ETRAQ}
+  sigmas: {gams: sigmas, gempack: 1/ESUBQ}
+  # --- parameters of the levels form, which a linearized model does not have ---
+  and_param: {gams: and, none: levels share}
+  ava_param: {gams: ava, none: levels share}
+  nd_share: {gams: and, none: levels share}
+  p_io: {gams: io, none: levels share}
+  io_param: {gams: io, none: levels share}
+  af_param: {gams: af, none: levels share}
+  gx_param: {gams: gx, none: levels share}
+  p_ax: {gams: ax, none: levels share}
+  xscale: {gams: xscale, none: scale factor of the solve}
