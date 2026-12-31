@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from equilibria import datasets, sources
-from equilibria.equations import show
+from equilibria.equations import compare, show
 from equilibria.equations.models import gtap7
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +42,7 @@ def test_show_works_from_the_wheel_files(tmp_path, monkeypatch):
     monkeypatch.setattr(sources, "dataset_dir", no_data)
     for names in ("code", "gams", "gempack"):
         assert len(show("gtap7:production", names=names).equations) == 10
+    assert compare("gtap7:production", "manage:production").pairs
 
 
 def test_the_guide_prints_what_show_gives():
@@ -51,3 +52,12 @@ def test_the_guide_prints_what_show_gives():
         assert by_name["eq_va"].latex in page
     for condition in gtap7.CASES.values():
         assert condition in page
+
+
+def test_the_guide_prints_what_compare_gives():
+    page = (ROOT / "docs/site/guide/equations.md").read_text(encoding="utf-8")
+    (pair,) = compare("gtap7:eq_va", "manage:e_xfac").pairs
+    assert pair.left.latex in page
+    assert pair.right.latex in page
+    for difference in pair.differences:
+        assert f"- {difference}\n" in page

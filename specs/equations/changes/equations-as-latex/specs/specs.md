@@ -43,3 +43,9 @@ with common symbols, mark what differs, and list the equations with no partner.
 
 - **WHEN** the user adds `names="code"`
 - **THEN** each column uses the names of its own code
+
+#### Scenario: The same equation, written in another way
+
+- **WHEN** a pair is said to be the same equation, solved for another term
+- **THEN** both formulas gave the same number for what they determine at random levels, to 1e-9
+  relative
