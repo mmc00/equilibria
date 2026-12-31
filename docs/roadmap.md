@@ -75,19 +75,20 @@ cell of the three periods within 1 % of GAMS, `code=1` in all 96 stages (measure
 2026-10-27, after #174; before, the `shock` of the `altertax` rows gave 99.08–99.91 % because
 its tariff did not enter the solve).
 
-### MANAGE-WB (Ghana, one year)
+### MANAGE-WB (Ghana, 2014 to 2030)
 
 Built from blocks (spec `specs/templates/manage/`): 2014 calibrated, 2015 solved on Pyomo
 and IPOPT; its door is `equilibria.manage` (#330). The 9,452 rows and columns and the 5 shocks
 (`tariff_half`, `vat_up`, `oil_price`, `agri_labour`, `gov_spending`) match GAMS in every
 cell; `tariff_half` and `oil_price` need three IPOPT steps. Open:
 
-- MAR-258 step 4: the JAX port, done (MAR-368): `MANAGE(backend="family")`, Pyomo by default.
 - MAR-265: the backend bug with repeated domains.
 - MAR-266: another country (needs the calibration ported from the bridge: today GAMS's own
   calibrated values are read from its GDX).
-- MAR-267: several years in a row.
-- MAR-269: the `red_ghg` shock and a `Simulation` task (GDP-free closure).
+- MAR-405: your own projections of GDP and population.
+
+Done: several years in a row (MAR-267), the emission target and real GDP free (MAR-269), the door to
+2030 and JAX, with `MANAGE(backend="family")` (MAR-368), the doctor on every year (MAR-404).
 
 ### Burfisher book exercises (3rd ed.)
 

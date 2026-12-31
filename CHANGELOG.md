@@ -10,6 +10,11 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE checks every year it solves, on Pyomo and on JAX: `equilibria.doctor.diagnose(ex)` lists, per
+  year, Walras, the worst equation and the changes of sign, and a year where an equation does not hold
+  is no longer reported as solved. `equilibria doctor manage` also compares JAX with Pyomo and, on
+  `gha_gtap9_years`, looks at an emission target over two years. The guide explains the
+  dynamic calibration.
 - `equilibria.manage` goes to 2030. The base `gha_gtap9_years` ships in the package (the wheel grows
   from 2.7 to 5.8 MB), and `manage_years`, `policy_exercise` and `target_exercise` are names of the
   door. `results` has a column per year, `results(policy).against(results(baseline))` gives the

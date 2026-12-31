@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
 from typing import Any
 
 import pytest
@@ -17,29 +16,12 @@ from equilibria.templates.manage.shocks import SHOCKS
 from equilibria.templates.manage.template import MANAGE
 
 
-@dataclass(frozen=True)
-class OtherPoint:
-    """Solves as ``of``, then leaves one output 1 % off: a run whose result depends
-    on the steps, since ``finer`` is the honest strategy."""
-
-    of: Any
-
-    def __call__(self, model: Any, solver: Any) -> str:
-        status = self.of(model, solver)
-        xp = model.value("xp", ("a-pdr",), "2015")
-        model.set_values("xp", "2015", {("a-pdr",): 1.01 * xp})
-        return status
-
-    def finer(self, times: int) -> Any:
-        return self.of.finer(times)
-
-
-def _vat(backend: Any, strategy: Any = None) -> Exercise:
+def _vat(backend: Any) -> Exercise:
     data, s = load_manage(), SHOCKS["vat_up"]
     c = MANAGEClosureConfig.baseline().holding(s, data)
     return Exercise(
         MANAGE(dataset=data, closure=c, backend=backend),
-        manage_shock_year(steps=s.steps, strategy=strategy),
+        manage_shock_year(steps=s.steps),
         shock=shock(s, data, c),
     )
 
@@ -60,8 +42,12 @@ def test_same_point_is_an_empty_table(backend: str) -> None:
 def test_another_point_lists_its_cells(backend: str, caplog: Any) -> None:
     if backend == "family":
         pytest.importorskip("jax")
-    off = _vat(backend, OtherPoint(BackendStrategy(1)))
+    off = _vat(backend)
     off.run()
+    # one output 1 % off, as if the run had ended at another point
+    model: Any = off.model
+    xp = model.value("xp", ("a-pdr",), "2015")
+    model.set_value("xp", ("a-pdr",), "2015", 1.01 * xp)
     with caplog.at_level(logging.WARNING):
         moved = check_steps(off)
     assert list(moved["variable"]) == ["xp"]

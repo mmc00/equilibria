@@ -94,8 +94,10 @@ of the SAM that does not balance, a flow with the wrong sign, or a 2014 value th
 one in the SAM. Output by good and exports are not compared, because GAMS holds some goods in
 tonnes.
 `equilibria doctor manage` looks at the model and not at the SAM: it solves a tariff shock, and
-checks that every equation holds and that Walras' law holds. It does not measure the calibration or homogeneity, because
-the next year adds capital, debt and population to the last one.
+checks that every equation holds, that Walras' law holds and that JAX, if it is installed, reaches the
+same solution as Pyomo (about 40 s). `equilibria doctor manage gha_gtap9_years` also solves an
+emission target over two years and checks each one. The doctor does not measure the calibration or homogeneity,
+because the next year adds capital, debt and population to the last one.
 
 ## Step 2: The baseline year
 
@@ -132,8 +134,8 @@ print(results(bau).summary.round(4))
 #                         2014         2015         2016      pct
 # variable cell
 # rgdpmp   rgdpmp   100000.0000  102178.2100  105701.1001   5.7011
-# pgdpmp   pgdpmp        1.0000       1.0116       1.0242   2.4180
-# cpi      cpi           1.0000       1.0099       1.0199   1.9914
+# pgdpmp   pgdpmp        1.0000       1.0116       1.0242   2.4205
+# cpi      cpi           1.0000       1.0099       1.0199   1.9920
 # rTotExp  rTotExp   27028.8842   29129.6878   33273.3163  23.1028
 # rtotimp  rtotimp   44165.5393   47089.6457   52522.5427  18.9220
 ```
@@ -149,6 +151,46 @@ surplus and stops borrowing; the average interest on foreign debt falls in 2029,
 The baseline closure is GAMS's task Baseline: real GDP is **fixed** in 2015 at
 its growth target (+2.18%). A shock does not move real GDP under this closure;
 it moves prices, the mix of output and trade.
+
+(manage-dynamic-calibration)=
+### Where the growth comes from
+
+The model does not predict growth. You give it a path of GDP and of population, and the baseline
+finds the productivity that goes with them. This is the dynamic calibration, and it happens inside
+`manage_years`: each year is calibrated while it is solved.
+
+| What | In the data | Where it comes from |
+|---|---|---|
+| Real GDP | `p_GDP` | the World Bank's growth projections (`MFMODgdp.gdx`), from the GDP of the SAM on |
+| Population by age group | `p_popT` | the United Nations' projections (`unPop.gdx`) |
+| Labour productivity | `chixFacL` | **found by the model**: one number a year, the same for every kind of labour |
+
+From one year to the next:
+
+- real GDP is fixed at `p_GDP` of the year;
+- the supply of labour grows with the population from 15 to 64 years, and transfers from abroad
+  with the whole population or with GDP;
+- capital is last year's, less depreciation, plus last year's investment;
+- debts carry over, and the interest is paid on them;
+- the other exogenous values (tax rates, world prices) stay at last year's level.
+
+`load` reads the first two and the productivity that GAMS found. The solve finds its own, and it is
+the same:
+
+```python
+years = load("gha_gtap9_years")
+gdp, pop = years.params["p_GDP"], years.params["p_popT"]
+print(f"{gdp['2016',] / gdp['2015',] - 1:.2%}")                      # 3.45%
+print(f"{pop['P1564', '2016'] / pop['P1564', '2015'] - 1:.2%}")      # 2.63%
+print(f"{years.productivity['2016']:.4f}")                          # -0.0396
+print(f"{bau.model.value('chixFacL', (), '2016'):.4f}")             # -0.0396
+```
+
+The number is the distance from 2014: in 2016 labour is 4 % less productive than in 2014, and in
+2030 it is 23 % more productive.
+
+A policy uses that productivity and leaves GDP free, so the change in GDP is the effect of the policy.
+There is no function yet to put your own path of GDP or population in the place of these.
 
 To see what a policy does to GDP over the years, `policy_exercise` uses GAMS's task Simulation:
 labour productivity stays at the baseline's level of each year and real GDP is **free**. The shock
@@ -237,6 +279,15 @@ one year to the next, it logs a WARNING that names the cells and says to raise
 The tariff cut above gives the same point in 1 step and in 3 (measured). In 2
 steps it reaches the other root, and `results` warns (83 cells change sign,
 `x('a-omf', 'c-omf')` 173.6 → -9295 first).
+
+**Every year of a run.** The run checks each year as it solves it: a year where an equation does not
+hold, or Walras' law does not, is not reported as solved. `diagnose` prints what it measured:
+
+```python
+from equilibria.doctor import diagnose
+
+diagnose(ex)   # per year: solver, Walras, equations, floors and changes of sign
+```
 
 **More than one solution.** The equations of a year can hold at more than one point. Some of
 these points have negative quantities, and the sign check finds them. Others can have every sign

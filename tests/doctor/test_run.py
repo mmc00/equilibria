@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from equilibria.core.run_check import RunCheck
-from equilibria.doctor import MISSING, OK, WARN, check_run, diagnose
+from equilibria.doctor import MISSING, OK, WARN, Check, check_run, diagnose
 
 
 def _run(*checks: RunCheck, codes: dict[str, str]) -> Any:
@@ -66,3 +66,33 @@ def test_diagnose_prints_the_checks(capsys: pytest.CaptureFixture[str]) -> None:
 def test_an_exercise_that_did_not_run() -> None:
     with pytest.raises(RuntimeError, match="run the exercise first"):
         check_run(SimpleNamespace(codes=None, model=None))
+
+
+def _signs(cells: tuple[str, ...] | None) -> dict[str, Check]:
+    ran = _run(
+        RunCheck("2016", 0.0, 1e5, sign_changes=cells), codes={"2016": "optimal"}
+    )
+    return {c.name: c for c in check_run(ran)}
+
+
+def test_a_change_of_sign_names_the_cell() -> None:
+    assert "2016: signs" not in _signs(None)
+    assert _signs(())["2016: signs"].status == OK
+    found = _signs(("xp[a-ele]",))["2016: signs"]
+    assert (found.status, "xp[a-ele]" in found.detail) == (WARN, True)
+    assert found.fix
+
+
+def test_an_open_row_fails_a_model_with_no_corners() -> None:
+    """Walras can hold with a row open, so it is not enough there."""
+    corner = RunCheck("shock", 0.0, 1e5, "e_kstock[]", 2e4)
+    assert corner.problem is None
+    square = RunCheck("2015", 0.0, 1e5, "e_kstock[]", 2e4, every_row=True)
+    assert square.problem is not None
+    assert "e_kstock" in square.problem
+    ran = _run(square, codes={"2015": square.problem})
+    found = {c.name: c for c in check_run(ran)}
+    assert found["2015: equations"].status == MISSING
+    assert found["2015: walras"].status == OK
+    nan = RunCheck("2015", 0.0, 1e5, "e_kstock[]", float("nan"), every_row=True)
+    assert nan.problem is not None

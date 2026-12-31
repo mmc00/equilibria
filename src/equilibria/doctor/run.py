@@ -49,20 +49,20 @@ def check_run(exercise: Any) -> list[Check]:
 def _point(c: RunCheck) -> list[Check]:
     if c.gap is None:
         walras = Check(f"{c.period}: walras", WARN, "not measured")
-    elif c.problem is None:
+    elif c.balanced:
         walras = Check(f"{c.period}: walras", OK, f"{c.gap:.1e}")
     else:
         walras = Check(
             f"{c.period}: walras",
             MISSING,
             f"{c.gap:.1e}, should be 0: do not use these results",
-            "solve it again on the other backend (GTAP(..., backend='family') or "
-            "'pyomo') and compare; the equation and the floors below say where to look",
+            "solve it again on the other backend (backend='family' or 'pyomo' in the "
+            "template) and compare; the equation and the floors below say where to look",
         )
-    if c.worst_residual > ROW_TOL:
+    if not c.worst_residual <= ROW_TOL:
         rows = Check(
             f"{c.period}: equations",
-            WARN,
+            MISSING if c.every_row else WARN,
             f"{c.worst_row or 'the worst one'} is off by {c.worst_residual:.1e}",
         )
     else:
@@ -70,17 +70,34 @@ def _point(c: RunCheck) -> list[Check]:
             f"{c.period}: equations", OK, f"all hold within {c.worst_residual:.1e}"
         )
     if c.on_floor:
-        more = f" and {len(c.on_floor) - 5} more" if len(c.on_floor) > 5 else ""
         floors = Check(
             f"{c.period}: floors",
             WARN,
-            ", ".join(c.on_floor[:5]) + more,
+            _first(c.on_floor),
             "a floor only keeps the solver away from zero: a price there is not a "
             "result; try a smaller shock",
         )
     else:
         floors = Check(f"{c.period}: floors", OK, "no variable on its floor")
-    return [walras, rows, floors]
+    if c.sign_changes is None:
+        return [walras, rows, floors]
+    if c.sign_changes:
+        signs = Check(
+            f"{c.period}: signs",
+            WARN,
+            f"{len(c.sign_changes)} quantities or prices changed sign from the year "
+            f"before: {_first(c.sign_changes)}",
+            "the equations can hold at a point with negative quantities, which is not "
+            "a result: apply the shock in more steps",
+        )
+    else:
+        signs = Check(f"{c.period}: signs", OK, "no quantity or price changed sign")
+    return [walras, rows, floors, signs]
+
+
+def _first(cells: tuple[str, ...], n: int = 5) -> str:
+    more = f" and {len(cells) - n} more" if len(cells) > n else ""
+    return ", ".join(cells[:n]) + more
 
 
 def diagnose(exercise: Any) -> list[Check]:

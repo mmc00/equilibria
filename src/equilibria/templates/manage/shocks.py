@@ -59,6 +59,7 @@ from equilibria.templates.manage.calibration import SOLVE_YEAR_FIXED, VARIABLES
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR, GHGS, MANAGEData
 from equilibria.templates.manage.recipe import manage_years
+from equilibria.templates.manage.run_checks import check_year
 from equilibria.templates.manage.steps import (
     advance_year,
     members,
@@ -449,6 +450,7 @@ def manage_shock_year(
                 ),
                 solver=positive_rate(solver or backend_solver),
                 strategy=strategy or BackendStrategy(steps),
+                check=check_year,
             ),
         },
     )

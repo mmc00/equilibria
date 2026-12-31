@@ -8,6 +8,7 @@ so a residual and a Newton system come from the same ``FamilySystem``.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any
 
@@ -89,9 +90,28 @@ class GenericFamilyPeriodModel(FamilyPeriodModel):
     def residual(self, period: str) -> float:
         """Largest |row| over the active rows of ``period`` at the current cell
         values (as the solver measures it; a deactivated row is not an equation)."""
+        return self.worst_row(period)[1]
+
+    def worst_row(
+        self, period: str, only: Collection[str] | None = None
+    ) -> tuple[str, float]:
+        """The active row of ``period`` furthest from zero (``""`` when every one
+        holds exactly) and how far it is; ``only`` some row families. A row that is
+        not a number is the furthest."""
         ps = self.period_system(period)
-        f = ps.system.F(ps.x0())[ps.active]
-        return float(np.max(np.abs(f))) if f.size else 0.0
+        off = np.abs(np.asarray(ps.system.F(ps.x0()), dtype=float))
+        first, name, worst = 0, "", 0.0
+        for fam in self._family.records:
+            cells = self.row_cells(fam, period)
+            here = slice(first, first + len(cells))
+            first = here.stop
+            if only is not None and fam not in only:
+                continue
+            f = np.where(ps.active[here], off[here], 0.0)
+            at = int(np.argmax(f)) if f.size else 0
+            if f.size and not f[at] <= worst:
+                name, worst = f"{fam}[{','.join(cells[at])}]", float(f[at])
+        return name, worst
 
     def write_back(self, ps: PeriodSystem, x: np.ndarray) -> None:
         """Put the free-column values ``x`` back into the period's cells."""

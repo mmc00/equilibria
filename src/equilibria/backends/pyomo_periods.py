@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import math
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from typing import Any, cast
 
 import pyomo.environ as pyo
@@ -151,11 +151,15 @@ def period_residual(m: Any, period: str) -> float:
     return worst_row(m, period)[1]
 
 
-def worst_row(m: Any, period: str) -> tuple[str, float]:
+def worst_row(
+    m: Any, period: str, only: Collection[str] | None = None
+) -> tuple[str, float]:
     """The active equation cell of ``period`` furthest from its bound (``""`` when
-    every one holds exactly) and its ``|body - bound|``."""
+    every one holds exactly) and its ``|body - bound|``; ``only`` some equations."""
     name, worst = "", 0.0
     for con in m.component_objects(pyo.Constraint, active=True):
+        if only is not None and con.name not in only:
+            continue
         for k in con:
             cell = con[k]
             if not cell.active or period_of(k) != period:
@@ -231,6 +235,11 @@ class PyomoPeriodModel:
 
     def residual(self, period: str) -> float:
         return period_residual(self.pyomo, period)
+
+    def worst_row(
+        self, period: str, only: Collection[str] | None = None
+    ) -> tuple[str, float]:
+        return worst_row(self.pyomo, period, only)
 
     def clone(self) -> PyomoPeriodModel:
         return PyomoPeriodModel(self.pyomo.clone())
