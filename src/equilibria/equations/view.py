@@ -32,25 +32,84 @@ _TEX = r"""\documentclass[11pt]{article}
 \newcommand{\formula}[1]{\par\medskip\sbox{\formulabox}{$\displaystyle #1$}%%
 \ifdim\wd\formulabox>\linewidth\resizebox{\linewidth}{!}{\usebox{\formulabox}}%%
 \else\centerline{\usebox{\formulabox}}\fi\par\medskip}
+%(letters)s
 \begin{document}
 \section*{%(title)s}
 %(body)s
 \end{document}
 """
-# pdflatex does not read these letters in a sentence
-_IN_MATH = {
-    "α": r"$\alpha$",
-    "σ": r"$\sigma$",
-    "λ": r"$\lambda$",
-    "Π": r"$\Pi$",
-    "τ": r"$\tau$",
-    "·": r"$\cdot$",
-}
 
 
-def sentence(text: str) -> str:
-    """A sentence as LaTeX."""
-    return "".join(_IN_MATH.get(c, c) for c in escape(text))
+# Greek, in the order of Unicode; the letters LaTeX does not have are Latin ones
+_SMALL = [
+    "alpha",
+    "beta",
+    "gamma",
+    "delta",
+    "epsilon",
+    "zeta",
+    "eta",
+    "theta",
+    "iota",
+    "kappa",
+    "lambda",
+    "mu",
+    "nu",
+    "xi",
+    "o",
+    "pi",
+    "rho",
+    "varsigma",
+    "sigma",
+    "tau",
+    "upsilon",
+    "phi",
+    "chi",
+    "psi",
+    "omega",
+]
+_CAPITAL = [
+    "A",
+    "B",
+    "Gamma",
+    "Delta",
+    "E",
+    "Z",
+    "H",
+    "Theta",
+    "I",
+    "K",
+    "Lambda",
+    "M",
+    "N",
+    "Xi",
+    "O",
+    "Pi",
+    "P",
+    "-",
+    "Sigma",
+    "T",
+    "Upsilon",
+    "Phi",
+    "X",
+    "Psi",
+    "Omega",
+]
+
+
+def _letters() -> str:
+    """The letters pdflatex does not read, for the names and the sentences that have them.
+    Other programs read them, and do not have the command."""
+    lines = [r"\DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}"]
+    for first, names in ((0x3B1, _SMALL), (0x391, _CAPITAL)):
+        for n, name in enumerate(names):
+            if name != "-":
+                command = rf"\{name}" if len(name) > 1 else rf"\mathrm{{{name}}}"
+                lines.append(
+                    rf"\DeclareUnicodeCharacter{{{first + n:04X}}}"
+                    rf"{{\ensuremath{{{command}}}}}"
+                )
+    return "\n".join([r"\ifdefined\DeclareUnicodeCharacter", *lines, r"\fi"])
 
 
 @dataclass(frozen=True)
@@ -82,7 +141,12 @@ class Page:
         return _write(path, page)
 
     def _tex(self) -> str:
-        return _TEX % {"title": escape(self.title), "body": "\n".join(self._body())}
+        body = "\n".join(self._body())
+        return _TEX % {
+            "title": escape(self.title),
+            "body": body,
+            "letters": _letters(),
+        }
 
     def to_latex(self, path: str | Path) -> Path:
         """A ``.tex`` document that compiles on its own."""
@@ -181,7 +245,7 @@ class EquationsView(Page):
                 out.append(
                     rf"\formula{{{text}}}"
                     if kind == "formula"
-                    else rf"{{\small {sentence(text)}}}\par"
+                    else rf"{{\small {escape(text)}}}\par"
                 )
         return out
 

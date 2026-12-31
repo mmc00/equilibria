@@ -12,19 +12,22 @@ change (``docs/site/guide/stable_names.md``).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
+from functools import partial
 from importlib import import_module
 from typing import Any
 
 from equilibria.blocks.production import CESTree
 from equilibria.equations.comparison_view import Alone, ComparisonView, Pair
 from equilibria.equations.latex import to_latex
+from equilibria.equations.models import ces_tree
 from equilibria.equations.models.ces_tree import TreeModel
 from equilibria.equations.names import CHOICES
 from equilibria.equations.roles import Roles
 from equilibria.equations.side_by_side import (
     Item,
+    about_the_same,
     check_sides,
     differences,
     matches,
@@ -135,7 +138,13 @@ def _items(side: Side) -> list[Item]:
     """The equations of a side, each one once."""
     out: dict[tuple[str, str], Item] = {}
     trees: dict[str, CESTree] = {}
-    for what in [side] if isinstance(side, (str, CESTree)) else side:
+    one = isinstance(side, (str, CESTree)) or not isinstance(side, Iterable)
+    whats: list[Any] = [side] if one else list(side)
+    if not all(isinstance(w, (str, CESTree)) for w in whats):
+        raise EquationError(
+            f"{side!r}: a side is a block, an equation, a CESTree or a list of them"
+        )
+    for what in whats:
         if isinstance(what, CESTree):
             if trees.setdefault(what.name, what) is not what:
                 raise EquationError(
@@ -169,7 +178,13 @@ def _one(item: Item, names: str) -> ShownEquation:
     ]  # fmt: skip
     if names == "code":
         return shown
-    return replace(shown, notes=[item.roles.say(item.name, n) for n in shown.notes])
+    if isinstance(item.module, TreeModel):  # its names can be words of the note
+        notes = ces_tree.notes(
+            item.module.tree, item.name, partial(item.roles.word, item.name)
+        )
+    else:
+        notes = [item.roles.say(item.name, n) for n in shown.notes]
+    return replace(shown, notes=notes)
 
 
 def _partner(item: Item, others: Sequence[Item]) -> str | None:
@@ -178,7 +193,12 @@ def _partner(item: Item, others: Sequence[Item]) -> str | None:
         said = roles.elsewhere.get(item.role)
         if said is not None:
             return said
-        found = [n for n, e in roles.equations.items() if e.role == item.role]
+        mine = item.roles.equations[item.name]
+        found = [
+            n
+            for n, e in roles.equations.items()
+            if e.role == item.role and about_the_same(mine, e)
+        ]
         if found:
             return ", ".join(f"{where}:{n}" for n in found)
     return None
@@ -186,7 +206,7 @@ def _partner(item: Item, others: Sequence[Item]) -> str | None:
 
 def _find(what: str) -> tuple[Any, str]:
     """The module of a model and the block or equation, from ``"gtap7:production"``."""
-    model, _, block = what.partition(":")
+    model, _, block = str(what).partition(":")
     if model in _MODELS:
         module = _module(model)
         if block in module.BLOCKS or block in module.EQUATIONS:

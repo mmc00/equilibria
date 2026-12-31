@@ -5,6 +5,7 @@ input can be under both. So the check adds the term of each parent in the form o
 """
 
 import itertools
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -15,7 +16,7 @@ from equilibria.core.sets import Set
 from equilibria.equations import EquationError
 from equilibria.equations.latex import to_latex
 from equilibria.equations.models import ces_tree
-from equilibria.equations.tree import refs
+from equilibria.equations.tree import Const, Op, Ref, Sum, refs
 from equilibria.model import Model
 from tests.equations.test_check_catches import wrong_formulas
 
@@ -102,6 +103,26 @@ def test_formulas_equal_the_block(which):
 # How many changes give the same number: with every elasticity 0, the elasticity of another
 # cell, and in the additive demand any change of what is raised to it.
 SAME_NUMBER = {"zero": 2, "additive_zero": 11}
+
+
+def at_zero(tree):
+    """``tree`` with every elasticity 0, and with no power to 0."""
+    if isinstance(tree, Ref):
+        return Const(0) if tree.name == "sigma" else tree
+    if isinstance(tree, Sum):
+        return replace(tree, body=at_zero(tree.body))
+    if not isinstance(tree, Op):
+        return tree
+    args = tuple(at_zero(a) for a in tree.args)
+    if args == (Const(0),) and tree.kind == "neg":
+        return Const(0)
+    if tree.kind == "pow" and args[1] == Const(0):
+        return Const(1)
+    if tree.kind in ("mul", "div") and args[1] == Const(1):
+        return args[0]
+    return replace(tree, args=args)
+
+
 ORDER = ["ordinary", "additive", "zero", "unit", "additive_zero"]
 
 
@@ -126,9 +147,12 @@ def test_every_wrong_formula_is_caught(case):
         one = dict(x for x in row if x)
         gaps = ces_tree.check(block, model, replace_formulas=one)
         tried += len(one)
-        missed += [to_latex(one[eq]) for eq in one if gaps[eq] < 1e-6]
+        missed += [(eq, one[eq]) for eq in one if gaps[eq] < 1e-6]
     assert tried > 15
-    assert len(missed) == SAME_NUMBER.get(case, 0), missed
+    assert len(missed) == SAME_NUMBER.get(case, 0), [to_latex(f) for _, f in missed]
+    for eq, f in missed:  # each one is the same formula once the elasticities are 0
+        assert at_zero(f.lhs) == at_zero(forms[eq].lhs)
+        assert at_zero(f.rhs) == at_zero(forms[eq].rhs)
 
 
 def test_a_tree_whose_parents_are_the_nodes():

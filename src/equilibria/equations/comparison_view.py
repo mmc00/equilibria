@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from html import escape as html_escape
 
 from equilibria.equations.latex import escape
-from equilibria.equations.view import STYLE, Page, ShownEquation, sentence
+from equilibria.equations.view import STYLE, Page, ShownEquation
 
 _STYLE = (
     STYLE
@@ -60,13 +60,14 @@ class ComparisonView(Page):
             (self.right, self.only_right),
         ):
             if equations:
-                yield f"Only in {model}", equations
+                yield model, equations
 
     def _noted(self) -> Iterator[tuple[Pair, list[str]]]:
         """Each pair with its notes. A note is said once, in the first pair that needs it."""
         said: set[str] = set()
         for p in self.pairs:
-            new = [n for n in [*p.left.notes, *p.right.notes] if n not in said]
+            every = _notes(self.left, p.left) + _notes(self.right, p.right)
+            new = [n for n in every if n not in said]
             said.update(new)
             yield p, list(dict.fromkeys(new))
 
@@ -83,11 +84,12 @@ class ComparisonView(Page):
             out.append(f"  {self.right}: {p.right.latex}")
             out += [f"  - {d}" for d in p.differences]
             out += [f"  Note: {n}." for n in notes]
-        for title, equations in self._alone():
+        for model, equations in self._alone():
+            title = f"Only in {model}"
             out += ["", title]
             for a in equations:
                 out.append(f"  {a.equation.name}: {a.equation.latex}")
-                out += [f"    Note: {n}." for n in a.equation.notes]
+                out += [f"    Note: {n}." for n in _notes(model, a.equation)]
                 if a.partner:
                     out.append(f"    Its partner is {a.partner}.")
         return "\n".join(out)
@@ -113,13 +115,16 @@ class ComparisonView(Page):
             items = "".join(f"<li>{html_escape(d)}</li>" for d in p.differences)
             out.append(f'<ul class="differs">{items}</ul>')
             out += [f"<p>Note: {html_escape(n)}.</p>" for n in notes]
-        for title, equations in self._alone():
+        for model, equations in self._alone():
+            title = f"Only in {model}"
             out.append(f"<h3>{html_escape(title)}</h3>")
             for a in equations:
                 names = html_escape(f"{a.equation.name}: {a.equation.description}")
                 out.append(f"<p><code>{names}</code></p>")
                 out.append(_formula(a.equation.latex))
-                out += [f"<p>Note: {html_escape(n)}.</p>" for n in a.equation.notes]
+                out += [
+                    f"<p>Note: {html_escape(n)}.</p>" for n in _notes(model, a.equation)
+                ]
                 if a.partner:
                     out.append(f"<p>Its partner is {html_escape(a.partner)}.</p>")
         return "\n".join([*out, "</div>"])
@@ -141,19 +146,28 @@ class ComparisonView(Page):
                 out.append(rf"{escape(model)}: \texttt{{{escape(e.name)}}}")
                 out.append(rf"\formula{{{e.latex}}}")
             out.append(r"\begin{itemize}")
-            out += [rf"\item {sentence(d)}" for d in p.differences]
+            out += [rf"\item {escape(d)}" for d in p.differences]
             out.append(r"\end{itemize}")
-            out += [rf"{{\small Note: {sentence(n)}.}}\par" for n in notes]
-        for title, equations in self._alone():
+            out += [rf"{{\small Note: {escape(n)}.}}\par" for n in notes]
+        for model, equations in self._alone():
+            title = f"Only in {model}"
             out.append(rf"\subsection*{{{escape(title)}}}")
             for a in equations:
                 out.append(rf"\texttt{{{escape(a.equation.name)}}}")
                 out.append(rf"\formula{{{a.equation.latex}}}")
-                notes = (sentence(n) for n in a.equation.notes)
+                notes = (escape(n) for n in _notes(model, a.equation))
                 out += [rf"{{\small Note: {n}.}}\par" for n in notes]
                 if a.partner:
-                    out.append(rf"{{\small Its partner is {sentence(a.partner)}.}}\par")
+                    out.append(rf"{{\small Its partner is {escape(a.partner)}.}}\par")
         return out
+
+
+def _notes(model: str, e: ShownEquation) -> list[str]:
+    """The notes of an equation, and when it has another form."""
+    if not e.cases:
+        return e.notes
+    forms = ", ".join(e.cases)
+    return [*e.notes, f"{e.name} of {model} has another form with: {forms}"]
 
 
 def _formula(latex: str) -> str:

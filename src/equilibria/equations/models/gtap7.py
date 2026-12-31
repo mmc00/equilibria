@@ -142,7 +142,11 @@ def variables() -> frozenset[str]:
 
 
 def _closure(closure: Any) -> Any:
-    return ClosureConfig.gtap_default() if closure is None else closure
+    if closure is None:
+        return ClosureConfig.gtap_default()
+    if not isinstance(closure, ClosureConfig):
+        raise EquationError(f"closure={closure!r}: it has to be a ClosureConfig")
+    return closure
 
 
 # --- the sample base ---------------------------------------------------------------------

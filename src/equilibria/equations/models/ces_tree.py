@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -151,22 +151,24 @@ class Shares:
         return self.children_of(cell[self.names.parent_set], owner)
 
 
-def notes(tree: CESTree, equation: str) -> list[str]:
-    """What a reader needs beside the formula of ``equation``."""
+def notes(tree: CESTree, equation: str, word: Callable[[str], str] = str) -> list[str]:
+    """What a reader needs beside the formula of ``equation``. ``word`` writes each name and
+    letter as the reader sees it."""
     names = Names(tree)
-    top = f"the shifter {tree.shifter} of a nest enters only if it is the top nest"
-    shifts = [top] if tree.shifter and tree.top else []
+    top = "the shifter {} of a nest enters only if it is the top nest"
+    shifts = [top.format(word(tree.shifter))] if tree.shifter and tree.top else []
+    share = word(tree.alpha)
     if equation == names.demand:
-        over = names.bound_parent
+        over = word(names.bound_parent)
         return [
             f"the sum over {over} covers the nests above the input, those with a share in "
-            f"{tree.alpha}",
+            f"{share}",
             *shifts,
         ]
-    over = tree.node_set + ("'" if names.parent_set == tree.node_set else "")
+    over = word(tree.node_set + ("'" if names.parent_set == tree.node_set else ""))
     covers = (
         f"the sum over {over} covers the inputs of the nest, those with a share in "
-        f"{tree.alpha}"
+        f"{share}"
     )
     if equation == names.exhaustion:
         return [covers, "it is written only for an additive nest"]

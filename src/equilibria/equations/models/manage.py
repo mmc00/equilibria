@@ -76,7 +76,11 @@ _NOTES: dict[str, list[str]] = {
         "chixFacK for capital, chixFacKL for both, chixFacFP for every factor and "
         "chixFacNRG for energy",
     ],
+    "e_pap": ["fpNest is a commodity of the tree, not a nest"],
     "e_px": ["the sum covers the top nest"],
+    "e_xpNew": [
+        "fpPar is the top nest; the right side is 0 when the activity does not use it"
+    ],
     "e_pp": ["the sum covers the emissions that come from the output of the activity"],
     "e_yieldLnd": [
         "the sum over i covers the goods the activity makes",

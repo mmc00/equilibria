@@ -104,7 +104,7 @@ equations that have no pair, saying where the other model has its own when it ha
 "Same equation, solved for another term" is not read from the formulas: both are solved at
 random levels, and they have to give the same number to 1e-9. When that needs the shares of a
 nest to add up to 1, as in the top nest of GTAP v7, the view says so. The comparison is of the ordinary
-form of each equation, the one `show` prints first.
+form of each equation, the one `show` prints first; a note says when an equation has another.
 
 A side can also be a `CESTree` of your own, or a list of blocks, equations and trees.
 

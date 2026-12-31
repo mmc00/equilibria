@@ -19,7 +19,16 @@ import yaml
 
 from equilibria.blocks.production import CESTree
 from equilibria.equations.latex import Symbol
-from equilibria.equations.tree import EquationError, Formula, Index, Op, Ref, Sum, Tree
+from equilibria.equations.tree import (
+    EquationError,
+    Formula,
+    Index,
+    Op,
+    Ref,
+    Sum,
+    Tree,
+    refs,
+)
 
 OWN = "own"
 DEMAND, PRICE = "demand for an input", "price of a nest"
@@ -38,11 +47,13 @@ Node = str | By | None
 
 @dataclass(frozen=True)
 class NameRole:
-    """What a name is, of which input or nest (``node``), and under which nest."""
+    """What a name is, of which input or nest (``node``), and under which nest. A share
+    ``of_total`` is divided by the sum of those of its nest."""
 
     role: str
     node: Node = None
     under: Node = None
+    of_total: bool = False
 
 
 @dataclass(frozen=True)
@@ -191,18 +202,30 @@ class Roles:
 
         return Formula(new(formula.lhs), new(formula.rhs))
 
+    def word(self, equation: str, name: str) -> str:
+        """A name or a letter of the code as the reader sees it."""
+        part = self.names.get(name)
+        if part is not None and part.role != OWN:
+            return plain(part.role)
+        return self.letters(equation).get(name, name)
+
     def say(self, equation: str, text: str) -> str:
         """A note about ``equation``, with the symbols in the place of the names."""
-        letters = self.letters(equation)
+        return re.sub(
+            r"[A-Za-z_]\w*'?", lambda found: self.word(equation, found.group()), text
+        )
 
-        def new(word: re.Match[str]) -> str:
-            name = word.group()
-            part = self.names.get(name)
-            if part is not None and part.role != OWN:
-                return plain(part.role)
-            return letters.get(name, name)
-
-        return re.sub(r"[A-Za-z_]\w*'?", new, text)
+    def one_cell(self, equation: str, formula: Formula) -> bool:
+        """Is each index that is not a nest the one of the equation? It is not if it is a
+        label, or if one name has a letter the unknown of the equation does not."""
+        per_name = [
+            {(i.letter, i.label) for i in _split(part, r.index, r.name)[1]}
+            for r in refs(formula.lhs) + refs(formula.rhs)
+            if (part := self.names.get(r.name)) is not None and part.role != OWN
+        ]
+        return all(x == per_name[0] for x in per_name) and all(
+            label is None for _, label in per_name[0]
+        )
 
     def abstract(self, equation: str, formula: Formula) -> Formula:
         """``formula`` with the part of each name and only the indices that are a nest: what
@@ -220,7 +243,7 @@ class Roles:
             if part.role == OWN:
                 raise EquationError(f"{tree.name} is only in its model")
             nodes, _ = _split(part, tree.index, tree.name)
-            role = part.role
+            role = "share_of_total" if part.of_total else part.role
             if self.tree is not None and tree.name == self.tree.shifter:
                 if letters.get(str(nodes[0].letter)) == self.tree.letters[1]:
                     role = "top_productivity"

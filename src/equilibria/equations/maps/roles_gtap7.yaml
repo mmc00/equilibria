@@ -3,6 +3,7 @@
 #
 #   node:   the input or nest a name is about: a fixed one (va), or {by: i} when it is the
 #           index i. under: the nest above it, for a share.
+#   of_total: a share divided by the sum of the shares of its nest.
 #   nests:  the inputs of each nest; one and two stand for the members of a set.
 nests: {xp: [nd, va], nd: [one, two], va: [one, two]}
 top: xp
@@ -21,7 +22,7 @@ names:
   pfa: {role: price, node: {by: f}}
   # --- shares ---
   and_param: {role: share, node: nd, under: xp}
-  nd_share: {role: share, node: nd, under: xp}
+  nd_share: {role: share, node: nd, under: xp, of_total: true}
   ava_param: {role: share, node: va, under: xp}
   p_io: {role: share, node: {by: i}, under: nd}
   io_param: {role: share, node: {by: i}, under: nd}

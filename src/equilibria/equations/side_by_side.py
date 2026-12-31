@@ -17,6 +17,7 @@ from equilibria.equations.roles import (
     OWN,
     PRICE,
     By,
+    EquationRole,
     Node,
     Roles,
     meanings,
@@ -64,7 +65,13 @@ def matches(left: Item, right: Item) -> bool:
     """The same part, and not about two inputs that have different names."""
     if left.role != right.role:
         return False
-    a, b = left.roles.equations[left.name], right.roles.equations[right.name]
+    return about_the_same(
+        left.roles.equations[left.name], right.roles.equations[right.name]
+    )
+
+
+def about_the_same(a: EquationRole, b: EquationRole) -> bool:
+    """Not about two inputs, or under two nests, that have different names."""
     return all(
         not (isinstance(x, str) and isinstance(y, str)) or x == y
         for x, y in ((a.node, b.node), (a.under, b.under))
@@ -79,36 +86,77 @@ def differences(left: Item, right: Item, names: str = "symbols") -> list[str]:
     the letters and names of each code, which are the ones the reader sees."""
     if _printed(left) == _printed(right) and _same_kinds(left, right):
         return [NOTHING]
+    sides = ((left, right), (right, left))
+    terms = [
+        f"term {t} only in {one.label}"
+        for one, other in sides
+        for t in _terms(one, other, names)
+    ]
+    same = [] if terms else _same_or_not(left, right, names)
     out = []
-    for one, other in ((left, right), (right, left)):
-        shown = _shown_letters(one, names)
-        extra = _letters(one, one=True) - _letters(other, one=False)
-        out += [f"index {shown.get(x, x)} only in {one.label}" for x in sorted(extra)]
+    extra = [
+        [
+            _shown_letters(one, names).get(x, x)
+            for x in sorted(_letters(one, one=True) - _letters(other, one=False))
+        ]
+        for one, other in sides
+    ]
+    if [len(x) for x in extra] == [1, 1] and not terms and OTHER_FORM not in same:
+        # the formulas agree, so it is one index with two letters
+        (a,), (b,) = extra
+        out.append(f"index {a} in {left.label} is {b} in {right.label}")
+        extra = [[], []]
+    for (one, other), alone in zip(sides, extra, strict=True):
+        out += [f"index {x} only in {one.label}" for x in alone]
         if _sums(one) and not _sums(other):
+            shown = _shown_letters(one, names)
             out += [
                 f"sum over {shown.get(x, x)} only in {one.label}"
                 for x in sorted(_sums(one))
             ]
-    out += _kind_phrases(left, right, names)
-    terms = [
-        f"term {t} only in {one.label}"
-        for one, other in ((left, right), (right, left))
-        for t in _terms(one, other)
-    ]
-    return out + (terms or _same_or_not(left, right)) or [NOTHING]
+    return out + _kind_phrases(left, right, names) + terms + same or [NOTHING]
 
 
-def _same_or_not(left: Item, right: Item) -> list[str]:
+def _same_or_not(left: Item, right: Item, names: str) -> list[str]:
     """Is it the same equation, and what has to hold for that?"""
     sides = left.described, right.described
     said = "same equation"
     if not same_solution(*sides, add_up=False):
+        for item in (left, right):
+            if _only_the_nest_shifter(item, right if item is left else left):
+                (shifter,) = _kinds_of(item, "productivity")
+                symbol = shifter if names == "code" else plain("productivity")
+                return [f"{symbol} of the nest only in {item.label}"]
         if not same_solution(*sides):
             return [OTHER_FORM]
         said += " if the shares of a nest add up to 1"
     if _left_side(left) != _left_side(right):
         said += ", solved for another term"
     return [] if said == "same equation" else [said]
+
+
+def _only_the_nest_shifter(one: Item, other: Item) -> bool:
+    """Is the productivity of the nest, which only ``one`` has, all that differs?"""
+    trees = one.roles.tree, other.roles.tree
+    if None in trees or one.role not in (DEMAND, PRICE):
+        return False
+    has, has_not = (
+        any(
+            r.name == "top_productivity"
+            for r in _all(i.roles.abstract(i.name, i.formula))
+        )
+        for i in (one, other)
+    )
+    return (
+        has
+        and not has_not
+        and same_solution(one.described, other.described, nest_shifter=False)
+    )
+
+
+def _kinds_of(item: Item, role: str) -> list[str]:
+    names = dict.fromkeys(r.name for r in _all(item.formula))
+    return [n for n in names if not _own(item, n) and item.roles.names[n].role == role]
 
 
 def _printed(item: Item) -> str:
@@ -247,7 +295,7 @@ def _kind_phrases(left: Item, right: Item, names: str) -> list[str]:
     return out
 
 
-def _terms(one: Item, other: Item) -> list[str]:
+def _terms(one: Item, other: Item, names: str) -> list[str]:
     """The addends of ``one`` made only of names ``other`` has no part for."""
     theirs = {
         other.roles.names[r.name].role
@@ -261,17 +309,22 @@ def _terms(one: Item, other: Item) -> list[str]:
             return False
         return _own(one, name) or one.roles.names[name].role not in theirs
 
+    def shown(name: str) -> str:
+        if names == "code" or _own(one, name):
+            return name
+        return plain(one.roles.names[name].role)
+
     found: dict[str, None] = {}
 
     def walk(tree: Tree) -> None:
         if isinstance(tree, (Const, Ref)):
             if isinstance(tree, Ref) and alone(tree.name):
-                found["·".join([tree.name])] = None
+                found[shown(tree.name)] = None
             return
-        names = list(dict.fromkeys(r.name for r in refs(tree)))
+        inside = list(dict.fromkeys(r.name for r in refs(tree)))
         sum_of = isinstance(tree, Op) and tree.kind in ("add", "sub")
-        if names and all(map(alone, names)) and not sum_of:
-            found["·".join(names)] = None
+        if inside and all(map(alone, inside)) and not sum_of:
+            found["·".join(map(shown, inside))] = None
         elif isinstance(tree, Sum):
             walk(tree.body)
         else:
@@ -344,9 +397,16 @@ def _shape(side: Described) -> tuple[Tree, Tree]:
     return new(abstract.lhs), new(abstract.rhs)
 
 
-def same_solution(left: Described, right: Described, *, add_up: bool = True) -> bool:
+def same_solution(
+    left: Described,
+    right: Described,
+    *,
+    add_up: bool = True,
+    nest_shifter: bool = True,
+) -> bool:
     """Do the two equations give the same number for what they determine, at random levels?
-    With ``add_up`` the shares of a nest add up to 1.
+    With ``add_up`` the shares of a nest add up to 1; without ``nest_shifter`` the
+    productivity of the nest is 1.
 
     Only for the demand for an input and the price of a nest; another equation is the same
     only if its formulas are the same, whatever each model calls its names and sets."""
@@ -359,29 +419,27 @@ def same_solution(left: Described, right: Described, *, add_up: bool = True) -> 
             return printed[0] == printed[1]
     nests = _Nests(left, right)
     try:
+        if not all(roles.one_cell(name, f) for roles, name, f in (left, right)):
+            return False
         formulas = [roles.abstract(name, f) for roles, name, f in (left, right)]
         for seed in range(5):
             one, two = (
-                _solve(f, d, nests, seed, add_up)
+                _solve(f, d, nests, _levels(seed, nests, add_up, nest_shifter))
                 for f, d in zip(formulas, (left, right), strict=True)
             )
             if one is None or two is None or not math.isclose(one, two, rel_tol=1e-9):
                 return False
-    except (
-        ArithmeticError,
-        ValueError,
-    ):  # an equation with no solution, or a name alone
+    except (ArithmeticError, ValueError):  # it has no solution, or a name is alone
         return False
     return True
 
 
 def _solve(
-    formula: Formula, side: Described, nests: _Nests, seed: int, add_up: bool
+    formula: Formula, side: Described, nests: _Nests, values: Any
 ) -> float | None:
     """What ``formula`` gives for the unknown, found by bisection, or None."""
     roles, name, _ = side
     demand = roles.equations[name].role == DEMAND
-    values = _levels(seed, nests, add_up)
     # one cell: each letter is the input or the nest it stands for
     here = nests.unknown[1][0] if demand else nests.nest
     cell: dict[str, str] = defaultdict(lambda: here)
@@ -420,22 +478,24 @@ def _solve(
     return low
 
 
-def _levels(seed: int, nests: _Nests, add_up: bool) -> Any:
+def _levels(seed: int, nests: _Nests, add_up: bool, nest_shifter: bool) -> Any:
     """A random number for each part of each input. With ``add_up`` the shares of a nest
     add up to 1: GTAP v7 writes the second one as 1 minus the first."""
-    total = 1.0 if add_up else 0.8
 
     @cache
     def value(role: str, nodes: tuple[str, ...]) -> float:
+        if role == "productivity" and nodes == (nests.nest,) and not nest_shifter:
+            return 1.0
         rng = np.random.default_rng([seed, *f"{role}{nodes}".encode()])
         if role == "elasticity":
             return float(rng.uniform(0.2, 0.8))
-        if role != "share":
+        if role not in ("share", "share_of_total"):
             return float(rng.uniform(0.6, 1.6))
         weights = {
             n: float(np.random.default_rng([seed, *f"share{n}".encode()]).uniform(1, 3))
             for n in {*nests.inputs, nodes[0]}
         }
+        total = 0.8 if role == "share" and not add_up else 1.0
         return total * weights[nodes[0]] / math.fsum(weights.values())
 
     return value
