@@ -8,10 +8,10 @@ from test_multiperiod_sets import _load_3x3_params  # reuse loader
 
 
 def test_vars_have_t_dim():
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     p = _load_3x3_params()
-    mp = GTAPMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
+    mp = GTAPBlockMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
     m = mp.build_sets()
     mp.build_vars(m)
     # pva existe y tiene t como última dimensión

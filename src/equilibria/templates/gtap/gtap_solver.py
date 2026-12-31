@@ -171,7 +171,7 @@ class GTAPSolver:
     def _initialize_benchmark(self) -> None:
         """Initialize variables that don't have values yet.
 
-        Respects SAM-based initialization (millions) from gtap_model_equations.
+        Respects SAM-based initialization (millions) from the calibration.
         This mirrors GAMS behavior: variables initialized at SAM levels.
         """
         from pyomo.environ import Var
@@ -185,7 +185,7 @@ class GTAPSolver:
     def apply_solution_hint(self, hint: Any) -> int:
         """Warm-start variables from a snapshot-like object.
 
-        The hint is typically a `GTAPVariableSnapshot` from the parity pipeline.
+        The hint is typically a `GTAPVariableSnapshot`.
         Missing variables or indices are ignored.
         """
         hint_to_model = {

@@ -3,18 +3,8 @@
 These four functions are the LAST step before building equations: they revalue the
 initial levels of the model so that the warm-start matches GAMS. They declare no
 equations or variables --they only mutate ``VarData`` by name, with a ``hasattr``
-guard-- so they run the same on the monolith model
-(``GTAPModelEquations.build_model``) as on the one composed from blocks
+guard-- so they run on the model composed from blocks
 (``gtap_block_model.build_block_single_period``).
-
-They used to be private methods of ``GTAPModelEquations``. The block composer
-needed them, and to call them it built a whole ``GTAPModelEquations`` only to
-borrow two private methods --a shim that made it look as if the blocks depended on
-the monolith equations, when the only thing they share is this scaling--.
-Extracting them makes that relation explicit.
-
-The monolith keeps the four methods as one-line delegators: it is still the parity
-ORACLE against GAMS and its behaviour does not change.
 
 The state they need --``params``, ``sets``, ``residual_region``,
 ``is_counterfactual``-- travels in a :class:`ScalingContext` instead of in ``self``.

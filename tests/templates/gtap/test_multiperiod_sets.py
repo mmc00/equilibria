@@ -23,10 +23,10 @@ def _load_3x3_params():
 
 
 def test_t_axis_sets():
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     p = _load_3x3_params()
-    mp = GTAPMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
+    mp = GTAPBlockMultiPeriodModel(p.sets, p, None, residual_region=list(p.sets.r)[-1])
     m = mp.build_sets()
     assert list(m.t) == ["base", "check", "shock"]
     assert list(m.t0) == ["base"]

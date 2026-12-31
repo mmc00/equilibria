@@ -33,8 +33,7 @@ block.
 ## Consequences
 
 With hooks active the model and seed caches are skipped (the hook is not in the
-cache key), and the monolith refuses to build (`require_blocks`) rather than
-ignore the hooks. `period` accepts only `"shock"`.
+cache key). `period` accepts only `"shock"`.
 
 ## Sources
 

@@ -9,6 +9,7 @@ tests/parity/test_diff_holdfixed.py
 tests/parity/test_diff_mcp_pairing.py
 tests/parity/test_diff_tautology.py
 tests/parity/test_drift_test.py
+tests/parity/test_gtap_adapter.py
 tests/parity/test_inheritance_table.py
 tests/parity/test_nl_compare_gate.py
 tests/parity/test_probe.py

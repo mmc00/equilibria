@@ -51,18 +51,10 @@ __all__ = [
     "GTAPBenchmarkValues",
     "GTAPTaxRates",
     "GTAPShareParameters",
-    "GTAPModelEquations",
     "GTAPSolver",
     "SolverResult",
     "SolverStatus",
-    # GTAP Parity
-    "GTAPParityComparison",
-    "GTAPParityRunner",
-    "GTAPGAMSReference",
     "GTAPVariableSnapshot",
-    "compare_gtap_gams_parity",
-    "load_gtap_gams_reference",
-    "run_gtap_parity_test",
 ]
 
 
@@ -267,11 +259,6 @@ def __getattr__(name: str) -> Any:
             "GTAPShareParameters": GTAPShareParameters,
         }[name]
 
-    if name == "GTAPModelEquations":
-        from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-        return GTAPModelEquations
-
     if name in {
         "GTAPSolver",
         "SolverResult",
@@ -289,33 +276,9 @@ def __getattr__(name: str) -> Any:
             "SolverStatus": SolverStatus,
         }[name]
 
-    if name in {
-        "GTAPParityComparison",
-        "GTAPParityRunner",
-        "GTAPGAMSReference",
-        "GTAPVariableSnapshot",
-        "compare_gtap_gams_parity",
-        "load_gtap_gams_reference",
-        "run_gtap_parity_test",
-    }:
-        from equilibria.templates.gtap.gtap_parity_pipeline import (
-            GTAPGAMSReference,
-            GTAPParityComparison,
-            GTAPParityRunner,
-            GTAPVariableSnapshot,
-            compare_gtap_gams_parity,
-            load_gtap_gams_reference,
-            run_gtap_parity_test,
-        )
+    if name == "GTAPVariableSnapshot":
+        from equilibria.templates.gtap.variable_snapshot import GTAPVariableSnapshot
 
-        return {
-            "GTAPParityComparison": GTAPParityComparison,
-            "GTAPParityRunner": GTAPParityRunner,
-            "GTAPGAMSReference": GTAPGAMSReference,
-            "GTAPVariableSnapshot": GTAPVariableSnapshot,
-            "compare_gtap_gams_parity": compare_gtap_gams_parity,
-            "load_gtap_gams_reference": load_gtap_gams_reference,
-            "run_gtap_parity_test": run_gtap_parity_test,
-        }[name]
+        return GTAPVariableSnapshot
 
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

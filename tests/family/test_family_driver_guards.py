@@ -61,7 +61,6 @@ def test_argument_refusals_name_the_setting(kw, needle):
         ({"EQUILIBRIA_GTAP_SOLVER": ""}, "EQUILIBRIA_GTAP_SOLVER"),
         ({"EQUILIBRIA_GTAP_TR_LINSOLVE": "gmres"}, "TR_LINSOLVE"),
         ({"EQUILIBRIA_GTAP_SOLVE_NLP": ""}, "SOLVE_NLP"),
-        ({"EQUILIBRIA_GTAP_REF_MODEL": "x"}, "REF_MODEL"),
         ({"EQUILIBRIA_GTAP_JAC_DUMP": "1"}, "JAC_DUMP"),
         ({"EQUILIBRIA_GTAP_WARM_START": "1"}, "WARM_START"),
         ({"EQUILIBRIA_GTAP_DIRECT_DEGEN_FIX": "1"}, "DIRECT_DEGEN_FIX"),

@@ -15,57 +15,23 @@ This template provides a full multi-regional CGE model based on the GTAP (Global
 
 ## Quick Start
 
+The public door is `equilibria.gtap`:
+
 ```python
-from equilibria.templates.gtap import (
-    GTAPSets,
-    GTAPParameters,
-    GTAPModelEquations,
-    GTAPSolver,
+from equilibria.gtap import ClosureConfig, Exercise, GTAP, gtap_static, load, results, shock
+
+params, closure = load("nus333"), ClosureConfig.gtap_default()
+ex = Exercise(
+    GTAP(params, closure, residual_region="ROW"),
+    gtap_static("gtap", solve_check=True),
+    shock=shock({"tms": {("MFG", "USA", "ROW"): 10.0}}, params, closure),
 )
-from equilibria.templates.gtap import build_gtap_contract
-
-# Load data from Standard GTAP 7 9x10 database
-sets = GTAPSets()
-sets.load_from_gdx("basedata-9x10.gdx")
-
-params = GTAPParameters()
-params.load_from_gdx("basedata-9x10.gdx")
-
-# Build model
-contract = build_gtap_contract("gtap_standard")
-equations = GTAPModelEquations(sets, params, contract.closure)
-model = equations.build_model()
-
-# Solve
-solver = GTAPSolver(model, contract.closure, solver_name="ipopt")
-result = solver.solve()
-
-print(f"Status: {result.status}")
-print(f"Walras check: {result.walras_value:.2e}")
+ex.run()
+results(ex)  # EV, real GDP and trade by region
 ```
 
-## CLI Usage
-
-### Display Data Information
-```bash
-python scripts/gtap/run_gtap.py info --gdx-file $EQUILIBRIA_CGE_BABEL_DIR/standard_gtap_7/basedata-9x10.gdx
-```
-
-### Solve Baseline
-```bash
-python scripts/gtap/run_gtap.py solve --gdx-file $EQUILIBRIA_CGE_BABEL_DIR/standard_gtap_7/basedata-9x10.gdx --solver ipopt
-```
-
-### Apply Shock
-```bash
-# 10% tariff on agricultural imports from EastAsia to Oceania
-python scripts/gtap/run_gtap.py shock \
-    --gdx-file $EQUILIBRIA_CGE_BABEL_DIR/standard_gtap_7/basedata-9x10.gdx \
-    --variable rtms \
-    --index '(Oceania,c_Crops,EastAsia)' \
-    --value 0.10 \
-    --solver ipopt
-```
+`GTAP(..., backend="family")` runs the same model on JAX. The guide is in
+[`docs/site/guide/`](../../../../docs/site/guide/).
 
 ## Model Structure
 
@@ -154,25 +120,9 @@ Share parameters are calibrated from benchmark SAM:
 
 ## Shocks
 
-Apply shocks to exogenous variables:
-
-```python
-# Tax shock
-shock = {
-    "variable": "rtms",
-    "index": ("USA", "agr", "EUR"),
-    "value": 0.10,  # 10% tariff
-}
-solver.apply_shock(shock)
-
-# Technology shock
-shock = {
-    "variable": "axp",
-    "index": ("USA", "agr"),
-    "value": 1.05,  # 5% productivity increase
-}
-solver.apply_shock(shock)
-```
+`Exercise(..., shock=...)` takes the instruments of the ShockBlock (`imptx`, `aft`,
+`lambdaf`...). `equilibria.gtap.shock` writes them from GEMPACK names (`tms`, `to`,
+`qe`...) and checks each cell before the model is built.
 
 ## Welfare Decomposition
 
@@ -245,108 +195,9 @@ python -m pytest tests/templates/gtap/ --cov=equilibria.templates.gtap
 
 ## Parity Testing (Python vs GAMS)
 
-The template includes a complete parity testing system to validate Python results against GTAP Standard 7 GAMS baseline.
-
-### Quick Parity Check
-
-```bash
-# Run parity check comparing Python vs GAMS using standard_gtap_7 results
-python scripts/gtap/run_gtap_parity.py \
-    --gdx-file $EQUILIBRIA_CGE_BABEL_DIR/standard_gtap_7/basedata-9x10.gdx \
-    --gams-results $EQUILIBRIA_CGE_BABEL_DIR/standard_gtap_7/COMP.gdx \
-    --tolerance 1e-6
-```
-
-### Python API
-
-```python
-from equilibria.templates.gtap import run_gtap_parity_test
-
-# Simple parity check
-result = run_gtap_parity_test(
-    gdx_file="data/asa7x5.gdx",
-    gams_results_gdx="results/gams_baseline.gdx",
-    tolerance=1e-6,
-)
-
-if result.passed:
-    print("✓ Parity check passed!")
-else:
-    print(f"✗ {result.n_mismatches} mismatches found")
-    for m in result.mismatches[:5]:
-        print(f"  {m['group']}{m['key']}: diff={m['abs_diff']:.2e}")
-```
-
-### Advanced Parity Testing
-
-```python
-from equilibria.templates.gtap.gtap_parity_pipeline import (
-    GTAPParityRunner,
-    GTAPGAMSReference,
-    compare_gtap_gams_parity,
-)
-
-# Create runner
-runner = GTAPParityRunner(
-    gdx_file="data/asa7x5.gdx",
-    gams_results_gdx="results/gams_baseline.gdx",
-    closure="gtap_standard",
-    tolerance=1e-6,
-)
-
-# Run Python model
-py_result = runner.run_python()
-print(f"Python: {py_result.status}, Walras={py_result.walras_value:.2e}")
-
-# Run parity check
-comparison = runner.run_parity_check()
-print(f"Comparison: {comparison.n_mismatches} mismatches")
-
-# Generate detailed report
-report = runner.generate_report(comparison)
-print(report)
-```
-
-### Parity Results
-
-The parity system compares:
-- **Activity levels**: xp (production), x (output)
-- **Prices**: px, pp, ps, pd, pa, pmt, pet
-- **Trade flows**: xe, xw, xmt, xet
-- **Factor markets**: xf, xft, pf, pft
-- **Demand**: xc, xg, xi
-- **Income**: regy, yc, yg, yi
-- **Indices**: pnum, pabs, walras
-
-### Exit Codes
-
-```bash
-0  # Parity check passed
-1  # Parity check failed (mismatches found)
-2  # Error (missing files, solve failure, etc.)
-```
-
-### Examples
-
-```bash
-# Save report to file
-python scripts/gtap/run_gtap_parity.py \
-    --gdx-file data/asa7x5.gdx \
-    --gams-results results/gams_baseline.gdx \
-    --output parity_report.txt
-
-# Export JSON results
-python scripts/gtap/run_gtap_parity.py \
-    --gdx-file data/asa7x5.gdx \
-    --gams-results results/gams_baseline.gdx \
-    --json-output results.json
-
-# Use different tolerance
-python scripts/gtap/run_gtap_parity.py \
-    --gdx-file data/asa7x5.gdx \
-    --gams-results results/gams_baseline.gdx \
-    --tolerance 1e-8
-```
+`uv run python scripts/gtap/run_parity_gates.py` compares the model with the GAMS and
+GEMPACK runs recorded under `data/`. To find where a cell diverges, use
+`scripts/parity/triage.py`.
 
 ## Future Enhancements
 

@@ -54,8 +54,12 @@ commit log.
   `--welfare-decomp` and `--welfare-har` of `run_gtap.py`. Use `welfare_decomposition`.
 - `GTAPParameters.load_from_har(filter_config=...)`, `FilterConfig` and `filter_sam`: they removed
   small trade flows and left the accounts unbalanced, without saying so. Use `drop_below`.
-- Old GTAP scripts that solved the single-file model (`GTAPModelEquations`), which the blocks
-  replaced. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
+- The old single-file GTAP model, `equilibria.templates.gtap.GTAPModelEquations`, and what only
+  served it: `run_gtap.py` and its parity runner, `calibration_compare`, `parity_adapter`,
+  `gtap_parity_pipeline` (`GTAPVariableSnapshot` moves to `variable_snapshot`) and the variable
+  `EQUILIBRIA_GTAP_REF_MODEL`. The blocks replaced it. Use `equilibria.gtap`; the last version
+  of the old model is in the tag `v1.0.1`.
+- Old GTAP scripts that solved that model. `scripts/gtap/diff_gams_full.py` takes the place of `diff_nus333_full.py` and
   `diff_9x10_full.py`. The check of the equations against GAMS's (`nl`) now measures the blocks.
 
 ### Changed
@@ -67,6 +71,10 @@ commit log.
 ### Fixed
 - MANAGE: `policy_exercise` stops at once on a shock that reaches no cell or names a variable that
   does not exist. A shock with no cells ran without a word, as the baseline.
+- Pyomo: an equation over a set used twice, such as `("r", "r")`, keeps all its rows. Before, the
+  second index took the values of the first, and a row outside them was left out with no error.
+  In the repo only GTAP 6 and GTAPCOUR have such equations, and no row was lost in the datasets
+  checked.
 - GTAP v7 on JAX could report a shock as solved with a wrong value, even a negative one, in a
   trade flow of a few dollars. Each equation is now also checked in its own size, the solve goes
   on when one is off, and a period that still has one ends as not solved, with a warning that

@@ -17,11 +17,9 @@ from pyomo.environ import Constraint
 
 from equilibria.sources import dataset_dir, find_reference
 from equilibria.templates.gtap import GTAPParameters
+from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-from equilibria.templates.gtap.gtap_model_multiperiod import (
-    PERIODS,
-    GTAPMultiPeriodModel,
-)
+from equilibria.templates.gtap.gtap_model_multiperiod import PERIODS
 
 DATA = dataset_dir("gtap7_10x7")
 # Bumped from (37505, ec3e426d49a094cb) when build_equations_fisher started naming its
@@ -72,7 +70,11 @@ BASELINE_COUNT = 37656  # 37638 on the GTAP 11 base; GTAP 10A since MAR-356
 # Bumped 2026-12-29 from cb49dc54e74ad98f: eq_paa is relative to pa (MAR-373) and a
 # factor's tax rate stays 0 where the data have none (MAR-396). Same 37656 rows; diffed
 # row by row against main 4ef4a89a: 2709 eq_paa rows and the 21 eq_ytax "dt" rows move.
-BASELINE_HASH = "c30b58c3766f9ef8"
+#
+# Bumped 2026-12-30 from c30b58c3766f9ef8: the constant was taken on the old
+# single-file model, removed in MAR-402; the hash is now of the blocks. Same 37656
+# rows, and f528c8a9, before the removal, gives this same value for the blocks.
+BASELINE_HASH = "84d8ced156f7f4ae"
 
 
 def _load_params():
@@ -101,7 +103,7 @@ def _closure(p):
 
 def _make_mp(p):
     rr = list(p.sets.r)[-1]
-    return GTAPMultiPeriodModel(p.sets, p, _closure(p), residual_region=rr)
+    return GTAPBlockMultiPeriodModel(p.sets, p, _closure(p), residual_region=rr)
 
 
 # Significant figures kept from every float literal before hashing. 13 is the
@@ -203,14 +205,6 @@ def _make_block_mp(p):
 
     rr = list(p.sets.r)[-1]
     return GTAPBlockMultiPeriodModel(p.sets, p, _closure(p), residual_region=rr)
-
-
-@pytest.mark.skipif(not DATA.exists(), reason="gtap7_10x7 dataset not present")
-def test_block_path_byte_identical():
-    p = _load_params()
-    cur = model_signature(_build_current(_make_block_mp(p)))
-    new = model_signature(_build_new(_make_block_mp(p)))
-    assert new == cur, f"HARD GATE (block): new {new} != current {cur}. STOP."
 
 
 # --- Solve parity: build both ways, seed + solve, compare Python solutions --- #

@@ -39,10 +39,10 @@ pytestmark = pytest.mark.skipif(
 
 
 def _build_and_seed(p):
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     rr = list(p.sets.r)[-1]
-    mp = GTAPMultiPeriodModel(p.sets, p, None, residual_region=rr)
+    mp = GTAPBlockMultiPeriodModel(p.sets, p, None, residual_region=rr)
     m = mp.build_sets()
     mp.build_vars(m)
     mp.build_equations_intra(m, "base")
@@ -133,7 +133,7 @@ def test_fisher_pabs_pfact_pwfact_are_cross_period_rows():
     # Both halves are asserted: the defining rows must break (they see the perturbation), and
     # after refreshing, the Fisher rows must break too (they see the aggregates). A row frozen
     # onto construction-time constants would fail both.
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     _aggs = getattr(m, "_fisher_aggregates", {})
     assert _aggs, "build_equations_fisher must expose its named aggregates on m"
@@ -148,7 +148,7 @@ def test_fisher_pabs_pfact_pwfact_are_cross_period_rows():
         f"the aggregates' defining rows did NOT react to the base-period perturbation "
         f"(worst={_defining_worst:.4e}): they are not reading live base-period Vars"
     )
-    GTAPMultiPeriodModel.refresh_fisher_aggregates(m)
+    GTAPBlockMultiPeriodModel.refresh_fisher_aggregates(m)
 
     pabs_worst = max(_resid_pabs(r) for r in regions)
     pfact_worst = max(_resid_pfact(r) for r in regions)

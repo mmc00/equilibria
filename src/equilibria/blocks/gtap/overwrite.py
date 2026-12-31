@@ -253,17 +253,6 @@ class _Overwrite:
 overwrite = _Overwrite()
 
 
-def require_blocks(where: str) -> None:
-    """Fail if there are active hooks: ``where`` builds the model WITHOUT blocks (the
-    monolith), so it would ignore them silently."""
-    if overwrite.active():
-        raise RuntimeError(
-            f"{where}: there are active @overwrite hooks and the monolith does not "
-            "apply them; use the blocks path (without "
-            "EQUILIBRIA_GTAP_REF_MODEL=monolith)"
-        )
-
-
 class BlockEdit:
     """What a hook can change in a block already built by its ``setup``."""
 

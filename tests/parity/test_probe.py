@@ -45,89 +45,17 @@ def test_key_files_are_real_paths():
         assert p.exists(), f"KEY_FILES entry missing: {p}"
 
 
-from _probe_queries import extract_solution, inject_solution
-
-
-@pytest.mark.needs_path
-def test_extract_inject_roundtrip_with_real_model():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    sol = extract_solution(m)
-    assert "pf" in sol and len(sol["pf"]) > 0
-    from pyomo.environ import value
-
-    key = next(iter(sol["pf"]))
-    original = sol["pf"][key]
-    m.pf[key].set_value(0.0)
-    inject_solution(m, sol)
-    assert abs(value(m.pf[key]) - original) < 1e-12
-
-
 from _probe_queries import query_residuals, query_show
 
 
-@pytest.mark.needs_path
-def test_query_show_filters_by_region():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    rows = query_show(m, ["pi"], region="ROW")
-    assert all(r["var"] == "pi" for r in rows)
-    assert all("ROW" in str(r["idx"]) for r in rows)
-    assert len(rows) >= 1
-
-
-@pytest.mark.needs_path
-def test_query_residuals_sorted_desc():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    rows = query_residuals(m, top_n=5)
-    assert len(rows) <= 5
-    vals = [r["resid"] for r in rows]
-    assert vals == sorted(vals, reverse=True)
-
-
-from _probe_queries import seed_gams_point
-
-
-def test_seed_gams_reports_coverage():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    ref = ROOT / "output" / "gtap7_3x3_altertax_neos_bundle" / "out_local.gdx"
-    if not ref.exists():
-        pytest.skip("reference GDX absent")
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    result = seed_gams_point(m, ref, "base")
-    assert result["cells_set"] > 100
-    assert result["exportable_cells"] >= result["cells_set"]
-    assert 0.0 <= result["coverage"] <= 1.0
-    assert isinstance(result["below_threshold"], bool)
+def test_query_show_filters_by_index_element():
+    levels = {"pa": {("ROW", "Food"): 1.0, ("USA", "Food"): 2.0}, "pi": {("ROW",): 3.0}}
+    rows = query_show(levels, ["pa", "pi", "absent"], region="ROW")
+    assert [(r["var"], r["idx"], r["value"]) for r in rows] == [
+        ("pa", ("ROW", "Food"), 1.0),
+        ("pi", ("ROW",), 3.0),
+    ]
+    assert query_show(levels, ["pa"], region="USA", index_filter="Mnfcs") == []
 
 
 import json
@@ -219,7 +147,7 @@ from _probe_cache import compute_cache_key as _cck
 
 
 def test_cache_key_invalidates_on_real_key_file_touch(tmp_path):
-    f = tmp_path / "gtap_model_equations.py"
+    f = tmp_path / "trade_cet.py"
     f.write_text("# v1")
     k1 = _cck("gtap7_3x3", "altertax_check", "altertax", [f])
     f.write_text("# v2  (an equation changed)")
@@ -227,49 +155,7 @@ def test_cache_key_invalidates_on_real_key_file_touch(tmp_path):
     assert k1 != k2, "editing a key equation file must invalidate the cache"
 
 
-def test_seed_gams_coverage_is_vs_exported_not_all_free_vars(tmp_path):
-    """Coverage is cells_set / GAMS-exported-cells, NOT / all free vars. So when
-    the name mapping is healthy it should be high (~>0.85), unlike the old
-    free-var denominator that read ~0.68 and made the 95% gate unhittable."""
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    ref = ROOT / "output" / "gtap7_3x3_altertax_neos_bundle" / "out_local.gdx"
-    if not ref.exists():
-        pytest.skip("reference GDX absent")
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    fresh = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    res = seed_gams_point(fresh, ref, "base")
-    # exportable denominator is smaller than total free vars
-    assert res["exportable_cells"] <= res["total_free_cells"]
-    # healthy mapping → high coverage vs the exported universe
-    assert res["coverage"] >= 0.85, (
-        f"coverage vs exported too low: {res['coverage']:.2%} "
-        f"({res['cells_set']}/{res['exportable_cells']})"
-    )
-
-
-from _probe_params import ALIAS_MAP, extract_params, resolve_gams_symbol
-
-
-@pytest.mark.needs_path
-def test_extract_params_with_real_model():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    params = extract_params(m)
-    assert "pf0" in params and len(params["pf0"]) > 0
-    assert all(isinstance(v, float) for v in params["pf0"].values())
+from _probe_params import ALIAS_MAP, resolve_gams_symbol
 
 
 def test_alias_map_and_resolve():
@@ -280,89 +166,31 @@ def test_alias_map_and_resolve():
     assert name == "kappaf" and period is None
 
 
-from _probe_params import diff_params_vs_gams
-
-
-def test_diff_params_vs_gams_three_groups():
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    ref = ROOT / "output" / "gtap7_3x3_altertax_neos_bundle" / "out_local.gdx"
-    if not ref.exists():
-        pytest.skip("reference GDX absent")
-    adapter = AdapterRegistry.get("gtap")()
-    if ("gtap7_3x3", "altertax_check") not in adapter.enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    m = adapter.build_warmstarted_model("gtap7_3x3", "altertax_check")
-    result = diff_params_vs_gams(m, ref, "check", tol_rel=1e-3)
-    assert "diverge" in result and "ok" in result and "no_match" in result
-    assert isinstance(result["diverge"], list)
-    assert isinstance(result["ok"], list)
-    assert isinstance(result["no_match"], list)
-    assert "kappaf" not in {r["param"] for r in result["diverge"]}
-
-
 import pytest
-from _probe_params import diff_param_builds
 
 
-@pytest.mark.needs_path
-def test_diff_param_builds_runs_and_is_well_formed():
-    """diff_param_builds returns a sorted list of {param,cells,changed,max_rel,worst}.
-
-    NOTE: it returns [] on the current (faithful) code — the t0-dependence that
-    caused the shock bug was the base solving to MIS-calibrated pf0; now the base
-    solves to the calibrated values, so with/without t0 agree. The tool is the
-    regression guard: if a future change re-introduces a build-dependent Param,
-    this surfaces it. So we assert structure + sortedness, not a specific param.
-    """
-    import pytest
-
-    pytest.importorskip("pyomo")
-    from _adapter_protocol import AdapterRegistry
-
-    if ("gtap7_3x3", "altertax_check") not in AdapterRegistry.get(
-        "gtap"
-    )().enumerate_combinations():
-        pytest.skip("gtap7_3x3 not available")
-    changed = diff_param_builds("gtap7_3x3", tol_rel=1e-3)
-    assert isinstance(changed, list)
-    for r in changed:
-        assert {"param", "cells", "changed", "max_rel", "worst"} <= set(r)
-        assert r["changed"] >= 1
-    rels = [r["max_rel"] for r in changed]
-    assert rels == sorted(rels, reverse=True)
-
-
-def test_cli_params_runs(tmp_path):
-    import pytest
-
-    ref = ROOT / "output" / "gtap7_3x3_altertax_neos_bundle" / "out_local.gdx"
-    if not ref.exists():
-        pytest.skip("reference GDX absent")
-    cmd = [
-        "uv",
-        "run",
-        "python",
-        "scripts/parity/probe.py",
-        "--dataset",
-        "gtap7_3x3",
-        "--scenario",
-        "altertax_check",
-        "--params",
-        "--gdx-ref",
-        str(ref),
-        "--cache-dir",
-        str(tmp_path / "c"),
-    ]
-    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300)
-    if "not available" in (out.stdout + out.stderr):
-        pytest.skip("gtap7_3x3 not available")
-    assert out.returncode == 0, out.stderr
-    assert "coverage:" in out.stdout
-    assert "param" in out.stdout.lower()
+@pytest.mark.needs_gdxdump
+def test_cli_params_reads_the_recorded_run(tmp_path):
+    out = subprocess.run(
+        [
+            sys.executable,
+            "scripts/parity/probe.py",
+            "--dataset",
+            "gtap7_3x3",
+            "--scenario",
+            "altertax_check",
+            "--params",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    payload = json.loads(out.stdout)
+    assert payload["status"] != "error", payload["headline"]
+    # the parameters that are GAMS variables at the base: pf0, xf0 and others
+    assert payload["meta"]["n_verifiable"] >= 5
+    assert "pf0" not in {v["entity"] for v in payload["violations"]}
 
 
 # MAR-219: the cascade's seed-at-GAMS layer reads the case the MCP gate builds,

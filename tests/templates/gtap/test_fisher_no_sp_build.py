@@ -1,9 +1,7 @@
 """F3: build_equations_fisher no debe construir un modelo de periodo simple.
 
 Construia uno ENTERO para leer un solo Param (`xscale`) y lo tiraba acto
-seguido (`del _sp_tmp`).  En 3x3 cuesta poco; en 20x41 ese SP es el monolito
-completo (3,4M celdas), y mientras exista el monolito es dependencia de
-runtime.
+seguido (`del _sp_tmp`).  En 3x3 cuesta poco; en 20x41 ese SP son 3,4M celdas.
 
 `xscale` sale de los params sin modelo: `blocks/gtap/_derived_params.xscale_data`.
 Medido identico celda a celda (104 celdas, 3 datasets, diferencia 0,0).
@@ -19,10 +17,10 @@ from test_multiperiod_sets import _load_3x3_params
 
 
 def _mp(p):
-    from equilibria.templates.gtap.gtap_model_multiperiod import GTAPMultiPeriodModel
+    from equilibria.templates.gtap.gtap_block_model import GTAPBlockMultiPeriodModel
 
     rr = list(p.sets.r)[-1]
-    return GTAPMultiPeriodModel(p.sets, p, None, residual_region=rr)
+    return GTAPBlockMultiPeriodModel(p.sets, p, None, residual_region=rr)
 
 
 def test_build_equations_fisher_does_not_build_a_single_period_model():

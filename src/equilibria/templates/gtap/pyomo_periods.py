@@ -146,9 +146,9 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
     ) -> Reference:
         prep = self._reference_cache()
         if fresh:
-            snap = prep.build(self.pyomo, params, closure)
+            snap = prep.build(params, closure)
         else:
-            snap = prep.cached(self.pyomo, params, closure, period)
+            snap = prep.cached(params, closure, period)
         return _as_reference(snap, period)
 
     def replicate_reference(

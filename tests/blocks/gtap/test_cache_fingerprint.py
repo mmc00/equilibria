@@ -174,7 +174,7 @@ def test_any_py_file_in_the_code_folders_moves_the_key(monkeypatch, tmp_path):
     files = [
         "blocks/gtap/floors.py",  # missing from the old hand list
         "templates/gtap/recipe.py",
-        "templates/gtap/altertax/outer_loop.py",  # nested folder
+        "templates/gtap/altertax/postmodel.py",  # nested folder
         "solver/path_capi.py",
         "backends/pyomo_backend.py",
         "core/variables.py",

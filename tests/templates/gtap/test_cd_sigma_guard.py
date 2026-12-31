@@ -46,11 +46,11 @@ def test_no_production_nest_is_left_at_one(dataset, altertax):
 
 
 @pytest.mark.parametrize("nest", NESTS)
-@pytest.mark.parametrize("builder", ["blocks", "monolith"])
-def test_a_model_built_at_sigma_one_refuses(nest, builder):
+def test_a_model_built_at_sigma_one_refuses(nest):
     """Without the guard the price equation would read 1 = 1 and stop pinning
     its price, the #192 bug; the build must say so instead."""
     from equilibria.backends.pyomo_backend import BridgeTranslationError
+    from equilibria.templates.gtap.gtap_block_model import build_block_model
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
 
     p = _params("gtap7_3x3")
@@ -59,31 +59,7 @@ def test_a_model_built_at_sigma_one_refuses(nest, builder):
     closure = GTAPClosureConfig(name="base", closure_type="MCP")
     # blocks wrap the equation's ValueError, naming the equation
     with pytest.raises((ValueError, BridgeTranslationError), match="#192"):
-        if builder == "blocks":
-            from equilibria.templates.gtap.gtap_block_model import build_block_model
-
-            build_block_model(p, p.sets, closure, residual_region="ROW")
-        else:
-            from equilibria.templates.gtap.gtap_model_equations import (
-                GTAPModelEquations,
-            )
-
-            GTAPModelEquations(p.sets, p, closure).build_model()
-
-
-@pytest.mark.parametrize("nest", NESTS)
-def test_the_monolith_refuses_also_under_gempack(nest):
-    """``unit_sigma="gempack"`` is a blocks feature: the monolith keeps the #192
-    refusal whatever the closure says."""
-    from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
-    from equilibria.templates.gtap.gtap_model_equations import GTAPModelEquations
-
-    p = _params("gtap7_3x3")
-    r, a = next(iter(getattr(p.elasticities, nest)))
-    getattr(p.elasticities, nest)[(r, a)] = 1.0
-    closure = GTAPClosureConfig(name="base", closure_type="MCP", unit_sigma="gempack")
-    with pytest.raises(ValueError, match="#192"):
-        GTAPModelEquations(p.sets, p, closure).build_model()
+        build_block_model(p, p.sets, closure, residual_region="ROW")
 
 
 @pytest.mark.parametrize("nest", NESTS)

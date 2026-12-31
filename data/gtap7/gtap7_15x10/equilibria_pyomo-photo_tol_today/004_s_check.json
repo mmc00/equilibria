@@ -37,7 +37,7 @@
  "null_pivots": [
   0
  ],
- "wall_s": 0.743768332991749,
+ "wall_s": 0.5969788748770952,
  "closure": {
   "ifsub": 1,
   "savf": "capFix",

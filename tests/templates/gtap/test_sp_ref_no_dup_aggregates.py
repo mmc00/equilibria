@@ -43,7 +43,7 @@ _DUP_VARS = ("mfr_bs", "mfr_sb", "mfr_ss", "mfw_bs", "mfw_sb", "mfw_ss")
 
 @pytest.mark.parametrize("dataset", ["gtap7_3x3", "gtap7_15x10"])
 @pytest.mark.parametrize("if_sub", [False, True])
-def test_sp_reference_has_no_duplicate_fisher_aggregates(dataset, if_sub, monkeypatch):
+def test_sp_reference_has_no_duplicate_fisher_aggregates(dataset, if_sub):
     from equilibria.templates.gtap import GTAPParameters
     from equilibria.templates.gtap.gtap_contract import GTAPClosureConfig
     from equilibria.templates.gtap.sp_reference import build_sp_reference
@@ -68,11 +68,6 @@ def test_sp_reference_has_no_duplicate_fisher_aggregates(dataset, if_sub, monkey
         numeraire="pnum",
     )
 
-    # `EQUILIBRIA_GTAP_REF_MODEL="blocks"` era un NO-OP: el driver solo comparaba
-    # `== "monolith"`, asi que este test pasaba por el default, no por lo que
-    # creia pedir (medido: con "BASURA_XYZ" pasaba igual).  Ahora el valor se
-    # valida y "blocks" significa bloques, asi que la intencion queda expresada.
-    monkeypatch.setenv("EQUILIBRIA_GTAP_REF_MODEL", "blocks")
     sp = build_sp_reference(p.sets, p, gc, rr)
 
     sobran = [n for n in _DUP_EQS if getattr(sp, n, None) is not None]

@@ -2,27 +2,20 @@
 
 This is the COMPOSER: it assembles the migrated ``equilibria.blocks.gtap`` block
 units onto a single ``equilibria.model.Model``, translates that to Pyomo via the
-repaired ``PyomoBackend``, applies the monolith's benchmark scaling (so the
+repaired ``PyomoBackend``, applies the benchmark scaling (so the
 warm-start point matches GAMS ``cal.gms``), and hands the result to the EXISTING
 multi-period + PATH/IPOPT solve stack (``GTAPMultiPeriodModel`` /
 the core driver) unchanged.
 
-Design (mirrors the monolith's ``build_model`` ordering, gtap_model_equations.py:434):
+Design:
 
   compose 7 blocks -> PyomoBackend.build -> strip ``_con`` suffix
   -> apply_production_scaling -> align_xi_xaa_post_scaling
 
-The single-period block model produced by :func:`build_block_single_period` is
-form-identical to ``GTAPModelEquations.build_model()`` (Task 4: form+domain 0-diff,
-same 94 constraint families / 1116 cells / 1330 var cells). The scaling functions
-live in ``gtap_benchmark_scaling`` and are shared with the monolith, which keeps
-them as one-line delegators — they mutate the model's VarData by name
-(``hasattr``-guarded), so they operate correctly on the block model.
-
-This module NO longer imports the monolith. The multi-period reflection inherited
-from ``GTAPMultiPeriodModel`` asks ``_build_sp()`` for its SP model, and this class
-overrides it; before, it had to monkey-patch
-``GTAPModelEquations.build_model``. See ``docs/notes/architecture/monolith_vs_blocks.md``.
+The scaling functions live in ``gtap_benchmark_scaling`` and mutate the model's
+VarData by name (``hasattr``-guarded). "The monolith" in the comments below is the old
+single-file model ``gtap_model_equations.py``, removed in December 2026 (its last
+version is in the tag v1.0.1); see ``docs/notes/architecture/monolith_vs_blocks.md``.
 
 :class:`GTAPBlockMultiPeriodModel` subclasses ``GTAPMultiPeriodModel`` and swaps the
 single-period model source to the block-composed SP model by overriding
@@ -30,8 +23,7 @@ single-period model source to the block-composed SP model by overriding
 ``build_equations_fisher`` / ``seed_all_periods`` and the whole solve
 path are reused verbatim.
 
-FIDELITY: the monolith ``gtap_model_equations.py`` stays the parity ORACLE and is
-never edited. The blocks own the equations; the composer owns the post-registration
+The blocks own the equations; the composer owns the post-registration
 scaling + the seed.
 """
 
@@ -692,13 +684,10 @@ def build_block_single_period(
 class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
     """Multi-period GTAP model sourced from the composed symbolic blocks.
 
-    Identical to ``GTAPMultiPeriodModel`` except the single-period model reflected
-    into the multi-period structure is the block-composed one
-    (:func:`build_block_single_period`) rather than
-    ``GTAPModelEquations().build_model()``. All downstream machinery (var reflection,
-    constraint substitution, Fisher rows, seeding, and the
-    driver) is inherited unchanged — the block SP model is form-identical to the
-    monolith SP (Task 4), so the reflection produces an identical multi-period model.
+    ``GTAPMultiPeriodModel`` holds the multi-period machinery (constraint
+    substitution, Fisher rows, seeding); this class gives it the single-period model
+    it reflects, composed from the blocks (:func:`build_block_single_period`), and
+    reflects its variables.
     """
 
     def _block_sp(self) -> ConcreteModel:
@@ -712,26 +701,8 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
             self.params, self.sets, self.closure, self.residual_region
         )
 
-    def build_sets(self) -> ConcreteModel:
-        """Mark the model with its origin, in addition to building the sets.
-
-        The driver replicates `.fixed`/`lb`/`ub` from a reference SP and the
-        source HAS to be the same one that built the model: mixing a monolith
-        model with a blocks SP leaves the fixing misaligned (measured in
-        gtap7_3x3 pure ifSUB=1: codes {base:1, check:0, shock:0}).
-        """
-        m = super().build_sets()
-        m._sp_source = "blocks"
-        return m
-
     def _build_sp(self) -> ConcreteModel:
         """The SP model that the parent's multi-period reflection will read.
-
-        The only point where it differs from ``GTAPMultiPeriodModel``: the parent
-        calls this method each time it needs an SP, so overriding it is enough for
-        ALL its machinery (Var reflection, Constraint substitution, Fisher rows) to
-        work on blocks. Before, this was done by monkey-patching
-        ``GTAPModelEquations.build_model``.
 
         Delegates to ``_block_sp`` so that subclasses still have a single point to
         override.
@@ -741,9 +712,8 @@ class GTAPBlockMultiPeriodModel(GTAPMultiPeriodModel):
     def build_vars(self, m: ConcreteModel) -> ConcreteModel:
         """Reflect Var families from the block SP model (×3 periods).
 
-        Copy of the parent's reflection with the SP source swapped to the block
-        model. Kept in lockstep with ``GTAPMultiPeriodModel.build_vars``: it also
-        returns the SP it read, for ``build_equations_all_periods(m, sp=...)``.
+        An indexed Var gets ``(*key, t)`` and a scalar one ``(t,)``, for each period t,
+        with the single-period value and domain. Returns the SP it read, for ``build_equations_all_periods(m, sp=...)``.
         """
         from pyomo.environ import NonNegativeReals, Var
 

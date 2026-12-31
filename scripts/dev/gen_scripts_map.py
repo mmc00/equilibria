@@ -1,8 +1,7 @@
 """Genera el mapa de ``scripts/`` (la parte generada de ``scripts/readme.md``).
 
 Para cada script lee la primera linea de su docstring (o del comentario de
-cabecera), quien lo nombra (CI, tests, docs, otro codigo) y, para los de GTAP,
-si arma el modelo con bloques o con el monolito. El mapa se reescribe entre los
+cabecera) y quien lo nombra (CI, tests, docs, otro codigo). El mapa se reescribe entre los
 marcadores ``<!-- MAPA:INICIO -->`` y ``<!-- MAPA:FIN -->``; el resto del readme
 se escribe a mano.
 
@@ -76,21 +75,6 @@ def _nombrado_por(rel: str) -> list[str]:
     return quien
 
 
-def _camino(path: Path) -> str:
-    if path.suffix != ".py":
-        return ""
-    texto = path.read_text(errors="ignore")
-    bloques = "build_block_model" in texto
-    # GTAPMultiPeriodModel(...) construido a mano arma el SP con el monolito
-    # (_sp_source = "monolith"); los bloques pasan por build_block_model.
-    monolito = "GTAPModelEquations" in texto or (
-        "GTAPMultiPeriodModel(" in texto and not bloques
-    )
-    if bloques and monolito:
-        return "ambos"
-    return "bloques" if bloques else ("monolito" if monolito else "")
-
-
 def _celda(s: str) -> str:
     return s.replace("|", "\\|")
 
@@ -104,22 +88,18 @@ def mapa() -> str:
     salida = []
     for carpeta in sorted(por_carpeta):
         filas = sorted(por_carpeta[carpeta])
-        gtap = carpeta == "gtap"
         salida.append(
             f"### `{carpeta}/` ({len(filas)})\n"
             if carpeta != "(raíz)"
             else f"### raíz ({len(filas)})\n"
         )
-        cab = "| Script | Qué hace | Lo nombra |" + (" Modelo |" if gtap else "")
-        sep = "|---|---|---|" + ("---|" if gtap else "")
-        salida += [cab, sep]
+        salida += ["| Script | Qué hace | Lo nombra |", "|---|---|---|"]
         for f in filas:
             p = ROOT / f
             quien = ", ".join(_nombrado_por(f)) or "—"
-            fila = f"| `{Path(f).name}` | {_celda(_primera_linea(p))} | {quien} |"
-            if gtap:
-                fila += f" {_camino(p)} |"
-            salida.append(fila)
+            salida.append(
+                f"| `{Path(f).name}` | {_celda(_primera_linea(p))} | {quien} |"
+            )
         salida.append("")
     return "\n".join(salida).rstrip() + "\n"
 

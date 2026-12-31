@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -128,27 +129,36 @@ def solve_case(case: Case) -> Solved:
     return Solved(m, codes, residuals)
 
 
-def period_view(m: Any, period: str) -> Any:
-    """A model holding one period of ``m``'s variables, without the period index, for
-    the single-period lookups of ``_diff_core``."""
+def levels_view(levels: Mapping[str, Mapping[tuple, float]]) -> Any:
+    """A model holding ``{variable: {cell: level}}``, for the single-period lookups
+    of ``_diff_core``."""
     import pyomo.environ as pyo
 
     view = pyo.ConcreteModel()
-    view.i = pyo.Set(initialize=list(m.i))
+    for var, cells in levels.items():
+        if not cells or var in GAMS_NAMES.values():
+            continue
+        name = GAMS_NAMES.get(var, var)
+        if list(cells) == [()]:
+            view.add_component(name, pyo.Var(initialize=cells[()]))
+            continue
+        flat = {k[0] if len(k) == 1 else k: v for k, v in cells.items()}
+        view.add_component(name, pyo.Var(list(flat), initialize=flat))
+    return view
+
+
+def period_view(m: Any, period: str) -> Any:
+    """``levels_view`` of one period of ``m``'s variables."""
+    import pyomo.environ as pyo
+
+    levels: dict[str, dict[tuple, float]] = {}
     for var in m.component_objects(pyo.Var):
-        levels = {}
+        cells = levels.setdefault(var.name, {})
         for idx, cell in var.items():
             key = idx if isinstance(idx, tuple) else (idx,)
             if key[-1] == period and cell.value is not None:
-                levels[key[:-1] if len(key) != 2 else key[0]] = float(cell.value)
-        name = GAMS_NAMES.get(var.name, var.name)
-        if not levels or var.name in GAMS_NAMES.values():
-            continue
-        if list(levels) == [()]:
-            view.add_component(name, pyo.Var(initialize=levels[()]))
-        else:
-            view.add_component(name, pyo.Var(list(levels), initialize=levels))
-    return view
+                cells[key[:-1]] = float(cell.value)
+    return levels_view(levels)
 
 
 def _strip_prefixes(key: tuple) -> tuple:

@@ -262,10 +262,9 @@ def code_digest(files: Iterable[Path]) -> str:
     return h.hexdigest()[:24]
 
 
-# calls whose text only tells the user something (``require_blocks`` puts it in its error)
+# calls whose text only tells the user something
 _MESSAGE_CALLS = frozenset(
     ("warn", "warning", "info", "debug", "error", "exception", "critical", "print")
-    + ("require_blocks",)
 )
 
 
@@ -343,10 +342,9 @@ PYOMO_ONLY_FILES = (
     "solver/pyomo_results.py",
     "solver/jacobians",
     "templates/gtap/gtap_model_multiperiod.py",
-    "templates/gtap/gtap_model_equations.py",
     "templates/gtap/gtap_solver.py",
     "templates/gtap/gtap_equilibrium.py",
-    "templates/gtap/gtap_parity_pipeline.py",
+    "templates/gtap/variable_snapshot.py",
     "templates/gtap/period_debug.py",
     "templates/gtap/altertax",
 )

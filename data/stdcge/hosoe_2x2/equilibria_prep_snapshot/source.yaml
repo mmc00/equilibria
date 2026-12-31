@@ -7,6 +7,6 @@ source: 'equilibria prep snapshot of simple_open (equilibria.backends.prep_snaps
   on purpose with: uv run python scripts/dev/regen_prep_snapshot.py --template simple_open'
 license: equilibria output (MIT, as the package)
 outputs:
-  prep_snapshot.json: cdf5f8c12a02704b59488154bbf1c6fd10860faee613697fdcb04e6860417b28
+  prep_snapshot.json: d66d86152f2d8f7aff6252083ea19c53ceccad4fe8aa9705b457b6238798db8d
 status: verified
 notes: ''
