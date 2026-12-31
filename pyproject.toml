@@ -155,6 +155,8 @@ packages = ["src/equilibria"]
 "data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9/GHA_BaU.gdx"
 "data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt/GHA_BaU.gdx" = "equilibria/_bundled/manage/gha_gtap9_years/GHA_BaU.gdx"
 "data/manage/cri_gtap9/gams_mcp_baseline_y2030_nlpec-ipopt/CRI_BaU.gdx" = "equilibria/_bundled/manage/cri_gtap9/CRI_BaU.gdx"
+"data/manage/gtap9_settings/settings.gdx" = "equilibria/_bundled/manage/gtap9_settings/settings.gdx"
+"data/manage/gtap9_settings/cde.csv" = "equilibria/_bundled/manage/gtap9_settings/cde.csv"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -183,6 +185,8 @@ include = [
     "/data/manage/gha_gtap9/gams_mcp_baseline_y2015_nlpec-ipopt/GHA_BaU.gdx",
     "/data/manage/gha_gtap9_years/gams_mcp_baseline_y2030_nlpec-ipopt/GHA_BaU.gdx",
     "/data/manage/cri_gtap9/gams_mcp_baseline_y2030_nlpec-ipopt/CRI_BaU.gdx",
+    "/data/manage/gtap9_settings/settings.gdx",
+    "/data/manage/gtap9_settings/cde.csv",
 ]
 
 # ============================================================================

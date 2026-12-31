@@ -10,6 +10,9 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `equilibria.manage.build_country("COL")`: MANAGE's data for a region of GTAP 9 made in Python, with no
+  GAMS, checked against the World Bank's program (GDP of Colombia within 0.002 % to 2019). The emission
+  inventory, which that program leaves unsolved in Ghana and Costa Rica, is matched.
 - `equilibria.sam_tools.sam_from_gtap(database, region)`: the SAM of a region from your GTAP database,
   for any model. It reads the names of GTAP 7 on and the classic ones, up to GTAP 10, from a HAR or a
   GDX file.
