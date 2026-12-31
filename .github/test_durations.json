@@ -5366,6 +5366,7 @@
  "tests/templates/manage/test_build_country.py::test_the_gases_are_converted_to_co2_equivalent": 2.0,
  "tests/templates/manage/test_build_country.py::test_the_inventory_is_met_where_gtap_has_emissions": 0.01,
  "tests/templates/manage/test_build_country.py::test_the_whole_chain_gives_colombia": 24.53,
+ "tests/templates/manage/test_build_country.py::test_waste_is_in_the_sector_where_gtap_has_its_methane": 15.0,
  "tests/templates/manage/test_build_country.py::test_what_cannot_be_made_says_why": 1.32,
  "tests/templates/manage/test_build_sam.py::test_debt_that_is_not_defined_is_an_error": 0.02,
  "tests/templates/manage/test_build_sam.py::test_every_cell_before_the_balancing_is_the_one_of_gams[BGR]": 0.01,

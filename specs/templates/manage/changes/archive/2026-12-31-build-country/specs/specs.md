@@ -12,6 +12,8 @@ Source: MAR-409, change build-country, `data/manage/gams/gtapSamV6.gms`, `inc/Ba
   GAMS; what is left is the balancing of the SAM.
 - WHEN the emissions of a gas other than carbon dioxide are read THEN they are converted from tonnes of the
   gas to CO2 equivalent (`WARMING`), and the national inventory is matched.
+- WHEN the inventory of waste is shared out THEN the output of public services (`osg`) takes it, or water with
+  `waste="wtr"`, as upstream; the comparisons with GAMS use `"wtr"`.
 - WHEN the same country is asked for again THEN it is read from the cache; other options, data or code
   make it again.
 - WHEN a region has no data on foreign debt THEN it has none, and Walras holds.

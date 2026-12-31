@@ -78,7 +78,9 @@ def pair(request) -> tuple[MANAGEData, MANAGEData]:
     sam = {k: v / gams.scale["inScale"] for k, v in params["sam"].items()}
     default = {k.lower(): v for (k,), v in params["defpar"].items()}
     given = replace(_bridge(request.param), sam=sam, default=default)
-    ours = calibrate_country(given, GAMS / "gtapData9.gdx", GAMS / "ghg.gdx", 2015)
+    ours = calibrate_country(
+        given, GAMS / "gtapData9.gdx", GAMS / "ghg.gdx", 2015, "wtr"
+    )
     return ours, gams
 
 
@@ -165,6 +167,8 @@ def test_what_cannot_be_made_says_why() -> None:
         build_country("XSM", 2015)
     with pytest.raises(ValueError, match="nowhere"):
         build_country("nowhere")
+    with pytest.raises(ValueError, match="waste"):
+        build_country("COL", 2015, waste="omn")
 
 
 def test_a_download_that_is_not_the_file_is_refused(tmp_path, monkeypatch) -> None:
@@ -223,3 +227,24 @@ def test_the_gases_are_converted_to_co2_equivalent() -> None:
     total = {g: sum(v for c, v in cells.items() if c[0] == g) for g in ("ch4", "n2o")}
     assert total["ch4"] == pytest.approx(21 * 0.8925, rel=1e-3)
     assert total["n2o"] == pytest.approx(310 * 0.0223, rel=1e-3)
+
+
+def test_waste_is_in_the_sector_where_gtap_has_its_methane() -> None:
+    """Public services by default, or the program's choice, water; the total is the same."""
+    ours, program = (build_country("COL", 2015, waste=w) for w in ("osg", "wtr"))
+
+    def methane(data: MANAGEData) -> dict[str, float]:
+        out = {}
+        for (inventory, gas), v in data.base["emiInv"].items():
+            if gas == "ch4":
+                out[inventory] = v * data.scale["reEscale"]
+        return out
+
+    assert methane(ours) == pytest.approx(methane(program), rel=1e-6)
+
+    def waste(data: MANAGEData) -> set[str]:
+        shares = data.params["p_ghgInvAlloc"]
+        return {k[-1] for k, v in shares.items() if k[:2] == ("Waste", "ch4") and v}
+
+    assert waste(ours) == {"a-osg"}
+    assert waste(program) == {"a-wtr"}

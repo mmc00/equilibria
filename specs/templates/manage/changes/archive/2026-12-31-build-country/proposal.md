@@ -13,6 +13,8 @@ A MANAGE base came from a run of GAMS, so a new country needed GAMS and LibreOff
 - Methane, nitrous oxide and fluorinated gases are converted to CO2 equivalent. Upstream does not do it
   for GTAP 9 (`loadGtap.gms`, `gwp = 1`); its solve of the national inventory is then infeasible and
   its program goes on.
+- The inventory of waste goes to public services, where GTAP 9 has that methane, and not to water;
+  `waste="wtr"` is upstream's choice.
 - A country with no data on foreign debt has none; upstream has it pay on a debt of 0, which the model
   loses.
 

@@ -275,8 +275,9 @@ GDP is within 0.002 % to 2019. Five things to know:
   the national inventory is infeasible in 116 of the 117 regions with one, and the program goes on:
   `load("gha_gtap9")` has 12.4 Mt for Ghana, and its inventory is 27.8. Use `build_country` for
   carbon taxes and emission targets.
-- **Waste.** The program gives the inventory of waste to the water sector only, and GTAP has most of
-  that methane in public services (`osg`). The total of the country is right; the sector is not.
+- **Waste.** The program gives the inventory of waste to the water sector, and GTAP has the methane of
+  landfills in public services (`osg`): 1,300 Mt in the world, and 1,262 in the inventories. Here it
+  goes to public services; `build_country("COL", waste="wtr")` is the program's choice.
 - **Balancing.** GAMS stops at its tolerance and Python at the optimum, so small cells differ. Ghana
   exports nearly all the electronics it has, and there the difference reaches 1.6 % of a flow.
 - **Countries with no data on foreign debt** (74 of the 140 regions) have none.

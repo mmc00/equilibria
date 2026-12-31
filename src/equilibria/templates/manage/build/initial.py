@@ -28,6 +28,7 @@ from equilibria.templates.manage.build.emissions import (
     ELECTRICITY,
     GASES,
     INVENTORIES,
+    WASTE_SECTORS,
     Emissions,
     country_emissions,
 )
@@ -1217,11 +1218,16 @@ def _land_data(path: Path, c: _Country) -> tuple[Table, Table, Table]:
 
 
 def calibrate_country(
-    bridge: Bridge, gtap: Path, inventories: Path, last_year: int = LAST_YEAR
+    bridge: Bridge,
+    gtap: Path,
+    inventories: Path,
+    last_year: int = LAST_YEAR,
+    waste: str = WASTE_SECTORS[0],
 ) -> MANAGEData:
     """The base year and the closure of MANAGE for the country of ``bridge``, to
     ``last_year``. ``gtap`` is the GTAP database (land and emissions) and ``inventories``
-    the national inventories of emissions (``ghg.gdx``)."""
+    the national inventories of emissions (``ghg.gdx``), whose waste is put in the GTAP sector
+    ``waste``."""
     if not BASE_YEAR < last_year <= LAST_PROJECTED:
         raise ValueError(
             f"last_year = {last_year}: from {BASE_YEAR + 1} to {LAST_PROJECTED} expected"
@@ -1239,7 +1245,7 @@ def calibrate_country(
     found = country_emissions(
         gtap, inventories, bridge.region, c.sam,
         {n: c.one(n) for n in ("a", "i", "h", "gov", "lnd", "cap")}, *codes,
-        year=BASE_YEAR,
+        year=BASE_YEAR, waste=waste,
     )  # fmt: skip
     goods, (row,) = c.one("i"), c.one("row")
     gdp = math.fsum(c.sam[i, o] for i in goods for o in (*c.one("oa"), row))

@@ -41,6 +41,9 @@ WARMING = {"ch4": 21.0, "n2o": 310.0}
 WARMING_FLUORINATED = {"crp": 3457.9, "nfm": 7400.1, "ele": 1734.8, "ely": 23900.0}
 _FUGITIVE = ("coa", "gas", "oil", "gdt", "p_c")
 _FOSSIL = ("coa", "oil", "gas")
+#: The sectors that may take the inventory of waste: public services, where GTAP 9 has the
+#: methane of landfills, or water, all of whose emissions MANAGE-WB takes as waste.
+WASTE_SECTORS = ("osg", "wtr")
 _PENALTY = 10.0  # of the shares of a cell not adding to 1
 
 Cell = tuple[str, str, str]  # gas, source, buyer: GTAP codes in lower case
@@ -113,9 +116,10 @@ def read_inventory(path: Path, region: str, year: int) -> dict[tuple[str, str], 
     return dict(out)
 
 
-def _wanted(gas: str, source: str, buyer: str) -> dict[str, float]:
+def _wanted(gas: str, source: str, buyer: str, waste: str) -> dict[str, float]:
     """The share of a GTAP cell in each inventory, before it is scaled to 1. The rules
-    of the program in its order: a later one replaces an earlier one."""
+    of the program in its order: a later one replaces an earlier one. With ``waste`` not
+    ``"wtr"`` the last one is ours."""
     out: dict[str, float] = {}
     farm = buyer in CROPS or buyer in ANIMALS
     activity = buyer not in (HOUSEHOLDS, GOVERNMENT)
@@ -124,7 +128,7 @@ def _wanted(gas: str, source: str, buyer: str) -> dict[str, float]:
     process = source in (LAND, CAPITAL, OUTPUT)
     energy = source in (*_FOSSIL, "gdt")
 
-    if buyer == "wtr":
+    if buyer == waste == "wtr":
         out["Waste"] = 1.0
     if farm and process:
         out["agri"] = 1.0
@@ -170,11 +174,15 @@ def _wanted(gas: str, source: str, buyer: str) -> dict[str, float]:
         out["ManuCons"] = 0.0
     if power:
         out["ManuCons"] = out["Fugi"] = 0.0
+    if waste != "wtr" and gas != "co2" and source == OUTPUT and buyer in (waste, "wtr"):
+        out = {"Waste": 1.0}
     return {k: v for k, v in out.items() if v}
 
 
 def allocate(
-    emissions: Mapping[Cell, float], inventory: Mapping[tuple[str, str], float]
+    emissions: Mapping[Cell, float],
+    inventory: Mapping[tuple[str, str], float],
+    waste: str = WASTE_SECTORS[0],
 ) -> dict[tuple[str, Cell], float]:
     """The share of each GTAP cell in each inventory, so that the inventories are the ones
     of the country: the least squares of the relative changes of the shares, plus a
@@ -187,7 +195,7 @@ def allocate(
         pairs: list[tuple[str, Cell]] = []
         start: list[float] = []
         for cell in cells:
-            wanted = _wanted(*cell)
+            wanted = _wanted(*cell, waste)
             if known and not wanted:
                 raise ValueError(f"no inventory takes the emissions {cell}")
             wanted = {i: v for i, v in wanted.items() if i in known}
@@ -267,11 +275,15 @@ def country_emissions(
     activities: Mapping[str, tuple[str, ...]],
     products: Mapping[str, tuple[str, ...]],
     year: int = 2014,
+    waste: str = WASTE_SECTORS[0],
 ) -> Emissions:
     """The emissions of ``region`` over the cells of ``sam`` (receiver, payer).
 
     ``accounts`` has the members of ``a``, ``i``, ``h``, ``gov``, ``lnd`` and ``cap``;
-    ``activities`` and ``products`` the accounts of each GTAP code."""
+    ``activities`` and ``products`` the accounts of each GTAP code; ``waste`` is the
+    sector of ``WASTE_SECTORS`` that takes the inventory of waste."""
+    if waste not in WASTE_SECTORS:
+        raise ValueError(f"waste = {waste!r}: one of {WASTE_SECTORS} expected")
     raw, burnt = read_emissions(gtap, region)
     of = {name: tuple(members) for name, members in accounts.items()}
     sources = {**products, LAND: of["lnd"], CAPITAL: of["cap"]}
@@ -298,9 +310,9 @@ def country_emissions(
     }
     inventory = read_inventory(inventories, region, year)
     # an inventory with no emission of GTAP to fill it is left out
-    reached = {(i, cell[0]) for cell in raw for i in _wanted(*cell)}
+    reached = {(i, cell[0]) for cell in raw for i in _wanted(*cell, waste)}
     inventory = {k: v for k, v in inventory.items() if v and k in reached}
-    split = allocate(raw, inventory)
+    split = allocate(raw, inventory, waste)
     if inventory:
         gases = {gas for _, gas in inventory}
         scale: dict[Cell, float] = defaultdict(float)
