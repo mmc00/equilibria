@@ -118,6 +118,8 @@ from equilibria.sam_tools import (
     audit_sam,
     mip_to_sam,
     ieem_to_pep,
+    sam_from_gtap,
+    GTAPDatabase,
 )
 ```
 

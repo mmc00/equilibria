@@ -8,6 +8,7 @@ This module provides tools for:
 
 Key functions:
 - mip_to_sam: Convert MIP to SAM with flexible balancing
+- sam_from_gtap: A region's SAM from a GTAP database
 - ieem_to_pep: Convert IEEM SAM to PEP format
 - load_mip_excel: Load MIP from Excel with auto-detection
 - validate_mip_balances: Check MIP balance constraints
@@ -49,6 +50,7 @@ from equilibria.sam_tools.enums import (
     SAMFormat,
     WorkflowOperation,
 )
+from equilibria.sam_tools.gtap import GTAPDatabase, sam_from_gtap
 from equilibria.sam_tools.mip_loader import (
     MIPConfig,
     MIPData,
@@ -74,6 +76,9 @@ __all__ = [
     "mip_to_sam",
     "MIPToSAMResult",
     "BalancingMethod",
+    # A SAM from a GTAP database
+    "sam_from_gtap",
+    "GTAPDatabase",
     # MIP loading
     "MIPData",
     "MIPConfig",

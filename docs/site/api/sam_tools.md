@@ -5,6 +5,13 @@
    :members:
 ```
 
+## A SAM from a GTAP database
+
+```{eval-rst}
+.. automodule:: equilibria.sam_tools.gtap
+   :members:
+```
+
 ## Transformation primitives
 
 ```{eval-rst}

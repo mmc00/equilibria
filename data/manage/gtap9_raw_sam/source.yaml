@@ -1,0 +1,16 @@
+kind: data
+model: manage
+dataset: gtap9_raw_sam
+source: samFin of MANAGE-WB's gtapSamV6.gms before its own changes, for GHA and CRI,
+  made from manage/gams/dat/gtapData9.gdx by run_raw_sam.sh on macOS 26.2, GAMS 53.5.0,
+  2026-12-31
+license: Derived from the GTAP 9 Data Base (free archived release; cite Aguiar, A.,
+  Narayanan, B. and McDougall, R. (2016), An Overview of the GTAP 9 Data Base, Journal
+  of Global Economic Analysis 1(1), 181-208) through MANAGE-WB (MIT with the World
+  Bank IGO Rider)
+outputs:
+  CRI_raw_sam.gdx: f0fe0c7571c0e6d2f033c3c3bf5b76f1c27a09c1ccc45844e23aa98ca7feac97
+  GHA_raw_sam.gdx: 09e77a2bdbd973792cc995d64634b44f0610f6f71f96321333b5bd9d6291fcef
+  run_raw_sam.sh: 7e4a686808e8f159faa1a0a9ee8391f7d9e6476ceeab98f96e879e6fa8b51503
+status: verified
+notes: ''
