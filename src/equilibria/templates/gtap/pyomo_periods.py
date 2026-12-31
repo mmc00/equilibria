@@ -13,7 +13,7 @@ from typing import Any
 
 import pyomo.environ as pyo
 
-from equilibria.backends.pyomo_periods import PyomoPeriodModel, worst_row
+from equilibria.backends.pyomo_periods import PyomoPeriodModel
 from equilibria.core.run_check import RunCheck
 from equilibria.templates.gtap.instruments import exogenous_test
 from equilibria.templates.gtap.period_model import (
@@ -132,9 +132,6 @@ class GTAPPyomoPeriodModel(PyomoPeriodModel):
             return abs(pyo.value(row.body) - pyo.value(row.upper))
         finally:
             walras.set_value(level, skip_validation=True)
-
-    def worst_row(self, period: str) -> tuple[str, float]:
-        return worst_row(self.pyomo, period)
 
     def on_floor(self, period: str) -> tuple[str, ...]:
         return tuple(

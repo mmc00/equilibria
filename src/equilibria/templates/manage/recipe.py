@@ -18,6 +18,7 @@ from equilibria.core.recipe import (
 from equilibria.core.steps import freeze_other_periods
 from equilibria.templates.manage.continuation import BackendStrategy, backend_solver
 from equilibria.templates.manage.data import BASE_YEAR
+from equilibria.templates.manage.run_checks import check_year
 from equilibria.templates.manage.steps import (
     advance_year,
     positive_rate,
@@ -56,6 +57,7 @@ def manage_years(
                 ),
                 solver=positive_rate(solver or backend_solver),
                 strategy=strategy or BackendStrategy(),
+                check=check_year,
             ),
         },
     )

@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 
+from equilibria.core.driver import NOT_SOLVED
 from equilibria.doctor.dependencies import MISSING, OK, WARN, Check
 
 NUMERAIRE_PCT = 10.0
@@ -37,6 +38,7 @@ CALIBRATION_TOL = 3e-5  # largest residual at the calibrated levels; worst 5.5e-
 MOVE_PCT = 1e-2  # largest move, % of the variable's largest level; worst 1.5e-3
 SOLUTION_TOL = 1e-6  # largest residual after the shock; worst 9.9e-8
 WALRAS_TOL = 1e-7  # gap over income; worst 9.1e-9
+SAME_PCT = 1e-4  # two backends, % of the variable's largest level
 HOMOGENEITY_TOL = 1e-5  # largest distance of a ratio from 1.1 or 1; worst 1.1e-6
 
 #: A level below this share of its variable's largest is not compared: the solver's
@@ -160,6 +162,57 @@ def walras(flight: Flight, what: str, gap: Any) -> Check:
     share = abs(off) / abs(income)
     text = f"{what} within {share:.1e} of income"
     return Check(name, OK if share <= WALRAS_TOL else MISSING, text)
+
+
+def same_point(
+    one: Flight, other: Flight, who: str, skip: Collection[str] = ()
+) -> Check:
+    """Two runs of one exercise by different ways: a model whose equations hold at more
+    than one point can solve well both times and answer differently. ``skip`` names what
+    is zero but for the rounding."""
+    name = "backends"
+    for flight in (one, other):
+        if (why := flight.unsolved()) is not None:
+            return _failed(name, why)
+    first, second = (
+        {n: v for n, v in levels(f.model, f.last).items() if n not in skip}
+        for f in (one, other)
+    )
+    pct, cell = largest_move(first, second)
+    if not pct <= SAME_PCT:
+        return Check(
+            name,
+            MISSING,
+            f"{who} differ in {cell} by {pct:.1e} % of its variable's largest level",
+            "the equations hold at more than one point: apply the shock in more steps",
+        )
+    return Check(name, OK, f"{who} reach the same solution, within {pct:.1e} %")
+
+
+def every_year(flight: Flight, what: str) -> Check:
+    """Each solved year of a run, by what the run measured in it (``run_checks``)."""
+    name = "years"
+    solved = [p for p, r in flight.exercise.codes.items() if r["code"] != NOT_SOLVED]
+    if (why := flight.unsolved(*solved)) is not None:
+        return Check(name, MISSING, f"{what}: {why}")
+    found = [flight.model.run_checks[p] for p in solved]
+    for c in found:
+        if not c.worst_residual <= SOLUTION_TOL:
+            text = f"{what}: {c.period}: {c.worst_row} is off by {c.worst_residual:.1e}"
+            return Check(name, MISSING, text)
+        if c.sign_changes:
+            text = f"{what}: {c.period}: {c.sign_changes[0]} changed sign"
+            return Check(name, MISSING, text)
+    gap = max(abs(c.gap or 0.0) / abs(c.income) for c in found)
+    if not gap <= WALRAS_TOL:
+        return Check(name, MISSING, f"{what}: Walras is {gap:.1e} of income")
+    off = max(c.worst_residual for c in found)
+    return Check(
+        name,
+        OK,
+        f"{what}: in each of {len(found)} years every equation holds within {off:.1e}, "
+        f"Walras within {gap:.1e} of income, and no sign changes",
+    )
 
 
 def homogeneity(flight: Flight, before: Table, after: Table, classes: Classes) -> Check:

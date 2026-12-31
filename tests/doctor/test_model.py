@@ -4,6 +4,7 @@ when what it looks at is wrong."""
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
 import shutil
 from types import SimpleNamespace
 from typing import Any
@@ -13,6 +14,7 @@ from click.testing import CliRunner
 
 import equilibria.gtap as door
 from equilibria.cli import main
+from equilibria.core.run_check import RunCheck
 from equilibria.doctor import MISSING, OK, WARN, Check, cases, check_model, cli
 from equilibria.doctor import model as checks
 
@@ -44,10 +46,60 @@ def test_simple_passes_the_four() -> None:
 @pytest.mark.usefixtures("_ipopt")
 def test_a_dynamic_model_says_what_it_does_not_measure() -> None:
     found = check_model("manage")
+    jax = importlib.util.find_spec("jax") is not None
     assert _status(found) == {
         "calibration": WARN, "solution": OK, "walras": OK, "homogeneity": WARN,
+        "backends": OK if jax else WARN, "years": WARN,
     }, found  # fmt: skip
     assert all(c.detail.startswith("not measured") for c in found if c.status == WARN)
+
+
+@pytest.mark.usefixtures("_ipopt")
+def test_manage_looks_at_several_years_when_the_data_have_them() -> None:
+    from equilibria.manage import load
+
+    found = cases._manage_years(load("gha_gtap9_years"))
+    assert (found.status, "2 years" in found.detail) == (OK, True), found
+
+
+def _years(**wrong: Any) -> Check:
+    good = RunCheck("2016", 1e-9, 1e5, "e_xp[a]", 1e-10, sign_changes=())
+    model = SimpleNamespace(run_checks={"2016": dataclasses.replace(good, **wrong)})
+    codes = {
+        "2014": {"code": "not solved", "residual": 5.0},
+        "2016": {"code": "optimal", "residual": 1e-10},
+    }
+    return checks.every_year(
+        checks.Flight(SimpleNamespace(codes=codes, model=model)), "target"
+    )
+
+
+def test_one_wrong_year_fails_the_years() -> None:
+    assert _years().status == OK
+    for wrong in (
+        {"worst_residual": 1e-3},
+        {"gap": 1.0},
+        {"gap": float("nan")},
+        {"sign_changes": ("xp[a]",)},
+    ):
+        assert _years(**wrong).status == MISSING, wrong
+
+
+def test_two_backends_at_two_points_fail() -> None:
+    def ran(x: float) -> checks.Flight:
+        model = SimpleNamespace(
+            periods=("2015",),
+            exogenous=lambda: frozenset(),
+            var_names=lambda: ("xp", "walras"),
+            values=lambda name, _p: {("a",): x if name == "xp" else x * 1e-11},
+        )
+        codes = {"2015": {"code": "optimal", "residual": 0.0}}
+        return checks.Flight(SimpleNamespace(codes=codes, model=model))
+
+    same = checks.same_point(ran(1.0), ran(1.0 + 1e-10), "A and B", skip={"walras"})
+    assert same.status == OK
+    moved = checks.same_point(ran(1.0), ran(1.1), "A and B", skip={"walras"})
+    assert (moved.status, "xp[a]" in moved.detail) == (MISSING, True)
 
 
 @pytest.fixture

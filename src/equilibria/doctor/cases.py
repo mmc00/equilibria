@@ -3,13 +3,14 @@ in it, and which of its variables are money (``Classes``)."""
 
 from __future__ import annotations
 
+import importlib.util
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
 from equilibria.doctor import model as checks
 from equilibria.doctor.dependencies import Check
-from equilibria.doctor.model import NUMERAIRE_PCT, Classes, fly
+from equilibria.doctor.model import NUMERAIRE_PCT, Classes, Flight, fly
 
 SHOCK_PCT = 10.0
 
@@ -349,8 +350,9 @@ def horridge_simple(data: Any = None, closure: Any = None) -> list[Check]:
 
 
 def manage(data: Any = None, closure: Any = None) -> list[Check]:
-    """MANAGE-WB, on Pyomo, one year ahead. It is dynamic, so two of the four do not
-    apply as they stand."""
+    """MANAGE-WB: a tariff shock one year ahead, on Pyomo and on JAX, and, when the data
+    have more years, an emission target over two of them. It is dynamic, so two of the
+    four do not apply as they stand."""
     from equilibria.manage import (
         MANAGE,
         Change,
@@ -362,18 +364,22 @@ def manage(data: Any = None, closure: Any = None) -> list[Check]:
         manage_shock_year,
         shock,
     )
+    from equilibria.templates.manage.run_checks import walras_gap
 
     data = load(data or "gha_gtap9") if _is_source(data) else data
     policy = Shock("tariffs", (Change("tImp", cells_over("iImp"), scale=1.1),), steps=3)
     closure = (closure or ClosureConfig.baseline()).holding(policy, data)
-    ran = fly(
-        Exercise(
-            MANAGE(dataset=data, closure=closure),
-            manage_shock_year(steps=policy.steps),
-            shock=shock(policy, data, closure),
+
+    def run(backend: Any) -> Flight:
+        return fly(
+            Exercise(
+                MANAGE(dataset=data, closure=closure, backend=backend),
+                manage_shock_year(steps=policy.steps),
+                shock=shock(policy, data, closure),
+            )
         )
-    )
-    m = ran.model
+
+    ran = run("pyomo")
     return [
         checks.not_measured(
             "calibration",
@@ -384,12 +390,43 @@ def manage(data: Any = None, closure: Any = None) -> list[Check]:
         checks.walras(
             ran,
             "the balance left out holds",
-            lambda: (m.value("walras", (), ran.last), m.value("gdpmp", (), ran.last)),
+            lambda: (
+                walras_gap(ran.model, ran.last),
+                ran.model.value("gdpmp", (), ran.last),
+            ),
         ),
         checks.not_measured(
             "homogeneity", "last year's debts are fixed amounts of money"
         ),
+        _manage_backends(ran, run),
+        _manage_years(data),
     ]
+
+
+def _manage_backends(ran: Flight, run: Callable[[Any], Flight]) -> Check:
+    """The same shock on JAX: MANAGE's equations can hold at more than one point, and
+    the two backends walk to theirs by different ways."""
+    if importlib.util.find_spec("jax") is None:
+        return checks.not_measured(
+            "backends", 'JAX is not installed (pip install "equilibria[family]")'
+        )
+    return checks.same_point(ran, run("family"), "Pyomo and JAX", skip={"walras"})
+
+
+def _manage_years(data: Any) -> Check:
+    """Two years in a row, with the closure that changes the most: real GDP free and
+    the emission tax found."""
+    from equilibria.manage import MANAGE, target_exercise
+
+    if len(data.years) < 3:
+        return checks.not_measured(
+            "years",
+            "these data have one solved year; equilibria doctor manage gha_gtap9_years "
+            "looks at several",
+        )
+    last = data.years[2]
+    ran = fly(target_exercise(0.10, last, MANAGE(dataset=data)))
+    return checks.every_year(ran, f"emission target to {last}")
 
 
 def _no_closure(model: str, closure: Any) -> None:

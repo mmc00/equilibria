@@ -258,6 +258,7 @@ tests/gtapcour/test_results.py
 tests/manage/test_check_steps.py
 tests/manage/test_replicate.py
 tests/manage/test_results.py
+tests/manage/test_run_checks.py
 tests/manage/test_shock.py
 tests/paper/test_run_tables.py
 tests/parity/test_cascade_classify.py
