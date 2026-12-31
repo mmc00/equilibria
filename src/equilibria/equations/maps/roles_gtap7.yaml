@@ -1,0 +1,65 @@
+# GTAP v7: the part each name plays (roles.yaml). GTAP writes the nest in the name (va, nd);
+# here it is an index, as in a model with a tree.
+#
+#   node:   the input or nest a name is about: a fixed one (va), or {by: i} when it is the
+#           index i. under: the nest above it, for a share.
+#   nests:  the inputs of each nest; one and two stand for the members of a set.
+nests: {xp: [nd, va], nd: [one, two], va: [one, two]}
+top: xp
+names:
+  # --- quantities ---
+  xp: {role: quantity, node: xp}
+  nd: {role: quantity, node: nd}
+  va: {role: quantity, node: va}
+  xaa: {role: quantity, node: {by: i}}
+  xf: {role: quantity, node: {by: f}}
+  # --- prices ---
+  px: {role: price, node: xp}
+  pnd: {role: price, node: nd}
+  pva: {role: price, node: va}
+  pa: {role: price, node: {by: i}}
+  pfa: {role: price, node: {by: f}}
+  # --- shares ---
+  and_param: {role: share, node: nd, under: xp}
+  nd_share: {role: share, node: nd, under: xp}
+  ava_param: {role: share, node: va, under: xp}
+  p_io: {role: share, node: {by: i}, under: nd}
+  io_param: {role: share, node: {by: i}, under: nd}
+  af_param: {role: share, node: {by: f}, under: va}
+  # --- elasticities ---
+  sigmap: {role: elasticity, node: xp}
+  sigmand: {role: elasticity, node: nd}
+  sigmav: {role: elasticity, node: va}
+  # --- productivity ---
+  axp: {role: productivity, node: xp}
+  lambdand: {role: productivity, node: nd}
+  lambdava: {role: productivity, node: va}
+  lambdaio: {role: productivity, node: {by: i}}
+  lambdaf: {role: productivity, node: {by: f}}
+  # --- the price of the output ---
+  p_rai: {role: net_price}
+  pp_rai: {role: gross_price}
+  prdtx_rai: {role: tax}
+  # --- the split of the output between goods ---
+  x: {role: own}
+  xs: {role: own}
+  ps: {role: own}
+  xscale: {role: own}
+  gx_param: {role: own}
+  p_ax: {role: own}
+  omegas: {role: own}
+  sigmas: {role: own}
+equations:
+  eq_nd: {role: demand for an input, node: nd, under: xp}
+  eq_va: {role: demand for an input, node: va, under: xp}
+  eq_xfeq: {role: demand for an input, node: {by: f}, under: va}
+  eq_xaa_activity: {role: demand for an input, node: {by: i}, under: nd}
+  eq_pxeq: {role: price of a nest, node: xp}
+  eq_pndeq: {role: price of a nest, node: nd}
+  eq_pvaeq: {role: price of a nest, node: va}
+  eq_pp_rai: {role: price of the output with the tax}
+  eq_x: {role: output of each good}
+  eq_po: {role: total output of an activity}
+  eq_peq: {role: demand for the good of each activity}
+  eq_xs: {role: total supply of a good}
+elsewhere: {}

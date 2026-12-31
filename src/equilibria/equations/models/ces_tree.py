@@ -151,6 +151,62 @@ class Shares:
         return self.children_of(cell[self.names.parent_set], owner)
 
 
+def notes(tree: CESTree, equation: str) -> list[str]:
+    """What a reader needs beside the formula of ``equation``."""
+    names = Names(tree)
+    top = f"the shifter {tree.shifter} of a nest enters only if it is the top nest"
+    shifts = [top] if tree.shifter and tree.top else []
+    if equation == names.demand:
+        over = names.bound_parent
+        return [
+            f"the sum over {over} covers the nests above the input, those with a share in "
+            f"{tree.alpha}",
+            *shifts,
+        ]
+    over = tree.node_set + ("'" if names.parent_set == tree.node_set else "")
+    covers = (
+        f"the sum over {over} covers the inputs of the nest, those with a share in "
+        f"{tree.alpha}"
+    )
+    if equation == names.exhaustion:
+        return [covers, "it is written only for an additive nest"]
+    return [covers, *shifts]
+
+
+class TreeModel:
+    """One ``CESTree`` seen as a model with a single block."""
+
+    CASES = CASES
+
+    def __init__(self, tree: CESTree) -> None:
+        self.tree, self.TITLE, names = tree, tree.name, Names(tree)
+        self._says = {
+            names.demand: "Demand for an input under its nests",
+            names.dual: "Price of a nest",
+            names.exhaustion: "Price of an additive nest that exhausts its value",
+        }
+
+    def cases(self, closure: Any = None) -> list[str]:
+        del closure
+        return cases(self.tree)
+
+    def describe(self, what: str, case: str, closure: Any = None) -> dict[str, Formula]:
+        del what, closure
+        return describe(self.tree, case)
+
+    def notes(self, equation: str, forms: Any, closure: Any = None) -> list[str]:
+        del forms, closure
+        return notes(self.tree, equation)
+
+    def originals(self) -> dict[str, tuple[str, str]]:
+        return {n: (says, "") for n, says in self._says.items()}
+
+    def variables(self) -> frozenset[str]:
+        """The names that are variables; the others are parameters."""
+        t = self.tree
+        return frozenset(filter(None, (t.quantity, t.price, t.index_price, t.shifter)))
+
+
 def limits(tree: CESTree, equation: str) -> dict[str, str]:
     """The set the sum of ``equation`` runs over, and the share that limits it."""
     names = Names(tree)

@@ -68,22 +68,7 @@ _ONLY_FOR: dict[str, tuple[str, ...]] = {
     "chixFacFP": ("fp",),
     "chixFacNRG": ("nrgFac",),
 }
-_NOTES = {
-    "e_xfac": [
-        "the sum over fpPar covers the nests above the input, those with a share in "
-        "p_alphaXfac",
-        "the shifter lambdaxfac of a nest enters only if it is the top nest",
-    ],
-    "e_pxfac": [
-        "the sum over fpNest covers the inputs of the nest, those with a share in "
-        "p_alphaXfac",
-        "the shifter lambdaxfac of a nest enters only if it is the top nest",
-    ],
-    "e_pxfacInd": [
-        "the sum over fpNest covers the inputs of the nest, those with a share in "
-        "p_alphaXfac",
-        "it is written only for an additive nest",
-    ],
+_NOTES: dict[str, list[str]] = {
     "e_xap": ["it is 0 when the commodity is not an input of the activity"],
     "e_lambdaxfac": [
         "aagr is the group of the activity a",
@@ -113,6 +98,8 @@ def cases(closure: Any = None) -> list[str]:
 def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[str]:
     """What a reader needs beside the formulas of ``equation``."""
     del forms, closure
+    if equation in _TREE_ROWS:
+        return ces_tree.notes(_TREE, equation)
     return list(_NOTES.get(equation, []))
 
 
@@ -135,6 +122,12 @@ def translation(names: str) -> _GamsNames | None:
 def originals() -> dict[str, tuple[str, str]]:
     """What each equation says, and its name in GAMS, which is the same."""
     return {n: (text, f"GAMS {n}") for n, text in _SAYS.items()}
+
+
+@cache
+def variables() -> frozenset[str]:
+    """The names that are variables; the others are parameters."""
+    return frozenset(sample().variable_manager.list_vars())
 
 
 # --- describing --------------------------------------------------------------------------

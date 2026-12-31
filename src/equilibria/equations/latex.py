@@ -12,6 +12,10 @@ _ESCAPES = {c: "\\" + c for c in "_%&#${}"} | {
 _SUM, _PRODUCT, _POWER = 1, 2, 3  # how tightly the place around a tree binds
 
 
+class Symbol(str):
+    """A name that is already LaTeX (``\\alpha``), not a name of the code."""
+
+
 def escape(text: str) -> str:
     """``text`` with the characters LaTeX keeps for itself written out."""
     return "".join(_ESCAPES.get(c, c) for c in text)
@@ -63,7 +67,9 @@ def _tex(tree: Tree, around: int = 0) -> str:
         return _paren(text) if loose else text
     if isinstance(tree, Ref):
         below = ",".join(_index(i) for i in tree.index)
-        return code_symbol(tree.name) + (f"_{{{below}}}" if below else "")
+        name = tree.name
+        text = str(name) if isinstance(name, Symbol) else code_symbol(name)
+        return text + (f"_{{{below}}}" if below else "")
     if isinstance(tree, Sum):
         letters = ",".join(_letter(b.letter) for b in tree.over)
         sign = r"\prod" if tree.product else r"\sum"

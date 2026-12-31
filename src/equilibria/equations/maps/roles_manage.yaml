@@ -1,0 +1,45 @@
+# MANAGE: the part each name plays (roles.yaml). The names of its production tree take theirs
+# from the fields of the CESTree block, so they are not here.
+names:
+  px: {role: net_price}
+  pp: {role: gross_price}
+  tPrd: {role: tax}
+  tpsb: {role: own}
+  tPhn: {role: own}
+  tEmi: {role: own}
+  emical: {role: own}
+  chiEmiXP: {role: own}
+  p_phiEmiXP: {role: own}
+  p_rhoEmiXP: {role: own}
+  xa: {role: own}
+  paf: {role: own}
+  p_chiPA: {role: own}
+  xp: {role: own}
+  xp_t0: {role: own}
+  xfac_t0: {role: own}
+  xs: {role: own}
+  yieldLnd: {role: own}
+  chixFacF: {role: own}
+  chixFacA: {role: own}
+  chixFacV: {role: own}
+  chixFacFA: {role: own}
+  chixFacAgr: {role: own}
+  chixFacL: {role: own}
+  chixFacK: {role: own}
+  chixFacKL: {role: own}
+  chixFacFP: {role: own}
+  chixFacNRG: {role: own}
+equations:
+  e_xap: {role: use of a commodity}
+  e_pap: {role: price of a commodity in the tree}
+  e_lambdaxfac: {role: productivity of an input}
+  e_px: {role: unit cost}
+  e_pp: {role: price of the output with the tax}
+  e_xpNew: {role: output from its top nest}
+  e_yieldLnd: {role: yield of the land}
+# Where the model writes an equation that cannot be printed yet.
+elsewhere:
+  output of each good: e_x, in the block make of MANAGE
+  total output of an activity: e_xp, in the block make of MANAGE
+  demand for the good of each activity: e_p, in the block make of MANAGE
+  total supply of a good: e_xs, in the block make of MANAGE

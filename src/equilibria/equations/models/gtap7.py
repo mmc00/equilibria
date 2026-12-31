@@ -134,6 +134,13 @@ def originals() -> dict[str, tuple[str, str]]:
     return names_of_originals("gtap7")
 
 
+@cache
+def variables() -> frozenset[str]:
+    """The names that are variables; the others are parameters."""
+    model = _Block("production", sample(), _closure(None)).model
+    return frozenset(model.variable_manager.list_vars())
+
+
 def _closure(closure: Any) -> Any:
     return ClosureConfig.gtap_default() if closure is None else closure
 

@@ -3,6 +3,7 @@
     from equilibria import equations
 
     equations.show("gtap7:production")
+    equations.compare("gtap7:production", "manage:production")
 
 The formulas come from the block's own code, and ``tests/equations`` proves that each one
 gives the value of the model's equation. The names are not in the list of names that do not
@@ -11,16 +12,37 @@ change (``docs/site/guide/stable_names.md``).
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 from importlib import import_module
 from typing import Any
 
+from equilibria.blocks.production import CESTree
+from equilibria.equations.comparison_view import Alone, ComparisonView, Pair
 from equilibria.equations.latex import to_latex
+from equilibria.equations.models.ces_tree import TreeModel
 from equilibria.equations.names import CHOICES
+from equilibria.equations.roles import Roles
+from equilibria.equations.side_by_side import (
+    Item,
+    check_sides,
+    differences,
+    matches,
+    symbols_used,
+)
 from equilibria.equations.tree import EquationError, Formula
 from equilibria.equations.view import EquationsView, ShownEquation
 
-__all__ = ["EquationError", "EquationsView", "ShownEquation", "show"]
+__all__ = [
+    "Alone",
+    "ComparisonView",
+    "EquationError",
+    "EquationsView",
+    "Pair",
+    "ShownEquation",
+    "compare",
+    "show",
+]
 
 _MODELS = ("gtap7", "manage")  # one module each in equations/models
 
@@ -53,6 +75,107 @@ def show(
     every = cases == "all"
     equations = _shown(module, block, translate, closure, every)
     return EquationsView(f"{module.TITLE}: {block}", equations, all_cases=every)
+
+
+Side = str | CESTree | Sequence[str | CESTree]
+
+
+def compare(left: Side, right: Side, *, names: str = "symbols") -> ComparisonView:
+    """The equations of two models side by side, paired by what they say.
+
+    A side is a block (``"gtap7:production"``), an equation (``"gtap7:eq_xfeq"``), a
+    ``CESTree`` of your own, or a list of them. Both columns use the same symbols, listed in
+    ``symbols``; ``names="code"`` leaves each model its own names.
+
+    Each pair says what differs. An equation with no pair is at the end, with the place of
+    its partner when the other model has one that was not asked for."""
+    if names not in ("symbols", "code"):
+        raise EquationError(f"names={names!r}: it has to be one of symbols, code")
+    sides = _items(left), _items(right)
+    check_sides(*sides)
+    labels = [" and ".join(dict.fromkeys(i.label for i in side)) for side in sides]
+    if labels[0] == labels[1]:
+        labels = [f"{labels[0]} ({place})" for place in ("left", "right")]
+        sides = tuple(
+            [replace(i, label=label) for i in side]
+            for side, label in zip(sides, labels, strict=True)
+        )  # type: ignore[assignment]
+    shown = [[_one(i, names) for i in side] for side in sides]
+    pairs, paired = [], (set(), set())
+    for n, a in enumerate(sides[0]):
+        for m, b in enumerate(sides[1]):
+            if matches(a, b):
+                pairs.append(Pair(a.role, shown[0][n], shown[1][m], differences(a, b)))
+                paired[0].add(n)
+                paired[1].add(m)
+    order = list(dict.fromkeys(p.role for p in pairs))
+    pairs.sort(key=lambda p: order.index(p.role))
+    alone = [
+        [
+            Alone(shown[k][n], _partner(item, sides[1 - k]))
+            for n, item in enumerate(side)
+            if n not in paired[k]
+        ]
+        for k, side in enumerate(sides)
+    ]
+    legend = symbols_used(dict(zip(labels, sides, strict=True)))
+    return ComparisonView(
+        title=f"{labels[0]} and {labels[1]}",
+        left=labels[0],
+        right=labels[1],
+        pairs=pairs,
+        only_left=alone[0],
+        only_right=alone[1],
+        symbols=legend if names == "symbols" else [],
+    )
+
+
+def _items(side: Side) -> list[Item]:
+    """The equations of a side, each one once."""
+    out: dict[tuple[str, str], Item] = {}
+    for what in [side] if isinstance(side, (str, CESTree)) else side:
+        if isinstance(what, CESTree):
+            module: Any = TreeModel(what)
+            block, where, roles = "", what.name, Roles.of_tree(what)
+        else:
+            module, block = _find(what)
+            where = what.partition(":")[0]
+            roles = Roles.load(where)
+        forms = [module.describe(block, c) for c in module.cases()]
+        for name in max(forms, key=len):
+            formula = next(f[name] for f in forms if name in f)
+            item = Item(module.TITLE, where, module, roles, name, formula)
+            out.setdefault((where, name), item)
+    return list(out.values())
+
+
+def _one(item: Item, names: str) -> ShownEquation:
+    """An equation as ``show`` gives it, with the common symbols or its own names."""
+
+    def translate(formula: Formula) -> tuple[Formula, list[str]]:
+        if names == "code":
+            return formula, []
+        return item.roles.symbolize(item.name, formula), []
+
+    (shown,) = [
+        e for e in _shown(item.module, item.name, translate, None, False)
+        if e.name == item.name
+    ]  # fmt: skip
+    if names == "code":
+        return shown
+    return replace(shown, notes=[item.roles.say(item.name, n) for n in shown.notes])
+
+
+def _partner(item: Item, others: Sequence[Item]) -> str | None:
+    """Where the other model has the partner of ``item``, if it was not asked for."""
+    for where, roles in {o.where: o.roles for o in others}.items():
+        said = roles.elsewhere.get(item.role)
+        if said is not None:
+            return said
+        found = [n for n, e in roles.equations.items() if e.role == item.role]
+        if found:
+            return ", ".join(f"{where}:{n}" for n in found)
+    return None
 
 
 def _find(what: str) -> tuple[Any, str]:
