@@ -66,10 +66,11 @@ cada script y quién lo nombra (CI, tests, docs u otro código). Un script con
 | `run_solver_cri_dynamic_sam.py` | Run PEP dynamic-SAM solver for CRI dataset (GDX or Excel). | — |
 | `run_solver_excel.py` | Run PEP model solver using SAM loaded directly from Excel. | — |
 
-### `data/` (2)
+### `data/` (3)
 
 | Script | Qué hace | Lo nombra |
 |---|---|---|
+| `build_gtap7_3x3_esubc.py` | Write data/gtap7/gtap7_3x3_esubc: gtap7_3x3 with ESUBT and ESUBC different (MAR-411). | — |
 | `gtap11_private.py` | The private copy of the GTAP 11 files that the GTAP 10A swap replaced (MAR-359). | tests, código |
 | `scan_gtap_release.py` | Find GTAP 11 content left for datasets swapped to GTAP 10A (MAR-326, design D8). | tests |
 
