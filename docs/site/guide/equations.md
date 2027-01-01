@@ -17,11 +17,19 @@ demand for value added (`eq_va`) is:
 \mathit{va}_{r,a} = \mathit{ava\_param}_{r,a}\, \mathit{xp}_{r,a}\, \left(\frac{\mathit{px}_{r,a}}{\mathit{pva}_{r,a}}\right)^{\mathit{sigmap}_{r,a}}\, \left(\mathit{axp}_{r,a}\, \mathit{lambdava}_{r,a}\right)^{\mathit{sigmap}_{r,a} - 1}
 ```
 
-Today there are two blocks: `gtap7:production`, the ten equations of the production of GTAP v7,
-and `manage:production`, the ten of MANAGE. One equation can be asked for by its name. The
-demands inside the two nests of GTAP v7 are in other blocks, so they are asked for that way:
-`equations.show("gtap7:eq_xfeq")` for the factors and `equations.show("gtap7:eq_xaa_activity")`
-for the goods. MANAGE has the names of its code and those of GAMS.
+These are the blocks you can print today:
+
+| Block | Equations | What it covers |
+|---|---|---|
+| `gtap7:production` | 10 | costs and output of each activity |
+| `gtap7:supply` | 3 | the supply of each good to the domestic market and to exports |
+| `gtap7:factors` | 8 | demand, supply, prices and taxes of the factors, and the capital stock |
+| `gtap7:closure` | 10 | the price indices of factors, the numeraire and Walras's law |
+| `manage:production` | 10 | the production tree of MANAGE |
+
+One equation can be asked for by its name: `equations.show("gtap7:eq_va")`. So can the demand
+of an activity for goods, `equations.show("gtap7:eq_xaa_activity")`, whose block is not here
+yet. MANAGE has the names of its code and those of GAMS.
 
 ## The names of the original
 
@@ -53,6 +61,9 @@ each form:
 | elasticity equal to 1 | the price index is the Cobb-Douglas one, in logs |
 | infinite elasticity | the prices are equal, and the quantities add up |
 | technology shifters in the data | the index uses each share parameter, not one share and its complement |
+| finite elasticity between the domestic market and exports | each market has its price, and the supply goes where it pays more |
+| factor that moves between activities with a finite elasticity | each activity pays its own price, and the factor goes where it earns more |
+| factor specific to an activity | each activity has its own supply, and there is no common market |
 
 ```python
 view = equations.show("gtap7:production", cases="all")
@@ -127,6 +138,12 @@ and `9x10`; for MANAGE, on Ghana and Costa Rica. They have to agree to 1e-9. Ano
 an index or an operation, and requires the comparison to fail.
 The ones of MANAGE are those of one capital: with old and new capital (`gha_gtap9_vintages`) the rows have
 more terms, which are not printed yet.
+
+The supply, factors and factor price indices of GTAP v7 are also compared with Corong et al.
+(2017), the article of the model. It writes the equations in percentage changes, so the test
+turns each formula into percentage changes and requires the coefficients of the article. The
+price index of the factors has them at the base: see
+[the correspondence](gtap7_corong_correspondence.md).
 
 The formulas are read on a small sample base, not on your data: a copy of `nus333` where every
 activity makes every good and uses every factor. So a sum shows every term it can have, and a

@@ -112,10 +112,11 @@ class Translation:
 
 def originals(model: str) -> dict[str, tuple[str, str]]:
     """What each equation says and its name in the originals, from the correspondence of
-    MAR-294 (``compare/maps/<model>_corong.yaml``)."""
+    MAR-294 (``compare/maps/<model>_corong.yaml``) and from ``equations`` of our map."""
     path = Path(compare.__file__).with_name("maps") / f"{model}_corong.yaml"
+    rows = yaml.safe_load(path.read_text(encoding="utf-8"))["equations"]
     out: dict[str, tuple[str, str]] = {}
-    for row in yaml.safe_load(path.read_text(encoding="utf-8"))["equations"]:
+    for row in rows:
         name = row.get("equilibria")
         if isinstance(name, str) and name not in out:
             known = [f"TABLO {row['tablo']}"]
@@ -123,7 +124,20 @@ def originals(model: str) -> dict[str, tuple[str, str]]:
                 known.append(f"GAMS {row['gams']}")
             said = str(row.get("desc") or "")
             out[name] = (said[:1].upper() + said[1:], ", ".join(known))
+    path = Path(__file__).with_name("maps") / f"{model}.yaml"
+    ours = yaml.safe_load(path.read_text(encoding="utf-8")).get("equations") or {}
+    paired = load_names(model)
+    for name, said in ours.items():
+        tablo = [r["tablo"] for r in rows if name in _list(r.get("equilibria"))]
+        gams = [e.gams for e in paired.lookup_all("equilibria", "eq", name) if e.gams]
+        sources = (("TABLO", tablo), ("GAMS", gams))
+        known = [f"{who} {' and '.join(dict.fromkeys(x))}" for who, x in sources if x]
+        out[name] = (said, ", ".join(known))
     return out
+
+
+def _list(names: Any) -> list[Any]:
+    return names if isinstance(names, list) else [names]
 
 
 def _choices() -> str:

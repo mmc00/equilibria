@@ -797,7 +797,8 @@ equations:
   equilibria: eq_pfact
   status: index
   why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
-    writes it in levels as a Fisher index. Equal to second order; gap not measured.
+    writes it in levels as a Fisher index. Equal to second order; gap not measured. Corong eq. 97
+    as printed keeps the weights of the base, so it equals both to first order only.
   desc: computes % change in price index of primary factors, by region
 - tablo: E_rorg
   corong_eq: 97
@@ -810,6 +811,7 @@ equations:
   why: The .tab integrates a value-weighted (Divisia) index along the solution path; equilibria
     writes it in levels as a Fisher index. Equal to second order; as the numeraire it rescales
     every nominal price by one common factor (1.0002 in TBL65B); real results do not change.
+    Corong eq. 97 as printed keeps the weights of the base, so it equals both to first order only.
   desc: computes % change in global price index of primary factors
 - tablo: E_walras_sup
   status: inline

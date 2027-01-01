@@ -18,20 +18,24 @@ import numpy as np
 from equilibria.babel.har import read_har
 from equilibria.babel.har.writer import write_har
 from equilibria.blocks.gtap import _derived_params as dp
+from equilibria.blocks.gtap.closure import ClosureBlock
 from equilibria.blocks.gtap.factor import FactorBlock
 from equilibria.blocks.gtap.production_supply import ProductionSupplyBlock
 from equilibria.blocks.gtap.trade_armington_bilateral import ArmingtonBilateralBlock
+from equilibria.blocks.gtap.trade_cet import TradeCETBlock
 from equilibria.equations.fold import generalize
 from equilibria.equations.models.levels import gap, random_levels
 from equilibria.equations.named import (
     DescribingModel,
     Named,
     NamedDict,
+    named_floats,
     named_intrinsics,
 )
 from equilibria.equations.names import Translation
 from equilibria.equations.names import originals as names_of_originals
 from equilibria.equations.tree import (
+    Const,
     EquationError,
     Formula,
     Op,
@@ -50,7 +54,12 @@ from equilibria.templates.gtap.gtap_block_model import (
 )
 
 TITLE = "GTAP v7"
-BLOCKS: dict[str, type] = {"production": ProductionSupplyBlock}
+BLOCKS: dict[str, type] = {
+    "production": ProductionSupplyBlock,
+    "supply": TradeCETBlock,
+    "factors": FactorBlock,
+    "closure": ClosureBlock,
+}
 # The equations that can be asked for alone, and the block that writes each one.
 EQUATIONS: dict[str, type] = {
     **dict.fromkeys(
@@ -58,7 +67,17 @@ EQUATIONS: dict[str, type] = {
          "eq_x", "eq_po", "eq_pp_rai", "eq_peq", "eq_xs"),
         ProductionSupplyBlock,
     ),
-    "eq_xfeq": FactorBlock,
+    **dict.fromkeys(("eq_xds", "eq_xet", "eq_xseq"), TradeCETBlock),
+    **dict.fromkeys(
+        ("eq_xft", "eq_xfeq", "eq_xfteq", "eq_pfeq",
+         "eq_pfteq", "eq_pfaeq", "eq_pfyeq", "eq_kstock"),
+        FactorBlock,
+    ),
+    **dict.fromkeys(
+        ("eq_mfr_bs", "eq_mfr_sb", "eq_mfr_ss", "eq_pfact", "eq_mfw_bs",
+         "eq_mfw_sb", "eq_mfw_ss", "eq_pwfact", "eq_pnum", "eq_walras"),
+        ClosureBlock,
+    ),
     "eq_xaa_activity": ArmingtonBilateralBlock,
 }  # fmt: skip
 
@@ -69,6 +88,9 @@ CASES: dict[str, str] = {
     "unit": "elasticity equal to 1",
     "infinite": "infinite elasticity",
     "shifters": "technology shifters in the data",
+    "transformed": "finite elasticity between the domestic market and exports",
+    "sluggish": "factor that moves between activities with a finite elasticity",
+    "specific": "factor specific to an activity",
 }
 
 # What the blocks read from dictionaries and not from the model.
@@ -79,7 +101,23 @@ _ELASTICITIES: dict[str, tuple[str, ...]] = {
     "omegas": ("r", "a"),
     "sigmas": ("r", "i"),
 }
-_SHIFTERS: dict[str, tuple[str, ...]] = {"lambdand": ("r", "a")}
+# (where it is, its name, its indices, the value of a cell the data does not have)
+_DATA: list[tuple[str, str, tuple[str, ...], float]] = [
+    *(("elasticities", n, d, math.nan) for n, d in _ELASTICITIES.items()),
+    ("elasticities", "omegax", ("r", "i"), math.inf),
+    ("elasticities", "omegaf", ("r", "f"), math.nan),
+    ("elasticities", "etrae", ("r", "f"), math.inf),
+    ("elasticities", "etaff", ("r", "f", "a"), 0.0),
+    ("shifts", "lambdand", ("r", "a"), 1.0),
+    ("taxes", "kappaf_activity", ("r", "f", "a"), 0.0),
+    ("benchmark", "vkb", ("r",), 0.0),
+]
+
+# The equations that are only ``variable = 0`` where the data has no flow.
+_ZERO_WITH_NO_FLOW = frozenset({"eq_xds", "eq_xet"})
+# What is 0 in the base of every dataset under the closures of the model.
+_ZERO_IN_THE_DATA = ("etaf", "fctts", "rsav")
+_TINY = 1e-12  # what the blocks add to a divisor
 
 # What ``unit_sigma="gams"`` does with an elasticity equal to 1.
 _AT_ONE = {
@@ -116,12 +154,59 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
         out.append("substituted into the other equations")
     if closure.unit_sigma == "gams" and equation in _AT_ONE:
         out.append(_AT_ONE[equation])
-    if any(r.name == "c" for f in forms for r in refs(f.lhs) + refs(f.rhs)):
+    if equation in _ZERO_WITH_NO_FLOW:
+        out.append("the quantity is 0 where the data has no flow")
+    used = {r.name for f in forms for r in refs(f.lhs) + refs(f.rhs)}
+    letters = {
+        x.letter for f in forms for r in refs(f.lhs) + refs(f.rhs) for x in r.index
+    }
+    if "cap" in letters:
+        out.append("cap is a capital factor")
+    if "res" in letters:
+        out.append("res is the residual region, the one whose account is left out")
+    if "kappaf_activity" in used:
+        out.append(
+            "kappaf_activity is the rate in the data: a shock to kappaf is an error here"
+        )
+    if any(Const(_TINY) in _constants(f) for f in forms):
+        out.append("10^-12 keeps a division from being by 0")
+    if "c" in used:
         out.append(
             "w is the share parameter over the sum of the share parameters of the "
             "equation; c is the constant that makes the equation hold at the base prices"
         )
     return out
+
+
+def _constants(formula: Formula) -> list[Const]:
+    def of(tree: Tree) -> list[Const]:
+        if isinstance(tree, Const):
+            return [tree]
+        if isinstance(tree, Op):
+            return [c for a in tree.args for c in of(a)]
+        return of(tree.body) if isinstance(tree, Sum) else []
+
+    return of(formula.lhs) + of(formula.rhs)
+
+
+def _no_lost_names(equation: str, formula: Formula) -> None:
+    """An error if a parameter reached ``formula`` as a plain number: the formula would hold
+    only in the data it was read on."""
+
+    def look(tree: Tree) -> None:
+        if isinstance(tree, Op):
+            if tree.kind == "pow" and tree.args[1] == Const(0.0):
+                raise EquationError(f"{equation}: an exponent of 0 has no name")
+            for a in tree.args:
+                look(a)
+        elif isinstance(tree, Sum):
+            look(tree.body)
+
+    for c in _constants(formula):
+        if c.value not in (0.0, 1.0, _TINY):
+            raise EquationError(f"{equation}: {c.value:g} has no name")
+    look(formula.lhs)
+    look(formula.rhs)
 
 
 def translation(names: str) -> Translation | None:
@@ -228,6 +313,19 @@ def _sample(case: str) -> Any:
         for name in _ELASTICITIES:
             cells = getattr(el, name)
             setattr(el, name, {k: v * rng.uniform(0.6, 1.1) for k, v in cells.items()})
+    tax = params.taxes.kappaf_activity  # a rate of 0 is not written in the formula
+    params.taxes.kappaf_activity = {
+        (r, f, a): tax.get((r, f, a)) or 0.05 for r in s.r for f in s.f for a in s.a
+    }
+    s.cap = ["LABOR", "CAPITAL"]  # two, so that the sum over them is seen
+    if case == "transformed":
+        el.omegax = {(r, i): rng.uniform(1.0, 3.0) for r in s.r for i in s.i}
+    if case in ("sluggish", "specific"):
+        s.mf, s.sf = [], [*s.f] if case == "sluggish" else []
+        el.etrae = {(r, f): -rng.uniform(0.5, 2.0) for r in s.r for f in s.f}
+        el.etaff = {
+            (r, f, a): rng.uniform(0.2, 0.9) for r in s.r for f in s.f for a in s.a
+        }
     if case == "infinite":
         el.omegas = dict.fromkeys(el.omegas, math.inf)
     if case == "shifters":
@@ -264,9 +362,8 @@ class _Block:
         params.set_va_subsidy_basis(closure.va_subsidy_basis)
         params.set_unit_sigma(closure.unit_sigma)
         self.params, self.unit_sigma = params, closure.unit_sigma
-        self.model = compose_block_sp(
-            params, params.sets, closure, list(params.sets.r)[-1]
-        )[0]
+        self.residual = list(params.sets.r)[-1]
+        self.model = compose_block_sp(params, params.sets, closure, self.residual)[0]
         owner = (BLOCKS | EQUATIONS)[what].__name__ + "."
         manager = self.model.equation_manager
         self.equations = {
@@ -287,21 +384,49 @@ class _Block:
     @contextmanager
     def named(self) -> Generator[None]:
         """The dictionaries and helpers the rules read give named numbers."""
-        el, sh = self.params.elasticities, self.params.shifts
-        places = [(el, n, d) for n, d in _ELASTICITIES.items()]
-        places += [(sh, n, d) for n, d in _SHIFTERS.items()]
+        places = [
+            (
+                getattr(self.params, o),
+                n,
+                NamedDict(n, d, getattr(getattr(self.params, o), n)),
+            )
+            for o, n, d, _ in _DATA
+        ]
         plain = [getattr(o, n) for o, n, _ in places]
+        # a rule can hold the dictionary itself, taken when the block was set up
+        held = [
+            (cell, data, new)
+            for eq in self.equations.values()
+            for cell in type(eq).build_expression.__closure__ or ()
+            for data, (_, _, new) in zip(plain, places, strict=True)
+            if cell.cell_contents is data
+        ]
         coefficients = dp.cd_coefficients
         try:
-            for (o, n, d), data in zip(places, plain, strict=True):
-                setattr(o, n, NamedDict(n, d, data))
+            for o, n, new in places:
+                setattr(o, n, new)
+            for cell, _, new in held:
+                cell.cell_contents = new
             dp.cd_coefficients = self._cd_coefficients(coefficients)
-            with named_intrinsics():
+            with named_intrinsics(), named_floats():
                 yield
         finally:
             dp.cd_coefficients = coefficients
+            for cell, data, _ in held:
+                cell.cell_contents = data
             for (o, n, _), data in zip(places, plain, strict=True):
                 setattr(o, n, data)
+
+    def letters(self, name: str) -> dict[str, str]:
+        """The letters an equation has beside its own: ``res``, the residual region."""
+        return {"res": self.residual} if name == "eq_walras" else {}
+
+    def sets(self, model: DescribingModel) -> dict[str, list[str]]:
+        """The sets of the model, and the capital factors (``cap``)."""
+        names = self.model.set_manager.list_sets()
+        return {n: getattr(model, n) for n in names} | {
+            "cap": dp.capital_factors(self.params.sets)
+        }
 
     def _cd_coefficients(self, original: Any) -> Any:
         """``cd_coefficients`` with names: ``w`` for each weight and ``c`` for the constant."""
@@ -343,22 +468,26 @@ def _describe(what: str, case: str, closure_json: str) -> dict[str, Formula]:
     closure = ClosureConfig.model_validate_json(closure_json)
     b = _Block(what, sample(case), closure)
     model = DescribingModel.from_model(b.model)
-    sets = {n: getattr(model, n) for n in b.model.set_manager.list_sets()}
+    sets = b.sets(model)
     out: dict[str, Formula] = {}
     with b.named():
         for name in b.equations:
+            rows = [(c, b.describe(name, model, c)) for c in b.cells(name)]
+            if all(row is None for _, row in rows):
+                continue  # the case does not have the equation
             forms = {}
-            for cell in b.cells(name):
-                row = b.describe(name, model, cell)
+            for cell, row in rows:
                 if row is None:
                     raise EquationError(f"{name}: no equation in {cell} of the sample")
-                forms.setdefault(generalize(row, cell, sets), cell)
+                letters = cell | b.letters(name)
+                forms.setdefault(generalize(row, letters, sets), cell)
             if len(forms) != 1:
                 raise EquationError(
                     f"{name}: it has {len(forms)} forms in the {case} case, "
                     f"in {list(forms.values())}"
                 )
             out[name] = next(iter(forms))
+            _no_lost_names(name, out[name])
     return out
 
 
@@ -389,8 +518,8 @@ def check(
     closure = _closure(closure)
     b = _Block(what, params, closure)
     forms = {c: describe(what, c, closure) for c in cases(closure)}
-    recorded, model = random_levels(b.model)
-    sets = {n: getattr(model, n) for n in b.model.set_manager.list_sets()}
+    recorded, model = random_levels(b.model, _ZERO_IN_THE_DATA)
+    sets = b.sets(model)
     gaps: dict[str, float] = {}
     for name in b.equations:
         rows = {}
@@ -402,17 +531,27 @@ def check(
                     rows[idx] = (cell, row.evaluate())
         if not rows:
             raise EquationError(f"{name}: no cell of the data has it, nothing to check")
+        absent: list[dict[str, str]] = []
         with b.named():
-            for cell, _ in rows.values():
-                b.describe(name, model, cell)  # fills b.computed
+            for cell, _ in rows.values():  # fills b.computed too
+                row = b.describe(name, model, cell)
+                if name in _ZERO_WITH_NO_FLOW and row and row.rhs == Const(0.0):
+                    absent.append(cell)
         worst = 0.0
         for cell, truth in rows.values():
+            if cell in absent:
+                continue
             formula = (replace_formulas or {}).get(name) or _form_of_cell(
                 name, forms, b, cell
             )
             try:
                 left, right = (
-                    evaluate(side, cell, lambda n, k: _look(b, model, n, k), sets)
+                    evaluate(
+                        side,
+                        cell | b.letters(name),
+                        lambda n, k: _look(b, model, n, k),
+                        sets,
+                    )
                     for side in (formula.lhs, formula.rhs)
                 )
             except (ArithmeticError, ValueError):  # 0 to a negative power, log of 0
@@ -426,10 +565,10 @@ def check(
 def _look(
     b: _Block, model: DescribingModel, name: str, labels: tuple[str, ...]
 ) -> float:
-    if name in _ELASTICITIES:
-        return float(getattr(b.params.elasticities, name)[labels])
-    if name in _SHIFTERS:
-        return float(getattr(b.params.shifts, name).get(labels, 1.0))
+    for where, known, _, missing in _DATA:
+        if name == known:
+            data = getattr(getattr(b.params, where), name)
+            return float(data.get(labels, data.get(labels[0], missing)))
     if name[0] in "cw" and name[1:] in ("", "1", "2") and not hasattr(model, name):
         return b.computed.get((name, labels), 0.0)  # an input the cell does not use
     view = getattr(model, name)
@@ -444,6 +583,12 @@ def _form_of_cell(
 ) -> Formula:
     """The form the block writes in ``cell``, from the elasticities it depends on."""
     formula = forms["ordinary"][name]
+    el = b.params.elasticities
+    if name in ("eq_xds", "eq_xet", "eq_xseq"):
+        finite = math.isfinite(el.omegax.get((cell["r"], cell["i"]), math.inf))
+        return forms["transformed" if finite else "ordinary"][name]
+    if name in ("eq_pfeq", "eq_pfteq"):
+        return forms[_kind_of_factor(b.params, cell["r"], cell["f"])][name]
     values = []
     for ref in refs(formula.lhs) + refs(formula.rhs):
         if ref.name in _ELASTICITIES:
@@ -461,6 +606,15 @@ def _form_of_cell(
     if s.axp or s.lambdand or s.lambdava or s.lambdaio:
         return forms["shifters"][name]
     return formula
+
+
+def _kind_of_factor(params: Any, r: str, f: str) -> str:
+    """The case of a factor: free between activities, sluggish, or specific to each."""
+    el, s = params.elasticities, params.sets
+    if f not in s.mf and f not in s.sf:
+        return "specific"
+    free = math.inf if f in s.mf else -dp.etrae_value(el, r, f, -math.inf)
+    return "ordinary" if math.isinf(el.omegaf.get((r, f), free)) else "sluggish"
 
 
 def _renamed(formula: Formula, names: Mapping[str, str]) -> Formula:

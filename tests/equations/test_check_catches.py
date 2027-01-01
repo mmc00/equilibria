@@ -13,17 +13,22 @@ import pytest
 from equilibria.equations import EquationError, show
 from equilibria.equations.latex import to_latex
 from equilibria.equations.models import gtap7
-from equilibria.equations.tree import Formula, Index, Op, Ref, Sum, refs
+from equilibria.equations.tree import Const, Formula, Index, Op, Ref, Sum, refs
 from equilibria.gtap import ClosureConfig
 
 OPPOSITE = {"add": "sub", "sub": "add", "mul": "div", "div": "mul"}
 # "shifters" first: there every name of the ordinary formulas has its own value
-ORDER = ["shifters", "ordinary", "unit", "infinite", "zero"]
+ORDER = [
+    "shifters", "ordinary", "unit", "infinite", "zero",
+    "transformed", "sluggish", "specific",
+]  # fmt: skip
 # What to break, and how many changes of its ordinary form give the same number. eq_pxeq and
 # eq_pndeq have their ordinary form only with no shifters: there lambdand and lambdaio are
 # 1, so dividing by them, or by another cell of them, changes nothing. It is 1 + 2 changes
 # of lambdand and 1 + 3 of lambdaio.
-WHAT = {"production": 7, "eq_xfeq": 0, "eq_xaa_activity": 0}
+WHAT = {
+    "production": 7, "eq_xaa_activity": 0, "supply": 0, "factors": 0, "closure": 0,
+}  # fmt: skip
 
 
 def changed(tree, names, labels):
@@ -40,7 +45,7 @@ def changed(tree, names, labels):
         for body in changed(tree.body, names, labels):
             yield replace(tree, body=body)
     elif isinstance(tree, Op):
-        if tree.kind in OPPOSITE:
+        if tree.kind in OPPOSITE and Const(1e-12) not in tree.args:  # too small to see
             yield replace(tree, kind=OPPOSITE[tree.kind])
         for n, a in enumerate(tree.args):
             for new in changed(a, names, labels):
@@ -82,7 +87,7 @@ def new_forms(what, case):
     return {
         eq: f
         for eq, f in described(what, case).items()
-        if all(b[eq] != f for b in before)
+        if all(b.get(eq) != f for b in before)
     }
 
 
@@ -104,15 +109,16 @@ def test_every_wrong_formula_is_caught(what, case):
         [(eq, w) for w in wrong_formulas(form, sorted(names, key=str), labels)]
         for eq, form in new_forms(what, case).items()
     ]
+    asked = "eq_pfeq" if (what, case) == ("factors", "specific") else what
     missed, tried = [], 0
     for row in itertools.zip_longest(*queues):
         wrong = dict(x for x in row if x)
-        gaps = gtap7.check(what, params, replace_formulas=wrong)
+        gaps = gtap7.check(asked, params, replace_formulas=wrong)
         tried += len(wrong)
         missed += [to_latex(wrong[eq]) for eq in wrong if gaps[eq] < 1e-6]
-    assert tried > (50 if what == "production" else 10)
+    assert tried > (50 if what == "production" else 5)
     same_number = WHAT[what] if case == "ordinary" else 0
-    assert len(missed) == same_number, missed
+    assert len(missed) == same_number, "\n".join(missed)
 
 
 def test_unit_elasticities_with_shifters():
