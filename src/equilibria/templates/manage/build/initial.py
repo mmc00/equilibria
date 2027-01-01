@@ -5,9 +5,8 @@ parameters, the 2014 level of every variable and the cells that are fixed. All i
 the model is solved in (GDP = 100,000).
 
 It is the part of the program that a GTAP country uses. Left out, because the bridge file of
-GTAP never has them: changes in stocks, margins, value added tax, vintages of capital,
-endogenous technology, climate damages and several households. A bridge file with one of
-them is refused.
+GTAP never has them: changes in stocks, margins, value added tax, endogenous technology,
+climate damages and several households. A bridge file with one of them is refused.
 """
 
 from __future__ import annotations
@@ -36,6 +35,7 @@ from equilibria.templates.manage.build.tables import Table, number, ratio, share
 from equilibria.templates.manage.calibration import SAVF_EXO_REL
 from equilibria.templates.manage.data import MANAGEData
 from equilibria.templates.manage.intrinsics import ncp_vu_pow, sigmoid
+from equilibria.templates.manage.vintages import NEW
 
 T0 = str(BASE_YEAR)
 GDP = 1e5  # of the base year, in the units of the model
@@ -62,6 +62,7 @@ class _Country:
 
     bridge: Bridge
     years: Labels
+    vintages: bool = False  # old and new capital (``templates.manage.vintages``)
     sam: Table = field(default_factory=Table)  # (receiver, payer)
     scale: dict[str, float] = field(default_factory=dict)
     sets: dict[str, tuple[Labels, ...]] = field(default_factory=dict)
@@ -618,29 +619,41 @@ def _factors(c: _Country, labour: float, zones: Table, cover: Table) -> None:
     special = {
         (a, n, v.lower()): value for (a, n, v), value in c.bridge.activity.items()
     }
-    sigma = Table()
-    for a in activities:
-        for n in parents:
-            for vintage in ("", "old"):
-                if (a, n, vintage) in special:
-                    sigma[n, a, ""] = special[a, n, vintage]
-                    break
-            else:
-                sigma[n, a, ""] = substitution.get(("subsElas", n), 0.0)
-    c.param("p_sigmaXFac", sigma)
-    c.param(
-        "p_alphaXfac",
-        {
-            (child, parent, a, ""): live[child, a]
-            * value
-            / live[parent, a]
-            * (px[child, a] / px[parent, a]) ** sigma[parent, a, ""]
-            for a in activities
-            for child, up in nests[a].items()
-            for parent, value in up.items()
-            if live[child, a] and live[parent, a]
-        },
-    )
+
+    def tree(kinds: Labels, suffix: str = "") -> None:
+        """The elasticities and the shares of one capital: the elasticity an activity has
+        under the first of ``kinds``, else the one of the nest."""
+        sigma = Table()
+        for a in activities:
+            for n in parents:
+                own = [special[a, n, v] for v in kinds if (a, n, v) in special]
+                other = substitution.get(("subsElas", n), 0.0)
+                sigma[n, a, ""] = own[0] if own else other
+        c.param(f"p_sigmaXFac{suffix}", sigma)
+        c.param(
+            f"p_alphaXfac{suffix}",
+            {
+                (child, parent, a, ""): live[child, a]
+                * value
+                / live[parent, a]
+                * (px[child, a] / px[parent, a]) ** sigma[parent, a, ""]
+                for a in activities
+                for child, up in nests[a].items()
+                for parent, value in up.items()
+                if live[child, a] and live[parent, a]
+            },
+        )
+
+    # with one capital its elasticities are the ones of the old (Base.inc:642)
+    tree(("old",) if c.vintages else ("", "old"))
+    if c.vintages:
+        tree(("new",), NEW)
+        for name in ("pxfac", "pxfacInd", "pxfac_preTax", "lambdaxfac"):
+            c.level(f"{name}{NEW}", c.base[name])
+        c.hold(f"chixFacV{NEW}", {"": 1.0})
+        c.param("p_invElas", dict.fromkeys(activities, c.default("invElas0")))
+        for name in ("rrat", "rrat1"):  # in the base year the old capital is all used
+            c.level(name, dict.fromkeys(activities, 1.0))
 
     c.hold("chixFacFA", {k[:2]: 1.0 for k in flags})
     c.hold("chixFacF", dict.fromkeys(c.one("actFpNest"), 1.0))
@@ -756,6 +769,9 @@ def _factor_supply(c: _Country) -> None:
     for f in active:
         fill(f, f)
     inside = {(n, f) for child, parent, f in nesting for n in (child, parent)}
+    # old and new capital have no nest to share them out (inical.inc:1143)
+    if c.vintages:
+        inside = {k for k in inside if k[1] not in active or k[1] not in c.one("cap")}
     c.add("fmNestFmp", [k for k in inside if k[1] not in active or k[0] not in activities or supply[k]])  # fmt: skip
     total = {(n, f, "sumInst", ""): v for (n, f), v in supply.items() if v}
     c.level("xfmSup", total)
@@ -789,7 +805,10 @@ def _factor_supply(c: _Country) -> None:
             / supply[parent, f]
             * (paid[parent, f] / paid[child, f]) ** transform[parent]
             for child, parent, f in nesting
-            if f in active and supply[child, f]
+            if f in active
+            and supply[child, f]
+            # old and new capital are not shared out by this nest
+            and not (c.vintages and f in c.one("cap"))
         },
     )
     moves = {
@@ -807,7 +826,7 @@ def _factor_supply(c: _Country) -> None:
         {
             (f, "sumInst", ""): supply[f, f] / paid[f, f] ** elastic[f, ""]
             for f in active
-            if f not in c.one("cap")
+            if c.vintages or f not in c.one("cap")  # inical.inc:1198
         },
     )
     for f in active:  # an owner supplies no labour of its own: the total has it
@@ -1174,9 +1193,11 @@ def _emissions(c: _Country, found: Emissions) -> None:
 
 
 def _switches(c: _Country) -> None:
-    """The options of the run: one vintage, no damages, no endogenous technology."""
+    """The options of the run: no damages, no endogenous technology."""
+    for name in ("ifVint", "ifVintUpdate"):
+        c.param(name, float(c.vintages))
     off = (
-        "ifVint", "ifEnTech", "ifDmg", "ifAirPollDmg", "ifDelSt", "ifFiscalResp",
+        "ifEnTech", "ifDmg", "ifAirPollDmg", "ifDelSt", "ifFiscalResp",
         "ifForwardLooking", "isShortRun", "hasEmiT",
     )  # fmt: skip
     for name in off:
@@ -1223,16 +1244,19 @@ def calibrate_country(
     inventories: Path,
     last_year: int = LAST_YEAR,
     waste: str = WASTE_SECTORS[0],
+    vintages: bool = False,
 ) -> MANAGEData:
     """The base year and the closure of MANAGE for the country of ``bridge``, to
     ``last_year``. ``gtap`` is the GTAP database (land and emissions) and ``inventories``
     the national inventories of emissions (``ghg.gdx``), whose waste is put in the GTAP sector
-    ``waste``."""
+    ``waste``. ``vintages``: old and new capital."""
     if not BASE_YEAR < last_year <= LAST_PROJECTED:
         raise ValueError(
             f"last_year = {last_year}: from {BASE_YEAR + 1} to {LAST_PROJECTED} expected"
         )
-    c = _Country(bridge, tuple(str(y) for y in range(BASE_YEAR, last_year + 1)))
+    c = _Country(
+        bridge, tuple(str(y) for y in range(BASE_YEAR, last_year + 1)), vintages
+    )
     _accounts(c)
     given = bridge.settings
     into = {a.lower(): b for a, b in given.sets["mapis"]}

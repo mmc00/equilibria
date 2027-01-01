@@ -10,6 +10,8 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- `build_country("COL", vintages=True)`: a region of GTAP 9 with old and new capital, with no GAMS. Checked
+  on Colombia against GAMS to 2019.
 - MANAGE with old and new capital: `load("gha_gtap9_vintages")`, or any GAMS run with `vintages` and
   `updateOldVintage` on. Last year's capital stays in its activity, which leaves part of it idle when it
   shrinks, and only the new one moves. Checked against GAMS in every cell to 2030, the baseline and a

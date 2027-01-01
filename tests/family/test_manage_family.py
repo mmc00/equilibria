@@ -29,7 +29,9 @@ from equilibria.manage import (  # noqa: E402
 )
 from equilibria.sources import DATA_ROOT, reference  # noqa: E402
 from equilibria.templates.manage.continuation import Continuation  # noqa: E402
+from equilibria.templates.manage.data import save_built  # noqa: E402
 from equilibria.templates.manage.parity import (  # noqa: E402
+    compare_map,
     families,
     gdx_solution,
     model_solution,
@@ -44,6 +46,10 @@ from equilibria.templates.manage.shocks import (  # noqa: E402
 )
 from equilibria.templates.manage.template import MANAGE  # noqa: E402
 from tests.family.test_family_e2e import _spies  # noqa: E402
+from tests.templates.manage.test_build_country import (  # noqa: E402
+    COL_VINTAGES,
+    from_sam_of,
+)
 from tests.templates.manage.test_manage_ghg_target import (  # noqa: E402
     LOOSE_IN_GAMS,
     off_gams,
@@ -71,7 +77,7 @@ def _off(model: Any, gdx: Path, years: list[str]) -> set[tuple]:
             for n, cells in b.levels.items()
         },
     )
-    full = Mapping.builtin("manage")
+    full = compare_map(model)
     mapping = replace(
         full,
         variables=tuple(v for v in full.variables if v.name != "dummy"),
@@ -289,3 +295,22 @@ def test_a_country_built_in_python_matches_gams(tmp_path, monkeypatch) -> None:
         for year in years:
             theirs = from_gams.value(name, (), year)
             assert ours.value(name, (), year) == pytest.approx(theirs, rel=1e-4), name
+
+
+def test_a_country_built_with_two_capitals_matches_gams(tmp_path) -> None:
+    """Colombia with old and new capital, calibrated in Python from the SAM of GAMS and
+    solved, against GAMS. The emissions are not compared: GAMS takes the gases in tonnes of
+    the gas. 2016, and 2019 with ``MANAGE_LAST_YEAR`` set."""
+    last = 2019 if LAST else 2016
+    built = save_built(from_sam_of(COL_VINTAGES, "COL", 2019), tmp_path / "COL.json.gz")
+    assert built.path is not None
+    template = MANAGE(dataset=load(built.path), backend="family")
+    run: Any = Exercise(template, manage_years(last))
+    run.run()
+    run.require_solved()
+    years = [str(y) for y in range(2014, last + 1)]
+    gaps = _off(run.model, COL_VINTAGES, years)
+    # the level of a CDE demand is free, and the carbon of the land is an emission
+    other = ("emi", "chiEmi", "dCarbon", "cdeInt", "consScale", "uh")
+    far = [g for g in gaps if not g[0].startswith(other) and g[-1] > 1e-4]
+    assert far == []
