@@ -18,21 +18,30 @@ import numpy as np
 from equilibria.babel.har import read_har
 from equilibria.babel.har.writer import write_har
 from equilibria.blocks.gtap import _derived_params as dp
+from equilibria.blocks.gtap.factor import FactorBlock
 from equilibria.blocks.gtap.production_supply import ProductionSupplyBlock
+from equilibria.blocks.gtap.trade_armington_bilateral import ArmingtonBilateralBlock
 from equilibria.equations.fold import generalize
+from equilibria.equations.models.levels import gap, random_levels
 from equilibria.equations.named import (
     DescribingModel,
     Named,
     NamedDict,
     named_intrinsics,
 )
+from equilibria.equations.names import Translation
+from equilibria.equations.names import originals as names_of_originals
 from equilibria.equations.tree import (
     EquationError,
     Formula,
+    Op,
     Ref,
+    Sum,
+    Tree,
     evaluate,
     refs,
 )
+from equilibria.family.recorder import intrinsic
 from equilibria.gtap import ClosureConfig, load
 from equilibria.gtap._load import _folder
 from equilibria.templates.gtap.gtap_block_model import (
@@ -42,10 +51,21 @@ from equilibria.templates.gtap.gtap_block_model import (
 
 TITLE = "GTAP v7"
 BLOCKS: dict[str, type] = {"production": ProductionSupplyBlock}
+# The equations that can be asked for alone, and the block that writes each one.
+EQUATIONS: dict[str, type] = {
+    **dict.fromkeys(
+        ("eq_nd", "eq_va", "eq_pxeq", "eq_pndeq", "eq_pvaeq",
+         "eq_x", "eq_po", "eq_pp_rai", "eq_peq", "eq_xs"),
+        ProductionSupplyBlock,
+    ),
+    "eq_xfeq": FactorBlock,
+    "eq_xaa_activity": ArmingtonBilateralBlock,
+}  # fmt: skip
 
 # The forms an equation can take, and when. The first is the one ``show`` prints.
 CASES: dict[str, str] = {
     "ordinary": "",
+    "zero": "elasticity equal to 0",
     "unit": "elasticity equal to 1",
     "infinite": "infinite elasticity",
     "shifters": "technology shifters in the data",
@@ -64,9 +84,17 @@ _SHIFTERS: dict[str, tuple[str, ...]] = {"lambdand": ("r", "a")}
 # What ``unit_sigma="gams"`` does with an elasticity equal to 1.
 _AT_ONE = {
     **dict.fromkeys(
-        ("eq_nd", "eq_va", "eq_pxeq", "eq_pndeq", "eq_pvaeq"),
+        (
+            "eq_nd",
+            "eq_va",
+            "eq_pxeq",
+            "eq_pndeq",
+            "eq_pvaeq",
+            "eq_xfeq",
+            "eq_xaa_activity",
+        ),
         "an elasticity equal to 1 is solved as 1.01",
-    ),
+    ),  # fmt: skip
     "eq_xs": "with an elasticity equal to 1 the equation is not written",
 }
 
@@ -96,8 +124,29 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
     return out
 
 
+def translation(names: str) -> Translation | None:
+    """The names of the original, or None for the names of the code."""
+    return None if names == "code" else Translation.load("gtap7", names)
+
+
+def originals() -> dict[str, tuple[str, str]]:
+    """What each equation says, and its name in the TABLO file and in GAMS."""
+    return names_of_originals("gtap7")
+
+
+@cache
+def variables() -> frozenset[str]:
+    """The names that are variables; the others are parameters."""
+    model = _Block("production", sample(), _closure(None)).model
+    return frozenset(model.variable_manager.list_vars())
+
+
 def _closure(closure: Any) -> Any:
-    return ClosureConfig.gtap_default() if closure is None else closure
+    if closure is None:
+        return ClosureConfig.gtap_default()
+    if not isinstance(closure, ClosureConfig):
+        raise EquationError(f"closure={closure!r}: it has to be a ClosureConfig")
+    return closure
 
 
 # --- the sample base ---------------------------------------------------------------------
@@ -156,11 +205,11 @@ def _sample(case: str) -> Any:
                 if name == "ACTS":
                     h.set_elements[n] = [new[str(e).strip()] for e in h.set_elements[n]]
     _fill_the_zeros(base)
-    unit = case == "unit"
+    unit, zero = case == "unit", case == "zero"
     for header, value in {
-        "ESBT": 1.0 if unit else 0.5,
-        "ESBC": 1.0 if unit else 0.4,
-        "ESBV": 1.0 if unit else 0.8,
+        "ESBT": 1.0 if unit else 0.0 if zero else 0.5,
+        "ESBC": 1.0 if unit else 0.0 if zero else 0.4,
+        "ESBV": 1.0 if unit else 0.0 if zero else 0.8,
         "ETRQ": -2.0,
         "ESBQ": 1.0 if unit else 0.0 if case == "infinite" else 0.25,
     }.items():
@@ -207,9 +256,10 @@ def sample(case: str = "ordinary") -> Any:
 
 
 class _Block:
-    """One block composed on ``params``, with its names switched on."""
+    """One block composed on ``params``, with its names switched on. ``what`` is a block, or
+    one equation of it."""
 
-    def __init__(self, block: str, params: Any, closure: Any) -> None:
+    def __init__(self, what: str, params: Any, closure: Any) -> None:
         params = copy.deepcopy(params)
         params.set_va_subsidy_basis(closure.va_subsidy_basis)
         params.set_unit_sigma(closure.unit_sigma)
@@ -217,12 +267,13 @@ class _Block:
         self.model = compose_block_sp(
             params, params.sets, closure, list(params.sets.r)[-1]
         )[0]
-        owner = BLOCKS[block].__name__ + "."
+        owner = (BLOCKS | EQUATIONS)[what].__name__ + "."
         manager = self.model.equation_manager
         self.equations = {
             n: manager.get(n)
             for n in manager.list_equations()
             if type(manager.get(n)).__qualname__.startswith(owner)
+            and (what in BLOCKS or n == what)
         }
         self.computed: Values = {}  # the weights and constants a helper gives
 
@@ -288,9 +339,9 @@ class _Block:
 
 
 @cache
-def _describe(block: str, case: str, closure_json: str) -> dict[str, Formula]:
+def _describe(what: str, case: str, closure_json: str) -> dict[str, Formula]:
     closure = ClosureConfig.model_validate_json(closure_json)
-    b = _Block(block, sample(case), closure)
+    b = _Block(what, sample(case), closure)
     model = DescribingModel.from_model(b.model)
     sets = {n: getattr(model, n) for n in b.model.set_manager.list_sets()}
     out: dict[str, Formula] = {}
@@ -312,17 +363,18 @@ def _describe(block: str, case: str, closure_json: str) -> dict[str, Formula]:
 
 
 def describe(
-    block: str, case: str = "ordinary", closure: Any = None
+    what: str, case: str = "ordinary", closure: Any = None
 ) -> dict[str, Formula]:
-    """The formula of each equation of ``block``, in the order the block writes them."""
-    return dict(_describe(block, case, _closure(closure).model_dump_json()))
+    """The formula of each equation of a block, in the order the block writes them, or of
+    one equation."""
+    return dict(_describe(what, case, _closure(closure).model_dump_json()))
 
 
 # --- the check --------------------------------------------------------------------------
 
 
 def check(
-    block: str,
+    what: str,
     params: Any,
     closure: Any = None,
     replace_formulas: Mapping[str, Formula] | None = None,
@@ -334,27 +386,10 @@ def check(
     absent flow stays absent. The gap is relative to the larger side, or absolute if both are below 1. An
     equation with no cell is an error, not a gap of 0. ``replace_formulas`` puts another
     formula in the place of the printed one."""
-    from equilibria.family.recorder import RecordingModel, intrinsic
-
     closure = _closure(closure)
-    b = _Block(block, params, closure)
-    forms = {c: describe(block, c, closure) for c in cases(closure)}
-    rng = np.random.default_rng(0)
-    pm, vm = b.model.parameter_manager, b.model.variable_manager
-    for n in pm.list_params():
-        value = np.asarray(pm.get(n).value, float)
-        # a share stays between 0 and 1, and a share of 0 or 1 stays: its nest has one input
-        lower = value * rng.uniform(0.5, 1.0, value.shape)
-        pm.get(n).value = np.where(value == 1.0, value, lower)
-    plain = RecordingModel.from_model(b.model)
-    levels = {}
-    for n in vm.list_vars():
-        value = np.asarray(vm.get(n).value, float)
-        levels[n] = value * rng.uniform(0.5, 1.5, value.shape)
-    recorded = RecordingModel(
-        plain._sets, plain._params, {n: (d, levels[n]) for n, (d, _) in plain._vars.items()}
-    )  # fmt: skip
-    model = DescribingModel.from_model(b.model, levels)
+    b = _Block(what, params, closure)
+    forms = {c: describe(what, c, closure) for c in cases(closure)}
+    recorded, model = random_levels(b.model)
     sets = {n: getattr(model, n) for n in b.model.set_manager.list_sets()}
     gaps: dict[str, float] = {}
     for name in b.equations:
@@ -383,8 +418,7 @@ def check(
             except (ArithmeticError, ValueError):  # 0 to a negative power, log of 0
                 worst = math.inf
                 continue
-            gap = abs(left - right - truth) / max(1.0, abs(left), abs(right))
-            worst = max(worst, gap if math.isfinite(gap) else math.inf)
+            worst = max(worst, gap(left, right, truth))
         gaps[name] = worst
     return gaps
 
@@ -415,6 +449,10 @@ def _form_of_cell(
         if ref.name in _ELASTICITIES:
             key = tuple(cell[str(i.letter)] for i in ref.index)
             values.append(getattr(b.params.elasticities, ref.name)[key])
+    if name == "eq_xaa_activity" and any(v == 0.0 for v in values):
+        # with shifters of its own data the block reads the share from another array
+        share = "io_param" if b.params.shifts.lambdaio else "p_io"
+        return _renamed(forms["zero"][name], {"p_io": share})
     if any(math.isinf(v) for v in values):
         return forms["infinite"][name]
     if "unit" in forms and any(v == 1.0 for v in values):
@@ -423,3 +461,14 @@ def _form_of_cell(
     if s.axp or s.lambdand or s.lambdava or s.lambdaio:
         return forms["shifters"][name]
     return formula
+
+
+def _renamed(formula: Formula, names: Mapping[str, str]) -> Formula:
+    def new(tree: Tree) -> Tree:
+        if isinstance(tree, Ref):
+            return replace(tree, name=names.get(tree.name, tree.name))
+        if isinstance(tree, Op):
+            return replace(tree, args=tuple(new(a) for a in tree.args))
+        return replace(tree, body=new(tree.body)) if isinstance(tree, Sum) else tree
+
+    return Formula(new(formula.lhs), new(formula.rhs))

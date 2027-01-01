@@ -9,7 +9,8 @@ every sum runs over its whole set, which is what a sample base is made for.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from functools import reduce
 from typing import Any
 
 from equilibria.equations.tree import (
@@ -18,6 +19,7 @@ from equilibria.equations.tree import (
     EquationError,
     Formula,
     Index,
+    Members,
     Op,
     Ref,
     Sum,
@@ -27,11 +29,32 @@ from equilibria.equations.tree import (
 Sets = Mapping[str, Sequence[str]]
 
 
-def generalize(formula: Formula, cell: Mapping[str, str], sets: Sets) -> Formula:
-    """The formula of all cells, from the one of ``cell`` (letter to label)."""
+@dataclass(frozen=True)
+class _Cell:
+    """Where a formula is read. ``limits`` gives the array that says which labels of a set a
+    sum covers, for the sums that do not cover all of it."""
+
+    labels: Mapping[str, str]
+    sets: Sets
+    limits: Mapping[str, str]
+    members: Members | None
+
+
+def generalize(
+    formula: Formula,
+    cell: Mapping[str, str],
+    sets: Sets,
+    limits: Mapping[str, str] | None = None,
+    members: Members | None = None,
+) -> Formula:
+    """The formula of all cells, from the one of ``cell`` (letter to label).
+
+    A sum over a set of ``limits`` covers the cells that ``members`` gives for its array, and
+    only over such a set can a product be read (``Π``)."""
+    here = _Cell(cell, sets, limits or {}, members)
 
     def side(tree: Tree) -> Tree:
-        return map_index(_fold(tree, set(cell), sets), lambda i: _letter(i, cell))
+        return map_index(_fold(tree, here), lambda i: _letter(i, cell))
 
     return Formula(side(formula.lhs), side(formula.rhs))
 
@@ -58,27 +81,45 @@ def _letter(index: Index, cell: Mapping[str, str]) -> Index:
     return index
 
 
-def _fold(tree: Tree, taken: set[str], sets: Sets) -> Tree:
+def _fold(tree: Tree, here: _Cell) -> Tree:
     if not isinstance(tree, Op):
         return tree
-    if tree.kind != "add":
-        return replace(tree, args=tuple(_fold(a, taken, sets) for a in tree.args))
-    alike: dict[Tree, list[Tree]] = {}
-    for term in _terms(tree):
-        folded = _fold(term, taken, sets)
-        shape = map_index(folded, lambda i: Index(i.set, None, i.letter))
-        alike.setdefault(shape, []).append(folded)
-    groups = [_sum(terms, taken, sets) for terms in alike.values()]
-    out = groups[0]
-    for g in groups[1:]:
-        out = Op("add", (out, g))
-    return out
+    if tree.kind == "add" or (tree.kind == "mul" and here.limits):
+        alike: dict[Tree, list[Tree]] = {}
+        for term in _terms(tree, tree.kind):
+            folded = _fold(term, here)
+            shape = map_index(folded, lambda i: Index(i.set, None, i.letter))
+            alike.setdefault(shape, []).append(folded)
+        if tree.kind == "add":
+            groups = [_sum(terms, here) for terms in alike.values()]
+            return reduce(lambda a, b: Op("add", (a, b)), groups)
+        if any(len(terms) > 1 and _is_product(terms, here) for terms in alike.values()):
+            groups = [
+                p
+                for terms in alike.values()
+                for p in (
+                    [_sum(terms, here, True)] if _is_product(terms, here) else terms
+                )
+            ]
+            return reduce(lambda a, b: Op("mul", (a, b)), groups)
+    return replace(tree, args=tuple(_fold(a, here) for a in tree.args))
 
 
-def _terms(tree: Tree) -> list[Tree]:
-    if isinstance(tree, Op) and tree.kind == "add":
-        return [*_terms(tree.args[0]), *_terms(tree.args[1])]
+def _terms(tree: Tree, kind: str) -> list[Tree]:
+    if isinstance(tree, Op) and tree.kind == kind:
+        return [*_terms(tree.args[0], kind), *_terms(tree.args[1], kind)]
     return [tree]
+
+
+def _is_product(terms: list[Tree], here: _Cell) -> bool:
+    """Are the factors ``terms`` one for each cell a limited index covers?"""
+    if len(terms) < 2:
+        return False
+    try:
+        _sum(terms, here, True)
+    except EquationError:
+        return False
+    return True
 
 
 def _indices(tree: Tree) -> list[Index]:
@@ -100,15 +141,15 @@ def _bound(tree: Tree) -> set[str]:
     return set()
 
 
-def _sum(terms: list[Tree], taken: set[str], sets: Sets) -> Tree:
-    """One sum from terms of the same shape."""
+def _sum(terms: list[Tree], here: _Cell, product: bool = False) -> Tree:
+    """One sum, or one product, from terms of the same shape."""
     first = terms[0]
     if len(terms) == 1:
         return first
-    if all(t == first for t in terms):
+    if all(t == first for t in terms) and not product:
         return Op("mul", (Const(float(len(terms))), first))
     columns = list(zip(*(_indices(t) for t in terms), strict=True))
-    used = taken | _bound(first)
+    used = set(here.labels) | _bound(first)
     over: dict[tuple[Any, ...], Bound] = {}
     at: dict[int, Bound] = {}
     for n, column in enumerate(columns):
@@ -116,16 +157,18 @@ def _sum(terms: list[Tree], taken: set[str], sets: Sets) -> Tree:
         if len(set(labels)) == 1:
             continue
         if labels not in over:
-            name = _set_of(labels, column[0].set, first, sets)
+            name, where = _set_of(labels, column[0].set, first, here)
+            if product and where is None:
+                raise EquationError(f"{_text(first)}: a product over all of {name}")
             letter = name
             while letter in used:
                 letter += "'"
             used = used | {letter}
-            over[labels] = Bound(letter, name)
+            over[labels] = Bound(letter, name, where)
         at[n] = over[labels]
     size = 1
-    for b in over.values():
-        size *= len(sets[b.set])
+    for labels in over:
+        size *= len(set(labels))
     if size != len(terms) or len(set(zip(*over, strict=True))) != size:
         names = ", ".join(b.set for b in over.values())
         raise EquationError(
@@ -137,19 +180,34 @@ def _sum(terms: list[Tree], taken: set[str], sets: Sets) -> Tree:
         n = next(position)
         return Index(i.set, None, at[n].letter) if n in at else i
 
-    return Sum(tuple(over.values()), map_index(first, bind))
+    return Sum(tuple(over.values()), map_index(first, bind), product)
 
 
-def _set_of(labels: tuple[Any, ...], declared: str, term: Tree, sets: Sets) -> str:
-    """The set a sum runs over: the declared one, or the one its labels make exactly."""
-    found = set(labels)
+def _set_of(
+    labels: tuple[Any, ...], declared: str, term: Tree, here: _Cell
+) -> tuple[str, str | None]:
+    """The set a sum runs over, and the array that limits it: the declared set, or the one
+    its labels make exactly."""
+    found, sets = set(labels), here.sets
+    where = here.limits.get(declared)
+    if where is not None and here.members is not None:
+        cells = set(here.members(where, declared, here.labels))
+        if cells != found:
+            raise EquationError(
+                f"{_text(term)}: the sum covers {_list(found)}, and {where} has "
+                f"{_list(cells)}"
+            )
+        return declared, where
     for name in (declared, *sets):
         if name in sets and set(sets[name]) == found:
-            return name
+            return name, None
     raise EquationError(
-        f"{_text(term)}: the sum covers {', '.join(sorted(map(str, found)))}, "
-        f"not all of {declared}"
+        f"{_text(term)}: the sum covers {_list(found)}, not all of {declared}"
     )
+
+
+def _list(labels: set[Any]) -> str:
+    return ", ".join(sorted(map(str, labels)))
 
 
 def _text(tree: Tree) -> str:

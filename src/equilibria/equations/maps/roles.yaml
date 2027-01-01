@@ -1,0 +1,14 @@
+# The parts a name can play in an equation, for comparing two models: the symbol it is
+# written with, and what it is. tests/equations/test_roles.py checks that no two parts share
+# a symbol and that every part used in roles_<model>.yaml is here.
+#
+# A name whose part is "own" exists only in its model: it keeps the name of the code.
+quantity: [Q, quantity of an input or of a nest]
+price: [P, price of an input or of a nest]
+share: ['\alpha', share of an input in its nest]
+elasticity: ['\sigma', elasticity of substitution in a nest]
+productivity: ['\lambda', productivity of an input or of a nest]
+additive_price: ['\Pi', price of a nest that keeps the volumes]
+net_price: [p, price of the output before the tax]
+gross_price: ['p^{\tau}', price of the output with the tax]
+tax: ['\tau', tax on the output]
