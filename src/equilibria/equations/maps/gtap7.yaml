@@ -17,6 +17,8 @@ names:
   xp: {gempack: QO}
   x: {gempack: QCA}
   xs: {gempack: QC}
+  xf: {gempack: QFE}
+  xaa: {gempack: QFA, where: {aa: a}}
   # --- prices ---
   px: {gempack: PO}
   pnd: {gempack: PINT}

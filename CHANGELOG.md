@@ -24,8 +24,11 @@ commit log.
   back to borrowing.
 - `equilibria.equations.show("gtap7:production")` prints the equations of a block as formulas,
   generated from its code, in a notebook, HTML, `.tex` or PDF. `names="gams"` and
-  `names="gempack"` write them with the names of the original. Only the production block of
-  GTAP v7 for now.
+  `names="gempack"` write them with the names of the original. For now, the production of
+  GTAP v7 and of MANAGE.
+- `equilibria.equations.compare("gtap7:production", "manage:production")` puts two models side by
+  side: it pairs their equations, writes them with the same symbols and says what differs. It also
+  takes a `CESTree` of your own.
 - `equilibria.manage.project(data, depreciation=...)`: your own depreciation in MANAGE, from the base
   year on (the capital of 2014 is worked out again) or by year and activity. Checked against GAMS to
   2030.

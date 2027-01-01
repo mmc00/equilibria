@@ -83,3 +83,11 @@ def test_functions_and_numbers():
 
 def test_a_name_with_symbols_is_escaped():
     assert code_symbol("and_param") == r"\mathit{and\_param}"
+
+
+def test_a_product_and_an_index_with_a_long_name():
+    price = Ref("p", (Index("fpNest", None, "fpNest"),))
+    tree = Sum((Bound("fpNest", "fpNest", "alpha"),), price, product=True)
+    assert to_latex(Formula(Ref("P", ()), tree)) == (
+        r"\mathit{P} = \prod_{\mathit{fpNest}} \mathit{p}_{\mathit{fpNest}}"
+    )

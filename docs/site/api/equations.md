@@ -5,5 +5,5 @@ The equations a model solves, written as formulas. The guide is
 
 ```{eval-rst}
 .. automodule:: equilibria.equations
-   :members: show, EquationsView, ShownEquation, EquationError
+   :members: show, compare, EquationsView, ShownEquation, ComparisonView, Pair, Alone, EquationError
 ```

@@ -18,7 +18,12 @@ from equilibria.gtap import ClosureConfig
 
 OPPOSITE = {"add": "sub", "sub": "add", "mul": "div", "div": "mul"}
 # "shifters" first: there every name of the ordinary formulas has its own value
-ORDER = ["shifters", "ordinary", "unit", "infinite"]
+ORDER = ["shifters", "ordinary", "unit", "infinite", "zero"]
+# What to break, and how many changes of its ordinary form give the same number. eq_pxeq and
+# eq_pndeq have their ordinary form only with no shifters: there lambdand and lambdaio are
+# 1, so dividing by them, or by another cell of them, changes nothing. It is 1 + 2 changes
+# of lambdand and 1 + 3 of lambdaio.
+WHAT = {"production": 7, "eq_xfeq": 0, "eq_xaa_activity": 0}
 
 
 def changed(tree, names, labels):
@@ -49,47 +54,64 @@ def wrong_formulas(formula, names, labels):
         yield Formula(formula.lhs, rhs)
 
 
-def unit_with_shifters():
+def with_shifters(elasticity):
+    """The sample with shifters and every elasticity of substitution equal to a number."""
     params = gtap7.sample("shifters")
     el = params.elasticities
     for name in ("sigmap", "sigmand", "sigmav", "sigmas"):
-        setattr(el, name, dict.fromkeys(getattr(el, name), 1.0))
+        setattr(el, name, dict.fromkeys(getattr(el, name), elasticity))
     return params
 
 
-def new_forms(case):
+def unit_with_shifters():
+    return with_shifters(1.0)
+
+
+def described(what, case):
+    """The forms as the check reads them: eq_xaa_activity takes its share from another
+    array when there are shifters, and here there always are."""
+    forms = gtap7.describe(what, case)
+    if what == "eq_xaa_activity":
+        forms = {eq: gtap7._renamed(f, {"p_io": "io_param"}) for eq, f in forms.items()}
+    return forms
+
+
+def new_forms(what, case):
     """The forms of ``case`` that no case before it in ORDER has."""
-    before = [gtap7.describe("production", c) for c in ORDER[: ORDER.index(case)]]
-    forms = gtap7.describe("production", case)
-    return {eq: f for eq, f in forms.items() if all(b[eq] != f for b in before)}
+    before = [described(what, c) for c in ORDER[: ORDER.index(case)]]
+    return {
+        eq: f
+        for eq, f in described(what, case).items()
+        if all(b[eq] != f for b in before)
+    }
 
 
-@pytest.mark.parametrize("case", ORDER)
-def test_every_wrong_formula_is_caught(case):
-    params = unit_with_shifters() if case == "unit" else gtap7.sample(case)
+@pytest.mark.parametrize(
+    ("what", "case"), [(w, c) for w in WHAT for c in ORDER if new_forms(w, c)]
+)
+def test_every_wrong_formula_is_caught(what, case):
+    same = {"unit": 1.0, "zero": 0.0}
+    params = with_shifters(same[case]) if case in same else gtap7.sample(case)
     s = params.sets
     labels = {"r": s.r[0], "a": s.a[0], "i": s.i[0], "f": s.f[0]}
     names = {
         r
-        for form in gtap7.describe("production", case).values()
+        for form in described(what, case).values()
         for r in refs(form.lhs) + refs(form.rhs)
         if r.name not in ("w", "w1", "w2", "c")
     }
     queues = [
         [(eq, w) for w in wrong_formulas(form, sorted(names, key=str), labels)]
-        for eq, form in new_forms(case).items()
+        for eq, form in new_forms(what, case).items()
     ]
     missed, tried = [], 0
     for row in itertools.zip_longest(*queues):
         wrong = dict(x for x in row if x)
-        gaps = gtap7.check("production", params, replace_formulas=wrong)
+        gaps = gtap7.check(what, params, replace_formulas=wrong)
         tried += len(wrong)
         missed += [to_latex(wrong[eq]) for eq in wrong if gaps[eq] < 1e-6]
-    assert tried > 50
-    # eq_pxeq and eq_pndeq have their ordinary form only with no shifters: there lambdand and
-    # lambdaio are 1, so dividing by them, or by another cell of them, is the same number.
-    # It is 1 + 2 changes of lambdand and 1 + 3 of lambdaio.
-    same_number = 7 if case == "ordinary" else 0
+    assert tried > (50 if what == "production" else 10)
+    same_number = WHAT[what] if case == "ordinary" else 0
     assert len(missed) == same_number, missed
 
 

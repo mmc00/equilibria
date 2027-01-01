@@ -12,6 +12,10 @@ _ESCAPES = {c: "\\" + c for c in "_%&#${}"} | {
 _SUM, _PRODUCT, _POWER = 1, 2, 3  # how tightly the place around a tree binds
 
 
+class Symbol(str):
+    """A name that is already LaTeX (``\\alpha``), not a name of the code."""
+
+
 def escape(text: str) -> str:
     """``text`` with the characters LaTeX keeps for itself written out."""
     return "".join(_ESCAPES.get(c, c) for c in text)
@@ -30,7 +34,15 @@ def _paren(text: str) -> str:
 
 
 def _index(i: Index) -> str:
-    return i.letter if i.letter is not None else rf"\text{{{escape(str(i.label))}}}"
+    if i.letter is None:
+        return rf"\text{{{escape(str(i.label))}}}"
+    return _letter(i.letter)
+
+
+def _letter(name: str) -> str:
+    """``r`` and ``r'`` as they are, and ``fpNest`` as one word."""
+    word = name.rstrip("'")
+    return name if len(word) == 1 else code_symbol(word) + name[len(word) :]
 
 
 def _number(x: float) -> str:
@@ -55,10 +67,13 @@ def _tex(tree: Tree, around: int = 0) -> str:
         return _paren(text) if loose else text
     if isinstance(tree, Ref):
         below = ",".join(_index(i) for i in tree.index)
-        return code_symbol(tree.name) + (f"_{{{below}}}" if below else "")
+        name = tree.name
+        text = str(name) if isinstance(name, Symbol) else code_symbol(name)
+        return text + (f"_{{{below}}}" if below else "")
     if isinstance(tree, Sum):
-        letters = ",".join(b.letter for b in tree.over)
-        text = rf"\sum_{{{letters}}} {_tex(tree.body, _PRODUCT)}"
+        letters = ",".join(_letter(b.letter) for b in tree.over)
+        sign = r"\prod" if tree.product else r"\sum"
+        text = rf"{sign}_{{{letters}}} {_tex(tree.body, _PRODUCT)}"
         return _paren(text) if around >= _PRODUCT else text
     return _operation(tree, around)
 

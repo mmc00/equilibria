@@ -5,6 +5,7 @@ printed formula, evaluated from the names it shows, has to give the same residua
 cell at levels away from the benchmark.
 """
 
+import hashlib
 import math
 
 import pytest
@@ -19,6 +20,7 @@ TEN = [
     "eq_nd", "eq_va", "eq_pxeq", "eq_pndeq", "eq_pvaeq",
     "eq_x", "eq_po", "eq_pp_rai", "eq_peq", "eq_xs",
 ]  # fmt: skip
+BEFORE = "6f4263f0361e09381f392e39dfd57dcb76e27eace000ec43595d8a3ae20f16ef"
 DEFAULT = ClosureConfig.gtap_default()
 SUBSTITUTED = ClosureConfig.gtap_default(if_sub=True)
 
@@ -157,3 +159,50 @@ def test_the_weights_of_the_unit_case_are_explained():
     assert "w is the share parameter over the sum of the share parameters" in text
     assert "c is the constant that makes the equation hold at the base prices" in text
     assert by_name["eq_nd"].notes == []
+
+
+TWO = ["eq_xfeq", "eq_xaa_activity"]
+
+
+def test_one_equation_is_the_one_of_its_block():
+    block = {e.name: e for e in show("gtap7:production").equations}
+    assert show("gtap7:eq_va").equations == [block["eq_va"]]
+
+
+def test_the_view_of_the_block_did_not_change():
+    """The text of step 1 (2610cce0): the new case and equations leave it as it was."""
+    text = str(show("gtap7:production", cases="all"))
+    assert hashlib.sha256(text.encode()).hexdigest() == BEFORE
+
+
+@pytest.mark.parametrize("closure", [DEFAULT, SUBSTITUTED], ids=["plain", "ifsub"])
+@pytest.mark.parametrize("case", list(gtap7.CASES))
+@pytest.mark.parametrize("equation", TWO)
+def test_the_demands_inside_the_nests_equal_the_model(equation, case, closure):
+    gaps = gtap7.check(equation, gtap7.sample(case), closure)
+    assert list(gaps) == [equation]
+    assert gaps[equation] < 1e-9
+
+
+@pytest.mark.parametrize("dataset", ["nus333", "9x10"])
+@pytest.mark.parametrize("equation", TWO)
+def test_the_demands_inside_the_nests_on_real_data(equation, dataset):
+    assert gtap7.check(equation, load(dataset), DEFAULT)[equation] < 1e-9
+
+
+def test_the_demand_for_an_input_has_a_form_with_no_substitution():
+    (xaa,) = show("gtap7:eq_xaa_activity").equations
+    assert gtap7.CASES["zero"] == "elasticity equal to 0"
+    assert "elasticity equal to 0" in xaa.cases
+
+
+def test_a_wrong_equation_lists_the_valid_ones():
+    with pytest.raises(EquationError, match="gtap7:eq_xfeq"):
+        show("gtap7:eq_nope")
+
+
+def test_no_substitution_with_technology_shifters():
+    params = gtap7.sample("shifters")
+    cells = params.elasticities.sigmand
+    params.elasticities.sigmand = dict.fromkeys(cells, 0.0)
+    assert gtap7.check("eq_xaa_activity", params, DEFAULT)["eq_xaa_activity"] < 1e-9
