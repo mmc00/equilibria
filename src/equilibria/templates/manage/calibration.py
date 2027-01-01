@@ -14,11 +14,12 @@ elements. It computes nothing that GAMS computed.
   ``<var>_lag`` (``LAGGED``): the debt rows read them. In the one-year run the
   year before is the base, so they are its levels.
 
-One vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
+The vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
 ``new``, ``ifVint = 0``). Python drops that index everywhere (``domains_of``) and
-``gams_key`` puts it back to compare a row with GAMS's. Today this holds the
-production group (design, group A) and the make matrix and trade (groups B and
-C), final demand (group D), factor markets (group I), the institutions,
+``gams_key`` puts it back to compare a row with GAMS's. With old and new capital
+(``ifVint = 1``) the data already name the cells of the new one apart (``vintages``).
+Today this holds the production group (design, group A) and the make matrix and trade
+(groups B and C), final demand (group D), factor markets (group I), the institutions,
 government, funds and debt (groups E, F, G) and the capital, macro closure and
 demography (groups H, J, K); later groups add their names.
 """
@@ -32,6 +33,7 @@ from typing import Any
 import numpy as np
 
 from equilibria.templates.manage.data import BASE_YEAR, Cells, MANAGEData
+from equilibria.templates.manage.vintages import has_vintages
 
 # The model's sets, by the name the blocks use (model.inc's spelling); the GDX
 # keeps the declaration's case (fppar), so they are matched case-insensitively.
@@ -49,6 +51,15 @@ VARIABLES: dict[str, tuple[str, ...]] = {
     "pxfac": ("fpNest", "a", "v"),
     "pxfacInd": ("fpPar", "a", "v"),
     "lambdaxfac": ("fpNest", "a", "v"),
+    # old and new capital (``vintages``): in the model only with them
+    "xfacNew": ("fpNest", "a", "v"),
+    "pxfacNew": ("fpNest", "a", "v"),
+    "pxfacIndNew": ("fpPar", "a", "v"),
+    "lambdaxfacNew": ("fpNest", "a", "v"),
+    "chixFacVNew": ("v",),
+    "oldCap": ("a",),
+    "rrat": ("a",),
+    "rrat1": ("a",),
     "xa": ("i", "aa"),
     "paf": ("i", "aa"),
     "px": ("a",),
@@ -344,6 +355,15 @@ EMISSION_TAX_VARIABLES: tuple[str, ...] = (
     "ygEmi", "ygEmiXP",
 )  # fmt: skip
 
+# The variables ``ManageVintages`` declares, free or fixed as above.
+VINTAGE_VARIABLES: tuple[str, ...] = ("oldCap", "rrat", "rrat1", "chixFacVNew")
+# Parameters read only with old and new capital.
+VINTAGE_PARAMETERS: dict[str, tuple[str, ...]] = {
+    "p_alphaXfacNew": ("fpNest", "fpPar", "a", "v"),
+    "p_sigmaXFacNew": ("fpPar", "a", "v"),
+    "p_invElas": ("a",),
+}
+
 # The variables groups L and M declare, free or fixed as above: every row
 # defines one of them and no core row reads them (design, role R). chiEmi and
 # chiEmiFac, the emission shifters of e_emiComm and e_emiFact, are fixed in
@@ -482,7 +502,7 @@ SAVF_EXO_REL = 1.64e303
 # p_sigmaXFac is also given for nodes that are no parent, p_gammaFmp for the
 # factors of fmp outside actFmp, carbCnt for the labels f-AEZ3_0... that are
 # no node (the land rows run over actHa)
-NOT_STRICT = frozenset({"p_sigmaXFac", "p_gammaFmp", "carbCnt"})
+NOT_STRICT = frozenset({"p_sigmaXFac", "p_sigmaXFacNew", "p_gammaFmp", "carbCnt"})
 
 # Variables GAMS holds fixed in the solve (bh, eh: the CDE's parameters,
 # calCDE.inc), read as parameters at the base year (``_fixed_parameters``
@@ -566,6 +586,11 @@ class Calibration:
     base: dict[str, Any]
     lag: dict[str, Any] = field(default_factory=dict)
     t0: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def vintages(self) -> bool:
+        """Whether capital is old and new."""
+        return float(self.values["ifVint"]) != 0
 
     def block_inputs(self) -> dict[str, dict[str, Any]]:
         """``values`` and ``start`` of a level block: the parameters with the
@@ -652,12 +677,22 @@ def _check_switches(
     params: Mapping[str, Cells], sets: Mapping[str, tuple[tuple[str, ...], ...]]
 ) -> None:
     """What the production rows leave out must be off in the data."""
-    for flag in ("ifVint", "ifEnTech", "ifDmg", "ifAirPollDmg"):
+    for flag in ("ifEnTech", "ifDmg", "ifAirPollDmg"):
         value = params.get(flag.lower(), {}).get((), 0.0)
         if value != 0:
             raise NotImplementedError(f"{flag} = {value}: only {flag} = 0 is written")
     if sets["v"] != (("",),) or sets["old"] != (("",),) or sets.get("new"):
         raise NotImplementedError(f"vintages {sets['v']}: one vintage only")
+    if has_vintages(params):
+        if params.get("ifvintupdate", {}).get((), 0.0) == 0:
+            raise NotImplementedError(
+                "updateOldVintage is off: with old and new capital, last year's new "
+                "capital must join the old one (run GAMS with updateOldVintage on)"
+            )
+        if params.get("ifsectspecinv", {}).get((), 0.0) != 0:
+            raise NotImplementedError(
+                "sectSpecInv is on: investment demand by activity is not written"
+            )
     for name in ("fpParTc",):  # twist (model.inc:1263-1270)
         if sets.get(name.lower()):
             raise NotImplementedError(f"{name} is not empty: the twist is not written")
@@ -1222,6 +1257,58 @@ def _free_cells(
     return out - fixed
 
 
+def _vintages(
+    data: MANAGEData,
+    params: Mapping[str, Cells],
+    gdx_sets: Mapping[str, tuple[tuple[str, ...], ...]],
+    sets: Mapping[str, tuple[str, ...]],
+    values: dict[str, Any],
+    base: dict[str, Any],
+) -> None:
+    """What old and new capital add to ``values`` and ``base``.
+
+    A run's ``p_alphaXfac`` of the old tree are the shares of its last year, where GAMS
+    updated them (``fpParUpdate``: the nests whose two elasticities differ,
+    Base.inc:939). Those of the base are computed from its levels as GAMS does."""
+    for name, dom in VINTAGE_PARAMETERS.items():
+        values[name] = _array(
+            params.get(name.lower(), {}), dom, sets, what=name,
+            strict=name not in NOT_STRICT,
+        )  # fmt: skip
+    nodes, parents = sets["fpNest"], sets["fpPar"]
+    flag, sigma = values["flagXfac"] != 0, values["p_sigmaXFac"]
+    moved = sigma != values["p_sigmaXFacNew"]
+    alpha = values["p_alphaXfac"]
+    additive = values["isAdditiveCes"] != 0
+    if (moved & additive[:, None] & (alpha != 0).any(axis=0)).any():
+        raise NotImplementedError(
+            "an additive nest has two elasticities, one of each capital: the update "
+            "of its shares is not written"
+        )
+    x, p = base["xfac"], base["pxfac"]
+    for i, j, k in zip(*np.nonzero(alpha), strict=True):
+        if moved[j, k]:
+            q = nodes.index(parents[j])
+            alpha[i, j, k] = x[i, k] / x[q, k] * (p[i, k] / p[q, k]) ** sigma[j, k]
+    values["oldShares_moved"] = (moved & (alpha != 0).any(axis=0)).astype(float)
+    (cap,) = [c for c, f in zip(nodes, values["cap"], strict=True) if f]
+    active = np.array([a in {e for (e,) in gdx_sets["aact"]} for a in sets["a"]])
+    bare = active & ~flag[nodes.index(cap)]
+    if bare.any():
+        raise NotImplementedError(
+            f"{sets['a'][int(np.flatnonzero(bare)[0])]} uses no capital: e_xpOldNoCap "
+            "(model.inc:3006) is not written"
+        )
+    uses_capital = flag[nodes.index(cap)].astype(float)
+    values["rrat_free"] = values["rrat1_free"] = uses_capital
+    values["oldCap_free"] = np.zeros_like(uses_capital)
+    values["chixFacVNew_free"] = _free_cells(data, "chixFacVNew", sets)
+    # GAMS solves no base year: its capital is all old, and both trees cost the same
+    base["pxfacNew"] = base["pxfac"].copy()
+    base["pxfacIndNew"] = base["pxfacInd"].copy()
+    base["lambdaxfacNew"] = base["lambdaxfac"].copy()
+
+
 def calibrate(data: MANAGEData) -> Calibration:
     """The arrays of the production, make matrix, trade and final demand
     groups, from GAMS's calibration."""
@@ -1319,6 +1406,9 @@ def calibrate(data: MANAGEData) -> Calibration:
             values[f"{name}_free"] = _free_cells(data, name, sets)
 
     base = to_arrays(data.base, sets)
+    values["ifVint"] = np.array(1.0 if data.vintages else 0.0)
+    if data.vintages:
+        _vintages(data, params, gdx_sets, sets, values, base)
     t0 = {"xfac_t0": base["xfac"], "xp_t0": base["xp"], "p_t0": base["p"]}
     # the 2014 levels the factor rows read (model.inc:2751-2883: xfmSup.l(t0)...)
     t0 |= {f"{v}_t0": base[v] for v in ("xfmSup", "pfmSup", "pfmSupD")}
@@ -1332,6 +1422,8 @@ def calibrate(data: MANAGEData) -> Calibration:
     # ... and the land cover and reporting rows (model.inc:3291, 3438-3490)
     t0 |= {f"{v}_t0": base[v] for v in ("lCovArea", "pop", "pxfac")}
     lag = {f"{v}_lag": base[v] for v in LAGGED}
+    if data.vintages:
+        lag["xfacNew_lag"] = base["xfacNew"]
     # the debt issued before last year: none at the first solve (blocks/funds.py)
     lag |= {name: np.zeros(len(sets["inst"])) for name in DEBT_HISTORY}
     return Calibration(sets=sets, values=values, base=base, lag=lag, t0=t0)

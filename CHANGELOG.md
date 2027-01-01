@@ -10,6 +10,10 @@ commit log.
 ## [Unreleased]
 
 ### Added
+- MANAGE with old and new capital: `load("gha_gtap9_vintages")`, or any GAMS run with `vintages` and
+  `updateOldVintage` on. Last year's capital stays in its activity, which leaves part of it idle when it
+  shrinks, and only the new one moves. Checked against GAMS in every cell to 2030, the baseline and a
+  VAT policy, on Pyomo and on JAX (the wheel grows by 3.5 MB).
 - `equilibria.manage.build_country("COL")`: MANAGE's data for a region of GTAP 9 made in Python, with no
   GAMS, checked against the World Bank's program (GDP of Colombia within 0.002 % to 2019). Methane,
   nitrous oxide and fluorinated gases are converted to CO2 equivalent, which that program does not do for

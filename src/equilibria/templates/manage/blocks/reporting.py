@@ -30,7 +30,11 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare, declare_lag
+from equilibria.templates.manage.blocks._cells import (
+    declare,
+    declare_lag,
+    factor_use,
+)
 
 REPORT_FAMILIES: tuple[str, ...] = (
     "e_rgdppc", "e_ggdppc", "e_gdpfc", "e_rgdpfc", "e_pgdpfc", "e_rshrGDP",
@@ -100,9 +104,11 @@ class ManageReporting(LevelBlock):
         def row(lhs: Any, rhs: Any) -> Any:
             return lhs - rhs == 0
 
+        use = factor_use(self)
+
         def value_added(m: Any, acts_: set[str] | None = None) -> Any:
             return sum(
-                m.pxfac_preTax[n, a] * m.xfac[n, a]
+                m.pxfac_preTax[n, a] * use(m, n, a)
                 for n, a in uses
                 if acts_ is None or a in acts_
             )
@@ -114,10 +120,10 @@ class ManageReporting(LevelBlock):
             return row(m.rgdppc, m.rgdppc_lag * (1 + m.ggdppc))
 
         def gdpfc(m: Any, idx: tuple[str, ...]) -> Any:
-            return row(m.gdpfc, sum(m.pxfac[n, a] * m.xfac[n, a] for n, a in uses))
+            return row(m.gdpfc, sum(m.pxfac[n, a] * use(m, n, a) for n, a in uses))
 
         def rgdpfc(m: Any, idx: tuple[str, ...]) -> Any:
-            return row(m.rgdpfc, sum(base_price[c] * m.xfac[c] for c in uses))
+            return row(m.rgdpfc, sum(base_price[c] * use(m, *c) for c in uses))
 
         def pgdpfc(m: Any, idx: tuple[str, ...]) -> Any:
             return row(m.pgdpfc, m.gdpfc / m.rgdpfc)

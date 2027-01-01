@@ -23,7 +23,7 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare
+from equilibria.templates.manage.blocks._cells import declare, factor_use
 from equilibria.templates.manage.calibration import (
     EMISSION_TAX_VARIABLES,
     domains_of,
@@ -87,6 +87,8 @@ class ManageEmissionTax(LevelBlock):
                 return None
             return m.rtEmi[e, aa] * m.pgdpmp == m.tEmi[e, aa]
 
+        use = factor_use(self)
+
         def from_goods(m: Any, idx: tuple[str, ...]) -> Any:
             (aa,) = idx
             return m.ygEmi[aa] == sum(
@@ -102,7 +104,7 @@ class ManageEmissionTax(LevelBlock):
                 for (e, b), w in made.items()
                 if b == a and (e, a) in emitters
             ) + sum(
-                m.tEmi[e, a] * m.emical * m.chiEmiFac[e, f, a] * w * m.xfac[f, a]
+                m.tEmi[e, a] * m.emical * m.chiEmiFac[e, f, a] * w * use(m, f, a)
                 for (e, f, b), w in factor.items()
                 if b == a and (f, a) in flag
             )

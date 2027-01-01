@@ -7,6 +7,7 @@ its own GAMS run, and a policy over several years with real GDP free.
 
 from __future__ import annotations
 
+import itertools
 import os
 from dataclasses import replace
 from pathlib import Path
@@ -242,6 +243,30 @@ def test_costa_rica_matches_gams() -> None:
     }
     interest = {y: policy.model.value("interest", (), y) for y in ("2019", "2020")}
     assert interest["2019"] < 0.2 < 4 < interest["2020"]
+
+
+def test_old_and_new_capital_and_a_policy_match_gams() -> None:
+    """With GAMS's ``vintages on``, the VAT 2 points higher from 2016 on. The baseline to
+    the same year is in ``tests/templates/manage/test_manage_vintages.py``, on Pyomo."""
+    last = int(LAST or 2016)
+    years = [str(y) for y in range(2014, last + 1)]
+    base = MANAGE(dataset=load("gha_gtap9_vintages"), backend="family")
+    policy: Any = policy_exercise(SHOCKS["vat_up"], 2016, last, base)
+    policy.run()
+    policy.require_solved()
+    for prior, year in itertools.pairwise(years):
+        assert sign_flips(policy.model, prior, year) == []
+    gdx = reference("gha_gtap9_vintages", "gams", task="simulation", year=2030)
+    off = off_gams(policy.model, gdx / "GHA_vat_up_2016.gdx", years)
+    # the government hardly borrows in 2016 (FundG is 1e-6): GAMS's row of the rate is
+    # loose, and the average interest on the foreign debt reads that rate, which weighs
+    # over 1e-6 once the debt of 2014 has left the average
+    loose = {("interest", "2016")} | {
+        (name, year)
+        for name in ("avgDebtInt", "debtInterest")
+        for year in ("2029", "2030")
+    }
+    assert {c[:2] for c in off} <= loose, off
 
 
 def test_a_country_built_in_python_matches_gams(tmp_path, monkeypatch) -> None:

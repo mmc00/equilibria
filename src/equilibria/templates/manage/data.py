@@ -40,6 +40,7 @@ from equilibria.babel.gdx.reader import (
 from equilibria.templates.manage.data_checks import check_manage, check_symbols
 from equilibria.templates.manage.projection import Projection
 from equilibria.templates.manage.rescale import to_solve_units
+from equilibria.templates.manage.vintages import has_vintages, split, split_sets
 
 GDX = "GHA_BaU.gdx"
 ANY_GDX = "*_BaU.gdx"  # GAMS names it after the region
@@ -51,6 +52,9 @@ BUNDLED: dict[str, dict[str, Any]] = {
         "form": "mcp", "task": "baseline", "year": 2015, "mcp_solver": "nlpec-ipopt",
     },
     "gha_gtap9_years": {
+        "form": "mcp", "task": "baseline", "year": 2030, "mcp_solver": "nlpec-ipopt",
+    },
+    "gha_gtap9_vintages": {
         "form": "mcp", "task": "baseline", "year": 2030, "mcp_solver": "nlpec-ipopt",
     },
     "cri_gtap9": {
@@ -124,6 +128,12 @@ class MANAGEData:
     ghg_path: dict[str, float] = field(default_factory=dict)
     # your own GDP and population in the place of GAMS's (``projection.project``)
     projection: Projection | None = None
+
+    @property
+    def vintages(self) -> bool:
+        """Whether capital is old and new (GAMS's ``vintages on``): last year's stays in
+        its activity. Otherwise all of it moves freely (``vintages``)."""
+        return has_vintages(self.params)
 
     @property
     def solve_year(self) -> str:
@@ -289,7 +299,8 @@ def load_bau(path: Path) -> MANAGEData:
             if key and key[-1] == BASE_YEAR:
                 base.setdefault(name, {})[key[:-1]] = level
     data = MANAGEData(
-        dict(gdx.sets), params, base, fixed, dict(gdx.scale), Path(path), gdx.years,
+        split_sets(gdx.sets), split(params), split(base), split(fixed),
+        dict(gdx.scale), Path(path), gdx.years,
         productivity, ghgs=ghgs,
     )  # fmt: skip
     check_manage(data, Path(path))
@@ -345,7 +356,7 @@ def gams_levels(path: Path, year: str) -> dict[str, Cells]:
         for key, rec in read_variable_values(gdx.data, name).items():
             if key and key[-1] == year:
                 out.setdefault(name, {})[key[:-1]] = gdx.solve(name, key, rec["level"])
-    return out
+    return split(out)
 
 
 def bundled_gdx(name: str) -> Path:
@@ -368,7 +379,8 @@ def bundled_gdx(name: str) -> Path:
 def load_manage(source: str | os.PathLike = "gha_gtap9") -> MANAGEData:
     """MANAGE's calibration from a GAMS baseline run: a bundled base
     (Ghana, ``"gha_gtap9"``: 2014 and 2015, ``"gha_gtap9_years"``: every year to
-    2030; Costa Rica, ``"cri_gtap9"``: every year to 2030), the ``<REGION>_BaU.gdx``
+    2030, ``"gha_gtap9_vintages"``: the same with old and new capital; Costa Rica,
+    ``"cri_gtap9"``: every year to 2030), the ``<REGION>_BaU.gdx``
     of a run, a folder holding one, or the file of ``build_country``. A missing file is a ``FileNotFoundError``
     that names the folder and the file."""
     name = os.fspath(source)

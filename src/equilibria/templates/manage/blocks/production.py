@@ -27,6 +27,7 @@ from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.blocks.base import Block
 from equilibria.blocks.production import CESTree
 from equilibria.core.symbolic_equations import SymbolicEquation
+from equilibria.templates.manage.blocks._cells import factor_use
 from equilibria.templates.manage.calibration import Calibration
 
 # every column of MANAGE's 2015 solve is free (gha2015_scalar.gms: FX 0, no bounds)
@@ -38,8 +39,9 @@ PRODUCTION_FAMILIES: tuple[str, ...] = (
 )  # fmt: skip
 
 
-def production_tree(**inputs: Any) -> CESTree:
-    """The production tree: ``p_alphaXfac(fpChl, fpPar, a)`` over the nests."""
+def production_tree(vintages: bool = False, **inputs: Any) -> CESTree:
+    """The production tree: ``p_alphaXfac(fpChl, fpPar, a)`` over the nests. With
+    ``vintages`` it is the one of the old capital, whose shares move each year."""
     return CESTree(
         name="ProductionTree",
         quantity="xfac",
@@ -54,6 +56,8 @@ def production_tree(**inputs: Any) -> CESTree:
         additive="isAdditiveCes",
         top="fpTop",
         lower=FREE,
+        share_shifter="alphaUpdate" if vintages else None,
+        shifted_parents="oldShares_moved" if vintages else None,
         **inputs,
     )
 
@@ -127,11 +131,13 @@ class ManageProduction(LevelBlock):
         for scalar in ("chixFacV", "chixFacK", "chixFacKL", "chixFacFP", "chixFacNRG"):
             self.var(variables, scalar, (), (), lower=FREE)
 
+        use, both = factor_use(self), float(self.value("ifVint")) != 0
+
         def xap(m: Any, idx: tuple[str, ...]) -> Any:
             i, a = idx  # e_xap(i,a) $ sam(i,a)
             if (i, a) not in sam_ia:
                 return None
-            return m.xa[i, a] == (m.xfac[i, a] if (i, a) in flag else 0.0)
+            return m.xa[i, a] == (use(m, i, a) if (i, a) in flag else 0.0)
 
         def pap(m: Any, idx: tuple[str, ...]) -> Any:
             c, a = idx  # e_pap(flagXfac(fpNestI,a,old))
@@ -165,6 +171,12 @@ class ManageProduction(LevelBlock):
             cost = sum(
                 m.xfac[t, a] * m.pxfac[t, a] for t in sorted(top) if (t, a) in flag
             )
+            if both:
+                cost = cost + sum(
+                    m.xfacNew[t, a] * m.pxfacNew[t, a]
+                    for t in sorted(top)
+                    if (t, a) in flag
+                )
             return m.px[a] * m.xp[a] == cost
 
         def pp(m: Any, idx: tuple[str, ...]) -> Any:
@@ -181,10 +193,11 @@ class ManageProduction(LevelBlock):
             return m.pp[a] == rhs
 
         def xp_new(m: Any, idx: tuple[str, ...]) -> Any:
-            t, a = idx  # e_xpNew(fpTop,aact(a),v), old(v) and not ifVint
+            # e_xpNew(fpTop,aact(a),v), old(v) and not ifVint; new(v) with it
+            t, a = idx
             if t not in top or a not in aact:
                 return None
-            rhs = m.xfac[t, a] / m.xfac_t0[t, a] * m.xp_t0[a] if (t, a) in flag else 0.0
+            rhs = use(m, t, a) / m.xfac_t0[t, a] * m.xp_t0[a] if (t, a) in flag else 0.0
             return m.xp[a] == rhs
 
         def yield_lnd(m: Any, idx: tuple[str, ...]) -> Any:
@@ -193,7 +206,7 @@ class ManageProduction(LevelBlock):
             if not used:
                 return None
             supply = sum(m.xs[i] for i in el["i"] if (a, i) in p_as)
-            return supply == m.yieldLnd[a] * sum(m.xfac[c, a] for c in used)
+            return supply == m.yieldLnd[a] * sum(use(m, c, a) for c in used)
 
         return [
             eq("e_xap", ("i", "a"), xap),
@@ -211,6 +224,6 @@ def production_group(cal: Calibration) -> tuple[Block, ...]:
     inputs = cal.block_inputs()
     values, start = inputs["values"], inputs["start"]
     return (
-        production_tree(values=values, start=start),
+        production_tree(vintages=cal.vintages, values=values, start=start),
         ManageProduction(values=values, start=start),
     )

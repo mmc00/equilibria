@@ -422,6 +422,10 @@ QUANTITIES_AND_PRICES: frozenset[str] = frozenset(
 )  # fmt: skip
 
 
+# the new capital of an activity is 0 when it is under this share of the old one
+NO_NEW_CAPITAL = 1e-5
+
+
 def sign_flips(model: Any, prior: str, t: str) -> list[tuple[str, Key, float, float]]:
     """The free cells of ``t`` in ``QUANTITIES_AND_PRICES`` whose level in
     ``prior`` is strictly signed and changes sign in ``t``: a check that needs
@@ -433,6 +437,16 @@ def sign_flips(model: Any, prior: str, t: str) -> list[tuple[str, Key, float, fl
         for k, v in now.items():
             if k not in held and last.get(k, 0.0) * v < 0:
                 out.append((name, k, last[k], v))
+    if "xfacNew" in model.var_names():
+        # the new capital of an activity that shrinks is 0 up to the solver's
+        # tolerance, of either sign: a flip is a negative use that counts
+        used, now = model.values("xfac", t), model.values("xfacNew", t)
+        last = model.values("xfacNew", prior)
+        out += [
+            ("xfacNew", k, last[k], v)
+            for k, v in now.items()
+            if v < -NO_NEW_CAPITAL * abs(used[k])
+        ]
     return out
 
 

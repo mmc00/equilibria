@@ -177,6 +177,7 @@ def sample() -> Model:
     values["p_alphaXfac"][2:] = rng.uniform(0.2, 0.6, (2, 2, 2))
     values["p_sigmaXFac"] = rng.uniform(0.3, 0.8, (2, 2))
     values["isAdditiveCes"][0] = 0
+    values["ifVint"] = np.array(0.0)  # one capital
     model = Model(name="sample")
     model.add_sets([Set(name=n, elements=e) for n, e in sets.items()])
     model.add_block(_Given(sizes=size))
@@ -309,6 +310,11 @@ def check(
         b for b in model.blocks if isinstance(b, CESTree) and b.name == _TREE.name
     )
     rows = _Rows(model)
+    if float(rows.block.value("ifVint")) != 0:
+        raise EquationError(
+            "the equations printed are those of one capital: with old and new capital "
+            "(gha_gtap9_vintages) they have more terms, which are not printed yet"
+        )
     wanted = (BLOCKS | EQUATIONS)[what]
     gaps = {}
     if set(wanted) & set(_TREE_ROWS):

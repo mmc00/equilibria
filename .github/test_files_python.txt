@@ -553,6 +553,7 @@ tests/templates/manage/test_manage_ghg_target.py
 tests/templates/manage/test_manage_policy_years.py
 tests/templates/manage/test_manage_projection.py
 tests/templates/manage/test_manage_shocks.py
+tests/templates/manage/test_manage_vintages.py
 tests/templates/manage/test_manage_years.py
 tests/templates/manage/test_names.py
 tests/templates/manage/test_production.py

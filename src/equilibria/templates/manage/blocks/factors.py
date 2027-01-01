@@ -49,6 +49,7 @@ from pydantic import Field
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.blocks.base import Block
 from equilibria.core.symbolic_equations import SymbolicEquation
+from equilibria.templates.manage.blocks._cells import factor_use
 from equilibria.templates.manage.blocks.production import FREE
 from equilibria.templates.manage.calibration import Calibration
 from equilibria.templates.manage.intrinsics import ncp_vu_pow_expr, sigmoid_expr
@@ -137,6 +138,16 @@ class ManageFactorSupply(LevelBlock):
         shape = tuple(n[s] for s in tree)
         for var in ("xfmSup", "pfmSup", "pfmSupD"):
             self.var(variables, var, tree, shape, lower=FREE)
+        if float(self.value("ifVint")) != 0:
+            # with old and new capital no row sets the capital rent of an activity here:
+            # it is pxfac_preTax of each one (ManageVintages)
+            price = variables["pfmSup"]
+            rows = [pos["fmAll"][a] for a in el["a"] if a in pos["fmAll"]]
+            held = np.ix_(rows, [pos["actFmp"][c] for c in cap])
+            for side in ("lower", "upper"):
+                bound = np.array(np.broadcast_to(getattr(price, side), shape))
+                bound[held] = price.value[held]
+                setattr(price, side, bound)
         self.var(
             variables, "pxfac_preTax", ("actFp", "a"), (n["actFp"], n["a"]), lower=FREE
         )
@@ -247,6 +258,8 @@ class ManageFactorSupply(LevelBlock):
                 if at(gamma, c, f, i) != 0
             ) * m.pfmSupD[q, f, i] ** (-om)
 
+        use = factor_use(self)
+
         def xfacfp(m: Any, idx: tuple[str, ...]) -> Any:
             f, a = idx  # flagXFac(actFp, a, old) with (a, actFp) in fmNestFmp
             if (f, a) not in flag or a not in fma or (a, f) not in nest_fmp:
@@ -254,7 +267,7 @@ class ManageFactorSupply(LevelBlock):
             supply = (
                 m.xfmSup[a, f, self.total] if at(x_t0, a, f, self.total) != 0 else 0
             )
-            return m.xfac[f, a] == supply
+            return use(m, f, a) == supply
 
         def pxfac_pretax(m: Any, idx: tuple[str, ...]) -> Any:
             f, a = idx
@@ -268,7 +281,7 @@ class ManageFactorSupply(LevelBlock):
         def facty(m: Any, idx: tuple[str, ...]) -> Any:
             (f,) = idx
             return m.facty[f] == sum(
-                m.pxfac_preTax[f, a] * m.xfac[f, a] for a in el["a"] if (f, a) in flag
+                m.pxfac_preTax[f, a] * use(m, f, a) for a in el["a"] if (f, a) in flag
             )
 
         def kapy(m: Any, idx: tuple[str, ...]) -> Any:

@@ -43,6 +43,12 @@ owner first, as GAMS's ``xak(oa,kNest)``, ``p_afk(oa,kNest,kNest1)``:
 the rows of the nodes ``(owner, node)``. The leaf rows keep the leaf family's
 ``(leaf, owner)``.
 
+With ``share_shifter`` and ``shifted_parents(parent, owner)`` (0/1), the share of an
+edge under a flagged parent is ``alpha(child, parent, owner)·share_shifter(child,
+owner)``, where the shifter is a fixed variable: shares that change from year to year
+(MANAGE's old capital, ``iterloop.inc:215-255``). Each child has at most one flagged
+parent.
+
 The variable names are fields, so one class serves several trees in the same
 model. Each row is written as GAMS writes it (``lhs = rhs``), so its residual is
 GAMS's. GAMS's vintage index, the twist shifter (``fpParTc`` empty) and the
@@ -59,6 +65,7 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LEVEL_FLOOR, LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
+from equilibria.core.variables import Variable
 
 
 class CESTree(LevelBlock):
@@ -91,6 +98,10 @@ class CESTree(LevelBlock):
     leaf_shifter: str | None = None
     # name of the leaf demand row (default e_<prefix><leaf_quantity><owner_set>)
     leaf_row: str | None = None
+    # shares that move over the years: a fixed variable (node, owner) that multiplies
+    # the share of each edge under a parent flagged in this 0/1 array (parent, owner)
+    share_shifter: str | None = None
+    shifted_parents: str | None = None
     owner_first: bool = False
     prefix: str = ""
     # lower bound of every variable it declares (a model whose columns are
@@ -209,6 +220,31 @@ class CESTree(LevelBlock):
                         f"CESTree {self.name}: sigma({p},{o}) = 1 needs shares "
                         f"that sum to 1, they sum to {tot}"
                     )
+        moving: set[tuple[str, str]] = set()
+        if self.share_shifter is not None:
+            if first or has_leaves or self.shifted_parents is None:
+                raise NotImplementedError(
+                    f"CESTree {self.name}: share_shifter needs shifted_parents, in a "
+                    "tree with no leaves and the owner last"
+                )
+            flagged = self.value(self.shifted_parents) != 0
+            moving = {
+                (parents[i], owners[j])
+                for i, j in zip(*np.nonzero(flagged), strict=True)
+            }
+            twice = [
+                k
+                for k, ps in parents_of.items()
+                if sum((p, k[1]) in moving for p in ps) > 1
+            ]
+            if twice:
+                raise ValueError(
+                    f"CESTree {self.name}: {twice[0]} has two parents whose shares move"
+                )
+            if any(sig[k] == 1 for k in moving):
+                raise NotImplementedError(
+                    f"CESTree {self.name}: shares that move need sigma other than 1"
+                )
         is_top = {p: bool(top[i]) for i, p in enumerate(parents)}
 
         def key(n: str, o: str) -> tuple[str, str]:
@@ -234,6 +270,12 @@ class CESTree(LevelBlock):
             self.param(parameters, self.leaf_coef, (self.leaf_set,))
         if self.shifter is not None:
             self.var(variables, self.shifter, *cells, lower=self.lower)
+        if self.share_shifter is not None:
+            start = np.ones((nn, no))
+            variables[self.share_shifter] = Variable(
+                name=self.share_shifter, value=start, domains=cells[0],
+                domain="Reals", lower=start.copy(), upper=start.copy(),
+            )  # fmt: skip
         if self.leaf_shifter is not None:
             assert self.leaf_set is not None
             edge = (len(leaves), npar)
@@ -286,7 +328,11 @@ class CESTree(LevelBlock):
         def share(m: Any, c: str, p: str, o: str) -> Any:
             name = self.leaf_alpha if c in leaf_of else self.alpha
             assert name is not None
-            return getattr(m, name)[key3(c, p, o)]
+            given = getattr(m, name)[key3(c, p, o)]
+            if (p, o) in moving:
+                assert self.share_shifter is not None
+                return given * getattr(m, self.share_shifter)[key(c, o)]
+            return given
 
         def demand(m: Any, idx: tuple[str, ...]) -> Any:
             c, o = (idx[1], idx[0]) if first else idx

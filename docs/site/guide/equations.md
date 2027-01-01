@@ -136,6 +136,8 @@ The tests give random values to the variables and parameters and compare each pr
 with the equation of the model, in every cell, on the sample base and on the bundled `nus333`
 and `9x10`; for MANAGE, on Ghana and Costa Rica. They have to agree to 1e-9. Another test changes each formula in one place, a name,
 an index or an operation, and requires the comparison to fail.
+The ones of MANAGE are those of one capital: with old and new capital (`gha_gtap9_vintages`) the rows have
+more terms, which are not printed yet.
 
 The supply, factors and factor price indices of GTAP v7 are also compared with Corong et al.
 (2017), the article of the model. It writes the equations in percentage changes, so the test
