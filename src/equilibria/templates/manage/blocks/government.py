@@ -38,7 +38,11 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare, declare_lag
+from equilibria.templates.manage.blocks._cells import (
+    declare,
+    declare_lag,
+    factor_use,
+)
 from equilibria.templates.manage.blocks.income import factor_income_of
 
 # the 16 streams of yg (the set g), each with its family, in model.inc's order
@@ -145,10 +149,12 @@ class ManageGovernment(LevelBlock):
         factors = [f for f in el["actFp"] if f in pos["actFmp"]]
         x_t0, chi_fac = self.value("xfmSup_t0"), self.value("p_chiFac")
 
+        use = factor_use(self)
+
         def factor_tax(m: Any, kind: set[str]) -> Any:
             """``sum(flagXFac(kind,a,v), tFac·pxfac_preTax·xfac)``, :1690-1711."""
             return sum(
-                m.tFac[a, f] * m.pxfac_preTax[f, a] * m.xfac[f, a]
+                m.tFac[a, f] * m.pxfac_preTax[f, a] * use(m, f, a)
                 for f in el["fpNest"]
                 if f in kind
                 for a in el["a"]

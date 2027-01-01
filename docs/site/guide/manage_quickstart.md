@@ -25,8 +25,9 @@ conda install -c conda-forge ipopt   # the solver MANAGE uses (the ipopt executa
 To solve on JAX instead, install `pip install "equilibria[family]"` and write
 `MANAGE(..., backend="family")`. Nothing else in this guide changes, and IPOPT is not needed.
 
-Three bases ship inside the package: Ghana as `gha_gtap9` (2014 and 2015) and `gha_gtap9_years`
-(every year to 2030), and Costa Rica as `cri_gtap9` (every year to 2030). Each is the baseline GDX of GAMS's run, and the calibration is
+Four bases ship inside the package: Ghana as `gha_gtap9` (2014 and 2015), `gha_gtap9_years`
+(every year to 2030) and `gha_gtap9_vintages` (the same with {ref}`old and new capital
+<manage-two-capitals>`), and Costa Rica as `cri_gtap9` (every year to 2030). Each is the baseline GDX of GAMS's run, and the calibration is
 read from it. The recorded shock runs (Step 5) live in the repository's
 `data/manage/` folder, so Step 5's `replicate` needs a checkout of the repository.
 
@@ -188,8 +189,8 @@ From one year to the next:
 - the supply of labour grows with the population from 15 to 64 years, and transfers from abroad
   with the whole population or with GDP;
 - capital is last year's, less depreciation, plus last year's investment. It is one stock that moves
-  freely between activities and earns the same rent in all of them (putty-putty): there is no old
-  capital tied to its activity, so activities adjust to a large shock faster than they would;
+  freely between activities and earns the same rent in all of them (putty-putty), unless you load
+  a base with {ref}`old and new capital <manage-two-capitals>`;
 - debts carry over, and the interest is paid on them;
 - the other exogenous values (tax rates, world prices) stay at last year's level.
 
@@ -261,6 +262,47 @@ A year you do not name keeps its own rate. For a rate far from 4 %, run it with
 This is compared with GAMS run on other paths of GDP and population, a baseline and a policy, to
 2030 (`data/manage/gha_gtap9_projections`), and with two baselines of another depreciation
 and the VAT policy on the 6 % one (`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
+
+(manage-two-capitals)=
+### Old and new capital
+
+With one stock of capital, a machine of the oil industry can work in a farm next year. So an
+activity that loses its market shrinks at once, and its capital earns the same as any other. The
+other choice (putty-clay) is that last year's capital stays in its activity, less what wears out,
+and only the new one goes where it earns more. `load("gha_gtap9_vintages")` is Ghana that way:
+
+```python
+two = Exercise(MANAGE(dataset=load("gha_gtap9_vintages")), manage_years(2015))
+two.run()
+used = two.model.values("rrat", "2015")      # the old capital in use, over what there is
+print({a: round(v, 2) for (a,), v in used.items() if 0 < v < 0.99})
+# {'a-oil': 0.84, 'a-omf': 0.73}
+rent, trent = two.model.values("pxfac_preTax", "2015"), two.model.value("trent", (), "2015")
+print(f"{rent['f-Capital', 'a-oil'] / trent:.2f}")       # 0.79
+```
+
+In 2015 the oil industry leaves 16 % of its old capital idle, and the rest earns 21 % less than new
+capital. Every other step of this guide is the same: a policy, your own growth, the JAX backend.
+
+| | One stock (`gha_gtap9_years`) | Old and new (`gha_gtap9_vintages`) |
+|---|---|---|
+| Capital of last year | Moves to any activity | Stays in its own |
+| An activity that shrinks | Sells its capital | Leaves part of it idle, at a lower rent |
+| The old capital and labour | One elasticity | A lower elasticity than the new |
+| Oil output in 2030 | 100 | 120 |
+| Electronics output in 2030 | 100 | 83 |
+
+Use it when the question is how fast an activity adjusts, or who loses in the first years. The
+effect of a policy on GDP is close in both: the VAT 2 points higher takes 1.04 % off GDP in 2016
+with one stock and 0.93 % with two.
+
+In the results, `xfac` and `pxfac` are the factors and the prices of the old capital, and `xfacNew`
+and `pxfacNew` those of the new one: what an activity uses is the sum of the two. `build_country`
+makes one stock only. For another country, run MANAGE-WB in GAMS with `vintages` and
+`updateOldVintage` on, and give `load` the file.
+
+Every cell is compared with GAMS, for the baseline and the VAT policy, to 2030
+(`data/manage/gha_gtap9_vintages`).
 
 (manage-another-country)=
 ### Another country

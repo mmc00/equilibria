@@ -178,6 +178,60 @@ def advance_year(ctx: StepContext) -> None:
             continue
         last = m.values(name, prior)
         move_fixed(m, name, t, {k: level(name, k, last[k]) for k in held})
+    if data.vintages:
+        _move_vintages(ctx, t, prior)
+
+
+def _move_vintages(ctx: StepContext, t: str, prior: str) -> None:
+    """The capital each activity starts the year with, last year's less depreciation
+    (iterloop.inc:678), and from the second solved year on the shares of the old tree,
+    that would buy what both trees bought last year at their average price
+    (iterloop.inc:215-255): ``alphaUpdate`` is that share over the base year's."""
+    m, cal = ctx.model, ctx.template.calibration()
+    (cap,) = members(ctx.template.data(), "cap")
+    old, new = m.values("xfac", prior), m.values("xfacNew", prior)
+    lost = m.values("deprA", t)
+    idle = m.fixed_cells("rrat", t)
+
+    def kept(k: tuple[str, ...]) -> float:
+        used = old[(cap, *k)] + new[(cap, *k)]
+        return 0.0 if k in idle else max(1e-12, used) * (1 - lost[k])
+
+    held = m.fixed_cells("oldCap", t)
+    move_fixed(m, "oldCap", t, {k: kept(k) for k in held})
+    # cells with no row are 0 after the base year: the use of old capital where there
+    # is none, and the rent by activity, which is pxfac_preTax of each capital
+    acts = cal.sets["a"]
+    for name in ("rrat", "rrat1"):
+        move_fixed(m, name, t, dict.fromkeys(m.fixed_cells(name, t), 0.0))
+    by_activity = [
+        k for k in m.fixed_cells("pfmSup", t) if k[0] in acts and k[1] == cap
+    ]
+    move_fixed(m, "pfmSup", t, dict.fromkeys(by_activity, 0.0))
+    if len(_past(ctx)) < 2:
+        return
+    nodes, parents = cal.sets["fpNest"], cal.sets["fpPar"]
+    alpha, sigma = cal.values["p_alphaXfac"], cal.values["p_sigmaXFac"]
+    top = cal.values["fpTop"]
+    p_old, p_new = m.values("pxfac", prior), m.values("pxfacNew", prior)
+    shift = m.values("lambdaxfac", prior)
+
+    def both(n: str, a: str) -> tuple[float, float]:
+        """What the two trees bought of a node last year, and its average price."""
+        x = [max(1e-14, old[n, a]), max(1e-14, new[n, a])]
+        return sum(x), (p_old[n, a] * x[0] + p_new[n, a] * x[1]) / sum(x)
+
+    levels = dict(m.values("alphaUpdate", prior))
+    moved = cal.values["oldShares_moved"]
+    for i, j, k in zip(*(alpha * moved).nonzero(), strict=True):
+        child, parent, a = nodes[i], parents[j], acts[k]
+        x, p = both(child, a)
+        x_up, p_up = both(parent, a)
+        own = shift[child, a] * (shift[parent, a] if top[j] else 1.0)
+        s = sigma[j, k]
+        share = max(1e-10, x / x_up * own ** (1 - s) * (p / p_up) ** s)
+        levels[child, a] = share / alpha[i, j, k]
+    move_fixed(m, "alphaUpdate", t, levels)
 
 
 def positive_rate(solver: Solver) -> Solver:
@@ -220,6 +274,7 @@ def positive_rate(solver: Solver) -> Solver:
 FLAT = frozenset(
     {
         "xfac", "pxfac", "pxfacInd", "pxfac_preTax", "lambdaxfac", "yieldLnd",  # :42-50
+        "xfacNew", "pxfacNew", "pxfacIndNew", "lambdaxfacNew", "rrat", "rrat1",  # :192
         "px", "pp", "p", "ps", "ElecMix", "corrFac", "aps", "chims", "grK",  # :60-82
         "botGDP", "savfGDP", "trentAvg", "walras", "er",  # :98-113
         "debtGDP", "rDebtStk", "rDebtStkT",  # :131-138
@@ -513,3 +568,14 @@ def _res_last_year(ctx: StepContext, *, solved: bool) -> None:
         m.set_values(name, t, {k: start(k) for k in free})
         if pinned:
             move_fixed(m, name, t, {k: start(k) for k in pinned})
+    if solved and data.vintages and len(past) == 1:
+        # resLastYear.inc:437-452, the first year: the old tree shrinks with the
+        # capital left, and the new one makes the rest of last year's output, grown
+        lost, last = m.values("deprA", t), m.values("xfac", prior)
+        kept = {k: x * (1 - lost[(k[1],)]) for k, x in last.items()}
+        m.set_values("xfac", t, {k: max(1e-16, v) for k, v in kept.items() if last[k]})
+        m.set_values(
+            "xfacNew",
+            t,
+            {k: max(1e-16, x * volume - kept[k]) for k, x in last.items() if x},
+        )

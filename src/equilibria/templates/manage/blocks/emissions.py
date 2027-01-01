@@ -41,7 +41,11 @@ from pydantic import Field
 
 from equilibria.blocks._levels import LevelBlock, eq
 from equilibria.core.symbolic_equations import SymbolicEquation
-from equilibria.templates.manage.blocks._cells import declare, declare_lag
+from equilibria.templates.manage.blocks._cells import (
+    declare,
+    declare_lag,
+    factor_use,
+)
 
 EMISSION_FAMILIES: tuple[str, ...] = (
     "e_emiComm", "e_emiFact", "e_emiProd", "e_emiSecA", "e_emiTot", "e_emiGHG",
@@ -95,7 +99,10 @@ class ManageEmissions(LevelBlock):
         el = {s: set_manager.get(s).elements for s in self.required_sets}
         for var, dom in EMISSION_VARIABLES.items():
             declare(self, variables, var, dom, tuple(len(el[d]) for d in dom))
-        for var, dom in EMISSION_LAGS.items():
+        lags = dict(EMISSION_LAGS)
+        if float(self.value("ifVint")):
+            lags["xfacNew"] = lags["xfac"]
+        for var, dom in lags.items():
             declare_lag(self, variables, var, dom, tuple(len(el[d]) for d in dom))
 
         def members(name: str, *domains: str) -> list[tuple[str, ...]]:
@@ -159,6 +166,8 @@ class ManageEmissions(LevelBlock):
 
         set_sources = set(sources)
 
+        used, used_last = factor_use(self), factor_use(self, "_lag")
+
         def emi_comm(m: Any, idx: tuple[str, ...]) -> Any:
             e, s, aa = idx
             if idx not in set_sources:
@@ -171,7 +180,7 @@ class ManageEmissions(LevelBlock):
             e, f, a = idx
             if (e, f, a) not in rho_fac:
                 return None
-            use = m.xfac[f, a] if (f, a) in flag else 0.0
+            use = used(m, f, a) if (f, a) in flag else 0.0
             rhs = m.emical * m.chiEmiFac[e, f, a] * rho_fac[(e, f, a)] * use
             return row(m.emiFact[e, f, a], rhs)
 
@@ -252,7 +261,7 @@ class ManageEmissions(LevelBlock):
                 return None
             rhs = m.lCovArea_lag[n, c]
             rhs += sum(
-                m.xfac[n, a] - m.xfac_lag[n, a]
+                used(m, n, a) - used_last(m, n, a)
                 for a in uses.get(c, ())
                 if (n, a) in flag
             )
