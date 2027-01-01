@@ -1,12 +1,12 @@
-# MANAGE-WB: your own shock on Ghana
+# MANAGE-WB: your own shock on a country
 
-The `manage` template is the World Bank's MANAGE-WB for Ghana on the GTAP 9 Data
-Base: 2014 calibrated, then one year at a time, to 2030. Its baseline and the
+The `manage` template is the World Bank's MANAGE-WB for a country of the GTAP 9 Data
+Base: 2014 calibrated, then one year at a time, to 2030. The examples use Ghana, whose baseline and
 recorded shocks match GAMS ({doc}`manage_parity_matrix`).
 
 This guide covers:
 
-1. Loading the base.
+1. The data of a country: two ways.
 2. The baseline, one year or to 2030, and its results.
 3. Your own shock.
 4. Steps, and the sign check.
@@ -30,7 +30,24 @@ Three bases ship inside the package: Ghana as `gha_gtap9` (2014 and 2015) and `g
 read from it. The recorded shock runs (Step 5) live in the repository's
 `data/manage/` folder, so Step 5's `replicate` needs a checkout of the repository.
 
-## Step 1: Load the base
+## Step 1: The data of a country
+
+There are two ways to get them, and everything after is the same:
+
+| | `load("gha_gtap9")` | `build_country("GHA")` |
+|---|---|---|
+| What it does | Opens data already made | Makes the data from GTAP 9 |
+| Made by | The World Bank's program, in GAMS | Python, with no GAMS |
+| Countries | Ghana and Costa Rica, or your own GAMS file | Nearly all of the 140 regions of GTAP 9 |
+| Emissions | As that program leaves them, with a mistake in the units | In CO2 equivalent, scaled to the national inventory |
+| Use it to | Check that the model gives what GAMS gives | Study a country |
+
+```{warning}
+For carbon taxes, emission targets or any result on emissions use `build_country`, for Ghana
+(`"GHA"`) and Costa Rica (`"CRI"`) too. In the bases of `load`, Ghana has less than half of its emissions.
+```
+
+{ref}`manage-another-country` has the details of `build_country`. The rest of this step uses `load`:
 
 ```python
 from equilibria.manage import load
@@ -245,6 +262,47 @@ This is compared with GAMS run on other paths of GDP and population, a baseline 
 2030 (`data/manage/gha_gtap9_projections`), and with two baselines of another depreciation
 and the VAT policy on the 6 % one (`data/manage/gha_gtap9_depreciation`): every cell is within the tolerance.
 
+(manage-another-country)=
+### Another country
+
+`build_country` makes the data of a region of GTAP 9, with no GAMS: its SAM, its debt, its land and
+emissions, and the calibration of 2014. The codes are GTAP's (`"COL"` is Colombia). It takes some
+seconds, and the result is kept in `~/.cache/equilibria/manage` (or `$EQUILIBRIA_MANAGE_CACHE`):
+
+```python
+from equilibria.manage import build_country
+
+colombia = build_country("COL", last_year=2016)
+sold = sum(v for (good, buyer), v in colombia.params["sam"].items() if buyer == "w-ww_world" and good[:2] == "c-")
+print(colombia.years)                          # ('2014', '2015', '2016')
+print(f"exports: {sold / 1000:.1f} % of GDP")  # exports: 16.4 % of GDP
+```
+
+From there it is the same as with Ghana: `MANAGE(dataset=colombia, backend="family")`. A policy needs
+the baseline of the country first, as with your own path of GDP (`baseline=`). Installed with pip, the
+first call downloads the World Bank's data (26 MB). `options=` takes `SAMOptions`
+(`equilibria.templates.manage.build.sam`), the assumptions about the domestic debt.
+
+It is compared with the program of the World Bank in GAMS (`data/manage/gtap9_build`). From the same
+SAM, the calibration of Ghana and Costa Rica is the same. For Colombia, not used to write the code,
+GDP is within 0.002 % to 2019. Five things to know:
+
+- **Emissions.** In the World Bank's file of GTAP 9 methane, nitrous oxide and fluorinated gases are in
+  tonnes of the gas, and its program takes them as CO2 equivalent. They are converted here (21 for
+  methane, 310 for nitrous oxide, as in GTAP's file). With no conversion the solve that moves them to
+  the national inventory is infeasible in 116 of the 117 regions with one, and the program goes on:
+  `load("gha_gtap9")` has 12.4 Mt for Ghana, and its inventory is 27.8. Use `build_country` for
+  carbon taxes and emission targets.
+- **Waste.** The program gives the inventory of waste to the water sector, and GTAP has the methane of
+  landfills in public services (`osg`): 1,300 Mt in the world, and 1,262 in the inventories. Here it
+  goes to public services; `build_country("COL", waste="wtr")` is the program's choice.
+- **Balancing.** GAMS stops at its tolerance and Python at the optimum, so small cells differ. Ghana
+  exports nearly all the electronics it has, and there the difference reaches 1.6 % of a flow.
+- **Countries with no data on foreign debt** (74 of the 140 regions) have none.
+- **Not every country reaches 2030.** With a fall of GDP of 18 % in 2020, the debt of Panama
+  grows without limit and 2021 is not solved; `require_solved()` says so. Regions with no projection
+  of population (such as `XSM`) are refused.
+
 ### A policy over the years
 
 To see what a policy does to GDP over the years, `policy_exercise` uses GAMS's task Simulation:
@@ -398,10 +456,10 @@ has every recorded run.
 
 The original, [MANAGE-WB on GitHub][repo], does more than this template:
 
-- **Other data.** Here it is GTAP 9. The original also updates the SAM to macro totals. For a country
-  other than Ghana and Costa Rica, GAMS makes the base: in a checkout of the repository,
-  `data/manage/cri_gtap9/run_country.sh` runs it for a GTAP region, and `load` takes the file.
-- **Calibration from the SAM.** Here it is read from GAMS's baseline.
+- **Other data.** Here it is GTAP 9. The original also updates the SAM to macro totals. A country other than
+  Ghana and Costa Rica comes from `build_country`.
+- **Calibration from your own SAM.** `build_country` starts from GTAP, and the bundled bases from GAMS's
+  baseline.
 - **Optional modules.** Climate damages, forward-looking expectations, and endogenous technology
   with markups are off, as in the GAMS runs compared here.
 - **Sensitivity analysis and stochastic simulation.** They are not here.

@@ -1,0 +1,18 @@
+kind: data
+model: manage
+dataset: gtap9_build
+source: MANAGE-WB's baseline of Colombia to 2019 (COL), and of Ghana and Costa Rica
+  for 2015 with two corrections of the emissions (gases converted to CO2 equivalent,
+  a name), made from manage/gams by run_build.sh on macOS 26.2, GAMS 53.5.0 with NLPEC
+  and IPOPT, 2026-12-31
+license: Derived from the GTAP 9 Data Base (free archived release; cite Aguiar, A.,
+  Narayanan, B. and McDougall, R. (2016), An Overview of the GTAP 9 Data Base, Journal
+  of Global Economic Analysis 1(1), 181-208) through MANAGE-WB (MIT with the World
+  Bank IGO Rider)
+outputs:
+  COL_BaU.gdx: 7638c11d187633efab735b43e52fc5f49ffe2a9f8ac7b71a39f2030b40557f8d
+  CRI_inventories.gdx: 0f811310d42cc4c5eb6888ce1283e8cfcc3896da0708b637e277c477b8b2aa01
+  GHA_inventories.gdx: 1cdd64df81dc74e1a9a934c08fabc214323e307be8e4dbd04607c1c997a8106b
+  run_build.sh: 12e6b950fbe7d868aba21d4ff100fe6a6e0c8a0542811ce24361b92ccd62693a
+status: verified
+notes: ''

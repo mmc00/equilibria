@@ -19,6 +19,8 @@ undoes rescale.inc record by record.
 
 from __future__ import annotations
 
+import gzip
+import json
 import math
 import os
 from dataclasses import dataclass, field, replace
@@ -41,6 +43,7 @@ from equilibria.templates.manage.rescale import to_solve_units
 
 GDX = "GHA_BaU.gdx"
 ANY_GDX = "*_BaU.gdx"  # GAMS names it after the region
+SAVED = ".json.gz"  # a country built in Python (``save_built``)
 BUNDLED_DIR = Path(__file__).resolve().parents[2] / "_bundled" / "manage"
 #: Bases shipped in the wheel: name -> the GAMS baseline run it is.
 BUNDLED: dict[str, dict[str, Any]] = {
@@ -257,7 +260,10 @@ _open = open_gdx
 
 def load_bau(path: Path) -> MANAGEData:
     """The calibration of the GAMS run in ``path`` (a ``GHA_BaU.gdx``). Wrong data are
-    a ``ValueError`` that names each problem (``data_checks``)."""
+    a ``ValueError`` that names each problem (``data_checks``). A country built in Python
+    (``manage.build_country``) is read from the file it was saved in."""
+    if Path(path).name.endswith(SAVED):
+        return _read_built(Path(path))
     gdx = _open(Path(path))
     params = {
         p["name"]: {
@@ -287,6 +293,45 @@ def load_bau(path: Path) -> MANAGEData:
         productivity, ghgs=ghgs,
     )  # fmt: skip
     check_manage(data, Path(path))
+    return data
+
+
+def save_built(data: MANAGEData, path: Path) -> MANAGEData:
+    """Save a calibration that did not come from GAMS, for ``load_bau`` to read. The file
+    appears complete or not at all."""
+    content = {
+        "sets": data.sets,
+        "scale": data.scale,
+        "years": data.years,
+        **{
+            kind: {
+                name: [[*key, float(value)] for key, value in cells.items()]
+                for name, cells in getattr(data, kind).items()
+            }
+            for kind in ("params", "base", "fixed")
+        },
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    half = path.with_name(f"{path.name}.{os.getpid()}")
+    half.write_bytes(gzip.compress(json.dumps(content).encode(), mtime=0))
+    half.replace(path)
+    return replace(data, path=path)
+
+
+def _read_built(path: Path) -> MANAGEData:
+    content = json.loads(gzip.decompress(path.read_bytes()))
+    cells: dict[str, Any] = {
+        kind: {
+            name: {tuple(key): value for *key, value in rows}
+            for name, rows in content[kind].items()
+        }
+        for kind in ("params", "base", "fixed")
+    }
+    data = MANAGEData(
+        sets={k: tuple(tuple(e) for e in v) for k, v in content["sets"].items()},
+        scale=content["scale"], years=tuple(content["years"]), path=path, **cells,
+    )  # fmt: skip
+    check_manage(data, path)
     return data
 
 
@@ -324,7 +369,7 @@ def load_manage(source: str | os.PathLike = "gha_gtap9") -> MANAGEData:
     """MANAGE's calibration from a GAMS baseline run: a bundled base
     (Ghana, ``"gha_gtap9"``: 2014 and 2015, ``"gha_gtap9_years"``: every year to
     2030; Costa Rica, ``"cri_gtap9"``: every year to 2030), the ``<REGION>_BaU.gdx``
-    of a run, or a folder holding one. A missing file is a ``FileNotFoundError``
+    of a run, a folder holding one, or the file of ``build_country``. A missing file is a ``FileNotFoundError``
     that names the folder and the file."""
     name = os.fspath(source)
     path = Path(name)

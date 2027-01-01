@@ -1,0 +1,26 @@
+kind: data
+model: manage
+dataset: gtap9_sam_stages
+source: samFin of MANAGE-WB's gtapSamV6.gms before and after it is balanced, for GHA,
+  CRI, COL, SLV, BGR and PAN, made from manage/gams/dat/gtapData9.gdx by run_sam_stages.sh
+  on macOS 26.2, GAMS 53.5.0 with IPOPT, 2026-12-31
+license: Derived from the GTAP 9 Data Base (free archived release; cite Aguiar, A.,
+  Narayanan, B. and McDougall, R. (2016), An Overview of the GTAP 9 Data Base, Journal
+  of Global Economic Analysis 1(1), 181-208) through MANAGE-WB (MIT with the World
+  Bank IGO Rider)
+outputs:
+  BGR_post.gdx: d539c498743f0413d4d37059a049f9570e149184f1591140dfd18b658bf1f562
+  BGR_pre.gdx: f29ab325b7388b8aa09abeb4cbcad45a7616c7504e8c74ba8ead0ed8ad4edf05
+  COL_post.gdx: 2a520591effc408b70f580faeee990a30f25e002e7945b954dd057dc5d76eedb
+  COL_pre.gdx: 1a193fea35b5d01edcdc6401691a029643d878519bd8d254da8fb0f96bc56c55
+  CRI_post.gdx: dfd109519ffab17705e4bef39c9c22f457652ca63abba350f6dce624cee731b1
+  CRI_pre.gdx: c890669611d4adecdebc84e6afb1a8523b4d7ad93ddb1fb651c4b56897b2a8ea
+  GHA_post.gdx: 5b5b249b7ebf1445dfb6e0e4e98379198fa4e373a1fe359fdf9b99c62a7392f3
+  GHA_pre.gdx: d7dbf208ba95aa9b15e52d7ce3080abd1f5eb817ac203019197ed9db85ab8da7
+  PAN_post.gdx: dd69a14c4525a976fa58d8eadcfeabb6b9577d7e292a7d5f2deb726b28c663bc
+  PAN_pre.gdx: ddd2062f0371c97c89e483aecbbfbab6be111480117dc22a08e0f2971c189dfe
+  SLV_post.gdx: 8221ac7570a2b03a0a8c476c81f69d1f8cd3db836c093c99178d63eccbe6fdec
+  SLV_pre.gdx: 7e0529c41b81e8998d7bceb2e416db5cbfa0c1d316b801cff70296b2bd51c5b9
+  run_sam_stages.sh: 8dafcdba0fa6639ca009a4eb70dcf66e1df3d8c4d6b5d01dfa3696cd22925800
+status: verified
+notes: ''

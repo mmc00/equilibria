@@ -535,6 +535,8 @@ tests/templates/horridge_simple/test_parity_harness.py
 tests/templates/horridge_simple/test_parity_simple.py
 tests/templates/horridge_simple/test_parity_small.py
 tests/templates/horridge_simple/test_xgdp.py
+tests/templates/manage/test_build_country.py
+tests/templates/manage/test_build_sam.py
 tests/templates/manage/test_convert.py
 tests/templates/manage/test_data.py
 tests/templates/manage/test_factors.py
