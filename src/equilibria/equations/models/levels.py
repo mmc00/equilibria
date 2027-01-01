@@ -11,12 +11,15 @@ from equilibria.equations.named import DescribingModel
 from equilibria.family.recorder import RecordingModel
 
 
-def random_levels(model: Any) -> tuple[RecordingModel, DescribingModel]:
+def random_levels(
+    model: Any, never_zero: tuple[str, ...] = ()
+) -> tuple[RecordingModel, DescribingModel]:
     """The model with random numbers, for the block's own equation (plain numbers) and for
     the formula (numbers with a name). ``model`` is not changed.
 
     The variables are the benchmark times 0.5 to 1.5 and the parameters times 0.5 to 1, so
-    an absent flow stays absent."""
+    an absent flow stays absent. A name of ``never_zero`` that is 0 in the data gets a
+    number, because at 0 the formula would hide a mistake."""
     rng = np.random.default_rng(0)
     plain = RecordingModel.from_model(model)
     params = {}
@@ -24,10 +27,14 @@ def random_levels(model: Any) -> tuple[RecordingModel, DescribingModel]:
         value = np.asarray(value, float)
         # a share stays between 0 and 1, and a share of 0 or 1 stays: its nest has one input
         lower = value * rng.uniform(0.5, 1.0, value.shape)
+        if n in never_zero:
+            lower = np.where(value == 0.0, rng.uniform(0.2, 0.9, value.shape), lower)
         params[n] = (domains, np.where(value == 1.0, value, lower), mutable)
     levels = {}
     for n, (domains, value) in plain._vars.items():
         value = np.asarray(value, float)
+        if n in never_zero:
+            value = np.where(value == 0.0, 1.0, value)
         levels[n] = (domains, value * rng.uniform(0.5, 1.5, value.shape))
     named = DescribingModel(
         plain._sets, {n: (d, v) for n, (d, v, _) in params.items()}, levels

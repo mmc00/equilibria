@@ -17,6 +17,13 @@ written by hand.
 - **WHEN** the user adds `names="gempack"` or `names="gams"`
 - **THEN** the same formulas use those names, and a name with no translation is listed
 
+#### Scenario: The blocks of GTAP v7
+
+- **WHEN** a user calls `equations.show` with `gtap7:supply`, `gtap7:factors` or
+  `gtap7:closure`
+- **THEN** the 3, 8 and 10 equations of the block are printed, each with a line that says what
+  it is
+
 ### Requirement: A printed formula is the equation the model solves
 
 Every printed formula MUST give the same value as the block's own expression in every cell, at
@@ -27,6 +34,12 @@ cannot be described MUST raise an error that names it.
 
 - **WHEN** total supply is printed with `x[r,i,i]` instead of the sum over activities
 - **THEN** the check fails on the sample base
+
+#### Scenario: A parameter that lost its name
+
+- **WHEN** a share or an elasticity reaches the formula as a plain number, also if it is 0 in
+  the data
+- **THEN** the formula is not printed, and the error names the equation
 
 ### Requirement: Two models are compared side by side
 

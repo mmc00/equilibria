@@ -19,6 +19,10 @@ names:
   xs: {gempack: QC}
   xf: {gempack: QFE}
   xaa: {gempack: QFA, where: {aa: a}}
+  xds: {gempack: QDS}
+  xet: {none: GEMPACK has the exports by destination only}
+  xft: {gempack: QE}
+  kstock: {gempack: KB}
   # --- prices ---
   px: {gempack: PO}
   pnd: {gempack: PINT}
@@ -29,6 +33,20 @@ names:
   pa: {gempack: PFA, where: {aa: a}}
   pf: {gempack: PEB}
   pfa: {gempack: PFE}
+  pfy: {gempack: PES}
+  pft: {gempack: PE}
+  pd: {none: "PDS is the price of both markets, and ps has that name"}
+  pet: {none: "PDS is the price of both markets, and ps has that name"}
+  pi: {gempack: PINV}
+  pfact: {gempack: PFACTOR}
+  pwfact: {gempack: PFACTWLD}
+  pabs: {none: price index of absorption of the levels form}
+  pnum: {none: the numeraire is chosen by the closure}
+  # --- income and the world market of capital ---
+  yi: {none: levels income of investment}
+  rsav: {gempack: SAVE}
+  savf: {none: levels saving from abroad}
+  walras: {gempack: WALRASLACK}
   # --- technology and taxes ---
   axp: {gempack: AO}
   lambdand: {gams: lambdand, gempack: AINT}
@@ -37,6 +55,8 @@ names:
   lambdaio: {gams: lambdaio, gempack: AFA}
   prdtx_rai: {gempack: {one_plus: TO}}
   fcttx: {none: "TFE is the power of the whole tax, 1 + fctts + fcttx"}
+  kappaf: {none: "TINC is the power of the tax, 1 / (1 - kappaf)"}
+  kappaf_activity: {gams: kappaf, none: "TINC is the power of the tax, 1 / (1 - kappaf)"}
   fctts: {gams: fctts, none: "TFE is the power of the whole tax, 1 + fctts + fcttx"}
   # --- elasticities ---
   sigmap: {gams: sigmap, gempack: ESUBT}
@@ -44,6 +64,11 @@ names:
   sigmav: {gams: sigmav, gempack: ESUBVA}
   omegas: {gams: omegas, gempack: -ETRAQ}
   sigmas: {gams: sigmas, gempack: 1/ESUBQ}
+  omegax: {gams: omegax, none: one price for both markets}
+  omegaf: {gams: omegaf, none: "it is -ETRAE, written with etrae if you do not give one"}
+  etrae: {gams: etrae, gempack: ETRAE}
+  etaf: {gams: etaf, none: the supply of an endowment is exogenous}
+  etaff: {gams: etaff, none: the supply of a specific endowment is exogenous}
   # --- parameters of the levels form, which a linearized model does not have ---
   and_param: {gams: and, none: levels share}
   ava_param: {gams: ava, none: levels share}
@@ -54,3 +79,43 @@ names:
   gx_param: {gams: gx, none: levels share}
   p_ax: {gams: ax, none: levels share}
   xscale: {gams: xscale, none: scale factor of the solve}
+  gd_share: {gams: gd, none: levels share}
+  ge_share: {gams: ge, none: levels share}
+  gf_share: {gams: gf, none: levels share}
+  aft: {gams: aft, none: levels shifter of the supply}
+  aft0: {none: benchmark value of aft}
+  vkb: {none: "benchmark value of VKB, which changes in the model"}
+  depr: {gams: depr, none: levels rate}
+  # --- the sums of the Fisher indices ---
+  pf0: {none: benchmark value of pf}
+  xf0: {none: benchmark value of xf}
+  mfr_bs: {none: one sum of the index}
+  mfr_sb: {none: one sum of the index}
+  mfr_ss: {none: one sum of the index}
+  mqfactr_bb: {none: one sum of the index}
+  mfw_bs: {none: one sum of the index}
+  mfw_sb: {none: one sum of the index}
+  mfw_ss: {none: one sum of the index}
+  mqfactw_bb: {none: one sum of the index}
+
+# What an equation says, when the correspondence with GEMPACK (compare/maps/gtap7_corong.yaml)
+# has no row of its own for it, or its row is about another form.
+equations:
+  eq_xds: Price of a good sold at home, or its supply
+  eq_xet: Price of a good sold abroad, or its supply
+  eq_xseq: The supply of a good goes to the domestic market and to exports
+  eq_xft: The supply of a factor is the sum of its uses
+  eq_xfteq: Aggregate supply of a factor
+  eq_pfeq: Price of a factor in each activity, or its supply
+  eq_pfteq: The market of a factor, or its average price
+  eq_kstock: The services of capital follow its stock
+  eq_mfr_bs: "Fisher index of factor prices by region: base prices, new quantities"
+  eq_mfr_sb: "Fisher index of factor prices by region: new prices, base quantities"
+  eq_mfr_ss: "Fisher index of factor prices by region: new prices, new quantities"
+  eq_pfact: Price index of primary factors, by region
+  eq_mfw_bs: "World Fisher index of factor prices: base prices, new quantities"
+  eq_mfw_sb: "World Fisher index of factor prices: new prices, base quantities"
+  eq_mfw_ss: "World Fisher index of factor prices: new prices, new quantities"
+  eq_pwfact: World price index of primary factors
+  eq_pnum: The numeraire is the world price index of factors
+  eq_walras: "Walras's law: the market left out, 0 in a solution"

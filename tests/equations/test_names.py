@@ -23,9 +23,7 @@ GMS = dataset_dir("gtap7_3x3") / "gams_mcp_gtap_ifsub0_fbep-header/model.gms"
 def printed(names):
     """Every formula of every case, translated: (code formula, translation, missing)."""
     t = Translation.load("gtap7", names)
-    for what, case in product(
-        ("production", "eq_xfeq", "eq_xaa_activity"), gtap7.CASES
-    ):
+    for what, case in product((*gtap7.BLOCKS, "eq_xaa_activity"), gtap7.CASES):
         for name, formula in gtap7.describe(what, case).items():
             yield name, case, formula, *t.translate(formula)
 
@@ -51,7 +49,8 @@ def test_every_translated_name_is_declared_in_the_original(names, source):
     text = source.read_text(encoding="latin-1").lower()
     for _, _, formula, new, _ in printed(names):
         for name in names_in(new) - names_in(formula):
-            assert re.search(rf"\b{name.lower()}\s*\(", text), name
+            scalar = rf"\b{name.lower()}\s+#"
+            assert re.search(rf"\b{name.lower()}\s*\(|{scalar}", text), name
 
 
 def test_value_added_in_gempack_names():
@@ -86,7 +85,8 @@ def test_the_tax_is_a_power():
 
 def test_translation_keeps_the_value():
     t = Translation.load("gtap7", "gempack")
-    value = {"omegas": 2.0, "sigmas": 4.0, "prdtx_rai": 0.1}
+    value = {"omegas": 2.0, "sigmas": 4.0, "prdtx_rai": 0.1, "kappaf": 0.1}
+    value["kappaf_activity"] = 0.1
     original = {"ETRAQ": -2.0, "ESUBQ": 0.25, "TO": 1.1}
     back = {
         r.target: code
@@ -100,7 +100,8 @@ def test_translation_keeps_the_value():
     def look(name, _labels):
         return original.get(name, number(back.get(name, name)))
 
-    cell, sets = dict.fromkeys("raif", "one"), dict.fromkeys("raif", ["one"])
+    letters = [*"raif", "cap", "res"]
+    cell, sets = dict.fromkeys(letters, "one"), dict.fromkeys(letters, ["one"])
     for equation, case, formula, new, _ in printed("gempack"):
         for old, side in ((formula.lhs, new.lhs), (formula.rhs, new.rhs)):
             before = evaluate(old, cell, lambda n, _k: number(n), sets)
@@ -144,7 +145,23 @@ def test_gams_names_every_part_of_the_block():
         r"\mathit{pp}_{r,a,i} = \left(1 + \mathit{prdtx}_{r,a,i}\right)\, "
         r"\mathit{p}_{r,a,i}"
     )
-    assert {n for *_, missing in printed("gams") for n in missing} == set()
+    missing = {n for *_, names in printed("gams") for n in names}
+    sums = {f"mf{k}_{s}" for k in "rw" for s in ("bs", "sb", "ss")}
+    assert missing == sums | {"mqfactr_bb", "mqfactw_bb", "pf0", "xf0", "aft0", "vkb"}
+
+
+def test_no_formula_says_that_a_name_is_itself():
+    """Two names of the code with one GEMPACK name would print ``PDS = PDS``."""
+    for names in ("gams", "gempack"):
+        for name, _, old, new, _ in printed(names):
+            assert len(names_in(old)) == len(names_in(new)), name
+
+
+def test_every_equation_says_what_it_is():
+    for block in gtap7.BLOCKS:
+        assert all(e.description for e in show(f"gtap7:{block}").equations)
+    (xseq,) = show("gtap7:eq_xseq").equations
+    assert xseq.original == "TABLO E_pds, GAMS xseq"
 
 
 def test_the_demands_inside_the_nests_have_their_gempack_names():

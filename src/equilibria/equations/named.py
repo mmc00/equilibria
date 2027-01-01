@@ -134,6 +134,8 @@ def _binary(kind: str, left: Any, right: Any) -> Named:
         return b
     if kind in ("add", "sub") and tb == zero:
         return a
+    if kind == "add" and isinstance(tb, Op) and tb.kind == "neg":
+        return _binary("sub", a, Named(tb.args[0], -b.value, b.is_variable))
     if kind == "mul" and zero in (ta, tb):
         return Named(zero, 0.0)
     if kind == "mul" and ta == one:
@@ -283,3 +285,28 @@ def named_intrinsics(
     finally:
         for m, n in places:
             setattr(m, n, originals[n])
+
+
+def _keep(x: Any = 0.0) -> Any:
+    """``float`` for a rule that is described: a named number stays as it is."""
+    return x if isinstance(x, Named) else float(x)
+
+
+@contextmanager
+def named_floats(package: str = "equilibria.blocks") -> Generator[None]:
+    """While it is open, ``float(x)`` in the modules of ``package`` keeps the name of ``x``.
+
+    A rule that says ``float(value(m.etaf[r, f]))`` would give a plain number."""
+    places = [
+        m
+        for n, m in list(sys.modules.items())
+        if m is not None and (n == package or n.startswith(package + "."))
+    ]
+    places = [m for m in places if "float" not in vars(m)]
+    try:
+        for m in places:
+            vars(m)["float"] = _keep
+        yield
+    finally:
+        for m in places:
+            del vars(m)["float"]
