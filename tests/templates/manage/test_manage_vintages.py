@@ -3,7 +3,7 @@
 
 The run here stops in 2016, the second solved year: the first where last year's new
 capital joins the old one and the shares of the old tree move. ``MANAGE_LAST_YEAR=2030``
-compares every recorded year. The policy is in ``tests/family/test_manage_family.py``.
+compares every recorded year, on JAX: Pyomo passes its 3 minutes before 2030. The policy is in ``tests/family/test_manage_family.py``.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from equilibria.templates.manage.data import MANAGEData
 from equilibria.templates.manage.vintages import split, split_key
 
 LAST = int(os.environ.get("MANAGE_LAST_YEAR") or 2016)
+BACKEND = "pyomo" if LAST <= 2020 else "family"
 # GAMS's own rows are loose there, and every other cell agrees:
 # - interest(2018): e_FundG with almost no public borrowing (LOOSE_IN_GAMS of
 #   test_manage_years);
@@ -46,7 +47,7 @@ def gdx() -> Path:
 
 @pytest.fixture(scope="module")
 def run(data: MANAGEData) -> Any:
-    exercise = Exercise(MANAGE(dataset=data), manage_years(LAST))
+    exercise = Exercise(MANAGE(dataset=data, backend=BACKEND), manage_years(LAST))
     exercise.run()
     exercise.require_solved()
     return exercise

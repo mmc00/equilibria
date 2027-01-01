@@ -284,8 +284,8 @@ Source: MAR-406, change manage-old-new-capital, `data/manage/gams/inc/model.inc`
 - WHEN a year after the first is solved THEN the shares of the old tree are updated as GAMS does, so last
   year's new capital joins the old one.
 - WHEN Ghana runs to 2030 THEN every cell matches `data/manage/gha_gtap9_vintages`, the baseline and the VAT
-  policy, but `interest` in a year with almost no public borrowing, the foreign interest of 2029 that reads
-  it, and the new capital of `a-p_c` in 2020, within 3e-5: GAMS's own rows are loose there.
+  policy, but `interest` in a year with almost no public borrowing, the foreign interest of 2029 and 2030 that
+  reads it, and the new capital of `a-p_c` in 2020, within 3e-5: GAMS's own rows are loose there.
 - WHEN the run has `updateOldVintage` off, `sectSpecInv` on, or an activity with no capital THEN it is an
   error that says so.
 - WHEN the data have one capital THEN the model is the one it was.

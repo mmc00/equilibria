@@ -259,8 +259,13 @@ def test_old_and_new_capital_and_a_policy_match_gams() -> None:
     gdx = reference("gha_gtap9_vintages", "gams", task="simulation", year=2030)
     off = off_gams(policy.model, gdx / "GHA_vat_up_2016.gdx", years)
     # the government hardly borrows in 2016 (FundG is 1e-6): GAMS's row of the rate is
-    # loose, and the average interest on the foreign debt of 2029 reads that rate
-    loose = {("interest", "2016"), ("avgDebtInt", "2029"), ("debtInterest", "2029")}
+    # loose, and the average interest on the foreign debt reads that rate, which weighs
+    # over 1e-6 once the debt of 2014 has left the average
+    loose = {("interest", "2016")} | {
+        (name, year)
+        for name in ("avgDebtInt", "debtInterest")
+        for year in ("2029", "2030")
+    }
     assert {c[:2] for c in off} <= loose, off
 
 

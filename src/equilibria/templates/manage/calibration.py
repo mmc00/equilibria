@@ -17,9 +17,9 @@ elements. It computes nothing that GAMS computed.
 The vintage: GAMS indexes the production tree by ``v`` (``old = v = {""}``, no
 ``new``, ``ifVint = 0``). Python drops that index everywhere (``domains_of``) and
 ``gams_key`` puts it back to compare a row with GAMS's. With old and new capital
-(``ifVint = 1``) the data already name the cells of the new one apart (``vintages``). Today this holds the
-production group (design, group A) and the make matrix and trade (groups B and
-C), final demand (group D), factor markets (group I), the institutions,
+(``ifVint = 1``) the data already name the cells of the new one apart (``vintages``).
+Today this holds the production group (design, group A) and the make matrix and trade
+(groups B and C), final demand (group D), factor markets (group I), the institutions,
 government, funds and debt (groups E, F, G) and the capital, macro closure and
 demography (groups H, J, K); later groups add their names.
 """
