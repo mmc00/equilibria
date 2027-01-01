@@ -57,6 +57,10 @@ class Names:
             raise EquationError(
                 f"{tree.name}: a tree with leaves cannot be described yet"
             )
+        if tree.share_shifter is not None:
+            raise EquationError(
+                f"{tree.name}: a tree whose shares move cannot be described yet"
+            )
         self.parent_set = tree.parent_set or tree.node_set
         same = self.parent_set == tree.node_set
         # the letter of the parent in the demand and in the prices
