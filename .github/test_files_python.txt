@@ -141,6 +141,7 @@ tests/equations/test_ces_tree.py
 tests/equations/test_check_catches.py
 tests/equations/test_compare.py
 tests/equations/test_fold.py
+tests/equations/test_gtap7_corong.py
 tests/equations/test_gtap7_factors.py
 tests/equations/test_gtap7_production.py
 tests/equations/test_latex.py

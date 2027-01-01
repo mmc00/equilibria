@@ -137,6 +137,12 @@ with the equation of the model, in every cell, on the sample base and on the bun
 and `9x10`; for MANAGE, on Ghana and Costa Rica. They have to agree to 1e-9. Another test changes each formula in one place, a name,
 an index or an operation, and requires the comparison to fail.
 
+The supply, factors and factor price indices of GTAP v7 are also compared with Corong et al.
+(2017), the article of the model. It writes the equations in percentage changes, so the test
+turns each formula into percentage changes and requires the coefficients of the article. The
+price index of the factors has them at the base: see
+[the correspondence](gtap7_corong_correspondence.md).
+
 The formulas are read on a small sample base, not on your data: a copy of `nus333` where every
 activity makes every good and uses every factor. So a sum shows every term it can have, and a
 flow that is zero in your data is not left out of the formula. The sample of MANAGE has

@@ -5,7 +5,7 @@ Spec: [`design.md`](design.md), step 3. Branches from `main` after #437.
 ## What a trial run gave
 
 On 2026-12-31 (`e7455bc5`) the describer of step 1 ran on all 99 equations of the default
-closure. 87 gave one formula, equal to the model in every cell. 12 did not:
+closure. 85 gave one formula, equal to the model in every cell. 14 did not:
 
 | Equations | Why |
 |---|---|
@@ -39,5 +39,7 @@ of a division is an error**, and no exponent may be a plain 0.
   and of `9x10`, in every case, with `if_sub` on and off.
 - Each formula, changed in one place, fails the check (`test_check_catches.py`).
 - Every name is in `maps/gtap7.yaml`; each GAMS and GEMPACK name is declared in the original.
+- Each formula that has an equation in Corong et al. (2017) has its coefficients in percentage
+  changes (`test_gtap7_corong.py`).
 - The text of the blocks already published does not change.
 - The maintainer reads the page of each block before it is published.
