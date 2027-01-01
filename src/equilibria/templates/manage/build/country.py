@@ -89,12 +89,15 @@ def _database(path: Path) -> GTAPDatabase:
     return GTAPDatabase(path)
 
 
-def _fingerprint(region: str, last_year: int, options: SAMOptions, waste: str) -> str:
+def _fingerprint(
+    region: str, last_year: int, options: SAMOptions, waste: str, vintages: bool
+) -> str:
     """Of all a country depends on: what is asked, the data and this code."""
     code = sorted(Path(__file__).parent.glob("*.py"))
     code.append(_PACKAGE / "sam_tools/gtap.py")
     settings = [settings_folder() / n for n in ("settings.gdx", "cde.csv")]
-    asked = [region, last_year, asdict(options), waste, equilibria.__version__, FILES]
+    asked = [region, last_year, asdict(options), waste, vintages]
+    asked += [equilibria.__version__, FILES]
     parts = [json.dumps(asked, sort_keys=True), *map(sha256_file, (*code, *settings))]
     return hashlib.sha256("".join(parts).encode()).hexdigest()[:16]
 
@@ -104,6 +107,7 @@ def build_country(
     last_year: int = LAST_YEAR,
     options: SAMOptions | None = None,
     waste: str = WASTE_SECTORS[0],
+    vintages: bool = False,
 ) -> MANAGEData:
     """MANAGE's data for ``region``, a GTAP 9 code such as ``"COL"``, from 2014 to
     ``last_year``: what ``load`` gives for the countries that come from GAMS. The result is
@@ -111,13 +115,16 @@ def build_country(
 
     ``options`` are the assumptions about debt and factor income (``SAMOptions``). ``waste``
     is the sector that takes the national inventory of waste: ``"osg"``, public services,
-    where GTAP has its methane, or ``"wtr"``, water, as the World Bank's program. As with
-    data of your own (``project``), a policy needs its baseline run first."""
+    where GTAP has its methane, or ``"wtr"``, water, as the World Bank's program.
+
+    ``vintages=True`` is old and new capital: the one of last year stays in its activity and
+    only the new one moves. Without it all capital moves. As with data of your own
+    (``project``), a policy needs its baseline run first."""
     options = options or SAMOptions()
     folder = data_folder()
     data = _database(folder / "gtapData9.gdx")
     region = data.region(region)
-    mark = _fingerprint(region, last_year, options, waste)
+    mark = _fingerprint(region, last_year, options, waste, vintages)
     kept = cache_folder() / f"{region}_{last_year}_{mark}{SAVED}"
     if not kept.is_file():
         debt = foreign_debt(folder / "debtData.gdx", region)
@@ -126,7 +133,12 @@ def build_country(
             data, region, adapted, balance(adapted), debt, folder, settings_folder(), options
         )  # fmt: skip
         found = calibrate_country(
-            given, folder / "gtapData9.gdx", folder / "ghg.gdx", last_year, waste
+            given,
+            folder / "gtapData9.gdx",
+            folder / "ghg.gdx",
+            last_year,
+            waste,
+            vintages,
         )
         save_built(found, kept)
     return load_manage(kept)

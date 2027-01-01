@@ -297,9 +297,9 @@ effect of a policy on GDP is close in both: the VAT 2 points higher takes 1.04 %
 with one stock and 0.93 % with two.
 
 In the results, `xfac` and `pxfac` are the factors and the prices of the old capital, and `xfacNew`
-and `pxfacNew` those of the new one: what an activity uses is the sum of the two. `build_country`
-makes one stock only. For another country, run MANAGE-WB in GAMS with `vintages` and
-`updateOldVintage` on, and give `load` the file.
+and `pxfacNew` those of the new one: what an activity uses is the sum of the two. For another
+country, use `build_country("COL", vintages=True)` ({ref}`manage-another-country`), or run MANAGE-WB in
+GAMS with `vintages` and `updateOldVintage` on and give `load` the file.
 
 Every cell is compared with GAMS, for the baseline and the VAT policy, to 2030
 (`data/manage/gha_gtap9_vintages`).
@@ -323,11 +323,19 @@ print(f"exports: {sold / 1000:.1f} % of GDP")  # exports: 16.4 % of GDP
 From there it is the same as with Ghana: `MANAGE(dataset=colombia, backend="family")`. A policy needs
 the baseline of the country first, as with your own path of GDP (`baseline=`). Installed with pip, the
 first call downloads the World Bank's data (26 MB). `options=` takes `SAMOptions`
-(`equilibria.templates.manage.build.sam`), the assumptions about the domestic debt.
+(`equilibria.templates.manage.build.sam`), the assumptions about the domestic debt. `vintages=True`
+gives the country old and new capital ({ref}`manage-two-capitals`):
+
+```python
+two = build_country("COL", last_year=2016, vintages=True)
+print(two.vintages, colombia.vintages)   # True False
+```
 
 It is compared with the program of the World Bank in GAMS (`data/manage/gtap9_build`). From the same
 SAM, the calibration of Ghana and Costa Rica is the same. For Colombia, not used to write the code,
-GDP is within 0.002 % to 2019. Five things to know:
+GDP is within 0.002 % to 2019. With old and new capital, and from the same SAM, Colombia is solved to
+2019 within 0.01 % of GAMS in every variable but the emissions (`data/manage/col_gtap9_vintages`).
+Five things to know:
 
 - **Emissions.** In the World Bank's file of GTAP 9 methane, nitrous oxide and fluorinated gases are in
   tonnes of the gas, and its program takes them as CO2 equivalent. They are converted here (21 for

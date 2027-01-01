@@ -31,10 +31,13 @@ from equilibria.templates.manage.build.sam import (
     balance,
     foreign_debt,
 )
+from equilibria.templates.manage.calibration import Calibration, calibrate
 from equilibria.templates.manage.data import MANAGEData
+from equilibria.templates.manage.vintages import NEW
 
 DATA = Path(__file__).resolve().parents[3] / "data/manage"
 GAMS = DATA / "gams/dat"
+COL_VINTAGES = DATA / "col_gtap9_vintages/gams_mcp_baseline_y2019_nlpec-ipopt/COL_BaU.gdx"  # fmt: skip
 # GAMS stops the fit of the demand parameters at any level of eh: only proportions count
 LEVEL_FREE = {"eh", "cdeint", "consscale", "uh", "p_akf"}
 CONSTANT = {"walras"}
@@ -100,6 +103,54 @@ def test_the_calibration_of_the_same_sam_is_the_one_of_gams(pair, kind) -> None:
     assert seen > 3000
 
 
+def _cells(cal: Calibration, name: str, domains: tuple[str, ...]) -> dict:
+    """The cells of an array that are not 0, by their labels: each run has its order."""
+    values = cal.values[name]
+    return {
+        tuple(cal.sets[d][i] for d, i in zip(domains, at, strict=True)): values[at]
+        for at in zip(*np.nonzero(values), strict=True)
+    }
+
+
+def from_sam_of(path: Path, region: str, last_year: int) -> MANAGEData:
+    """Python's calibration, with old and new capital, of the SAM of a GAMS run."""
+    gams = load(path)
+    params = {k.lower(): v for k, v in gams.params.items()}
+    sam = {k: v / gams.scale["inScale"] for k, v in params["sam"].items()}
+    default = {k.lower(): v for (k,), v in params["defpar"].items()}
+    return calibrate_country(
+        replace(_bridge(region), sam=sam, default=default),
+        GAMS / "gtapData9.gdx", GAMS / "ghg.gdx", last_year, "wtr", vintages=True,
+    )  # fmt: skip
+
+
+def test_old_and_new_capital_are_the_ones_of_gams() -> None:
+    """Colombia. The emissions are left out: GAMS takes the gases in tonnes of the gas."""
+    ours, gams = from_sam_of(COL_VINTAGES, "COL", 2019), load(COL_VINTAGES)
+    assert ours.vintages and gams.vintages
+    wrong, seen = set(), set()
+    for kind in ("params", "base"):
+        theirs = {k.lower(): v for k, v in getattr(gams, kind).items()}
+        for name, cells in getattr(ours, kind).items():
+            if _wrong(cells, theirs.get(name.lower(), {}), 1e-5, 1e-6):
+                wrong.add(name)
+            seen.add(name)
+    wrong -= {n for n in wrong if n.lower() in LEVEL_FREE | CONSTANT | {"carbcnt"}}
+    # GAMS leaves the shares of the old capital of its last year: compared below
+    wrong.discard("p_alphaXfac")
+    emissions = ("emi", "chiEmi", "p_rhoEmi", "p_phiEmi", "p_ghg", "reEscale")
+    assert {n for n in wrong if not n.startswith(emissions)} == set()
+    assert {f"p_sigmaXFac{NEW}", f"p_alphaXfac{NEW}", f"pxfac{NEW}", "rrat", "p_invElas"} <= seen  # fmt: skip
+    sets = {k.lower(): set(v) for k, v in gams.sets.items()}
+    for name in ("fmNestFmp", "fmNesting", "flagXfac"):
+        assert set(ours.sets[name]) == sets[name.lower()], name
+    # the shares of both trees in the base year, with no floor: a small share counts too
+    a, b = calibrate(ours), calibrate(gams)
+    for name in ("p_alphaXfac", f"p_alphaXfac{NEW}"):
+        mine, theirs = (_cells(c, name, ("fpNest", "fpPar", "a")) for c in (a, b))
+        assert len(mine) > 2000 and mine == pytest.approx(theirs, rel=1e-5), name
+
+
 def test_the_demand_has_the_proportions_of_gams(pair) -> None:
     ours, gams = pair
     a, b = _lower(ours.base["eh"]), _lower(gams.base["eh"])
@@ -158,6 +209,8 @@ def test_a_country_is_made_once(cache, monkeypatch) -> None:
     assert build_country("col", 2019).base == first.base
     with pytest.raises(AssertionError, match="made again"):
         build_country("COL", 2019, SAMOptions(debt_interest=6.0))
+    with pytest.raises(AssertionError, match="made again"):
+        build_country("COL", 2019, vintages=True)
 
 
 def test_what_cannot_be_made_says_why() -> None:

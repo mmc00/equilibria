@@ -1,0 +1,10 @@
+kind: data
+model: manage
+dataset: col_gtap9_vintages
+source: 'run_country_vintages.sh, written for equilibria on 2026-12-31: runs MANAGE-WB
+  for a region of GTAP 9 in GAMS with old and new capital'
+license: MIT with the World Bank IGO Rider (it runs github.com/worldbank/MANAGE-WB)
+outputs:
+  run_country_vintages.sh: f22cfcb59a8fdb7e61f6f2c057c671b81d004ac323eb6cdfeff3d47d34215080
+status: verified
+notes: ''
