@@ -92,7 +92,7 @@ def test_walras_is_written_for_the_residual_region():
 
 def test_a_market_with_no_flow_says_so():
     notes = {e.name: e.notes for e in show("gtap7:supply").equations}
-    said = "0 where the data has no flow"
+    said = "the quantity is 0 where the data has no flow"
     assert said in notes["eq_xds"]
     assert said in notes["eq_xet"]
     assert said not in notes["eq_xseq"]

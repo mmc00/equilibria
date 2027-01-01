@@ -155,7 +155,7 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
     if closure.unit_sigma == "gams" and equation in _AT_ONE:
         out.append(_AT_ONE[equation])
     if equation in _ZERO_WITH_NO_FLOW:
-        out.append("0 where the data has no flow")
+        out.append("the quantity is 0 where the data has no flow")
     used = {r.name for f in forms for r in refs(f.lhs) + refs(f.rhs)}
     letters = {
         x.letter for f in forms for r in refs(f.lhs) + refs(f.rhs) for x in r.index
