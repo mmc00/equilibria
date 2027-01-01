@@ -1,0 +1,25 @@
+# MANAGE-WB with old and new capital (GAMS's vintages on): the variables of the new
+# capital and its market, which a run with one capital does not have. Together with
+# manage.yaml it covers every variable of the model. Units and tolerances as there:
+# xfacNew by reScale on flagXFac, on A (<var>_to_gdx).
+#
+# GAMS keys both vintages in one symbol, xfac(n, a, "Old") and xfac(n, a, "New");
+# parity.gdx_solution splits it as the data are split (templates.manage.vintages), so
+# both sides say xfacNew(n, a, ""). oldCap is rescaled as xfac is (rescale.inc).
+#
+# xfacNew alone has abs_floor 2e-5 (a fixed margin of 2e-11, in units where xfac goes
+# to 10): the new capital of an activity that shrinks is 0, and the solvers leave up
+# to 1.7e-11 there. Its cells above that are held to 1e-6 of themselves.
+variables:
+  - {name: chixFacVNew, a: {var: chixFacVNew, dims: [v]}, b: {var: chixFacVNew, dims: [v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: lambdaxfacNew, a: {var: lambdaxfacNew, dims: [fpNest, a, v]}, b: {var: lambdaxfacNew, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: oldCap, a: {var: oldCap, dims: [a]}, b: {var: oldCap, dims: [a], divide_by: [{param: reScale, dims: []}]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxfacNew, a: {var: pxfacNew, dims: [fpNest, a, v]}, b: {var: pxfacNew, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: pxfacIndNew, a: {var: pxfacIndNew, dims: [fpPar, a, v]}, b: {var: pxfacIndNew, dims: [fpPar, a, v]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rrat, a: {var: rrat, dims: [a]}, b: {var: rrat, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: rrat1, a: {var: rrat1, dims: [a]}, b: {var: rrat1, dims: [a]}, tol: {rel: 1.0e-6, abs_floor: 1.0e-8}}
+  - {name: xfacNew, a: {var: xfacNew, dims: [fpNest, a, v], divide_by: [{param: xfacNew_to_gdx, dims: [fpNest, a, v]}]}, b: {var: xfacNew, dims: [fpNest, a, v]}, tol: {rel: 1.0e-6, abs_floor: 2.0e-5}}
+exclude:
+  - {var: xfacNew, where: {period: ["2014"]}, why: "the GAMS run has no 2014 record of it: the base year has no new capital; test_manage_vintages checks A is 0 there"}
+  - {var: pxfacIndNew, where: {fpPar: [ener, ener_gasoil, ener_fossil]}, why: "GAMS has no row for it where both trees have the same price (fpIdent, model.inc:1361): it reads the old tree's index and leaves the 2014 level here; test_manage_vintages checks A is the old tree's"}
+thresholds: [1.0e-6, 1.0e-4, 1.0e-2]

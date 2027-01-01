@@ -66,6 +66,12 @@ from equilibria.templates.manage.blocks.reporting import (
     REPORT_VARIABLES,
     ManageReporting,
 )
+from equilibria.templates.manage.blocks.vintages import (
+    ONE_CAPITAL_FAMILIES,
+    VINTAGE_FAMILIES,
+    ManageVintages,
+    vintage_group,
+)
 from equilibria.templates.manage.calibration import Calibration
 
 INSTITUTION_FAMILIES: tuple[str, ...] = (
@@ -165,4 +171,8 @@ __all__ = [
     "production_group",
     "production_tree",
     "trade_group",
+    "ONE_CAPITAL_FAMILIES",
+    "VINTAGE_FAMILIES",
+    "ManageVintages",
+    "vintage_group",
 ]

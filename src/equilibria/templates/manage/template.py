@@ -46,9 +46,11 @@ from equilibria.templates.manage.blocks import (
     FINAL_DEMAND_FAMILIES,
     INSTITUTION_FAMILIES,
     MACRO_GROUP_FAMILIES,
+    ONE_CAPITAL_FAMILIES,
     PRODUCTION_FAMILIES,
     REPORTING_GROUP_FAMILIES,
     TRADE_FAMILIES,
+    VINTAGE_FAMILIES,
     factor_group,
     final_demand_group,
     institution_group,
@@ -56,6 +58,7 @@ from equilibria.templates.manage.blocks import (
     production_group,
     reporting_group,
     trade_group,
+    vintage_group,
 )
 from equilibria.templates.manage.blocks.emission_tax import (
     EMISSION_TAX_FAMILIES,
@@ -263,6 +266,12 @@ class MANAGE(ModelTemplate):
 
     def families(self) -> tuple[str, ...]:
         """The row families of the model."""
+        if self.data().vintages:
+            kept = (f for f in self._families() if f not in ONE_CAPITAL_FAMILIES)
+            return (*kept, *VINTAGE_FAMILIES)
+        return self._families()
+
+    def _families(self) -> tuple[str, ...]:
         if self.ghg_cut() is not None:
             return (*CORE_FAMILIES, *REPORTING_GROUP_FAMILIES, *EMISSION_TAX_FAMILIES)
         if self.include_reporting:
@@ -283,6 +292,7 @@ class MANAGE(ModelTemplate):
             *factor_group(cal),
             *institution_group(cal),
             *macro_group(cal),
+            *vintage_group(cal),
             *(reporting_group(cal) if self.include_reporting else ()),
             ManageInstruments(values=inputs["values"], start=inputs["start"]),
             *(
@@ -346,7 +356,7 @@ class MANAGE(ModelTemplate):
         def held(name: str, key: tuple) -> bool:
             if gams_cell(name, key) in fixed.get(name.lower(), {}):
                 return True
-            if name != "lambdaxfac":
+            if name not in ("lambdaxfac", "lambdaxfacNew"):
                 return False
             c, a = key
             return bool(lam_free[nodes.index(c), acts.index(a)] == 0)

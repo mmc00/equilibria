@@ -106,7 +106,9 @@ PARENTS = ("y", "va")
 CHILDREN = {"y": ("va", "nd"), "va": ("k", "l")}
 
 
-def _calibrated_two_level(sigma: float) -> tuple[Any, dict[str, dict]]:
+def _calibrated_two_level(
+    sigma: float, moving: tuple[str, ...] = ()
+) -> tuple[Any, dict[str, dict]]:
     """The two-level tree at a point where every row holds, by construction."""
     x = {("k", "o1"): 3.0, ("l", "o1"): 5.0, ("nd", "o1"): 7.0}
     x |= {("k", "o2"): 1.5, ("l", "o2"): 0.4, ("nd", "o2"): 2.5}
@@ -128,6 +130,8 @@ def _calibrated_two_level(sigma: float) -> tuple[Any, dict[str, dict]]:
                 )  # fmt: skip
     sig = {(par, o): sigma for par in PARENTS for o in OWNERS}
     block = _tree_block(NODES, PARENTS, alpha, sig, top=("y",))
+    if moving:
+        block = _moving(block, moving, PARENTS)
     pm = _build(block, NODES, PARENTS)
     point = {"xfac": x, "pxfac": p, "lambdaxfac": lam}
     for name, cells in point.items():
@@ -594,3 +598,45 @@ def test_ces_tree_cobb_douglas_needs_shares_summing_to_one() -> None:
     block = _tree_block(nodes, parents, alpha, {("v", o): 1.0 for o in OWNERS})
     with pytest.raises(ValueError, match="sum to 1"):
         _build(block, nodes, parents)
+
+
+# --- shares that move: share_shifter ---------------------------------------
+
+
+def _moving(block: CESTree, flagged: tuple[str, ...], parents: tuple[str, ...]) -> Any:
+    flags = np.array([[float(p in flagged)] * len(OWNERS) for p in parents])
+    return block.model_copy(
+        update={
+            "values": {**block.values, "moving": flags},
+            "share_shifter": "shift",
+            "shifted_parents": "moving",
+        }
+    )
+
+
+def test_the_shifter_multiplies_the_shares_of_the_flagged_parents_only() -> None:
+    """The quantity of ``k`` with its share 10 % higher and every price in place is
+    10 % higher; ``nd``, whose parent is not flagged, keeps its own."""
+    pm, levels = _calibrated_two_level(0.6, moving=("va",))
+    assert _worst(pm) < 1e-12  # the shifter starts at 1
+    for n in ("k", "nd"):
+        pm.shift[n, "o1"].value = 1.1
+    rows = block_residuals(pm, ["e_xfac"])["e_xfac"]
+    x = levels["xfac"]
+    assert rows[("k", "o1")] == pytest.approx(-0.1 * x[("k", "o1")], rel=1e-9)
+    assert rows[("nd", "o1")] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_shares_that_move_need_one_parent_and_an_elasticity_not_one() -> None:
+    nodes, parents = ("t", "p", "q", "c", "d"), ("t", "p", "q")
+    alpha = {("p", "t", o): 0.5 for o in OWNERS} | {("q", "t", o): 0.5 for o in OWNERS}
+    alpha |= {(c, q, o): 0.5 for c in "cd" for q in "pq" for o in OWNERS}
+    sigma = {(q, o): 0.5 for q in parents for o in OWNERS}
+    block = _tree_block(nodes, parents, alpha, sigma, top=("t",))
+    with pytest.raises(ValueError, match="two parents whose shares move"):
+        _build(_moving(block, ("p", "q"), parents), nodes, parents)
+    cobb = _tree_block(nodes, parents, alpha, dict.fromkeys(sigma, 1.0), top=("t",))
+    with pytest.raises(NotImplementedError, match="sigma other than 1"):
+        _build(_moving(cobb, ("p",), parents), nodes, parents)
+    with pytest.raises(NotImplementedError, match="needs shifted_parents"):
+        _build(block.model_copy(update={"share_shifter": "shift"}), nodes, parents)

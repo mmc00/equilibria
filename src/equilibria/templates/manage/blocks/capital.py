@@ -24,7 +24,9 @@
   (``kstock.l(t-1)``, ``depr.l(t-1)``, ``prodInv.l(t-1)``, the lags): a pin;
 - ``e_trent`` (:2918), the rent is the price of capital ``pfmSup``;
   ``e_trentAvg`` (:3017), capital income over ``kaps``; ``e_atCap`` (:2903),
-  the capital supply shifter ``atFmSup`` moves with ``kaps`` (vintages off).
+  the capital supply shifter ``atFmSup`` moves with ``kaps``. With old and new
+  capital (``ifVint``) ``ManageVintages`` writes the market in the place of these
+  two, ``e_trent`` and ``e_atCap``.
 
 ``e_atCap`` exists where ``atFmSup.l(t)`` is not 0 at the solve's start
 (model.inc:2903); the block reads that condition at the 2014 level.
@@ -183,7 +185,7 @@ class ManageCapital(LevelBlock):
                 m.xfmSupUpdateFac[f, i] * m.atFmSup[f, i] / float(at_t0[j, k]),
             )
 
-        return [
+        rows = [
             eq("e_inv", ("oa",), inv_row),
             eq("e_prodInv", (), prodinv),
             eq("e_kstocke", (), kstocke),
@@ -194,7 +196,12 @@ class ManageCapital(LevelBlock):
             eq("e_depr", (), depr),
             eq("e_kstock", (), kstock),
             eq("e_grK", (), grk),
-            eq("e_trent", (), trent),
             eq("e_trentAvg", (), trentavg),
+        ]
+        if float(self.value("ifVint")) != 0:
+            return rows
+        return [
+            *rows,
+            eq("e_trent", (), trent),
             eq("e_atCap", ("fmAll", "instTot"), atcap),
         ]

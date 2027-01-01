@@ -11,6 +11,9 @@ is ``lb == ub == start`` and setting a value does not move the bounds.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 
 from equilibria.blocks._levels import LevelBlock
@@ -21,6 +24,19 @@ def _start(block: LevelBlock, name: str, shape: tuple[int, ...]) -> np.ndarray:
     if name not in block.start:
         raise ValueError(f"block {block.name!r} needs the start of {name!r}")
     return np.broadcast_to(np.asarray(block.start[name], dtype=float), shape).copy()
+
+
+def factor_use(block: LevelBlock, lag: str = "") -> Callable[[Any, str, str], Any]:
+    """``use(m, node, activity)``: what the activity uses of a node of the production
+    tree, GAMS's ``sum(v, xfac(node, a, v))``: one variable, or two with old and new
+    capital (``vintages``). ``lag="_lag"``: last year's."""
+    both = float(block.value("ifVint")) != 0
+
+    def use(m: Any, n: str, a: str) -> Any:
+        old = getattr(m, f"xfac{lag}")[n, a]
+        return old + getattr(m, f"xfacNew{lag}")[n, a] if both else old
+
+    return use
 
 
 def declare(

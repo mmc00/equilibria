@@ -7,11 +7,12 @@ import pytest
 
 from equilibria.equations import EquationError, show
 from equilibria.equations.latex import to_latex
-from equilibria.equations.models import manage
+from equilibria.equations.models import ces_tree, manage
 from equilibria.equations.tree import refs
 from equilibria.manage import load
 from equilibria.sources import dataset_dir
 from equilibria.templates.manage.blocks import PRODUCTION_FAMILIES
+from equilibria.templates.manage.blocks.production import production_tree
 from tests.equations.test_check_catches import wrong_formulas
 
 INC = dataset_dir("gha_gtap9").parent / "gams/inc/model.inc"
@@ -125,3 +126,13 @@ def test_the_sample_needs_the_variables_the_model_declares():
     variables = model.variable_manager
     for name, domains in manage.USED.items():
         assert tuple(variables.get(name).domains) == domains, name
+
+
+def test_old_and_new_capital_is_not_printed_yet():
+    with pytest.raises(EquationError, match="one capital"):
+        manage.check("production", load("gha_gtap9_vintages"))
+
+
+def test_a_tree_whose_shares_move_is_not_printed_yet():
+    with pytest.raises(EquationError, match="shares move"):
+        ces_tree.describe(production_tree(vintages=True), "ordinary")
