@@ -143,6 +143,15 @@ def test_a_product_over_the_cells_of_an_array():
     assert got.rhs == Sum((Bound("nest", "nest", "alpha"),), body, product=True)
 
 
+def test_a_product_over_a_whole_set_has_to_be_asked_for():
+    factors = Op("mul", (ref("x", a="a1"), ref("x", a="a2")))
+    f = Formula(ref("y", r="USA"), factors)
+    whole = {"r": ["USA"], "a": ["a1", "a2"]}
+    assert isinstance(generalize(f, {"r": "USA"}, whole).rhs, Op)
+    got = generalize(f, {"r": "USA"}, whole, products=True)
+    assert got.rhs == Sum((Bound("a", "a"),), gen("x", "a"), product=True)
+
+
 def test_two_factors_that_are_not_all_the_cells_stay_two_factors():
     f = Formula(
         ref("P", nest="top"), Op("mul", (ref("l", nest="n1"), ref("l", nest="top")))

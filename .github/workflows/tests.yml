@@ -107,12 +107,12 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          py=$(python scripts/dev/plan_test_groups.py --suite python --budget 280 --max-groups 48 --explain)
+          py=$(python scripts/dev/plan_test_groups.py --suite python --budget 300 --max-groups 48 --explain)
           gd=$(python scripts/dev/plan_test_groups.py --suite gdxdump --budget 200 --max-groups 16 --explain)
           echo "python=$py" >> "$GITHUB_OUTPUT"
           echo "gdxdump=$gd" >> "$GITHUB_OUTPUT"
 
-  # The suite runs as the groups of `plan-groups` in parallel (budget 280 s of
+  # The suite runs as the groups of `plan-groups` in parallel (budget 300 s of
   # predicted serial test time per python group, 200 per gdxdump group, aiming at
   # a pytest step of about 2-4 min). The groups are
   # independent runners; python-tests also runs -n 4 inside each one.

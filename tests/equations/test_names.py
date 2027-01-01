@@ -88,21 +88,28 @@ def test_translation_keeps_the_value():
     value = {"omegas": 2.0, "sigmas": 4.0, "prdtx_rai": 0.1, "kappaf": 0.1}
     value["kappaf_activity"] = 0.1
     original = {"ETRAQ": -2.0, "ESUBQ": 0.25, "TO": 1.1}
-    back = {
-        r.target: code
-        for code, r in t.rows.items()
-        if r.target and r.target not in original
-    }
+
+    def back(formula):
+        """The names of ``formula`` by their GEMPACK ones: QPA is xc, and xaa of hhd."""
+        rows = {n: t.rows[n] for n in names_in(formula) if n in t.rows}
+        return {
+            new: code
+            for code, r in rows.items()
+            for new in (r.target, *r.by_label.values())
+            if new and new not in original
+        }
 
     def number(name):
         return value.get(name, 0.3 + sum(map(ord, name)) % 17 / 10)
 
-    def look(name, _labels):
-        return original.get(name, number(back.get(name, name)))
-
     letters = [*"raif", "cap", "res"]
     cell, sets = dict.fromkeys(letters, "one"), dict.fromkeys(letters, ["one"])
     for equation, case, formula, new, _ in printed("gempack"):
+        known = back(formula)
+
+        def look(name, _labels, known=known):
+            return original.get(name, number(known.get(name, name)))
+
         for old, side in ((formula.lhs, new.lhs), (formula.rhs, new.rhs)):
             before = evaluate(old, cell, lambda n, _k: number(n), sets)
             assert evaluate(side, cell, look, sets) == pytest.approx(before, 1e-12), (
@@ -114,7 +121,7 @@ def test_translation_keeps_the_value():
 def test_a_name_that_holds_only_for_an_activity():
     t = Translation.load("gtap7", "gempack")
     activity = Ref("pa", (Index("i", None, "i"), Index("aa", None, "a")))
-    household = Ref("pa", (Index("i", None, "i"), Index("aa", "hhd")))
+    household = Ref("pa", (Index("i", None, "i"), Index("aa", "tmg")))
     assert t.translate(Formula(activity, activity))[0].lhs == Ref("PFA", activity.index)
     new, missing = t.translate(Formula(household, household))
     assert new.lhs == household
@@ -147,7 +154,9 @@ def test_gams_names_every_part_of_the_block():
     )
     missing = {n for *_, names in printed("gams") for n in names}
     sums = {f"mf{k}_{s}" for k in "rw" for s in ("bs", "sb", "ss")}
-    assert missing == sums | {"mqfactr_bb", "mqfactw_bb", "pf0", "xf0", "aft0", "vkb"}
+    assert missing == sums | {
+        "mqfactr_bb", "mqfactw_bb", "pf0", "xf0", "aft0", "vkb",
+    }  # fmt: skip
 
 
 def test_no_formula_says_that_a_name_is_itself():

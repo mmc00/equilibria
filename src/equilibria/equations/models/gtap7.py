@@ -19,6 +19,7 @@ from equilibria.babel.har import read_har
 from equilibria.babel.har.writer import write_har
 from equilibria.blocks.gtap import _derived_params as dp
 from equilibria.blocks.gtap.closure import ClosureBlock
+from equilibria.blocks.gtap.demand_utility import DemandUtilityBlock
 from equilibria.blocks.gtap.factor import FactorBlock
 from equilibria.blocks.gtap.production_supply import ProductionSupplyBlock
 from equilibria.blocks.gtap.trade_armington_bilateral import ArmingtonBilateralBlock
@@ -58,6 +59,7 @@ BLOCKS: dict[str, type] = {
     "production": ProductionSupplyBlock,
     "supply": TradeCETBlock,
     "factors": FactorBlock,
+    "demand": DemandUtilityBlock,
     "closure": ClosureBlock,
 }
 # The equations that can be asked for alone, and the block that writes each one.
@@ -78,6 +80,14 @@ EQUATIONS: dict[str, type] = {
          "eq_mfw_sb", "eq_mfw_ss", "eq_pwfact", "eq_pnum", "eq_walras"),
         ClosureBlock,
     ),
+    **dict.fromkeys(
+        ("eq_xc", "eq_xg", "eq_xi", "eq_xiagg", "eq_zcons", "eq_xcshr", "eq_phip",
+         "eq_phi", "eq_pcons", "eq_pi", "eq_uh", "eq_pg", "eq_xg_agg", "eq_ug",
+         "eq_psave", "eq_us", "eq_u", "eq_chisave", "eq_pigbl", "eq_xigbl", "eq_savf",
+         "eq_chif", "eq_capAcct", "eq_kapEnd", "eq_arent", "eq_rorc", "eq_rore",
+         "eq_rorg"),
+        DemandUtilityBlock,
+    ),
     "eq_xaa_activity": ArmingtonBilateralBlock,
 }  # fmt: skip
 
@@ -91,6 +101,7 @@ CASES: dict[str, str] = {
     "transformed": "finite elasticity between the domestic market and exports",
     "sluggish": "factor that moves between activities with a finite elasticity",
     "specific": "factor specific to an activity",
+    "cobb_douglas": "Cobb-Douglas private demand (SUBPAR equal to 0)",
 }
 
 # What the blocks read from dictionaries and not from the model.
@@ -107,6 +118,8 @@ _DATA: list[tuple[str, str, tuple[str, ...], float]] = [
     ("elasticities", "omegax", ("r", "i"), math.inf),
     ("elasticities", "omegaf", ("r", "f"), math.nan),
     ("elasticities", "etrae", ("r", "f"), math.inf),
+    ("elasticities", "esubg", ("r",), 1.0),
+    ("elasticities", "esubi", ("r",), 0.0),
     ("elasticities", "etaff", ("r", "f", "a"), 0.0),
     ("shifts", "lambdand", ("r", "a"), 1.0),
     ("taxes", "kappaf_activity", ("r", "f", "a"), 0.0),
@@ -117,7 +130,15 @@ _DATA: list[tuple[str, str, tuple[str, ...], float]] = [
 _ZERO_WITH_NO_FLOW = frozenset({"eq_xds", "eq_xet"})
 # What is 0 in the base of every dataset under the closures of the model.
 _ZERO_IN_THE_DATA = ("etaf", "fctts", "rsav")
+_ONE_IN_THE_DATA = ("au", "axi")  # scales, not shares
 _TINY = 1e-12  # what the blocks add to a divisor
+
+# The nests of final demand, with the elasticity of each price index.
+_FINAL = {"eq_pg": "esubg", "eq_pi": "esubi"}
+# What closes the account of the residual region, which has no ``eq_savf`` under these.
+_ONE_LEFT_OUT = ("capFix", "capShrFix", "capSFix")
+# The equations with one factor for each element of a set.
+_PRODUCTS = frozenset({"eq_uh"})
 
 # What ``unit_sigma="gams"`` does with an elasticity equal to 1.
 _AT_ONE = {
@@ -130,6 +151,10 @@ _AT_ONE = {
             "eq_pvaeq",
             "eq_xfeq",
             "eq_xaa_activity",
+            "eq_xg",
+            "eq_xi",
+            "eq_pg",
+            "eq_pi",
         ),
         "an elasticity equal to 1 is solved as 1.01",
     ),  # fmt: skip
@@ -156,6 +181,17 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
         out.append(_AT_ONE[equation])
     if equation in _ZERO_WITH_NO_FLOW:
         out.append("the quantity is 0 where the data has no flow")
+    if equation == "eq_savf" and closure.savf_flag in _ONE_LEFT_OUT:
+        out.append(
+            "the residual region has no such equation: eq_capAcct closes its account"
+        )
+    if equation == "eq_u" and closure.savf_flag == "capFixDp":
+        out.append("betas is its value at the start here, and a variable elsewhere")
+    if equation == "eq_chisave":
+        out.append(
+            "this is the form of the base; after the base chiSave is a Tornqvist index "
+            "of pi, with the mean of the weights of the base and of the period"
+        )
     used = {r.name for f in forms for r in refs(f.lhs) + refs(f.rhs)}
     letters = {
         x.letter for f in forms for r in refs(f.lhs) + refs(f.rhs) for x in r.index
@@ -314,6 +350,13 @@ def _sample(case: str) -> Any:
             cells = getattr(el, name)
             setattr(el, name, {k: v * rng.uniform(0.6, 1.1) for k, v in cells.items()})
     tax = params.taxes.kappaf_activity  # a rate of 0 is not written in the formula
+    el.esubg = dict.fromkeys(s.r, 1.0)
+    el.esubi = dict.fromkeys(s.r, 1.0)
+    if not unit:
+        el.esubg = {r: rng.uniform(0.3, 0.9) for r in s.r}
+        el.esubi = {r: rng.uniform(0.3, 0.9) for r in s.r}
+    if case == "cobb_douglas":
+        el.subpar = dict.fromkeys(el.subpar, 0.0)
     params.taxes.kappaf_activity = {
         (r, f, a): tax.get((r, f, a)) or 0.05 for r in s.r for f in s.f for a in s.a
     }
@@ -372,6 +415,8 @@ class _Block:
             if type(manager.get(n)).__qualname__.startswith(owner)
             and (what in BLOCKS or n == what)
         }
+        if not self.equations:
+            raise EquationError(f"{what}: the closure does not have it")
         self.computed: Values = {}  # the weights and constants a helper gives
 
     def cells(self, name: str) -> list[dict[str, str]]:
@@ -420,6 +465,10 @@ class _Block:
     def letters(self, name: str) -> dict[str, str]:
         """The letters an equation has beside its own: ``res``, the residual region."""
         return {"res": self.residual} if name == "eq_walras" else {}
+
+    def left_out(self, name: str, cell: Mapping[str, str]) -> bool:
+        """Is it the residual region, whose account another equation closes?"""
+        return name == "eq_savf" and cell["r"] == self.residual
 
     def sets(self, model: DescribingModel) -> dict[str, list[str]]:
         """The sets of the model, and the capital factors (``cap``)."""
@@ -477,10 +526,14 @@ def _describe(what: str, case: str, closure_json: str) -> dict[str, Formula]:
                 continue  # the case does not have the equation
             forms = {}
             for cell, row in rows:
+                if row is None and b.left_out(name, cell):
+                    continue
                 if row is None:
                     raise EquationError(f"{name}: no equation in {cell} of the sample")
                 letters = cell | b.letters(name)
-                forms.setdefault(generalize(row, letters, sets), cell)
+                products = name in _PRODUCTS
+                form = generalize(row, letters, sets, products=products)
+                forms.setdefault(form, cell)
             if len(forms) != 1:
                 raise EquationError(
                     f"{name}: it has {len(forms)} forms in the {case} case, "
@@ -518,7 +571,7 @@ def check(
     closure = _closure(closure)
     b = _Block(what, params, closure)
     forms = {c: describe(what, c, closure) for c in cases(closure)}
-    recorded, model = random_levels(b.model, _ZERO_IN_THE_DATA)
+    recorded, model = random_levels(b.model, _ZERO_IN_THE_DATA, _ONE_IN_THE_DATA)
     sets = b.sets(model)
     gaps: dict[str, float] = {}
     for name in b.equations:
@@ -532,6 +585,7 @@ def check(
         if not rows:
             raise EquationError(f"{name}: no cell of the data has it, nothing to check")
         absent: list[dict[str, str]] = []
+        b.computed.clear()  # w and c are of one equation
         with b.named():
             for cell, _ in rows.values():  # fills b.computed too
                 row = b.describe(name, model, cell)
@@ -568,7 +622,10 @@ def _look(
     for where, known, _, missing in _DATA:
         if name == known:
             data = getattr(getattr(b.params, where), name)
-            return float(data.get(labels, data.get(labels[0], missing)))
+            number = float(data.get(labels, data.get(labels[0], missing)))
+            if name in _FINAL.values() and number == 1.0 and b.unit_sigma == "gams":
+                return 1.01
+            return number
     if name[0] in "cw" and name[1:] in ("", "1", "2") and not hasattr(model, name):
         return b.computed.get((name, labels), 0.0)  # an input the cell does not use
     view = getattr(model, name)
@@ -587,6 +644,14 @@ def _form_of_cell(
     if name in ("eq_xds", "eq_xet", "eq_xseq"):
         finite = math.isfinite(el.omegax.get((cell["r"], cell["i"]), math.inf))
         return forms["transformed" if finite else "ordinary"][name]
+    if name in _FINAL:
+        sigma = getattr(el, _FINAL[name]).get(
+            cell["r"], 1.0 if name == "eq_pg" else 0.0
+        )
+        return forms["unit" if sigma == 1.0 and "unit" in forms else "ordinary"][name]
+    if name in ("eq_zcons", "eq_phip", "eq_uh"):
+        one = cell["r"] in dp.cd_regions(b.params, b.params.sets)
+        return forms["cobb_douglas" if one else "ordinary"][name]
     if name in ("eq_pfeq", "eq_pfteq"):
         return forms[_kind_of_factor(b.params, cell["r"], cell["f"])][name]
     values = []
