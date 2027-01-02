@@ -20,6 +20,7 @@ from equilibria.equations.tree import (
     Ref,
     Sum,
     Tree,
+    refs,
 )
 
 CHOICES = ("code", "gams", "gempack")
@@ -36,13 +37,15 @@ class Row:
 
     ``by_label`` gives the name for one label of an index, which the name then replaces
     (``pa[r,i,hhd]`` is ``PPA[r,i]``), and ``fixed`` the indices only the original has
-    (``xcshr[r,i]`` is ``xcshr[r,i,hhd]``)."""
+    (``xcshr[r,i]`` is ``xcshr[r,i,hhd]``). ``order`` gives the position here of each index
+    of the original (``import_source_share[r,i,rp]`` is ``amw[rp,i,r]``)."""
 
     target: str | None
     form: str = "name"
     where: Mapping[str, str] = field(default_factory=dict)
     by_label: Mapping[str, str] = field(default_factory=dict)
     fixed: tuple[Index, ...] = ()
+    order: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -67,15 +70,24 @@ class Translation:
             rows[code] = Row(
                 row.get("gams", known),
                 fixed=tuple(Index(s, label) for s, label in fixed.items()),
+                order=tuple(row.get("gams_order") or ()),
             )
         return cls(rows)
 
     def translate(self, formula: Formula) -> tuple[Formula, list[str]]:
-        """``formula`` with the names of the original, and the names that stay."""
+        """``formula`` with the names of the original, and the names that stay. All of them
+        stay where the original has one name for two of the formula, as it would say
+        ``xa = xa``."""
         missing: dict[str, None] = {}
         new = Formula(
             self._tree(formula.lhs, missing), self._tree(formula.rhs, missing)
         )
+        before, after = (
+            dict.fromkeys(r.name for side in (f.lhs, f.rhs) for r in refs(side))
+            for f in (formula, new)
+        )
+        if len(after) < len(before):  # the original has one name for two (xaa and xc)
+            return formula, [n for n in before if n not in _OURS]
         return new, [n for n in missing if n not in _OURS]
 
     def _tree(self, tree: Tree, missing: dict[str, None]) -> Tree:
@@ -116,7 +128,8 @@ class Translation:
         if row is None or row.target is None or not holds:
             missing[ref.name] = None
             return ref
-        new = replace(ref, name=row.target, index=(*ref.index, *row.fixed))
+        index = tuple(ref.index[n] for n in row.order) or ref.index
+        new = replace(ref, name=row.target, index=(*index, *row.fixed))
         if row.form == "minus":
             return Op("neg", (new,))
         if row.form == "inverse":
@@ -147,9 +160,13 @@ def originals(model: str) -> dict[str, tuple[str, str]]:
         tablo = [r["tablo"] for r in rows if name in _list(r.get("equilibria"))]
         gams = [e.gams for e in paired.lookup_all("equilibria", "eq", name) if e.gams]
         sources = (("TABLO", tablo), ("GAMS", gams))
-        known = [f"{who} {' and '.join(dict.fromkeys(x))}" for who, x in sources if x]
+        known = [f"{who} {_and([*dict.fromkeys(x)])}" for who, x in sources if x]
         out[name] = (said, ", ".join(known))
     return out
+
+
+def _and(names: list[str]) -> str:
+    return " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
 
 
 def _list(names: Any) -> list[Any]:

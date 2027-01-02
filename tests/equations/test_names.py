@@ -87,7 +87,8 @@ def test_translation_keeps_the_value():
     t = Translation.load("gtap7", "gempack")
     value = {"omegas": 2.0, "sigmas": 4.0, "prdtx_rai": 0.1, "kappaf": 0.1}
     value["kappaf_activity"] = 0.1
-    original = {"ETRAQ": -2.0, "ESUBQ": 0.25, "TO": 1.1}
+    value |= dict.fromkeys(("imptx", "exptx", "rtxs"), 0.1)
+    original = {"ETRAQ": -2.0, "ESUBQ": 0.25, "TO": 1.1, "TMS": 1.1, "TXS": 1.1}
 
     def back(formula):
         """The names of ``formula`` by their GEMPACK ones: QPA is xc, and xaa of hhd."""
@@ -102,7 +103,7 @@ def test_translation_keeps_the_value():
     def number(name):
         return value.get(name, 0.3 + sum(map(ord, name)) % 17 / 10)
 
-    letters = [*"raif", "cap", "res"]
+    letters = [*"raifm", "aa", "rp", "cap", "res"]
     cell, sets = dict.fromkeys(letters, "one"), dict.fromkeys(letters, ["one"])
     for equation, case, formula, new, _ in printed("gempack"):
         known = back(formula)
@@ -121,7 +122,7 @@ def test_translation_keeps_the_value():
 def test_a_name_that_holds_only_for_an_activity():
     t = Translation.load("gtap7", "gempack")
     activity = Ref("pa", (Index("i", None, "i"), Index("aa", None, "a")))
-    household = Ref("pa", (Index("i", None, "i"), Index("aa", "tmg")))
+    household = Ref("pa", (Index("i", None, "i"), Index("aa", "other")))
     assert t.translate(Formula(activity, activity))[0].lhs == Ref("PFA", activity.index)
     new, missing = t.translate(Formula(household, household))
     assert new.lhs == household
@@ -156,6 +157,9 @@ def test_gams_names_every_part_of_the_block():
     sums = {f"mf{k}_{s}" for k in "rw" for s in ("bs", "sb", "ss")}
     assert missing == sums | {
         "mqfactr_bb", "mqfactw_bb", "pf0", "xf0", "aft0", "vkb",
+        "dintx_tgt", "mintx_tgt",
+        # one name for two: xa is xaa, xc, xg and xi, and xd is xda and its sum
+        "xaa", "xc", "xg", "xi", "xd", "xda", "xscale",
     }  # fmt: skip
 
 

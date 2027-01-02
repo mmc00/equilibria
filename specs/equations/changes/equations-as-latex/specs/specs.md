@@ -30,6 +30,12 @@ written by hand.
 - **THEN** the 27 equations of the default closure are printed, or the 28 of a closure where the
   world return has its own, and a note says when the residual region has no equation
 
+#### Scenario: The trade of GTAP v7
+
+- **WHEN** a user calls `equations.show("gtap7:trade")`
+- **THEN** the 25 equations of the block are printed, and a partner has its own letter, so that
+  the exporter and the importer are told apart
+
 ### Requirement: A printed formula is the equation the model solves
 
 Every printed formula MUST give the same value as the block's own expression in every cell, at

@@ -1,6 +1,6 @@
 # Equations specification
 
-Last synced: 2026-12-31
+Last synced: 2027-01-01
 
 ## Purpose
 
@@ -42,6 +42,12 @@ written by hand.
 - **WHEN** a user calls `equations.show("gtap7:demand", closure=...)`
 - **THEN** the 27 equations of the default closure are printed, or the 28 of a closure where the
   world return has its own, and a note says when the residual region has no equation
+
+#### Scenario: The trade of GTAP v7
+
+- **WHEN** a user calls `equations.show("gtap7:trade")`
+- **THEN** the 25 equations of the block are printed, and a partner has its own letter, so that
+  the exporter and the importer are told apart
 
 ### Requirement: A printed formula is the equation the model solves
 

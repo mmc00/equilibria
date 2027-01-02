@@ -27,8 +27,9 @@ of a division is an error**, and no exponent may be a plain 0.
    markets; the residual region and the capital factors as sets.
 2. **Demand** (27, and `eq_rorg` in the closures that have it): `gtap7:demand`. The
    Cobb-Douglas region, the other capital accounts (`savf_flag`), `sigmag` and `sigmai`.
-3. **Trade** (25): `gtap7:trade`. A sample with three regions, so a partner is not the region
-   itself, and with two margin goods; the part of the agents a sum covers.
+3. **Trade** (25): `gtap7:trade`. The sample keeps its two regions: the cells where a partner is
+   the region itself are not read, and the others say which is which. Every good is a margin
+   there; the part of the agents a sum covers.
 4. **Income** (16) and the whole model: `gtap7:income`, `show("gtap7")`, and the page of the
    documentation beside the correspondence of MAR-294.
 
