@@ -12,24 +12,28 @@ from equilibria.family.recorder import RecordingModel
 
 
 def random_levels(
-    model: Any, never_zero: tuple[str, ...] = ()
+    model: Any, never_zero: tuple[str, ...] = (), never_one: tuple[str, ...] = ()
 ) -> tuple[RecordingModel, DescribingModel]:
     """The model with random numbers, for the block's own equation (plain numbers) and for
     the formula (numbers with a name). ``model`` is not changed.
 
     The variables are the benchmark times 0.5 to 1.5 and the parameters times 0.5 to 1, so
     an absent flow stays absent. A name of ``never_zero`` that is 0 in the data gets a
-    number, because at 0 the formula would hide a mistake."""
+    number, because at 0 the formula would hide a mistake. So does a name of ``never_one``
+    that is 1, as two scales equal to 1 would look the same."""
     rng = np.random.default_rng(0)
     plain = RecordingModel.from_model(model)
     params = {}
     for n, (domains, value, mutable) in plain._params.items():
+        if n in plain._vars:  # the solver sees the variable, which is written last
+            continue
         value = np.asarray(value, float)
         # a share stays between 0 and 1, and a share of 0 or 1 stays: its nest has one input
         lower = value * rng.uniform(0.5, 1.0, value.shape)
         if n in never_zero:
             lower = np.where(value == 0.0, rng.uniform(0.2, 0.9, value.shape), lower)
-        params[n] = (domains, np.where(value == 1.0, value, lower), mutable)
+        stays = (value == 1.0) & (n not in never_one)
+        params[n] = (domains, np.where(stays, value, lower), mutable)
     levels = {}
     for n, (domains, value) in plain._vars.items():
         value = np.asarray(value, float)

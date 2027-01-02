@@ -24,6 +24,12 @@ written by hand.
 - **THEN** the 3, 8 and 10 equations of the block are printed, each with a line that says what
   it is
 
+#### Scenario: The demand of GTAP v7 under each closure
+
+- **WHEN** a user calls `equations.show("gtap7:demand", closure=...)`
+- **THEN** the 27 equations of the default closure are printed, or the 28 of a closure where the
+  world return has its own, and a note says when the residual region has no equation
+
 ### Requirement: A printed formula is the equation the model solves
 
 Every printed formula MUST give the same value as the block's own expression in every cell, at

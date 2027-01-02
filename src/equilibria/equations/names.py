@@ -15,6 +15,7 @@ from equilibria.equations.tree import (
     Const,
     EquationError,
     Formula,
+    Index,
     Op,
     Ref,
     Sum,
@@ -31,11 +32,17 @@ _OURS = frozenset({"w", "w1", "w2", "c"})
 class Row:
     """How one name of the code is written: ``target``, and its ``form`` (``name``,
     ``minus`` for ``-target``, ``inverse`` for ``1/target``, ``one_plus`` when ``1 + name``
-    is ``target``). ``target`` is None when the original has no such name."""
+    is ``target``). ``target`` is None when the original has no such name.
+
+    ``by_label`` gives the name for one label of an index, which the name then replaces
+    (``pa[r,i,hhd]`` is ``PPA[r,i]``), and ``fixed`` the indices only the original has
+    (``xcshr[r,i]`` is ``xcshr[r,i,hhd]``)."""
 
     target: str | None
     form: str = "name"
     where: Mapping[str, str] = field(default_factory=dict)
+    by_label: Mapping[str, str] = field(default_factory=dict)
+    fixed: tuple[Index, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -55,7 +62,12 @@ class Translation:
         for code, row in data.items():
             entry = paired.lookup("equilibria", "var", code)
             known = entry.gams if entry is not None else None
-            rows[code] = Row(row.get("gams", known))
+            fixed = dict(entry.gams_fixed) if entry is not None else {}
+            fixed = row.get("gams_fixed", fixed)
+            rows[code] = Row(
+                row.get("gams", known),
+                fixed=tuple(Index(s, label) for s, label in fixed.items()),
+            )
         return cls(rows)
 
     def translate(self, formula: Formula) -> tuple[Formula, list[str]]:
@@ -94,13 +106,17 @@ class Translation:
 
     def _name(self, ref: Ref, missing: dict[str, None]) -> Tree:
         row = self.rows.get(ref.name)
+        for n, i in enumerate(ref.index):
+            if row is not None and i.label in row.by_label:
+                rest = (*ref.index[:n], *ref.index[n + 1 :])
+                return Ref(row.by_label[str(i.label)], rest)
         holds = row is not None and all(
             row.where.get(i.set, i.letter) == i.letter for i in ref.index
         )
         if row is None or row.target is None or not holds:
             missing[ref.name] = None
             return ref
-        new = replace(ref, name=row.target)
+        new = replace(ref, name=row.target, index=(*ref.index, *row.fixed))
         if row.form == "minus":
             return Op("neg", (new,))
         if row.form == "inverse":
@@ -163,4 +179,4 @@ def _gempack(row: Mapping[str, Any]) -> Row:
         return Row(name[1:], "minus", where)
     if name.startswith("1/"):
         return Row(name[2:], "inverse", where)
-    return Row(name, "name", where)
+    return Row(name, "name", where, row.get("by_label") or {})

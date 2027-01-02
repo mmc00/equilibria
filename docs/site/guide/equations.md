@@ -25,6 +25,7 @@ These are the blocks you can print today:
 | `gtap7:supply` | 3 | the supply of each good to the domestic market and to exports |
 | `gtap7:factors` | 8 | demand, supply, prices and taxes of the factors, and the capital stock |
 | `gtap7:closure` | 10 | the price indices of factors, the numeraire and Walras's law |
+| `gtap7:demand` | 27 | private, government and investment demand, utility, the price of saving, and the returns to capital |
 | `manage:production` | 10 | the production tree of MANAGE |
 
 One equation can be asked for by its name: `equations.show("gtap7:eq_va")`. So can the demand
@@ -64,6 +65,7 @@ each form:
 | finite elasticity between the domestic market and exports | each market has its price, and the supply goes where it pays more |
 | factor that moves between activities with a finite elasticity | each activity pays its own price, and the factor goes where it earns more |
 | factor specific to an activity | each activity has its own supply, and there is no common market |
+| Cobb-Douglas private demand (SUBPAR equal to 0) | the budget shares are constant, and the utility is a product |
 
 ```python
 view = equations.show("gtap7:production", cases="all")
@@ -78,6 +80,11 @@ view = equations.show(
     "gtap7:production", closure=ClosureConfig.gtap_default().model_copy(update={"if_sub": True})
 )
 ```
+
+The capital account is where the closures differ most. With `savf_flag="capFlex"`, the default,
+`eq_savf` makes the returns equal. With `capFix` and `capShrFix` it fixes the saving from abroad or
+the share of each region in world investment, and the block has one equation more, `eq_rorg`, the
+world return.
 
 ## Two models side by side
 
@@ -139,10 +146,11 @@ an index or an operation, and requires the comparison to fail.
 The ones of MANAGE are those of one capital: with old and new capital (`gha_gtap9_vintages`) the rows have
 more terms, which are not printed yet.
 
-The supply, factors and factor price indices of GTAP v7 are also compared with Corong et al.
+The supply, factors, factor price indices and demand of GTAP v7 are also compared with Corong et al.
 (2017), the article of the model. It writes the equations in percentage changes, so the test
 turns each formula into percentage changes and requires the coefficients of the article. The
-price index of the factors has them at the base: see
+price index of the factors, the one of private consumption and the price of saving have them at the
+base: see
 [the correspondence](gtap7_corong_correspondence.md).
 
 The formulas are read on a small sample base, not on your data: a copy of `nus333` where every

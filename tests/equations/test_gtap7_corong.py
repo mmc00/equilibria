@@ -13,6 +13,7 @@ import pytest
 from equilibria.equations.models import gtap7
 from equilibria.equations.models.levels import random_levels
 from equilibria.equations.tree import evaluate
+from equilibria.gtap import ClosureConfig
 
 STEP = 1e-5
 
@@ -20,10 +21,10 @@ STEP = 1e-5
 class Linear:
     """The formulas of one block and case, at random levels."""
 
-    def __init__(self, block, case):
-        closure = gtap7._closure(None)
+    def __init__(self, block, case, saving="capFlex"):
+        closure = ClosureConfig.gtap_default(savf_flag=saving)
         self.block = gtap7._Block(block, gtap7.sample(case), closure)
-        self.forms = gtap7.describe(block, case)
+        self.forms = gtap7.describe(block, case, closure)
         _, self.model = random_levels(self.block.model, gtap7._ZERO_IN_THE_DATA)
         self.sets = self.block.sets(self.model)
 

@@ -9,6 +9,9 @@
 #             {one_plus: TO}, where 1 + the name is TO.
 #   where:    the letter an index must have for the GEMPACK name to hold (pa is PFA only
 #             for an activity).
+#   by_label: the GEMPACK name for one label of an index, which it then does not write
+#             (pa of the household is PPA).
+#   gams_fixed: the index only GAMS has, and its label (g_share is alphaa of gov).
 #   none:     why there is no GEMPACK name.
 names:
   # --- quantities ---
@@ -18,7 +21,7 @@ names:
   x: {gempack: QCA}
   xs: {gempack: QC}
   xf: {gempack: QFE}
-  xaa: {gempack: QFA, where: {aa: a}}
+  xaa: {gempack: QFA, where: {aa: a}, by_label: {hhd: QPA, gov: QGA, inv: QIA}}
   xds: {gempack: QDS}
   xet: {none: GEMPACK has the exports by destination only}
   xft: {gempack: QE}
@@ -30,7 +33,7 @@ names:
   p_rai: {gempack: PS}
   pp_rai: {gempack: PCA}
   ps: {gempack: PDS}
-  pa: {gempack: PFA, where: {aa: a}}
+  pa: {gempack: PFA, where: {aa: a}, by_label: {hhd: PPA, gov: PGA, inv: PIA}}
   pf: {gempack: PEB}
   pfa: {gempack: PFE}
   pfy: {gempack: PES}
@@ -43,10 +46,41 @@ names:
   pabs: {none: price index of absorption of the levels form}
   pnum: {none: the numeraire is chosen by the closure}
   # --- income and the world market of capital ---
+  regy: {gempack: Y}
+  yc: {gempack: YP}
+  yg: {gempack: YG}
   yi: {none: levels income of investment}
   rsav: {gempack: SAVE}
   savf: {none: levels saving from abroad}
   walras: {gempack: WALRASLACK}
+  # --- final demand and utility ---
+  xc: {gams: xa, gams_fixed: {aa: hhd}, gempack: QPA}
+  xg: {gams: xa, gams_fixed: {aa: gov}, gempack: QGA}
+  xi: {gams: xa, gams_fixed: {aa: inv}, gempack: QIA}
+  xg_agg: {none: "the volume of government demand is YG / PGOV, written inline"}
+  xiagg: {gempack: QINV}
+  xcshr: {gempack: CONSHR}
+  zcons: {none: part of the budget share of the CDE in levels}
+  pcons: {none: "PPRIV is another index, accumulated along the solution path"}
+  pg: {gempack: PGOV}
+  uh: {gempack: UP}
+  ug: {gempack: UG}
+  us: {gempack: UTILSAVE}
+  u: {gempack: U}
+  phip: {gempack: UELASPRIV}
+  phi: {gempack: UTILELAS}
+  pop: {gempack: POP}
+  # --- saving, investment and the returns to capital ---
+  psave: {gempack: PSAVE}
+  chiSave: {none: "the adjustment of E_psave, written inline"}
+  xigbl: {gempack: GLOBALCGDS}
+  pigbl: {gempack: PCGDSWLD}
+  chif: {none: saving from abroad over regional income}
+  kapEnd: {gempack: KE}
+  arent: {gempack: RENTAL}
+  rorc: {gempack: RORC}
+  rore: {gempack: RORE}
+  rorg: {gempack: RORG}
   # --- technology and taxes ---
   axp: {gempack: AO}
   lambdand: {gams: lambdand, gempack: AINT}
@@ -69,6 +103,14 @@ names:
   etrae: {gams: etrae, gempack: ETRAE}
   etaf: {gams: etaf, none: the supply of an endowment is exogenous}
   etaff: {gams: etaff, none: the supply of a specific endowment is exogenous}
+  esubg: {gams: sigmag, gempack: ESUBG}
+  esubi: {gams: sigmai, none: the demand for investment is Leontief}
+  bh: {gams: bh, gempack: SUBPAR}
+  eh: {gams: eh, gempack: INCPAR}
+  rorflex: {gams: rorFlex, gempack: RORFLEX}
+  betap: {gams: betap, gempack: DPARPRIV}
+  betag: {gams: betag, gempack: DPARGOV}
+  betas: {gams: betas, gempack: DPARSAVE}
   # --- parameters of the levels form, which a linearized model does not have ---
   and_param: {gams: and, none: levels share}
   ava_param: {gams: ava, none: levels share}
@@ -86,6 +128,21 @@ names:
   aft0: {none: benchmark value of aft}
   vkb: {none: "benchmark value of VKB, which changes in the model"}
   depr: {gams: depr, none: levels rate}
+  fdepr: {gams: fdepr, none: levels rate}
+  g_share: {gams: alphaa, gams_fixed: {aa: gov}, none: levels share}
+  i_share: {gams: alphaa, gams_fixed: {aa: inv}, none: levels share}
+  alphaa_hhd: {gams: alphaa, gams_fixed: {aa: hhd}, none: levels share}
+  axi: {gams: axi, none: levels shifter of investment}
+  auh: {gams: auh, gams_fixed: {h: hhd}, none: levels scale of utility}
+  aug: {gams: aug, none: levels scale of utility}
+  aus: {gams: aus, none: levels scale of utility}
+  au: {gams: au, gempack: AU}
+  invwgt: {gams: invwgt, none: "NETINV / GLOBINV, written inline"}
+  savwgt: {gams: savwgt, none: "SAVE over its world sum, written inline"}
+  risk: {gams: risk, none: "the returns of the base differ, and only their changes are equal"}
+  chiInv: {gams: chiInv, none: "NETINV / GLOBINV, written inline"}
+  savf_bar: {gams: savfBar, none: GEMPACK has no such closure}
+  chif0: {none: GEMPACK has no such closure}
   # --- the sums of the Fisher indices ---
   pf0: {none: benchmark value of pf}
   xf0: {none: benchmark value of xf}
@@ -119,3 +176,16 @@ equations:
   eq_pwfact: World price index of primary factors
   eq_pnum: The numeraire is the world price index of factors
   eq_walras: "Walras's law: the market left out, 0 in a solution"
+  eq_zcons: The part of each good in the budget, before they add up to 1
+  eq_xcshr: Share of each good in the budget of the household
+  eq_xg_agg: Volume of government demand
+  eq_xiagg: Volume of gross investment
+  eq_phi: Elasticity of income with respect to the utility of the region
+  eq_psave: Price of saving
+  eq_us: Utility of saving
+  eq_chisave: Adjustment that makes world saving worth what world investment is
+  eq_xigbl: World net investment
+  eq_savf: The account of capital of each region, as the closure says
+  eq_chif: Saving from abroad as a share of regional income
+  eq_capAcct: Saving from abroad adds up to 0 in the world
+  eq_rorg: World return to capital

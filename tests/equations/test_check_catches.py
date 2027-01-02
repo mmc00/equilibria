@@ -21,6 +21,7 @@ OPPOSITE = {"add": "sub", "sub": "add", "mul": "div", "div": "mul"}
 ORDER = [
     "shifters", "ordinary", "unit", "infinite", "zero",
     "transformed", "sluggish", "specific",
+    "cobb_douglas",
 ]  # fmt: skip
 # What to break, and how many changes of its ordinary form give the same number. eq_pxeq and
 # eq_pndeq have their ordinary form only with no shifters: there lambdand and lambdaio are
@@ -28,6 +29,7 @@ ORDER = [
 # of lambdand and 1 + 3 of lambdaio.
 WHAT = {
     "production": 7, "eq_xaa_activity": 0, "supply": 0, "factors": 0, "closure": 0,
+    "demand": 0,
 }  # fmt: skip
 
 

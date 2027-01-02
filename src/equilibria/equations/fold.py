@@ -38,6 +38,7 @@ class _Cell:
     sets: Sets
     limits: Mapping[str, str]
     members: Members | None
+    products: bool
 
 
 def generalize(
@@ -46,12 +47,14 @@ def generalize(
     sets: Sets,
     limits: Mapping[str, str] | None = None,
     members: Members | None = None,
+    products: bool = False,
 ) -> Formula:
     """The formula of all cells, from the one of ``cell`` (letter to label).
 
     A sum over a set of ``limits`` covers the cells that ``members`` gives for its array, and
-    only over such a set can a product be read (``Π``)."""
-    here = _Cell(cell, sets, limits or {}, members)
+    only over such a set can a product be read (``Π``), or over a whole one with
+    ``products``: two factors alike are not always one."""
+    here = _Cell(cell, sets, limits or {}, members, products)
 
     def side(tree: Tree) -> Tree:
         return map_index(_fold(tree, here), lambda i: _letter(i, cell))
@@ -84,7 +87,7 @@ def _letter(index: Index, cell: Mapping[str, str]) -> Index:
 def _fold(tree: Tree, here: _Cell) -> Tree:
     if not isinstance(tree, Op):
         return tree
-    if tree.kind == "add" or (tree.kind == "mul" and here.limits):
+    if tree.kind == "add" or (tree.kind == "mul" and (here.limits or here.products)):
         alike: dict[Tree, list[Tree]] = {}
         for term in _terms(tree, tree.kind):
             folded = _fold(term, here)
@@ -158,7 +161,7 @@ def _sum(terms: list[Tree], here: _Cell, product: bool = False) -> Tree:
             continue
         if labels not in over:
             name, where = _set_of(labels, column[0].set, first, here)
-            if product and where is None:
+            if product and where is None and not here.products:
                 raise EquationError(f"{_text(first)}: a product over all of {name}")
             letter = name
             while letter in used:
