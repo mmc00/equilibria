@@ -26,11 +26,10 @@ These are the blocks you can print today:
 | `gtap7:factors` | 8 | demand, supply, prices and taxes of the factors, and the capital stock |
 | `gtap7:closure` | 10 | the price indices of factors, the numeraire and Walras's law |
 | `gtap7:demand` | 27 | private, government and investment demand, utility, the price of saving, and the returns to capital |
+| `gtap7:trade` | 25 | the demand of each agent for domestic and imported goods, trade between regions, and transport margins |
 | `manage:production` | 10 | the production tree of MANAGE |
 
-One equation can be asked for by its name: `equations.show("gtap7:eq_va")`. So can the demand
-of an activity for goods, `equations.show("gtap7:eq_xaa_activity")`, whose block is not here
-yet. MANAGE has the names of its code and those of GAMS.
+One equation can be asked for by its name: `equations.show("gtap7:eq_va")`. MANAGE has the names of its code and those of GAMS.
 
 ## The names of the original
 
@@ -48,7 +47,9 @@ view = equations.show("gtap7:production", names="gempack")
 GEMPACK solves the equations in percentage changes, so it has no name for the share
 parameters of the levels form. Such a name stays as in the code, and each equation lists it in
 `untranslated`. Two elasticities have another definition there: `omegas` is `-ETRAQ` and
-`sigmas` is `1/ESUBQ`. The formulas are written that way. A GEMPACK name is in capitals: it is
+`sigmas` is `1/ESUBQ`. The formulas are written that way. When the original has one name for two
+of the code, as `QPA` for `xaa` of the household and `xc`, the formula keeps the names of the
+code. A GEMPACK name is in capitals: it is
 the level of the variable, `QVA`, and not its percentage change, `qva`.
 
 ## The other forms of an equation
@@ -65,6 +66,8 @@ each form:
 | finite elasticity between the domestic market and exports | each market has its price, and the supply goes where it pays more |
 | factor that moves between activities with a finite elasticity | each activity pays its own price, and the factor goes where it earns more |
 | factor specific to an activity | each activity has its own supply, and there is no common market |
+| finite elasticity between the destinations of exports | each destination has its price, and the exports go where it pays more |
+| good that no region sells as a transport margin | its world price is the numeraire |
 | Cobb-Douglas private demand (SUBPAR equal to 0) | the budget shares are constant, and the utility is a product |
 
 ```python
@@ -80,6 +83,10 @@ view = equations.show(
     "gtap7:production", closure=ClosureConfig.gtap_default().model_copy(update={"if_sub": True})
 )
 ```
+
+With `if_sub=True` the price of an import is written with its taxes and its transport inside the
+demand of each region (`eq_xweq`). The tax on exports is there the rate in the data, `rtxs`, and a
+shock to `exptx` is an error.
 
 The capital account is where the closures differ most. With `savf_flag="capFlex"`, the default,
 `eq_savf` makes the returns equal. With `capFix` and `capShrFix` it fixes the saving from abroad or
@@ -146,14 +153,16 @@ an index or an operation, and requires the comparison to fail.
 The ones of MANAGE are those of one capital: with old and new capital (`gha_gtap9_vintages`) the rows have
 more terms, which are not printed yet.
 
-The supply, factors, factor price indices and demand of GTAP v7 are also compared with Corong et al.
+The supply, factors, factor price indices, demand and trade of GTAP v7 are also compared with Corong et al.
 (2017), the article of the model. It writes the equations in percentage changes, so the test
 turns each formula into percentage changes and requires the coefficients of the article. The
-price index of the factors, the one of private consumption and the price of saving have them at the
+price index of the factors, the price of a composite good with an elasticity of 1, the price
+index of private consumption and the price of saving have them at the
 base: see
 [the correspondence](gtap7_corong_correspondence.md).
 
 The formulas are read on a small sample base, not on your data: a copy of `nus333` where every
-activity makes every good and uses every factor. So a sum shows every term it can have, and a
+activity makes every good and uses every factor, every region trades with every other, and every
+good is sold as a transport margin. So a sum shows every term it can have, and a
 flow that is zero in your data is not left out of the formula. The sample of MANAGE has
 two nests over two commodities.

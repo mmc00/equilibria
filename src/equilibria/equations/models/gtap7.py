@@ -5,12 +5,13 @@ from __future__ import annotations
 import copy
 import math
 import tempfile
-from collections.abc import Generator, Mapping, Sequence
+from collections.abc import Generator, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import replace
-from functools import cache
-from itertools import combinations
+from functools import cache, reduce
+from itertools import combinations, product
 from pathlib import Path
+from types import FunctionType
 from typing import Any
 
 import numpy as np
@@ -46,7 +47,7 @@ from equilibria.equations.tree import (
     evaluate,
     refs,
 )
-from equilibria.family.recorder import intrinsic
+from equilibria.family.recorder import Node, Residual, intrinsic
 from equilibria.gtap import ClosureConfig, load
 from equilibria.gtap._load import _folder
 from equilibria.templates.gtap.gtap_block_model import (
@@ -60,6 +61,7 @@ BLOCKS: dict[str, type] = {
     "supply": TradeCETBlock,
     "factors": FactorBlock,
     "demand": DemandUtilityBlock,
+    "trade": ArmingtonBilateralBlock,
     "closure": ClosureBlock,
 }
 # The equations that can be asked for alone, and the block that writes each one.
@@ -88,7 +90,14 @@ EQUATIONS: dict[str, type] = {
          "eq_rorg"),
         DemandUtilityBlock,
     ),
-    "eq_xaa_activity": ArmingtonBilateralBlock,
+    **dict.fromkeys(
+        ("eq_xaa_activity", "eq_xaa_hhd", "eq_xaa_gov", "eq_xaa_inv", "eq_xaa_tmg",
+         "eq_dintxeq", "eq_mintxeq", "eq_xda", "eq_xma", "eq_xd_agg", "eq_xmt_agg",
+         "eq_paa", "eq_xwmg", "eq_xmgm", "eq_pwmg", "eq_xtmg", "eq_ptmg", "eq_xweq",
+         "eq_pmteq", "eq_pmeq", "eq_pmcifeq", "eq_pefobeq", "eq_peeq", "eq_peteq",
+         "eq_pdeq"),
+        ArmingtonBilateralBlock,
+    ),
 }  # fmt: skip
 
 # The forms an equation can take, and when. The first is the one ``show`` prints.
@@ -102,6 +111,8 @@ CASES: dict[str, str] = {
     "sluggish": "factor that moves between activities with a finite elasticity",
     "specific": "factor specific to an activity",
     "cobb_douglas": "Cobb-Douglas private demand (SUBPAR equal to 0)",
+    "destinations": "finite elasticity between the destinations of exports",
+    "no_margin": "good that no region sells as a transport margin",
 }
 
 # What the blocks read from dictionaries and not from the model.
@@ -121,15 +132,31 @@ _DATA: list[tuple[str, str, tuple[str, ...], float]] = [
     ("elasticities", "esubg", ("r",), 1.0),
     ("elasticities", "esubi", ("r",), 0.0),
     ("elasticities", "etaff", ("r", "f", "a"), 0.0),
+    ("elasticities", "esubd", ("r", "i"), 2.0),
+    ("elasticities", "esubm", ("r", "i"), 5.0),
+    ("elasticities", "sigmam", ("i",), 1.0),
+    ("elasticities", "omegaw", ("r", "i"), math.inf),
+    ("shares.normalized", "import_source_share", ("r", "i", "rp"), 0.0),
+    ("taxes", "rtxs", ("r", "i", "rp"), 0.0),
     ("shifts", "lambdand", ("r", "a"), 1.0),
     ("taxes", "kappaf_activity", ("r", "f", "a"), 0.0),
     ("benchmark", "vkb", ("r",), 0.0),
 ]
 
+# What a block computes when it is set up and keeps in a dictionary of its own: the name of
+# the dictionary there, the indices, and the name of each number it has.
+_COMPUTED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "arm_shares": (("r", "i", "aa"), ("alphad", "alpham")),
+    "alphaa_tmg": (("r", "i"), ("alphaa_tmg",)),
+}
+
 # The equations that are only ``variable = 0`` where the data has no flow.
-_ZERO_WITH_NO_FLOW = frozenset({"eq_xds", "eq_xet"})
-# What is 0 in the base of every dataset under the closures of the model.
-_ZERO_IN_THE_DATA = ("etaf", "fctts", "rsav")
+_ZERO_WITH_NO_FLOW = frozenset({"eq_xds", "eq_xet", "eq_xda", "eq_xma"})
+# What is 0 in the base of every dataset under the closures of the model, or in some cells.
+_ZERO_IN_THE_DATA = (
+    "etaf", "fctts", "rsav",
+    "dintx", "mintx", "dintx_tgt", "mintx_tgt", "imptx", "exptx",
+)  # fmt: skip
 _ONE_IN_THE_DATA = ("au", "axi")  # scales, not shares
 _TINY = 1e-12  # what the blocks add to a divisor
 
@@ -137,6 +164,19 @@ _TINY = 1e-12  # what the blocks add to a divisor
 _FINAL = {"eq_pg": "esubg", "eq_pi": "esubi"}
 # What closes the account of the residual region, which has no ``eq_savf`` under these.
 _ONE_LEFT_OUT = ("capFix", "capShrFix", "capSFix")
+# The CES nests of trade: the elasticity of each, and the indices it has in the equation.
+_NESTS = {
+    "eq_xda": ("esubd", ("r", "i")),
+    "eq_xma": ("esubd", ("r", "i")),
+    "eq_paa": ("esubd", ("r", "i")),
+    "eq_pmteq": ("esubm", ("r", "i")),
+    "eq_ptmg": ("sigmam", ("m",)),
+}
+# The price indices written relative to the price: both sides of GAMS's vanish with a large
+# elasticity.
+_DIVIDED = {"eq_paa": "pa", "eq_pmteq": "pmt"}
+# The place of a weight among those of its nest, where the data can have one input only.
+_PLACE = {"alphad": 1, "alpham": 2}
 # The equations with one factor for each element of a set.
 _PRODUCTS = frozenset({"eq_uh"})
 
@@ -155,10 +195,15 @@ _AT_ONE = {
             "eq_xi",
             "eq_pg",
             "eq_pi",
+            "eq_xaa_tmg",
+            "eq_ptmg",
         ),
         "an elasticity equal to 1 is solved as 1.01",
     ),  # fmt: skip
     "eq_xs": "with an elasticity equal to 1 the equation is not written",
+    "eq_pmteq": "with an elasticity equal to 1 the equation is not written",
+    "eq_paa": "with an elasticity equal to 1 pa is the product of the two prices, each to "
+    "the power of its share",
 }
 
 Values = dict[tuple[str, tuple[str, ...]], float]
@@ -192,6 +237,16 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
             "this is the form of the base; after the base chiSave is a Tornqvist index "
             "of pi, with the mean of the weights of the base and of the period"
         )
+    if equation in ("eq_xaa_tmg", "eq_xwmg", "eq_xmgm", "eq_pwmg"):
+        out.append("only where the data has a transport margin")
+    if equation in _DIVIDED and any(f.rhs == Const(1.0) for f in forms):
+        out.append(
+            f"the equation of GAMS, divided by the power of {_DIVIDED[equation]}"
+        )
+    if equation == "eq_pdeq":
+        out.append("the sum skips an agent that buys no domestic good, whose xda is 0")
+    if equation == "eq_pmteq":
+        out.append("pmt is 1 for a good the region does not import")
     used = {r.name for f in forms for r in refs(f.lhs) + refs(f.rhs)}
     letters = {
         x.letter for f in forms for r in refs(f.lhs) + refs(f.rhs) for x in r.index
@@ -204,6 +259,8 @@ def notes(equation: str, forms: Sequence[Formula], closure: Any = None) -> list[
         out.append(
             "kappaf_activity is the rate in the data: a shock to kappaf is an error here"
         )
+    if "rtxs" in used:
+        out.append("rtxs is the rate in the data: a shock to exptx is an error here")
     if any(Const(_TINY) in _constants(f) for f in forms):
         out.append("10^-12 keeps a division from being by 0")
     if "c" in used:
@@ -312,6 +369,33 @@ def _fill_the_zeros(base: dict[str, Any]) -> None:
             base[header].array = array
 
 
+def _fill_trade(params: Any, rng: np.random.Generator, case: str) -> None:
+    """A flow, a margin and a tax on every route, and every good sold as a margin.
+
+    In the data a region of one country does not trade with itself and only services are a
+    margin, so a sum over the routes or the margins would miss a term."""
+    bm, s, el = params.benchmark, params.sets, params.elasticities
+    for r, i, rp in product(s.r, s.i, s.r):
+        k = (r, i, rp)
+        flow = max(bm.vxsb.get(k, 0.0), 0.05)
+        margins = {m: flow * rng.uniform(0.01, 0.05) for m in s.i}
+        params.taxes.rtxs[k] = rng.uniform(0.02, 0.1)
+        bm.vxsb[k], bm.vfob[k] = flow, flow * (1 + params.taxes.rtxs[k])
+        bm.vcif[k] = bm.vfob[k] + sum(margins.values())
+        bm.vmsb[k] = bm.vcif[k] * (1 + rng.uniform(0.02, 0.1))
+        bm.vtwr.update({(*k, m): x for m, x in margins.items()})
+        params.shares.normalized.import_source_share[k] = rng.uniform(0.2, 0.8)
+        params.shares.p_gw[k] = rng.uniform(0.2, 0.8)
+    s.marg = ["none"] if case == "no_margin" else [*s.i]  # a name that no good has
+    bm.vst = {(r, i): rng.uniform(0.05, 0.2) for r in s.r for i in s.i}
+    unit, cells = case == "unit", [*product(s.r, s.i)]
+    el.esubd = {k: 1.0 if unit else rng.uniform(1.5, 3.0) for k in cells}
+    el.esubm = {k: 1.0 if unit else rng.uniform(2.0, 4.0) for k in cells}
+    el.sigmam = {i: 1.0 if unit else rng.uniform(0.3, 0.9) for i in s.i}
+    finite = case == "destinations"
+    el.omegaw = {k: rng.uniform(1.0, 3.0) if finite else math.inf for k in cells}
+
+
 @cache
 def _sample(case: str) -> Any:
     source = _folder("nus333")
@@ -360,6 +444,7 @@ def _sample(case: str) -> Any:
     params.taxes.kappaf_activity = {
         (r, f, a): tax.get((r, f, a)) or 0.05 for r in s.r for f in s.f for a in s.a
     }
+    _fill_trade(params, rng, case)
     s.cap = ["LABOR", "CAPITAL"]  # two, so that the sum over them is seen
     if case == "transformed":
         el.omegax = {(r, i): rng.uniform(1.0, 3.0) for r in s.r for i in s.i}
@@ -396,6 +481,49 @@ def sample(case: str = "ordinary") -> Any:
 # --- describing --------------------------------------------------------------------------
 
 
+def _at(params: Any, where: str) -> Any:
+    """``params.shares.normalized`` for ``"shares.normalized"``."""
+    return reduce(getattr, where.split("."), params)
+
+
+class _NamedCells(dict):
+    """A dictionary a block computed, whose numbers have a name: one, or several (a tuple)."""
+
+    def __init__(self, domains: tuple[str, ...], names: tuple[str, ...], data: Mapping):
+        super().__init__(data)
+        self.columns = [
+            NamedDict(
+                name, domains, {k: v[n] if isinstance(v, tuple) else v for k, v in data.items()}
+            )
+            for n, name in enumerate(names)
+        ]  # fmt: skip
+
+    def get(self, key: Any, default: Any = None) -> Any:
+        if key not in self:
+            return default
+        cells = tuple(c[key] for c in self.columns)
+        return cells if len(cells) > 1 else cells[0]
+
+
+def _kept(rule: Any) -> Iterator[tuple[str, Any]]:
+    """What a rule keeps from the setup of its block, with its name there, and what the
+    functions it calls keep."""
+    todo, seen = [rule], set()
+    while todo:
+        f = todo.pop()
+        for name, cell in zip(f.__code__.co_freevars, f.__closure__ or (), strict=True):
+            if id(cell) in seen:
+                continue
+            seen.add(id(cell))
+            try:
+                kept = cell.cell_contents
+            except ValueError:  # not filled: a class that names itself
+                continue
+            yield name, cell
+            if isinstance(kept, FunctionType):
+                todo.append(kept)
+
+
 class _Block:
     """One block composed on ``params``, with its names switched on. ``what`` is a block, or
     one equation of it."""
@@ -404,7 +532,8 @@ class _Block:
         params = copy.deepcopy(params)
         params.set_va_subsidy_basis(closure.va_subsidy_basis)
         params.set_unit_sigma(closure.unit_sigma)
-        self.params, self.unit_sigma = params, closure.unit_sigma
+        self.params, self.closure = params, closure
+        self.unit_sigma = closure.unit_sigma
         self.residual = list(params.sets.r)[-1]
         self.model = compose_block_sp(params, params.sets, closure, self.residual)[0]
         owner = (BLOCKS | EQUATIONS)[what].__name__ + "."
@@ -417,6 +546,13 @@ class _Block:
         }
         if not self.equations:
             raise EquationError(f"{what}: the closure does not have it")
+        self.kept: dict[str, dict] = {}  # alphad, alpham, ...: what the setup computed
+        for eq in self.equations.values():
+            for name, cell in _kept(type(eq).build_expression):
+                if name in _COMPUTED:
+                    domains, names = _COMPUTED[name]
+                    cells = _NamedCells(domains, names, cell.cell_contents)
+                    self.kept |= {c.name: dict(c) for c in cells.columns}
         self.computed: Values = {}  # the weights and constants a helper gives
 
     def cells(self, name: str) -> list[dict[str, str]]:
@@ -430,34 +566,32 @@ class _Block:
     def named(self) -> Generator[None]:
         """The dictionaries and helpers the rules read give named numbers."""
         places = [
-            (
-                getattr(self.params, o),
-                n,
-                NamedDict(n, d, getattr(getattr(self.params, o), n)),
-            )
+            (_at(self.params, o), n, NamedDict(n, d, getattr(_at(self.params, o), n)))
             for o, n, d, _ in _DATA
         ]
         plain = [getattr(o, n) for o, n, _ in places]
         # a rule can hold the dictionary itself, taken when the block was set up
-        held = [
-            (cell, data, new)
-            for eq in self.equations.values()
-            for cell in type(eq).build_expression.__closure__ or ()
-            for data, (_, _, new) in zip(plain, places, strict=True)
-            if cell.cell_contents is data
-        ]
+        held: dict[int, tuple[Any, Any, Any]] = {}
+        for eq in self.equations.values():
+            for name, cell in _kept(type(eq).build_expression):
+                old = cell.cell_contents
+                if name in _COMPUTED:
+                    held[id(cell)] = (cell, old, _NamedCells(*_COMPUTED[name], old))
+                for data, (_, _, new) in zip(plain, places, strict=True):
+                    if old is data:
+                        held[id(cell)] = (cell, data, new)
         coefficients = dp.cd_coefficients
         try:
             for o, n, new in places:
                 setattr(o, n, new)
-            for cell, _, new in held:
+            for cell, _, new in held.values():
                 cell.cell_contents = new
             dp.cd_coefficients = self._cd_coefficients(coefficients)
             with named_intrinsics(), named_floats():
                 yield
         finally:
             dp.cd_coefficients = coefficients
-            for cell, data, _ in held:
+            for cell, data, _ in held.values():
                 cell.cell_contents = data
             for (o, n, _), data in zip(places, plain, strict=True):
                 setattr(o, n, data)
@@ -469,6 +603,11 @@ class _Block:
     def left_out(self, name: str, cell: Mapping[str, str]) -> bool:
         """Is it the residual region, whose account another equation closes?"""
         return name == "eq_savf" and cell["r"] == self.residual
+
+    def half(self, name: str, cell: Mapping[str, str]) -> bool:
+        """Is it the price of an agent that buys from one market only (the margins)?"""
+        shares = (self.kept.get(n, {}).get((*cell.values(),)) for n in _PLACE)
+        return name == "eq_paa" and 0.0 in shares
 
     def sets(self, model: DescribingModel) -> dict[str, list[str]]:
         """The sets of the model, and the capital factors (``cap``)."""
@@ -489,7 +628,8 @@ class _Block:
             single = single and len({r[0].name for r in found}) == 1
             out = []
             for n, (r, weight) in enumerate(zip(found, weights, strict=True), 1):
-                ref = Ref("w" if single else f"w{n}", r[0].index)
+                place = _PLACE.get(r[0].name, n)
+                ref = Ref("w" if single else f"w{place}", r[0].index)
                 out.append(self._computed(ref, weight))
             common = tuple(
                 i for i in found[0][0].index if all(i in r[0].index for r in found)
@@ -521,9 +661,15 @@ def _describe(what: str, case: str, closure_json: str) -> dict[str, Formula]:
     out: dict[str, Formula] = {}
     with b.named():
         for name in b.equations:
-            rows = [(c, b.describe(name, model, c)) for c in b.cells(name)]
+            # two letters with one label (a region and itself as a partner) do not say which
+            cells = [c for c in b.cells(name) if len({*c.values()}) == len(c)]
+            rows = [(c, b.describe(name, model, c)) for c in cells]
             if all(row is None for _, row in rows):
                 continue  # the case does not have the equation
+            whole = [
+                (c, row) for c, row in rows if not (_no_flow(name, row) or b.half(name, c))
+            ]  # fmt: skip
+            rows = whole or rows
             forms = {}
             for cell, row in rows:
                 if row is None and b.left_out(name, cell):
@@ -581,7 +727,7 @@ def check(
                 idx = tuple(cell.values())
                 row = b.equations[name].build_expression(recorded, idx)
                 if row is not None:
-                    rows[idx] = (cell, row.evaluate())
+                    rows[idx] = (cell, _as_written(row))
         if not rows:
             raise EquationError(f"{name}: no cell of the data has it, nothing to check")
         absent: list[dict[str, str]] = []
@@ -589,7 +735,7 @@ def check(
         with b.named():
             for cell, _ in rows.values():  # fills b.computed too
                 row = b.describe(name, model, cell)
-                if name in _ZERO_WITH_NO_FLOW and row and row.rhs == Const(0.0):
+                if _no_flow(name, row):
                     absent.append(cell)
         worst = 0.0
         for cell, truth in rows.values():
@@ -616,16 +762,41 @@ def check(
     return gaps
 
 
-def _look(
-    b: _Block, model: DescribingModel, name: str, labels: tuple[str, ...]
-) -> float:
+def _as_written(row: Residual) -> float:
+    """Left minus right. The recorder, like Pyomo, turns ``ptmg[m] == pnum`` around: a
+    variable with no index goes to the left."""
+    scalar = [isinstance(x, Node) and x.op == "v" and x.args[3] for x in _sides(row)]
+    alone = all(isinstance(x, Node) and x.op == "v" for x in _sides(row))
+    return -row.evaluate() if alone and scalar == [True, False] else row.evaluate()
+
+
+def _sides(row: Residual) -> tuple[Any, Any]:
+    return row.lhs, row.rhs
+
+
+def _no_flow(name: str, row: Formula | None) -> bool:
+    """Is it the equation of a cell with no flow: a quantity of 0, or a price of 1?"""
+    if row is None or not isinstance(row.lhs, Ref):
+        return False
+    return (name in _ZERO_WITH_NO_FLOW and row.rhs == Const(0.0)) or (
+        name == "eq_pmteq" and row.rhs == Const(1.0)
+    )
+
+
+def _look(b: _Block, model: Any, name: str, labels: tuple[str, ...]) -> float:
     for where, known, _, missing in _DATA:
         if name == known:
-            data = getattr(getattr(b.params, where), name)
+            data = getattr(_at(b.params, where), name)
             number = float(data.get(labels, data.get(labels[0], missing)))
-            if name in _FINAL.values() and number == 1.0 and b.unit_sigma == "gams":
+            if (
+                name in (*_FINAL.values(), "sigmam")
+                and number == 1.0
+                and b.unit_sigma == "gams"
+            ):
                 return 1.01
             return number
+    if name in b.kept:
+        return float(b.kept[name].get(labels, 0.0))
     if name[0] in "cw" and name[1:] in ("", "1", "2") and not hasattr(model, name):
         return b.computed.get((name, labels), 0.0)  # an input the cell does not use
     view = getattr(model, name)
@@ -649,6 +820,19 @@ def _form_of_cell(
             cell["r"], 1.0 if name == "eq_pg" else 0.0
         )
         return forms["unit" if sigma == 1.0 and "unit" in forms else "ordinary"][name]
+    if name in _NESTS:
+        elasticity, letters = _NESTS[name]
+        sigma = _look(b, None, elasticity, tuple(cell[x] for x in letters))
+        if name == "eq_ptmg" and not any(
+            b.kept["alphaa_tmg"].get((r, cell["m"]), 0.0) > 0.0 for r in b.params.sets.r
+        ):
+            return forms["no_margin"][name]
+        if name == "eq_paa" and sigma == 1.0 and b.unit_sigma == "gams":
+            return describe(name, "unit", b.closure)[name]
+        return forms["unit" if sigma == 1.0 and "unit" in forms else "ordinary"][name]
+    if name in ("eq_peeq", "eq_peteq"):
+        finite = math.isfinite(el.omegaw.get((cell["r"], cell["i"]), math.inf))
+        return forms["destinations" if finite else "ordinary"][name]
     if name in ("eq_zcons", "eq_phip", "eq_uh"):
         one = cell["r"] in dp.cd_regions(b.params, b.params.sets)
         return forms["cobb_douglas" if one else "ordinary"][name]

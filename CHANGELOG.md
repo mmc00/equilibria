@@ -31,7 +31,7 @@ commit log.
 - `equilibria.equations.show("gtap7:production")` prints the equations of a block as formulas,
   generated from its code, in a notebook, HTML, `.tex` or PDF. `names="gams"` and
   `names="gempack"` write them with the names of the original. For now, the production, supply,
-  factors, closure and demand of GTAP v7, and the production of MANAGE.
+  factors, closure, demand and trade of GTAP v7, and the production of MANAGE.
 - `equilibria.equations.compare("gtap7:production", "manage:production")` puts two models side by
   side: it pairs their equations, writes them with the same symbols and says what differs. It also
   takes a `CESTree` of your own.

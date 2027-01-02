@@ -21,7 +21,7 @@ OPPOSITE = {"add": "sub", "sub": "add", "mul": "div", "div": "mul"}
 ORDER = [
     "shifters", "ordinary", "unit", "infinite", "zero",
     "transformed", "sluggish", "specific",
-    "cobb_douglas",
+    "cobb_douglas", "destinations", "no_margin",
 ]  # fmt: skip
 # What to break, and how many changes of its ordinary form give the same number. eq_pxeq and
 # eq_pndeq have their ordinary form only with no shifters: there lambdand and lambdaio are
@@ -29,7 +29,7 @@ ORDER = [
 # of lambdand and 1 + 3 of lambdaio.
 WHAT = {
     "production": 7, "eq_xaa_activity": 0, "supply": 0, "factors": 0, "closure": 0,
-    "demand": 0,
+    "demand": 0, "trade": 0,
 }  # fmt: skip
 
 
@@ -78,9 +78,10 @@ def described(what, case):
     """The forms as the check reads them: eq_xaa_activity takes its share from another
     array when there are shifters, and here there always are."""
     forms = gtap7.describe(what, case)
-    if what == "eq_xaa_activity":
-        forms = {eq: gtap7._renamed(f, {"p_io": "io_param"}) for eq, f in forms.items()}
-    return forms
+    return {
+        eq: gtap7._renamed(f, {"p_io": "io_param"}) if eq == "eq_xaa_activity" else f
+        for eq, f in forms.items()
+    }
 
 
 def new_forms(what, case):
@@ -101,6 +102,7 @@ def test_every_wrong_formula_is_caught(what, case):
     params = with_shifters(same[case]) if case in same else gtap7.sample(case)
     s = params.sets
     labels = {"r": s.r[0], "a": s.a[0], "i": s.i[0], "f": s.f[0]}
+    labels |= {"rp": s.r[0], "aa": s.a[0], "m": s.i[0]}
     names = {
         r
         for form in described(what, case).values()
@@ -111,14 +113,16 @@ def test_every_wrong_formula_is_caught(what, case):
         [(eq, w) for w in wrong_formulas(form, sorted(names, key=str), labels)]
         for eq, form in new_forms(what, case).items()
     ]
-    asked = "eq_pfeq" if (what, case) == ("factors", "specific") else what
+    alone = {("factors", "specific"): "eq_pfeq", ("trade", "no_margin"): "eq_ptmg"}
+    asked = alone.get((what, case), what)
     missed, tried = [], 0
     for row in itertools.zip_longest(*queues):
         wrong = dict(x for x in row if x)
         gaps = gtap7.check(asked, params, replace_formulas=wrong)
         tried += len(wrong)
         missed += [to_latex(wrong[eq]) for eq in wrong if gaps[eq] < 1e-6]
-    assert tried > (50 if what == "production" else 5)
+    fewest = {"production": 50}.get(what, 5)
+    assert tried > (1 if case == "no_margin" else fewest)  # ptmg = pnum, only
     same_number = WHAT[what] if case == "ordinary" else 0
     assert len(missed) == same_number, "\n".join(missed)
 

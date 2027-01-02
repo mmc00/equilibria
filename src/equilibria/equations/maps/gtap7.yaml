@@ -12,6 +12,7 @@
 #   by_label: the GEMPACK name for one label of an index, which it then does not write
 #             (pa of the household is PPA).
 #   gams_fixed: the index only GAMS has, and its label (g_share is alphaa of gov).
+#   gams_order: the position here of each index of GAMS (amw has the exporter first).
 #   none:     why there is no GEMPACK name.
 names:
   # --- quantities ---
@@ -21,7 +22,12 @@ names:
   x: {gempack: QCA}
   xs: {gempack: QC}
   xf: {gempack: QFE}
-  xaa: {gempack: QFA, where: {aa: a}, by_label: {hhd: QPA, gov: QGA, inv: QIA}}
+  xaa: {gempack: QFA, where: {aa: a}, by_label: {hhd: QPA, gov: QGA, inv: QIA, tmg: QST}}
+  xda: {gempack: QFD, where: {aa: a}, by_label: {hhd: QPD, gov: QGD, inv: QID}}
+  xma: {gempack: QFM, where: {aa: a}, by_label: {hhd: QPM, gov: QGM, inv: QIM}}
+  xd: {none: "the domestic demand of every agent, which is QDS in the market of the good"}
+  xmt: {gempack: QMS}
+  xw: {gempack: QXS}
   xds: {gempack: QDS}
   xet: {none: GEMPACK has the exports by destination only}
   xft: {gempack: QE}
@@ -33,7 +39,12 @@ names:
   p_rai: {gempack: PS}
   pp_rai: {gempack: PCA}
   ps: {gempack: PDS}
-  pa: {gempack: PFA, where: {aa: a}, by_label: {hhd: PPA, gov: PGA, inv: PIA}}
+  pa: {gempack: PFA, where: {aa: a}, by_label: {hhd: PPA, gov: PGA, inv: PIA, tmg: PDS}}
+  pmt: {gempack: PMS}
+  pe: {none: "PDS is the price of every market, and ps has that name"}
+  pefob: {gempack: PFOB}
+  pmcif: {gempack: PCIF}
+  pm: {gempack: PMDS}
   pf: {gempack: PEB}
   pfa: {gempack: PFE}
   pfy: {gempack: PES}
@@ -45,6 +56,12 @@ names:
   pwfact: {gempack: PFACTWLD}
   pabs: {none: price index of absorption of the levels form}
   pnum: {none: the numeraire is chosen by the closure}
+  # --- transport margins ---
+  xwmg: {none: "the margins of a route go with QXS, and each one is QTMFSD"}
+  xmgm: {gempack: QTMFSD}
+  pwmg: {gempack: PTRANS}
+  xtmg: {gempack: QTM}
+  ptmg: {gempack: PT}
   # --- income and the world market of capital ---
   regy: {gempack: Y}
   yc: {gempack: YP}
@@ -87,6 +104,15 @@ names:
   lambdava: {gempack: AVA}
   lambdaf: {gempack: AFE}
   lambdaio: {gams: lambdaio, gempack: AFA}
+  lambdam: {gempack: AMS}
+  lambdamg: {gempack: ATMFSD}
+  imptx: {gempack: {one_plus: TMS}}
+  exptx: {gempack: {one_plus: TXS}}
+  rtxs: {gams: exptx, gempack: {one_plus: TXS}}
+  dintx: {none: "TFD, TPD, TGD and TID are the powers of the tax, one for each agent"}
+  mintx: {none: "TFM, TPM, TGM and TIM are the powers of the tax, one for each agent"}
+  dintx_tgt: {none: "the value a shock gives to dintx, which the originals fix"}
+  mintx_tgt: {none: "the value a shock gives to mintx, which the originals fix"}
   prdtx_rai: {gempack: {one_plus: TO}}
   fcttx: {none: "TFE is the power of the whole tax, 1 + fctts + fcttx"}
   kappaf: {none: "TINC is the power of the tax, 1 / (1 - kappaf)"}
@@ -101,6 +127,10 @@ names:
   omegax: {gams: omegax, none: one price for both markets}
   omegaf: {gams: omegaf, none: "it is -ETRAE, written with etrae if you do not give one"}
   etrae: {gams: etrae, gempack: ETRAE}
+  esubd: {gams: sigmam, gempack: ESUBD}
+  esubm: {gams: sigmaw, gempack: ESUBM}
+  sigmam: {gams: sigmamg, gempack: ESUBS}
+  omegaw: {gams: omegaw, none: one price for every destination}
   etaf: {gams: etaf, none: the supply of an endowment is exogenous}
   etaff: {gams: etaff, none: the supply of a specific endowment is exogenous}
   esubg: {gams: sigmag, gempack: ESUBG}
@@ -132,6 +162,13 @@ names:
   g_share: {gams: alphaa, gams_fixed: {aa: gov}, none: levels share}
   i_share: {gams: alphaa, gams_fixed: {aa: inv}, none: levels share}
   alphaa_hhd: {gams: alphaa, gams_fixed: {aa: hhd}, none: levels share}
+  alphad: {gams: alphad, none: levels share}
+  alpham: {gams: alpham, none: levels share}
+  alphaa_tmg: {gams: alphaa, gams_fixed: {aa: tmg}, none: levels share}
+  import_source_share: {gams: amw, gams_order: [2, 1, 0], none: levels share}
+  gw_share: {gams: gw, none: levels share}
+  amgm: {gams: amgm, none: levels share}
+  tmarg: {gams: tmarg, none: levels rate of the margins}
   axi: {gams: axi, none: levels shifter of investment}
   auh: {gams: auh, gams_fixed: {h: hhd}, none: levels scale of utility}
   aug: {gams: aug, none: levels scale of utility}
@@ -189,3 +226,17 @@ equations:
   eq_chif: Saving from abroad as a share of regional income
   eq_capAcct: Saving from abroad adds up to 0 in the world
   eq_rorg: World return to capital
+  eq_xaa_hhd: The Armington demand of the household
+  eq_xaa_gov: The Armington demand of the government
+  eq_xaa_inv: The Armington demand of investment
+  eq_xaa_tmg: What each region sells to the world market of transport margins
+  eq_dintxeq: Tax on domestic goods by agent, as the shock leaves it
+  eq_mintxeq: Tax on imported goods by agent, as the shock leaves it
+  eq_xda: Demand of each agent for the domestic good
+  eq_xma: Demand of each agent for imports
+  eq_paa: Price of a good for each agent, domestic and imported together
+  eq_xd_agg: Demand of all agents for the domestic good
+  eq_xwmg: Transport margins of each route
+  eq_ptmg: World price of a transport margin
+  eq_peeq: Price of an export to each destination, or its supply
+  eq_peteq: The exports of a good go to its destinations
